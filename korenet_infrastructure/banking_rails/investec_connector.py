@@ -145,13 +145,25 @@ class InvestecConnector(BankingRailConnector):
         msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
 
-    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: dict,
+        timeout: int = 10,
+        basic_auth: Optional[tuple] = None,
+    ) -> dict:
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
         if self._api_key:
             headers["x-api-key"] = self._api_key
+        if basic_auth:
+            import base64
+
+            headers["Authorization"] = "Basic " + base64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
         try:
             from urllib.parse import urlencode
 
@@ -268,15 +280,16 @@ class InvestecConnector(BankingRailConnector):
         ):
             return
 
+        # Investec requires HTTP Basic auth (base64 client_id:client_secret)
+        # plus x-api-key — credentials in the form body are rejected.
         result = self._http_post_form(
             INVESTEC_AUTH_URL,
             {
                 "grant_type": "client_credentials",
-                "client_id": self._client_id,
-                "client_secret": self._client_secret,
                 "scope": "accounts transactions payments",
             },
             timeout=10,
+            basic_auth=(self._client_id, self._client_secret),
         )
         if not result["ok"]:
             raise ConnectionError(
@@ -450,7 +463,11 @@ class InvestecConnector(BankingRailConnector):
         Investec OAuth credentials, and a non-OK/malformed response raises so the
         puller records a pull error rather than emitting empty events.
         """
-        if not self._client_id or not self._client_secret:
+        # Placeholder values pre-created in Key Vault so the CSI mount exists
+        # before real credentials arrive. Treated as unset — never attempt
+        # OAuth with placeholder material.
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if self._client_id in sentinels or self._client_secret in sentinels:
             raise NotImplementedError(
                 "Investec statement retrieval requires "
                 "INVESTEC_CLIENT_ID/INVESTEC_CLIENT_SECRET"
@@ -502,11 +519,25 @@ class InvestecConnector(BankingRailConnector):
         # Investec exposes no opening balance; derive it exactly as closing - net(entries).
         net = Decimal("0")
         for t in entries:
-            if not isinstance(t, dict) or t.get("amount") is None:
+            if not isinstance(t, dict):
                 continue
-            indicator = str(t.get("type") or t.get("transactionType") or "").upper()
-            signed = Decimal(str(t["amount"]))
-            net += signed if indicator in ("CREDIT", "CRDT", "C", "CR") else -signed
+            amt = t.get("amount") or t.get("TransactionAmount")
+            if isinstance(amt, dict):
+                amt = amt.get("Amount") or amt.get("amount")
+            if amt is None:
+                continue
+            indicator = str(
+                t.get("creditDebitIndicator")
+                or t.get("CreditDebitIndicator")
+                or t.get("CdtDbtInd")
+                or t.get("side")
+                or t.get("type")
+                or t.get("direction")
+                or t.get("transactionType")
+                or ""
+            ).upper()
+            signed = Decimal(str(amt))
+            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
         opening = Decimal(str(closing)) - net
 
         composed = {

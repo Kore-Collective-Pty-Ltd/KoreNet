@@ -80,13 +80,22 @@ namespace KoreNet.Data
             ConfigurePostgresConcurrency<EvidenceBundleEntity>(modelBuilder);
         }
 
-        private static void ConfigurePostgresConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
+        private void ConfigurePostgresConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
         {
-            modelBuilder.Entity<TEntity>().Property<byte[]>("RowVersion")
+            var entity = modelBuilder.Entity<TEntity>();
+            if (Database.IsSqlServer())
+            {
+                // SQL Server: native rowversion for optimistic concurrency.
+                // PostgresVersion/xmin is a Postgres MVCC concept and does not exist here.
+                entity.Property<byte[]>("RowVersion").IsRowVersion();
+                entity.Ignore("PostgresVersion");
+                return;
+            }
+            entity.Property<byte[]>("RowVersion")
                 .HasColumnType("bytea")
                 .ValueGeneratedNever()
                 .IsConcurrencyToken(false);
-            modelBuilder.Entity<TEntity>().Property<uint>("PostgresVersion")
+            entity.Property<uint>("PostgresVersion")
                 .HasColumnName("xmin")
                 .IsRowVersion();
         }

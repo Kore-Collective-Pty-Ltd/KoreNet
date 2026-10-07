@@ -94,13 +94,13 @@ COPY generate_superadmin_jwt_token.py ./generate_superadmin_jwt_token.py
 COPY Scripts/rb_control_planes_rollout_001.py ./Scripts/rb_control_planes_rollout_001.py
 COPY deploy/k8s/korenet-platform.yaml ./deploy/k8s/korenet-platform.yaml
 COPY Infrastructure/helm/releases/watchdog.yaml ./Infrastructure/helm/releases/watchdog.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/values.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/_helpers.tpl
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/deployment.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/ingress.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/service.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/korenet-umbrella/charts/watchdog/templates/serviceaccount.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/values.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/_helpers.tpl
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/deployment.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/ingress.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/service.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml ./Infrastructure/helm/KoreNet-umbrella/charts/watchdog/templates/serviceaccount.yaml
 COPY docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml ./docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 COPY Scripts/rb_korebank_site_rollout_001.py ./Scripts/rb_korebank_site_rollout_001.py
 COPY Scripts/rb_korekyc_entra_registration_001.py ./Scripts/rb_korekyc_entra_registration_001.py
@@ -148,7 +148,7 @@ COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-
 COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
 COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
-COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
+COPY Infrastructure/helm/KoreNet-umbrella/charts/korepulse ./Infrastructure/helm/KoreNet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
 COPY config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml ./config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml
 COPY Scripts/rb_verify_ingress_duplicate_cleanup_001.py ./Scripts/rb_verify_ingress_duplicate_cleanup_001.py
@@ -213,6 +213,21 @@ COPY config/runbooks/RB-EMIRATES-TENANT-INGRESS-ROLLOUT-001.yaml ./config/runboo
 COPY Scripts/rb_fnb_edge_deploy_001.py ./Scripts/rb_fnb_edge_deploy_001.py
 COPY services/fnb-edge/k8s.yaml ./services/fnb-edge/k8s.yaml
 COPY config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml ./config/runbooks/RB-FNB-EDGE-DEPLOY-001.yaml
+COPY Scripts/rb_estate_deploy_wave_001.py ./Scripts/rb_estate_deploy_wave_001.py
+COPY config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml ./config/runbooks/RB-ESTATE-DEPLOY-WAVE-001.yaml
+COPY services/bank-node/k8s.yaml ./services/bank-node/k8s.yaml
+COPY services/fnb-agent-node/k8s.yaml ./services/fnb-agent-node/k8s.yaml
+COPY services/fnb-qa-harness/k8s.yaml ./services/fnb-qa-harness/k8s.yaml
+COPY services/korekyc-register-sync/k8s.yaml ./services/korekyc-register-sync/k8s.yaml
+COPY services/payment-confirmation-fabric/k8s.yaml ./services/payment-confirmation-fabric/k8s.yaml
+COPY services/swift-gpi-oracle/k8s.yaml ./services/swift-gpi-oracle/k8s.yaml
+COPY CardManagementPortal.Module/k8s.yaml ./CardManagementPortal.Module/k8s.yaml
+COPY CredentialLifecycle.Host/k8s.yaml ./CredentialLifecycle.Host/k8s.yaml
+COPY FX.Module/k8s.yaml ./FX.Module/k8s.yaml
+COPY GBCC.PerBankAutomation.Module/k8s.yaml ./GBCC.PerBankAutomation.Module/k8s.yaml
+COPY KoreNet.StripeWebhook/k8s.yaml ./KoreNet.StripeWebhook/k8s.yaml
+COPY SentinelWebApi/k8s.yaml ./SentinelWebApi/k8s.yaml
+COPY SentinelWebApp/k8s.yaml ./SentinelWebApp/k8s.yaml
 
 FROM scratch AS runtime-payload-3
 COPY config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml /payload/config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml
@@ -280,6 +295,8 @@ COPY RTGSConnector.Module/k8s.yaml ./RTGSConnector.Module/k8s.yaml
 COPY Scripts/rb_bofa_prologis_edge_converge_001.py ./Scripts/rb_bofa_prologis_edge_converge_001.py
 COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_edge_letsencrypt_001.py
 COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
+FROM scratch AS runtime-payload-4
+WORKDIR /payload
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
@@ -299,18 +316,29 @@ COPY Scripts/rb_block07_canonical_verify_001.py ./Scripts/rb_block07_canonical_v
 COPY Scripts/rb_korechain_contract_registry_001.py ./Scripts/rb_korechain_contract_registry_001.py
 COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
 COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore_collective_samos_001.py
+COPY Scripts/rb_investec_sbsa_bw_maiden_samos_001.py ./Scripts/rb_investec_sbsa_bw_maiden_samos_001.py
+COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
+COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
 COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml ./config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml
 COPY config/runbooks/RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001.yaml ./config/runbooks/RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001.yaml
 COPY config/vaults/koresafe-kore-collective-usdt-vault.yaml ./config/vaults/koresafe-kore-collective-usdt-vault.yaml
 COPY Scripts/rb_korenet_omegafinal_migration_001.py ./Scripts/rb_korenet_omegafinal_migration_001.py
+COPY Scripts/rb_eternal_seal_001.py ./Scripts/rb_eternal_seal_001.py
+COPY config/runbooks/RB-ETERNAL-SEAL-001.yaml ./config/runbooks/RB-ETERNAL-SEAL-001.yaml
+COPY Scripts/rb_ethereum_stack_verify_001.py ./Scripts/rb_ethereum_stack_verify_001.py
+COPY config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml ./config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml
 COPY config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml ./config/runbooks/RB-KORENET-OMEGAFINAL-MIGRATION-001.yaml
 COPY config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml ./config/runbooks/RB-FASTAPI-AUTONOMY-OMEGAFINAL-ROLLOUT-001.yaml
 COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
 COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omegafinal-ledger-target.v1.json
+COPY config/blockchain/genesis-monetary-layers.v1.json ./config/blockchain/genesis-monetary-layers.v1.json
 COPY Scripts/verify_genesis_block07.py ./Scripts/verify_genesis_block07.py
 COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
 COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
@@ -318,6 +346,7 @@ COPY Scripts/rb_csrb_instruction_posting_001.py ./Scripts/rb_csrb_instruction_po
 COPY Scripts/rb_csrb_paired_wallet_funding_001.py ./Scripts/rb_csrb_paired_wallet_funding_001.py
 COPY Scripts/post_csrb_disbursement_instructions.py ./Scripts/post_csrb_disbursement_instructions.py
 COPY Scripts/korenet_cluster_keys.py ./Scripts/korenet_cluster_keys.py
+COPY Scripts/korenet_mssql.py ./Scripts/korenet_mssql.py
 COPY config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml ./config/runbooks/RB-CSRB-INSTRUCTION-POSTING-001.yaml
 COPY config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml ./config/runbooks/RB-CSRB-PAIRED-WALLET-FUNDING-001.yaml
 COPY config/blockchain/csrb-allocation-register.v1.7-amendments.json ./config/blockchain/csrb-allocation-register.v1.7-amendments.json
@@ -337,6 +366,19 @@ COPY korenet_infrastructure/sovereign/emergency_payroll_crm.py ./korenet_infrast
 COPY korenet_infrastructure/sovereign/emergency_payroll_rails.py ./korenet_infrastructure/sovereign/emergency_payroll_rails.py
 COPY korenet_infrastructure/uetr.py ./korenet_infrastructure/uetr.py
 COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
+
+# Bulk handler payload in its own scratch stage — every file copied here
+# exactly once, so the stage produces no empty-diff layers (a scratch-stage
+# identical-overwrite layer is what failed export with "layer does not exist").
+# All registered script-backed runbooks dispatch through the generic
+# SCRIPT_RUNBOOK_SCRIPTS table (src/scriptRunbookRegistry.ts); ship the whole
+# Scripts/ and runbook-spec trees so every registered handler resolves in-image.
+FROM scratch AS runtime-payload-bulk
+WORKDIR /payload
+COPY Scripts/ ./Scripts/
+COPY runbooks/ ./runbooks/
+COPY config/runbooks/ ./config/runbooks/
+
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -358,7 +400,19 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 PyJWT reportlab
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 PyJWT reportlab pyodbc
+
+# Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
+# (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).
+RUN apt-get -o Acquire::Retries=5 update \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends curl gnupg2 unixodbc ca-certificates \
+  && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+    | gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+  && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" \
+    > /etc/apt/sources.list.d/mssql-release.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
+  && rm -rf /var/lib/apt/lists/*
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 
@@ -483,21 +537,52 @@ COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute
 # KoreChain deployment manifests it wires the address registry from.
 COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
 COPY docs/treasury/sovereign-liquidity/scripts/ ./docs/treasury/sovereign-liquidity/scripts/
-COPY Infrastructure/helm/korenet-umbrella/ ./Infrastructure/helm/KoreNet-umbrella/
+COPY Infrastructure/helm/KoreNet-umbrella/ ./Infrastructure/helm/KoreNet-umbrella/
 COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
 COPY KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json ./KoreNet.Blockchain/deployments/lockmint-bridge-korechain.json
 COPY KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json ./KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json
+# Remaining registered script handlers — copied in so every executable runbook
+# resolves a real handler in the image. Gating posture is unchanged: exact
+# confirmation phrase + RS256 approval envelope + PNR preflight still gate
+# every one of these before a single line runs.
+COPY Scripts/execute_pnr_golive_arm_20260612.py ./Scripts/execute_pnr_golive_arm_20260612.py
+COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
+COPY Scripts/verify_emp001_january_payroll_runbook.py ./Scripts/verify_emp001_january_payroll_runbook.py
+COPY runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py ./runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
+COPY runbooks/RB-STRIPE-CARD-ISSUING-001.py ./runbooks/RB-STRIPE-CARD-ISSUING-001.py
+# Universal Node Mesh allocation manifests verified by the in-process
+# phase-evidence verifier (declared counts: 77 validators / 38 regions,
+# 6 core groups / 42 nodes / 6 cores).
+COPY config/fleet/universal-validator-regional-allocation.omegafinal.json ./config/fleet/universal-validator-regional-allocation.omegafinal.json
+COPY config/fleet/universal-core-regional-allocation.omegafinal.json ./config/fleet/universal-core-regional-allocation.omegafinal.json
+# Bridge/Arena/Ledger-Live rollout spec + the deploy artifacts its
+# stage-evidence verifier checks for presence and digest integrity.
+COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
+COPY db/azure-sql/030_bridge_arena_ledgerlive.sql ./db/azure-sql/030_bridge_arena_ledgerlive.sql
+COPY services/continental-bridge/k8s.yaml ./services/continental-bridge/k8s.yaml
+COPY services/arena/k8s.yaml ./services/arena/k8s.yaml
+COPY manifests/continental-bridge.desired-state.json ./manifests/continental-bridge.desired-state.json
+COPY manifests/arena.desired-state.json ./manifests/arena.desired-state.json
+COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bridge.desired-state.json
 
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
+COPY --from=runtime-payload-4 /payload/ ./
+COPY --from=runtime-payload-bulk /payload/ ./
 
 RUN test -s dist/index.js \
   && test -s dist/ncdSidecarRepairRunbook.js \
   && test -s dist/ncdPortalRolloutRunbook.js \
+  && test -s dist/omegaFinalProductionLiveRunbookHandler.js \
+  && test -s dist/omegaFinalProductionLiveRunbookController.js \
+  && test -s dist/evidenceArtifact.js \
+  && test -s dist/universalNodeMeshOmegaFinalRunbook.js \
+  && test -s dist/mlgIoltaSovereignPayoutRunbook.js \
+  && test -s dist/bridgeArenaLedgerLiveRunbook.js \
   && test -s config/runbooks/rb-ncd-sidecar-port-repair-001.yaml \
   && test -s config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml \
-  && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function');"
+  && node -e "const assert = require('node:assert/strict'); const repair = require('./dist/ncdSidecarRepairRunbook'); const rollout = require('./dist/ncdPortalRolloutRunbook'); assert.equal(repair.NCD_SIDECAR_REPAIR_RUNBOOK_ID, 'RB-NCD-SIDECAR-PORT-REPAIR-001'); assert.equal(typeof repair.dispatchNcdSidecarRepairRunbook, 'function'); assert.equal(rollout.NCD_PORTAL_ROLLOUT_RUNBOOK_ID, 'RB-NCD-PORTAL-STATEFULSET-ROLLOUT-001'); assert.equal(typeof rollout.dispatchNcdPortalRolloutRunbook, 'function'); const mesh = require('./dist/universalNodeMeshOmegaFinalRunbook'); assert.equal(mesh.UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID, 'RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001'); const iolta = require('./dist/mlgIoltaSovereignPayoutRunbook'); assert.equal(iolta.MLG_IOLTA_SOVEREIGN_PAYOUT_RUNBOOK_ID, 'RB-MLG-IOLTA-SOVEREIGN-PAYOUT-001'); const bridge = require('./dist/bridgeArenaLedgerLiveRunbook'); assert.equal(bridge.BRIDGE_ARENA_LEDGERLIVE_ROLLOUT_RUNBOOK_ID, 'RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001');"
 
 USER mcpuser
 

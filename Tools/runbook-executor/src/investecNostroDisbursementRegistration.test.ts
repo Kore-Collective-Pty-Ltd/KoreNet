@@ -1,0 +1,155 @@
+import { spawnSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { parse } from 'yaml';
+
+const ROOT = resolve(__dirname, '..', '..', '..');
+const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
+
+interface LegSpec {
+  runbookId: string;
+  specPath: string;
+  script: string;
+  disableEnv: string;
+  beneficiaryAccount: string;
+  beneficiaryBic: string;
+  payeeIdentifier: string;
+  rtnNode: string;
+}
+
+const LEGS: LegSpec[] = [
+  {
+    runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
+    specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
+    script: 'Scripts/rb_investec_sbsa_bw_maiden_samos_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777',
+    beneficiaryAccount: '10277185279',
+    beneficiaryBic: 'SBZAZAJJ',
+    payeeIdentifier: 'BEN-SBZA-10277185279',
+    rtnNode: 'bank-standard-bank-southafricanorth',
+  },
+  {
+    runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
+    specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
+    script: 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777',
+    beneficiaryAccount: '1560706447',
+    beneficiaryBic: 'CABLZAJJ',
+    payeeIdentifier: 'SOV-CABLZAJJ-1560706447',
+    rtnNode: 'bank-capitec-southafricanorth',
+  },
+  {
+    runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
+    specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
+    script: 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777',
+    beneficiaryAccount: '63143136273',
+    beneficiaryBic: 'FIRNZAJJ',
+    payeeIdentifier: 'BEN-FNB-63143136273',
+    rtnNode: 'bank-fnb-southafricanorth',
+  },
+];
+
+describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
+  test.each(LEGS.map((l) => [l.runbookId, l] as const))(
+    'registers and dispatches %s',
+    (_id, leg) => {
+      const registration = index.slice(index.indexOf(`runbookId: '${leg.runbookId}'`));
+      expect(registration).not.toBe(index);
+      const block = registration.slice(0, 2_800);
+      expect(block).toContain(`specPath: '${leg.specPath}'`);
+      expect(block).toContain("executionPath: 'python-script-sealed-register-disbursement'");
+      expect(block).toContain("registrationStatus: 'ACTIVE'");
+      expect(block).toContain("implementationStatus: 'READY'");
+      expect(block).toContain('eligibleOnlyAfterArming: true');
+      expect(block).toContain('executionIntentRequired: true');
+      expect(block).toContain('movesMoney: true');
+      expect(block).toContain("risk: 'CRITICAL'");
+      expect(block).toContain(leg.disableEnv);
+      expect(index).toContain(`'${leg.runbookId}': '${leg.script}'`);
+      expect(index).toContain(`|| runbookId === '${leg.runbookId}'`);
+      expect(existsSync(resolve(ROOT, leg.specPath))).toBe(true);
+      expect(existsSync(resolve(ROOT, leg.script))).toBe(true);
+    },
+  );
+
+  test.each(LEGS.map((l) => [l.runbookId, l] as const))(
+    'spec %s binds the exact corridor and settlement stack',
+    (_id, leg) => {
+      const spec = parse(readFileSync(resolve(ROOT, leg.specPath), 'utf8')) as Record<string, any>;
+      expect(spec.runbookId).toBe(leg.runbookId);
+      expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${leg.runbookId}`);
+      expect(spec.contract).toMatchObject({
+        movesMoney: true,
+        idempotent: true,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhraseRequired: true,
+        failClosed: true,
+      });
+      expect(spec.scope.sourceNostroAccount).toBe('50023258486');
+      expect(spec.scope.sourceVaultId).toBe('kcsa_vault');
+      expect(spec.scope.amount).toBe('7777777.77');
+      expect(spec.scope.currency).toBe('ZAR');
+      expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
+      expect(spec.parties.destination.bic).toBe(leg.beneficiaryBic);
+      expect(spec.settlementStack.rtn.railTerminationNode).toBe(leg.rtnNode);
+      expect(spec.settlementStack.qgmAnchor.chain).toBe('KoreChain');
+    },
+  );
+
+  test.each(LEGS.map((l) => [l.runbookId, l] as const))(
+    'handler %s binds parameters byte-exact and never submits to a bank',
+    (_id, leg) => {
+      const src = readFileSync(resolve(ROOT, leg.script), 'utf8');
+      expect(src).toContain(`RUNBOOK = "${leg.runbookId}"`);
+      expect(src).toContain('"beneficiaryAccount": "' + leg.beneficiaryAccount + '"');
+      expect(src).toContain('"beneficiaryBic": "' + leg.beneficiaryBic + '"');
+      expect(src).toContain('"amount": "7777777.77"');
+      expect(src).toContain("'INSTRUCTION_RECORDED'");
+      expect(src).toContain("'PENDING_EVIDENCE'");
+      expect(src).toContain('"bankInstructionSent": False');
+      expect(src).toContain(`'${leg.payeeIdentifier}'`);
+      // sealed-register-disbursement handlers must never transmit: no bank API clients
+      expect(src).not.toMatch(/requests\.(post|put|get)|urllib|http\.client/);
+      expect(src).not.toMatch(/pacs\.008/i);
+      // idempotent on envelope UETR, never an automatic retry path
+      expect(src).toContain('IDEMPOTENT');
+      expect(src).not.toMatch(/while\s+True|retry/i);
+    },
+  );
+
+  const python = spawnSync('python', ['--version'], { encoding: 'utf8' });
+  const itIfPython = python.error ? test.skip : test;
+
+  itIfPython.each(LEGS.map((l) => [l.runbookId, l] as const))(
+    'handler %s fails closed on wrong confirmation phrase (no DB touch)',
+    (_id, leg) => {
+      const env = {
+        ...process.env,
+        KORENET_RUNBOOK_ID: leg.runbookId,
+        KORENET_CONFIRMATION_PHRASE: 'CONFIRM RUNBOOK EXECUTION: WRONG',
+        KORENET_CORRELATION_ID: 'test-correlation',
+        KORENET_RUNBOOK_PARAMETERS: '{}',
+      };
+      const res = spawnSync('python', [resolve(ROOT, leg.script)], { env, encoding: 'utf8' });
+      expect(res.status).toBe(2);
+      expect(res.stderr).toContain('FAIL-CLOSED');
+      expect(res.stderr).toContain('confirmation phrase mismatch');
+    },
+  );
+
+  itIfPython.each(LEGS.map((l) => [l.runbookId, l] as const))(
+    'handler %s fails closed on runbook-id mismatch',
+    (_id, leg) => {
+      const env = {
+        ...process.env,
+        KORENET_RUNBOOK_ID: 'RB-UNRELATED-001',
+        KORENET_CONFIRMATION_PHRASE: `CONFIRM RUNBOOK EXECUTION: ${leg.runbookId}`,
+      };
+      const res = spawnSync('python', [resolve(ROOT, leg.script)], { env, encoding: 'utf8' });
+      expect(res.status).toBe(2);
+      expect(res.stderr).toContain('runbook id mismatch');
+    },
+  );
+});

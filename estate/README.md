@@ -6,7 +6,8 @@ do not hand-edit.** Regenerate with:
 
 ```bash
 python Scripts/build_universal_estate.py
-python Scripts/build_estate_audit_sql.py   # optional: SQL audit layer
+python Scripts/build_academy_question_bank.py   # question bank + mock forms
+python Scripts/build_estate_audit_sql.py        # SQL audit layer
 ```
 
 The builder performs a single-pass walk of the canonical repo tree, buckets every
@@ -23,11 +24,14 @@ the artifacts below. Mirror/staging trees (`.acr`, `.buildctx-*`, `.tmp-buildctx
 | `kore_academy_course_catalog.json` | 9–11 | 35 course packages (7 families × 5 levels) with artifact coverage |
 | `kore_academy_exam_catalog.json` | 13 | Mock-exam artifacts per course |
 | `kore_academy_certification_catalog.json` | 12 | Certification tracks incl. Master Architect capstones |
+| `kore_academy_certification_graph.json` | 10 | Certification pathway DAG — `requires` ladder edges per family + `requires_any` capstone admission edges (deps as data, not UI logic) |
+| `kore_academy_question_bank.json` | 12 | Generated question bank — 75/course, ≥100/domain, fingerprint-deduped, tagged by family/level/type/competency; all items `GENERATED_NEEDS_REVIEW` |
+| `kore_academy_mock_exam_forms.json` | 13 | Mock-exam form specs — diagnostic + 3 mocks + timed simulation per certification, with pool filter, pass mark, time limit, attempt policy, seed |
 | `omega_full_capability_manifest.json` | 16 | OmegaFull — full functional estate index |
 | `omega_final_convergence_manifest.json` | 17–18 | OmegaFinal — convergence mechanism per unit (runtime vs indexed-only) |
 | `master_quantum_sovereign_global_audit.json` | 19 | Independent re-verification of every evidence path on disk |
 | `master_quantum_sovereign_global_audit_sql.json` | 19 | SQL re-verification: every published figure recomputed from raw relational rows |
-| `sql/estate_audit.db` | — | SQLite database of the full estate (modules, states, evidence, edges, matrix, gaps, catalogs, Omega manifests) |
+| `sql/estate_audit.db` | — | SQLite database of the full estate (modules, states, evidence, edges, matrix, gaps, catalogs, cert pathway graph, Omega manifests) |
 | `sql/schema.sql` | — | Postgres-compatible DDL (`estate_audit` schema) for production loading |
 | `sql/audit_queries.sql` | — | The complete master audit expressed in portable SQL (runs verbatim on SQLite and Postgres) |
 | `ESTATE_SQL_AUDIT_REPORT.md` | — | Human-readable SQL reconciliation report |

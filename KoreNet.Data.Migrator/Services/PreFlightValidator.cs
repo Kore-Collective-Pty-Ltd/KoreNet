@@ -1,16 +1,19 @@
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.Data.Migrator.Services;
 
 public class PreFlightValidator
 {
-    private readonly string _pgCs;
+    private readonly string _cs;
+    private readonly bool _isSql;
     private readonly ILogger<PreFlightValidator> _logger;
 
-    public PreFlightValidator(string pgCs, ILogger<PreFlightValidator> logger)
+    public PreFlightValidator(string connectionString, ILogger<PreFlightValidator> logger)
     {
-        _pgCs = pgCs;
+        _cs = connectionString;
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
         _logger = logger;
     }
 
@@ -18,10 +21,10 @@ public class PreFlightValidator
     {
         var result = new PreFlightResult();
 
-        result.PostgresAccessible = await CheckPostgresAsync(ct);
+        result.PostgresAccessible = await CheckDatabaseAsync(ct);
         if (!result.PostgresAccessible)
         {
-            result.Error = "PostgreSQL is not accessible.";
+            result.Error = "Database is not accessible.";
             _logger.LogError(result.Error);
             return result;
         }
@@ -46,20 +49,21 @@ public class PreFlightValidator
         return result;
     }
 
-    private async Task<bool> CheckPostgresAsync(CancellationToken ct)
+    private async Task<bool> CheckDatabaseAsync(CancellationToken ct)
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_pgCs);
+            await using var conn = KoreDb.CreateResolved(_cs);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand("SELECT 1", conn);
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = "SELECT 1";
             await cmd.ExecuteScalarAsync(ct);
-            _logger.LogInformation("PostgreSQL connection: OK");
+            _logger.LogInformation("Database connection: OK");
             return true;
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "PostgreSQL connection failed");
+            _logger.LogError(ex, "Database connection failed");
             return false;
         }
     }
@@ -68,13 +72,22 @@ public class PreFlightValidator
     {
         try
         {
-            await using var conn = new NpgsqlConnection(_pgCs);
+            await using var conn = KoreDb.CreateResolved(_cs);
             await conn.OpenAsync(ct);
-            await using var cmd = new NpgsqlCommand(
-                "SELECT EXISTS(SELECT 1 FROM pg_locks WHERE locktype = 'advisory' "
+            await using var cmd = conn.CreateCommand();
+            cmd.CommandText = _isSql
+                // SqlServer application locks surface in dm_tran_locks as APPLICATION
+                // resources; the migrator lock token is "korenet_migration" (777777
+                // legacy pg advisory key mapped to a named app lock).
+                ? """
+                  SELECT COUNT(*) FROM sys.dm_tran_locks
+                  WHERE resource_type = 'APPLICATION'
+                    AND (resource_description LIKE '%korenet_migration%' OR resource_description LIKE '%777777%')
+                  """
+                : "SELECT COUNT(*) FROM pg_locks WHERE locktype = 'advisory' "
                 + "AND database = (SELECT oid FROM pg_database WHERE datname = current_database()) "
-                + "AND (classid = 777777 OR (classid = 0 AND objid = 777777 AND objsubid = 1)))", conn);
-            if (await cmd.ExecuteScalarAsync(ct) is true)
+                + "AND (classid = 777777 OR (classid = 0 AND objid = 777777 AND objsubid = 1))";
+            if (Convert.ToInt32(await cmd.ExecuteScalarAsync(ct)) > 0)
             {
                 _logger.LogWarning("Active migration advisory lock detected");
                 return false;
@@ -92,29 +105,44 @@ public class PreFlightValidator
 
     private async Task TakeSchemaSnapshot(PreFlightResult result, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_cs);
         await conn.OpenAsync(ct);
         await using var transaction = await conn.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, ct);
-        await using var readOnly = new NpgsqlCommand("SET TRANSACTION READ ONLY", conn, transaction);
-        await readOnly.ExecuteNonQueryAsync(ct);
+        if (!_isSql)
+        {
+            // PostgreSQL-only session flag; SqlServer has no per-transaction
+            // read-only switch — the RepeatableRead tx + rollback achieves the
+            // same snapshot guarantee.
+            await using var readOnly = conn.CreateCommand();
+            readOnly.Transaction = transaction;
+            readOnly.CommandText = "SET TRANSACTION READ ONLY";
+            await readOnly.ExecuteNonQueryAsync(ct);
+        }
 
-        await using var cmd = new NpgsqlCommand(@"
+        var schemaFilter = _isSql
+            ? "table_schema NOT IN ('sys', 'INFORMATION_SCHEMA')"
+            : "table_schema NOT IN ('pg_catalog', 'information_schema')";
+        await using var cmd = conn.CreateCommand();
+        cmd.Transaction = transaction;
+        cmd.CommandText = $@"
             SELECT table_schema, table_name
             FROM information_schema.tables t
             WHERE table_type = 'BASE TABLE'
-              AND table_schema NOT IN ('pg_catalog', 'information_schema')
-            ORDER BY table_schema, table_name", conn, transaction);
+              AND {schemaFilter}
+            ORDER BY table_schema, table_name";
 
         var tables = new List<(string Schema, string Table)>();
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-            tables.Add((reader.GetString(0), reader.GetString(1)));
-        await reader.CloseAsync();
-        using var identifiers = new NpgsqlCommandBuilder();
+        await using (var reader = await cmd.ExecuteReaderAsync(ct))
+        {
+            while (await reader.ReadAsync(ct))
+                tables.Add((reader.GetString(0), reader.GetString(1)));
+        }
         foreach (var (schema, table) in tables)
         {
-            var tableName = identifiers.QuoteIdentifier(schema) + "." + identifiers.QuoteIdentifier(table);
-            await using var count = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn, transaction);
+            var tableName = KoreDb.QuoteIdent(schema) + "." + KoreDb.QuoteIdent(table);
+            await using var count = conn.CreateCommand();
+            count.Transaction = transaction;
+            count.CommandText = $"SELECT COUNT(*) FROM {tableName}";
             count.CommandTimeout = 600;
             var rowCount = Convert.ToInt64(await count.ExecuteScalarAsync(ct));
             result.TableRowCounts[tableName] = rowCount;
@@ -123,7 +151,7 @@ public class PreFlightValidator
         await transaction.RollbackAsync(ct);
 
         result.PostgresTableCount = result.TableRowCounts.Count;
-        _logger.LogInformation("PostgreSQL snapshot: {Count} tables, {Rows} exact total rows",
+        _logger.LogInformation("Schema snapshot: {Count} tables, {Rows} exact total rows",
             result.PostgresTableCount, result.PostgresTotalRows);
     }
 }

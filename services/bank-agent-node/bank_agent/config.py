@@ -29,6 +29,8 @@ class NodeConfig:
     sb_topic: str
     sb_subscription: str
     universal_settlement_url: str
+    rtn_evidence_path: str = "/api/settlement/callback/rtn"
+    rtn_callback_enabled: bool = True
 
     def unmet_requirements(self) -> List[str]:
         reqs: List[str] = []
@@ -66,4 +68,9 @@ def load_config() -> NodeConfig:
             "UNIVERSAL_SETTLEMENT_URL",
             "http://universal-settlement.korenet.svc.cluster.local",
         ).rstrip("/"),
+        rtn_evidence_path=_env(
+            "RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn"
+        ),
+        rtn_callback_enabled=_env("RTN_CALLBACK_ENABLED", "true").lower()
+        in ("1", "true", "yes"),
     )

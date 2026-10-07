@@ -1,13 +1,16 @@
+using System.Data.Common;
 using System.Text.RegularExpressions;
+using KoreNet.Common.Persistence;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
 using KoreNet.PreGenesisReadiness.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 
 namespace KoreNet.PreGenesisReadiness.Infrastructure.Probes;
 
 /// <summary>
-/// Reads relation existence and row counts from PostgreSQL using <c>count(*)</c>.
+/// Reads relation existence and row counts using <c>count(*)</c> on the
+/// configured provider (SqlServer in production; PostgreSQL arm retained until
+/// WO-2026-1005 WS-07).
 /// </summary>
 public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMigrationIntegrityProbe
 {
@@ -15,10 +18,13 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
 
     public NpgsqlReadinessFactProbe(ReadinessDbContext db) => _db = db;
 
+    private bool IsSql => KoreDb.IsSqlServer(KoreDb.Provider());
+
     public async Task PingAsync(CancellationToken ct = default)
     {
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
-        await using var command = new NpgsqlCommand("SELECT 1", lease.Connection);
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText = "SELECT 1";
         _ = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
     }
 
@@ -27,36 +33,58 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         var safeSchema = RequireIdentifier(schema, nameof(schema));
 
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText = IsSql
+            ? """
+            SELECT
+                CASE WHEN EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = @schema) THEN 1 ELSE 0 END,
+                (SELECT count(*) FROM information_schema.tables WHERE table_schema = @schema)
             """
+            : """
             SELECT
                 EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = @schema),
                 (SELECT count(*) FROM information_schema.tables WHERE table_schema = @schema)
-            """, lease.Connection);
-        command.Parameters.AddWithValue("schema", safeSchema);
+            """;
+        command.AddParam("schema", safeSchema);
 
         await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
         await reader.ReadAsync(ct).ConfigureAwait(false);
 
-        return new SchemaFact(safeSchema, reader.GetBoolean(0), (int)reader.GetInt64(1));
+        var exists = IsSql ? reader.GetInt32(0) == 1 : reader.GetBoolean(0);
+        return new SchemaFact(safeSchema, exists, (int)reader.GetInt64(1));
     }
 
     /// <summary>EF migration ids are prefixed with a 14-digit timestamp; anything else was stamped by hand.</summary>
     public async Task<IReadOnlyList<string>> GetHandStampedMigrationIdsAsync(CancellationToken ct = default)
     {
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        // readiness history lives in readiness_core; pg lineage kept lowercase.
+        command.CommandText = IsSql
+            ? """
+            SELECT [MigrationId] FROM [readiness_core].[__EFMigrationsHistory]
+            WHERE [MigrationId] NOT LIKE '[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][_]%'
+            ORDER BY [MigrationId]
             """
+            : """
             SELECT "MigrationId" FROM public."__EFMigrationsHistory"
             WHERE "MigrationId" !~ '^[0-9]{14}_'
             ORDER BY "MigrationId"
-            """, lease.Connection);
+            """;
 
         var ids = new List<string>();
-        await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
-        while (await reader.ReadAsync(ct).ConfigureAwait(false))
+        try
         {
-            ids.Add(reader.GetString(0));
+            await using var reader = await command.ExecuteReaderAsync(ct).ConfigureAwait(false);
+            while (await reader.ReadAsync(ct).ConfigureAwait(false))
+            {
+                ids.Add(reader.GetString(0));
+            }
+        }
+        catch (Exception ex) when (IsSql ? ex is Microsoft.Data.SqlClient.SqlException { Number: 208 }
+                                          : ex is Npgsql.PostgresException { SqlState: "42P01" })
+        {
+            // history table absent — nothing hand-stamped can exist
         }
         return ids;
     }
@@ -74,8 +102,8 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         }
 
         // Identifiers are validated above and quoted here; they cannot carry SQL.
-        await using var count = new NpgsqlCommand(
-            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)}", lease.Connection);
+        await using var count = lease.Connection.CreateCommand();
+        count.CommandText = $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)}";
         var scalar = await count.ExecuteScalarAsync(ct).ConfigureAwait(false);
 
         return new TableFact(safeSchema, safeTable, Exists: true, RowCount: Convert.ToInt64(scalar));
@@ -91,9 +119,10 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
         // Identifiers are validated and quoted; the predicate comes from a closed enum.
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText =
             $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
-            + $"WHERE {Predicate(safeColumn, condition)}", lease.Connection);
+            + $"WHERE {Predicate(safeColumn, condition)}";
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
@@ -114,11 +143,12 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
 
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText =
             $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
             + $"WHERE {Quote(safeMatchColumn)} = @value "
-            + $"AND ({Predicate(safeConditionColumn, condition)})", lease.Connection);
-        command.Parameters.AddWithValue("value", matchValue);
+            + $"AND ({Predicate(safeConditionColumn, condition)})";
+        command.AddParam("value", matchValue);
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
@@ -139,11 +169,12 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
 
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText =
             $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} "
-            + $"WHERE {Quote(safeFirst)} = @first AND {Quote(safeSecond)} = @second", lease.Connection);
-        command.Parameters.AddWithValue("first", firstValue);
-        command.Parameters.AddWithValue("second", secondValue);
+            + $"WHERE {Quote(safeFirst)} = @first AND {Quote(safeSecond)} = @second";
+        command.AddParam("first", firstValue);
+        command.AddParam("second", secondValue);
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
@@ -156,16 +187,35 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
 
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
-        await using var command = new NpgsqlCommand(
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText =
             $"SELECT count(DISTINCT {Quote(safeColumn)}) "
-            + $"FROM {Quote(safeSchema)}.{Quote(safeTable)}", lease.Connection);
+            + $"FROM {Quote(safeSchema)}.{Quote(safeTable)}";
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
 
-    private static string Predicate(string validatedColumn, ColumnCondition condition)
+    private string Predicate(string validatedColumn, ColumnCondition condition)
     {
         var quoted = Quote(validatedColumn);
+        if (IsSql)
+        {
+            // JSON columns store arrays/objects as nvarchar on SqlServer —
+            // empty-array and empty-json conditions collapse to literal checks.
+            return condition switch
+            {
+                ColumnCondition.NullOrBlank => $"{quoted} IS NULL OR LTRIM(RTRIM({quoted})) = ''",
+                ColumnCondition.NullOrEmptyArray => $"{quoted} IS NULL OR {quoted} IN ('[]', '')",
+                ColumnCondition.NonZero => $"{quoted} <> 0",
+                ColumnCondition.NullOrEmptyJson =>
+                    $"{quoted} IS NULL OR LTRIM(RTRIM({quoted})) IN ('null', '{{}}', '[]', '')",
+                ColumnCondition.NotTrue => $"{quoted} IS NULL OR {quoted} <> 1",
+                ColumnCondition.Null => $"{quoted} IS NULL",
+                ColumnCondition.Expired => $"{quoted} IS NOT NULL AND {quoted} < SYSUTCDATETIME()",
+                _ => throw new ArgumentOutOfRangeException(
+                    nameof(condition), condition, "Unsupported column condition."),
+            };
+        }
         return condition switch
         {
             ColumnCondition.NullOrBlank => $"{quoted} IS NULL OR btrim({quoted}) = ''",
@@ -190,17 +240,17 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
 
         await using var lease = await OpenAsync(ct).ConfigureAwait(false);
 
-        await using var command = new NpgsqlCommand(
-            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} WHERE {Quote(safeColumn)} = @value",
-            lease.Connection);
-        command.Parameters.AddWithValue("value", value);
+        await using var command = lease.Connection.CreateCommand();
+        command.CommandText =
+            $"SELECT count(*) FROM {Quote(safeSchema)}.{Quote(safeTable)} WHERE {Quote(safeColumn)} = @value";
+        command.AddParam("value", value);
 
         return Convert.ToInt64(await command.ExecuteScalarAsync(ct).ConfigureAwait(false));
     }
 
     private async Task<ConnectionLease> OpenAsync(CancellationToken ct)
     {
-        var connection = (NpgsqlConnection)_db.Database.GetDbConnection();
+        var connection = _db.Database.GetDbConnection();
         if (connection.State == System.Data.ConnectionState.Open)
         {
             return new ConnectionLease(connection, ownsConnection: false);
@@ -211,9 +261,9 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
     }
 
     /// <summary>Closes the connection only if this probe opened it.</summary>
-    private readonly struct ConnectionLease(NpgsqlConnection connection, bool ownsConnection) : IAsyncDisposable
+    private readonly struct ConnectionLease(DbConnection connection, bool ownsConnection) : IAsyncDisposable
     {
-        public NpgsqlConnection Connection { get; } = connection;
+        public DbConnection Connection { get; } = connection;
 
         public async ValueTask DisposeAsync()
         {
@@ -224,30 +274,38 @@ public sealed partial class NpgsqlReadinessFactProbe : IReadinessFactProbe, IMig
         }
     }
 
-    private static async Task<bool> RelationExistsAsync(
-        NpgsqlConnection connection, string schema, string table, CancellationToken ct)
+    private async Task<bool> RelationExistsAsync(
+        DbConnection connection, string schema, string table, CancellationToken ct)
     {
-        await using var command = new NpgsqlCommand(
+        await using var command = connection.CreateCommand();
+        command.CommandText = IsSql
+            ? """
+            SELECT CASE WHEN EXISTS (
+                SELECT 1 FROM information_schema.tables
+                WHERE table_schema = @schema AND table_name = @table
+            ) THEN 1 ELSE 0 END
             """
+            : """
             SELECT EXISTS (
                 SELECT 1 FROM information_schema.tables
                 WHERE table_schema = @schema AND table_name = @table
             )
-            """, connection);
-        command.Parameters.AddWithValue("schema", schema);
-        command.Parameters.AddWithValue("table", table);
+            """;
+        command.AddParam("schema", schema);
+        command.AddParam("table", table);
 
-        return await command.ExecuteScalarAsync(ct).ConfigureAwait(false) is true;
+        var result = await command.ExecuteScalarAsync(ct).ConfigureAwait(false);
+        return IsSql ? Convert.ToInt32(result) == 1 : result is true;
     }
 
-    private static string Quote(string identifier) => $"\"{identifier.Replace("\"", "\"\"")}\"";
+    private string Quote(string identifier) => KoreDb.QuoteIdent(identifier);
 
     private static string RequireIdentifier(string value, string parameterName)
     {
         if (string.IsNullOrWhiteSpace(value) || !IdentifierPattern().IsMatch(value))
         {
             throw new ArgumentException(
-                $"'{value}' is not a valid PostgreSQL identifier for a readiness probe.", parameterName);
+                $"'{value}' is not a valid SQL identifier for a readiness probe.", parameterName);
         }
         return value;
     }

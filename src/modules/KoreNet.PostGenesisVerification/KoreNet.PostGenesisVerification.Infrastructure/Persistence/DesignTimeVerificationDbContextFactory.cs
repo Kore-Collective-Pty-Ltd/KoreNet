@@ -15,7 +15,8 @@ public sealed class DesignTimeVerificationDbContextFactory : IDesignTimeDbContex
         var optionsBuilder = new DbContextOptionsBuilder<VerificationDbContext>();
 
         var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? "Host=localhost;Database=korenet_verification;Username=postgres;SSL Mode=Prefer";
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING");
 
         optionsBuilder.UseKoreDb(connectionString, npgsql: o =>
         {

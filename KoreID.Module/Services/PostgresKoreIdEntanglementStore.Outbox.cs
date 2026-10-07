@@ -1,6 +1,5 @@
 using System.Text.Json;
 using Common.Fabric.Messaging;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 

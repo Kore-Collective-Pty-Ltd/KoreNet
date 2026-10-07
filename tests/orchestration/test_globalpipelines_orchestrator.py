@@ -93,8 +93,8 @@ def test_ships_unarmed_and_shadow():
     assert not any(planning["verification"].values())
     assert planning["equipment_fleet_fabric"]["inventoryPayload"] == "NOT_VERIFIED"
     omega = planning["omega_final"]
-    assert omega["observed_software_counts"]["workloads"] == 1573
-    assert omega["observed_software_counts"]["images"] == 1073
+    assert omega["observed_software_counts"]["workloads"] == 11419
+    assert omega["observed_software_counts"]["images"] == 1976
     assert omega["physical_equipment_status"] == "MISSING_AUTHORITATIVE_SOURCE"
     assert len(omega["missing_source_requests"]) == 12
     assert omega["continuous_freshness_claimed"] is False

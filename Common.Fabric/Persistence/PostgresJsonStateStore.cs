@@ -3,7 +3,6 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 
@@ -29,7 +28,7 @@ internal sealed class PostgresJsonStateStore
         if (string.IsNullOrWhiteSpace(connectionString) || connectionString.StartsWith("${", StringComparison.Ordinal) || connectionString.StartsWith("#{", StringComparison.Ordinal))
         {
             connectionString = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
         }
 

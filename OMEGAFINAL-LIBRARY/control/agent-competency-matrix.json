@@ -1,5 +1,5 @@
 {
- "generated": "2026-09-29T19:36:37.506317+00:00",
+ "generated": "2026-10-06T15:52:07.360549+00:00",
  "agents": [
   {
    "Agent": "admiral-togo",
@@ -46,6 +46,19 @@
     "SECURITY_CRITICAL"
    ],
    "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "automation-architect",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
    "requiresPrivilegedTraining": true,
    "certification": "UNASSESSED"
   },
@@ -676,6 +689,45 @@
    "certification": "UNASSESSED"
   },
   {
+   "Agent": "omegafinal-certification-authority",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "omegafinal-librarian",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "omegafinal-training-director",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
    "Agent": "orchestrator",
    "toolCount": 23,
    "toolClasses": [
@@ -733,6 +785,19 @@
     "READ_ONLY"
    ],
    "requiresFinancialTraining": true,
+   "requiresPrivilegedTraining": true,
+   "certification": "UNASSESSED"
+  },
+  {
+   "Agent": "smart-contract-auditor",
+   "toolCount": 14,
+   "toolClasses": [
+    "CONTROLLED_WRITE",
+    "LOW_RISK_WRITE",
+    "PRIVILEGED",
+    "READ_ONLY"
+   ],
+   "requiresFinancialTraining": false,
    "requiresPrivilegedTraining": true,
    "certification": "UNASSESSED"
   },

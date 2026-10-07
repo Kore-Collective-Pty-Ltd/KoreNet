@@ -23,10 +23,14 @@ public class Program
         var logger = loggerFactory.CreateLogger<Program>();
         logger.LogInformation("KoreNet Data Reconciler v7.7.7 starting...");
 
-        var pgCs = Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        var pgCs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+            ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration.GetConnectionString("PostgreSQL")
-            ?? throw new InvalidOperationException("[RECONCILER] AZURE_POSTGRESQL_CONNECTION_STRING is required.");
+            ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("[RECONCILER] KORENET_SQL_CONNECTION_STRING (or legacy AZURE_POSTGRESQL_CONNECTION_STRING) is required.");
 
         var reportDir = Environment.GetEnvironmentVariable("RECONCILER_REPORT_DIR") ?? "./reports";
         Directory.CreateDirectory(reportDir);
