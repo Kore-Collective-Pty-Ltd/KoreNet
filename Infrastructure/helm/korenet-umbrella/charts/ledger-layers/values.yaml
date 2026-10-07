@@ -370,11 +370,6 @@ env:
       secretKeyRef:
         name: koreconfigsa
         key: REDIS_CONNECTION_STRING
-  - name: Redis__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: koreconfigsa
-        key: REDIS_CONNECTION_STRING
 livenessProbe: {}
 readinessProbe:
   httpGet:
