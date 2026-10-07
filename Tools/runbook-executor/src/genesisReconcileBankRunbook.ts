@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+
 export const GENESIS_RECONCILE_BANK_RUNBOOK_ID = 'RB-GENESIS-RECONCILE-BANK-001';
 
 export type GenesisReconcileBankResult = {
@@ -170,18 +172,30 @@ export async function dispatchGenesisReconcileBankRunbook(
     };
   }
 
+  const webhookBody = JSON.stringify({
+    webhookId: correlationId,
+    timestamp: new Date().toISOString(),
+    request,
+  });
+  // X-Webhook-Signature: sha256=<hex HMAC-SHA256 of raw body> — the format
+  // HmacWebhookSignatureValidator expects. Unsigned calls 401 once
+  // GENESIS_WEBHOOK_SECRET is set on the service; this pod reads the same
+  // key from korenet-secrets.
+  const webhookSecret = (process.env.GENESIS_WEBHOOK_SECRET ?? '').trim();
+  const webhookHeaders: Record<string, string> = { 'Content-Type': 'application/json' };
+  if (webhookSecret) {
+    webhookHeaders['X-Webhook-Signature'] =
+      `sha256=${createHmac('sha256', webhookSecret).update(webhookBody, 'utf8').digest('hex')}`;
+  }
+
   let webhookResponse: { ok: boolean; status: number; body: string };
   try {
     webhookResponse = await fetchJson(
       WEBHOOK_URL,
       {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          webhookId: correlationId,
-          timestamp: new Date().toISOString(),
-          request,
-        }),
+        headers: webhookHeaders,
+        body: webhookBody,
       },
       WEBHOOK_TIMEOUT_MS,
     );
