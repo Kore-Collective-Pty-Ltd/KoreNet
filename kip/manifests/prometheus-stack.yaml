@@ -49,10 +49,10 @@ spec:
         resources:
           requests:
             cpu: 200m
-            memory: 2Gi
+            memory: 4Gi
           limits:
             cpu: "2"
-            memory: 8Gi
+            memory: 16Gi
         livenessProbe:
           httpGet:
             path: /-/healthy
