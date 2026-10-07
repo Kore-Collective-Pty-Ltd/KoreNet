@@ -134,20 +134,29 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORE_LICK_HMAC_KEY
-            # FabricDb must be an MSSQL DSN when FABRIC_DB_PROVIDER=sqlserver —
-            # SqlClient crashes on the Npgsql "Host=" format (Keyword not
-            # supported: 'host') in VaultTransactionsController,
-            # TreasuryTransferService and the omegafinal read path.
+            # FabricDb carries an MSSQL DSN: FABRIC_DB_PROVIDER=sqlserver routes
+            # it into SqlClient, which crashes on the Npgsql "Host=" format
+            # (Keyword not supported: 'host') in VaultTransactionsController,
+            # TreasuryTransferService and the Movement* workers. PG paths use
+            # ConnectionStrings__PostgresConnection / *_PG_CONNECTION_STRING.
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-sql-connection
                   key: ConnectionStrings__FabricSqlDb
                   optional: true
+            # SentinelEscalationModule resolves SentinelDb -> FabricDb ->
+            # FabricSqlDb and refuses "Server=" DSNs. With FabricDb now MSSQL,
+            # SentinelDb must carry the Postgres DSN explicitly or startup
+            # throws "[DB-CONNECTION] PostgreSQL connection string is required
+            # for Sentinel escalation."
+            - name: ConnectionStrings__SentinelDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: postgres-connection-string
+                  optional: true
             # MSSQL flip — provider flag + Azure SQL system-of-record binding.
-            # Additive: the Postgres binding above is retained for PG mode and
-            # older images; the provider-flagged image resolves
-            # KORENET_SQL_CONNECTION_STRING first and ignores the PG string.
             - name: KORENET_DB_PROVIDER
               value: "sqlserver"
             - name: KORE_DB_PROVIDER
