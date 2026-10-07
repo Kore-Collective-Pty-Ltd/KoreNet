@@ -401,6 +401,27 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                             event = json.loads(
                                 bytes(b"".join(msg.body)).decode()
                             )
+                            # bankId scope guard: subscriptions are unfiltered
+                            # broadcasts, so every bank's agent sees every
+                            # event. An event claiming another bank must never
+                            # be forwarded as this bank's observation — and an
+                            # event with no bankId cannot be attributed at all.
+                            # Both complete here; nothing is misfiled.
+                            claimed = str(
+                                event.get("bankId") or ""
+                            ).strip().upper()
+                            if claimed and claimed != cfg.bank_key.upper():
+                                _state.events_received += 1
+                                await receiver.complete_message(msg)
+                                continue
+                            if not claimed:
+                                _state.events_received += 1
+                                _state.last_error = (
+                                    "event missing bankId; completed without "
+                                    "forwarding (unattributable)"
+                                )
+                                await receiver.complete_message(msg)
+                                continue
                             result = post_statement(
                                 cfg.ingestor_url, event,
                                 cfg.bank_key, cfg.node_id,
