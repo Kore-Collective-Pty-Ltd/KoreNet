@@ -353,12 +353,12 @@ class InvestecConnector(BankingRailConnector):
             "rail_payment_id": rail_payment_id,
             "amount": float(request.amount),
             "currency": request.currency,
-            "debtor_account": request.debtor_account,
+            "debtor_account": request.sender_account,
             "debtor_branch": INVESTEC_BRANCH,
-            "creditor_account": request.creditor_account,
-            "creditor_branch": getattr(request, "creditor_branch", ""),
-            "creditor_bic": request.creditor_bic or INVESTEC_BIC,
-            "reference": request.reference,
+            "creditor_account": request.beneficiary_account,
+            "creditor_branch": request.beneficiary_branch,
+            "creditor_bic": request.beneficiary_bic or INVESTEC_BIC,
+            "reference": request.payment_reference,
             "payment_type": "RTGS" if float(request.amount) >= 100_000 else "EFT",
             "initiated_at": datetime.now(timezone.utc).isoformat(),
         }
@@ -370,12 +370,13 @@ class InvestecConnector(BankingRailConnector):
         )
 
         response = PaymentResponse(
-            payment_id=request.payment_id,
+            kore_id=request.kore_id,
+            uetr=request.uetr,
             rail_payment_id=rail_payment_id,
             status=PaymentStatus.SUBMITTED if result["ok"] else PaymentStatus.FAILED,
+            rail_status="SUBMITTED" if result["ok"] else "FAILED",
             rail_type=self._rail_type,
-            bank_name=self.bank_name,
-            initiated_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(timezone.utc).isoformat(),
             raw_response=result["body"],
         )
 
@@ -402,18 +403,17 @@ class InvestecConnector(BankingRailConnector):
         status_map = {
             "COMPLETED": PaymentStatus.SETTLED,
             "PROCESSED": PaymentStatus.SETTLED,
-            "PENDING": PaymentStatus.PENDING,
+            "PENDING": PaymentStatus.PROCESSING,
             "PROCESSING": PaymentStatus.PROCESSING,
             "FAILED": PaymentStatus.FAILED,
             "DECLINED": PaymentStatus.REJECTED,
         }
         return PaymentResponse(
-            payment_id=rail_payment_id,
             rail_payment_id=rail_payment_id,
-            status=status_map.get(api_status.upper(), PaymentStatus.UNKNOWN),
+            status=status_map.get(api_status.upper(), PaymentStatus.PROCESSING),
+            rail_status=api_status,
             rail_type=self._rail_type,
-            bank_name=self.bank_name,
-            initiated_at=datetime.now(timezone.utc),
+            submitted_at=datetime.now(timezone.utc).isoformat(),
             raw_response=body,
         )
 
@@ -426,12 +426,12 @@ class InvestecConnector(BankingRailConnector):
         )
         body = result["body"]
         return SlipCapture(
-            payment_id=rail_payment_id,
-            rail_payment_id=rail_payment_id,
-            bank_reference=body.get("bank_reference", rail_payment_id),
-            slip_data=body,
-            captured_at=datetime.now(timezone.utc),
-            verified=result["ok"],
+            slip_type="RTGS_CONFIRMATION",
+            bank_name=self.bank_name,
+            confirmation_number=body.get("bank_reference", rail_payment_id),
+            reference_number=rail_payment_id,
+            raw_data=body if isinstance(body, dict) else {"raw": body},
+            capture_method="API",
         )
 
     def validate_beneficiary(
