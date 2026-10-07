@@ -1072,28 +1072,88 @@ def row_id(row):
     return str(row.get("id") or row.get("statement_id") or sha256(row)[:12])
 
 
+def _canon_val(v):
+    """Cross-driver value normalisation for reconciliation digests. psycopg2
+    and pyodbc serialise the same stored value differently (tz-aware vs naive
+    datetimes, bit->bool, numeric scale, uuid casing); compare the stored
+    value, not the driver's repr of it."""
+    if v is None:
+        return None
+    if isinstance(v, bool):
+        return "1" if v else "0"
+    if isinstance(v, datetime):
+        if v.tzinfo is not None:
+            v = v.astimezone(timezone.utc).replace(tzinfo=None)
+        return v.isoformat()
+    if isinstance(v, date):
+        return v.isoformat()
+    if isinstance(v, Decimal):
+        return format(v.normalize(), "f")
+    if isinstance(v, float):
+        return format(Decimal(str(v)).normalize(), "f")
+    if isinstance(v, (bytes, bytearray, memoryview)):
+        return bytes(v).hex()
+    return str(v)
+
+
 def canonical_digest(pg_conn, sql_conn, spec, resolved):
-    """Reconciliation digest: canonical sha256 over mapped columns, both sides."""
+    """Reconciliation digest: canonical sha256 over mapped columns, both
+    sides. Multi-source targets (payment_instructions is fed by both
+    canonical_payment and EscrowSettlements) are filtered to this spec's
+    natural keys, else every spec digests the union and mismatches."""
     src_schema, src_table = spec["source"].split(".", 1)
     tgt_schema, tgt_table = spec["target"].split(".", 1)
     mapping = resolved[0]
-    scols = [mapping[c] for c in sorted(mapping)]
+    tcols = [c for c in sorted(mapping)]
+    scols = [mapping[c] for c in tcols]
+    tgt_meta = sql_columns(sql_conn, tgt_schema, tgt_table)
     with pg_conn.cursor() as cur:
         cur.execute(f'SELECT {", ".join(chr(34)+c+chr(34) for c in scols)} '
                     f'FROM "{src_schema}"."{src_table}" ORDER BY 1')
-        src_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
-    tcols = [c for c in sorted(mapping)]
+        src_rows = [tuple(r) for r in cur.fetchall()]
     cur = sql_conn.cursor()
     cur.execute(f"SELECT {', '.join('[' + c + ']' for c in tcols)} "
                 f"FROM [{tgt_schema}].[{tgt_table}] ORDER BY 1")
-    tgt_rows = [tuple(str(v) for v in r) for r in cur.fetchall()]
+    tgt_rows = [tuple(r) for r in cur.fetchall()]
+
+    nks = spec.get("naturalKey") or []
+    if len(nks) == 1 and nks[0] in mapping:
+        nk_pos = tcols.index(nks[0])
+        nk_src = mapping[nks[0]]
+        ml = tgt_meta.get(nks[0], {}).get("max_length") or 0
+        with pg_conn.cursor() as cur:
+            cur.execute(f'SELECT "{nk_src}" FROM "{src_schema}"."{src_table}"')
+            src_nk = {(str(r[0])[:ml] if ml > 0 and isinstance(r[0], str)
+                       else str(r[0])) for r in cur.fetchall()}
+        tgt_rows = [r for r in tgt_rows
+                    if (str(r[nk_pos]) if r[nk_pos] is not None else "None")
+                    in src_nk]
+
+    # source side: apply the same stored-form transforms the insert applied
+    # (nullable "" -> NULL, max-length truncation), then normalise both sides
+    src_norm = []
+    for r in src_rows:
+        vals = []
+        for i, v in enumerate(r):
+            meta = tgt_meta.get(tcols[i], {})
+            if v == "" and meta.get("nullable"):
+                v = None
+            elif isinstance(v, str):
+                ml = meta.get("max_length")
+                if ml and ml > 0 and len(v) > ml:
+                    v = v[:ml]
+            vals.append(_canon_val(v))
+        src_norm.append(tuple(vals))
+    tgt_norm = [tuple(_canon_val(v) for v in r) for r in tgt_rows]
+    src_norm.sort()
+    tgt_norm.sort()
     return {
-        "sourceRows": len(src_rows), "targetRows": len(tgt_rows),
-        "sourceSha256": hashlib.sha256(canonical(src_rows)).hexdigest(),
-        "targetSha256": hashlib.sha256(canonical(tgt_rows)).hexdigest(),
-        "match": len(src_rows) == len(tgt_rows)
-                 and hashlib.sha256(canonical(src_rows)).hexdigest()
-                 == hashlib.sha256(canonical(tgt_rows)).hexdigest(),
+        "sourceRows": len(src_norm), "targetRows": len(tgt_norm),
+        "sourceSha256": hashlib.sha256(canonical(src_norm)).hexdigest(),
+        "targetSha256": hashlib.sha256(canonical(tgt_norm)).hexdigest(),
+        "match": len(src_norm) == len(tgt_norm)
+                 and hashlib.sha256(canonical(src_norm)).hexdigest()
+                 == hashlib.sha256(canonical(tgt_norm)).hexdigest(),
     }
 
 
