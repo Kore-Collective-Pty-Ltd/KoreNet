@@ -218,6 +218,28 @@
           ]
         }
       }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": ""
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET"
+      },
+      "fleetToolsBaseUrl": {
+        "type": "String",
+        "defaultValue": "http://korenet-api"
+      },
+      "teamsWebhookUrl": {
+        "type": "SecureString",
+        "defaultValue": ""
+      }
     }
   },
   "parameters": {

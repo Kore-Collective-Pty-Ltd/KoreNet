@@ -1,0 +1,339 @@
+{
+  "id": "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/korenetprod/providers/Microsoft.Logic/workflows/la-ncd-issuance-orchestrator",
+  "location": "eastus",
+  "name": "la-ncd-issuance-orchestrator",
+  "properties": {
+    "accessEndpoint": "https://prod-90.eastus.logic.azure.com:443/workflows/4307cf29ad58464d8edf5f72b6760995",
+    "changedTime": "2025-12-18T13:13:52.2449476Z",
+    "createdTime": "2025-12-18T13:13:52.2510639Z",
+    "definition": {
+      "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+      "actions": {
+        "Build_Funding_Instruction": {
+          "inputs": {
+            "amount": "@triggerBody()?['TOTAL_PROGRAM_AMOUNT']",
+            "beneficiaryBank": "@triggerBody()?['ISSUING_BANK_LEGAL_NAME']",
+            "currency": "@triggerBody()?['FIRST_TRANCHE_CURRENCY']",
+            "instructionType": "FUNDING",
+            "sourceRestriction": "CLIENT_LOCAL_TREASURY_ONLY"
+          },
+          "runAfter": {
+            "Validate_Request": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose"
+        },
+        "Build_Issuance_Instruction": {
+          "inputs": {
+            "amount": "@triggerBody()?['TOTAL_PROGRAM_AMOUNT']",
+            "beneficiary": "@triggerBody()?['PRIMARY_BENEFICIARY_NAME']",
+            "certificateType": "@triggerBody()?['CERTIFICATE_TYPE']",
+            "currency": "@triggerBody()?['FIRST_TRANCHE_CURRENCY']",
+            "deliveryMethod": "@triggerBody()?['DELIVERY_METHOD']",
+            "instructionType": "ISSUANCE",
+            "isinMode": "@triggerBody()?['ISIN_MODE']"
+          },
+          "runAfter": {
+            "Build_Funding_Instruction": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose"
+        },
+        "Initialize_Policy": {
+          "inputs": {
+            "variables": [
+              {
+                "name": "policy",
+                "type": "object",
+                "value": {
+                  "allowedCurrencies": [
+                    "USD",
+                    "EUR",
+                    "GBP",
+                    "ZAR"
+                  ],
+                  "allowedDeliveryMethods": [
+                    "INTRABANK_BOOK_ENTRY",
+                    "SWIFT_MT540",
+                    "CLEARSTREAM",
+                    "EUROCLEAR"
+                  ],
+                  "allowedISINModes": [
+                    "DEDICATED",
+                    "COMMON"
+                  ],
+                  "allowedRails": [
+                    "INTRABANK_TREASURY_JOURNAL",
+                    "SWIFT_MT202_COV",
+                    "SWIFT_MT103_TREASURY"
+                  ]
+                }
+              }
+            ]
+          },
+          "runAfter": {},
+          "type": "InitializeVariable"
+        },
+        "Response": {
+          "inputs": {
+            "body": {
+              "fundingInstruction": "@outputs('Build_Funding_Instruction')",
+              "issuanceInstruction": "@outputs('Build_Issuance_Instruction')",
+              "policyEndpoint": "https://appcfg-korenet-ncd-prod.azconfig.io",
+              "status": "SUCCESS"
+            },
+            "statusCode": 200
+          },
+          "kind": "Http",
+          "runAfter": {
+            "Build_Issuance_Instruction": [
+              "Succeeded"
+            ]
+          },
+          "type": "Response"
+        },
+        "Validate_Request": {
+          "inputs": {
+            "isValid": true,
+            "violations": []
+          },
+          "runAfter": {
+            "Initialize_Policy": [
+              "Succeeded"
+            ]
+          },
+          "type": "Compose"
+        }
+      },
+      "contentVersion": "1.0.0.0",
+      "outputs": {},
+      "parameters": {
+        "webhookSignEndpoint": {
+          "type": "String",
+          "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign"
+        },
+        "webhookSignFunctionKey": {
+          "type": "String",
+          "defaultValue": ""
+        },
+        "webhookSignSecretName": {
+          "type": "String",
+          "defaultValue": "GENESIS_WEBHOOK_SECRET"
+        }
+      },
+      "triggers": {
+        "manual": {
+          "inputs": {
+            "schema": {
+              "properties": {
+                "CERTIFICATE_TYPE": {
+                  "type": "string"
+                },
+                "DELIVERY_METHOD": {
+                  "type": "string"
+                },
+                "FIRST_TRANCHE_CURRENCY": {
+                  "type": "string"
+                },
+                "ISIN_MODE": {
+                  "type": "string"
+                },
+                "ISSUING_BANK_LEGAL_NAME": {
+                  "type": "string"
+                },
+                "PRIMARY_BENEFICIARY_NAME": {
+                  "type": "string"
+                },
+                "TOTAL_PROGRAM_AMOUNT": {
+                  "type": "number"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "kind": "Http",
+          "type": "Request"
+        }
+      }
+    },
+    "endpointsConfiguration": {
+      "connector": {
+        "outgoingIpAddresses": [
+          {
+            "address": "40.71.249.139"
+          },
+          {
+            "address": "40.71.249.205"
+          },
+          {
+            "address": "40.114.40.132"
+          },
+          {
+            "address": "40.71.11.80/28"
+          },
+          {
+            "address": "40.71.15.160/27"
+          },
+          {
+            "address": "52.188.157.160"
+          },
+          {
+            "address": "20.88.153.176/28"
+          },
+          {
+            "address": "20.88.153.192/27"
+          },
+          {
+            "address": "52.151.221.184"
+          },
+          {
+            "address": "52.151.221.119"
+          }
+        ]
+      },
+      "workflow": {
+        "accessEndpointIpAddresses": [
+          {
+            "address": "4.156.26.80"
+          },
+          {
+            "address": "4.156.25.14"
+          },
+          {
+            "address": "4.156.25.189"
+          },
+          {
+            "address": "20.242.168.44"
+          },
+          {
+            "address": "4.156.241.183"
+          },
+          {
+            "address": "4.156.243.174"
+          },
+          {
+            "address": "4.156.242.86"
+          },
+          {
+            "address": "4.156.243.165"
+          },
+          {
+            "address": "52.224.145.162"
+          },
+          {
+            "address": "4.156.242.96"
+          },
+          {
+            "address": "4.156.243.173"
+          },
+          {
+            "address": "4.156.241.195"
+          },
+          {
+            "address": "4.156.242.97"
+          },
+          {
+            "address": "4.156.242.26"
+          },
+          {
+            "address": "4.156.242.13"
+          },
+          {
+            "address": "172.212.37.35"
+          }
+        ],
+        "outgoingIpAddresses": [
+          {
+            "address": "52.226.216.187"
+          },
+          {
+            "address": "40.76.148.50"
+          },
+          {
+            "address": "20.84.29.18"
+          },
+          {
+            "address": "40.76.174.39"
+          },
+          {
+            "address": "4.156.27.7"
+          },
+          {
+            "address": "4.156.28.117"
+          },
+          {
+            "address": "4.156.25.188"
+          },
+          {
+            "address": "20.242.168.24"
+          },
+          {
+            "address": "4.156.241.165"
+          },
+          {
+            "address": "4.156.243.170"
+          },
+          {
+            "address": "4.156.242.49"
+          },
+          {
+            "address": "4.156.243.164"
+          },
+          {
+            "address": "52.224.145.30"
+          },
+          {
+            "address": "4.156.242.92"
+          },
+          {
+            "address": "4.156.243.172"
+          },
+          {
+            "address": "4.156.241.191"
+          },
+          {
+            "address": "4.156.241.47"
+          },
+          {
+            "address": "4.156.241.229"
+          },
+          {
+            "address": "4.156.242.12"
+          },
+          {
+            "address": "172.212.32.196"
+          }
+        ]
+      }
+    },
+    "parameters": {
+      "webhookSignEndpoint": {
+        "type": "String",
+        "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
+        "metadata": {
+          "description": "Shared webhook signing oracle endpoint"
+        }
+      },
+      "webhookSignFunctionKey": {
+        "type": "String",
+        "defaultValue": "",
+        "metadata": {
+          "description": "Function key for the signing oracle (wired via app setting)"
+        }
+      },
+      "webhookSignSecretName": {
+        "type": "String",
+        "defaultValue": "GENESIS_WEBHOOK_SECRET",
+        "metadata": {
+          "description": "Environment variable name on the signing function holding the HMAC secret"
+        }
+      }
+    },
+    "provisioningState": "Succeeded",
+    "state": "Enabled",
+    "version": "08584355432532679588"
+  },
+  "type": "Microsoft.Logic/workflows"
+}
