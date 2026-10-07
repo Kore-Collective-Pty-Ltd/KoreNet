@@ -140,6 +140,11 @@ env:
     value: 'true'
   - name: GENESIS_LOCAL_AUDIT_PATH
     value: /data/audit
+  - name: GENESIS_WEBHOOK_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: GENESIS_WEBHOOK_SECRET
   - name: LICK_AUDIT_ENABLED
     value: 'true'
   - name: UV_ENABLED
