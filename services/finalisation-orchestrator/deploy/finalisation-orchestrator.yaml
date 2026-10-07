@@ -63,7 +63,7 @@ spec:
       serviceAccountName: finalisation-orchestrator
       containers:
         - name: orchestrator
-          image: korenetsacr.azurecr.io/finalisation-orchestrator@sha256:c83daf6616564cf60206db00ad43fe5f545c81ad4b3a17b0b50132829d24f98a
+          image: korenetsacr.azurecr.io/finalisation-orchestrator@sha256:9ba9ed3d25f9afb41862221074afd09530c64f7b2b823bb02807790ae35c8092
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
