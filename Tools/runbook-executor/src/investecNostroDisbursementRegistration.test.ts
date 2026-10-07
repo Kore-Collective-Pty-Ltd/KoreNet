@@ -21,7 +21,7 @@ const LEGS: LegSpec[] = [
   {
     runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
-    script: 'Scripts/rb_investec_sbsa_bw_maiden_samos_001.py',
+    script: 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777',
     beneficiaryAccount: '10277185279',
     beneficiaryBic: 'SBZAZAJJ',
@@ -31,7 +31,7 @@ const LEGS: LegSpec[] = [
   {
     runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
-    script: 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
+    script: 'Scripts/rb_stdbank_capitec_kore_collective_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777',
     beneficiaryAccount: '1560706447',
     beneficiaryBic: 'CABLZAJJ',
@@ -41,7 +41,7 @@ const LEGS: LegSpec[] = [
   {
     runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
-    script: 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+    script: 'Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777',
     beneficiaryAccount: '63143136273',
     beneficiaryBic: 'FIRNZAJJ',
@@ -87,8 +87,9 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
         confirmationPhraseRequired: true,
         failClosed: true,
       });
-      expect(spec.scope.sourceNostroAccount).toBe('50023258486');
-      expect(spec.scope.sourceVaultId).toBe('kcsa_vault');
+      expect(spec.scope.sourceNostroAccount).toBe('421058796');
+      expect(spec.scope.sourceVaultId).toBe('STANDBANK_ZAR_CORRIDOR');
+      expect(spec.scope.sourcePairingId).toBe('PAIR-OMG777-SB-NOSTRO-001');
       expect(spec.scope.amount).toBe('7777777.77');
       expect(spec.scope.currency).toBe('ZAR');
       expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
@@ -105,6 +106,9 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
       expect(src).toContain(`RUNBOOK = "${leg.runbookId}"`);
       expect(src).toContain('"beneficiaryAccount": "' + leg.beneficiaryAccount + '"');
       expect(src).toContain('"beneficiaryBic": "' + leg.beneficiaryBic + '"');
+      expect(src).toContain('"sourceVaultId": "STANDBANK_ZAR_CORRIDOR"');
+      expect(src).toContain('"sourceNostroAccount": "421058796"');
+      expect(src).toContain('PAIR-OMG777-SB-NOSTRO-001');
       expect(src).toContain('"amount": "7777777.77"');
       expect(src).toContain("'INSTRUCTION_RECORDED'");
       expect(src).toContain("'PENDING_EVIDENCE'");
