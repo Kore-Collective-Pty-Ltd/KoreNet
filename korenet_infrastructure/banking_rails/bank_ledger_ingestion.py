@@ -49,6 +49,31 @@ try:
 except json.JSONDecodeError:
     BANK_AGENT_INTAKE_URLS = {}
 
+# Optional BIC -> canonical bankId overrides (``BANK_ID_BY_BIC`` JSON map).
+# bankId is stamped on every published + forwarded payload so consumers can
+# scope-match without parsing names. Resolution order: env map -> ledger-sync
+# profile -> BIC itself (always unique, always bank-issued — never anonymous).
+try:
+    BANK_ID_BY_BIC: dict[str, str] = {
+        k.upper(): v
+        for k, v in json.loads(os.environ.get("BANK_ID_BY_BIC", "") or "{}").items()
+    }
+except json.JSONDecodeError:
+    BANK_ID_BY_BIC = {}
+
+
+def _resolve_bank_id(bic: str) -> str:
+    bic_key = (bic or "").upper()
+    override = BANK_ID_BY_BIC.get(bic_key)
+    if override:
+        return override
+    try:
+        from .bank_profiles import profile_for
+
+        return profile_for(bic_key).bank_id
+    except Exception:  # noqa: BLE001 - unprofiled banks fall back to the BIC
+        return bic_key
+
 # Two-decimal money quantum (minor units). Instruments requiring more precision
 # must raise rather than silently truncate.
 _CENTS = Decimal("0.01")
@@ -467,6 +492,7 @@ class BankLedgerIngestor:
         correlation_id: str | None = None,
     ) -> IngestionResult:
         correlation_id = correlation_id or str(uuid.uuid4())
+        bank_id = _resolve_bank_id(bic)
 
         # FAIL CLOSED on a balance mismatch — never ingest an unbalanced ledger.
         if not statement.is_balanced():
@@ -479,6 +505,7 @@ class BankLedgerIngestor:
                 BANKING_RAIL_EVENTS_TOPIC,
                 {
                     "eventType": "ReconciliationMismatch",
+                    "bankId": bank_id,
                     "bic": bic,
                     "bankName": bank_name,
                     "statementId": statement.statement_id,
@@ -524,6 +551,7 @@ class BankLedgerIngestor:
                 BANKING_RAIL_EVENTS_TOPIC,
                 {
                     "eventType": event_type,
+                    "bankId": bank_id,
                     "bic": bic,
                     "bankName": bank_name,
                     "statementId": statement.statement_id,
@@ -554,6 +582,7 @@ class BankLedgerIngestor:
                     "externalReference": statement.statement_id,
                     "bankState": "BOOK",
                     "bankBic": bic,
+                    "bankId": bank_id,
                     # Deterministic per-entry values — the intake hashes these
                     # into the canonical identity. A fresh uuid/timestamp each
                     # pull turns a benign redelivery into an identity conflict.
@@ -577,6 +606,7 @@ class BankLedgerIngestor:
                     BANKING_RAIL_EVENTS_TOPIC,
                     {
                         "eventType": "BankAgentForwardFailed",
+                        "bankId": bank_id,
                         "bic": bic,
                         "bankName": bank_name,
                         "statementId": statement.statement_id,
@@ -596,6 +626,7 @@ class BankLedgerIngestor:
             BANKING_RAIL_EVENTS_TOPIC,
             {
                 "eventType": "StatementIngested",
+                "bankId": bank_id,
                 "bic": bic,
                 "bankName": bank_name,
                 "statementId": statement.statement_id,
