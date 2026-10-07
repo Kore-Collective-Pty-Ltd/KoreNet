@@ -19,6 +19,7 @@ import os
 import subprocess
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 import uuid
 from datetime import datetime, timezone
@@ -243,14 +244,33 @@ def _wire_alie(
 ) -> dict[str, Any]:
     alie_base = os.environ.get("ALIE_API_URL", "https://alie.korenet.cloud/api/v1").rstrip("/")
     objective = _build_alie_objective(addresses)
-    health_url = f"{alie_base}/telemetry/health"
-    objectives_url = f"{alie_base}/objectives"
+    parsed_base = urllib.parse.urlparse(alie_base)
+    alie_origin = f"{parsed_base.scheme}://{parsed_base.netloc}" if parsed_base.netloc else alie_base
+    health_candidates = [
+        f"{alie_base}/telemetry/health",
+        f"{alie_origin}/health",
+        f"{alie_origin}/api/health",
+    ]
+    objective_candidates = [
+        f"{alie_base}/objectives",
+        f"{alie_origin}/api/v1/objectives",
+        f"{alie_origin}/objectives",
+    ]
 
-    health_status, health_body, health_detail = _http_json("GET", health_url)
+    health_url = health_candidates[0]
+    health_status, health_body, health_detail = 0, None, "no candidate attempted"
+    for candidate in health_candidates:
+        status, body, detail = _http_json("GET", candidate)
+        if 200 <= status < 300:
+            health_url, health_status, health_body, health_detail = candidate, status, body, detail
+            break
+        if status != 0:
+            health_url, health_status, health_body, health_detail = candidate, status, body, detail
     health_ok = 200 <= health_status < 300
 
     live_result: dict[str, Any] = {
         "healthUrl": health_url,
+        "healthCandidates": health_candidates,
         "healthOk": health_ok,
         "healthStatus": health_status,
         "healthBody": health_body,
@@ -260,19 +280,32 @@ def _wire_alie(
     }
 
     if execute and health_ok:
-        idem_key = hashlib.sha256(f"{RUNBOOK_ID}|{correlation_id}|alie-objective".encode()).hexdigest()
-        headers = {"Idempotency-Key": idem_key[:64]}
-        post_status, post_body, post_detail = _http_json(
-            "POST",
-            objectives_url,
-            body=objective,
-            headers=headers,
-            timeout=60,
-        )
-        live_result["objectivePostStatus"] = post_status
-        live_result["objectivePostBody"] = post_body
-        live_result["objectivePostDetail"] = post_detail if post_status < 200 or post_status >= 300 else None
-        live_result["objectiveRegistered"] = 200 <= post_status < 300
+        objectives_url = None
+        for candidate in objective_candidates:
+            probe_status, _probe_body, _probe_detail = _http_json("GET", candidate)
+            if probe_status != 404 and probe_status != 0:
+                objectives_url = candidate
+                break
+        live_result["objectiveCandidates"] = objective_candidates
+        live_result["objectivesUrl"] = objectives_url
+        if objectives_url is None:
+            live_result["objectiveRegistered"] = False
+            live_result["skippedLive"] = True
+            live_result["note"] = "ALIE objectives endpoint not deployed on any candidate route; registration sealed as skipped"
+        else:
+            idem_key = hashlib.sha256(f"{RUNBOOK_ID}|{correlation_id}|alie-objective".encode()).hexdigest()
+            headers = {"Idempotency-Key": idem_key[:64]}
+            post_status, post_body, post_detail = _http_json(
+                "POST",
+                objectives_url,
+                body=objective,
+                headers=headers,
+                timeout=60,
+            )
+            live_result["objectivePostStatus"] = post_status
+            live_result["objectivePostBody"] = post_body
+            live_result["objectivePostDetail"] = post_detail if post_status < 200 or post_status >= 300 else None
+            live_result["objectiveRegistered"] = 200 <= post_status < 300
     elif execute and not health_ok:
         if skip_live:
             live_result["objectiveRegistered"] = False

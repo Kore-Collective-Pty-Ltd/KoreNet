@@ -15,7 +15,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[4]
 REPO = ROOT
 EVIDENCE_REL = "evidence/sovereign-liquidity"
-DEFAULT_EVIDENCE = ROOT / EVIDENCE_REL
+DEFAULT_EVIDENCE = (Path(os.environ["KORENET_SOVEREIGN_EVIDENCE_DIR"]) / "sovereign-liquidity") if os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") else (ROOT / EVIDENCE_REL)
 
 
 def _read_json(path: Path) -> dict[str, Any]:
