@@ -26,7 +26,7 @@ public sealed class ApprovalsController : ControllerBase
     [HttpPost]
     public async Task<IActionResult> RequestApproval([FromBody] RequestApprovalDto dto, CancellationToken ct)
     {
-        var actor = User.Identity?.Name ?? "api";
+        var actor = ResolveActor();
         var tenantId = ResolveTenantId(dto.TenantId, dto.RequestedBy ?? actor);
         var subjectId = dto.SubjectId == Guid.Empty ? Guid.CreateVersion7() : dto.SubjectId;
         var subjectType = dto.SubjectType ?? ApprovalSubjectType.TreasurySwiftRequest;
@@ -82,8 +82,8 @@ public sealed class ApprovalsController : ControllerBase
     [HttpPost("{id:guid}/approve")]
     public async Task<IActionResult> Approve(Guid id, [FromBody] ApprovalActionDto dto, CancellationToken ct)
     {
-        var actor = User.Identity?.Name ?? "api";
-        await _service.ApproveAsync(id, dto.ActorName ?? actor, actor, ct);
+        var actor = ResolveActor();
+        await _service.ApproveAsync(id, dto.ActorName ?? actor, actor, dto.Reason, ct);
         var queueItem = await _service.GetQueueItemAsync(id, ct);
         return Ok(queueItem);
     }
@@ -91,8 +91,8 @@ public sealed class ApprovalsController : ControllerBase
     [HttpPost("{id:guid}/reject")]
     public async Task<IActionResult> Reject(Guid id, [FromBody] ApprovalActionDto? dto, CancellationToken ct)
     {
-        var actor = User.Identity?.Name ?? "api";
-        await _service.RejectAsync(id, dto?.ActorName ?? actor, ct);
+        var actor = ResolveActor();
+        await _service.RejectAsync(id, dto?.ActorName ?? actor, dto?.Reason, ct);
         var queueItem = await _service.GetQueueItemAsync(id, ct);
         return Ok(queueItem);
     }
@@ -100,11 +100,20 @@ public sealed class ApprovalsController : ControllerBase
     [HttpPost("{id:guid}/cancel")]
     public async Task<IActionResult> Cancel(Guid id, CancellationToken ct)
     {
-        var actor = User.Identity?.Name ?? "api";
+        var actor = ResolveActor();
         await _service.CancelAsync(id, actor, ct);
         var queueItem = await _service.GetQueueItemAsync(id, ct);
         return Ok(queueItem);
     }
+
+    private string ResolveActor() =>
+        User.Identity?.Name
+        ?? User.FindFirst("preferred_username")?.Value
+        ?? User.FindFirst("unique_name")?.Value
+        ?? User.FindFirst("email")?.Value
+        ?? User.FindFirst("sub")?.Value
+        ?? User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value
+        ?? "api";
 
     private Guid ResolveTenantId(Guid? providedTenantId, string seed)
     {
@@ -154,4 +163,5 @@ public sealed class RequestPayloadDto
 public sealed class ApprovalActionDto
 {
     public string? ActorName { get; set; }
+    public string? Reason { get; set; }
 }
