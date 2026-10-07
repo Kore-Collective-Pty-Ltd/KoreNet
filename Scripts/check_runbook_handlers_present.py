@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INDEX = ROOT / "Tools" / "runbook-executor" / "src" / "index.ts"
+REGISTRY = ROOT / "Tools" / "runbook-executor" / "src" / "scriptRunbookRegistry.ts"
 DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 
 # Known handlers that resolve in the repo but are not copied into the image, so the
@@ -29,14 +30,7 @@ DOCKERFILE = ROOT / "Tools" / "runbook-executor" / "Dockerfile"
 # presence against the running image before any handler is spawned, so an entry here
 # is refused with a stated reason rather than failing as an opaque python exit code
 # after the confirmation phrase and PNR preflight have already been satisfied.
-KNOWN_NOT_IN_IMAGE = {
-    "Scripts/execute_godmode_autonomous_orchestrator.py",
-    "Scripts/execute_pnr_golive_arm_20260612.py",
-    "Scripts/force_lift_liquidity_blanket_quantum_sovereign.py",
-    "Scripts/verify_emp001_january_payroll_runbook.py",
-    "runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py",
-    "runbooks/RB-STRIPE-CARD-ISSUING-001.py",
-}
+KNOWN_NOT_IN_IMAGE: set[str] = set()
 
 # path.join(REPO_ROOT, 'Scripts', 'handler.py') -> Scripts/handler.py
 JOIN = re.compile(
@@ -85,6 +79,10 @@ def main() -> int:
         return 1
 
     handlers = sorted(referenced_handlers(INDEX.read_text(encoding="utf-8", errors="replace")))
+    if REGISTRY.exists():
+        # Generated runbookId -> script table used by the generic dispatcher.
+        reg_text = REGISTRY.read_text(encoding="utf-8", errors="replace")
+        handlers = sorted(set(handlers) | set(re.findall(r"'((?:Scripts|runbooks)/[^']+\.py)'", reg_text)))
     sources = copied_sources(DOCKERFILE.read_text(encoding="utf-8", errors="replace"))
 
     missing_repo = [h for h in handlers if not (ROOT / h).exists()]

@@ -55,6 +55,10 @@ ARTIFACTS = {
     "courses": ESTATE_DIR / "kore_academy_course_catalog.json",
     "exams": ESTATE_DIR / "kore_academy_exam_catalog.json",
     "certs": ESTATE_DIR / "kore_academy_certification_catalog.json",
+    "certgraph": ESTATE_DIR / "kore_academy_certification_graph.json",
+    "qbank": ESTATE_DIR / "kore_academy_question_bank.json",
+    "mockforms": ESTATE_DIR / "kore_academy_mock_exam_forms.json",
+    "curation": REPO_ROOT / "config" / "academy" / "question_curation.json",
     "omegafull": ESTATE_DIR / "omega_full_capability_manifest.json",
     "omegafinal": ESTATE_DIR / "omega_final_convergence_manifest.json",
     "audit": ESTATE_DIR / "master_quantum_sovereign_global_audit.json",
@@ -145,6 +149,34 @@ CREATE TABLE academy_exam (
 CREATE TABLE academy_certification (
   certification_id TEXT PRIMARY KEY, family TEXT, level TEXT, level_num INTEGER,
   title TEXT, course_id TEXT, exam_id TEXT, state TEXT, credential_service TEXT
+);
+CREATE TABLE academy_cert_edge (
+  src TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  dst TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  rel TEXT NOT NULL,
+  PRIMARY KEY (src, dst, rel)
+);
+CREATE TABLE academy_question (
+  question_id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES academy_course(course_id),
+  family TEXT, level TEXT, level_num INTEGER,
+  type TEXT, difficulty INTEGER, competency TEXT, objective TEXT,
+  module_refs TEXT, stem TEXT, options TEXT, answer TEXT,
+  explanation TEXT, fingerprint TEXT, signature TEXT,
+  curation_state TEXT, version TEXT
+);
+CREATE TABLE academy_curation (
+  question_id TEXT NOT NULL, fingerprint TEXT, action TEXT NOT NULL,
+  reviewer TEXT, decided_at TEXT, note TEXT
+);
+CREATE TABLE academy_mock_form (
+  form_id TEXT PRIMARY KEY,
+  certification_id TEXT NOT NULL
+    REFERENCES academy_certification(certification_id),
+  family TEXT, type TEXT, question_count INTEGER, time_limit_min INTEGER,
+  pass_mark_pct INTEGER, max_attempts INTEGER, cooldown_hours INTEGER,
+  pool_families TEXT, pool_max_level INTEGER, pool_size INTEGER,
+  pool_utilization_pct REAL, seed INTEGER, curation_state TEXT
 );
 CREATE TABLE omega_full_capability (
   module_id TEXT PRIMARY KEY, name TEXT, kind TEXT, category TEXT,
@@ -257,6 +289,34 @@ CREATE TABLE IF NOT EXISTS academy_certification (
   certification_id TEXT PRIMARY KEY, family TEXT, level TEXT, level_num INTEGER,
   title TEXT, course_id TEXT, exam_id TEXT, state TEXT, credential_service TEXT
 );
+CREATE TABLE IF NOT EXISTS academy_cert_edge (
+  src TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  dst TEXT NOT NULL REFERENCES academy_certification(certification_id),
+  rel TEXT NOT NULL,
+  PRIMARY KEY (src, dst, rel)
+);
+CREATE TABLE IF NOT EXISTS academy_question (
+  question_id TEXT PRIMARY KEY,
+  course_id TEXT NOT NULL REFERENCES academy_course(course_id),
+  family TEXT, level TEXT, level_num INTEGER,
+  type TEXT, difficulty INTEGER, competency TEXT, objective TEXT,
+  module_refs JSONB, stem TEXT, options JSONB, answer TEXT,
+  explanation TEXT, fingerprint TEXT, signature TEXT,
+  curation_state TEXT, version TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_curation (
+  question_id TEXT NOT NULL, fingerprint TEXT, action TEXT NOT NULL,
+  reviewer TEXT, decided_at TEXT, note TEXT
+);
+CREATE TABLE IF NOT EXISTS academy_mock_form (
+  form_id TEXT PRIMARY KEY,
+  certification_id TEXT NOT NULL
+    REFERENCES academy_certification(certification_id),
+  family TEXT, type TEXT, question_count INTEGER, time_limit_min INTEGER,
+  pass_mark_pct INTEGER, max_attempts INTEGER, cooldown_hours INTEGER,
+  pool_families JSONB, pool_max_level INTEGER, pool_size INTEGER,
+  pool_utilization_pct REAL, seed BIGINT, curation_state TEXT
+);
 CREATE TABLE IF NOT EXISTS omega_full_capability (
   module_id TEXT PRIMARY KEY, name TEXT, kind TEXT, category TEXT,
   family TEXT, path TEXT
@@ -290,11 +350,17 @@ STATE = "estate_module_state"
 # ---------------------------------------------------------------------------
 
 def _checks(audit: Dict[str, Any], dg: Dict[str, Any], cm: Dict[str, Any],
-            gaps: Dict[str, Any], ofn: Dict[str, Any]) -> List[Tuple]:
+            gaps: Dict[str, Any], ofn: Dict[str, Any],
+            certs: Dict[str, Any], certgraph: Dict[str, Any]) -> List[Tuple]:
     r = audit["reconciliation"]
     cov = audit["coveragePct"]
     agg = cm["aggregate"]
     ofc = ofn["counts"]
+    n_associate = sum(1 for c in certs["certifications"]
+                      if c.get("level") == "associate")
+    n_architect = sum(1 for c in certs["certifications"]
+                      if c.get("level") == "architect"
+                      and not c.get("capstone"))
 
     checks: List[Tuple] = [
         # ---- load integrity: relational row counts vs JSON list lengths
@@ -314,6 +380,12 @@ def _checks(audit: Dict[str, Any], dg: Dict[str, Any], cm: Dict[str, Any],
          "SELECT COUNT(*) FROM academy_exam", "__EXAMS__", "eq"),
         ("load.certifications", "certification tracks loaded",
          "SELECT COUNT(*) FROM academy_certification", "__CERTS__", "eq"),
+        ("load.cert_edges", "certification graph edges loaded",
+         "SELECT COUNT(*) FROM academy_cert_edge", "__CERTEDGES__", "eq"),
+        ("load.questions", "question-bank items loaded",
+         "SELECT COUNT(*) FROM academy_question", "__QUESTIONS__", "eq"),
+        ("load.mock_forms", "mock-exam form specs loaded",
+         "SELECT COUNT(*) FROM academy_mock_form", "__MOCKFORMS__", "eq"),
         ("load.omegafull", "omega_full capabilities loaded",
          "SELECT COUNT(*) FROM omega_full_capability", "__OMEGAFULL__", "eq"),
         ("load.omegafinal", "omega_final convergence rows loaded",
@@ -400,6 +472,10 @@ def _checks(audit: Dict[str, Any], dg: Dict[str, Any], cm: Dict[str, Any],
          "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT gap b, "
          "COUNT(*) o FROM estate_gap GROUP BY gap) t ON t.b=e.bucket "
          "WHERE e.dim='gap_type' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
+        ("dim.cert_rel.mismatch", "cert-edge rel distribution mismatches",
+         "SELECT COUNT(*) FROM expected_count e LEFT JOIN (SELECT rel b, "
+         "COUNT(*) o FROM academy_cert_edge GROUP BY rel) t ON t.b=e.bucket "
+         "WHERE e.dim='cert_rel' AND COALESCE(t.o,0)<>e.expected", 0, "eq"),
 
         # ---- coverage percentages
         ("coverage.documentation", "documentation coverage %",
@@ -482,6 +558,121 @@ def _checks(audit: Dict[str, Any], dg: Dict[str, Any], cm: Dict[str, Any],
          "convergence rows without a mechanism",
          "SELECT COUNT(*) FROM omega_final_convergence "
          "WHERE mechanism IS NULL OR mechanism=''", 0, "eq"),
+
+        # ---- certification pathway graph (directive §10: deps as data)
+        ("certgraph.dangling",
+         "cert edges referencing unknown certifications",
+         "SELECT COUNT(*) FROM academy_cert_edge e WHERE NOT EXISTS (SELECT 1 "
+         "FROM academy_certification c WHERE c.certification_id=e.src) OR "
+         "NOT EXISTS (SELECT 1 FROM academy_certification c WHERE "
+         "c.certification_id=e.dst)", 0, "eq"),
+        ("certgraph.isolated",
+         "certifications with no prerequisite edge at all",
+         "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
+         "(SELECT 1 FROM academy_cert_edge e WHERE e.src=c.certification_id "
+         "OR e.dst=c.certification_id)", 0, "eq"),
+        ("certgraph.roots",
+         "root certifications (no inbound edge; foundations)",
+         "SELECT COUNT(*) FROM academy_certification c WHERE NOT EXISTS "
+         "(SELECT 1 FROM academy_cert_edge e WHERE e.dst=c.certification_id)",
+         n_associate, "eq"),
+        ("certgraph.non_root_orphan",
+         "non-foundation certs lacking a prerequisite",
+         "SELECT COUNT(*) FROM academy_certification c WHERE c.level <> "
+         "'associate' AND NOT EXISTS (SELECT 1 FROM academy_cert_edge e "
+         "WHERE e.dst=c.certification_id)", 0, "eq"),
+        ("certgraph.capstone_gate",
+         "requires_any edges into KCERT-MASTER-ARCHITECT",
+         "SELECT COUNT(*) FROM academy_cert_edge WHERE rel='requires_any' "
+         "AND dst='KCERT-MASTER-ARCHITECT'", n_architect, "eq"),
+        ("certgraph.requires_any_targets",
+         "distinct requires_any targets (capstones only)",
+         "SELECT COUNT(DISTINCT dst) FROM academy_cert_edge WHERE "
+         "rel='requires_any'", 1, "eq"),
+        ("certgraph.self_loops", "cert edges from a cert to itself",
+         "SELECT COUNT(*) FROM academy_cert_edge WHERE src=dst", 0, "eq"),
+        ("certgraph.cycle",
+         "walks reaching depth cap => cycle present",
+         "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
+         "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
+         "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
+         "SELECT COUNT(*) FROM walk WHERE depth>=60", 0, "eq"),
+        ("certgraph.longest_path",
+         "longest prerequisite chain (edges, info)",
+         "WITH RECURSIVE walk(node, depth) AS (SELECT src, 1 FROM "
+         "academy_cert_edge UNION SELECT e.src, w.depth+1 FROM "
+         "academy_cert_edge e JOIN walk w ON e.dst=w.node WHERE w.depth<60) "
+         "SELECT COALESCE(MAX(depth),0) FROM walk", None, "eq"),
+
+        # ---- question bank (directive §12) and mock-exam forms (§13)
+        ("qbank.per_course_floor",
+         "courses below the 50-question floor",
+         "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
+         "GROUP BY course_id HAVING COUNT(*)<50)", 0, "eq"),
+        ("qbank.family_floor",
+         "certification domains below the 100-question floor",
+         "SELECT COUNT(*) FROM (SELECT family FROM academy_question "
+         "GROUP BY family HAVING COUNT(*)<100)", 0, "eq"),
+        ("qbank.duplicate_fingerprints",
+         "duplicate question fingerprints (semantic dup guard)",
+         "SELECT COUNT(*) FROM (SELECT fingerprint FROM academy_question "
+         "GROUP BY fingerprint HAVING COUNT(*)>1)", 0, "eq"),
+        ("qbank.dangling_course",
+         "questions referencing unknown courses",
+         "SELECT COUNT(*) FROM academy_question q WHERE NOT EXISTS "
+         "(SELECT 1 FROM academy_course c WHERE c.course_id=q.course_id)",
+         0, "eq"),
+        ("qbank.missing_tags",
+         "questions missing competency/objective tagging",
+         "SELECT COUNT(*) FROM academy_question WHERE competency IS NULL OR "
+         "competency='' OR objective IS NULL OR objective=''", 0, "eq"),
+        ("qbank.type_diversity",
+         "courses with fewer than 3 question types",
+         "SELECT COUNT(*) FROM (SELECT course_id FROM academy_question "
+         "GROUP BY course_id HAVING COUNT(DISTINCT type)<3)", 0, "eq"),
+        ("qbank.uncurated",
+         "questions awaiting curation review (info)",
+         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+         "'GENERATED_NEEDS_REVIEW'", None, "eq"),
+        ("qbank.exam_eligible",
+         "exam-eligible (curated-approved) questions (info)",
+         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+         "'CURATED_APPROVED'", None, "eq"),
+        ("curation.unauthorized_eligible",
+         "exam-eligible questions lacking a matching approved ledger "
+         "fingerprint",
+         "SELECT COUNT(*) FROM academy_question q WHERE q.curation_state="
+         "'CURATED_APPROVED' AND NOT EXISTS (SELECT 1 FROM academy_curation "
+         "c WHERE c.question_id=q.question_id AND c.fingerprint="
+         "q.fingerprint AND c.action='approved')", 0, "eq"),
+        ("curation.stale",
+         "questions whose approval fingerprint no longer matches (info)",
+         "SELECT COUNT(*) FROM academy_question WHERE curation_state="
+         "'CURATED_STALE_APPROVAL'", None, "eq"),
+        ("qbank.signature_collisions",
+         "per-course template-signature collisions (semantic dup surface, "
+         "info)",
+         "SELECT COUNT(*) FROM (SELECT course_id, signature FROM "
+         "academy_question GROUP BY course_id, signature HAVING COUNT(*)>5)",
+         None, "eq"),
+        ("forms.per_cert",
+         "certifications without exactly 5 exam forms",
+         "SELECT COUNT(*) FROM academy_certification c WHERE (SELECT "
+         "COUNT(*) FROM academy_mock_form f WHERE f.certification_id="
+         "c.certification_id)<>5", 0, "eq"),
+        ("forms.dangling_cert",
+         "forms referencing unknown certifications",
+         "SELECT COUNT(*) FROM academy_mock_form f WHERE NOT EXISTS "
+         "(SELECT 1 FROM academy_certification c WHERE c.certification_id="
+         "f.certification_id)", 0, "eq"),
+        ("forms.pool_insufficient",
+         "forms whose questionCount exceeds the tagged pool",
+         "SELECT COUNT(*) FROM academy_mock_form WHERE pool_size<"
+         "question_count", 0, "eq"),
+        ("forms.max_pool_utilization",
+         "highest pool draw ratio % (exposure protection, info)",
+         "SELECT ROUND(MAX(pool_utilization_pct),1) FROM academy_mock_form",
+         None, "eq"),
 
         # ---- OmegaFinal convergence counts (disjoint classes)
         ("convergence.deployed", "convergence deployed flag",
@@ -604,6 +795,10 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
     courses = artifacts["courses"]
     exams = artifacts["exams"]
     certs = artifacts["certs"]
+    certgraph = artifacts["certgraph"]
+    qbank = artifacts["qbank"]
+    mockforms = artifacts["mockforms"]
+    curation = artifacts["curation"]
     ofull = artifacts["omegafull"]
     ofin = artifacts["omegafinal"]
     audit = artifacts["audit"]
@@ -701,6 +896,40 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
              for c in certs["certifications"]],
         )
         cur.executemany(
+            "INSERT INTO academy_cert_edge VALUES (?,?,?)",
+            [(e["from"], e["to"], e["rel"]) for e in certgraph["edges"]],
+        )
+        cur.executemany(
+            "INSERT INTO academy_question VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [(q["questionId"], q["courseId"], q.get("family"), q.get("level"),
+              q.get("levelNum"), q.get("type"), q.get("difficulty"),
+              q.get("competency"), q.get("objective"),
+              json.dumps(q.get("moduleRefs") or []), q.get("stem"),
+              json.dumps(q.get("options") or []),
+              json.dumps(q.get("answer"))
+              if isinstance(q.get("answer"), (list, dict)) else q.get("answer"),
+              q.get("explanation"), q.get("fingerprint"), q.get("signature"),
+              q.get("curationState"), q.get("version"))
+             for q in qbank["questions"]],
+        )
+        cur.executemany(
+            "INSERT INTO academy_curation VALUES (?,?,?,?,?,?)",
+            [(d["questionId"], d.get("fingerprint"), d.get("action"),
+              d.get("reviewer"), d.get("decidedAt"), d.get("note"))
+             for d in curation.get("decisions", [])],
+        )
+        cur.executemany(
+            "INSERT INTO academy_mock_form VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+            [(f["formId"], f["certificationId"], f.get("family"),
+              f.get("type"), f.get("questionCount"), f.get("timeLimitMin"),
+              f.get("passMarkPct"), f.get("attemptPolicy", {}).get("maxAttempts"),
+              f.get("attemptPolicy", {}).get("cooldownHours"),
+              json.dumps(f.get("pool") or {}), f.get("pool", {}).get("maxLevelNum"),
+              f.get("poolSize"), f.get("poolUtilizationPct"), f.get("seed"),
+              f.get("curationState"))
+             for f in mockforms["forms"]],
+        )
+        cur.executemany(
             "INSERT INTO omega_full_capability VALUES (?,?,?,?,?,?)",
             [(c["moduleId"], c.get("name"), c.get("kind"), c.get("category"),
               c.get("family"), c.get("path"))
@@ -723,6 +952,8 @@ def build_db(db_path: Path, artifacts: Dict[str, Any]) -> None:
         ec += [("gap_severity", k, v)
                for k, v in gaps["counts"]["bySeverity"].items()]
         ec += [("gap_type", k, v) for k, v in gaps["counts"]["byGap"].items()]
+        ec += [("cert_rel", k, v)
+               for k, v in certgraph["counts"]["relTypes"].items()]
         cur.executemany("INSERT INTO expected_count VALUES (?,?,?)", ec)
 
         conn.commit()
@@ -734,6 +965,9 @@ def run_audit(db_path: Path, artifacts: Dict[str, Any]) -> Dict[str, Any]:
     reg, dg, cm = artifacts["registry"], artifacts["graph"], artifacts["matrix"]
     gaps, courses = artifacts["gaps"], artifacts["courses"]
     exams, certs = artifacts["exams"], artifacts["certs"]
+    certgraph = artifacts["certgraph"]
+    qbank = artifacts["qbank"]
+    mockforms = artifacts["mockforms"]
     ofull, ofin = artifacts["omegafull"], artifacts["omegafinal"]
     audit = artifacts["audit"]
 
@@ -746,6 +980,9 @@ def run_audit(db_path: Path, artifacts: Dict[str, Any]) -> Dict[str, Any]:
         "__COURSES__": len(courses["courses"]),
         "__EXAMS__": len(exams["exams"]),
         "__CERTS__": len(certs["certifications"]),
+        "__CERTEDGES__": len(certgraph["edges"]),
+        "__QUESTIONS__": len(qbank["questions"]),
+        "__MOCKFORMS__": len(mockforms["forms"]),
         "__OMEGAFULL__": len(ofull["capabilities"]),
         "__OMEGAFINAL__": len(ofin["convergence"]),
     }
@@ -753,7 +990,8 @@ def run_audit(db_path: Path, artifacts: Dict[str, Any]) -> Dict[str, Any]:
     conn = sqlite3.connect(str(db_path))
     results: List[Dict[str, Any]] = []
     try:
-        for cid, metric, sql, expected, cmp in _checks(audit, dg, cm, gaps, ofin):
+        for cid, metric, sql, expected, cmp in _checks(
+                audit, dg, cm, gaps, ofin, certs, certgraph):
             if isinstance(expected, str) and expected in subs:
                 expected = subs[expected]
             observed = conn.execute(sql).fetchone()[0]

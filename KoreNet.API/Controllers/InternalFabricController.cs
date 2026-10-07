@@ -1,5 +1,4 @@
 using Common.Fabric.Security;
-using Npgsql;
 using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
@@ -21,7 +20,7 @@ public class InternalFabricController : ControllerBase
     private readonly ILogger<InternalFabricController> _logger;
     private readonly IFabricFleetRouteStore _routeStore;
     private readonly IFabricTransactionStoreQueryService _queryService;
-    private readonly Npgsql.NpgsqlDataSource _dataSource;
+    private readonly DbDataSource _dataSource;
     private readonly string? _omegaFinalSqlCs;
     private readonly IConfiguration _configuration;
     private readonly Fabric.Data.Data.FabricDbContext _fabricDb;
@@ -30,7 +29,7 @@ public class InternalFabricController : ControllerBase
         ILogger<InternalFabricController> logger,
         IFabricFleetRouteStore routeStore,
         IFabricTransactionStoreQueryService queryService,
-        Npgsql.NpgsqlDataSource dataSource,
+        DbDataSource dataSource,
         IConfiguration configuration,
         Fabric.Data.Data.FabricDbContext fabricDb)
     {
@@ -190,11 +189,14 @@ public class InternalFabricController : ControllerBase
         {
             await using var conn = await _dataSource.OpenConnectionAsync();
             await using var cmd = conn.CreateCommand();
-            // postgres.execute binds a PG-only data source by design — no provider translation
-            cmd.CommandText = sql;
+            // Operation name is the external mcp-fabric-proxy contract; the data
+            // source is provider-neutral and KoreDb.Sql translates pg dialect
+            // when the active provider is SqlServer.
+            cmd.CommandText = KoreDb.Sql(sql, null, "korenet_persistence");
             cmd.CommandTimeout = 60;
+            var pi = 1;
             foreach (var p in parameters)
-                cmd.Parameters.Add(new Npgsql.NpgsqlParameter { Value = p ?? DBNull.Value });
+                cmd.AddParam($"@p{pi++}", p ?? DBNull.Value);
 
             var rowsAffected = await cmd.ExecuteNonQueryAsync();
 
@@ -491,20 +493,25 @@ public class InternalFabricController : ControllerBase
             return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, verdict = "UNKNOWN_SOURCE_TABLE", sourceTable, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
         var (_, srcSchema, srcTable, keyCols, isCrm) = srcMap;
 
-        // 2. live source row (Postgres)
+        // 2. live source row (configured provider — Postgres estate or the
+        //    consolidated Azure SQL store after cutover)
         var crmCs = isCrm ? NormalizePgConnectionString(_configuration["KORENET_CRM_PG_CONNECTION_STRING"]) : null;
+        var isSql = KoreDb.IsSqlServer(KoreDb.Provider(_configuration));
         Dictionary<string, object?>? sourceRow = null;
         string? sourceError = null;
         try
         {
             await using var pconn = crmCs is not null
-                ? new NpgsqlConnection(crmCs)
+                ? KoreDb.Create(crmCs)
                 : await _dataSource.OpenConnectionAsync();
             if (crmCs is not null) await pconn.OpenAsync();
             foreach (var kc in keyCols!)
             {
+                var keyCol = kc.Trim('"');
                 await using var pc = pconn.CreateCommand();
-                pc.CommandText = $"SELECT * FROM \"{srcSchema}\".\"{srcTable}\" WHERE CAST({kc} AS text) = @p0";
+                pc.CommandText = isSql
+                    ? $"SELECT * FROM [{srcSchema}].[{srcTable}] WHERE CONVERT(nvarchar(450), [{keyCol}]) = @p0"
+                    : $"SELECT * FROM \"{srcSchema}\".\"{srcTable}\" WHERE CAST({kc} AS text) = @p0";
                 pc.AddParam("p0", vaultPairId);
                 try
                 {
@@ -516,6 +523,7 @@ public class InternalFabricController : ControllerBase
                     }
                     break;
                 }
+                catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 207) { /* column variant absent — try next key col */ }
                 catch (Npgsql.PostgresException) { /* column variant absent — try next key col */ }
             }
         }

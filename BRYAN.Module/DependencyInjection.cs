@@ -13,6 +13,7 @@ public static class DependencyInjection
             configuration.GetConnectionString("BryanDb")
             ?? Environment.GetEnvironmentVariable("BRYAN_DB_CONNECTION_STRING")
             ?? configuration.GetConnectionString("FabricDb")
+            ?? KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
             ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
                 "BRYAN DB connection string required. Set ConnectionStrings:BryanDb or FABRIC_DB_CONNECTION_STRING.");

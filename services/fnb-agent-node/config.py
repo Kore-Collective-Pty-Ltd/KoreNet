@@ -170,6 +170,18 @@ class FnbNodeConfig:
     inward_confirmation_url: Optional[str] = None
     ici_webhook_secret: Optional[str] = None
 
+    # -- RTN (rail termination node) evidence forwarding --------------------
+    # This node IS the RTN for the FNB rail. Accepted ledger observations are
+    # classified and emitted to universal-settlement's settlement-callback
+    # surface as typed evidence envelopes (RTN_CREDIT_EVIDENCE etc.) so the
+    # settlement leg can converge on bank-side truth. Optional by config, on by
+    # default posture: when disabled or unclassified, the observation is still
+    # stored and forwarded — evidence is never fabricated.
+    universal_settlement_url: Optional[str] = None
+    rtn_evidence_path: str = "/api/settlement/callback/rtn"
+    rtn_callback_enabled: bool = True
+    rtn_callback_token: Optional[str] = None
+
     # ---------------------------------------------------------------- checks
     @property
     def oauth_credentials_present(self) -> bool:
@@ -258,6 +270,11 @@ class FnbNodeConfig:
             "enabled": self.enabled,
             "productionEnabled": self.production_enabled,
             "vaultPermissions": sorted(self.vault_permissions),
+            "rtn": {
+                "callbackEnabled": self.rtn_callback_enabled,
+                "evidencePath": self.rtn_evidence_path,
+                "universalSettlementUrl": self.universal_settlement_url,
+            },
         }
 
 
@@ -380,6 +397,15 @@ def load_config() -> FnbNodeConfig:
             ),
         ),
         ici_webhook_secret=_env("ICI_WEBHOOK_SECRET"),
+        universal_settlement_url=_env(
+            "UNIVERSAL_SETTLEMENT_URL",
+            default="http://universal-settlement.korenet.svc.cluster.local",
+        ).rstrip("/"),
+        rtn_evidence_path=_env(
+            "RTN_EVIDENCE_PATH", default="/api/settlement/callback/rtn"
+        ),
+        rtn_callback_enabled=_flag("RTN_CALLBACK_ENABLED", default=True),
+        rtn_callback_token=_env("RTN_CALLBACK_TOKEN"),
         enabled=_flag("FNB_NODE_ENABLED", default=True),
         production_enabled=_flag("FNB_PRODUCTION_ENABLED", default=False),
         vault_permissions=[

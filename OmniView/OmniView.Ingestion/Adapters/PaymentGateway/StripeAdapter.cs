@@ -9,7 +9,6 @@ using System.Threading.Tasks;
 using Dapper;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Npgsql;
 using OmniView.Core.Configuration;
 using OmniView.Core.Interfaces;
 using OmniView.Core.Models;

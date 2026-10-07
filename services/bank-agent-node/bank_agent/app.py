@@ -36,6 +36,7 @@ from bank_agent import __version__  # noqa: E402
 from bank_agent.config import NodeConfig, load_config  # noqa: E402
 from bank_agent.forward import post_statement  # noqa: E402
 from bank_agent.pairing import PairingGuard  # noqa: E402
+from bank_agent import rtn  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bank-agent")
@@ -72,10 +73,77 @@ class _State:
         self.last_event_at: Optional[str] = None
         self.last_error: Optional[str] = None
         self.sb_connected = False
+        # RTN (rail-termination-node) surface — classification + callback truth.
+        self.rtn_by_class: Dict[str, int] = {}
+        self.rtn_callbacks_ok = 0
+        self.rtn_callbacks_failed = 0
+        self.rtn_last_callback_at: Optional[str] = None
+        self.rtn_last_callback_error: Optional[str] = None
+        # instructionId/endToEndId -> latest observed RTN class
+        self.instructions: Dict[str, Dict[str, str]] = {}
 
 
 _state = _State()
 app = FastAPI(title="KoreNet Bank Agent Node", version=__version__)
+
+
+def _emit_rtn_evidence(
+    cfg: NodeConfig, event: Dict[str, Any], cid: str
+) -> Optional[Dict[str, Any]]:
+    """Classify the observation and, when it is evidence, emit the typed RTN
+    envelope to universal-settlement. Returns the classification plus the
+    callback result (or failure) — never raises, never fabricates."""
+    rtn_class, basis = rtn.classify_event(event)
+    _state.rtn_by_class[rtn_class] = _state.rtn_by_class.get(rtn_class, 0) + 1
+    envelope = rtn.build_evidence_envelope(
+        event, rtn_class, basis,
+        cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+    )
+    instruction_key = (
+        envelope["instructionId"] or envelope["endToEndId"]
+        or envelope["uetr"] or ""
+    )
+    if instruction_key:
+        _state.instructions[instruction_key] = {
+            "class": rtn_class,
+            "observedAt": envelope["observedAt"],
+            "correlationId": cid,
+        }
+    outcome: Dict[str, Any] = {
+        "rtnClass": rtn_class,
+        "classificationBasis": basis,
+        "instructionId": instruction_key or None,
+        "callback": "SKIPPED_NOT_EVIDENCE",
+    }
+    if rtn_class not in rtn.EVIDENCE_CLASSES:
+        return outcome
+    if not cfg.rtn_callback_enabled or not cfg.universal_settlement_url:
+        outcome["callback"] = "DISABLED"
+        return outcome
+    try:
+        result = rtn.post_rtn_evidence(
+            cfg.universal_settlement_url, cfg.rtn_evidence_path, envelope
+        )
+    except Exception as exc:
+        _state.rtn_callbacks_failed += 1
+        _state.rtn_last_callback_error = f"{type(exc).__name__}: {exc}"
+        logger.error("rtn callback failed cid=%s err=%s", cid, exc)
+        outcome["callback"] = "FAILED"
+        outcome["callbackError"] = str(exc)
+        return outcome
+    _state.rtn_last_callback_at = datetime.now(timezone.utc).isoformat()
+    if result["httpStatus"] in (200, 201, 202):
+        _state.rtn_callbacks_ok += 1
+        outcome["callback"] = "DELIVERED"
+    else:
+        _state.rtn_callbacks_failed += 1
+        _state.rtn_last_callback_error = (
+            f"universal-settlement {result['httpStatus']}: "
+            f"{result['callbackResponse'][:120]}"
+        )
+        outcome["callback"] = "REJECTED"
+        outcome["callbackHttpStatus"] = result["httpStatus"]
+    return outcome
 
 
 @app.get("/health")
@@ -133,6 +201,16 @@ def status() -> Dict[str, Any]:
             "topic": cfg.sb_topic,
             "subscription": cfg.sb_subscription,
             "universalSettlementUrl": cfg.universal_settlement_url,
+        },
+        "rtn": {
+            "callbackEnabled": cfg.rtn_callback_enabled,
+            "evidencePath": cfg.rtn_evidence_path,
+            "byClass": dict(_state.rtn_by_class),
+            "callbacksOk": _state.rtn_callbacks_ok,
+            "callbacksFailed": _state.rtn_callbacks_failed,
+            "lastCallbackAt": _state.rtn_last_callback_at,
+            "lastCallbackError": _state.rtn_last_callback_error,
+            "trackedInstructions": len(_state.instructions),
         },
         "counters": {
             "eventsReceived": _state.events_received,
@@ -200,9 +278,11 @@ async def receive_event(
     else:
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
     return JSONResponse(
         status_code=200 if ok else 502,
-        content={"correlationId": cid, "forwarded": ok, **result},
+        content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
+                 **result},
     )
 
 
@@ -280,9 +360,11 @@ async def ingest_ledger_event(
     else:
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
+    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
     return JSONResponse(
         status_code=200 if ok else 502,
-        content={"accepted": ok, "correlationId": cid, **result},
+        content={"accepted": ok, "correlationId": cid, "rtn": rtn_outcome,
+                 **result},
     )
 
 
@@ -319,10 +401,13 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                             event = json.loads(
                                 bytes(b"".join(msg.body)).decode()
                             )
-                            post_statement(
+                            result = post_statement(
                                 cfg.ingestor_url, event,
                                 cfg.bank_key, cfg.node_id,
                             )
+                            if result["httpStatus"] in (200, 201):
+                                _emit_rtn_evidence(cfg, event,
+                                                   str(uuid.uuid4()))
                             _state.events_received += 1
                             _state.events_forwarded += 1
                             _state.last_event_at = datetime.now(

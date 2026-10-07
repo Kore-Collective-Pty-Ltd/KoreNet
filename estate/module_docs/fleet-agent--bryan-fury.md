@@ -1,17 +1,17 @@
 # bryan-fury
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T00:04:08.845658+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00102 |
+| Module ID | KORE-MOD-00104 |
 | Kind | fleet-agent |
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/agents/bryan-fury.agent.md` |
-| Files / size | 1 / 12355 B |
+| Files / size | 1 / 13087 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/bryan-fury.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00102` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00104` for the full
 evidence map backing every truth state above.

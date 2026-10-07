@@ -140,7 +140,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task InsertAnomalyAsync(DetectedAnomaly anomaly, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"INSERT INTO sentinel_anomalies (anomaly_id, epoch_id, vault_id, anomaly_type, severity, status, description, detected_at, evidence_json)
@@ -161,7 +161,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task UpdateAnomalyAsync(DetectedAnomaly anomaly, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"UPDATE sentinel_anomalies SET status = @status, evidence_json = @evidence WHERE anomaly_id = @anomalyId", null, null);
@@ -173,7 +173,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<DetectedAnomaly?> GetAnomalyByIdAsync(string anomalyId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_anomalies WHERE anomaly_id = @anomalyId", null, null);
@@ -184,7 +184,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<List<DetectedAnomaly>> GetActiveAnomaliesAsync(string? epochId = null, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(epochId != null
@@ -204,7 +204,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<List<PendingTransaction>> GetPendingTransactionsForVaultAsync(string vaultId, string epochId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT evidence_json FROM sentinel_pending_transactions WHERE vault_id = @vaultId AND epoch_id = @epochId", null, null);
@@ -223,7 +223,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<TransactionState?> GetTransactionStateAsync(string transactionId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_transaction_states WHERE transaction_id = @txId", null, null);
@@ -234,7 +234,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<LockState?> GetLockStateAsync(string transactionId, string vaultId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_lock_states WHERE transaction_id = @txId AND vault_id = @vaultId", null, null);
@@ -246,7 +246,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<BalanceState?> GetBalanceStateAsync(string vaultId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC LIMIT 1", null, null);
@@ -273,7 +273,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task InsertOpsPackAsync(OpsPack pack, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"INSERT INTO sentinel_ops_packs (ops_pack_id, anomaly_id, created_at, pack_json)
@@ -287,7 +287,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<OpsPack?> GetOpsPackByIdAsync(string opsPackId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT pack_json FROM sentinel_ops_packs WHERE ops_pack_id = @opsPackId", null, null);
@@ -298,7 +298,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<List<OpsPack>> GetOpsPacksForAnomalyAsync(string anomalyId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT pack_json FROM sentinel_ops_packs WHERE anomaly_id = @anomalyId ORDER BY created_at DESC", null, null);
@@ -332,7 +332,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task InsertHumanGateRequestAsync(HumanGateRequest request, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"INSERT INTO sentinel_human_gate_requests (request_id, anomaly_id, is_approved, created_at, request_json)
@@ -347,7 +347,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task UpdateHumanGateRequestAsync(HumanGateRequest request, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"UPDATE sentinel_human_gate_requests SET is_approved = @isApproved, request_json = @requestJson WHERE request_id = @requestId", null, null);
@@ -359,7 +359,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<HumanGateRequest?> GetHumanGateRequestByIdAsync(string requestId, CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT request_json FROM sentinel_human_gate_requests WHERE request_id = @requestId", null, null);
@@ -370,7 +370,7 @@ namespace KoreNet.Sentinel.Services
 
         public async Task<List<HumanGateRequest>> GetPendingHumanGateRequestsAsync(CancellationToken ct = default)
         {
-            await using var conn = new Npgsql.DbConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql("SELECT request_json FROM sentinel_human_gate_requests WHERE is_approved = false ORDER BY created_at DESC", null, null);

@@ -1,14 +1,15 @@
+using System.Data.Common;
 using System.Text.Json;
 using KoreAudit.Core.Interfaces;
 using KoreAudit.Core.Models;
 using KoreAudit.Core.Services;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreAudit.Infrastructure;
 
 /// <summary>
-/// PRODUCTION: PostgreSQL-backed audit store.
+/// PRODUCTION: database-backed audit store (SqlServer default; PostgreSQL arm
+/// retained until WO-2026-1005 WS-07).
 /// Append-only hash-chained log stored in the korenet_fabric database.
 /// No in-memory fallback. Fails fast if the database is unreachable.
 /// </summary>
@@ -17,8 +18,9 @@ public sealed class PostgresAuditStore : IAuditStore
     private readonly string _connectionString;
     private readonly HashChainService _hashChain;
     private readonly ILogger<PostgresAuditStore> _logger;
+    private readonly bool _isSql = EcoDb.IsSqlServer;
 
-    private const string CreateTableSql = @"
+    private const string CreateTableSqlPg = @"
         CREATE TABLE IF NOT EXISTS audit_entries (
             event_id        TEXT        PRIMARY KEY,
             stream_id       TEXT        NOT NULL,
@@ -36,6 +38,27 @@ public sealed class PostgresAuditStore : IAuditStore
         CREATE INDEX IF NOT EXISTS idx_audit_entries_stream ON audit_entries (stream_id, sequence_number);
     ";
 
+    private const string CreateTableSqlServer = @"
+        IF OBJECT_ID(N'dbo.audit_entries', N'U') IS NULL
+        CREATE TABLE dbo.audit_entries (
+            event_id        NVARCHAR(64)    NOT NULL,
+            stream_id       NVARCHAR(256)   NOT NULL,
+            event_type      NVARCHAR(128)   NOT NULL,
+            payload         NVARCHAR(MAX)   NOT NULL,
+            payload_hash    NVARCHAR(128)   NOT NULL,
+            lick_signature  NVARCHAR(MAX)   NOT NULL,
+            lick_key_id     NVARCHAR(256)   NOT NULL,
+            sequence_number BIGINT          NOT NULL,
+            previous_hash   NVARCHAR(128)   NOT NULL,
+            entry_hash      NVARCHAR(128)   NOT NULL,
+            [timestamp]     DATETIMEOFFSET  NOT NULL DEFAULT SYSUTCDATETIME(),
+            correlation_id  NVARCHAR(256)   NULL,
+            CONSTRAINT PK_audit_entries PRIMARY KEY (event_id)
+        );
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_audit_entries_stream' AND object_id = OBJECT_ID(N'dbo.audit_entries'))
+        CREATE INDEX idx_audit_entries_stream ON dbo.audit_entries (stream_id, sequence_number);
+    ";
+
     public PostgresAuditStore(string connectionString, HashChainService hashChain, ILogger<PostgresAuditStore> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
@@ -46,10 +69,10 @@ public sealed class PostgresAuditStore : IAuditStore
 
     private async Task EnsureSchemaAsync()
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = EcoDb.Create(_connectionString);
         await conn.OpenAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = CreateTableSql;
+        cmd.CommandText = _isSql ? CreateTableSqlServer : CreateTableSqlPg;
         await cmd.ExecuteNonQueryAsync();
     }
 
@@ -57,7 +80,7 @@ public sealed class PostgresAuditStore : IAuditStore
         string payloadHash, string lickSignature, string lickKeyId, string? correlationId,
         CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = EcoDb.Create(_connectionString);
         await conn.OpenAsync(ct);
 
         await using var tx = await conn.BeginTransactionAsync(System.Data.IsolationLevel.Serializable, ct);
@@ -66,14 +89,20 @@ public sealed class PostgresAuditStore : IAuditStore
             // Get current sequence and previous hash for this stream under lock
             await using var seqCmd = conn.CreateCommand();
             seqCmd.Transaction = tx;
-            seqCmd.CommandText = @"
+            seqCmd.CommandText = _isSql
+                ? @"
+                SELECT TOP 1 sequence_number, entry_hash
+                FROM dbo.audit_entries WITH (UPDLOCK, HOLDLOCK)
+                WHERE stream_id = @streamId
+                ORDER BY sequence_number DESC"
+                : @"
                 SELECT sequence_number, entry_hash
                 FROM audit_entries
                 WHERE stream_id = @streamId
                 ORDER BY sequence_number DESC
                 LIMIT 1
                 FOR UPDATE";
-            seqCmd.Parameters.AddWithValue("streamId", streamId);
+            seqCmd.AddParam("streamId", streamId);
 
             long seq = 0;
             string prevHash = "genesis";
@@ -91,24 +120,32 @@ public sealed class PostgresAuditStore : IAuditStore
 
             await using var insertCmd = conn.CreateCommand();
             insertCmd.Transaction = tx;
-            insertCmd.CommandText = @"
+            insertCmd.CommandText = _isSql
+                ? @"
+                INSERT INTO dbo.audit_entries
+                    (event_id, stream_id, event_type, payload, payload_hash, lick_signature, lick_key_id,
+                     sequence_number, previous_hash, entry_hash, correlation_id)
+                VALUES
+                    (@eventId, @streamId, @eventType, @payload, @payloadHash, @lickSignature, @lickKeyId,
+                     @seq, @prevHash, @entryHash, @correlationId)"
+                : @"
                 INSERT INTO audit_entries
                     (event_id, stream_id, event_type, payload, payload_hash, lick_signature, lick_key_id,
                      sequence_number, previous_hash, entry_hash, correlation_id)
                 VALUES
                     (@eventId, @streamId, @eventType, @payload, @payloadHash, @lickSignature, @lickKeyId,
                      @seq, @prevHash, @entryHash, @correlationId)";
-            insertCmd.Parameters.AddWithValue("eventId", eventId);
-            insertCmd.Parameters.AddWithValue("streamId", streamId);
-            insertCmd.Parameters.AddWithValue("eventType", eventType);
-            insertCmd.Parameters.AddWithValue("payload", payload);
-            insertCmd.Parameters.AddWithValue("payloadHash", payloadHash);
-            insertCmd.Parameters.AddWithValue("lickSignature", lickSignature);
-            insertCmd.Parameters.AddWithValue("lickKeyId", lickKeyId);
-            insertCmd.Parameters.AddWithValue("seq", seq);
-            insertCmd.Parameters.AddWithValue("prevHash", prevHash);
-            insertCmd.Parameters.AddWithValue("entryHash", entryHash);
-            insertCmd.Parameters.AddWithValue("correlationId", (object?)correlationId ?? DBNull.Value);
+            insertCmd.AddParam("eventId", eventId);
+            insertCmd.AddParam("streamId", streamId);
+            insertCmd.AddParam("eventType", eventType);
+            insertCmd.AddParam("payload", payload);
+            insertCmd.AddParam("payloadHash", payloadHash);
+            insertCmd.AddParam("lickSignature", lickSignature);
+            insertCmd.AddParam("lickKeyId", lickKeyId);
+            insertCmd.AddParam("seq", seq);
+            insertCmd.AddParam("prevHash", prevHash);
+            insertCmd.AddParam("entryHash", entryHash);
+            insertCmd.AddParam("correlationId", (object?)correlationId ?? DBNull.Value);
             await insertCmd.ExecuteNonQueryAsync(ct);
 
             await tx.CommitAsync(ct);
@@ -137,16 +174,23 @@ public sealed class PostgresAuditStore : IAuditStore
 
     public async Task<AuditEntry?> GetEntryAsync(string eventId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = EcoDb.Create(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"
+        cmd.CommandText = _isSql
+            ? @"
+            SELECT event_id, stream_id, event_type, payload, payload_hash,
+                   lick_signature, lick_key_id, sequence_number, previous_hash,
+                   entry_hash, timestamp, correlation_id
+            FROM dbo.audit_entries
+            WHERE event_id = @eventId"
+            : @"
             SELECT event_id, stream_id, event_type, payload, payload_hash,
                    lick_signature, lick_key_id, sequence_number, previous_hash,
                    entry_hash, timestamp, correlation_id
             FROM audit_entries
             WHERE event_id = @eventId";
-        cmd.Parameters.AddWithValue("eventId", eventId);
+        cmd.AddParam("eventId", eventId);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) return null;
         return MapRow(reader);
@@ -154,17 +198,25 @@ public sealed class PostgresAuditStore : IAuditStore
 
     public async Task<IReadOnlyList<AuditEntry>> GetStreamAsync(string streamId, CancellationToken ct = default)
     {
-        await using var conn = new NpgsqlConnection(_connectionString);
+        await using var conn = EcoDb.Create(_connectionString);
         await conn.OpenAsync(ct);
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = @"
+        cmd.CommandText = _isSql
+            ? @"
+            SELECT event_id, stream_id, event_type, payload, payload_hash,
+                   lick_signature, lick_key_id, sequence_number, previous_hash,
+                   entry_hash, timestamp, correlation_id
+            FROM dbo.audit_entries
+            WHERE stream_id = @streamId
+            ORDER BY sequence_number"
+            : @"
             SELECT event_id, stream_id, event_type, payload, payload_hash,
                    lick_signature, lick_key_id, sequence_number, previous_hash,
                    entry_hash, timestamp, correlation_id
             FROM audit_entries
             WHERE stream_id = @streamId
             ORDER BY sequence_number";
-        cmd.Parameters.AddWithValue("streamId", streamId);
+        cmd.AddParam("streamId", streamId);
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         var result = new List<AuditEntry>();
         while (await reader.ReadAsync(ct))
@@ -172,7 +224,7 @@ public sealed class PostgresAuditStore : IAuditStore
         return result;
     }
 
-    private static AuditEntry MapRow(NpgsqlDataReader r) => new()
+    private static AuditEntry MapRow(DbDataReader r) => new()
     {
         EventId = r.GetString(0),
         StreamId = r.GetString(1),

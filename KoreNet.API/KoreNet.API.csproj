@@ -179,8 +179,5 @@
     </ItemGroup>
   </Target>
   <ItemGroup>
-    <Compile Remove="Migrations\PostgreSql\**\*.cs" />
-    <Compile Remove="Migrations\KoreNet\PostgreSql\**\*.cs" />
-    <Compile Remove="Data\Migrations\PostgreSql\**\*.cs" />
   </ItemGroup>
 </Project>

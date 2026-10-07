@@ -1,3 +1,9 @@
+// SUPERSEDED POST-CUTOVER (2026-10-06): this was a one-off PG-era
+// remediation job that ran inside the mcp-postgres pod against the
+// legacy fabric Postgres store. Its work is complete and migrated;
+// the MSSQL authority does not carry ledger.ledger_accounts.
+// Retained for audit history — do NOT re-run against the
+// post-cutover authority without a schema remap.
 // KoreNet OMEGA777 US-estate nostro materialisation — ALLOC-178 (Joy Hughes, 2B USD).
 // Runs inside the mcp-postgres pod (MCP data-source interface) using its own
 // POSTGRES_CONNECTION_STRING. One transaction per unit of work; idempotent.

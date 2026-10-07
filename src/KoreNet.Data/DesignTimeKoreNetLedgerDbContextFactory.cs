@@ -9,6 +9,7 @@ public class DesignTimeKoreNetLedgerDbContextFactory : IDesignTimeDbContextFacto
     public KoreNetLedgerDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_LEDGER_DB_CONNECTION")
+            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
             ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException("Set KORENET_LEDGER_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
         var optionsBuilder = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()

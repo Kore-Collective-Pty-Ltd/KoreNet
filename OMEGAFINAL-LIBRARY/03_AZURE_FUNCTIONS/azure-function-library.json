@@ -1,6 +1,6 @@
 {
- "generated": "2026-09-29T19:35:30.786925+00:00",
- "itemCount": 5,
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 11,
  "note": "Most 'functions' in repo are .NET modules/functions-as-code, not deployed Function Apps.",
  "items": [
   {
@@ -12,9 +12,81 @@
    "Version": "0.0.0",
    "Status": "DEPLOYED",
    "CertificationStatus": "DEPLOYED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [],
    "Runtime": "functionapp,linux"
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-3ED3BAC09BA6",
+   "Name": "korenet-canonical-func",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "Azure:korenetprod/Microsoft.Web/sites/korenet-canonical-func",
+   "Version": "0.0.0",
+   "Status": "DEPLOYED",
+   "CertificationStatus": "DEPLOYED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "Runtime": "functionapp,dotnet-isolated,net10,consumption eastus2",
+   "FunctionCount": 63,
+   "Evidence": "az functionapp function list 2026-10-06; api-health POST verified live"
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-200C1346B1FC",
+   "Name": "korenet-ksscp-func",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "Azure:korenetprod/Microsoft.Web/sites/korenet-ksscp-func",
+   "Version": "0.0.0",
+   "Status": "DEPLOYED",
+   "CertificationStatus": "DEPLOYED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [],
+   "Runtime": "functionapp,dotnet-isolated,net10,consumption eastus2",
+   "FunctionCount": 13,
+   "Evidence": "az functionapp function list 2026-10-06; 13 Ksscp* functions registered"
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-107AAA07A42E",
+   "Name": "units",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/wave-001-params/units/credentiallifecycle-host.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-0C32490CF5E0",
+   "Name": "units",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/wave-001-params/units/korenet-platform-host.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-049DC88BB015",
+   "Name": "units",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "estate/wave-001-params/units/koreops-pnr-standalonehost.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "repo-host"
+   ]
   },
   {
    "LibraryItemId": "LIB-AZURE_FUNCTION-A6173DFE1248",
@@ -25,7 +97,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -39,7 +111,7 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
@@ -53,21 +125,35 @@
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
   },
   {
-   "LibraryItemId": "LIB-AZURE_FUNCTION-EA742A6C7A72",
-   "Name": "_cluster_patches",
+   "LibraryItemId": "LIB-AZURE_FUNCTION-11BC85282111",
+   "Name": "KoreNet.Canonical.Functions",
    "Type": "AZURE_FUNCTION",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": "_cluster_patches/default__korenet-cryptohost.json",
+   "Path": "src/KoreNet.Canonical.Functions/host.json",
    "Version": "0.0.0",
    "Status": "DISCOVERED",
    "CertificationStatus": "UNCERTIFIED",
-   "LastValidated": "2026-09-29T19:35:30.786925+00:00",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "repo-host"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-AZURE_FUNCTION-D870FF1E38B9",
+   "Name": "KoreNet.Ksscp.Functions",
+   "Type": "AZURE_FUNCTION",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": "src/KoreNet.Ksscp.Functions/host.json",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
    "Tags": [
     "repo-host"
    ]
