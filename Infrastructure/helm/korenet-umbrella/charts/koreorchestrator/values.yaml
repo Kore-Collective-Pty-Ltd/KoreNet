@@ -1,9 +1,9 @@
 replicaCount: 1
 image:
-  repository: korenetsacr.azurecr.io/orchestrator
+  repository: korenetsacr.azurecr.io/koreorchestrator
   pullPolicy: Always
-  tag: "77.7.7"
-  digest: ""
+  tag: "77.7.61-endpoints"
+  digest: sha256:e35b52421903af0a1f8fbd4ad16eb7b164421fe867fdcb2b460c31d693e07b0e
 imagePullSecrets:
 - name: acr-secret
 service:
@@ -55,6 +55,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: GENESIS_WEBHOOK_SECRET
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: GENESIS_WEBHOOK_SECRET
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: ASPNETCORE_URLS
