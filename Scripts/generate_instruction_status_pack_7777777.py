@@ -68,7 +68,7 @@ LEGS = [
 
 COMMON_ROWS = [
     ("Amount", "ZAR 7,777,777.77"),
-    ("Source", "FNB nostro at Investec (IVESZAJJ) acct 50023258486"),
+    ("Source", "FNB nostro account (FIRNZAJJ) held at Investec IVESZAJJ, acct 50023258486"),
     ("State", "INSTRUCTION_RECORDED / AWAITING_OPERATOR_PLACEMENT"),
     ("Bank instruction sent", "NO - authorised human placement required at Investec"),
     ("Credit evidence", "NONE - no pacs.002 / MT910 / credit advice received"),
@@ -160,7 +160,12 @@ def build(leg: dict) -> Path:
 
 
 def main() -> None:
-    paths = [build(leg) for leg in LEGS]
+    paths = []
+    for leg in LEGS:
+        try:
+            paths.append(build(leg))
+        except PermissionError:
+            print("LOCKED (open in viewer, not rewritten):", leg["file"])
     manifest = json.loads((PACK_DIR / "manifest.json").read_text())
     manifest["paymentDocuments"] = {
         "type": "INSTRUCTION_STATUS_PACK",
