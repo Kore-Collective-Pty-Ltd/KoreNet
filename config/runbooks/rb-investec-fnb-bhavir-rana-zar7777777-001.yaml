@@ -25,11 +25,13 @@ contract:
   failClosed: true
 
 scope:
-  sourceVaultId: kcsa_vault
-  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
-  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
-  sourceNostroAccount: "50023258486"
-  sourceBankBic: IVESZAJJ
+  # 2026-10-07 owner directive: source switched from the FNB nostro at
+  # Investec to the Standard Bank nostro account.
+  sourceVaultId: STANDBANK_ZAR_CORRIDOR
+  sourcePairingId: PAIR-SBZAZAJJ
+  sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
+  sourceNostroAccount: "421058796"
+  sourceBankBic: SBZAZAJJ
   beneficiaryId: BEN-FNB-62517810546
   beneficiaryName: Bhavir Rana
   beneficiaryKoreId: RANA-BHAVIR
