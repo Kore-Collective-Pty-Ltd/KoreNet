@@ -30,6 +30,7 @@ builder.Services.AddSingleton<IEscalationStateMachine, EscalationStateMachine>()
 builder.Services.AddSingleton<IKrptTriggerAdapter, KrptTriggerAdapter>();
 builder.Services.AddSingleton<IDashboardService, DashboardService>();
 
+builder.Services.AddHttpClient();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -142,6 +143,9 @@ app.MapPost("/sentinel/escalation/v1/case/human-ack", async (
         return Results.BadRequest(response);
     }
 });
+
+// Genesis trigger ingress (korenet-genesis-execute Logic App)
+GenesisTriggerEndpoint.Map(app);
 
 // Dashboard endpoints
 app.MapGet("/sentinel/dashboard/v1/board-view", async (IDashboardService dashboard, CancellationToken ct) =>
