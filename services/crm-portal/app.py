@@ -304,18 +304,23 @@ M365_TENANT_ID = _env_first(
     "M365_TENANT_ID",
 )
 M365_CLIENT_ID = _env_first(
-    "AZURE_CLIENT_ID",
-    "AzureAd__ClientId",
-    "MicrosoftGraph__ClientId",
-    "GRAPH_CLIENT_ID",
+    # M365/Graph-specific names first: on workload-identity pods the webhook
+    # injects AZURE_CLIENT_ID with the *managed identity* client id, which is
+    # not an app registration — Entra rejects it with AADSTS650051.
     "M365_CLIENT_ID",
+    "GRAPH_CLIENT_ID",
+    "MicrosoftGraph__ClientId",
+    "AzureAd__ClientId",
+    "AZURE_AD_CLIENT_ID",
+    "AZURE_CLIENT_ID",
 )
 M365_CLIENT_SECRET = _env_first(
-    "AZURE_CLIENT_SECRET",
-    "AzureAd__ClientSecret",
-    "MicrosoftGraph__ClientSecret",
-    "GRAPH_CLIENT_SECRET",
     "M365_CLIENT_SECRET",
+    "GRAPH_CLIENT_SECRET",
+    "MicrosoftGraph__ClientSecret",
+    "AzureAd__ClientSecret",
+    "AZURE_AD_CLIENT_SECRET",
+    "AZURE_CLIENT_SECRET",
 )
 GRAPH_BASE = "https://graph.microsoft.com/v1.0"
 M365_HTTP_TIMEOUT_SECONDS = float(os.environ.get("M365_HTTP_TIMEOUT_SECONDS", "5"))
