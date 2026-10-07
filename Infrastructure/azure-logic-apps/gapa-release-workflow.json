@@ -138,7 +138,7 @@
       "type": "Http",
       "inputs": {
         "method": "GET",
-        "uri": "@{parameters('gapaApiBaseUrl')}/api/ops/gapa/@{triggerBody()?['globalOperationId']}/status",
+        "uri": "@{parameters('gapaApiBaseUrl')}/api/ops/gapa/@{triggerBody()?['globalOperationId']}",
         "headers": {
           "x-trace-id": "@variables('traceId')",
           "x-idempotency-key": "@variables('idempotencyKey')",
