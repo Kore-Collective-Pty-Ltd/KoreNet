@@ -63,7 +63,9 @@ EXTERNAL_MARKERS = (
 
 def is_signed_http(action: dict) -> bool:
     """True when the action is an outbound HTTP call to a KoreNet-internal endpoint."""
-    inputs = action.get("inputs") or {}
+    inputs = action.get("inputs")
+    if not isinstance(inputs, dict):
+        return False
     uri = inputs.get("uri")
     if not isinstance(uri, str) or "method" not in inputs:
         return False
@@ -153,11 +155,28 @@ def transform_workflow(workflow: dict) -> dict:
     # Deployed resources wrap everything in `properties`; repo files keep
     # definition/parameters at top level.
     body = workflow.get("properties", workflow)
-    params = body.setdefault("parameters", {})
-    for key, value in NEW_PARAMS.items():
-        params.setdefault(key, value)
-
     definition = body.get("definition", body)
+
+    # Declarations live in definition.parameters (always) and, for repo
+    # templates, the sibling top-level `parameters` map.
+    def_params = definition.setdefault("parameters", {})
+    for key, value in NEW_PARAMS.items():
+        def_params.setdefault(key, {"type": value["type"],
+                                    "defaultValue": value["defaultValue"]})
+
+    if "parameters" in body or not isinstance(workflow.get("properties"), dict):
+        outer = body.setdefault("parameters", {})
+        for key, value in NEW_PARAMS.items():
+            outer.setdefault(key, value)
+        # Mirror every outer declaration into definition.parameters so
+        # PUT-time validation accepts values for all of them.
+        for key, value in outer.items():
+            if isinstance(value, dict):
+                decl = {"type": value.get("type", "String")}
+                if "defaultValue" in value:
+                    decl["defaultValue"] = value["defaultValue"]
+                def_params.setdefault(key, decl)
+
     counters = {"signed": 0}
     actions = definition.get("actions")
     if isinstance(actions, dict):
