@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using Azure.Messaging.ServiceBus;
 using Sentinel.Krpt.Api.Models;
 
 namespace Sentinel.Krpt.Api.Services;
@@ -20,6 +21,45 @@ public static class GenesisTriggerEndpoint
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         PropertyNameCaseInsensitive = true
     };
+
+    // Phase -> Service Bus dispatch target per genesis-krpt-triggers ConfigMap.
+    // RECONCILE is dispatched over HTTP to the genesis-reconcile planner webhook;
+    // the remaining phases queue on their topic for the phase worker
+    // (sentinel.genesis.{phase}.worker subscription).
+    private static readonly Dictionary<string, string> PhaseTopics = new(StringComparer.Ordinal)
+    {
+        ["REPAIR"] = "korenet.genesis.repair",
+        ["RESEND"] = "korenet.genesis.resend",
+        ["REBROADCAST"] = "korenet.genesis.rebroadcast",
+        ["CONFIRM_ACKS"] = "korenet.genesis.confirm"
+    };
+
+    private static readonly Dictionary<string, string> PhaseMessageTypes = new(StringComparer.Ordinal)
+    {
+        ["REPAIR"] = "KRPT.Sentinel.GenesisRepair.v1",
+        ["RESEND"] = "KRPT.Sentinel.GenesisResend.v1",
+        ["REBROADCAST"] = "KRPT.Sentinel.GenesisRebroadcast.v1",
+        ["CONFIRM_ACKS"] = "KRPT.Sentinel.GenesisConfirmAcks.v1"
+    };
+
+    private static ServiceBusClient? _serviceBusClient;
+    private static readonly object ServiceBusLock = new();
+
+    private static ServiceBusClient? GetServiceBusClient()
+    {
+        var connectionString =
+            Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING") ??
+            Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING") ??
+            Environment.GetEnvironmentVariable("ConnectionStrings__ServiceBus");
+        if (string.IsNullOrEmpty(connectionString))
+        {
+            return null;
+        }
+        lock (ServiceBusLock)
+        {
+            return _serviceBusClient ??= new ServiceBusClient(connectionString);
+        }
+    }
 
     public static void Map(WebApplication app)
     {
@@ -105,12 +145,8 @@ public static class GenesisTriggerEndpoint
 
             if (!string.Equals(phase, "RECONCILE", StringComparison.Ordinal))
             {
-                return Results.Json(new
-                {
-                    error = $"Phase '{phase}' has no live dispatcher",
-                    code = "PHASE_DISPATCH_UNAVAILABLE",
-                    supportedPhases = new[] { "RECONCILE" }
-                }, statusCode: StatusCodes.Status501NotImplemented);
+                return await DispatchPhaseToTopic(
+                    trigger, runId, phase, rawBody, webhookSecret, logger, ct);
             }
 
             var isExecute = trigger.Execute && !trigger.DryRun;
@@ -187,6 +223,100 @@ public static class GenesisTriggerEndpoint
                 dispatchedAt = DateTime.UtcNow
             }, statusCode: StatusCodes.Status202Accepted);
         });
+    }
+
+    /// <summary>
+    /// Publishes the signed phase trigger envelope to the phase's Service Bus
+    /// topic. The message queues on the phase worker subscription; execution
+    /// stays behind that pipeline's kill-switch / ack gates — this endpoint
+    /// never moves money.
+    /// </summary>
+    private static async Task<IResult> DispatchPhaseToTopic(
+        GenesisTriggerRequest trigger,
+        string runId,
+        string phase,
+        string rawBody,
+        string webhookSecret,
+        ILogger logger,
+        CancellationToken ct)
+    {
+        if (!PhaseTopics.TryGetValue(phase, out var topic))
+        {
+            return Results.Json(new
+            {
+                error = $"Phase '{phase}' has no live dispatcher",
+                code = "PHASE_DISPATCH_UNAVAILABLE",
+                supportedPhases = new[] { "RECONCILE" }.Concat(PhaseTopics.Keys).ToArray()
+            }, statusCode: StatusCodes.Status501NotImplemented);
+        }
+
+        var busClient = GetServiceBusClient();
+        if (busClient is null)
+        {
+            logger.LogError("Service Bus connection string not configured; cannot dispatch phase {Phase}", phase);
+            return Results.Json(new
+            {
+                error = "Service Bus dispatch not configured",
+                code = "DISPATCH_NOT_CONFIGURED",
+                runId,
+                phase
+            }, statusCode: StatusCodes.Status503ServiceUnavailable);
+        }
+
+        var envelope = JsonSerializer.Serialize(new
+        {
+            triggerId = trigger.TriggerId ?? $"KRPT-GENESIS-{runId}",
+            type = PhaseMessageTypes[phase],
+            runId,
+            phase,
+            actor = trigger.Actor,
+            dryRun = trigger.DryRun,
+            execute = trigger.Execute,
+            timestamp = trigger.Timestamp ?? DateTime.UtcNow,
+            signature = ComputeSignature(rawBody, webhookSecret)
+        }, JsonOptions);
+
+        var message = new ServiceBusMessage(envelope)
+        {
+            MessageId = $"{runId}-{phase}",
+            Subject = PhaseMessageTypes[phase],
+            CorrelationId = runId
+        };
+        message.ApplicationProperties["phase"] = phase;
+        message.ApplicationProperties["actor"] = trigger.Actor ?? string.Empty;
+
+        try
+        {
+            await using var sender = busClient.CreateSender(topic);
+            await sender.SendMessageAsync(message, ct);
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Genesis phase dispatch failed for run {RunId} phase {Phase}", runId, phase);
+            return Results.Json(new
+            {
+                error = "Genesis phase dispatch failed",
+                code = "DISPATCH_FAILED",
+                runId,
+                phase
+            }, statusCode: StatusCodes.Status502BadGateway);
+        }
+
+        logger.LogInformation(
+            "Genesis phase queued: run {RunId}, phase {Phase}, actor {Actor}, topic {Topic}",
+            runId, phase, trigger.Actor, topic);
+
+        return Results.Json(new
+        {
+            status = "QUEUED",
+            runId,
+            phase,
+            triggerId = trigger.TriggerId,
+            actor = trigger.Actor,
+            mode = trigger.Execute && !trigger.DryRun ? "EXECUTE" : "DRY_RUN",
+            dispatchedTo = topic,
+            dispatchedAt = DateTime.UtcNow
+        }, statusCode: StatusCodes.Status202Accepted);
     }
 
     internal static string ComputeSignature(string payload, string secret)
