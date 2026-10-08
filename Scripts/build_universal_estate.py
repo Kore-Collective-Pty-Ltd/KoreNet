@@ -29,6 +29,25 @@ os.makedirs(OUT, exist_ok=True)
 
 NOW = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
+_TS_RX = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\+00:00|Z)")
+
+
+def _write_if_changed(path: str, content: str) -> None:
+    """Write only on real change — generated output embeds NOW, so a naive
+    rewrite makes every CI reconcile run look like drift. Compare with
+    timestamps normalised; keep the existing file (and its stamp) when
+    nothing else differs."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+    except OSError:
+        old = None
+    if old is not None and _TS_RX.sub("<ts>", old) == _TS_RX.sub("<ts>", content):
+        return
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(content)
+
+
 # ---------------------------------------------------------------------------
 # Scope control
 # ---------------------------------------------------------------------------
@@ -2622,8 +2641,7 @@ for fname, (mode, members) in gen_doc_files.items():
             )
             lines.append(f"| {m['moduleId']} | `{m['name']}` | {sv} |")
         content = "\n".join(lines) + "\n"
-    with open(os.path.join(DOC_DIR, fname), "w", encoding="utf-8") as f:
-        f.write(content)
+    _write_if_changed(os.path.join(DOC_DIR, fname), content)
 
 omega_full = {
     "schema": "korenet.omegafull-capability-manifest/v1",
@@ -2826,7 +2844,7 @@ audit = {
 registry = {
     "schema": "korenet.universal-module-registry/v1",
     "generated": NOW,
-    "root": ROOT,
+    "root": ".",
     "policy": {
         "truthStates": sorted(state_counts),
         "deployedMeans": "observed in live K8s inventory snapshot only",
@@ -3031,9 +3049,7 @@ outputs = {
 }
 
 for fname, data in outputs.items():
-    with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-        f.write("\n")
+    _write_if_changed(os.path.join(OUT, fname), json.dumps(data, indent=1) + "\n")
 
 # CSV matrix for spreadsheet consumption
 with open(
