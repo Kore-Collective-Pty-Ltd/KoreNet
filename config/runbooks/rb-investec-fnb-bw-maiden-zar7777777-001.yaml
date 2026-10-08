@@ -1,4 +1,4 @@
-# Runbook — Investec nostro 50023258486 -> FNB BW Maiden 63143136273
+# Runbook — Standard Bank treasury 421058796 -> FNB BW Maiden 63143136273
 # Owner instruction 2026-10-05. Beneficiary formalised 2026-09-27
 # (BEN-FNB-63143136273, cheque account pair-synced via
 # RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001).
@@ -6,7 +6,7 @@
 runbookId: RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001
 version: "1.0.0"
 status: ACTIVE
-title: Investec Nostro 50023258486 to FNB BW Maiden ZAR 7,777,777.77 via SAMOS
+title: Standard Bank Treasury 421058796 to FNB BW Maiden ZAR 7,777,777.77 via SAMOS
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
 
@@ -25,7 +25,7 @@ scope:
   # 2026-10-07 owner directive: source switched from the FNB nostro at
   # Investec to the Standard Bank nostro account.
   sourceVaultId: STANDBANK_ZAR_CORRIDOR
-  sourcePairingId: PAIR-SBZAZAJJ
+  sourcePairingId: PAIR-OMG777-SB-NOSTRO-001
   sourceTreasuryAccountId: SOV-SBZAZAJJ-421058796
   sourceNostroAccount: "421058796"
   sourceBankBic: SBZAZAJJ
@@ -99,24 +99,23 @@ settlementStack:
     finaliseOn: CONFIRMED_BANK_CREDIT
 
 implementation:
-  # No live Investec beneficiary-payment endpoint exists (production OAuth 401,
-  # see RB-INVESTEC-ZA-PAYMENT-TEST-001). KoreNet transmits nothing; an
-  # authorised human places the SAMOS instruction at Investec and evidence is
-  # recorded back through the pacs.002 surface.
-  executionPath: manual-bank-placement-record-evidence
-  registrationStatus: PENDING_IMPLEMENTATION
-  implementationStatus: PENDING
+  # KoreNet transmits nothing; the sealed-register handler records the
+  # instruction and an authorised human places the SAMOS payment at
+  # Standard Bank. Evidence is recorded back through the pacs.002 surface.
+  executionPath: python-script-sealed-register-disbursement
+  registrationStatus: ACTIVE
+  implementationStatus: READY
   disableEnv: RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777
 
 manualSettlement:
   permitted: true
   transmitsBankInstruction: false
   requiresDualApproval: true
-  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  recordEndpoint: /api/v1/standardbank/iso20022/inbound/pacs002
   requiredEvidence:
-    - Investec debit advice or statement line on nostro 50023258486
+    - Standard Bank debit advice or statement line on treasury account 421058796
     - FNB credit advice or statement line on account 63143136273
-    - Bank reference or UETR issued by Investec for the SAMOS instruction
+    - Bank reference or UETR issued by Standard Bank for the SAMOS instruction
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true
@@ -130,8 +129,8 @@ acceptance:
   - credit is confirmed by beneficiary-bank evidence before any settlement document
 
 evidenceContract:
-  submittedStatusRequires: Investec receipt with stable reference
-  debitStatusRequires: Investec nostro statement line or debit advice
+  submittedStatusRequires: Standard Bank receipt with stable reference
+  debitStatusRequires: Standard Bank treasury statement line or debit advice
   creditStatusRequires: FNB credit advice or statement line
   ambiguousStatus: UNKNOWN
   accountMasking: LAST_FOUR_ONLY
