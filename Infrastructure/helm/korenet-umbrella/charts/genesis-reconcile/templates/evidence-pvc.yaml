@@ -21,12 +21,12 @@ spec:
     - nosharesock
   csi:
     driver: file.csi.azure.com
-    volumeHandle: {{ .Values.evidence.pvName }}-static
+    volumeHandle: {{ .Values.evidence.volumeHandle | default (printf "%s-static" .Values.evidence.pvName) }}
     volumeAttributes:
       shareName: {{ .Values.evidence.shareName }}
     nodeStageSecretRef:
       name: {{ .Values.evidence.storageAccountSecret }}
-      namespace: {{ .Release.Namespace }}
+      namespace: {{ .Values.evidence.nodeStageSecretNamespace | default .Release.Namespace }}
 ---
 apiVersion: v1
 kind: PersistentVolumeClaim

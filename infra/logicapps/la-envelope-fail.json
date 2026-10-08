@@ -149,12 +149,20 @@
               "Compose_Body_Block_Actor_Via_Praetor": {
                 "type": "Compose",
                 "inputs": {
-                  "correlationId": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                  "correlation_id": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
                   "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
-                  "reason": "REPEATED_ENVELOPE_FAILURE",
-                  "evidenceRefs": [
-                    "@{triggerBody()?['SystemProperties']?['SequenceNumber']}"
-                  ]
+                  "target_state": 2,
+                  "authority_envelope": {
+                    "correlation_id": "@{body('Parse_Control_Plane_Event')?['correlationId']}",
+                    "actor": "@{body('Parse_Control_Plane_Event')?['payload']?['actor']}",
+                    "intent": "DURESS_SIGNAL",
+                    "evidence_refs": [
+                      "@{string(triggerBody()?['SystemProperties']?['SequenceNumber'])}"
+                    ],
+                    "lick_variant": "LICK_PRAETOR",
+                    "is_validated": false
+                  },
+                  "reason": "REPEATED_ENVELOPE_FAILURE"
                 },
                 "runAfter": {}
               },
