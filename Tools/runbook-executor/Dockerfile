@@ -316,9 +316,9 @@ COPY Scripts/rb_block07_canonical_verify_001.py ./Scripts/rb_block07_canonical_v
 COPY Scripts/rb_korechain_contract_registry_001.py ./Scripts/rb_korechain_contract_registry_001.py
 COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
 COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore_collective_samos_001.py
-COPY Scripts/rb_investec_sbsa_bw_maiden_samos_001.py ./Scripts/rb_investec_sbsa_bw_maiden_samos_001.py
-COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
-COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+COPY Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py ./Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py
+COPY Scripts/rb_stdbank_capitec_kore_collective_samos_001.py ./Scripts/rb_stdbank_capitec_kore_collective_samos_001.py
+COPY Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py ./Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
 COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml

@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
+RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
-  -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via SAMOS RTGS.
+  Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
+  -> Bryan Wayne Maiden, FNB 63143136273 (FIRNZAJJ), via SAMOS RTGS.
 
-Repeat of the 2026-10-02 instruction (prior UETR
-1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync
-(railsync.canonical_payment) -> Universal Settlement (USETTLE) -> RTN
-(Rail Termination Node, bank-standard-bank-southafricanorth) -> QGM anchor.
+Settlement stack: ledger sync (railsync.canonical_payment) -> Universal
+Settlement (USETTLE) -> RTN (Rail Termination Node, bank-fnb-southafricanorth)
+-> QGM anchor.
 
 KoreNet transmits NO bank instruction. This handler:
   1. validates the governed parameters against the bound scope (fail-closed),
@@ -18,7 +17,7 @@ KoreNet transmits NO bank instruction. This handler:
      finality_state=INSTRUCTION_RECORDED and nostro_posted/gl_posted=false,
   4. seals an evidence JSON under deployments/sovereign_evidence/,
   5. reports bankInstructionSent=false — placement is an authorised human
-     action at Investec; credit is only recognised on pacs.002 evidence.
+     action at Standard Bank; credit is only recognised on pacs.002 evidence.
 """
 from __future__ import annotations
 
@@ -29,22 +28,25 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-RUNBOOK = "RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001"
+RUNBOOK = "RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
-    "sourceVaultId": "kcsa_vault",
-    "sourceNostroAccount": "50023258486",
+    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+    "sourceNostroAccount": "421058796",
     "amount": "7777777.77",
     "currency": "ZAR",
-    "beneficiaryAccount": "10277185279",
-    "beneficiaryBic": "SBZAZAJJ",
+    "beneficiaryAccount": "63143136273",
+    "beneficiaryBic": "FIRNZAJJ",
     "rail": "SAMOS_RTGS",
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(os.environ.get(
-    "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"))
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"
+    )
+)
 
 
 def fail(msg: str) -> None:
@@ -68,21 +70,25 @@ def main() -> int:
     except json.JSONDecodeError as exc:
         fail(f"parameters not JSON: {exc}")
 
-    mismatches = {k: (params.get(k), v) for k, v in BOUND.items()
-                  if str(params.get(k, "")) != v}
+    mismatches = {
+        k: (params.get(k), v) for k, v in BOUND.items() if str(params.get(k, "")) != v
+    }
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
     conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "POSTGRES_CONNECTION_STRING")
+        "POSTGRES_CONNECTION_STRING"
+    )
     if not conn_str:
         fail("no Postgres connection string in environment")
 
     import psycopg2  # noqa: E402 — imported after gates pass
     import psycopg2.extras  # noqa: E402
 
-    uetr = corr or hashlib.sha256(
-        json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    uetr = (
+        corr
+        or hashlib.sha256(json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    )
 
     conn = psycopg2.connect(conn_str)
     conn.autocommit = False
@@ -92,24 +98,29 @@ def main() -> int:
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-KCSA-INVESTEC-NOSTRO-58486'")
+                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'"
+            )
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
-                fail("nostro pairing PAIR-KCSA-INVESTEC-NOSTRO-58486 missing/inactive")
+                fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
-                " WHERE account_number='10277185279' AND swift_code='SBZAZAJJ'")
+                " WHERE account_number='63143136273' AND swift_code='FIRNZAJJ'"
+            )
             if not cur.fetchone():
-                fail("beneficiary linked account 10277185279/SBZAZAJJ not onboarded")
+                fail("beneficiary linked account 63143136273/FIRNZAJJ not onboarded")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=%s",
-                (uetr,))
+                (uetr,),
+            )
             existing = cur.fetchone()
             if existing:
-                print(f"IDEMPOTENT: instruction already recorded id={existing['id']} "
-                      f"finality={existing['finality_state']}")
+                print(
+                    f"IDEMPOTENT: instruction already recorded id={existing['id']} "
+                    f"finality={existing['finality_state']}"
+                )
                 return 0
 
             cur.execute(
@@ -128,33 +139,38 @@ def main() -> int:
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
                   (gen_random_uuid(), 'MAIDEN-BRYAN', %(uetr)s,
-                   'outbound', 'IVESZAJJ-SBZAZAJJ-ZA',
+                   'outbound', 'SBZAZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
-                   '50023258486', 'IVESZAJJ',
-                   'BEN-SBZA-10277185279', 'Bryan Wayne Maiden',
-                   '10277185279', 'SBZAZAJJ',
-                   '50023258486', '10277185279',
+                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
+                   '421058796', 'SBZAZAJJ',
+                   'BEN-FNB-63143136273', 'Bryan Wayne Maiden',
+                   '63143136273', 'FIRNZAJJ',
+                   '421058796', '63143136273',
                    NOW(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'INVESTEC-NOSTRO-50023258486',
+                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
                    false, false, false,
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
                 """,
-                {"uetr": uetr, "meta": json.dumps({
-                    "runbookId": RUNBOOK,
-                    "correlationId": corr,
-                    "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
-                    "sourceVaultId": "kcsa_vault",
-                    "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-investec",
-                    "evidenceContract": "pacs002-required-before-credit",
-                    "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
-                    "rtnNode": "bank-standard-bank-southafricanorth",
-                    "repeatOf": "1819cd40-a549-476f-80c3-d62dbfe42683",
-                })})
+                {
+                    "uetr": uetr,
+                    "meta": json.dumps(
+                        {
+                            "runbookId": RUNBOOK,
+                            "correlationId": corr,
+                            "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                            "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+                            "bankInstructionSent": False,
+                            "placementMode": "manual-operator-at-standardbank",
+                            "evidenceContract": "pacs002-required-before-credit",
+                            "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
+                            "rtnNode": "bank-fnb-southafricanorth",
+                        }
+                    ),
+                },
+            )
             payment_id = cur.fetchone()["id"]
         conn.commit()
     except Exception:
