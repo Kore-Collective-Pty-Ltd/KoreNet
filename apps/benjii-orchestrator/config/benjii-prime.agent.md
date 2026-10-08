@@ -71,14 +71,14 @@ tools:
   - mcp: memory
   # -- payments-mcp (all tools, inherited from Benjii) --
   - mcp: payments-mcp
-  # -- postgres-mcp (inherited from Benjii) --
-  - mcp: postgres-mcp
+  # -- sql-mcp (inherited from Benjii) --
+  - mcp: sql-mcp
     tool: postgres.query
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.listSchemas
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.listTables
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.describeTable
   # -- redis-mcp (inherited from Benjii) --
   - mcp: redis-mcp
