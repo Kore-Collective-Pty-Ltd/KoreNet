@@ -80,8 +80,12 @@ def test_spoof_confined_to_known_files(findings) -> None:
 
 def test_known_spoof_counts_only_decrease(findings) -> None:
     for path, ceiling in KNOWN_SPOOF_FILES.items():
-        actual = sum(1 for f in findings if f.check == "spoof-manifest" and f.path == path)
-        assert actual <= ceiling, f"{path}: {actual} spoof signatures, baseline {ceiling}"
+        actual = sum(
+            1 for f in findings if f.check == "spoof-manifest" and f.path == path
+        )
+        assert (
+            actual <= ceiling
+        ), f"{path}: {actual} spoof signatures, baseline {ceiling}"
 
 
 def test_asserted_connectivity_confined_to_known_files(findings) -> None:
@@ -93,18 +97,22 @@ def test_asserted_connectivity_confined_to_known_files(findings) -> None:
 
 def test_known_asserted_connectivity_counts_only_decrease(findings) -> None:
     for path, ceiling in KNOWN_ASSERTED_CONNECTIVITY.items():
-        actual = sum(1 for f in findings if f.check == "asserted-connectivity" and f.path == path)
+        actual = sum(
+            1 for f in findings if f.check == "asserted-connectivity" and f.path == path
+        )
         assert actual <= ceiling, f"{path}: {actual} assertions, baseline {ceiling}"
 
 
 def test_detects_hardcoded_live_beside_a_named_bank() -> None:
     conf = (
         "location /health {\n"
-        "  return 200 '{\"edgeId\":\"edge-absa-southafricanorth\","
+        '  return 200 \'{"edgeId":"edge-absa-southafricanorth",'
         '"bank":"Absa Bank Limited","bic":"ABSAZAJJ","status":"LIVE"}\';\n'
         "}\n"
     )
-    hits = detector.scan_connectivity("config/edge-routing/nginx-edge-absa-sa.conf", conf)
+    hits = detector.scan_connectivity(
+        "config/edge-routing/nginx-edge-absa-sa.conf", conf
+    )
     assert len(hits) == 1
     assert hits[0].check == "asserted-connectivity"
     assert "LIVE" in hits[0].signature
@@ -114,7 +122,7 @@ def test_proxied_readiness_is_not_a_finding() -> None:
     """The remediated form states what it routes to and proves readiness by proxy."""
     conf = (
         "location /health {\n"
-        "  return 200 '{\"edgeId\":\"edge-absa-southafricanorth\","
+        '  return 200 \'{"edgeId":"edge-absa-southafricanorth",'
         '"bank":"Absa Bank Limited","bic":"ABSAZAJJ","role":"corridor-ingress",'
         '"upstream":"api-southafricanorth.korenet.cloud"}\';\n'
         "}\n"
@@ -122,13 +130,19 @@ def test_proxied_readiness_is_not_a_finding() -> None:
         "  proxy_pass https://api-southafricanorth.korenet.cloud/health;\n"
         "}\n"
     )
-    assert detector.scan_connectivity("config/edge-routing/nginx-edge-absa-sa.conf", conf) == []
+    assert (
+        detector.scan_connectivity("config/edge-routing/nginx-edge-absa-sa.conf", conf)
+        == []
+    )
 
 
 def test_bare_status_without_a_counterparty_is_not_a_finding() -> None:
     """A service reporting on itself is honest; naming someone else's bank is not."""
-    conf = "location /health { return 200 '{\"status\":\"LIVE\"}'; }\n"
-    assert detector.scan_connectivity("config/edge-routing/nginx-edge-usa.conf", conf) == []
+    conf = 'location /health { return 200 \'{"status":"LIVE"}\'; }\n'
+    assert (
+        detector.scan_connectivity("config/edge-routing/nginx-edge-usa.conf", conf)
+        == []
+    )
 
 
 def test_detects_base64_python_responder() -> None:
@@ -168,7 +182,9 @@ def test_detects_inline_perl_responder() -> None:
 def test_detects_json_command_form() -> None:
     manifest = (
         '{"kind":"Deployment","spec":{"template":{"spec":{"containers":[{'
-        '"name":"app","command":["sh","-c","echo ' + PYTHON_RESPONDER_B64 + ' | base64 -d"]'
+        '"name":"app","command":["sh","-c","echo '
+        + PYTHON_RESPONDER_B64
+        + ' | base64 -d"]'
         "}]}}}}"
     )
     hits = detector.scan_manifest("_patch.json", manifest)
@@ -198,7 +214,10 @@ def test_honest_healthcheck_command_is_not_a_finding() -> None:
         "args:\n"
         "- --urls=http://+:8080\n"
     )
-    assert detector.scan_manifest("charts/example/templates/deployment.yaml", manifest) == []
+    assert (
+        detector.scan_manifest("charts/example/templates/deployment.yaml", manifest)
+        == []
+    )
 
 
 def test_masked_build_step_is_detected() -> None:
@@ -235,6 +254,8 @@ def test_cli_exits_non_zero_on_a_hit(tmp_path: Path) -> None:
 
     assert detector.main(["--root", str(tmp_path)]) == 1
 
-    manifest.write_text("kind: Deployment\ncommand:\n- dotnet\n- App.dll\n", encoding="utf-8")
+    manifest.write_text(
+        "kind: Deployment\ncommand:\n- dotnet\n- App.dll\n", encoding="utf-8"
+    )
     git("add", "deployment.yaml")
     assert detector.main(["--root", str(tmp_path)]) == 0
