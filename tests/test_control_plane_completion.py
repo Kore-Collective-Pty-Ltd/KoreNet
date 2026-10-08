@@ -84,10 +84,7 @@ def test_hub_control_plane_defaults_resolve_to_live_service_namespaces() -> None
     )
     servers = {server["key"]: server for server in hub["servers"]}
 
-    assert (
-        servers["apex-elite"]["defaultBaseUrl"]
-        == "https://apex.korenet.cloud"
-    )
+    assert servers["apex-elite"]["defaultBaseUrl"] == "https://apex.korenet.cloud"
     assert servers["apex-elite"]["statusPath"] == "/health"
     assert (
         servers["pnr"]["defaultBaseUrl"]
@@ -197,9 +194,7 @@ def test_sentinel_live_monitor_ingress_uses_http_service_protocol() -> None:
     assert values["service"]["httpPort"] == 80
     assert values["service"]["httpTargetPort"] == 8080
     assert (
-        values["ingress"]["annotations"][
-            "nginx.ingress.kubernetes.io/backend-protocol"
-        ]
+        values["ingress"]["annotations"]["nginx.ingress.kubernetes.io/backend-protocol"]
         == "HTTP"
     )
 
@@ -302,9 +297,7 @@ def test_release_prerequisites_use_verified_runtime_contracts() -> None:
     )
     assert service_bus_binding.search(persona_workloads)
 
-    dockerfile = (REPO / "KoreAudit.Module" / "Dockerfile").read_text(
-        encoding="utf-8"
-    )
+    dockerfile = (REPO / "KoreAudit.Module" / "Dockerfile").read_text(encoding="utf-8")
     assert (
         'COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", '
         '"src/KoreNet.Messaging/"]'
@@ -342,7 +335,12 @@ def test_payment_reconciliation_and_teams_render_validated_digests() -> None:
 def test_graph_workloads_use_dedicated_secret_contracts() -> None:
     charts = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
     expected = {
-        "teams-integration": ("teams-secrets", "tenant-id", "client-id", "client-secret"),
+        "teams-integration": (
+            "teams-secrets",
+            "tenant-id",
+            "client-id",
+            "client-secret",
+        ),
         "sentinel-omniview": (
             "korenet-secrets",
             "MicrosoftGraph__TenantId",
@@ -399,7 +397,12 @@ def test_graph_workloads_use_dedicated_secret_contracts() -> None:
         ),
     }
 
-    for chart, (secret_name, tenant_key, client_key, client_secret_key) in expected.items():
+    for chart, (
+        secret_name,
+        tenant_key,
+        client_key,
+        client_secret_key,
+    ) in expected.items():
         deployment = (charts / chart / "templates" / "deployment.yaml").read_text(
             encoding="utf-8"
         )
@@ -422,7 +425,9 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
     ingress = (chart / "templates" / "ingress.yaml").read_text(encoding="utf-8")
-    secret_provider = (chart / "templates" / "secret-provider-policy.yaml").read_text(encoding="utf-8")
+    secret_provider = (chart / "templates" / "secret-provider-policy.yaml").read_text(
+        encoding="utf-8"
+    )
     standalone = (REPO / "services" / "banking-portal" / "k8s.yaml").read_text(
         encoding="utf-8"
     )
@@ -449,13 +454,15 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
     assert "secretProviderClass:" in deployment
     assert "mountPath: /mnt/banking-policy" in deployment
     assert policy["keyVaultCsi"]["teamsWebhookObjectName"] == "teams-webhook-url"
-    assert ".Values.securityPolicy.keyVaultCsi.teamsWebhookObjectName" in secret_provider
+    assert (
+        ".Values.securityPolicy.keyVaultCsi.teamsWebhookObjectName" in secret_provider
+    )
     assert ".Values.securityPolicy.teamsWebhookKey" in secret_provider
     assert "BANKING-WHITELISTED-IPS" not in secret_provider
     assert "BANKING_WHITELISTED_IPS" not in deployment
     assert "BANKING_WHITELISTED_IPS" not in standalone
     assert 'value: "@korenet.cloud"' in standalone
-    assert '{{- if .Values.ingress.enabled -}}' in ingress
+    assert "{{- if .Values.ingress.enabled -}}" in ingress
     assert 'more_set_input_headers "X-Forwarded-For: $remote_addr";' in ingress
     assert 'more_set_input_headers "X-Real-IP: $remote_addr";' in ingress
     assert '.Release.Name "banking-portal"' not in ingress
@@ -463,10 +470,19 @@ def test_banking_portal_uses_domain_email_policy_without_ip_restrictions() -> No
 
 
 def test_sentinel_omniview_is_digest_ready_and_build_only() -> None:
-    chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "sentinel-omniview"
+    chart = (
+        REPO
+        / "Infrastructure"
+        / "helm"
+        / "korenet-umbrella"
+        / "charts"
+        / "sentinel-omniview"
+    )
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
-    workflow = (REPO / ".github" / "workflows" / "sentinel-omniview-console-ci.yml").read_text(encoding="utf-8")
+    workflow = (
+        REPO / ".github" / "workflows" / "sentinel-omniview-console-ci.yml"
+    ).read_text(encoding="utf-8")
 
     assert values["image"]["digest"].startswith("sha256:")
     assert ".Values.image.digest" in deployment
@@ -482,15 +498,13 @@ def test_sentinel_omniview_is_digest_ready_and_build_only() -> None:
 
 
 def test_kcm1_launch_is_persistent_and_digest_ready() -> None:
-    chart = REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "kcm1-launch"
+    chart = (
+        REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "kcm1-launch"
+    )
     values = yaml.safe_load((chart / "values.yaml").read_text(encoding="utf-8"))
     production_values = yaml.safe_load(
         (
-            REPO
-            / "Infrastructure"
-            / "helm"
-            / "korenet-umbrella"
-            / "values-prod.yaml"
+            REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "values-prod.yaml"
         ).read_text(encoding="utf-8")
     )
     deployment = (chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
@@ -500,7 +514,7 @@ def test_kcm1_launch_is_persistent_and_digest_ready() -> None:
     assert values["image"]["digest"].startswith("sha256:")
     assert ".Values.image.digest" in deployment
     assert 'app.get("/health"' in server
-    assert 'if (require.main === module)' in server
+    assert "if (require.main === module)" in server
     assert "process.exitCode = 1" not in server
 
 
@@ -529,7 +543,11 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
         "banking": "sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df",
     }
     for chart, digest in expected.items():
-        values = yaml.safe_load((charts / chart / "values.yaml").read_text(encoding="utf-8"))
-        deployment = (charts / chart / "templates" / "deployment.yaml").read_text(encoding="utf-8")
+        values = yaml.safe_load(
+            (charts / chart / "values.yaml").read_text(encoding="utf-8")
+        )
+        deployment = (charts / chart / "templates" / "deployment.yaml").read_text(
+            encoding="utf-8"
+        )
         assert values["image"]["digest"] == digest
         assert ".Values.image.digest" in deployment
