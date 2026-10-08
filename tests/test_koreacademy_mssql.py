@@ -61,7 +61,10 @@ def test_unapproved_provider_is_rejected(isolated_environment, monkeypatch, prov
 
 
 def test_driver_error_is_sanitized_and_does_not_return_memory(monkeypatch):
-    import pyodbc
+    # pyodbc is an optional deployment driver (services/koreacademy/requirements.txt);
+    # the sanitization check runs wherever the driver is installed and skips
+    # cleanly on CI runners that do not provision it.
+    pyodbc = pytest.importorskip("pyodbc", reason="pyodbc driver not installed")
     import mssql_store
 
     reports = []

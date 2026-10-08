@@ -2535,32 +2535,6 @@ class ApexEliteMasterControlPlane:
         self.stablecoins = StablecoinsControlPlane(self.eventbus)
         self.vaults = VaultsControlPlane(self.eventbus)
 
-        # Owner directive: SENTINEL_AUTO_ARM_ALL arms every aspect on
-        # activation — all autonomy systems and every registered
-        # orchestrator — so posture survives restarts instead of
-        # depending on a manual arm call. Env-gated, explicit, and the
-        # arming events still publish for the audit trail.
-        # The kill switch is supreme: an engaged kill switch suppresses auto-arm.
-        if self.autonomy._kill_switch_armed:
-            logger.warning(
-                "[APEX_ELITE_CONTROL_PLANE] SENTINEL_AUTO_ARM_ALL suppressed: "
-                "kill switch engaged"
-            )
-        elif _env_bool("SENTINEL_AUTO_ARM_ALL", default=False):
-            try:
-                self.autonomy.arm_all()
-            except Exception:
-                logger.exception("[APEX_ELITE] autonomy auto-arm failed")
-            try:
-                self.orchestrators.arm_all()
-            except Exception:
-                logger.exception("[APEX_ELITE] orchestrator auto-arm failed")
-            logger.info(
-                "[APEX_ELITE_CONTROL_PLANE] SENTINEL_AUTO_ARM_ALL applied: "
-                "%d systems + %d orchestrators armed",
-                len(ARMING_SYSTEMS), len(ORCHESTRATOR_REGISTRY),
-            )
-
         # Default SignalR subscriptions
         for evt in [
             "settlement.completed", "payment.status", "approval.required",
