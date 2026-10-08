@@ -96,14 +96,13 @@ for r in registered:
             Tags=["registered", "runbook-executor"],
         )
     )
-
-
 def _norm_id(s):
     return (s or "").lower().replace("_", "-")
 
 
 spec_ids = {
-    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", "")) for r in registered
+    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", ""))
+    for r in registered
 }
 for p in rb_scripts:
     nm = os.path.basename(p)[:-3]
@@ -224,10 +223,13 @@ write_catalog(
 )
 
 # ---------------- CONTRACTS ----------------
-_cmap_path = os.path.join(
-    ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
+cmap = json.load(
+    open(
+        os.path.join(
+            ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
+        )
+    )
 )
-cmap = json.load(open(_cmap_path)) if os.path.exists(_cmap_path) else {}
 sol = sorted(p for p in paths("SMART_CONTRACT") if p.endswith(".sol"))
 TOKENS = {
     "KoreStableLegacy",

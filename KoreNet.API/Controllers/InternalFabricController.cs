@@ -420,6 +420,9 @@ public class InternalFabricController : ControllerBase
         if (string.IsNullOrWhiteSpace(vaultId))
             return BadRequest(new { success = false, error = "missing_vault_id" });
 
+        await Fabric.Data.Gates.AutonomyLatch.RequireAutonomyAsync(
+            _fabricDb, "internal_fabric_reconcile_vault_mirror", ct);
+
         var correlationId = Guid.NewGuid().ToString("N")[..12].ToUpperInvariant();
         var vault = await _fabricDb.Vaults
             .SingleOrDefaultAsync(v => v.Id == vaultId, ct);
