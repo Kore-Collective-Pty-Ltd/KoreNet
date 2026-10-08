@@ -171,3 +171,6 @@ nul
 
 # Cutover scratch workspace (build logs, env dumps) - never commit
 .cutover-tmp/
+
+# Verification scratch worktree (full repo copy + evidence dumps) - never commit
+_verify_main/

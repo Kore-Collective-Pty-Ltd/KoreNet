@@ -8,8 +8,11 @@ The .NET ``KoreNetToolsController`` exposes this contract, but the deployed
 routes -- so every MCP read returned ``404 {"detail":"Not Found"}``.
 
 This router restores the contract against the real ``settlement_transactions``
-schema (columns: ``status, amount, currency, corridor, uetr, posted_at,
-settled_at, reconciled_at, created_at``). It is intentionally anonymous -- the
+schema (columns: ``status, amount, currency, bank_swift, uetr, posted_at,
+settled_at, reconciled_at, created_at``). The MCP contract groups by
+``corridor``; the table has no such column, so ``bank_swift`` (the
+counterparty/correspondent route) is surfaced as ``corridor``. It is
+intentionally anonymous -- the
 ingress mTLS client certificate is the security boundary, mirroring
 ``fleet_heartbeat_router`` -- and read-only. Every failure is reported with a
 correlationId; a missing table degrades to an empty result rather than a hard
@@ -123,6 +126,10 @@ def _parse_window(window: Optional[str]) -> tuple[datetime, datetime]:
     now = datetime.now(timezone.utc)
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     key = (window or "today").lower()
+    if key in ("all", "alltime", "all_time"):
+        return datetime(2000, 1, 1, tzinfo=timezone.utc), now
+    if key in ("24h", "day"):
+        return now - _days(1), now
     if key == "today":
         return midnight, now
     if key == "yesterday":
@@ -174,10 +181,13 @@ async def _safe_query(
         rows = await conn.fetch(sql, *args)
         return _rows_to_dicts(rows), None
     except Exception as exc:  # noqa: BLE001 - report, never crash the MCP
-        msg = str(exc)
-        if "does not exist" in msg or "UndefinedTable" in type(exc).__name__:
+        # Only a genuinely missing table (sqlstate 42P01) degrades silently to
+        # an empty result; schema drift such as an undefined column (42703)
+        # is surfaced as an error rather than a misleading empty payload.
+        sqlstate = getattr(exc, "sqlstate", None)
+        if sqlstate == "42P01" or "UndefinedTable" in type(exc).__name__:
             return [], None
-        return [], msg
+        return [], str(exc)
     finally:
         if conn is not None:
             try:
@@ -195,13 +205,13 @@ async def get_settlement_totals(
     correlation_id = _correlation_id(request)
     frm, to = _parse_window(window)
     sql = """
-        SELECT corridor, currency, status,
+        SELECT bank_swift AS corridor, currency, status,
                SUM(amount) AS total_amount, COUNT(*) AS tx_count,
                MIN(created_at) AS window_open, MAX(created_at) AS window_close
         FROM settlement_transactions
         WHERE created_at >= $1 AND created_at <= $2
-              AND ($3::text IS NULL OR corridor = $3)
-        GROUP BY corridor, currency, status
+              AND ($3::text IS NULL OR bank_swift = $3)
+        GROUP BY bank_swift, currency, status
         ORDER BY total_amount DESC NULLS LAST
     """
     totals, err = await _safe_query(sql, frm, to, corridor)
@@ -221,7 +231,7 @@ async def get_settlement_totals(
 async def get_pending_settlements(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
     sql = """
-        SELECT id, corridor, amount, currency,
+        SELECT id, bank_swift AS corridor, amount, currency,
                settlement_reference AS reference, created_at,
                EXTRACT(EPOCH FROM (NOW() - created_at)) / 3600 AS age_hours
         FROM settlement_transactions
@@ -256,21 +266,26 @@ async def get_pending_settlements(request: Request) -> dict[str, Any]:
 
 @korenet_tools_router.get("/settlement/reconciliation/summary")
 @korenet_tools_router.get("/settlement/reconciliation")
-async def get_reconciliation_summary(request: Request) -> dict[str, Any]:
+async def get_reconciliation_summary(
+    request: Request, window: str = Query("24h")
+) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
+    frm, to = _parse_window(window)
     sql = """
         SELECT CASE WHEN reconciled_at IS NOT NULL THEN 'reconciled'
                     ELSE 'unreconciled' END AS recon_status,
                currency, COUNT(*) AS count, SUM(amount) AS total_amount
         FROM settlement_transactions
-        WHERE created_at >= NOW() - INTERVAL '24 hours'
+        WHERE created_at >= $1 AND created_at <= $2
         GROUP BY recon_status, currency
         ORDER BY recon_status
     """
-    recon, err = await _safe_query(sql)
+    recon, err = await _safe_query(sql, frm, to)
     return {
         "correlationId": correlation_id,
-        "windowHours": 24,
+        "window": window,
+        "windowFrom": frm.isoformat(),
+        "windowTo": to.isoformat(),
         "recon": recon,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **({"error": err} if err else {}),
@@ -300,26 +315,31 @@ async def get_exception_summary(request: Request) -> dict[str, Any]:
 
 @korenet_tools_router.get("/settlement/sla/status")
 @korenet_tools_router.get("/settlement/sla")
-async def get_sla_status(request: Request) -> dict[str, Any]:
+async def get_sla_status(
+    request: Request, window: str = Query("24h")
+) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
+    frm, to = _parse_window(window)
     sql = """
-        SELECT corridor,
+        SELECT bank_swift AS corridor,
                COUNT(*) FILTER (WHERE lower(status) = ANY($1::text[])) AS completed,
                COUNT(*) FILTER (WHERE lower(status) = ANY($2::text[])) AS pending,
                COUNT(*) AS total,
                AVG(EXTRACT(EPOCH FROM (settled_at - created_at)) / 60)
                    FILTER (WHERE settled_at IS NOT NULL) AS avg_settlement_mins
         FROM settlement_transactions
-        WHERE created_at >= NOW() - INTERVAL '24 hours'
-        GROUP BY corridor
+        WHERE created_at >= $3 AND created_at <= $4
+        GROUP BY bank_swift
         ORDER BY total DESC
     """
     corridors, err = await _safe_query(
-        sql, list(_COMPLETED_STATES), list(_PENDING_STATES)
+        sql, list(_COMPLETED_STATES), list(_PENDING_STATES), frm, to
     )
     return {
         "correlationId": correlation_id,
-        "windowHours": 24,
+        "window": window,
+        "windowFrom": frm.isoformat(),
+        "windowTo": to.isoformat(),
         "slaTarget": "T+2 hours",
         "corridors": corridors,
         "timestamp": datetime.now(timezone.utc).isoformat(),

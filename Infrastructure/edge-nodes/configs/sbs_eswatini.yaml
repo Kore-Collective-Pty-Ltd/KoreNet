@@ -15,8 +15,8 @@ edgeNode:
     grpcEndpoint: "grpc.korenet.cloud:443"
     tunnelType: "wireguard"
   compliance:
-    sarbEnabled: false
-    popiaEnabled: false
+    sarbEnabled: true
+    popiaEnabled: true
     realTimeReporting: false
   transactionRelay:
     maxTpsPerBank: 5000

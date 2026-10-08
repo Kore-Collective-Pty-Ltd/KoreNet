@@ -889,7 +889,11 @@ class RailDispatcher:
         correlation_id=None,
     ):
         """Fetch configured statements, distinguishing unavailable readers from errors."""
-        from .bank_ledger_ingestion import BankStatement, _default_publish
+        from .bank_ledger_ingestion import (
+            BankStatement,
+            _default_publish,
+            _resolve_bank_id,
+        )
 
         correlation_id = correlation_id or str(uuid.uuid4())
         statements, skipped, errors = {}, [], {}
@@ -922,6 +926,7 @@ class RailDispatcher:
                     "severity": "HIGH",
                     "source": "banking-rail-dispatcher",
                     "bic": bic,
+                    "bankId": _resolve_bank_id(bic),
                     "exceptionType": type(exc).__name__,
                 }
                 logger.error(json.dumps(failure))
