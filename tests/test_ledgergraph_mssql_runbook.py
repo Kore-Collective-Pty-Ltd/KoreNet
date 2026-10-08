@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPT = ROOT / "Scripts" / "rb_ledgergraph_postgres_001.py"
+SCRIPT = ROOT / "Scripts" / "rb_ledgergraph_mssql_001.py"
 
 
 def load_module():
@@ -56,12 +56,13 @@ def test_rejects_hash_drift() -> None:
 def test_runbook_is_additive_and_excludes_sensitive_fields() -> None:
     text = SCRIPT.read_text(encoding="utf-8")
     assert "expectSchemaAbsent" in text
-    assert "DROP SCHEMA IF EXISTS korenet_graph CASCADE" in text
+    assert "DROP SCHEMA IF EXISTS korenet_graph" in text
     assert "REQUIRED_SOURCE_COLUMNS" in text
     assert "EXCLUDED_VIEW_TOKENS" in text
-    assert "KORENET_PG_CONNECTION_STRING" in text
+    assert "KORENET_SQL_CONNECTION_STRING" in text
+    assert "KORENET_PG_CONNECTION_STRING" not in text
     assert "INSERT" not in (
-        ROOT / "db/migrations/2026_02_21_ledger_graph_materialization.sql"
+        ROOT / "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
     ).read_text(encoding="utf-8")
 
 
@@ -73,13 +74,13 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
         encoding="utf-8"
     )
 
-    assert "const LEDGERGRAPH_POSTGRES_RUNBOOK_ID" in executor
-    assert executor.count("runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID") == 2
-    assert "runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID" in executor
-    assert "Scripts', 'rb_ledgergraph_postgres_001.py" in executor
-    assert "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001" in executor
-    assert "COPY Scripts/rb_ledgergraph_postgres_001.py" in dockerfile
-    assert "COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml" in dockerfile
+    assert "const LEDGERGRAPH_MSSQL_RUNBOOK_ID" in executor
+    assert executor.count("runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID") == 2
+    assert "runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID" in executor
+    assert "Scripts', 'rb_ledgergraph_mssql_001.py" in executor
+    assert "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-MSSQL-001" in executor
+    assert "COPY Scripts/rb_ledgergraph_mssql_001.py" in dockerfile
+    assert "COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml" in dockerfile
     assert (
-        "COPY db/migrations/2026_02_21_ledger_graph_materialization.sql" in dockerfile
+        "COPY db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql" in dockerfile
     )

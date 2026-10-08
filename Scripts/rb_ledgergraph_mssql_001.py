@@ -1,18 +1,37 @@
 #!/usr/bin/env python3
-"""Governed additive PostgreSQL LedgerGraph schema deployment."""
+"""Governed additive Azure SQL LedgerGraph schema deployment.
+
+MSSQL conversion of the retired PostgreSQL LedgerGraph runbook. Applies the
+packaged T-SQL migration that materializes five deterministic read-only
+``korenet_graph`` views over the measured ``ledger`` source tables, using an
+Entra access token (no password) on the connection bound by
+KORENET_SQL_CONNECTION_STRING.
+"""
 
 from __future__ import annotations
 
 import hashlib
 import json
 import os
+import struct
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RUNBOOK_ID = "RB-LEDGERGRAPH-POSTGRES-001"
+RUNBOOK_ID = "RB-LEDGERGRAPH-MSSQL-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-MIGRATION_PATH = Path("db/migrations/2026_02_21_ledger_graph_materialization.sql")
+MIGRATION_PATH = Path("db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql")
+TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+ROLLBACK_STATEMENTS = """
+DROP VIEW IF EXISTS korenet_graph.v_edges_posting_account;
+DROP VIEW IF EXISTS korenet_graph.v_edges_tx_posting;
+DROP VIEW IF EXISTS korenet_graph.v_nodes_posting;
+DROP VIEW IF EXISTS korenet_graph.v_nodes_tx;
+DROP VIEW IF EXISTS korenet_graph.v_nodes_account;
+DROP FUNCTION IF EXISTS korenet_graph.stable_uuid;
+DROP SCHEMA IF EXISTS korenet_graph;
+"""
 REQUIRED_SOURCE_COLUMNS = {
     "ledger_accounts": {
         "account_id",
@@ -62,7 +81,7 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
     print(
         json.dumps(
             {
-                "eventType": "ledgergraph.postgres.migration",
+                "eventType": "ledgergraph.mssql.migration",
                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
@@ -71,6 +90,7 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
                 "reason": reason,
                 "movesMoney": False,
                 "submitsBankInstructions": False,
+                "passwordAuthenticationUsed": False,
                 **extra,
             },
             indent=2,
@@ -103,40 +123,76 @@ def validate_parameters(params: object, root: Path) -> tuple[bool, bool, str]:
     return params.get("execute") is True, expect_absent, expected_hash
 
 
-def _connection_string() -> str:
-    value = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not value:
-        raise ValidationError("KORENET_PG_CONNECTION_STRING is not configured")
-    return value
+def _parse_ado_connection_string(raw: str) -> dict[str, str]:
+    parts: dict[str, str] = {}
+    for segment in raw.split(";"):
+        segment = segment.strip()
+        if not segment or "=" not in segment:
+            continue
+        key, _, value = segment.partition("=")
+        parts[key.strip().lower()] = value.strip()
+    return parts
 
 
-def _connect(connection_string: str):
-    import psycopg2
+def _connect():
+    import pyodbc
+    from azure.identity import DefaultAzureCredential
 
-    return psycopg2.connect(
-        connection_string,
-        connect_timeout=15,
-        application_name="korenet-ledgergraph-postgres-runbook",
+    raw = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    if not raw:
+        raise ValidationError("KORENET_SQL_CONNECTION_STRING is not configured")
+    parts = _parse_ado_connection_string(raw)
+    server = parts.get("server") or parts.get("data source")
+    database = parts.get("database") or parts.get("initial catalog")
+    if not server or not database:
+        raise ValidationError(
+            "KORENET_SQL_CONNECTION_STRING must contain Server and Database"
+        )
+    server = server.removeprefix("tcp:").split(",")[0].strip()
+    if "database.windows.net" not in server:
+        raise ValidationError("Azure SQL server FQDN is required")
+
+    kwargs = (
+        {"exclude_environment_credential": True}
+        if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        else {}
     )
+    credential = DefaultAzureCredential(
+        exclude_interactive_browser_credential=True, **kwargs
+    )
+    token = credential.get_token(TOKEN_SCOPE).token
+    token_raw = token.encode("utf-16-le")
+    attrs = {
+        _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+            f"<I{len(token_raw)}s", len(token_raw), token_raw
+        )
+    }
+    conn_str = (
+        "Driver={ODBC Driver 18 for SQL Server};"
+        f"Server=tcp:{server},1433;Database={database};"
+        "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=15;"
+    )
+    return pyodbc.connect(conn_str, attrs_before=attrs, autocommit=False), credential
 
 
 def _schema_exists(connection: Any) -> bool:
-    with connection.cursor() as cursor:
-        cursor.execute(
-            "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = %s)",
-            ("korenet_graph",),
-        )
-        return bool(cursor.fetchone()[0])
+    cursor = connection.cursor()
+    cursor.execute(
+        "SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.schemas WHERE name = ?) "
+        "THEN 1 ELSE 0 END",
+        ("korenet_graph",),
+    )
+    return bool(cursor.fetchone()[0])
 
 
 def _source_columns(connection: Any, table: str) -> set[str]:
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT column_name FROM information_schema.columns
-               WHERE table_schema = %s AND table_name = %s""",
-            ("ledger", table),
-        )
-        return {str(row[0]) for row in cursor.fetchall()}
+    cursor = connection.cursor()
+    cursor.execute(
+        """SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+           WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?""",
+        ("ledger", table),
+    )
+    return {str(row[0]) for row in cursor.fetchall()}
 
 
 def preflight(connection: Any, expect_absent: bool) -> dict[str, object]:
@@ -157,36 +213,36 @@ def preflight(connection: Any, expect_absent: bool) -> dict[str, object]:
 
 
 def verify(connection: Any) -> dict[str, object]:
-    with connection.cursor() as cursor:
-        cursor.execute(
-            """SELECT table_name, view_definition FROM information_schema.views
-               WHERE table_schema = %s ORDER BY table_name""",
-            ("korenet_graph",),
+    cursor = connection.cursor()
+    cursor.execute(
+        """SELECT TABLE_NAME, VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS
+           WHERE TABLE_SCHEMA = ? ORDER BY TABLE_NAME""",
+        ("korenet_graph",),
+    )
+    definitions = {str(row[0]): str(row[1]) for row in cursor.fetchall()}
+    missing = sorted(EXPECTED_VIEWS - set(definitions))
+    if missing:
+        raise RuntimeError(f"LedgerGraph views are missing: {missing}")
+    definitions_text = "\n".join(definitions.values()).lower()
+    leaked = sorted(
+        token for token in EXCLUDED_VIEW_TOKENS if token in definitions_text
+    )
+    if leaked:
+        raise RuntimeError(
+            f"LedgerGraph views reference excluded source fields: {leaked}"
         )
-        definitions = {str(row[0]): str(row[1]) for row in cursor.fetchall()}
-        missing = sorted(EXPECTED_VIEWS - set(definitions))
-        if missing:
-            raise RuntimeError(f"LedgerGraph views are missing: {missing}")
-        definitions_text = "\n".join(definitions.values()).lower()
-        leaked = sorted(
-            token for token in EXCLUDED_VIEW_TOKENS if token in definitions_text
-        )
-        if leaked:
-            raise RuntimeError(
-                f"LedgerGraph views reference excluded source fields: {leaked}"
-            )
-        cursor.execute("""
-            SELECT table_name, count(*)::bigint
-            FROM (
-                SELECT 'v_nodes_account'::text AS table_name FROM korenet_graph.v_nodes_account
-                UNION ALL SELECT 'v_nodes_tx' FROM korenet_graph.v_nodes_tx
-                UNION ALL SELECT 'v_nodes_posting' FROM korenet_graph.v_nodes_posting
-                UNION ALL SELECT 'v_edges_tx_posting' FROM korenet_graph.v_edges_tx_posting
-                UNION ALL SELECT 'v_edges_posting_account' FROM korenet_graph.v_edges_posting_account
-            ) AS graph_rows
-            GROUP BY table_name ORDER BY table_name
+    cursor.execute("""
+        SELECT table_name, COUNT_BIG(*)
+        FROM (
+            SELECT 'v_nodes_account' AS table_name FROM korenet_graph.v_nodes_account
+            UNION ALL SELECT 'v_nodes_tx' FROM korenet_graph.v_nodes_tx
+            UNION ALL SELECT 'v_nodes_posting' FROM korenet_graph.v_nodes_posting
+            UNION ALL SELECT 'v_edges_tx_posting' FROM korenet_graph.v_edges_tx_posting
+            UNION ALL SELECT 'v_edges_posting_account' FROM korenet_graph.v_edges_posting_account
+        ) AS graph_rows
+        GROUP BY table_name ORDER BY table_name
         """)
-        non_empty_counts = {str(row[0]): int(row[1]) for row in cursor.fetchall()}
+    non_empty_counts = {str(row[0]): int(row[1]) for row in cursor.fetchall()}
     return {
         "views": sorted(definitions),
         "nonEmptyViewCounts": non_empty_counts,
@@ -197,25 +253,26 @@ def verify(connection: Any) -> dict[str, object]:
 def execute(
     root: Path, expect_absent: bool
 ) -> tuple[dict[str, object], dict[str, object]]:
-    connection = _connect(_connection_string())
+    connection, credential = _connect()
     preflight_evidence: dict[str, object] | None = None
     committed = False
     try:
         preflight_evidence = preflight(connection, expect_absent)
-        with connection.cursor() as cursor:
-            cursor.execute((root / MIGRATION_PATH).read_text(encoding="utf-8"))
+        cursor = connection.cursor()
+        cursor.execute((root / MIGRATION_PATH).read_text(encoding="utf-8"))
         connection.commit()
         committed = True
         return preflight_evidence, verify(connection)
     except Exception:
         connection.rollback()
         if committed and preflight_evidence and not preflight_evidence["schemaExisted"]:
-            with connection.cursor() as cursor:
-                cursor.execute("DROP SCHEMA IF EXISTS korenet_graph CASCADE")
+            cursor = connection.cursor()
+            cursor.execute(ROLLBACK_STATEMENTS)
             connection.commit()
         raise
     finally:
         connection.close()
+        credential.close()
 
 
 def main() -> int:
@@ -237,7 +294,7 @@ def main() -> int:
         emit(
             "COMPLETED",
             correlation_id,
-            "LedgerGraph PostgreSQL migration dry-run completed",
+            "LedgerGraph Azure SQL migration dry-run completed",
             mode="DRY_RUN",
             migrationSha256=expected_hash,
             expectedViews=sorted(EXPECTED_VIEWS),
@@ -256,7 +313,7 @@ def main() -> int:
     emit(
         "COMPLETED",
         correlation_id,
-        "LedgerGraph PostgreSQL schema and views verified",
+        "LedgerGraph Azure SQL schema and views verified",
         mode="EXECUTE",
         migrationSha256=expected_hash,
         preflight=preflight_evidence,

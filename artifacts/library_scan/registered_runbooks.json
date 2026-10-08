@@ -91,7 +91,7 @@
   },
   {
    "runbookId": "RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001",
-   "title": "Scoped Azure PostgreSQL Ledger Freeze Schema Migration",
+   "title": "Scoped Azure Azure SQL Ledger Freeze Schema Migration",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -126,7 +126,7 @@
   },
   {
    "runbookId": "RB-FABRICDB-AMOUNT-MIGRATE-001",
-   "title": "Scoped Azure PostgreSQL Shadow-Ledger Amount Type Migration",
+   "title": "Scoped Azure Azure SQL Shadow-Ledger Amount Type Migration",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -433,7 +433,7 @@
    "specPath": "config/runbooks/rb-fnb-bw-maiden-zar1-eft-trial-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "Fixed ZAR 1.00, BW Maiden suffix 6273. QA or LIVE must match the reviewed hash-bound account/date/evidence binding; the same endpoint may have real financial effects. Requires explicitly configured credentials and shared executor PostgreSQL persistence. Dry-run defaults to no bank network activity. Every submitted result is UNKNOWN pending bank inquiry; no automatic retry or credit/completion claim. Existing signed approval and PNR gates apply."
+   "note": "Fixed ZAR 1.00, BW Maiden suffix 6273. QA or LIVE must match the reviewed hash-bound account/date/evidence binding; the same endpoint may have real financial effects. Requires explicitly configured credentials and shared executor Azure SQL persistence. Dry-run defaults to no bank network activity. Every submitted result is UNKNOWN pending bank inquiry; no automatic retry or credit/completion claim. Existing signed approval and PNR gates apply."
   },
   {
    "runbookId": "RB-FNB-R1-ACTIVATION-001",
@@ -1283,7 +1283,7 @@
    "specPath": "config/runbooks/RB-KORETRADEX-OPERATIONAL-ROLLOUT-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "DRY-RUN by default. Rolls immutable workbench and API images, binds the pre-provisioned KoreTradeX Workload Identity, routes M365 authentication, proves durable PostgreSQL and EventBus readiness, protects trade data with operator JWT authorization, and restores all touched Kubernetes state on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+   "note": "DRY-RUN by default. Rolls immutable workbench and API images, binds the pre-provisioned KoreTradeX Workload Identity, routes M365 authentication, proves durable Azure SQL and EventBus readiness, protects trade data with operator JWT authorization, and restores all touched Kubernetes state on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
    "runbookId": "RB-APPROVALS-PORTAL-AUTH-REPAIR-001",
@@ -1473,7 +1473,7 @@
   },
   {
    "runbookId": "RB-KORENET-MANAGED-DB-SECRET-SYNC-001",
-   "title": "KoreNet Managed PostgreSQL Secret Alias Synchronization",
+   "title": "KoreNet Managed Azure SQL Secret Alias Synchronization",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -1495,7 +1495,7 @@
    "specPath": "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "DRY-RUN by default. Reads only koreconfigsa/FabricDb-ConnectionString through Workload Identity and atomically replaces only korenet/korenet-secrets while preserving unrelated keys. Verifies four fixed PostgreSQL aliases, rolls back on verification failure, never logs values, and never restarts workloads."
+   "note": "DRY-RUN by default. Reads only koreconfigsa/FabricDb-ConnectionString through Workload Identity and atomically replaces only korenet/korenet-secrets while preserving unrelated keys. Verifies four fixed Azure SQL aliases, rolls back on verification failure, never logs values, and never restarts workloads."
   },
   {
    "runbookId": "RB-KORENET-GRAPH-CLIENT-SECRET-RECOVERY-001",
@@ -2106,7 +2106,7 @@
   },
   {
    "runbookId": "RB-KOREOPS-READONLY-ROLLOUT-001",
-   "title": "KoreOps Internal PostgreSQL Backend and MCP Rollout",
+   "title": "KoreOps Internal Azure SQL Backend and MCP Rollout",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -2262,8 +2262,8 @@
    "note": "Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory."
   },
   {
-   "runbookId": "RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001",
-   "title": "Microsoft Fabric Azure PostgreSQL Ledger Rollout",
+   "runbookId": "RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001",
+   "title": "Microsoft Fabric Azure Azure SQL Ledger Rollout",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -2289,10 +2289,10 @@
    "setsCustomerVisible": true,
    "directExecutionSupported": true,
    "risk": "HIGH",
-   "specPath": "config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml",
+   "specPath": "config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "Restricts mutation to the exact korenet Microsoft Fabric Deployment and immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the e2efinal digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory."
+   "note": "Restricts mutation to the exact korenet Microsoft Fabric Deployment and immutable Azure SQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the e2efinal digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory."
   },
   {
    "runbookId": "RB-MCP-CATALOG-SYNC-001",
@@ -4087,8 +4087,8 @@
    "note": "DRY-RUN by default. Rolls out seven shadow-only EdgeNode observers, seven BIC-scoped read-only bank MCP servers, and seven namespace-local mTLS gateways from immutable ACR digests. Verifies all 21 workloads before transactionally publishing seven A records; DNS and Helm updates roll back on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
-   "runbookId": "RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001",
-   "title": "Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap",
+   "runbookId": "RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001",
+   "title": "Seven SA Bank Observer Azure SQL Entra Principal Bootstrap",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -4096,8 +4096,7 @@
    "executable": true,
    "executionPath": "python-script",
    "requiredParams": [
-    "postgresHost",
-    "postgresAdminUsername",
+    "sqlServer",
     "identities",
     "executionIntentObject"
    ],
@@ -4108,14 +4107,14 @@
    "setsCustomerVisible": false,
    "directExecutionSupported": true,
    "risk": "HIGH",
-   "specPath": "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml",
+   "specPath": "config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+   "note": "DRY-RUN by default. Uses DefaultAzureCredential and the Azure Azure SQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
-   "runbookId": "RB-SA-BANK-EDGE-POSTGRES-INFRA-001",
-   "title": "Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers",
+   "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+   "title": "Private Passwordless Azure SQL Infrastructure for Seven SA Bank Observers",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -4133,10 +4132,10 @@
    "setsCustomerVisible": false,
    "directExecutionSupported": true,
    "risk": "HIGH",
-   "specPath": "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml",
+   "specPath": "config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
-   "note": "PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, PostgreSQL, and monitoring allowlist. Applies only the reviewed binary plan. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+   "note": "PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, Azure SQL, and monitoring allowlist. Applies only the reviewed binary plan. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
    "runbookId": "RB-GLOBALPIPELINES-IMAGE-BUILD-001",
@@ -5296,8 +5295,8 @@
    "note": "DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
-   "runbookId": "RB-LEDGERGRAPH-POSTGRES-001",
-   "title": "PostgreSQL LedgerGraph Read-Only View Deployment",
+   "runbookId": "RB-LEDGERGRAPH-MSSQL-001",
+   "title": "Azure SQL LedgerGraph Read-Only View Deployment",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -5316,7 +5315,7 @@
    "setsCustomerVisible": false,
    "directExecutionSupported": true,
    "risk": "HIGH",
-   "specPath": "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml",
+   "specPath": "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml",
    "registrationStatus": "ACTIVE",
    "implementationStatus": "READY",
    "note": "DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
@@ -6824,7 +6823,7 @@
    "movesMoney": false,
    "setsCustomerVisible": false,
    "risk": "MEDIUM",
-   "note": "REFERENCE-DATA only. Targets the MANAGED Azure PostgreSQL via KORENET_PG_CONNECTION_STRING (no in-cluster pod). DRY-RUN unless params carry {\"execute\": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Fails closed if the connection string is absent. Confirmation phrase + PNR preflight still apply. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "REFERENCE-DATA only. Targets the MANAGED Azure Azure SQL via KORENET_PG_CONNECTION_STRING (no in-cluster pod). DRY-RUN unless params carry {\"execute\": true}; delegates to the reviewed Scripts/migrations/apply-koreid-registry.sh (idempotent, pre-snapshot, verify). Fails closed if the connection string is absent. Confirmation phrase + PNR preflight still apply. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
@@ -6843,7 +6842,7 @@
    "movesMoney": false,
    "setsCustomerVisible": false,
    "risk": "HIGH",
-   "note": "DRY-RUN by default. Live issuance requires execute=true, durable managed PostgreSQL, production LICK signing, no dev/volatile flags, confirmation phrase, signed approval envelope, PNR preflight, and execution intent. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "DRY-RUN by default. Live issuance requires execute=true, durable managed Azure SQL, production LICK signing, no dev/volatile flags, confirmation phrase, signed approval envelope, PNR preflight, and execution intent. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
@@ -6959,7 +6958,7 @@
    "approvalEnvelopeRequired": true,
    "autoRollbackOnFailure": true,
    "risk": "HIGH",
-   "note": "DRY-RUN by default. Digest-pinned two-image rollout with Workload Identity, M365 auth, PostgreSQL, EventBus and unauthenticated-API protection gates; restores all touched Kubernetes state on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "DRY-RUN by default. Digest-pinned two-image rollout with Workload Identity, M365 auth, Azure SQL, EventBus and unauthenticated-API protection gates; restores all touched Kubernetes state on failure. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
@@ -7632,15 +7631,14 @@
    "disabledForExecution": false
   },
   {
-   "runbookId": "RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001",
-   "title": "Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap",
+   "runbookId": "RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001",
+   "title": "Seven SA Bank Observer Azure SQL Entra Principal Bootstrap",
    "executable": true,
    "executionPath": "python-script",
-   "scriptPath": "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
-   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001",
+   "scriptPath": "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py",
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001",
    "requiredParams": [
-    "postgresHost",
-    "postgresAdminUsername",
+    "sqlServer",
     "identities",
     "executionIntentObject"
    ],
@@ -7656,19 +7654,19 @@
    "approvalEnvelopeRequired": true,
    "exactIdentityObjectIdsRequired": true,
    "risk": "HIGH",
-   "note": "Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "Creates or verifies exactly seven Azure Azure SQL Entra roles with CREATE USER WITH SID and one append-only observation ledger per database. It uses an Entra access token as the transient Azure SQL credential and never receives, reads, or logs a database password. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
    "disabledForExecution": false
   },
   {
-   "runbookId": "RB-SA-BANK-EDGE-POSTGRES-INFRA-001",
-   "title": "Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers",
+   "runbookId": "RB-SA-BANK-EDGE-MSSQL-INFRA-001",
+   "title": "Private Passwordless Azure SQL Infrastructure for Seven SA Bank Observers",
    "executable": true,
    "executionPath": "python-script",
-   "scriptPath": "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
-   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001",
+   "scriptPath": "Scripts/rb_sa_bank_edge_mssql_infra_001.py",
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001",
    "requiredParams": [
     "terraformVariables",
     "executionIntentObject"
@@ -7686,7 +7684,7 @@
    "pnrPreflightRequired": true,
    "approvalEnvelopeRequired": true,
    "risk": "HIGH",
-   "note": "Runs fmt/init/validate/plan, parses the plan JSON, rejects delete/replace or unapproved resource types, and applies only the reviewed binary plan. Creates one private passwordless PostgreSQL server, seven databases, seven federated identities, private DNS/networking, pgaudit, and monitoring outputs. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "Runs fmt/init/validate/plan, parses the plan JSON, rejects delete/replace or unapproved resource types, and applies only the reviewed binary plan. Creates one private passwordless Azure SQL server, seven databases, seven federated identities, private DNS/networking, pgaudit, and monitoring outputs. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
@@ -8632,12 +8630,12 @@
    "disabledForExecution": false
   },
   {
-   "runbookId": "RB-LEDGERGRAPH-POSTGRES-001",
-   "title": "PostgreSQL LedgerGraph Read-Only View Deployment",
+   "runbookId": "RB-LEDGERGRAPH-MSSQL-001",
+   "title": "Azure SQL LedgerGraph Read-Only View Deployment",
    "executable": true,
    "executionPath": "python-script",
-   "scriptPath": "Scripts/rb_ledgergraph_postgres_001.py",
-   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001",
+   "scriptPath": "Scripts/rb_ledgergraph_mssql_001.py",
+   "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-MSSQL-001",
    "requiredParams": [
     "migrationSha256",
     "expectSchemaAbsent",
@@ -8653,7 +8651,7 @@
    "approvalEnvelopeRequired": true,
    "autoRollbackOnFailure": true,
    "risk": "HIGH",
-   "note": "Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
+   "note": "Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image.",
    "registered": true,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
@@ -9740,7 +9738,7 @@
   },
   {
    "runbookId": "RB-PG-TO-SQL-MIGRATION-001",
-   "title": "PostgreSQL to Azure SQL Domain Data Migration (OmegaFinal DC8)",
+   "title": "Azure SQL to Azure SQL Domain Data Migration (OmegaFinal DC8)",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
@@ -9761,33 +9759,6 @@
    "directExecutionSupported": false,
    "risk": "CRITICAL",
    "specPath": "config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml",
-   "registrationStatus": "REGISTERED",
-   "implementationStatus": "READY",
-   "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
-  },
-  {
-   "runbookId": "RB-POSTGRES-ADMIN-CREDENTIAL-ROTATION-001",
-   "title": "Postgres Admin Credential Rotation 001",
-   "registered": true,
-   "disabledForExecution": false,
-   "eligibleOnlyAfterArming": true,
-   "executionIntentRequired": true,
-   "executable": true,
-   "verificationOnly": false,
-   "executionPath": "Scripts/rb_postgres_admin_credential_rotation_001.py",
-   "requiredParams": [
-    "correlationId"
-   ],
-   "optionalParams": [
-    "execute"
-   ],
-   "movesMoney": true,
-   "setsCustomerVisible": false,
-   "pnrPreflightRequired": true,
-   "approvalEnvelopeRequired": true,
-   "directExecutionSupported": false,
-   "risk": "HIGH",
-   "specPath": null,
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
    "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
@@ -9880,18 +9851,17 @@
    "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   },
   {
-   "runbookId": "RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001",
-   "title": "Bootstrap SBS Bank Eswatini observer PostgreSQL Entra principal and schema",
+   "runbookId": "RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001",
+   "title": "Bootstrap SBS Bank Eswatini observer Azure SQL Entra principal and schema",
    "registered": true,
    "disabledForExecution": false,
    "eligibleOnlyAfterArming": true,
    "executionIntentRequired": true,
    "executable": true,
    "verificationOnly": false,
-   "executionPath": "Scripts/rb_sbs_eswatini_edge_postgres_bootstrap_001.py",
+   "executionPath": "Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py",
    "requiredParams": [
-    "postgresHost",
-    "postgresAdminUsername",
+    "sqlServer",
     "identities",
     "executionIntentObject"
    ],
@@ -9904,7 +9874,7 @@
    "approvalEnvelopeRequired": true,
    "directExecutionSupported": false,
    "risk": "HIGH",
-   "specPath": "config/runbooks/RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001.yaml",
+   "specPath": "config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml",
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
    "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
@@ -10268,6 +10238,35 @@
    "registrationStatus": "REGISTERED",
    "implementationStatus": "READY",
    "note": "Auto-registered; inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+  },
+  {
+   "runbookId": "RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001",
+   "title": "Bootstrap CBE Bank Eswatini observer Azure SQL Entra principal and schema",
+   "registered": true,
+   "disabledForExecution": false,
+   "eligibleOnlyAfterArming": true,
+   "executionIntentRequired": true,
+   "executable": true,
+   "verificationOnly": false,
+   "executionPath": "Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py",
+   "requiredParams": [
+    "sqlServer",
+    "identities",
+    "executionIntentObject"
+   ],
+   "optionalParams": [
+    "execute"
+   ],
+   "movesMoney": false,
+   "setsCustomerVisible": false,
+   "pnrPreflightRequired": true,
+   "approvalEnvelopeRequired": true,
+   "directExecutionSupported": false,
+   "risk": "HIGH",
+   "specPath": "config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml",
+   "registrationStatus": "REGISTERED",
+   "implementationStatus": "READY",
+   "note": "Auto-registered from discovered script. disabledForExecution; handler/image inclusion and arming unverified. Inert until individually armed by owner. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
   }
  ],
  "count": 414
