@@ -59,8 +59,12 @@ RUNBOOK = "RB-ZAR-BATCH-RAIL-DISPATCH-001"
 REPO = Path(__file__).resolve().parent.parent
 EVIDENCE_DIR = REPO / "deployments" / "sovereign_evidence" / "dispatch" / RUNBOOK
 SIGNOFF_EVIDENCE = (
-    REPO / "deployments" / "sovereign_evidence" / "signoffs"
-    / "ZAR-7777777-77-BATCH-20261007" / "RB-ZAR-BATCH-OWNER-TREASURY-SIGNOFF-001.json"
+    REPO
+    / "deployments"
+    / "sovereign_evidence"
+    / "signoffs"
+    / "ZAR-7777777-77-BATCH-20261007"
+    / "RB-ZAR-BATCH-OWNER-TREASURY-SIGNOFF-001.json"
 )
 
 KUBE_CTX = "akskoreneet"
@@ -201,13 +205,27 @@ LEGS = [
 def _run(cmd: list[str]) -> str:
     res = subprocess.run(cmd, capture_output=True, text=True)
     if res.returncode != 0:
-        raise RuntimeError(f"cmd failed: {' '.join(cmd[:3])}… : {res.stderr.strip()[:200]}")
+        raise RuntimeError(
+            f"cmd failed: {' '.join(cmd[:3])}… : {res.stderr.strip()[:200]}"
+        )
     return res.stdout.strip()
 
 
 def _kube_secret(secret: str, key: str) -> str:
-    b64 = _run(["kubectl", "--context", KUBE_CTX, "-n", NS, "get", "secret",
-                secret, "-o", f"jsonpath={{.data.{key}}}"])
+    b64 = _run(
+        [
+            "kubectl",
+            "--context",
+            KUBE_CTX,
+            "-n",
+            NS,
+            "get",
+            "secret",
+            secret,
+            "-o",
+            f"jsonpath={{.data.{key}}}",
+        ]
+    )
     return base64.b64decode(b64).decode() if b64 else ""
 
 
@@ -215,8 +233,12 @@ def _kv_secret(name: str) -> str:
     try:
         res = subprocess.run(
             f'az keyvault secret show --vault-name {KV} --name "{name}" '
-            '--query value -o tsv',
-            capture_output=True, text=True, shell=True, timeout=90)
+            "--query value -o tsv",
+            capture_output=True,
+            text=True,
+            shell=True,
+            timeout=90,
+        )
         return res.stdout.strip() if res.returncode == 0 else ""
     except Exception:
         return ""
@@ -228,25 +250,32 @@ def load_credentials() -> dict[str, bool]:
 
     # Prefer vault copies (rotated 2026-10-03); fall back to the k8s mirror.
     cid = _kv_secret("investec-client-id") or _kube_secret(
-        "investec-pb-secrets", "clientId")
+        "investec-pb-secrets", "clientId"
+    )
     csec = _kv_secret("investec-client-secret") or _kube_secret(
-        "investec-pb-secrets", "clientSecret")
+        "investec-pb-secrets", "clientSecret"
+    )
     akey = _kv_secret("investec-api-key") or _kube_secret(
-        "investec-pb-secrets", "apiKey")
+        "investec-pb-secrets", "apiKey"
+    )
     if cid and csec and akey:
         os.environ["INVESTEC_CLIENT_ID"] = cid
         os.environ["INVESTEC_CLIENT_SECRET"] = csec
         os.environ["INVESTEC_API_KEY"] = akey
         avail["investec"] = True
 
-    sb_cid = _kube_secret("korenet-api-standardbank-credentials",
-                          "StandardBankApi__ClientId")
-    sb_sec = _kube_secret("korenet-api-standardbank-credentials",
-                          "StandardBankApi__ClientSecret")
-    sb_key = _kube_secret("korenet-api-standardbank-credentials",
-                          "StandardBankApi__ApiKey")
-    sb_base = _kube_secret("korenet-api-standardbank-credentials",
-                           "StandardBankApi__BaseUrl")
+    sb_cid = _kube_secret(
+        "korenet-api-standardbank-credentials", "StandardBankApi__ClientId"
+    )
+    sb_sec = _kube_secret(
+        "korenet-api-standardbank-credentials", "StandardBankApi__ClientSecret"
+    )
+    sb_key = _kube_secret(
+        "korenet-api-standardbank-credentials", "StandardBankApi__ApiKey"
+    )
+    sb_base = _kube_secret(
+        "korenet-api-standardbank-credentials", "StandardBankApi__BaseUrl"
+    )
     if sb_cid and sb_sec and sb_key:
         os.environ["STANDARD_BANK_CLIENT_ID"] = sb_cid
         os.environ["STANDARD_BANK_CLIENT_SECRET"] = sb_sec
@@ -260,12 +289,21 @@ def load_credentials() -> dict[str, bool]:
     for env_name, keys in {
         "CITIBANK_CLIENT_ID": ["CITIBANK_CLIENT_ID", "CITIBANK-CLIENT-ID"],
         "CITIBANK_CLIENT_SECRET": ["CITIBANK_CLIENT_SECRET", "CITIBANK-CLIENT-SECRET"],
-        "CITIBANK_API_KEY": ["CITIBANK_API_KEY", "CITIBANK-API-KEY", "CITI-FEDWIRE-API-KEY"],
-        "CITIBANK_API_BASE_URL": ["CITIBANK_API_BASE_URL", "CITIBANK-API-BASE-URL",
-                                  "CITI-FEDWIRE-ENDPOINT"],
+        "CITIBANK_API_KEY": [
+            "CITIBANK_API_KEY",
+            "CITIBANK-API-KEY",
+            "CITI-FEDWIRE-API-KEY",
+        ],
+        "CITIBANK_API_BASE_URL": [
+            "CITIBANK_API_BASE_URL",
+            "CITIBANK-API-BASE-URL",
+            "CITI-FEDWIRE-ENDPOINT",
+        ],
         "CITIBANK_AUTH_URL": ["CITIBANK_AUTH_URL", "CITIBANK-AUTH-URL"],
         "CITIBANK_OPERATOR_APPROVAL_SECRET": [
-            "CITIBANK_OPERATOR_APPROVAL_SECRET", "CITIBANK-OPERATOR-APPROVAL-SECRET"],
+            "CITIBANK_OPERATOR_APPROVAL_SECRET",
+            "CITIBANK-OPERATOR-APPROVAL-SECRET",
+        ],
     }.items():
         for key in keys:
             val = ""
@@ -279,8 +317,11 @@ def load_credentials() -> dict[str, bool]:
             if val:
                 citi[env_name] = val
                 break
-    if citi.get("CITIBANK_CLIENT_ID") and citi.get("CITIBANK_CLIENT_SECRET") \
-            and citi.get("CITIBANK_API_KEY"):
+    if (
+        citi.get("CITIBANK_CLIENT_ID")
+        and citi.get("CITIBANK_CLIENT_SECRET")
+        and citi.get("CITIBANK_API_KEY")
+    ):
         os.environ.update(citi)
         avail["citibank"] = True
     elif citi:
@@ -323,22 +364,15 @@ def main() -> int:
 
     sys.path.insert(0, str(REPO))
     from korenet_infrastructure.banking_rails.base import (  # noqa: E402
-        BankingRailType,
-        PaymentRequest,
-        PaymentStatus,
-    )
-    from korenet_infrastructure.banking_rails.rail_dispatcher import (  # noqa: E402
-        RailDispatcher,
-    )
-    from korenet_infrastructure.banking_rails.investec_connector import (  # noqa: E402
-        InvestecConnector,
-    )
-    from korenet_infrastructure.banking_rails.standard_bank_connector import (  # noqa: E402
-        StandardBankConnector,
-    )
-    from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
-        CitibankConnector,
-    )
+        BankingRailType, PaymentRequest, PaymentStatus)
+    from korenet_infrastructure.banking_rails.citibank_connector import \
+        CitibankConnector  # noqa: E402
+    from korenet_infrastructure.banking_rails.investec_connector import \
+        InvestecConnector  # noqa: E402
+    from korenet_infrastructure.banking_rails.rail_dispatcher import \
+        RailDispatcher  # noqa: E402
+    from korenet_infrastructure.banking_rails.standard_bank_connector import \
+        StandardBankConnector  # noqa: E402
 
     # Register sender connectors only — dispatch_payment routes by sender BIC
     # and skips beneficiary validation when the dest connector is absent.
@@ -355,7 +389,8 @@ def main() -> int:
                 connectors[bic] = conn
             else:
                 connect_errors[bic] = getattr(
-                    conn, "_connectivity_status", "CONNECT_FAILED")
+                    conn, "_connectivity_status", "CONNECT_FAILED"
+                )
         except Exception as exc:  # fail-closed per rail, never abort the batch
             connect_errors[bic] = f"{type(exc).__name__}:{exc}"
 
@@ -369,7 +404,9 @@ def main() -> int:
     for bic, err in connect_errors.items():
         print(f"  {bic:14} CONNECT_FAILED {err}")
 
-    dispatcher._connectors.update(connectors)  # noqa: SLF001 — same path initialize() uses
+    dispatcher._connectors.update(
+        connectors
+    )  # noqa: SLF001 — same path initialize() uses
     dispatcher._initialized = True  # noqa: SLF001
 
     connect_only(connectors)
@@ -383,10 +420,15 @@ def main() -> int:
     for leg in LEGS:
         sender_bic = leg["sender_bic"]
         leg_out = {
-            "koreId": leg["kore_id"], "uetr": leg["uetr"],
-            "senderBic": sender_bic, "amount": leg["amount"],
-            "currency": leg["currency"], "rail": leg["rail"],
-            "dispatched": False, "response": None, "error": None,
+            "koreId": leg["kore_id"],
+            "uetr": leg["uetr"],
+            "senderBic": sender_bic,
+            "amount": leg["amount"],
+            "currency": leg["currency"],
+            "rail": leg["rail"],
+            "dispatched": False,
+            "response": None,
+            "error": None,
         }
         if sender_bic not in connectors:
             leg_out["error"] = f"NO_CONNECTED_SENDER_CONNECTOR:{sender_bic}"
@@ -418,10 +460,16 @@ def main() -> int:
                 "legRunbook": leg["leg_runbook"],
                 "dualSignoff": "RB-ZAR-BATCH-DUAL-SIGNOFF-001",
                 "ownerTreasurySignoff": "RB-ZAR-BATCH-OWNER-TREASURY-SIGNOFF-001",
-                **({"ownerDirective": leg["owner_directive"]}
-                   if leg.get("owner_directive") else {}),
-                **({"ownerOverride": leg["owner_override"]}
-                   if leg.get("owner_override") else {}),
+                **(
+                    {"ownerDirective": leg["owner_directive"]}
+                    if leg.get("owner_directive")
+                    else {}
+                ),
+                **(
+                    {"ownerOverride": leg["owner_override"]}
+                    if leg.get("owner_override")
+                    else {}
+                ),
             },
         )
 
@@ -429,15 +477,16 @@ def main() -> int:
             citi = connectors["CITIUS33"]
             scope = RUNBOOK
             os.environ["CITIBANK_OPERATOR_APPROVAL_REQUIRED_SCOPE"] = scope
-            expires = (datetime.now(timezone.utc)
-                       + timedelta(minutes=14)).isoformat()
+            expires = (datetime.now(timezone.utc) + timedelta(minutes=14)).isoformat()
             approval_id = approval_ids.get(leg["kore_id"], RUNBOOK)
-            req.metadata.update({
-                "operator_approval_actor": "bryan@korenet.cloud",
-                "operator_approval_id": approval_id,
-                "operator_approval_scope": scope,
-                "operator_approval_expires_at": expires,
-            })
+            req.metadata.update(
+                {
+                    "operator_approval_actor": "bryan@korenet.cloud",
+                    "operator_approval_id": approval_id,
+                    "operator_approval_scope": scope,
+                    "operator_approval_expires_at": expires,
+                }
+            )
             try:
                 req.metadata["operator_approval_signature"] = (
                     citi.create_operator_approval_signature(
@@ -466,7 +515,9 @@ def main() -> int:
 
         # Query-after-uncertainty: one status poll, never a resubmit.
         if resp.rail_payment_id and resp.status in (
-            PaymentStatus.SUBMITTED, PaymentStatus.PROCESSING, PaymentStatus.FAILED,
+            PaymentStatus.SUBMITTED,
+            PaymentStatus.PROCESSING,
+            PaymentStatus.FAILED,
         ):
             time.sleep(2)
             try:
@@ -476,21 +527,31 @@ def main() -> int:
                 leg_out["statusPollError"] = f"{type(exc).__name__}:{exc}"
 
         results.append(leg_out)
-        print(f"  {leg['kore_id']:40} -> {resp.status.value} "
-              f"{resp.rail_status} {resp.error_code}")
+        print(
+            f"  {leg['kore_id']:40} -> {resp.status.value} "
+            f"{resp.rail_status} {resp.error_code}"
+        )
 
     EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
     out_file = EVIDENCE_DIR / f"dispatch-{ts.replace(':', '').split('+')[0]}Z.json"
-    out_file.write_text(json.dumps({
-        "runbookId": RUNBOOK,
-        "executedAt": ts,
-        "connectorAvailability": avail,
-        "connectedSenders": list(connectors.keys()),
-        "results": results,
-        "note": ("Dispatch responses are bank-instruction evidence only. "
-                 "Settlement/delivery/reconciliation still require RTN, "
-                 "ledger-sync, or bank confirmation evidence."),
-    }, indent=2, default=str))
+    out_file.write_text(
+        json.dumps(
+            {
+                "runbookId": RUNBOOK,
+                "executedAt": ts,
+                "connectorAvailability": avail,
+                "connectedSenders": list(connectors.keys()),
+                "results": results,
+                "note": (
+                    "Dispatch responses are bank-instruction evidence only. "
+                    "Settlement/delivery/reconciliation still require RTN, "
+                    "ledger-sync, or bank confirmation evidence."
+                ),
+            },
+            indent=2,
+            default=str,
+        )
+    )
     print(f"evidence: {out_file}")
     return 0
 
