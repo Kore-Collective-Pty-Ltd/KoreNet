@@ -98,7 +98,9 @@ def _settlement_db_dsn() -> Optional[dict[str, Any]]:
         "port": int(params.get("port", "5432")),
         "user": params.get("user id") or params.get("username") or params.get("user"),
         "password": params.get("password"),
-        "database": params.get("database") or params.get("initial catalog") or fabric_db,
+        "database": params.get("database")
+        or params.get("initial catalog")
+        or fabric_db,
     }
     ssl_mode = (params.get("ssl mode") or params.get("sslmode") or "require").lower()
     if ssl_mode not in ("disable", "allow", "prefer"):
@@ -155,12 +157,16 @@ def _rows_to_dicts(rows: Any) -> list[dict[str, Any]]:
 
 
 def _correlation_id(request: Request) -> str:
-    return request.headers.get("X-Correlation-Id") or request.headers.get(
-        "x-correlation-id"
-    ) or str(uuid.uuid4())
+    return (
+        request.headers.get("X-Correlation-Id")
+        or request.headers.get("x-correlation-id")
+        or str(uuid.uuid4())
+    )
 
 
-async def _safe_query(sql: str, *args: Any) -> tuple[list[dict[str, Any]], Optional[str]]:
+async def _safe_query(
+    sql: str, *args: Any
+) -> tuple[list[dict[str, Any]], Optional[str]]:
     """Run a read-only query; return (rows, error). Missing table -> ([], None)."""
     conn = None
     try:
@@ -308,7 +314,9 @@ async def get_sla_status(request: Request) -> dict[str, Any]:
         GROUP BY corridor
         ORDER BY total DESC
     """
-    corridors, err = await _safe_query(sql, list(_COMPLETED_STATES), list(_PENDING_STATES))
+    corridors, err = await _safe_query(
+        sql, list(_COMPLETED_STATES), list(_PENDING_STATES)
+    )
     return {
         "correlationId": correlation_id,
         "windowHours": 24,

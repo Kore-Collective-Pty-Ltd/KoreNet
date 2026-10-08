@@ -2637,9 +2637,7 @@ def create_app(
     # life_bridge_router; the orchestrator fails closed on missing oracle
     # signers, relayer key, or RPC config rather than fabricating success.
     try:
-        from korenet_infrastructure.api.life_bridge_router import (
-            life_bridge_router,
-        )
+        from korenet_infrastructure.api.life_bridge_router import life_bridge_router
 
         app.include_router(life_bridge_router)
         logger.info("L.I.F.E. Bridge endpoints loaded")
@@ -4211,19 +4209,23 @@ def create_app(
             return []
         orgs: List[Dict[str, Any]] = []
         if user.tenant_id:
-            orgs.append({
-                "id": user.tenant_id,
-                "legalName": user.tenant_id,
-                "kind": "tenant",
-                "roles": [user.role.value],
-            })
+            orgs.append(
+                {
+                    "id": user.tenant_id,
+                    "legalName": user.tenant_id,
+                    "kind": "tenant",
+                    "roles": [user.role.value],
+                }
+            )
         for entity_id in user.allowed_entities:
-            orgs.append({
-                "id": entity_id,
-                "legalName": entity_id,
-                "kind": "entity",
-                "roles": [user.role.value],
-            })
+            orgs.append(
+                {
+                    "id": entity_id,
+                    "legalName": entity_id,
+                    "kind": "entity",
+                    "roles": [user.role.value],
+                }
+            )
         return orgs
 
     @app.get("/api/v1/mobile/config", tags=["Authentication"])
@@ -4235,20 +4237,20 @@ def create_app(
         surface exists for that feature."""
         return {
             "featureFlags": {
-                "accounts": True,          # korenet/banking/accounts
-                "vaults": True,            # .NET-plane vaults
-                "payments": True,          # mfa_verified-gated
-                "settlements": True,       # mfa_verified-gated detail
-                "confirmations": True,     # settlement/confirmations
+                "accounts": True,  # korenet/banking/accounts
+                "vaults": True,  # .NET-plane vaults
+                "payments": True,  # mfa_verified-gated
+                "settlements": True,  # mfa_verified-gated detail
+                "confirmations": True,  # settlement/confirmations
                 "beneficiaries": True,
                 "observability": True,
-                "notifications": True,     # COMPLIANCE_READ
-                "reconciliation": True,    # COMPLIANCE_READ
+                "notifications": True,  # COMPLIANCE_READ
+                "reconciliation": True,  # COMPLIANCE_READ
                 "deviceEnrollment": True,
                 "pushRegistration": True,
                 "logout": True,
-                "profile": True,           # auth/me
-                "organisations": True,     # principal-derived
+                "profile": True,  # auth/me
+                "organisations": True,  # principal-derived
                 # No verified upstream surface — wired calls fail closed:
                 "approvals": False,
                 "transfers": False,

@@ -54,6 +54,7 @@ _PG_CONNECT_MAX_ATTEMPTS = _env_int("KORENET_PG_CONNECT_MAX_ATTEMPTS", 5)
 _PG_CONNECT_BACKOFF_BASE = _env_float("KORENET_PG_CONNECT_BACKOFF_BASE", 0.5)
 _PG_CONNECT_BACKOFF_MAX = _env_float("KORENET_PG_CONNECT_BACKOFF_MAX", 5.0)
 
+
 def _bootstrap_pg_connection_env() -> str:
     """Normalize KORENET_PG_CONNECTION_STRING to korenetprog at import."""
     raw = (
@@ -102,7 +103,9 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -217,7 +220,9 @@ class KoreNetPGDatabase:
         self._mem = _get_mem_store(database or "default")
 
         if self._pg_available:
-            skip_boot = os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").lower() in (
+            skip_boot = os.environ.get(
+                "KORENET_SKIP_PG_SCHEMA_ON_BOOT", ""
+            ).lower() in (
                 "1",
                 "true",
                 "yes",
@@ -2529,10 +2534,11 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)
-    if db_name == DB_AUTH and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
-        from korenet_infrastructure.persistence.sql_database import (
-            KoreNetSqlDatabase,
-        )
+    if (
+        db_name == DB_AUTH
+        and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    ):
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
         if "azure_sql_auth" not in _db_instances:
             _db_instances["azure_sql_auth"] = KoreNetSqlDatabase()

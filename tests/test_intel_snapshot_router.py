@@ -79,7 +79,11 @@ def test_nested_and_collection_paths() -> None:
 
 def test_put_rejects_non_object_and_empty_body() -> None:
     client = _client()
-    resp = client.put("/api/v1/kyc/snapshot", content="[]", headers={"Content-Type": "application/json"})
+    resp = client.put(
+        "/api/v1/kyc/snapshot",
+        content="[]",
+        headers={"Content-Type": "application/json"},
+    )
     assert resp.status_code == 400
     assert resp.json()["detail"]["code"] == "SNAPSHOT_BODY_INVALID"
     resp = client.put("/api/v1/kyc/snapshot", json={})
@@ -101,9 +105,7 @@ def test_index_lists_registered_and_published() -> None:
 def test_correlation_id_passthrough() -> None:
     client = _client()
     client.put("/api/v1/aml/snapshot", json={"alerts": []})
-    resp = client.get(
-        "/api/v1/aml/snapshot", headers={"X-Correlation-Id": "corr-123"}
-    )
+    resp = client.get("/api/v1/aml/snapshot", headers={"X-Correlation-Id": "corr-123"})
     assert resp.json()["correlationId"] == "corr-123"
 
 
