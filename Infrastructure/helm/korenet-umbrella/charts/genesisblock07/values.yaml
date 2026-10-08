@@ -7,6 +7,12 @@ image:
   pullPolicy: Always
   tag: "77.7.7"
 nameOverride: ''
+# AKS workload identity. When enabled, AZURE_CLIENT_SECRET must not be set: DefaultAzureCredential
+# tries EnvironmentCredential first and throws on a managed identity paired with a secret
+# (AADSTS7000232), never reaching WorkloadIdentityCredential.
+workloadIdentity:
+  enabled: false
+  clientId: ''
 # Short name so the Service resolves at genesisblock07.korenet.svc —
 # the in-cluster DNS name already referenced by m1tokendeployment,
 # exchangeliquidity and moneysupply GENESISBLOCK07_ENDPOINT env vars.

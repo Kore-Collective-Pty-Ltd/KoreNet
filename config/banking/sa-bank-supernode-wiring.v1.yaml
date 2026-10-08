@@ -56,7 +56,7 @@ nodes:
     vault: OMEGA777-NOSTRO-FIRNZAJJ-ZAR (98.5M ZAR, cross-paired SBZAZAJJ)
   standard_bank:
     bic: SBZAZAJJ
-    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)"
+    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured identity/API hosts are NXDOMAIN — dead; the openbanking subdomain resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)"
     subscription: standardbank-supernode
     ledgerAccounts: [LEDGER-SBZAZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)

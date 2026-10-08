@@ -334,16 +334,22 @@ class MobileOrchestrationOrchestrator:
 
     def _phase_kip_resync(self) -> MobileOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
-        kip_tx_ids: List[str] = []
-        for job in self._active_jobs:
-            tx_id = f"KIP-{uuid.uuid4().hex[:16].upper()}"
-            job.kip_tx_id = tx_id
-            kip_tx_ids.append(tx_id)
+        # A KIP transaction id is issued by the KIP ledger on resync, not by
+        # this orchestrator. Minting one here would store a value that is
+        # indistinguishable downstream from a real ledger reference, so jobs
+        # that were never resynced keep kip_tx_id=None.
+        kip_tx_ids: List[str] = [
+            job.kip_tx_id for job in self._active_jobs if job.kip_tx_id
+        ]
+        missing = sum(1 for job in self._active_jobs if not job.kip_tx_id)
         evidence = {
             "mode": self.mode,
             "kip_api": KIP_API_URL,
             "kip_tx_ids": kip_tx_ids,
-            "resync_status": "SYNCED" if self.mode != "RECONCILE" else "DRY_RUN",
+            "resync_status": (
+                "DRY_RUN" if self.mode == "RECONCILE"
+                else ("SYNCED" if not missing else "PENDING_KIP_TX_ID")
+            ),
         }
         result = MobileOrchPhaseResult(
             phase=MobileOrchPhase.KIP_RESYNC.value,
@@ -357,23 +363,39 @@ class MobileOrchestrationOrchestrator:
 
     def _phase_chain_submission(self) -> MobileOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
+        # A chain transaction hash is produced by the chain when the
+        # submission lands. Minting one locally and storing it on the job is
+        # indistinguishable downstream from a real receipt, so jobs that were
+        # never submitted keep chain_tx_hash=None - and in live mode that gap
+        # fails the phase closed rather than claiming SUBMITTED.
         chain_hashes: List[str] = []
+        unsubmitted = 0
         for job in self._active_jobs:
             if job.rail == MobilePaymentRail.BLOCKCHAIN:
-                tx_hash = "0x" + uuid.uuid4().hex * 2
-                job.chain_tx_hash = tx_hash
-                chain_hashes.append(tx_hash)
+                if job.chain_tx_hash:
+                    chain_hashes.append(job.chain_tx_hash)
+                else:
+                    unsubmitted += 1
+        failed = unsubmitted > 0 and self.mode != "RECONCILE"
         evidence = {
             "mode": self.mode,
             "chain_tx_hashes": chain_hashes,
-            "chain_status": "SUBMITTED" if (self.mode != "RECONCILE" and chain_hashes) else "N/A",
+            "chain_status": (
+                "N/A" if self.mode == "RECONCILE"
+                else ("UNSUBMITTED" if unsubmitted
+                      else ("SUBMITTED" if chain_hashes else "N/A"))
+            ),
         }
         result = MobileOrchPhaseResult(
             phase=MobileOrchPhase.CHAIN_SUBMISSION.value,
-            status=PhaseStatus.COMPLETED,
+            status=PhaseStatus.FAILED if failed else PhaseStatus.COMPLETED,
             started_at=started,
             finished_at=datetime.now(timezone.utc).isoformat(),
             evidence=evidence,
+            error=(
+                f"{unsubmitted} blockchain-rail job(s) have no chain tx hash; "
+                "refusing to fabricate one" if failed else None
+            ),
         )
         self._results.append(result)
         return result
