@@ -1,7 +1,7 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-08T18:53:52.230387+00:00",
- "root": "C:\\Code\\KoreNetFinal\\KoreNet\\_verify_main",
+ "generated": "2026-10-08T20:30:58.970571+00:00",
+ "root": ".",
  "policy": {
   "truthStates": [
    "ACADEMY_COVERED",
@@ -63384,7 +63384,7 @@
    "category": "utility",
    "family": null,
    "files": 1494,
-   "sizeBytes": 19394102,
+   "sizeBytes": 19400325,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
@@ -86732,7 +86732,7 @@
    "category": "platform",
    "family": null,
    "files": 1124,
-   "sizeBytes": 93748614,
+   "sizeBytes": 92894795,
    "sourceExtCounts": {
     "": 1,
     ".txt": 1,
@@ -89353,7 +89353,7 @@
    "category": "portal-ux",
    "family": "KoreNet",
    "files": 1332,
-   "sizeBytes": 74799903,
+   "sizeBytes": 74800250,
    "sourceExtCounts": {
     "": 3,
     ".fast": 1,
