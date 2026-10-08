@@ -248,6 +248,7 @@ async def get_pending_settlements(request: Request) -> dict[str, Any]:
     }
 
 
+@korenet_tools_router.get("/settlement/reconciliation/summary")
 @korenet_tools_router.get("/settlement/reconciliation")
 async def get_reconciliation_summary(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
@@ -270,6 +271,7 @@ async def get_reconciliation_summary(request: Request) -> dict[str, Any]:
     }
 
 
+@korenet_tools_router.get("/settlement/exceptions/summary")
 @korenet_tools_router.get("/settlement/exceptions")
 async def get_exception_summary(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
@@ -290,6 +292,7 @@ async def get_exception_summary(request: Request) -> dict[str, Any]:
     }
 
 
+@korenet_tools_router.get("/settlement/sla/status")
 @korenet_tools_router.get("/settlement/sla")
 async def get_sla_status(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)

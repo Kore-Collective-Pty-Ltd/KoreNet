@@ -360,6 +360,7 @@ from korenet_infrastructure.api.autonomous_operator_router import (
 )
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.intel_snapshot_router import intel_snapshot_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
@@ -2616,6 +2617,15 @@ def create_app(
     # security boundary) — restores /api/v1/korenet/settlement/* consumed by the
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
+
+    # Intelligence domain snapshots — publish/read registry backing the
+    # omega*-intelligence upstream contract (/api/v1/<domain>/snapshot plus
+    # inventory/history/signals collections). Bearer-authenticated; GET is
+    # fail-closed (404 until a producer publishes the domain).
+    app.include_router(
+        intel_snapshot_router,
+        dependencies=[Depends(bearer_auth_dependency)],
+    )
 
     # Bounded autonomy: reads expose evidence; every interface mutation starts
     # a governed BPM workflow and never invokes a runbook directly.
