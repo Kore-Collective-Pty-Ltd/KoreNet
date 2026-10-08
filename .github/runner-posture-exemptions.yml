@@ -168,6 +168,13 @@ exemptions:
     (/home/runner/actions-runner) is disk-saturated and every job repo-wide failed writing its worker
     diag log for hours. This job is rerouted to the cleaned self-hosted pool while the saturated host
     is identified and remediated. Revert to ubuntu-latest once resolved.
+- file: .github/workflows/koreacademy-ci.yml
+  job: factory-drift
+  reason: Same 2026-09-30 owner-instructed self-hosted reroute as the sibling
+    koreacademy-ci jobs (disk-saturated ubuntu-latest host). The factory-drift
+    job was added after the exemptions were recorded and is identical in
+    posture to the exempted lint/import-smoke/curriculum-check/tests jobs.
+    Revert to ubuntu-latest once resolved.
 - file: .github/workflows/mcp-bob-build.yml
   job: validate
   reason: Owner-instructed 2026-09-30 (Bryan, via agent session). The org-level ubuntu-latest runner host
