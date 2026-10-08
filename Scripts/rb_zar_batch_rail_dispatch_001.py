@@ -368,18 +368,18 @@ def main() -> int:
         PaymentRequest,
         PaymentStatus,
     )
-    from korenet_infrastructure.banking_rails.citibank_connector import (
+    from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
         CitibankConnector,
-    )  # noqa: E402
-    from korenet_infrastructure.banking_rails.investec_connector import (
+    )
+    from korenet_infrastructure.banking_rails.investec_connector import (  # noqa: E402
         InvestecConnector,
-    )  # noqa: E402
-    from korenet_infrastructure.banking_rails.rail_dispatcher import (
+    )
+    from korenet_infrastructure.banking_rails.rail_dispatcher import (  # noqa: E402
         RailDispatcher,
-    )  # noqa: E402
-    from korenet_infrastructure.banking_rails.standard_bank_connector import (
+    )
+    from korenet_infrastructure.banking_rails.standard_bank_connector import (  # noqa: E402
         StandardBankConnector,
-    )  # noqa: E402
+    )
 
     # Register sender connectors only — dispatch_payment routes by sender BIC
     # and skips beneficiary validation when the dest connector is absent.

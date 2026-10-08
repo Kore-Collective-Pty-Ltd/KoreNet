@@ -122,8 +122,8 @@ class InvestecConnector(BankingRailConnector):
                 if _conn:
                     from azure.eventhub import EventData as _EHD
                     from azure.eventhub import (
-                        EventHubProducerClient as _EHP,
-                    )  # type: ignore
+                        EventHubProducerClient as _EHP,  # type: ignore
+                    )
 
                     _pl = json.dumps(
                         {
