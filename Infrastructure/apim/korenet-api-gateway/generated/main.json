@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "8210107277278069874"
+      "templateHash": "11781069690399950654"
     }
   },
   "definitions": {
@@ -797,16 +797,16 @@
           ]
         },
         {
-          "id": "service-mcp-postgres",
-          "displayName": "KoreNet mcp-postgres API",
-          "path": "ecosystem/mcp-postgres",
-          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "id": "service-mcp-sql",
+          "displayName": "KoreNet mcp-sql API",
+          "path": "ecosystem/mcp-sql",
+          "backendUrl": "https://mcp-sql.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
           "domain": "mcp-fleet",
-          "serviceKey": "mcp-postgres",
+          "serviceKey": "mcp-sql",
           "aliases": [
-            "postgres-mcp"
+            "sql-mcp"
           ]
         },
         {
@@ -1517,16 +1517,16 @@
           ]
         },
         {
-          "id": "service-mcp-postgres",
-          "displayName": "KoreNet mcp-postgres API",
-          "path": "ecosystem/mcp-postgres",
-          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "id": "service-mcp-sql",
+          "displayName": "KoreNet mcp-sql API",
+          "path": "ecosystem/mcp-sql",
+          "backendUrl": "https://mcp-sql.korenet.cloud",
           "contract": "wildcard",
           "openapi": null,
           "domain": "mcp-fleet",
-          "serviceKey": "mcp-postgres",
+          "serviceKey": "mcp-sql",
           "aliases": [
-            "postgres-mcp"
+            "sql-mcp"
           ]
         },
         {
