@@ -1,22 +1,22 @@
-output "postgres_server" {
-  description = "Private, passwordless Azure PostgreSQL server used by all seven observer databases."
+output "sql_server" {
+  description = "Private, passwordless Azure SQL logical server used by all observer databases."
   value = {
-    id   = azurerm_postgresql_flexible_server.observer.id
-    name = azurerm_postgresql_flexible_server.observer.name
-    fqdn = azurerm_postgresql_flexible_server.observer.fqdn
-    port = 5432
+    id   = azurerm_mssql_server.observer.id
+    name = azurerm_mssql_server.observer.name
+    fqdn = azurerm_mssql_server.observer.fully_qualified_domain_name
+    port = 1433
   }
 }
 
 output "observer_bindings" {
-  description = "Non-secret values consumed by the governed seven-bank rollout and database-principal bootstrap."
+  description = "Non-secret values consumed by the governed bank rollout and database-principal bootstrap."
   value = {
     for bank, config in local.banks : bank => {
       namespace                          = config.namespace
-      databaseName                       = azurerm_postgresql_flexible_server_database.observer[bank].name
-      postgresHost                       = azurerm_postgresql_flexible_server.observer.fqdn
-      postgresPort                       = 5432
-      postgresUsername                   = config.role_name
+      databaseName                       = azurerm_mssql_database.observer[bank].name
+      sqlServerFqdn                      = azurerm_mssql_server.observer.fully_qualified_domain_name
+      sqlServerPort                      = 1433
+      sqlUsername                        = config.role_name
       edgeServiceName                    = "edge-${replace(bank, "_", "-")}-southafricanorth"
       bankServerServiceName              = "bank-${replace(bank, "_", "-")}-southafricanorth"
       workloadIdentityClientId           = azurerm_user_assigned_identity.observer[bank].client_id
@@ -31,14 +31,13 @@ output "observer_bindings" {
   }
 }
 
-output "postgres_bootstrap_parameters" {
-  description = "Non-secret identity/database mapping for the governed PostgreSQL principal bootstrap runbook."
+output "mssql_bootstrap_parameters" {
+  description = "Non-secret identity/database mapping for the governed Azure SQL principal bootstrap runbook."
   value = {
-    postgresHost          = azurerm_postgresql_flexible_server.observer.fqdn
-    postgresAdminUsername = var.postgres_admin_principal_name
+    sqlServer = azurerm_mssql_server.observer.fully_qualified_domain_name
     identities = {
       for bank, config in local.banks : bank => {
-        database = azurerm_postgresql_flexible_server_database.observer[bank].name
+        database = azurerm_mssql_database.observer[bank].name
         roleName = config.role_name
         objectId = azurerm_user_assigned_identity.observer[bank].principal_id
       }
@@ -47,7 +46,7 @@ output "postgres_bootstrap_parameters" {
 }
 
 output "executor_aks_authorization" {
-  description = "Non-secret evidence of the executor's user-credential and seven namespace-scoped rollout assignments."
+  description = "Non-secret evidence of the executor's user-credential and namespace-scoped rollout assignments."
   value = {
     principalId                    = var.runbook_executor_principal_id
     clusterUserRoleAssignmentId    = azurerm_role_assignment.executor_cluster_user.id

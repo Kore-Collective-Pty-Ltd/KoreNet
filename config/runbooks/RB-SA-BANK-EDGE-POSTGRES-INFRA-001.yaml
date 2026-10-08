@@ -1,6 +1,7 @@
 runbookId: RB-SA-BANK-EDGE-POSTGRES-INFRA-001
 version: "1.0.0"
-status: ACTIVE
+status: RETIRED
+retiredReason: "MSSQL conversion — superseded; see supersedes field on replacement runbook. Postgres provisioning is not permitted."
 title: Provision private PostgreSQL, identities, and scoped AKS, DNS, and ACR authorization
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001"

@@ -1,14 +1,14 @@
 import {
-  dispatchMicrosoftFabricPostgresRolloutRunbook,
-  MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  dispatchMicrosoftFabricMssqlRolloutRunbook,
+  MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
   type FabricHttpRunner,
   type FabricKubectlRunner,
-} from './microsoftFabricPostgresRolloutRunbook';
+} from './microsoftFabricMssqlRolloutRunbook';
 
 const targetImage =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e';
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:' + 'a'.repeat(64);
 const rollbackImage =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
+  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:' + 'b'.repeat(64);
 const urls = [
   'https://microsoftfabric-integration.korenet.cloud/health/live',
   'https://microsoftfabric-integration.korenet.cloud/health/ready',
@@ -26,7 +26,7 @@ function parameters(): Record<string, unknown> {
     rollbackOnFailure: true,
     verificationUrls: urls,
     executionIntentObject: {
-      reason: 'Deploy the reviewed Azure PostgreSQL ledger reconciliation image',
+      reason: 'Deploy the reviewed Azure SQL ledger reconciliation image',
       requestedBy: 'bryan-maiden',
       target: 'deployment/korenet/korenet-akskoreneet-microsoftfabric-integration',
       movesMoney: false,
@@ -79,10 +79,10 @@ function kubectl(initialImage = rollbackImage): {
   };
 }
 
-test('rolls the exact Fabric deployment and verifies PostgreSQL ledger health', () => {
+test('rolls the exact Fabric deployment and verifies Azure SQL ledger health', () => {
   const kube = kubectl();
-  const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
-    'corr-success', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  const result = dispatchMicrosoftFabricMssqlRolloutRunbook(
+    'corr-success', MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
     parameters(), kube.runner, healthyHttp(),
   );
 
@@ -100,16 +100,18 @@ test.each([
   ['namespace', { namespace: 'default' }],
   ['deployment', { deployment: 'other' }],
   ['container', { container: 'other' }],
+  ['image', { image: 'korenetsacr.azurecr.io/korenet/microsoftfabric-integration:latest' }],
   ['image', { image: rollbackImage }],
-  ['sourceCommit', { sourceCommit: '0'.repeat(40) }],
+  ['sourceCommit', { sourceCommit: 'not-a-commit' }],
+  ['rollbackImage', { rollbackImage: 'other.registry.io/img@sha256:' + 'c'.repeat(64) }],
   ['rollbackImage', { rollbackImage: targetImage }],
   ['rollbackOnFailure', { rollbackOnFailure: false }],
   ['verificationUrls', { verificationUrls: [...urls].reverse() }],
   ['executionIntentObject', { executionIntentObject: null }],
 ])('rejects invalid %s before Kubernetes', (field, override) => {
   let calls = 0;
-  const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
-    'corr-invalid', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  const result = dispatchMicrosoftFabricMssqlRolloutRunbook(
+    'corr-invalid', MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
     { ...parameters(), ...override },
     () => { calls += 1; return { status: 0, stdout: rollbackImage, stderr: '' }; },
     healthyHttp(),
@@ -121,8 +123,8 @@ test.each([
 
 test('dry run reads only the current image', () => {
   const kube = kubectl();
-  const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
-    'corr-dry', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  const result = dispatchMicrosoftFabricMssqlRolloutRunbook(
+    'corr-dry', MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
     { ...parameters(), dryRun: true }, kube.runner, healthyHttp(),
   );
   expect(result.status).toBe('COMPLETED');
@@ -130,10 +132,10 @@ test('dry run reads only the current image', () => {
   expect(kube.calls).toHaveLength(1);
 });
 
-test('ledger mismatch rolls back the exact prior digest', () => {
+test('ledger mismatch rolls back the supplied prior digest', () => {
   const kube = kubectl();
-  const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
-    'corr-ledger', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  const result = dispatchMicrosoftFabricMssqlRolloutRunbook(
+    'corr-ledger', MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
     parameters(), kube.runner,
     (url) => url.endsWith('/health/ledger')
       ? { status: 0, stdout: JSON.stringify({ verified: false, entryCount: 2, accountCount: 5, currencyMismatchCount: 0, latestBalanceMismatchCount: 1 }), stderr: '' }
@@ -146,8 +148,8 @@ test('ledger mismatch rolls back the exact prior digest', () => {
 
 test('rejects an unexpected live image without mutation', () => {
   const kube = kubectl('korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:' + '1'.repeat(64));
-  const result = dispatchMicrosoftFabricPostgresRolloutRunbook(
-    'corr-unexpected', MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
+  const result = dispatchMicrosoftFabricMssqlRolloutRunbook(
+    'corr-unexpected', MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
     parameters(), kube.runner, healthyHttp(),
   );
   expect(result.status).toBe('FAILED');
