@@ -2,17 +2,11 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 LABEL version="7.7.7"
 WORKDIR /src
 
-# Context must be the repository root: the csproj references
-# ../../../../KoreNet.Common relative to src/Sentinel.Krpt.Api, i.e.
-# <root>/KoreNet.Common. A services/sentinel-krpt-api context cannot reach it.
-COPY Directory.Build.props Directory.Build.targets Directory.Packages.props NuGet.config ./
-COPY KoreNet.Common/KoreNet.Common.csproj KoreNet.Common/
-COPY services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj services/sentinel-krpt-api/src/Sentinel.Krpt.Api/
-RUN dotnet restore services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj
+COPY src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj src/Sentinel.Krpt.Api/
+RUN dotnet restore src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj
 
-COPY KoreNet.Common/ KoreNet.Common/
-COPY services/sentinel-krpt-api/src/ services/sentinel-krpt-api/src/
-RUN dotnet publish services/sentinel-krpt-api/src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj -c Release -o /app/publish
+COPY src/ src/
+RUN dotnet publish src/Sentinel.Krpt.Api/Sentinel.Krpt.Api.csproj -c Release -o /app/publish
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0 AS runtime
 LABEL org.opencontainers.image.title="sentinel-krpt-api" \

@@ -272,7 +272,7 @@ def gl_post_one(t: dict, token: str) -> dict:
     b = resp.get("body") or {}
     ok = resp.get("httpStatus") == 200 and b.get("success", True)
     return {"koreId": t["koreId"], "httpStatus": resp.get("httpStatus"),
-            "ok": ok, "status": b.get("status"),
+            "ok": ok, "status": b.get("status"), "postId": b.get("postId"),
             "error": (resp.get("errorBody") or b.get("error") or "")[:300]}
 
 
@@ -467,6 +467,9 @@ def main() -> int:
                        "postQueryHttp": res["httpStatus"],
                        "postQueryStatus": res.get("status"),
                        "postQueryError": res.get("error"),
+                       "evidenceRef": (
+                           f"treasury-booking-post-query/{res.get('postId')}"
+                           if res.get("postId") else None),
                        "reason": _GL_REASON, "runbookId": RUNBOOK_ID})
                 conn.commit()
                 if res["ok"]:
@@ -529,11 +532,17 @@ def main() -> int:
             for fut in as_completed(futs):
                 t = futs[fut]
                 res = fut.result()
+                # The GL booking postId is the posting receipt for this row;
+                # record it as the evidence_ref pointer so gl_posted flips only
+                # when the booking API actually issued a posting.
                 audit(cur, "SettlementTxGlPosted", str(t["_id"]),
                       {"paymentId": t["koreId"], "uetr": t["uetr"],
                        "postQueryHttp": res["httpStatus"],
                        "postQueryStatus": res.get("status"),
                        "postQueryError": res.get("error"),
+                       "evidenceRef": (
+                           f"treasury-booking-post-query/{res.get('postId')}"
+                           if res.get("postId") else None),
                        "reason": _GL_REASON, "runbookId": RUNBOOK_ID})
                 if res["ok"]:
                     cur.execute(
