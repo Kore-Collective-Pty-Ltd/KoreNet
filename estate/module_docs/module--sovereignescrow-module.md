@@ -1,12 +1,12 @@
 # SovereignEscrow.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00489 |
+| Module ID | KORE-MOD-00491 |
 | Kind | module |
 | Category | payment |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `SovereignEscrow.Module`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00489` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00491` for the full
 evidence map backing every truth state above.
