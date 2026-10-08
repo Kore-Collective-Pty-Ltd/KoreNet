@@ -24,6 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install PyYAML
+        # Without it the verifier's heuristic fallback marks comment-only
+        # tombstone manifests as yaml parse failures.
+        run: pip install pyyaml
+
       - name: Verify all registry units
         run: python Scripts/verify_estate_units.py
       - name: Upload verification report
