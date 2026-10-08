@@ -4,7 +4,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).parents[1]
 BANKS = (
     "absa",
@@ -54,10 +53,15 @@ def test_helm_contract_is_postgresql_only_and_fail_closed():
     }
     assert values["bankServer"]["enabled"] is True
     assert values["bankServer"]["replicas"] == 2
-    assert values["bankServer"]["image"]["repository"] == "korenetsacr.azurecr.io/mcp/bank"
+    assert (
+        values["bankServer"]["image"]["repository"] == "korenetsacr.azurecr.io/mcp/bank"
+    )
     assert values["bankServer"]["image"]["digest"] == ""
     assert schema["properties"]["database"]["properties"]["port"]["const"] == 5432
-    assert "postgres\\.database\\.azure\\.com" in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    assert (
+        "postgres\\.database\\.azure\\.com"
+        in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    )
     assert "DB_USERNAME" in deployment
     assert "port: 5432" in network_policy
     assert "1433" not in network_policy
@@ -153,12 +157,8 @@ def test_executor_docker_context_includes_bank_server_and_gateway_sources():
 
 
 def test_postgres_bootstrap_and_service_use_append_only_observation_storage():
-    bootstrap = (
-        ROOT / "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py"
-    ).read_text()
-    store = (
-        ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs"
-    ).read_text()
+    bootstrap = (ROOT / "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py").read_text()
+    store = (ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs").read_text()
 
     assert "CREATE TABLE IF NOT EXISTS observer.observation_events" in bootstrap
     assert "BEFORE UPDATE OR DELETE" in bootstrap
@@ -166,9 +166,10 @@ def test_postgres_bootstrap_and_service_use_append_only_observation_storage():
     assert "GRANT USAGE, CREATE" not in bootstrap
     assert "ON CONFLICT (event_id) DO NOTHING" in store
     assert "uetrSha256" in store
-    assert "AUDIT_PERSISTENCE_FAILED" in (
-        ROOT / "EdgeNode.Service/Services/TransactionRelayService.cs"
-    ).read_text()
+    assert (
+        "AUDIT_PERSISTENCE_FAILED"
+        in (ROOT / "EdgeNode.Service/Services/TransactionRelayService.cs").read_text()
+    )
 
 
 def test_bank_server_is_read_only_bic_scoped_and_backend_gated():
