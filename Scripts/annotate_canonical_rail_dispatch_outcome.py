@@ -24,23 +24,32 @@ OUTCOMES = {
 
 RAIL_FAILURE = {
     "IVESZAJJXXX": "bank rejected POST /za/pb/v1/payments/beneficiary (HTTP 404 — "
-                   "endpoint does not exist); provisioned creds are personal-profile "
-                   "(Mr FD Hawman) and cannot see nostro 50023258486",
+    "endpoint does not exist); provisioned creds are personal-profile "
+    "(Mr FD Hawman) and cannot see nostro 50023258486",
     "SBZAZAJJ": "auth/api host api.standardbank.co.za NXDOMAIN; no reachable "
-                "OAuth endpoint on api.standardbank.com — connector AUTH_FAILED",
+    "OAuth endpoint on api.standardbank.com — connector AUTH_FAILED",
     "CITIUS33": "api.citi.com/oauth2/token Akamai 503 with mTLS presented — "
-                "KoreNet cert not Citi-enrolled — connector AUTH_FAILED",
+    "KoreNet cert not Citi-enrolled — connector AUTH_FAILED",
 }
 
 
 def _normalize_dsn(raw: str) -> str:
     if ";" not in raw:
         return raw
-    m = {"host": "host", "server": "host", "port": "port",
-         "database": "dbname", "username": "user", "user id": "user",
-         "userid": "user", "password": "password", "pwd": "password",
-         "ssl mode": "sslmode", "sslmode": "sslmode",
-         "trust server certificate": "trust_server_certificate"}
+    m = {
+        "host": "host",
+        "server": "host",
+        "port": "port",
+        "database": "dbname",
+        "username": "user",
+        "user id": "user",
+        "userid": "user",
+        "password": "password",
+        "pwd": "password",
+        "ssl mode": "sslmode",
+        "sslmode": "sslmode",
+        "trust server certificate": "trust_server_certificate",
+    }
     parts = {}
     for seg in raw.split(";"):
         if "=" not in seg:
@@ -58,13 +67,26 @@ def main() -> int:
     dsn = os.environ.get("KORENET_PG_CONNECTION_STRING")
     if not dsn:
         b64 = subprocess.run(
-            ["kubectl", "--context", "akskoreneet", "-n", "default", "get",
-             "secret", "korenet-secrets", "-o",
-             "jsonpath={.data.KORENET_PG_CONNECTION_STRING}"],
-            capture_output=True, text=True, check=True).stdout
+            [
+                "kubectl",
+                "--context",
+                "akskoreneet",
+                "-n",
+                "default",
+                "get",
+                "secret",
+                "korenet-secrets",
+                "-o",
+                "jsonpath={.data.KORENET_PG_CONNECTION_STRING}",
+            ],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout
         dsn = base64.b64decode(b64).decode()
     import psycopg2
     import psycopg2.extras
+
     conn = psycopg2.connect(_normalize_dsn(dsn))
     now = datetime.now(timezone.utc).isoformat()
     updated = 0
@@ -73,7 +95,9 @@ def main() -> int:
             for uetr, (bic, rail_pid) in OUTCOMES.items():
                 cur.execute(
                     "SELECT metadata_json FROM railsync.canonical_payment "
-                    "WHERE uetr=%s", (uetr,))
+                    "WHERE uetr=%s",
+                    (uetr,),
+                )
                 row = cur.fetchone()
                 if not row:
                     print(f"MISSING {uetr}")
@@ -94,7 +118,8 @@ def main() -> int:
                 cur.execute(
                     "UPDATE railsync.canonical_payment "
                     "SET metadata_json=%s::jsonb, updated_at=NOW() WHERE uetr=%s",
-                    (json.dumps(meta), uetr))
+                    (json.dumps(meta), uetr),
+                )
                 updated += 1
     print(f"annotated {updated} rows")
     return 0
