@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).parents[1]
 DOCKERIGNORE = ROOT / ".dockerignore"
 HOST_PROJECT = (
@@ -30,7 +29,9 @@ def _rules() -> list[str]:
 def test_final_artifact_reincludes_are_the_two_registered_proofs():
     rules = _rules()
     reset = max(index for index, rule in enumerate(rules) if rule == "artifacts/*")
-    tail = [rule for rule in rules[reset + 1:] if rule.lstrip("!").startswith("artifacts/")]
+    tail = [
+        rule for rule in rules[reset + 1 :] if rule.lstrip("!").startswith("artifacts/")
+    ]
     assert tail == [
         f"!{PROOF_PATH}",
         "!artifacts/virtual_card_readiness/",
@@ -39,7 +40,11 @@ def test_final_artifact_reincludes_are_the_two_registered_proofs():
         "artifacts/virtual_card_readiness/2026-05/*",
         f"!{PAYROLL_PROOF_PATH}",
     ]
-    reincluded = [rule for rule in rules[reset + 1:] if rule.startswith("!") and rule.lstrip("!").endswith(".json")]
+    reincluded = [
+        rule
+        for rule in rules[reset + 1 :]
+        if rule.startswith("!") and rule.lstrip("!").endswith(".json")
+    ]
     assert reincluded == [f"!{PROOF_PATH}", f"!{PAYROLL_PROOF_PATH}"]
 
 

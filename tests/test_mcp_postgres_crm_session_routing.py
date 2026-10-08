@@ -4,6 +4,7 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 
+
 # mcp-postgres-crm was retired in favour of mcp-sql-crm (commit c092527a8c).
 # The sql-mcp family is deliberately stateless: two replicas, no session
 # affinity. The bounded-session contract below now pins that successor
