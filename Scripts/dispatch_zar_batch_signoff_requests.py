@@ -30,11 +30,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "Scripts"))
 import korenet_cluster_keys as kck  # noqa: E402
 
-TREASURY = {
-    "name": "Zaheer Sheikh",
-    "email": "zaheer@korenet.cloud",
-    "role": "treasury_primary",
-}
+TREASURY = {"name": "Zaheer Sheikh", "email": "zaheer@korenet.cloud", "role": "treasury_primary"}
 LEGAL = {"name": "Guy Vandal", "email": "guy@korenet.cloud", "role": "legal_primary"}
 CC = ["bryan@korenet.cloud"]
 
@@ -172,10 +168,8 @@ def send_email(tok: str, mailbox: str) -> int:
         "message": {
             "subject": SUBJECT,
             "body": {"contentType": "HTML", "content": BODY_HTML},
-            "toRecipients": [
-                {"emailAddress": {"address": a}}
-                for a in (TREASURY["email"], LEGAL["email"])
-            ],
+            "toRecipients": [{"emailAddress": {"address": a}}
+                             for a in (TREASURY["email"], LEGAL["email"])],
             "ccRecipients": [{"emailAddress": {"address": a}} for a in CC],
             "from": {"emailAddress": {"address": mailbox}},
         },
@@ -184,8 +178,7 @@ def send_email(tok: str, mailbox: str) -> int:
     resp = requests.post(
         f"https://graph.microsoft.com/v1.0/users/{mailbox}/sendMail",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        json=message,
-        timeout=30,
+        json=message, timeout=30,
     )
     return resp.status_code
 
@@ -222,92 +215,54 @@ def post_teams_card(channel_id: str) -> int:
 
     def sec(secret: str, key: str, ns: str = "default") -> str:
         r = subprocess.run(
-            [
-                "kubectl",
-                "--context",
-                "akskoreneet",
-                "-n",
-                ns,
-                "get",
-                "secret",
-                secret,
-                "-o",
-                f"jsonpath={{.data.{key}}}",
-            ],
-            capture_output=True,
-            text=True,
-            timeout=30,
-        )
+            ["kubectl", "--context", "akskoreneet", "-n", ns,
+             "get", "secret", secret, "-o", f"jsonpath={{.data.{key}}}"],
+            capture_output=True, text=True, timeout=30)
         return base64.b64decode(r.stdout).decode()
 
     bot_app_id = os.environ.get(
-        "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528"
-    )  # KoreHQ
-    bot_secret = sec(
-        "teams-bot-agents", os.environ.get("TEAMS_BOT_SECRET_KEY_NAME", "korehq-secret")
-    )
+        "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528")  # KoreHQ
+    bot_secret = sec("teams-bot-agents",
+                     os.environ.get("TEAMS_BOT_SECRET_KEY_NAME", "korehq-secret"))
     tenant_id = os.environ.get(
-        "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c"
-    )
+        "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
     service_url = os.environ.get(
-        "TEAMS_BOT_SERVICE_URL", "https://smba.trafficmanager.net/amer/"
-    )
+        "TEAMS_BOT_SERVICE_URL", "https://smba.trafficmanager.net/amer/")
 
     tok = _bot_token(bot_app_id, bot_secret, tenant_id)
 
-    facts = [
-        {"title": l["label"], "value": f"{l['amount']} — UETR {l['uetr']}"}
-        for l in LEGS
-    ]
+    facts = [{"title": l["label"], "value": f"{l['amount']} — UETR {l['uetr']}"}
+             for l in LEGS]
     card = {
         "type": "message",
-        "attachments": [
-            {
-                "contentType": "application/vnd.microsoft.card.adaptive",
-                "content": {
-                    "type": "AdaptiveCard",
-                    "version": "1.4",
-                    "body": [
-                        {
-                            "type": "TextBlock",
-                            "text": "Sovereign Disbursement — Dual Sign-off Required",
-                            "weight": "Bolder",
-                            "size": "Large",
-                            "color": "Attention",
-                        },
-                        {"type": "TextBlock", "text": NOTE, "wrap": True},
-                        {"type": "FactSet", "facts": facts},
-                        {
-                            "type": "TextBlock",
-                            "text": (
-                                "Sign at approvals.korenet.cloud quoting the UETR — "
-                                "Treasury signs the Treasury leg, Legal signs the "
-                                "Legal leg. Signers: Zaheer Sheikh / Guy Vandal."
-                            ),
-                            "wrap": True,
-                        },
-                        {
-                            "type": "TextBlock",
-                            "text": (
-                                "Evidence pack: deployments/sovereign_evidence/"
-                                "paypacks/ZAR-7777777-77-BATCH-20261006/"
-                            ),
-                            "size": "Small",
-                            "isSubtle": True,
-                            "wrap": True,
-                        },
-                    ],
-                },
-            }
-        ],
+        "attachments": [{
+            "contentType": "application/vnd.microsoft.card.adaptive",
+            "content": {
+                "type": "AdaptiveCard", "version": "1.4",
+                "body": [
+                    {"type": "TextBlock",
+                     "text": "Sovereign Disbursement — Dual Sign-off Required",
+                     "weight": "Bolder", "size": "Large", "color": "Attention"},
+                    {"type": "TextBlock", "text": NOTE, "wrap": True},
+                    {"type": "FactSet", "facts": facts},
+                    {"type": "TextBlock",
+                     "text": ("Sign at approvals.korenet.cloud quoting the UETR — "
+                              "Treasury signs the Treasury leg, Legal signs the "
+                              "Legal leg. Signers: Zaheer Sheikh / Guy Vandal."),
+                     "wrap": True},
+                    {"type": "TextBlock",
+                     "text": ("Evidence pack: deployments/sovereign_evidence/"
+                              "paypacks/ZAR-7777777-77-BATCH-20261006/"),
+                     "size": "Small", "isSubtle": True, "wrap": True},
+                ],
+            },
+        }],
     }
     import urllib.parse
-
     resp = requests.post(
         f"{service_url}v3/conversations/{urllib.parse.quote(channel_id, safe='')}/activities",
         headers={"Authorization": f"Bearer {tok}", "Content-Type": "application/json"},
-        json=card,
-        timeout=30,
+        json=card, timeout=30,
     )
     return resp.status_code
 
@@ -315,20 +270,16 @@ def post_teams_card(channel_id: str) -> int:
 def main() -> int:
     store = kck.cluster_secrets()
     sp = {
-        "clientId": store.get("MicrosoftGraph__ClientId")
-        or store.get("AZURE_AD_CLIENT_ID"),
-        "clientSecret": store.get("MicrosoftGraph__ClientSecret")
-        or store.get("AZURE_AD_CLIENT_SECRET"),
-        "tenantId": store.get("MicrosoftGraph__TenantId")
-        or store.get("AZURE_AD_TENANT_ID"),
+        "clientId": store.get("MicrosoftGraph__ClientId") or store.get("AZURE_AD_CLIENT_ID"),
+        "clientSecret": store.get("MicrosoftGraph__ClientSecret") or store.get("AZURE_AD_CLIENT_SECRET"),
+        "tenantId": store.get("MicrosoftGraph__TenantId") or store.get("AZURE_AD_TENANT_ID"),
     }
     if not sp.get("clientId"):
         print("no SP creds resolvable", file=sys.stderr)
         return 1
 
     channel_id = os.environ.get(
-        "TEAMS_TREASURY_CHANNEL_ID", "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2"
-    )
+        "TEAMS_TREASURY_CHANNEL_ID", "19:fee1d1758efc40909d6d5fede9d9ec3b@thread.tacv2")
 
     tok = token(sp)
     print("token acquired")

@@ -360,6 +360,7 @@ from korenet_infrastructure.api.autonomous_operator_router import (
 )
 from korenet_infrastructure.api.engines_router import router as engines_router
 from korenet_infrastructure.api.fleet_heartbeat_router import fleet_heartbeat_router
+from korenet_infrastructure.api.intel_snapshot_router import intel_snapshot_router
 from korenet_infrastructure.api.korenet_tools_router import korenet_tools_router
 from korenet_infrastructure.api.project_office_router import (
     router as project_office_router,
@@ -2617,6 +2618,15 @@ def create_app(
     # mcp-korenet / mcp-settlement observability servers (previously 404).
     app.include_router(korenet_tools_router)
 
+    # Intelligence domain snapshots — publish/read registry backing the
+    # omega*-intelligence upstream contract (/api/v1/<domain>/snapshot plus
+    # inventory/history/signals collections). Bearer-authenticated; GET is
+    # fail-closed (404 until a producer publishes the domain).
+    app.include_router(
+        intel_snapshot_router,
+        dependencies=[Depends(bearer_auth_dependency)],
+    )
+
     # Bounded autonomy: reads expose evidence; every interface mutation starts
     # a governed BPM workflow and never invokes a runbook directly.
     app.include_router(autonomous_operator_router)
@@ -2627,9 +2637,7 @@ def create_app(
     # life_bridge_router; the orchestrator fails closed on missing oracle
     # signers, relayer key, or RPC config rather than fabricating success.
     try:
-        from korenet_infrastructure.api.life_bridge_router import (
-            life_bridge_router,
-        )
+        from korenet_infrastructure.api.life_bridge_router import life_bridge_router
 
         app.include_router(life_bridge_router)
         logger.info("L.I.F.E. Bridge endpoints loaded")
@@ -4201,19 +4209,23 @@ def create_app(
             return []
         orgs: List[Dict[str, Any]] = []
         if user.tenant_id:
-            orgs.append({
-                "id": user.tenant_id,
-                "legalName": user.tenant_id,
-                "kind": "tenant",
-                "roles": [user.role.value],
-            })
+            orgs.append(
+                {
+                    "id": user.tenant_id,
+                    "legalName": user.tenant_id,
+                    "kind": "tenant",
+                    "roles": [user.role.value],
+                }
+            )
         for entity_id in user.allowed_entities:
-            orgs.append({
-                "id": entity_id,
-                "legalName": entity_id,
-                "kind": "entity",
-                "roles": [user.role.value],
-            })
+            orgs.append(
+                {
+                    "id": entity_id,
+                    "legalName": entity_id,
+                    "kind": "entity",
+                    "roles": [user.role.value],
+                }
+            )
         return orgs
 
     @app.get("/api/v1/mobile/config", tags=["Authentication"])
@@ -4225,20 +4237,20 @@ def create_app(
         surface exists for that feature."""
         return {
             "featureFlags": {
-                "accounts": True,          # korenet/banking/accounts
-                "vaults": True,            # .NET-plane vaults
-                "payments": True,          # mfa_verified-gated
-                "settlements": True,       # mfa_verified-gated detail
-                "confirmations": True,     # settlement/confirmations
+                "accounts": True,  # korenet/banking/accounts
+                "vaults": True,  # .NET-plane vaults
+                "payments": True,  # mfa_verified-gated
+                "settlements": True,  # mfa_verified-gated detail
+                "confirmations": True,  # settlement/confirmations
                 "beneficiaries": True,
                 "observability": True,
-                "notifications": True,     # COMPLIANCE_READ
-                "reconciliation": True,    # COMPLIANCE_READ
+                "notifications": True,  # COMPLIANCE_READ
+                "reconciliation": True,  # COMPLIANCE_READ
                 "deviceEnrollment": True,
                 "pushRegistration": True,
                 "logout": True,
-                "profile": True,           # auth/me
-                "organisations": True,     # principal-derived
+                "profile": True,  # auth/me
+                "organisations": True,  # principal-derived
                 # No verified upstream surface — wired calls fail closed:
                 "approvals": False,
                 "transfers": False,
