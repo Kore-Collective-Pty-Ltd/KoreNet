@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Governed Terraform plan/apply for SA observer PostgreSQL infrastructure."""
+"""Governed Terraform plan/apply for SA observer Azure SQL infrastructure."""
 
 from __future__ import annotations
 
@@ -13,9 +13,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RUNBOOK_ID = "RB-SA-BANK-EDGE-POSTGRES-INFRA-001"
+RUNBOOK_ID = "RB-SA-BANK-EDGE-MSSQL-INFRA-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-MODULE_PATH = Path("Infrastructure/edge-nodes/terraform")
+MODULE_PATH = Path("Infrastructure/edge-nodes/terraform-mssql")
 GUID_RE = re.compile(
     r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-"
     r"[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
@@ -35,24 +35,20 @@ REQUIRED_VARIABLES = {
     "tenant_id",
     "aks_vnet_id",
     "executor_vnet_id",
-    "postgres_server_name",
-    "postgres_admin_object_id",
-    "postgres_admin_principal_name",
-    "postgres_admin_principal_type",
+    "sql_server_name",
+    "sql_admin_object_id",
+    "sql_admin_principal_name",
     "runbook_executor_principal_id",
 }
 OPTIONAL_VARIABLES = {
     "resource_group_name",
     "aks_cluster_name",
-    "postgres_private_dns_zone_name",
-    "postgres_vnet_cidr",
-    "postgres_subnet_cidr",
-    "postgres_version",
-    "postgres_sku_name",
-    "postgres_storage_mb",
-    "postgres_storage_tier",
-    "high_availability_mode",
-    "geo_redundant_backup_enabled",
+    "sql_private_dns_zone_name",
+    "sql_vnet_cidr",
+    "sql_subnet_cidr",
+    "sql_database_sku_name",
+    "sql_database_collation",
+    "sql_database_max_size_gb",
     "log_analytics_workspace_id",
     "tags",
 }
@@ -66,10 +62,9 @@ ALLOWED_RESOURCE_TYPES = {
     "azurerm_virtual_network_peering",
     "azurerm_private_dns_zone",
     "azurerm_private_dns_zone_virtual_network_link",
-    "azurerm_postgresql_flexible_server",
-    "azurerm_postgresql_flexible_server_active_directory_administrator",
-    "azurerm_postgresql_flexible_server_database",
-    "azurerm_postgresql_flexible_server_configuration",
+    "azurerm_mssql_server",
+    "azurerm_mssql_database",
+    "azurerm_private_endpoint",
     "azurerm_monitor_diagnostic_setting",
 }
 
@@ -82,7 +77,7 @@ def emit(status: str, correlation_id: str, reason: str, **extra: object) -> None
     print(
         json.dumps(
             {
-                "eventType": "bank.edge.postgres.infrastructure",
+                "eventType": "bank.edge.mssql.infrastructure",
                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
                 "runbookId": RUNBOOK_ID,
                 "correlationId": correlation_id,
@@ -118,7 +113,7 @@ def validate_parameters(params: object) -> tuple[dict[str, Any], bool]:
     for key in (
         "subscription_id",
         "tenant_id",
-        "postgres_admin_object_id",
+        "sql_admin_object_id",
         "runbook_executor_principal_id",
     ):
         value = variables.get(key)
@@ -135,22 +130,16 @@ def validate_parameters(params: object) -> tuple[dict[str, Any], bool]:
             "executor_vnet_id must be a complete Azure VNet resource ID"
         )
     if not isinstance(
-        variables.get("postgres_server_name"), str
-    ) or not SERVER_RE.fullmatch(variables["postgres_server_name"]):
-        raise ValidationError("postgres_server_name is invalid")
-    admin_name = variables.get("postgres_admin_principal_name")
+        variables.get("sql_server_name"), str
+    ) or not SERVER_RE.fullmatch(variables["sql_server_name"]):
+        raise ValidationError("sql_server_name is invalid")
+    admin_name = variables.get("sql_admin_principal_name")
     if (
         not isinstance(admin_name, str)
         or not admin_name.strip()
         or PLACEHOLDER_RE.search(admin_name)
     ):
-        raise ValidationError("postgres_admin_principal_name must be verified input")
-    if variables.get("postgres_admin_principal_type") not in {
-        "Group",
-        "ServicePrincipal",
-        "User",
-    }:
-        raise ValidationError("postgres_admin_principal_type is invalid")
+        raise ValidationError("sql_admin_principal_name must be verified input")
 
     return variables, params.get("execute") is True
 
@@ -223,7 +212,7 @@ def execute_terraform(
         raise RuntimeError(f"Terraform module is absent: {MODULE_PATH}")
 
     with tempfile.TemporaryDirectory(
-        prefix="sa-bank-edge-postgres-infra-"
+        prefix="sa-bank-edge-mssql-infra-"
     ) as temporary:
         workdir = Path(temporary) / "module"
         shutil.copytree(
@@ -312,9 +301,9 @@ def execute_terraform(
         selected = {
             key: outputs[key]["value"]
             for key in (
-                "postgres_server",
+                "sql_server",
                 "observer_bindings",
-                "postgres_bootstrap_parameters",
+                "mssql_bootstrap_parameters",
             )
             if key in outputs
             and isinstance(outputs[key], dict)
@@ -346,7 +335,7 @@ def main() -> int:
         emit(
             "FAILED",
             correlation_id,
-            "Terraform PostgreSQL infrastructure operation failed",
+            "Terraform Azure SQL infrastructure operation failed",
             error=str(exc)[:3000],
         )
         return 5
@@ -355,9 +344,9 @@ def main() -> int:
         "COMPLETED",
         correlation_id,
         (
-            "Terraform PostgreSQL infrastructure plan validated"
+            "Terraform Azure SQL infrastructure plan validated"
             if not execute
-            else "Terraform PostgreSQL infrastructure applied and outputs verified"
+            else "Terraform Azure SQL infrastructure applied and outputs verified"
         ),
         mode="PLAN_ONLY" if not execute else "EXECUTE",
         planSummary=summary,

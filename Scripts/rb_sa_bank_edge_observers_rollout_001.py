@@ -458,8 +458,8 @@ def validate_parameters(
         "workloadIdentityClientId",
         "bankServerWorkloadIdentityClientId",
         "sarbLicenseReference",
-        "postgresHost",
-        "postgresUsername",
+        "sqlServerFqdn",
+        "sqlUsername",
         "mtlsClientCaSecret",
         "tlsSecret",
         "bankApiTokenSecret",
@@ -485,12 +485,12 @@ def validate_parameters(
             )
         if PLACEHOLDER_RE.search(values["sarbLicenseReference"]):
             raise ValidationError(f"{bank} SARB reference is not verified input")
-        if not values["postgresHost"].endswith(".postgres.database.azure.com"):
+        if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(
-                f"{bank} postgresHost is not an Azure PostgreSQL FQDN"
+                f"{bank} sqlServerFqdn is not an Azure SQL FQDN"
             )
-        if PLACEHOLDER_RE.search(values["postgresUsername"]):
-            raise ValidationError(f"{bank} postgresUsername is not verified input")
+        if PLACEHOLDER_RE.search(values["sqlUsername"]):
+            raise ValidationError(f"{bank} sqlUsername is not verified input")
         validated[bank] = values
     return (
         image,
@@ -552,9 +552,9 @@ def helm_arguments(
             "--set-string",
             f"bank.sarbLicense={binding['sarbLicenseReference']}",
             "--set-string",
-            f"database.host={binding['postgresHost']}",
+            f"database.host={binding['sqlServerFqdn']}",
             "--set-string",
-            f"database.username={binding['postgresUsername']}",
+            f"database.username={binding['sqlUsername']}",
             "--set-string",
             "auth.authority=https://login.microsoftonline.com/"
             "c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0",
