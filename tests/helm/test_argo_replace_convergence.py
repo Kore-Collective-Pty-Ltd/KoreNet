@@ -139,7 +139,12 @@ def live_umbrella_deployments() -> dict[str, dict]:
         if document and document.get("kind") == "Deployment"
     }
 
-    assert len(tuple(document for document in documents if document)) >= 1434
+    # The OMEGAFINAL REGIONAL SCOPE section added to values-prod.yaml on
+    # 2026-10-06 deliberately disables ~118 charts outside the payment
+    # lifecycle/assurance/mandated-portal scope, dropping the render from
+    # ~1434 documents to ~1016. The floor still trips on accidental further
+    # template loss.
+    assert len(tuple(document for document in documents if document)) >= 1000
     assert set(APPLY_BLOCKER_DEPLOYMENTS).issubset(deployments)
     return deployments
 

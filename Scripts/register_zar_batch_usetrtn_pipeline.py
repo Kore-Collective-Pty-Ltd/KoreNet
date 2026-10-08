@@ -36,6 +36,10 @@ REPO = Path(__file__).resolve().parent.parent
 EVIDENCE = REPO / "deployments/sovereign_evidence/signoffs" \
     / "ZAR-7777777-77-BATCH-20261007" / "RB-ZAR-BATCH-DUAL-SIGNOFF-001.json"
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 NS = "default"
 SECRET = "korenet-sql-connection"
 KEY = "KORENET_SQL_CONNECTION_STRING"
@@ -155,6 +159,9 @@ def main() -> int:
     inserted, skipped = [], []
     try:
         cur = conn.cursor()
+        # The INSERT below writes a financial table; the write may only proceed
+        # while the autonomy latch is ARMED, read on the same connection.
+        require_autonomy(cur, "register_zar_batch_usetrtn_pipeline", dialect="mssql")
         for leg in LEGS:
             cur.execute("SELECT 1 FROM fabric.TreasuryTransfers WHERE TransferId=?",
                         leg["uetr"])
