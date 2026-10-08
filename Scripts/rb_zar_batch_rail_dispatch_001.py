@@ -364,15 +364,22 @@ def main() -> int:
 
     sys.path.insert(0, str(REPO))
     from korenet_infrastructure.banking_rails.base import (  # noqa: E402
-        BankingRailType, PaymentRequest, PaymentStatus)
-    from korenet_infrastructure.banking_rails.citibank_connector import \
-        CitibankConnector  # noqa: E402
-    from korenet_infrastructure.banking_rails.investec_connector import \
-        InvestecConnector  # noqa: E402
-    from korenet_infrastructure.banking_rails.rail_dispatcher import \
-        RailDispatcher  # noqa: E402
-    from korenet_infrastructure.banking_rails.standard_bank_connector import \
-        StandardBankConnector  # noqa: E402
+        BankingRailType,
+        PaymentRequest,
+        PaymentStatus,
+    )
+    from korenet_infrastructure.banking_rails.citibank_connector import (
+        CitibankConnector,
+    )  # noqa: E402
+    from korenet_infrastructure.banking_rails.investec_connector import (
+        InvestecConnector,
+    )  # noqa: E402
+    from korenet_infrastructure.banking_rails.rail_dispatcher import (
+        RailDispatcher,
+    )  # noqa: E402
+    from korenet_infrastructure.banking_rails.standard_bank_connector import (
+        StandardBankConnector,
+    )  # noqa: E402
 
     # Register sender connectors only — dispatch_payment routes by sender BIC
     # and skips beneficiary validation when the dest connector is absent.
