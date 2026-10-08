@@ -43,8 +43,11 @@ BOUND = {
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
-EVIDENCE_DIR = Path(os.environ.get(
-    "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"))
+EVIDENCE_DIR = Path(
+    os.environ.get(
+        "KORENET_SOVEREIGN_EVIDENCE_DIR", REPO / "deployments" / "sovereign_evidence"
+    )
+)
 
 
 def fail(msg: str) -> None:
@@ -68,21 +71,25 @@ def main() -> int:
     except json.JSONDecodeError as exc:
         fail(f"parameters not JSON: {exc}")
 
-    mismatches = {k: (params.get(k), v) for k, v in BOUND.items()
-                  if str(params.get(k, "")) != v}
+    mismatches = {
+        k: (params.get(k), v) for k, v in BOUND.items() if str(params.get(k, "")) != v
+    }
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
     conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "POSTGRES_CONNECTION_STRING")
+        "POSTGRES_CONNECTION_STRING"
+    )
     if not conn_str:
         fail("no Postgres connection string in environment")
 
     import psycopg2  # noqa: E402 — imported after gates pass
     import psycopg2.extras  # noqa: E402
 
-    uetr = corr or hashlib.sha256(
-        json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    uetr = (
+        corr
+        or hashlib.sha256(json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    )
 
     conn = psycopg2.connect(conn_str)
     conn.autocommit = False
@@ -92,24 +99,29 @@ def main() -> int:
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'")
+                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'"
+            )
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
                 fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
-                " WHERE account_number='10277185279' AND swift_code='SBZAZAJJ'")
+                " WHERE account_number='10277185279' AND swift_code='SBZAZAJJ'"
+            )
             if not cur.fetchone():
                 fail("beneficiary linked account 10277185279/SBZAZAJJ not onboarded")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=%s",
-                (uetr,))
+                (uetr,),
+            )
             existing = cur.fetchone()
             if existing:
-                print(f"IDEMPOTENT: instruction already recorded id={existing['id']} "
-                      f"finality={existing['finality_state']}")
+                print(
+                    f"IDEMPOTENT: instruction already recorded id={existing['id']} "
+                    f"finality={existing['finality_state']}"
+                )
                 return 0
 
             cur.execute(
@@ -143,18 +155,24 @@ def main() -> int:
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
                 """,
-                {"uetr": uetr, "meta": json.dumps({
-                    "runbookId": RUNBOOK,
-                    "correlationId": corr,
-                    "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
-                    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
-                    "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-standardbank",
-                    "evidenceContract": "pacs002-required-before-credit",
-                    "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
-                    "rtnNode": "bank-standard-bank-southafricanorth",
-                    "repeatOf": "1819cd40-a549-476f-80c3-d62dbfe42683",
-                })})
+                {
+                    "uetr": uetr,
+                    "meta": json.dumps(
+                        {
+                            "runbookId": RUNBOOK,
+                            "correlationId": corr,
+                            "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                            "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+                            "bankInstructionSent": False,
+                            "placementMode": "manual-operator-at-standardbank",
+                            "evidenceContract": "pacs002-required-before-credit",
+                            "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
+                            "rtnNode": "bank-standard-bank-southafricanorth",
+                            "repeatOf": "1819cd40-a549-476f-80c3-d62dbfe42683",
+                        }
+                    ),
+                },
+            )
             payment_id = cur.fetchone()["id"]
         conn.commit()
     except Exception:
