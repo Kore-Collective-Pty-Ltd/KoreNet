@@ -724,7 +724,6 @@ STUB_IMAGE_REFERENCE|umbrella-services/docker-compose.yaml|umbrella-dashboard:lo
 STUB_IMAGE_REFERENCE|umbrella-services/docker-compose.yaml|umbrella-evidence-worker:local#0
 STUB_IMAGE_REFERENCE|umbrella-services/docker-compose.yaml|umbrella-pdf-renderer:local#0
 STUB_IMAGE_REFERENCE|umbrella-services/docker-compose.yaml|umbrella-snapshotter:local#0
-STUB_IMAGE_REFERENCE|umbrella_render.tmp.yaml|azure-cli:latest#0
 UNCONDITIONAL_200_HEALTH|ALIE.Module/Program.cs|/health#0
 UNCONDITIONAL_200_HEALTH|ALIE.Module/Program.cs|/health/live#0
 UNCONDITIONAL_200_HEALTH|ALIE.Module/Program.cs|/health/omniversal#0
