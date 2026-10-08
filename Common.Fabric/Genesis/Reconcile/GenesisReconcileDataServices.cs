@@ -120,7 +120,7 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<CoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE current_state IN ('PENDING','POSTED','SETTLED','PROCESSING')";
+                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE UPPER(current_state) IN ('PENDING','POSTED','SETTLED','PROCESSING','SETTLED_INTERNAL','BANK_PLACED','ESCROWED_INTERNAL','INITIATED','AUTHORIZED')";
                 var conditions = new List<string>();
                 var parameters = new List<(string Name, object? Value)>();
 
@@ -387,7 +387,7 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<KoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE status IN ('SYNCED','ANCHORED','VERIFIED','PENDING','PROCESSING')";
+                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE LOWER(status) IN ('settled','posted','pending','processing','submitted','in_progress','completed','final_settled','settled_confirmed','synced','anchored','verified')";
                 var conditions = new List<string>();
                 var parameters = new List<(string Name, object? Value)>();
 
