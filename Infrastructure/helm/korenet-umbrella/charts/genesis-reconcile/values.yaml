@@ -4,8 +4,8 @@ image:
   # Dedicated Genesis.Reconcile.Service image (Genesis.Reconcile.Service/Dockerfile,
   # built by CI + Scripts/batch-build-77738.ps1) — not the shared korenet-api image.
   repository: korenetsacr.azurecr.io/korenet/genesis-reconcile
-  tag: "77.7.58-failclosed"
-  digest: sha256:f59a5688e5321be3621a98fe99052a941febe663b52e6861a2711e8c89b06ae2
+  tag: "77.7.65-sqlfix"
+  digest: sha256:702d0918eb112e8641763a676d50919ace5b6eb15635fb17e3a4ad022bc777bb
   pullPolicy: Always
 service:
   type: ClusterIP
