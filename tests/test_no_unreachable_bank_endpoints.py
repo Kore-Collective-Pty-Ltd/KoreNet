@@ -91,6 +91,12 @@ EXCLUDED_DIRS = {
     "_publish",
     "tests",
     "test",
+    # Docker build staging contexts: byte-copies of canonical sources that are
+    # already scanned (and baselined) at their canonical path. Flagging the
+    # copies adds no actionable information - the fix target is the source.
+    "build-stage-edge",
+    "build-stage-agent",
+    "build-stage-fnb",
 }
 
 SCANNED_SUFFIXES = {".json", ".csv", ".sql", ".py", ".cs", ".ts", ".yaml", ".yml"}

@@ -54,8 +54,11 @@ BANKS = {
     "BANK_ZERO": (
         "https://api.bankzero.co.za/oauth2/token",
         ["BANK-ZERO-CLIENT-ID"], ["BANK-ZERO-CLIENT-SECRET"], []),
+    # STANDARD_BANK: configured identity host is NXDOMAIN (probed 2026-09-22,
+    # see tests/test_no_unreachable_bank_endpoints.py). Endpoint unknown —
+    # probing it is meaningless, so this leg reports 'no known endpoint'.
     "STANDARD_BANK": (
-        "https://identity.standardbank.co.za/oauth2/token",
+        None,
         ["STANDARD-BANK-CLIENT-ID", "STANDARD-BANK-H2H-CLIENT-ID"],
         ["STANDARD-BANK-CLIENT-SECRET", "STANDARD-BANK-H2H-CLIENT-SECRET"],
         ["STANDARD-BANK-API-KEY", "STANDARD-BANK-H2H-API-KEY"]),
