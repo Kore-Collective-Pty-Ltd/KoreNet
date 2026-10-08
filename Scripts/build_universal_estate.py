@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import warnings
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -44,8 +45,52 @@ def _write_if_changed(path: str, content: str) -> None:
         old = None
     if old is not None and _TS_RX.sub("<ts>", old) == _TS_RX.sub("<ts>", content):
         return
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(content)
+
+
+# Committed-blob sizes for every tracked path. Manifests embed file sizes;
+# os.path.getsize() measures the working tree, which differs across platforms
+# because checkouts carry the blob verbatim on Linux but may carry CRLF on
+# Windows — and because text-mode writes translate newlines on Windows.
+# The blob size is exactly what a clean Linux checkout (CI) measures.
+_BLOB_SIZES = {}
+try:
+    _ls = subprocess.run(
+        ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        timeout=120,
+    )
+    if _ls.returncode == 0:
+        for _entry in _ls.stdout.split(b"\0"):
+            if not _entry:
+                continue
+            _meta, _p = _entry.split(b"\t", 1)
+            _sz = _meta.split()[-1]
+            if _sz != b"-":
+                _BLOB_SIZES[_p.decode("utf-8", "replace")] = int(_sz)
+except (OSError, subprocess.SubprocessError):
+    _BLOB_SIZES = {}
+
+
+def _file_size(full: str, rel: str) -> int:
+    """Platform-stable file size for manifests.
+
+    estate/ outputs are measured on the working tree (LF-normalised) so the
+    estate module records the size of the files this run will commit rather
+    than the previous commit's blobs; everything else uses the committed blob
+    size, which is what CI's checkout sees. Untracked files fall back to
+    LF-normalised working size — the size they will have once committed under
+    the repo's LF convention.
+    """
+    if not rel.startswith("estate/") and rel in _BLOB_SIZES:
+        return _BLOB_SIZES[rel]
+    try:
+        with open(full, "rb") as f:
+            return len(f.read().replace(b"\r\n", b"\n"))
+    except OSError:
+        return -1
 
 
 # ---------------------------------------------------------------------------
@@ -596,10 +641,7 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
             continue
         if kind == "workflow":
             continue
-        try:
-            size = os.path.getsize(full)
-        except OSError:
-            size = -1
+        size = _file_size(full, rel)
         if kind == "topfile":
             ext = os.path.splitext(fn)[1].lower()
             top_files[ext] += 1
@@ -709,7 +751,7 @@ CHART_DEP = re.compile(r"-\s*name:\s*([A-Za-z0-9_.-]+)")
 for key, rel in SIGNAL_FILES:
     full = os.path.join(ROOT, rel)
     try:
-        if os.path.getsize(full) > 400_000:
+        if _file_size(full, rel) > 400_000:
             continue
         with open(full, encoding="utf-8", errors="replace") as f:
             text = f.read().lower()
@@ -1271,7 +1313,7 @@ def _scan_sample_sigs(key_u):
             continue
         try:
             full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            if _file_size(full, rel) > 200_000:
                 continue
             with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
@@ -1313,7 +1355,7 @@ def _deep_scan_sigs(key_u):
     for rel in cands:
         try:
             full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            if _file_size(full, rel) > 200_000:
                 continue
             with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
@@ -1923,10 +1965,9 @@ for rel in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
-    try:
-        estate_size += os.path.getsize(os.path.join(ROOT, rel))
-    except OSError:
-        pass
+    size = _file_size(os.path.join(ROOT, rel), rel)
+    if size > 0:
+        estate_size += size
 for rel in estate_py:
     if rel not in syntax_results:
         try:

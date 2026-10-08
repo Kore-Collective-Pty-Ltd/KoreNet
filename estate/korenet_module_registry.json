@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-08T20:30:58.970571+00:00",
+ "generated": "2026-10-08T20:58:19.078897+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -5243,7 +5243,7 @@
    "category": "banking",
    "family": null,
    "files": 20,
-   "sizeBytes": 46730,
+   "sizeBytes": 46361,
    "sourceExtCounts": {
     ".pdf": 7,
     ".txt": 12,
@@ -5693,7 +5693,7 @@
    "category": "audit",
    "family": null,
    "files": 1597,
-   "sizeBytes": 8461276,
+   "sizeBytes": 8461071,
    "sourceExtCounts": {
     ".pdf": 5,
     ".json": 1261,
@@ -63384,7 +63384,7 @@
    "category": "utility",
    "family": null,
    "files": 1494,
-   "sizeBytes": 19400325,
+   "sizeBytes": 19374004,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
@@ -76411,7 +76411,7 @@
    "category": "platform",
    "family": null,
    "files": 8619,
-   "sizeBytes": 673381172,
+   "sizeBytes": 672452392,
    "sourceExtCounts": {
     ".json": 6428,
     ".py": 4,
@@ -85171,7 +85171,7 @@
    "category": "platform",
    "family": null,
    "files": 839,
-   "sizeBytes": 55849448,
+   "sizeBytes": 55849313,
    "sourceExtCounts": {
     ".ps1": 2,
     ".json": 144,
@@ -86227,7 +86227,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 1136,
-   "sizeBytes": 5013470,
+   "sizeBytes": 5009793,
    "sourceExtCounts": {
     ".json": 1077,
     ".md": 3,
@@ -86732,7 +86732,7 @@
    "category": "platform",
    "family": null,
    "files": 1124,
-   "sizeBytes": 92894795,
+   "sizeBytes": 91983297,
    "sourceExtCounts": {
     "": 1,
     ".txt": 1,
@@ -585792,7 +585792,7 @@
    "category": "edge",
    "family": null,
    "files": 3,
-   "sizeBytes": 37919,
+   "sizeBytes": 37196,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1,
@@ -588550,7 +588550,7 @@
    "category": "test",
    "family": "KoreNet",
    "files": 11,
-   "sizeBytes": 138654,
+   "sizeBytes": 137436,
    "sourceExtCounts": {
     ".csproj": 1,
     ".json": 1,
@@ -591761,7 +591761,7 @@
    "category": "test",
    "family": null,
    "files": 774,
-   "sizeBytes": 10756043,
+   "sizeBytes": 10755993,
    "sourceExtCounts": {
     ".py": 715,
     ".txt": 12,
