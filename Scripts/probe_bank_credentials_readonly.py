@@ -36,24 +36,40 @@ PLACEHOLDERS = {"", "REPLACE_ME", "CHANGEME", "TODO"}
 BANKS = {
     "FNB": (
         "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
-        ["FNB-CLIENT-ID"], ["FNB-CLIENT-SECRET"], []),
+        ["FNB-CLIENT-ID"],
+        ["FNB-CLIENT-SECRET"],
+        [],
+    ),
     "ABSA": (
         "https://api.absa.africa/oauth2/token",
-        ["ABSA-CLIENT-ID"], ["ABSA-CLIENT-SECRET"], ["ABSA-API-KEY"]),
+        ["ABSA-CLIENT-ID"],
+        ["ABSA-CLIENT-SECRET"],
+        ["ABSA-API-KEY"],
+    ),
     "CAPITEC": (
         "https://api.capitecbank.co.za/oauth/token",
         ["CAPITEC-CLIENT-ID", "CAPITEC-BUSINESS-CLIENT-ID"],
         ["CAPITEC-CLIENT-SECRET", "CAPITEC-BUSINESS-CLIENT-SECRET"],
-        ["CAPITEC-API-KEY", "CAPITEC-H2H-API-KEY"]),
+        ["CAPITEC-API-KEY", "CAPITEC-H2H-API-KEY"],
+    ),
     "NEDBANK": (
         "https://api.nedbank.co.za/oauth2/token",
-        ["NEDBANK-CLIENT-ID"], ["NEDBANK-CLIENT-SECRET"], ["NEDBANK-API-KEY"]),
+        ["NEDBANK-CLIENT-ID"],
+        ["NEDBANK-CLIENT-SECRET"],
+        ["NEDBANK-API-KEY"],
+    ),
     "TYME_BANK": (
         "https://api.tymebank.co.za/oauth2/token",
-        ["TYME-BANK-CLIENT-ID"], ["TYME-BANK-CLIENT-SECRET"], []),
+        ["TYME-BANK-CLIENT-ID"],
+        ["TYME-BANK-CLIENT-SECRET"],
+        [],
+    ),
     "BANK_ZERO": (
         "https://api.bankzero.co.za/oauth2/token",
-        ["BANK-ZERO-CLIENT-ID"], ["BANK-ZERO-CLIENT-SECRET"], []),
+        ["BANK-ZERO-CLIENT-ID"],
+        ["BANK-ZERO-CLIENT-SECRET"],
+        [],
+    ),
     # STANDARD_BANK: configured identity host is NXDOMAIN (probed 2026-09-22,
     # see tests/test_no_unreachable_bank_endpoints.py). Endpoint unknown —
     # probing it is meaningless, so this leg reports 'no known endpoint'.
@@ -61,15 +77,27 @@ BANKS = {
         None,
         ["STANDARD-BANK-CLIENT-ID", "STANDARD-BANK-H2H-CLIENT-ID"],
         ["STANDARD-BANK-CLIENT-SECRET", "STANDARD-BANK-H2H-CLIENT-SECRET"],
-        ["STANDARD-BANK-API-KEY", "STANDARD-BANK-H2H-API-KEY"]),
+        ["STANDARD-BANK-API-KEY", "STANDARD-BANK-H2H-API-KEY"],
+    ),
     "CITI": (
         "https://api.citi.com/oauth2/token",
-        ["CITIBANK-CLIENT-ID"], ["CITIBANK-CLIENT-SECRET"], ["CITIBANK-API-KEY"]),
+        ["CITIBANK-CLIENT-ID"],
+        ["CITIBANK-CLIENT-SECRET"],
+        ["CITIBANK-API-KEY"],
+    ),
     "INVESTEC": (
         "https://openapi.investec.com/identity/v2/oauth2/token",
-        ["investec-client-id"], ["investec-client-secret"], ["investec-api-key"]),
+        ["investec-client-id"],
+        ["investec-client-secret"],
+        ["investec-api-key"],
+    ),
     # Registry banks with no connector in this repo — auth endpoint unknown.
-    "AFRICAN_BANK": (None, ["AFRICAN-BANK-CLIENT-ID"], ["AFRICAN-BANK-CLIENT-SECRET"], []),
+    "AFRICAN_BANK": (
+        None,
+        ["AFRICAN-BANK-CLIENT-ID"],
+        ["AFRICAN-BANK-CLIENT-SECRET"],
+        [],
+    ),
     "BIDVEST": (None, ["BIDVEST-CLIENT-ID"], ["BIDVEST-CLIENT-SECRET"], []),
     "ITHALA": (None, ["ITHALA-CLIENT-ID"], ["ITHALA-CLIENT-SECRET"], []),
 }
@@ -78,6 +106,7 @@ BANKS = {
 def _az_cmd() -> list[str]:
     # On Windows az resolves to az.cmd, which subprocess can't exec without shell.
     import shutil
+
     found = shutil.which("az") or shutil.which("az.cmd")
     if not found:
         return ["az"]
@@ -89,9 +118,24 @@ def _az_cmd() -> list[str]:
 def kv_secret(vault: str, name: str) -> str:
     try:
         out = subprocess.run(
-            _az_cmd() + ["keyvault", "secret", "show", "--vault-name", vault,
-                         "--name", name, "--query", "value", "-o", "tsv"],
-            capture_output=True, text=True, timeout=30, shell=False,
+            _az_cmd()
+            + [
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                vault,
+                "--name",
+                name,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+            shell=False,
         )
         if out.returncode != 0:
             return ""
@@ -100,9 +144,12 @@ def kv_secret(vault: str, name: str) -> str:
         # .cmd shims still need cmd.exe on Windows
         try:
             out = subprocess.run(
-                f'az keyvault secret show --vault-name {vault} --name {name} '
-                f'--query value -o tsv',
-                capture_output=True, text=True, timeout=30, shell=True,
+                f"az keyvault secret show --vault-name {vault} --name {name} "
+                f"--query value -o tsv",
+                capture_output=True,
+                text=True,
+                timeout=30,
+                shell=True,
             )
             return out.stdout.strip() if out.returncode == 0 else ""
         except Exception:
@@ -127,11 +174,21 @@ def resolve(secret_names, vault, env_only):
 
 def try_token(url, client_id, client_secret, api_key):
     attempts = [
-        ({"Authorization": "Basic " + base64.b64encode(
-            f"{client_id}:{client_secret}".encode()).decode()},
-         {"grant_type": "client_credentials"}),
-        ({}, {"grant_type": "client_credentials",
-              "client_id": client_id, "client_secret": client_secret}),
+        (
+            {
+                "Authorization": "Basic "
+                + base64.b64encode(f"{client_id}:{client_secret}".encode()).decode()
+            },
+            {"grant_type": "client_credentials"},
+        ),
+        (
+            {},
+            {
+                "grant_type": "client_credentials",
+                "client_id": client_id,
+                "client_secret": client_secret,
+            },
+        ),
     ]
     if api_key:
         for h, _ in attempts:
@@ -164,7 +221,9 @@ def main() -> int:
     for bank, (url, id_names, sec_names, key_names) in BANKS.items():
         cid, cid_src = resolve(id_names, args.vault, args.env_only)
         sec, _ = resolve(sec_names, args.vault, args.env_only)
-        key, _ = resolve(key_names, args.vault, args.env_only) if key_names else ("", "")
+        key, _ = (
+            resolve(key_names, args.vault, args.env_only) if key_names else ("", "")
+        )
 
         if not cid or not sec:
             results[bank] = ("NO_CREDS", "no usable client_id/secret")
@@ -172,7 +231,9 @@ def main() -> int:
             continue
         if not url:
             results[bank] = ("NO_ENDPOINT", "no connector/auth endpoint in repo")
-            print(f"{bank:14} creds=SET({cid_src}) but no auth endpoint known -> skipped")
+            print(
+                f"{bank:14} creds=SET({cid_src}) but no auth endpoint known -> skipped"
+            )
             continue
 
         ok, detail = try_token(url, cid, sec, key)
