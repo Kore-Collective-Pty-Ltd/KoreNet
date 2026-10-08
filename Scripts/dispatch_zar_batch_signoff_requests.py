@@ -223,7 +223,7 @@ def post_teams_card(channel_id: str) -> int:
     bot_app_id = os.environ.get(
         "TEAMS_BOT_APP_ID", "2a711324-b907-4c32-a794-05716a312528")  # KoreHQ
     bot_secret = sec("teams-bot-agents",
-                     os.environ.get("TEAMS_BOT_SECRET_KEY", "korehq-secret"))
+                     os.environ.get("TEAMS_BOT_SECRET_KEY_NAME", "korehq-secret"))
     tenant_id = os.environ.get(
         "TEAMS_BOT_TENANT_ID", "c44685be-fd01-4433-a3b6-c46d3e11b82c")
     service_url = os.environ.get(

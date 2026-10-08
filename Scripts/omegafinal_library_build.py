@@ -223,13 +223,10 @@ write_catalog(
 )
 
 # ---------------- CONTRACTS ----------------
-cmap = json.load(
-    open(
-        os.path.join(
-            ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
-        )
-    )
+_cmap_path = os.path.join(
+    ROOT, "deployments/sovereign_evidence/stage10/deployed-contracts-map.json"
 )
+cmap = json.load(open(_cmap_path)) if os.path.exists(_cmap_path) else {}
 sol = sorted(p for p in paths("SMART_CONTRACT") if p.endswith(".sol"))
 TOKENS = {
     "KoreStableLegacy",
