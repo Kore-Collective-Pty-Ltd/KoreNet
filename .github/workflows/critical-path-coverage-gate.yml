@@ -55,7 +55,7 @@ jobs:
 
       - name: Verify critical-path MCP server build manifests
         # These money/authorization-path MCP servers were referenced by no CI
-        # workflow — a running artifact could drift from source undetected.
+        # workflow - a running artifact could drift from source undetected.
         # This step both checks the build manifest each artifact is built
         # from (package.json / tsconfig / Dockerfile / src) and is the CI
         # reference the coverage gate counts (referencedInCi).
