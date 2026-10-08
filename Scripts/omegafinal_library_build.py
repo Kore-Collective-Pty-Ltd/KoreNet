@@ -96,13 +96,14 @@ for r in registered:
             Tags=["registered", "runbook-executor"],
         )
     )
+
+
 def _norm_id(s):
     return (s or "").lower().replace("_", "-")
 
 
 spec_ids = {
-    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", ""))
-    for r in registered
+    _norm_id(r.get("runbookId") or r.get("runbookIdPattern", "")) for r in registered
 }
 for p in rb_scripts:
     nm = os.path.basename(p)[:-3]
