@@ -4,7 +4,7 @@ import yaml
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_SHA = "77.7.7"
+SOURCE_SHA = "77.7.7-lick"
 IMAGE = f"korenetsacr.azurecr.io/superadmin-dashboard:{SOURCE_SHA}"
 
 
