@@ -15,6 +15,8 @@ interface LegSpec {
   beneficiaryBic: string;
   payeeIdentifier: string;
   rtnNode: string;
+  sourceNostroAccount: string;
+  sourceVaultId: string;
 }
 
 const LEGS: LegSpec[] = [
@@ -27,6 +29,8 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'SBZAZAJJ',
     payeeIdentifier: 'BEN-SBZA-10277185279',
     rtnNode: 'bank-standard-bank-southafricanorth',
+    sourceNostroAccount: '50023258486',
+    sourceVaultId: 'kcsa_vault',
   },
   {
     runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
@@ -37,6 +41,8 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'CABLZAJJ',
     payeeIdentifier: 'SOV-CABLZAJJ-1560706447',
     rtnNode: 'bank-capitec-southafricanorth',
+    sourceNostroAccount: '50023258486',
+    sourceVaultId: 'kcsa_vault',
   },
   {
     runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
@@ -47,6 +53,10 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'FIRNZAJJ',
     payeeIdentifier: 'BEN-FNB-63143136273',
     rtnNode: 'bank-fnb-southafricanorth',
+    // 2026-10-07 owner directive in the spec: source switched from the
+    // Investec nostro to the Standard Bank nostro account.
+    sourceNostroAccount: '421058796',
+    sourceVaultId: 'STANDBANK_ZAR_CORRIDOR',
   },
 ];
 
@@ -87,8 +97,8 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
         confirmationPhraseRequired: true,
         failClosed: true,
       });
-      expect(spec.scope.sourceNostroAccount).toBe('50023258486');
-      expect(spec.scope.sourceVaultId).toBe('kcsa_vault');
+      expect(spec.scope.sourceNostroAccount).toBe(leg.sourceNostroAccount);
+      expect(spec.scope.sourceVaultId).toBe(leg.sourceVaultId);
       expect(spec.scope.amount).toBe('7777777.77');
       expect(spec.scope.currency).toBe('ZAR');
       expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
