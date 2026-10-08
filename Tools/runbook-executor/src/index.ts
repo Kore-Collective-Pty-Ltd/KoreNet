@@ -277,9 +277,9 @@ import {
   INWARD_INGESTOR_ROLLOUT_RUNBOOK_ID,
 } from './inwardIngestorRolloutRunbook';
 import {
-  dispatchMicrosoftFabricPostgresRolloutRunbook,
-  MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-} from './microsoftFabricPostgresRolloutRunbook';
+  dispatchMicrosoftFabricMssqlRolloutRunbook,
+  MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
+} from './microsoftFabricMssqlRolloutRunbook';
 import {
   dispatchMcpCatalogSyncRunbook,
   MCP_CATALOG_SYNC_RUNBOOK_ID,
@@ -425,12 +425,14 @@ const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID =
   'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID =
   'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
-const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
-  'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
-const SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID =
-  'RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001';
-const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID =
-  'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
+const SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID =
+  'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001';
+const CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID =
+  'RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001';
+const SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID =
+  'RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001';
+const SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID =
+  'RB-SA-BANK-EDGE-MSSQL-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
 const PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID =
   'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001';
@@ -498,7 +500,7 @@ const CAPACITY_BOOTSTRAP_RUNBOOK_IDS = new Set([
 ]);
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
-const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
+const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
 const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
@@ -4872,11 +4874,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
-    runbookId: MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-    title: 'Microsoft Fabric Azure PostgreSQL Ledger Rollout',
+    runbookId: MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
+    title: 'Microsoft Fabric Azure SQL Ledger Rollout',
     registered: true,
     disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_MICROSOFT_FABRIC_POSTGRES_ROLLOUT_001',
+      'RUNBOOK_DISABLE_MICROSOFT_FABRIC_MSSQL_ROLLOUT_001',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -4892,10 +4894,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: true,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml',
+    specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the e2efinal digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
+    note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and an approval-bound immutable Azure SQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the supplied rollback digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
   },
   {
     runbookId: MCP_CATALOG_SYNC_RUNBOOK_ID,
@@ -6434,11 +6436,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Rolls out the SBS Bank Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the sbs.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
   },
   {
-    runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-    title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
+    runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+    title: 'Seven SA Bank Observer Azure SQL Entra Principal Bootstrap',
     registered: true,
     disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_BOOTSTRAP',
+      'RUNBOOK_DISABLE_SA_BANK_EDGE_MSSQL_BOOTSTRAP',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -6446,8 +6448,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: [
-      'postgresHost',
-      'postgresAdminUsername',
+      'sqlServer',
       'identities',
       'executionIntentObject',
     ],
@@ -6456,17 +6457,17 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
+    specPath: 'config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
+    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps exactly seven managed identities by object ID via CREATE USER WITH SID, creates one append-only observation ledger per database with DENY UPDATE/DELETE, and never accepts or uses a database password.',
   },
   {
-    runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-    title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+    runbookId: CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+    title: 'Central Bank of Eswatini Observer Azure SQL Entra Principal Bootstrap',
     registered: true,
     disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP',
+      'RUNBOOK_DISABLE_CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -6474,8 +6475,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: [
-      'postgresHost',
-      'postgresAdminUsername',
+      'sqlServer',
       'identities',
       'executionIntentObject',
     ],
@@ -6484,17 +6484,44 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
+    specPath: 'config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps the SBS Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
+    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps the CBE Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
   },
   {
-    runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
-    title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
+    runbookId: SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+    title: 'SBS Bank Eswatini Observer Azure SQL Entra Principal Bootstrap',
     registered: true,
     disabledForExecution: parseBooleanEnv(
-      'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_INFRA',
+      'RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: [
+      'sqlServer',
+      'identities',
+      'executionIntentObject',
+    ],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps the SBS Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
+  },
+  {
+    runbookId: SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID,
+    title: 'Private Passwordless Azure SQL Infrastructure for Bank Observers',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_SA_BANK_EDGE_MSSQL_INFRA',
       false
     ),
     eligibleOnlyAfterArming: true,
@@ -6507,10 +6534,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml',
+    specPath: 'config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, PostgreSQL, and monitoring allowlist. Applies only the reviewed binary plan.',
+    note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, PostgreSQL, and every resource type outside the reviewed identity, private-network, Azure SQL, and monitoring allowlist. Applies only the reviewed binary plan.',
   },
   {
     runbookId: GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID,
@@ -7451,10 +7478,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
   },
   {
-    runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-    title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+    runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
+    title: 'Azure SQL LedgerGraph Read-Only View Deployment',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_POSTGRES', false),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_MSSQL', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -7465,10 +7492,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml',
+    specPath: 'config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
+    note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -9414,15 +9441,14 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Requires the sbs_eswatini binding plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer address, and transactional sbs.edge.korenet.cloud A-record publication for all 3 workloads; any partial update is rolled back.',
             },
             {
-              runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-              title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
+              runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+              title: 'Seven SA Bank Observer Azure SQL Entra Principal Bootstrap',
               executable: true,
               executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+              scriptPath: 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
               requiredParams: [
-                'postgresHost',
-                'postgresAdminUsername',
+                'sqlServer',
                 'identities',
                 'executionIntentObject',
               ],
@@ -9436,18 +9462,17 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               exactIdentityObjectIdsRequired: true,
               risk: 'HIGH',
-              note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+              note: 'Creates or verifies exactly seven Azure SQL Entra database users with CREATE USER WITH SID,TYPE=E and one append-only observation ledger per database with DENY UPDATE/DELETE. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
             },
             {
-              runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-              title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+              runbookId: CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+              title: 'Central Bank of Eswatini Observer Azure SQL Entra Principal Bootstrap',
               executable: true,
               executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_sbs_eswatini_edge_postgres_bootstrap_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001',
+              scriptPath: 'Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001',
               requiredParams: [
-                'postgresHost',
-                'postgresAdminUsername',
+                'sqlServer',
                 'identities',
                 'executionIntentObject',
               ],
@@ -9461,15 +9486,39 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               exactIdentityObjectIdsRequired: true,
               risk: 'HIGH',
-              note: 'Creates or verifies the SBS Bank Eswatini Azure PostgreSQL Entra role with pgaadauth_create_principal_with_oid and one append-only observation ledger in edge_ledger_sbs_eswatini. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+              note: 'Creates or verifies the CBE Eswatini Azure SQL Entra database user and one append-only observation ledger in edge_ledger_cbe_eswatini. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
             },
             {
-              runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
-              title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
+              runbookId: SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+              title: 'SBS Bank Eswatini Observer Azure SQL Entra Principal Bootstrap',
               executable: true,
               executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_sa_bank_edge_postgres_infra_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+              scriptPath: 'Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001',
+              requiredParams: [
+                'sqlServer',
+                'identities',
+                'executionIntentObject',
+              ],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              shadowModeOnly: true,
+              passwordAuthenticationAllowed: false,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              exactIdentityObjectIdsRequired: true,
+              risk: 'HIGH',
+              note: 'Creates or verifies the SBS Bank Eswatini Azure SQL Entra database user and one append-only observation ledger in edge_ledger_sbs_eswatini. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
+            },
+            {
+              runbookId: SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID,
+              title: 'Private Passwordless Azure SQL Infrastructure for Bank Observers',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_sa_bank_edge_mssql_infra_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001',
               requiredParams: ['terraformVariables', 'executionIntentObject'],
               optionalParams: ['execute'],
               movesMoney: false,
@@ -10091,12 +10140,12 @@ function createMcpServer(): McpServer {
               note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
             },
             {
-              runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-              title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+              runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
+              title: 'Azure SQL LedgerGraph Read-Only View Deployment',
               executable: true,
               executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_ledgergraph_postgres_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001',
+              scriptPath: 'Scripts/rb_ledgergraph_mssql_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-MSSQL-001',
               requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
               optionalParams: ['execute'],
               movesMoney: false,
@@ -10106,7 +10155,7 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
+              note: 'Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -12426,8 +12475,8 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed. Review correlated image-only rollout and rollback diagnostics.`);
       }
-    } else if (runbookId === MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
-      const dispatched = dispatchMicrosoftFabricPostgresRolloutRunbook(
+    } else if (runbookId === MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchMicrosoftFabricMssqlRolloutRunbook(
         corrId,
         runbookId,
         parameters,
@@ -13298,32 +13347,42 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini edge/bank-server rollout and rollback diagnostics.`);
       }
-    } else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
+    } else if (runbookId === SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId,
+        path.join('Scripts', 'rb_sa_bank_edge_mssql_bootstrap_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Azure SQL Entra principal and schema diagnostics.`);
       }
-    } else if (runbookId === SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
+    } else if (runbookId === CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
-        path.join('Scripts', 'rb_sbs_eswatini_edge_postgres_bootstrap_001.py'), corrId,
+        path.join('Scripts', 'rb_cbe_eswatini_edge_mssql_bootstrap_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini PostgreSQL Entra principal and schema diagnostics.`);
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CBE Eswatini Azure SQL Entra principal and schema diagnostics.`);
       }
-    } else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
+    } else if (runbookId === SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_sbs_eswatini_edge_mssql_bootstrap_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini Azure SQL Entra principal and schema diagnostics.`);
+      }
+    } else if (runbookId === SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py'), corrId,
+        path.join('Scripts', 'rb_sa_bank_edge_mssql_infra_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Terraform plan/apply diagnostics.`);
@@ -13749,9 +13808,9 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
       }
-    } else if (runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID) {
+    } else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_ledgergraph_postgres_001.py'), corrId,
+        path.join('Scripts', 'rb_ledgergraph_mssql_001.py'), corrId,
         confirmationPhrase, runbookId, parameters
       );
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
