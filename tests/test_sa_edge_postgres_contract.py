@@ -72,13 +72,13 @@ def test_helm_contract_is_postgresql_only_and_fail_closed():
     assert 'name: {{ printf "edge-%s-southafricanorth"' in edge_service
 
 
-def test_terraform_is_shared_private_passwordless_postgresql_for_eight_banks():
+def test_terraform_is_shared_private_passwordless_postgresql_for_nine_banks():
     module = ROOT / "Infrastructure/edge-nodes/terraform"
     main = (module / "main.tf").read_text()
     outputs = (module / "outputs.tf").read_text()
 
-    assert len(re.findall(r'namespace\s*=\s*"bank-', main)) == 8
-    assert len(re.findall(r'bank_server_identity_name\s*=\s*"id-bank-', main)) == 8
+    assert len(re.findall(r'namespace\s*=\s*"bank-', main)) == 9
+    assert len(re.findall(r'bank_server_identity_name\s*=\s*"id-bank-', main)) == 9
     assert 'resource "azurerm_user_assigned_identity" "observer"' in main
     assert 'resource "azurerm_federated_identity_credential" "observer"' in main
     assert 'resource "azurerm_user_assigned_identity" "bank_server"' in main

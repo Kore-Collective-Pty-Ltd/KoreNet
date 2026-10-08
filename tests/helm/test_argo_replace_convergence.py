@@ -23,11 +23,13 @@ LIVE_PARAMETERS = (
     "microsoftfabric-integration.serviceAccount.workloadIdentityClientId="
     "153559a8-cfd1-4b80-b370-44b03a2ba721",
 )
+# korecard is deliberately disabled in the prod regional-scope values
+# (values-prod.yaml: korecard.enabled=false), so it cannot appear in the
+# live render; its source-level contracts are still pinned below.
 APPLY_BLOCKER_DEPLOYMENTS = (
     "bank-onboarding",
     "bank-onboarding-enhanced",
     "frontend-server",
-    "korecard",
 )
 STRATEGIC_REPLACE_SERVICE_TEMPLATES = (
     "charts/accounts-orchestrator/templates/service.yaml",
