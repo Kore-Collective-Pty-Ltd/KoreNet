@@ -181,7 +181,8 @@ def _ensure_database_schema(
         )
         cursor.execute("CREATE SCHEMA IF NOT EXISTS observer")
         cursor.execute("ALTER SCHEMA observer OWNER TO CURRENT_USER")
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE TABLE IF NOT EXISTS observer.observation_events (
                 event_id character(64) PRIMARY KEY,
                 correlation_id text NOT NULL,
@@ -197,9 +198,11 @@ def _ensure_database_schema(
                 CONSTRAINT observation_events_payload_sha256
                     CHECK (payload_sha256 ~ '^[0-9a-f]{64}$')
             )
-            """)
+            """
+        )
         cursor.execute("ALTER TABLE observer.observation_events OWNER TO CURRENT_USER")
-        cursor.execute("""
+        cursor.execute(
+            """
             CREATE OR REPLACE FUNCTION observer.reject_observation_mutation()
             RETURNS trigger
             LANGUAGE plpgsql
@@ -208,8 +211,10 @@ def _ensure_database_schema(
                 RAISE EXCEPTION 'observation_events is append-only';
             END;
             $function$
-            """)
-        cursor.execute("""
+            """
+        )
+        cursor.execute(
+            """
             DO $block$
             BEGIN
                 IF NOT EXISTS (
@@ -225,12 +230,16 @@ def _ensure_database_schema(
                 END IF;
             END;
             $block$
-            """)
-        cursor.execute("""
+            """
+        )
+        cursor.execute(
+            """
             CREATE INDEX IF NOT EXISTS ix_observation_events_observed_at
             ON observer.observation_events (observed_at DESC)
-            """)
-        cursor.execute("""
+            """
+        )
+        cursor.execute(
+            """
             SELECT schema_owner.rolname, table_owner.rolname
             FROM pg_catalog.pg_namespace AS namespace
             JOIN pg_catalog.pg_roles AS schema_owner
@@ -241,7 +250,8 @@ def _ensure_database_schema(
             JOIN pg_catalog.pg_roles AS table_owner
               ON table_owner.oid = relation.relowner
             WHERE namespace.nspname = 'observer'
-            """)
+            """
+        )
         row = cursor.fetchone()
         if row is None or role_name in row:
             raise RuntimeError(

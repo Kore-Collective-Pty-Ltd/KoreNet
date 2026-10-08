@@ -1,7 +1,7 @@
 import json
 import os
-from pathlib import Path
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -9,8 +9,8 @@ SERVICE = Path(__file__).resolve().parents[1] / "services" / "koreacademy"
 sys.path.insert(0, str(SERVICE))
 
 import store
-from mssql_store import MssqlLearnerStore
 from factory.exam_engine import ExamEngine
+from mssql_store import MssqlLearnerStore
 
 
 @pytest.fixture

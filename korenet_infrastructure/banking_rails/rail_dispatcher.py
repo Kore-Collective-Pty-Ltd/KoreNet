@@ -939,8 +939,7 @@ class RailDispatcher:
                 now = time.monotonic()
                 if (
                     state["sig"] != sig
-                    or (now - state["last_emit"])
-                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                    or (now - state["last_emit"]) >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
                 ):
                     state["sig"] = sig
                     state["last_emit"] = now
