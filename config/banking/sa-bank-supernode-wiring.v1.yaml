@@ -41,7 +41,7 @@ nodes:
     ownNostroVault: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (175M ZAR, acct 1000112345)
     nodes: [bankface.investec-own, edge.investec-own added]
     bic: IVESZAJJ
-    connector: investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid — needs IP allowlist or non-Azure egress relay)
+    connector: "investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid — needs IP allowlist or non-Azure egress relay)"
     subscription: investec-supernode
     ledgerAccounts: [LEDGER-IVESZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
@@ -49,14 +49,14 @@ nodes:
   fnb:
     nodes: [bankface.fnb, edge.fnb added � wait no]
     bic: FIRNZAJJ
-    connector: fnb_connector.py (statement connector registered; VERIFIED 2026-10-06T16:01Z: OAuth OK + FIRST BANK-ORIGINATED ENTRIES PULLED — retrieveStatement/v1 returned STMT-63002389385-48dafe9f with entries=4 (C1/D3) on 30d window; endpoint is intermittently HTTP 500 bank-side (succeeded 15:53Z + 16:01Z, 500s at 16:08Z+ — retry/flake, connector retries hourly); agent-intake forward fixed via uuid5 correlationId after fnb-agent-node uuid-column reject)
+    connector: "fnb_connector.py (statement connector registered; VERIFIED 2026-10-06T16:01Z: OAuth OK + FIRST BANK-ORIGINATED ENTRIES PULLED — retrieveStatement/v1 returned STMT-63002389385-48dafe9f with entries=4 (C1/D3) on 30d window; endpoint is intermittently HTTP 500 bank-side (succeeded 15:53Z + 16:01Z, 500s at 16:08Z+ — retry/flake, connector retries hourly); agent-intake forward fixed via uuid5 correlationId after fnb-agent-node uuid-column reject)"
     subscription: fnb-supernode
     ledgerAccounts: [LEDGER-FIRNZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-FIRNZAJJ-ZAR (98.5M ZAR, cross-paired SBZAZAJJ)
   standard_bank:
     bic: SBZAZAJJ
-    connector: standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)
+    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)"
     subscription: standardbank-supernode
     ledgerAccounts: [LEDGER-SBZAZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
