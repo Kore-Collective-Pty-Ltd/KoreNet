@@ -3288,9 +3288,7 @@ def _admin_insurance_assessment(request_id, actor):
         return _admin_request_failure("insurance_assessment_unavailable", request_id)
 
 
-register_operational_forms(
-    app,
-    _admin_request_submit,
+register_operational_forms(app, _admin_request_submit,
     _admin_request_list,
     _admin_request_detail,
     _admin_request_notify,

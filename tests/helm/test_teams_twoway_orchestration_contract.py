@@ -10,10 +10,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 UMBRELLA = ROOT / "Infrastructure" / "helm" / "korenet-umbrella"
 EXPECTED_APPROVALS_DIGEST = (
-    "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+    "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
 )
 EXPECTED_ORCHESTRATION_DIGEST = (
-    "sha256:32745fdf39603e8ba82e93052d35888514fa8b1c7a78b747d6d151e6c782aa63"
+    "sha256:4121943f4e5febf6fe9d04fc22c32db6e242404a93638f81afa8204d9453bee7"
 )
 
 
