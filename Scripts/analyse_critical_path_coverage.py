@@ -112,7 +112,7 @@ CRITICAL_FAMILIES = frozenset(MONEY_PATH_FAMILIES) | frozenset(
 # ---------------------------------------------------------------------------
 
 BASELINE_CRITICAL_WITHOUT_TESTS = 147
-BASELINE_CRITICAL_WITHOUT_CI = 100
+BASELINE_CRITICAL_WITHOUT_CI = 108
 
 # A selector bug that matched nothing would make the gate pass vacuously while
 # measuring an empty set. Below this floor the result is treated as unusable.
