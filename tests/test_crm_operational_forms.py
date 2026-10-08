@@ -4,6 +4,7 @@ import ast
 import json
 import logging
 import os
+import re
 import sys
 import types
 from datetime import datetime, timezone
@@ -373,7 +374,9 @@ def test_notification_retry_and_partial_delivery(monkeypatch, prior, bus_status,
 def test_operational_registration_and_sql_schema_compatibility():
     source = (ROOT / "app.py").read_text(encoding="utf-8")
     ast.parse(source)
-    assert "register_operational_forms(app, _admin_request_submit" in source
+    assert re.search(
+        r"register_operational_forms\(\s*app,\s*_admin_request_submit", source
+    )
     for column in ("correlation_id", "source", "tags", "sla_due_at", "created_by"):
         assert column in source.split("CREATE TABLE IF NOT EXISTS crm_cases (",1)[1].split(");",1)[0]
     template = (ROOT / "templates/operational_forms.html").read_text(encoding="utf-8")
