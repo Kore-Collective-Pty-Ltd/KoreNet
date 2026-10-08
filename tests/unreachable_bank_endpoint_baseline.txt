@@ -6,6 +6,10 @@ KoreNet.API/Services/BankOverdraftActivationService.cs::api.standardbank.co.za
 KoreNet.API/Services/StandardBank/StandardBankPortalCredentialsService.cs::api.standardbank.co.za
 KoreNet.API/Services/TransactionProcessorService.cs::api.standardbank.co.za
 KoreNet.API/appsettings.json::api.standardbank.co.za
+Scripts/annotate_canonical_rail_dispatch_outcome.py::api.standardbank.co.za
+Scripts/annotate_canonical_rail_dispatch_outcome.py::api.standardbank.com
+Scripts/annotate_rail_dispatch_outcome.py::api.standardbank.co.za
+Scripts/annotate_rail_dispatch_outcome.py::api.standardbank.com
 Scripts/execute_dashboard_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
 Scripts/execute_payment_bank_rails_orchestration_5x_parallel80.py::api.standardbank.co.za
 Scripts/execute_standard_bank_treasury_3k_zar_payshap_food_fnb_gfo777_t0.py::api.standardbank.co.za
