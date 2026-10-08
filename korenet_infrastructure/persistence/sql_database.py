@@ -96,7 +96,16 @@ class _SqlTokenProvider:
         if self._credential is None:
             from azure.identity import DefaultAzureCredential
 
-            self._credential = DefaultAzureCredential()
+            # On workload-identity pods, ambient AZURE_CLIENT_ID/SECRET pairs
+            # injected via envFrom can point at managed identities that cannot
+            # use client secrets — EnvironmentCredential then hard-fails and
+            # halts the chain before WorkloadIdentityCredential is reached.
+            kwargs = (
+                {"exclude_environment_credential": True}
+                if os.environ.get("AZURE_FEDERATION_TOKEN_FILE")
+                else {}
+            )
+            self._credential = DefaultAzureCredential(**kwargs)
         token = self._credential.get_token(_SQL_TOKEN_SCOPE)
         raw = token.token.encode("utf-16-le")
         self._token_struct = struct.pack(f"<I{len(raw)}s", len(raw), raw)
