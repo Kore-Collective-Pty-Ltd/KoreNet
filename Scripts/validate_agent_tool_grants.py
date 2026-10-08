@@ -79,6 +79,17 @@ EXTENSION_CONTRIBUTED = frozenset(
     }
 )
 
+# Hub ids retired in place with a declared successor (c092527a8c retired
+# mcp-postgres/mcp-postgres-crm in favour of the SQL MCP fleet; PG remains
+# quarantine/evidence only and config/fleet/mcp-hub.json keeps the 'postgres'
+# key marked deployed:false). Manifests still granting the retired id resolve
+# through the successor, so they are not dead grants - but the successor must
+# itself be registered in the hub or the grant resolves nothing.
+RETIRED_SERVER_SUCCESSORS: dict[str, str] = {
+    "postgres-mcp": "sql-mcp",
+    "postgres-crm-mcp": "sql-crm-mcp",
+}
+
 
 class Surface:
     """A gated write surface: the hub server that exposes it and its AGENTS.md list."""
@@ -536,6 +547,7 @@ def main() -> int:
             if s not in hub_servers
             and s not in BUILTIN_TOOLS
             and s not in EXTENSION_CONTRIBUTED
+            and RETIRED_SERVER_SUCCESSORS.get(s) not in hub_servers
         )
         if dead:
             failures.append(

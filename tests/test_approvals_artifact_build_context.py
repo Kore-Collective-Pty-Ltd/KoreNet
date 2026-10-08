@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 ROOT = Path(__file__).parents[1]
 DOCKERIGNORE = ROOT / ".dockerignore"
 HOST_PROJECT = (
@@ -13,6 +12,10 @@ HOST_PROJECT = (
 )
 HOST_DOCKERFILE = HOST_PROJECT.with_name("Dockerfile")
 PROOF_PATH = "artifacts/isin_registration_proof_20260424T121636Z.json"
+PAYROLL_PROOF_PATH = (
+    "artifacts/virtual_card_readiness/2026-05/"
+    "emergency_payroll_virtual_cards_attestation_payload.json"
+)
 
 
 def _rules() -> list[str]:
@@ -23,16 +26,26 @@ def _rules() -> list[str]:
     ]
 
 
-def test_approvals_proof_is_the_only_final_artifact_reinclude():
+def test_final_artifact_reincludes_are_the_two_registered_proofs():
     rules = _rules()
-    artifact_rules = [rule for rule in rules if rule.lstrip("!").startswith("artifacts/")]
-    assert artifact_rules[-3:] == [
-        "!artifacts/",
-        "artifacts/*",
-        f"!{PROOF_PATH}",
-    ]
     reset = max(index for index, rule in enumerate(rules) if rule == "artifacts/*")
-    assert [rule for rule in rules[reset + 1:] if rule.startswith("!artifacts/")] == [f"!{PROOF_PATH}"]
+    tail = [
+        rule for rule in rules[reset + 1 :] if rule.lstrip("!").startswith("artifacts/")
+    ]
+    assert tail == [
+        f"!{PROOF_PATH}",
+        "!artifacts/virtual_card_readiness/",
+        "artifacts/virtual_card_readiness/*",
+        "!artifacts/virtual_card_readiness/2026-05/",
+        "artifacts/virtual_card_readiness/2026-05/*",
+        f"!{PAYROLL_PROOF_PATH}",
+    ]
+    reincluded = [
+        rule
+        for rule in rules[reset + 1 :]
+        if rule.startswith("!") and rule.lstrip("!").endswith(".json")
+    ]
+    assert reincluded == [f"!{PROOF_PATH}", f"!{PAYROLL_PROOF_PATH}"]
 
 
 def test_approvals_host_dependency_exists_and_matches_allowlist():

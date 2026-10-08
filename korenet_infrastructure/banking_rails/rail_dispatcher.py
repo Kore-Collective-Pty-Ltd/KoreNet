@@ -114,9 +114,11 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "051001",
         "connector": "StandardBankConnector",
         "status": "SOVEREIGN_CONNECTED",
-        "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
-        # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
-        "auth_url": "https://api.standardbank.co.za/oauth2/token",
+        # Configured host is NXDOMAIN (probed 2026-09-22 from laptop + prod
+        # egress). Real endpoint pending bank-side provisioning — source both
+        # URLs from env so no dead literal is baked into the registry.
+        "api_base_url": os.environ.get("STANDARD_BANK_API_BASE_URL", ""),
+        "auth_url": os.environ.get("STANDARD_BANK_AUTH_URL", ""),
     },
     "CABLZAJJ": {
         "name": "Capitec Bank",

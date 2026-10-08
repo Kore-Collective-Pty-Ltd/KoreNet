@@ -1,0 +1,12 @@
+parameters:
+  - name: chartPath
+    type: string
+
+steps:
+  - script: |
+      helm lint ${{ parameters.chartPath }}
+    displayName: 'Helm lint ${{ parameters.chartPath }}'
+
+  - script: |
+      helm template korenet ${{ parameters.chartPath }} > /dev/null
+    displayName: 'Helm template ${{ parameters.chartPath }}'
