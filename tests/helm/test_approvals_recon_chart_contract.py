@@ -2,7 +2,6 @@ from pathlib import Path
 
 import yaml
 
-
 ROOT = Path(__file__).resolve().parents[2]
 CHARTS = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts"
 
@@ -24,14 +23,16 @@ def test_payment_reconciliation_is_receipt_digest_bound_and_fail_closed() -> Non
 
 def test_teams_approvals_uses_dedicated_digest_and_fail_closed_dependencies() -> None:
     values = load_values("teams-approval-integration")
-    deployment = (CHARTS / "teams-approval-integration" / "templates" / "deployment.yaml").read_text(
-        encoding="utf-8"
-    )
+    deployment = (
+        CHARTS / "teams-approval-integration" / "templates" / "deployment.yaml"
+    ).read_text(encoding="utf-8")
     secret_provider = (
         CHARTS / "teams-approval-integration" / "templates" / "secret-provider.yaml"
     ).read_text(encoding="utf-8")
 
-    assert values["image"]["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
+    assert (
+        values["image"]["repository"] == "korenetsacr.azurecr.io/korenet/approvals-host"
+    )
     assert values["image"]["digest"].startswith("sha256:")
     assert (
         values["image"]["digest"]
