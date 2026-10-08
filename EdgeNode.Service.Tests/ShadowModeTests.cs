@@ -138,6 +138,7 @@ public sealed class ShadowModeTests
         var configuration = new ConfigurationBuilder()
             .AddInMemoryCollection(new Dictionary<string, string?>
             {
+                ["KoreDb:Provider"] = "postgres",
                 ["DB_HOST"] = "sql-korenet-edge-fnb.database.windows.net",
                 ["DB_NAME"] = "edge_ledger_fnb",
                 ["DB_USERNAME"] = "edge-fnb-observer"
