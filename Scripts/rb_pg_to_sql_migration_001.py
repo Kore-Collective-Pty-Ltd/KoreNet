@@ -238,8 +238,6 @@ DOMAIN_MIGRATIONS = {
                 "account_identifier": ["account_identifier", "account", "account_id"],
                 "account_name": ["account_name", "bank_name"],
                 "currency": ["currency"],
-                "opening_balance": ["opening_balance"],
-                "closing_balance": ["closing_balance"],
                 "credit_total": ["credit_total"],
                 "debit_total": ["debit_total"],
                 "entry_count": ["entry_count"],
@@ -257,8 +255,10 @@ DOMAIN_MIGRATIONS = {
             },
             "computed": {
                 "source_sha256": "row_sha256",
-                "bank_bic": "coalesce:swift,bank_name",
+                "bank_bic": "nostro_bic",
                 "correlation_id": "correlation_fallback",
+                "opening_balance": "fallback:nostro_balance:opening",
+                "closing_balance": "fallback:nostro_balance:closing",
             },
         },
         {
@@ -579,7 +579,7 @@ def sql_columns(sql_conn, schema: str, table: str):
         "  AND sc.column_id = dc.parent_column_id "
         "  WHERE dc.parent_object_id = OBJECT_ID(QUOTENAME(?)+'.'+QUOTENAME(?)) "
         "  AND sc.name = c.COLUMN_NAME) THEN 1 ELSE 0 END AS HAS_DEFAULT, "
-        "c.CHARACTER_MAXIMUM_LENGTH "
+        "c.CHARACTER_MAXIMUM_LENGTH, c.NUMERIC_SCALE "
         "FROM INFORMATION_SCHEMA.COLUMNS c "
         "WHERE c.TABLE_SCHEMA=? AND c.TABLE_NAME=? ORDER BY c.ORDINAL_POSITION",
         (schema, table, schema, table, schema, table),
@@ -587,7 +587,7 @@ def sql_columns(sql_conn, schema: str, table: str):
     return {
         r[0]: {"nullable": r[1] == "YES", "type": r[2],
                "identity": bool(r[3]), "has_default": bool(r[4]),
-               "max_length": r[5]}
+               "max_length": r[5], "scale": r[6]}
         for r in cur.fetchall()
     }
 
@@ -613,7 +613,12 @@ def resolve_map(spec: dict, src_cols: dict, tgt_cols: dict):
             if cand in src_cols:
                 src = cand
                 break
-        if src is None and tcol in src_cols:
+        ck = spec.get("computed", {}).get(tcol, "")
+        # a `fallback:` computed kind is a declared fill-if-empty override —
+        # it takes precedence over the implicit same-name column match and
+        # never overwrites a populated source value (materialise guards)
+        if (src is None and tcol in src_cols
+                and not str(ck).startswith("fallback:")):
             src = tcol
         if src is not None:
             mapping[tcol] = src
@@ -686,6 +691,8 @@ def materialise(spec, row, resolved, tgt_cols, ctx, exceptions):
         if tcol not in out or out[tcol] in (None, ""):
             out[tcol] = val
     for tcol, kind in computed.items():
+        if str(kind).startswith("fallback:"):
+            kind = kind[9:]
         if kind == "row_sha256":
             out[tcol] = row_digest(row)
         elif kind == "internal_ref_fallback":
@@ -702,6 +709,47 @@ def materialise(spec, row, resolved, tgt_cols, ctx, exceptions):
                         "row": row_id, "column": tcol, "type": "INTERNAL_REFERENCE",
                         "detail": "no bank-issued reference in source; labelled "
                                   "internally generated"})
+        elif kind.startswith("nostro_balance:"):
+            # Source statement rows carry no balance fields. Derive from the
+            # account's recorded nostro position (internal booking view, not
+            # bank-reported): opening = position, closing = position + net
+            # statement entries. balanced=0 flags it unreconciled; rows whose
+            # account has no nostro record stay NULL and fail closed.
+            if out.get(tcol) in (None, ""):
+                direct = row.get(tcol)
+                if direct not in (None, ""):
+                    # a real source value always wins over derivation
+                    out[tcol] = direct
+                    continue
+                rec = ctx["keymaps"].get("nostro_by_account", {}).get(
+                    str(row.get("account") or ""))
+                if rec is not None and rec[0] is not None:
+                    pos = rec[0]
+                    net = ctx["keymaps"].get("stmt_entry_net", {}).get(
+                        str(row.get("id"))) or Decimal(0)
+                    out[tcol] = (pos if kind.endswith(":opening")
+                                 else pos + net)
+                    exceptions.append({
+                        "row": row_id, "column": tcol,
+                        "type": "DERIVED_BALANCE",
+                        "detail": "no balance fields in source; derived from "
+                                  "nostro_accounts.current_balance + net "
+                                  "entries (balanced=0, not bank evidence)"})
+        elif kind == "nostro_bic":
+            # bank_bic is a length-bounded natural key; a bank_name fallback
+            # overflows it. Prefer the row's own swift, then the account's
+            # recorded nostro BIC, then the mapped/coalesced value — the
+            # first that fits the target width.
+            ml = (tgt_cols.get(tcol) or {}).get("max_length") or 0
+            nostro = ctx["keymaps"].get("nostro_by_account", {}).get(
+                str(row.get("account") or ""))
+            for cand in (row.get("swift"),
+                         nostro[1] if nostro else None,
+                         out.get(tcol)):
+                if (cand not in (None, "")
+                        and (ml <= 0 or len(str(cand)) <= ml)):
+                    out[tcol] = cand
+                    break
         elif kind == "correlation_fallback":
             # deterministic migration correlation id — traceable in the
             # evidence pack; source rows carry no correlation column
@@ -1100,28 +1148,50 @@ def _canon_val(v):
         return format(Decimal(str(v)).normalize(), "f")
     if isinstance(v, (bytes, bytearray, memoryview)):
         return bytes(v).hex()
+    if isinstance(v, (dict, list)):
+        # jsonb source col vs stored nvarchar json — same document either way
+        return "json:" + json.dumps(v, sort_keys=True, default=str)
     s = str(v)
     # uuid representation is case-insensitive across drivers
     if _UUID_RE.match(s):
         return s.lower()
+    if s[:1] in "[{":
+        try:
+            return "json:" + json.dumps(json.loads(s), sort_keys=True,
+                                        default=str)
+        except Exception:
+            pass
     return s
 
 
-def canonical_digest(pg_conn, sql_conn, spec, resolved):
+def canonical_digest(pg_conn, sql_conn, spec, resolved, ctx):
     """Reconciliation digest: canonical sha256 over mapped columns, both
     sides. Multi-source targets (payment_instructions is fed by both
     canonical_payment and EscrowSettlements) are filtered to this spec's
-    natural keys, else every spec digests the union and mismatches."""
+    natural keys, else every spec digests the union and mismatches.
+    Source rows are materialised through the insert path so derived and
+    computed values (nostro_balance, NK fallbacks) compare against stored
+    form; rows that fail the required-field guard are the documented
+    exclusions and are counted, not compared."""
     src_schema, src_table = spec["source"].split(".", 1)
     tgt_schema, tgt_table = spec["target"].split(".", 1)
-    mapping = resolved[0]
-    tcols = [c for c in sorted(mapping)]
-    scols = [mapping[c] for c in tcols]
+    mapping, literals, computed, _gaps = resolved
+    # compare every column materialise() itself resolves; kinds filled by the
+    # post-materialise settlement pass (FK remaps, governed state) can't be
+    # reproduced here — their presence is what the digest's count verifies.
+    # Provenance kinds (row_sha256, correlation_fallback) fingerprint the
+    # source row at insert time; post-migration source edits legitimately
+    # change them without implying content drift — counted separately below.
+    post_kinds = {"settlement_state_map", "instruction_pk_remap",
+                  "ack_pk_remap"}
+    provenance_kinds = {"row_sha256", "correlation_fallback"}
+    provenance_cols = {c for c, k in computed.items()
+                       if str(k).removeprefix("fallback:")
+                       in provenance_kinds}
+    tcols = sorted((set(mapping) | set(literals)
+                    | {c for c, k in computed.items()
+                       if k not in post_kinds}) - provenance_cols)
     tgt_meta = sql_columns(sql_conn, tgt_schema, tgt_table)
-    with pg_conn.cursor() as cur:
-        cur.execute(f'SELECT {", ".join(chr(34)+c+chr(34) for c in scols)} '
-                    f'FROM "{src_schema}"."{src_table}" ORDER BY 1')
-        src_rows = [tuple(r) for r in cur.fetchall()]
     cur = sql_conn.cursor()
     # datetimeoffset comes back as undecodable -155 bytes in this driver
     # build; read it as datetime2 server-side instead (instant preserved)
@@ -1130,66 +1200,147 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved):
     # extra columns needed for subset filtering but not part of the compared
     # mapping (computed NKs, provenance hash) — appended, then stripped
     nks = spec.get("naturalKey") or []
-    extra = [nk for nk in nks if nk not in mapping and nk in tgt_meta]
+    extra = [nk for nk in nks if nk not in tcols and nk in tgt_meta]
     have_prov = "source_sha256" in tgt_meta
     if have_prov:
         extra.append("source_sha256")
+    # where no source_sha256 column exists, correlation_id materialised via
+    # correlation_fallback IS the insert-time row fingerprint — a differing
+    # stored value proves the source row changed since the copy
+    corr_prov = ("correlation_id" in tgt_meta
+                 and str(computed.get("correlation_id", ""))
+                 .endswith("correlation_fallback"))
+    if corr_prov and "correlation_id" not in tcols \
+            and "correlation_id" not in extra:
+        extra.append("correlation_id")
     sel_t = sel_t + [f"[{c}]" for c in extra]
     cur.execute(f"SELECT {', '.join(sel_t)} "
                 f"FROM [{tgt_schema}].[{tgt_table}] ORDER BY 1")
     tgt_rows = [tuple(r) for r in cur.fetchall()]
-    nk_pos = {nk: (tcols.index(nk) if nk in mapping
-                   else len(tcols) + extra.index(nk)) for nk in nks}
+    nk_pos = {nk: (tcols.index(nk) if nk in tcols
+                   else len(tcols) + extra.index(nk)) for nk in nks
+              if nk in tcols or nk in extra}
 
+    # parent-FK natural-key components (statement_pk) resolve via the
+    # parent's source id -> materialised NK -> stored pk chain
+    pk = spec.get("parentKey")
+    id2pk = {}
+    if pk:
+        pspec = next((s for d in DOMAIN_MIGRATIONS.values() for s in d
+                      if s["target"] == pk["parentTarget"]), None)
+        if pspec:
+            psch, ptb = pspec["source"].split(".", 1)
+            pts, ptt = pk["parentTarget"].split(".", 1)
+            pmeta = sql_columns(sql_conn, pts, ptt)
+            pres = resolve_map(pspec, pg_columns(pg_conn, psch, ptb),
+                               pmeta)
+            c2 = pg_conn.cursor()
+            c2.execute(f'SELECT * FROM "{psch}"."{ptb}"')
+            pcn = [d[0] for d in c2.description]
+            pid2nk = {}
+            for pr in c2.fetchall():
+                prow = dict(zip(pcn, pr))
+                pout = materialise(pspec, prow, pres, pmeta, ctx, [])
+                pid2nk[str(prow.get(pk["parentSourceJoin"][0]))] = tuple(
+                    str(pout.get(k)) if pout.get(k) is not None
+                    else "None" for k in pspec["naturalKey"])
+            c2.close()
+            c3 = sql_conn.cursor()
+            c3.execute(f"SELECT [{pk['column']}], " + ", ".join(
+                f"[{c}]" for c in pspec["naturalKey"])
+                + f" FROM [{pts}].[{ptt}]")
+            pnk2pk = {tuple(str(x) if x is not None else "None"
+                            for x in r[1:]): r[0]
+                      for r in c3.fetchall()}
+            id2pk = {i: pnk2pk.get(nk) for i, nk in pid2nk.items()}
+    nk_ml = {nk: tgt_meta.get(nk, {}).get("max_length") or 0 for nk in nks}
+
+    def src_nk_of(row, out):
+        nk = []
+        for c in nks:
+            v = out.get(c)
+            if v is None and pk and c == pk["column"]:
+                v = id2pk.get(str(row.get(pk["childSourceJoin"][0])))
+            ml = nk_ml[c]
+            if isinstance(v, str) and ml > 0:
+                v = v[:ml]
+            nk.append(str(v) if v is not None else "None")
+        return tuple(nk)
+
+    def tgt_nk_of(r):
+        return tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
+                     else "None" for nk in nks)
+
+    src_nk_set = set()
     if nks and all(nk in nk_pos for nk in nks) \
             and all(nk in mapping for nk in nks):
         nk_src_cols = [mapping[nk] for nk in nks]
-        nk_ml = [tgt_meta.get(nk, {}).get("max_length") or 0 for nk in nks]
         with pg_conn.cursor() as cur:
             cur.execute("SELECT " + ", ".join(f'"{c}"' for c in nk_src_cols)
                         + f' FROM "{src_schema}"."{src_table}"')
-            src_nk = {
-                tuple(str(v)[:ml] if ml > 0 and isinstance(v, str)
-                      else str(v) for v, ml in zip(r, nk_ml))
+            src_nk_set = {
+                tuple(str(v)[:nk_ml[nk]] if nk_ml[nk] > 0
+                      and isinstance(v, str) else str(v)
+                      for v, nk in zip(r, nks))
                 for r in cur.fetchall()}
-        tgt_rows = [r for r in tgt_rows
-                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
-                             else "None" for nk in nks) in src_nk]
     elif nks and all(nk in nk_pos for nk in nks):
         # NK columns are computed — materialise each source row through the
         # same code path the insert used and extract the NK values
-        nk_ml = {nk: tgt_meta.get(nk, {}).get("max_length") or 0
-                 for nk in nks}
         cur = pg_conn.cursor()
         cur.execute(f'SELECT * FROM "{src_schema}"."{src_table}"')
-        cn = [d[0] for d in cur.description]
-        ctx_stub = {"keymaps": {}, "target_meta": {}}
-        src_nk = set()
+        cn0 = [d[0] for d in cur.description]
         for r in cur.fetchall():
-            out = materialise(spec, dict(zip(cn, r)), resolved,
-                              tgt_meta, ctx_stub, [])
-            nk = []
-            for c in nks:
-                v = out.get(c)
-                ml = nk_ml[c]
-                if isinstance(v, str) and ml > 0:
-                    v = v[:ml]
-                nk.append(str(v) if v is not None else "None")
-            src_nk.add(tuple(nk))
+            row = dict(zip(cn0, r))
+            out = materialise(spec, row, resolved, tgt_meta, ctx, [])
+            src_nk_set.add(src_nk_of(row, out))
         cur.close()
-        tgt_rows = [r for r in tgt_rows
-                    if tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
-                             else "None" for nk in nks) in src_nk]
+    if src_nk_set:
+        tgt_rows = [r for r in tgt_rows if tgt_nk_of(r) in src_nk_set]
+    # capture NK + provenance hash BEFORE stripping extras — nk positions
+    # can index into the extra region (e.g. statement_pk)
+    prov_idx = (len(tcols) + extra.index("source_sha256")
+                if have_prov and "source_sha256" in extra else None)
+    corr_idx = (len(tcols) + extra.index("correlation_id")
+                if corr_prov and "correlation_id" in extra else None)
+    nks_ok = nks and all(nk in nk_pos for nk in nks)
+    tgt_full = {tgt_nk_of(r): r for r in tgt_rows} if nks_ok else {}
+    tgt_hash = {nk: r[prov_idx] for nk, r in tgt_full.items()} \
+        if prov_idx is not None else {}
+    tgt_corr = {nk: r[corr_idx] for nk, r in tgt_full.items()} \
+        if corr_idx is not None else {}
     if extra:
         tgt_rows = [r[:len(tcols)] for r in tgt_rows]
 
-    # source side: apply the same stored-form transforms the insert applied
-    # (nullable "" -> NULL, max-length truncation), then normalise both sides
-    src_norm = []
-    for r in src_rows:
+    # source side: materialise each row exactly as the insert path did so
+    # computed/derived values compare against stored form; rows the
+    # required-field or parent guards would skip are documented exclusions
+    src_triples = []   # (nk, canon vals tuple, raw row)
+    excluded = 0
+    cur2 = pg_conn.cursor()
+    cur2.execute(f'SELECT * FROM "{src_schema}"."{src_table}"')
+    cn = [d[0] for d in cur2.description]
+    for r in cur2.fetchall():
+        row = dict(zip(cn, r))
+        out = materialise(spec, row, resolved, tgt_meta, ctx, [])
+        if any(isinstance(out.get(c), str)
+               and out[c].startswith("UNMAPPED:") for c in tcols):
+            excluded += 1
+            continue
+        missing = [c for c in tcols
+                   if not tgt_meta[c].get("nullable")
+                   and not tgt_meta[c].get("identity")
+                   and not tgt_meta[c].get("has_default")
+                   and out.get(c) is None]
+        if missing:
+            excluded += 1
+            continue
+        if pk and id2pk.get(str(row.get(pk["childSourceJoin"][0]))) is None:
+            excluded += 1   # PARENT_UNRESOLVED — same fail-closed as insert
+            continue
         vals = []
-        for i, v in enumerate(r):
-            meta = tgt_meta.get(tcols[i], {})
+        for c in tcols:
+            meta = tgt_meta.get(c, {})
+            v = out.get(c)
             if v == "" and meta.get("nullable"):
                 v = None
             elif isinstance(v, str):
@@ -1199,18 +1350,63 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved):
             if meta.get("type") == "date" and isinstance(v, datetime):
                 # a timestamp landing in a date column stores its date part
                 v = v.astimezone(timezone.utc).date() if v.tzinfo else v.date()
+            if meta.get("type") in MONEY_TYPES and isinstance(
+                    v, (Decimal, float)) and meta.get("scale") is not None:
+                # SQL Server rounds decimal input to column scale on write —
+                # compare the stored form, not the full-precision parameter
+                v = Decimal(str(v)).quantize(
+                    Decimal(1).scaleb(-meta["scale"]))
             vals.append(_canon_val(v))
-        src_norm.append(tuple(vals))
+        src_triples.append((src_nk_of(row, out), tuple(vals), row,
+                            out.get("correlation_id")))
+    cur2.close()
+    src_norm = [t[1] for t in src_triples]
     tgt_norm = [tuple(_canon_val(v) for v in r) for r in tgt_rows]
     src_norm.sort()
     tgt_norm.sort()
+    diff_cols = set()
+    drift_rows = 0
+    undrifted_diffs = 0
+    missing_tgt = missing_src = 0
+    if nks_ok:
+        # per-row NK pairing — distinguishes real divergence from
+        # post-migration source drift (stored provenance hash proves it)
+        src_map = {t[0]: (t[1], t[2], t[3]) for t in src_triples}
+        tgt_map = {nk: tuple(_canon_val(v) for v in r[:len(tcols)])
+                   for nk, r in tgt_full.items()}
+        missing_tgt = len(set(src_map) - set(tgt_map))
+        missing_src = len(set(tgt_map) - set(src_map))
+        for nk in set(src_map) & set(tgt_map):
+            a, row, out_corr = src_map[nk]
+            b = tgt_map[nk]
+            if a != b:
+                diff_cols |= {tcols[i] for i, (x, y)
+                              in enumerate(zip(a, b)) if x != y}
+                if prov_idx is not None:
+                    if tgt_hash.get(nk) != row_digest(row):
+                        drift_rows += 1
+                        continue
+                elif corr_idx is not None and \
+                        tgt_corr.get(nk) != out_corr:
+                    # correlation_fallback fingerprints the source row —
+                    # a differing stored value proves post-insert drift
+                    drift_rows += 1
+                    continue
+                undrifted_diffs += 1
+        match = not (missing_tgt or missing_src or undrifted_diffs)
+    else:
+        match = (len(src_norm) == len(tgt_norm)
+                 and hashlib.sha256(canonical(src_norm)).hexdigest()
+                 == hashlib.sha256(canonical(tgt_norm)).hexdigest())
     return {
         "sourceRows": len(src_norm), "targetRows": len(tgt_norm),
+        "excludedRows": excluded,
+        "missingInTarget": missing_tgt, "missingInSource": missing_src,
+        "driftedRows": drift_rows, "undriftedDiffs": undrifted_diffs,
+        "differingColumns": sorted(diff_cols),
         "sourceSha256": hashlib.sha256(canonical(src_norm)).hexdigest(),
         "targetSha256": hashlib.sha256(canonical(tgt_norm)).hexdigest(),
-        "match": len(src_norm) == len(tgt_norm)
-                 and hashlib.sha256(canonical(src_norm)).hexdigest()
-                 == hashlib.sha256(canonical(tgt_norm)).hexdigest(),
+        "match": match,
     }
 
 
@@ -1381,6 +1577,25 @@ def main() -> None:
                     str(u): (p, bool(i)) for p, u, i in cur.fetchall()}
             except Exception:
                 ctx["keymaps"]["settlement.bank_acknowledgements_by_uetr"] = {}
+            try:
+                pgf = pg_for()
+                cc = pgf.cursor()
+                cc.execute("SELECT account_number::text, current_balance, "
+                           "swift_code FROM public.nostro_accounts")
+                ctx["keymaps"]["nostro_by_account"] = {
+                    str(a): (Decimal(str(b)) if b is not None else None, sw)
+                    for a, b, sw in cc.fetchall()}
+                cc.execute(
+                    "SELECT statement_id::text, "
+                    "SUM(CASE WHEN credit_debit IN ('CRDT','C','CREDIT') "
+                    "THEN amount ELSE -amount END) "
+                    "FROM settlement.inward_statement_entries "
+                    "GROUP BY statement_id")
+                ctx["keymaps"]["stmt_entry_net"] = {
+                    str(s): Decimal(str(n)) for s, n in cc.fetchall()}
+            except Exception:
+                ctx["keymaps"]["nostro_by_account"] = {}
+                ctx["keymaps"]["stmt_entry_net"] = {}
 
         for d in domains:
             for spec in migrations[d]:
@@ -1454,7 +1669,7 @@ def main() -> None:
                             ctx["keymaps"].pop(k)
                     report["reconciliation"][
                         f'{spec["source"]}->{spec["target"]}'
-                    ] = canonical_digest(pconn, sql_conn, spec, resolved)
+                    ] = canonical_digest(pconn, sql_conn, spec, resolved, ctx)
 
         blocked = [t for t in report["tables"] if t["status"].startswith("BLOCKED")]
         exc = [e for t in report["tables"] for e in t["exceptions"]]
