@@ -800,15 +800,28 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
     """One executemany batch; caller clears the list after. Row buffers stay
     bounded so multi-million-row tables stream rather than materialise."""
     col_list = ", ".join(f"[{c}]" for c in tcols_order)
-    marks = ", ".join("?" for _ in tcols_order)
-    sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES ({marks})"
+    marks = "(" + ", ".join("?" for _ in tcols_order) + ")"
+    ins_sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES "
     ins_cur = sql_conn.cursor()
     # fast_executemany stays OFF: its bulk path infers parameter types from the
     # first row and mis-binds datetimeoffset/date mixes (observed as a phantom
     # 22008 Datetime field overflow on rows that insert cleanly one-by-one).
-    # Plain executemany is slower but binds correctly.
+    # Instead, batch N rows per multi-VALUES INSERT to cut per-row round
+    # trips — same binding semantics, SQL Server's 2100-param cap honoured.
+    per_stmt = max(1, 1900 // max(1, len(tcols_order)))
     try:
-        ins_cur.executemany(sql, insert_rows)
+        for i in range(0, len(insert_rows), per_stmt):
+            chunk = insert_rows[i:i + per_stmt]
+            stmt = ins_sql + ", ".join([marks] * len(chunk))
+            params = [p for r in chunk for p in r]
+            try:
+                ins_cur.execute(stmt, params)
+            except Exception:
+                # multi-row VALUES is atomic; replay the chunk row-at-a-time
+                # so the offending row fails at the same granularity plain
+                # executemany would have produced
+                for r in chunk:
+                    ins_cur.execute(ins_sql + marks, r)
     except Exception as e:
         ins_cur.close()
         raise RuntimeError(
@@ -956,7 +969,8 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
     if execute:
         sel = ", ".join(f"[{c}]" for c in nk_cols)
         cur.execute(f"SELECT {sel} FROM [{tgt_schema}].[{tgt_table}]")
-        existing = {sha256([str(v) for v in r]) for r in cur.fetchall()}
+        existing = {sha256([str(v).strip().lower().strip("{}") for v in r])
+                    for r in cur.fetchall()}
     else:
         existing = set()
 
@@ -1096,7 +1110,8 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
             # truncated key never matches `existing` and inserts a duplicate
             for c in nk_cols:
                 out[c] = to_param(out.get(c), tgt_cols[c], c, exceptions, row_id(row))
-            nk_digest = sha256([str(out.get(c)) for c in nk_cols])
+            nk_digest = sha256([str(out.get(c)).strip().lower().strip("{}")
+                                for c in nk_cols])
             if execute:
                 if nk_digest in existing:
                     result["alreadyPresent"] += 1
