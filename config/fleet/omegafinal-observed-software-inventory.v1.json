@@ -598534,14 +598534,14 @@
    "name": "mcp-postgres",
    "className": "nginx",
    "hosts": [
-    "mcp-postgres.korenet.cloud"
+    "mcp-sql.korenet.cloud"
    ],
    "tlsHosts": [
-    "mcp-postgres.korenet.cloud"
+    "mcp-sql.korenet.cloud"
    ],
    "routes": [
     {
-     "host": "mcp-postgres.korenet.cloud",
+     "host": "mcp-sql.korenet.cloud",
      "path": "/",
      "pathType": "Prefix",
      "service": "mcp-postgres",

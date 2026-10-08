@@ -129,7 +129,7 @@ the MCP hub. Fixed identity: agentId `15d501a1-c147-40b5-b071-a9b8fb22d198`, lic
   fabric-proxy-mcp only, optimistic concurrency + audit append).
 - **Evidence/audit/events:** `getValidationEvidence`, `createAuditRecord`, `publishDomainEvent`,
   `publishFanOut`, `publishEventGridEvent`, `subscribeToTopic`, `receiveMessages`, `acknowledgeMessage`.
-- **Data:** `postgresRead` (reads via postgres-mcp ONLY, no mutation), `fabricWrite`
+- **Data:** `postgresRead` (reads via sql-mcp ONLY, no mutation), `fabricWrite`
   (writes via fabric-proxy-mcp ONLY, JWT + LICK-signed envelope).
 - **Signing:** `getAgentLickSignature`.
 

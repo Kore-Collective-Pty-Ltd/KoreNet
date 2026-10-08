@@ -386,7 +386,7 @@
    "Name": "postgres",
    "Type": "MCP_SERVER",
    "Repository": "KoreNetFinal/KoreNet",
-   "Path": "https://mcp-postgres.korenet.cloud/mcp",
+   "Path": "https://mcp-sql.korenet.cloud/mcp",
    "Version": "0.0.0",
    "Status": "REGISTERED",
    "CertificationStatus": "UNCERTIFIED",
@@ -397,7 +397,7 @@
    ],
    "WriteTier": "Read",
    "Kind": "Mcp",
-   "Endpoint": "https://mcp-postgres.korenet.cloud/mcp"
+   "Endpoint": "https://mcp-sql.korenet.cloud/mcp"
   },
   {
    "LibraryItemId": "LIB-MCP_SERVER-9B60FFA3A8C7",

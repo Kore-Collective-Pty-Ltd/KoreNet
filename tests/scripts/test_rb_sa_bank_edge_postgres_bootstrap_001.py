@@ -54,7 +54,13 @@ def test_connect_uses_system_ca_with_hostname_verification(monkeypatch):
     RUNBOOK._connect("server.postgres.database.azure.com", "postgres", "admin", "token")
 
     assert captured["sslmode"] == "verify-full"
-    assert captured["sslrootcert"] == "system"
+    # sslrootcert must pin a real CA bundle: the libpq "system" store, or the
+    # certifi bundle the runbook prefers when it is installed (32c9477bcd —
+    # the system store is not resolvable on every runner/container).
+    sslrootcert = captured["sslrootcert"]
+    assert sslrootcert == "system" or (
+        sslrootcert.endswith("cacert.pem") and "certifi" in sslrootcert
+    )
 
 
 def test_principal_lookup_uses_azure_postgres_rolname_column():

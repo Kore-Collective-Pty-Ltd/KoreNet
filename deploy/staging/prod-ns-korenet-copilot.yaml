@@ -5411,7 +5411,7 @@ items:
   metadata:
     annotations:
       kubectl.kubernetes.io/last-applied-configuration: |
-        {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/enable-global-auth":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"ingressClassName":"nginx","rules":[{"host":"mcp-postgres.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"mcp-postgres","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["mcp-postgres.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
+        {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/enable-global-auth":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"app.kubernetes.io/name":"mcp-postgres","app.kubernetes.io/part-of":"korenet-mcp"},"name":"mcp-postgres","namespace":"korenet-copilot"},"spec":{"ingressClassName":"nginx","rules":[{"host":"mcp-sql.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"mcp-postgres","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["mcp-sql.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
       nginx.ingress.kubernetes.io/affinity: cookie
       nginx.ingress.kubernetes.io/affinity-mode: persistent
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
@@ -5432,7 +5432,7 @@ items:
   spec:
     ingressClassName: nginx
     rules:
-    - host: mcp-postgres.korenet.cloud
+    - host: mcp-sql.korenet.cloud
       http:
         paths:
         - backend:
@@ -5444,7 +5444,7 @@ items:
           pathType: Prefix
     tls:
     - hosts:
-      - mcp-postgres.korenet.cloud
+      - mcp-sql.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   status:
     loadBalancer:
