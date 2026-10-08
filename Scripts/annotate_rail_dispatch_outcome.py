@@ -28,20 +28,33 @@ OUTCOMES = {
 
 RAIL_FAILURE = {
     "IVESZAJJXXX": "bank rejected POST /za/pb/v1/payments/beneficiary (HTTP 404 — "
-                   "endpoint does not exist); provisioned creds are personal-profile "
-                   "(Mr FD Hawman) and cannot see nostro 50023258486",
+    "endpoint does not exist); provisioned creds are personal-profile "
+    "(Mr FD Hawman) and cannot see nostro 50023258486",
     "SBZAZAJJ": "auth/api host api.standardbank.co.za NXDOMAIN; no reachable "
-                "OAuth endpoint on api.standardbank.com — connector AUTH_FAILED",
+    "OAuth endpoint on api.standardbank.com — connector AUTH_FAILED",
     "CITIUS33": "api.citi.com/oauth2/token Akamai 503 with mTLS presented — "
-                "KoreNet cert not Citi-enrolled — connector AUTH_FAILED",
+    "KoreNet cert not Citi-enrolled — connector AUTH_FAILED",
 }
 
 
 def conn_string() -> str:
     b64 = subprocess.run(
-        ["kubectl", "--context", "akskoreneet", "-n", NS, "get", "secret",
-         SECRET, "-o", f"jsonpath={{.data.{KEY}}}"],
-        capture_output=True, text=True, check=True).stdout
+        [
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            NS,
+            "get",
+            "secret",
+            SECRET,
+            "-o",
+            f"jsonpath={{.data.{KEY}}}",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     raw = base64.b64decode(b64).decode()
     out = []
     for seg in raw.split(";"):
@@ -55,15 +68,20 @@ def conn_string() -> str:
         if k == "trustservercertificate":
             seg = "TrustServerCertificate=no"
         out.append(seg)
-    return ("DRIVER={ODBC Driver 17 for SQL Server};"
-            + ";".join(out).replace("Server=tcp:", "Server="))
+    return "DRIVER={ODBC Driver 17 for SQL Server};" + ";".join(out).replace(
+        "Server=tcp:", "Server="
+    )
 
 
 def connect():
     import pyodbc
     from azure.identity import DefaultAzureCredential
-    tok = DefaultAzureCredential().get_token(
-        "https://database.windows.net/.default").token
+
+    tok = (
+        DefaultAzureCredential()
+        .get_token("https://database.windows.net/.default")
+        .token
+    )
     _tb = tok.encode("utf-16-le")
     attrs = {1256: struct.pack("<i", len(_tb)) + _tb}
     return pyodbc.connect(conn_string(), attrs_before=attrs, timeout=15)
@@ -76,8 +94,8 @@ def main() -> int:
     with conn.cursor() as cur:
         for uetr, (bic, rail_pid) in OUTCOMES.items():
             cur.execute(
-                "SELECT Metadata FROM fabric.TreasuryTransfers WHERE TransferId=?",
-                uetr)
+                "SELECT Metadata FROM fabric.TreasuryTransfers WHERE TransferId=?", uetr
+            )
             row = cur.fetchone()
             if not row:
                 print(f"MISSING {uetr}")
@@ -95,9 +113,10 @@ def main() -> int:
                 "failure": RAIL_FAILURE[bic],
             }
             cur.execute(
-                "UPDATE fabric.TreasuryTransfers SET Metadata=? "
-                "WHERE TransferId=?",
-                json.dumps(meta), uetr)
+                "UPDATE fabric.TreasuryTransfers SET Metadata=? " "WHERE TransferId=?",
+                json.dumps(meta),
+                uetr,
+            )
             updated += 1
     conn.commit()
     print(f"annotated {updated} rows")
