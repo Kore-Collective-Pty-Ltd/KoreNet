@@ -1,0 +1,220 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-archiver-sentinel
+  namespace: korenet
+  labels: {azure.workload.identity/use: "true", app: sb-archiver-sentinel, component: sb-event-archiver}
+spec:
+  replicas: 3
+  selector:
+    matchLabels: {app: sb-archiver-sentinel}
+  template:
+    metadata:
+      labels: {azure.workload.identity/use: "true", app: sb-archiver-sentinel, component: sb-event-archiver}
+    spec:
+      serviceAccountName: bank-ledger-sync
+      containers:
+        - name: archiver
+          image: korenetsacr.azurecr.io/sb-event-archiver:1.0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SERVICE_NAME
+              value: sb-archiver-sentinel
+            - name: TMPDIR
+              value: /tmp
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: pgConnectionString
+                  optional: true
+            - name: ARCHIVE_TARGETS
+              value: "sentinel-events:approval-orchestrator;sentinel-events:control-plane;sentinel-events:freeze-control;sentinel-events:gbcc-integration;sentinel-events:korenet-aei-consumer;sentinel-events:korenet-cfg-consumer;sentinel-events:korenet-dr-consumer;sentinel-events:korenet-fleet-heartbeat-consumer;sentinel-events:korenet-fleet-heartbeat-consumer|DLQ;sentinel-events:korenet-ipi-consumer;sentinel-events:korenet-net-consumer;sentinel-events:korenet-obs-consumer;sentinel-events:korenet-sci-consumer;sentinel-events:korenet-tei-consumer;sentinel-events:mass-correlation;sentinel-events:mcp-control-plane;sentinel-events:mcp-eventbus;sentinel-events:mcp-graph-sentinel;sentinel-events:mcp-korenet;sentinel-events:ops-integration;sentinel-events:reconciliation-router;sentinel-events:sentinel-monitor;sentinel-events:sentinel-worker;sentinel-events:sentinel-worker|DLQ;sentinel-events:teams-dispatcher;sentinel-events:two-way-hub"
+          readinessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/archiver-ready"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: {cpu: "100m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-archiver-mesh
+  namespace: korenet
+  labels: {azure.workload.identity/use: "true", app: sb-archiver-mesh, component: sb-event-archiver}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sb-archiver-mesh}
+  template:
+    metadata:
+      labels: {azure.workload.identity/use: "true", app: sb-archiver-mesh, component: sb-event-archiver}
+    spec:
+      serviceAccountName: bank-ledger-sync
+      containers:
+        - name: archiver
+          image: korenetsacr.azurecr.io/sb-event-archiver:1.0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SERVICE_NAME
+              value: sb-archiver-mesh
+            - name: TMPDIR
+              value: /tmp
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: pgConnectionString
+                  optional: true
+            - name: ARCHIVE_TARGETS
+              value: "middleware-events:mcp-eventbus;middleware-events:mcp-korenet;middleware-events:teams-dispatcher;global-mesh-events:mcp-eventbus;global-mesh-events:mcp-korenet;global-mesh-events:teams-dispatcher;global-mesh-events:two-way-hub;bank-escalation-events:mcp-eventbus;bank-escalation-events:mcp-korenet;bank-escalation-events:teams-dispatcher;bank-escalation-events:two-way-hub;operations-events:mcp-eventbus;operations-events:mcp-korenet;operations-events:teams-dispatcher;operations-events:two-way-hub;control-plane-events:mcp-eventbus;control-plane-events:mcp-korenet;control-plane-events:teams-dispatcher;control-plane-events:two-way-hub;escalation-events:mcp-eventbus;escalation-events:mcp-korenet;escalation-events:teams-dispatcher;escalation-events:two-way-hub"
+          readinessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/archiver-ready"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: {cpu: "100m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-archiver-tail-a
+  namespace: korenet
+  labels: {azure.workload.identity/use: "true", app: sb-archiver-tail-a, component: sb-event-archiver}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sb-archiver-tail-a}
+  template:
+    metadata:
+      labels: {azure.workload.identity/use: "true", app: sb-archiver-tail-a, component: sb-event-archiver}
+    spec:
+      serviceAccountName: bank-ledger-sync
+      containers:
+        - name: archiver
+          image: korenetsacr.azurecr.io/sb-event-archiver:1.0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SERVICE_NAME
+              value: sb-archiver-tail-a
+            - name: TMPDIR
+              value: /tmp
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: pgConnectionString
+                  optional: true
+            - name: ARCHIVE_TARGETS
+              value: "compliance-events:mcp-eventbus;compliance-events:mcp-korenet;compliance-events:teams-dispatcher;compliance-events:two-way-hub;arming-transitions:mcp-eventbus;arming-transitions:mcp-korenet;arming-transitions:teams-dispatcher;institution.sarb.inbound:teams-dispatcher;audit-events:teams-dispatcher;settlement-events:default;settlement-events:korenet-sie-scribe;settlement-events:mcp-eventbus;settlement-events:mcp-korenet;settlement-events:teams-dispatcher;settlement-events:two-way-hub;sentinel-alerts:teams-dispatcher;royal.treasury.settled:mcp-eventbus;royal.treasury.settled:mcp-korenet;royal.treasury.settled:teams-dispatcher;royal.treasury.settled:two-way-hub;korenet-audit-events:audit-archiver;korenet-audit-events:compliance-consumer;korenet-audit-events:control-plane;korenet-audit-events:mcp-control-plane;korenet-audit-events:mcp-korenet;korenet-audit-events:mcp-runbook-executor;korenet-audit-events:teams-dispatcher;enforcement-events:mcp-eventbus;enforcement-events:mcp-korenet;enforcement-events:teams-dispatcher;enforcement-events:two-way-hub;broadcast-events:mcp-eventbus;broadcast-events:mcp-korenet;broadcast-events:teams-dispatcher;broadcast-events:two-way-hub;sovereign-vault-events:mcp-eventbus;sovereign-vault-events:mcp-korenet;sovereign-vault-events:teams-dispatcher;payment.confirmation.events:pcf-audit;gbcc-events:mcp-eventbus;gbcc-events:mcp-korenet;gbcc-events:teams-dispatcher;gbcc-events:two-way-hub;artifact-generated:teams-dispatcher;sovereign.genesis.complete:mcp-eventbus;sovereign.genesis.complete:mcp-korenet;sovereign.genesis.complete:teams-dispatcher;sovereign.genesis.complete:two-way-hub;quest-decision-log:control-plane;quest-decision-log:mcp-eventbus;quest-decision-log:mcp-korenet;quest-decision-log:quest-archiver;quest-decision-log:teams-dispatcher;quest-decision-log:two-way-hub;omega777-mesh-events:mcp-eventbus;omega777-mesh-events:mcp-korenet;omega777-mesh-events:teams-dispatcher;omega777-mesh-events:two-way-hub;global-infinity-mesh-events:mcp-eventbus;global-infinity-mesh-events:mcp-korenet;global-infinity-mesh-events:teams-dispatcher;corporate-vault-events:mcp-eventbus;corporate-vault-events:mcp-korenet;corporate-vault-events:teams-dispatcher;vault-events:mcp-eventbus;vault-events:mcp-korenet;vault-events:teams-dispatcher;vault-events:two-way-hub;teams-events:mcp-eventbus;teams-events:mcp-korenet"
+          readinessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/archiver-ready"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: {cpu: "100m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sb-archiver-tail-b
+  namespace: korenet
+  labels: {azure.workload.identity/use: "true", app: sb-archiver-tail-b, component: sb-event-archiver}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: sb-archiver-tail-b}
+  template:
+    metadata:
+      labels: {azure.workload.identity/use: "true", app: sb-archiver-tail-b, component: sb-event-archiver}
+    spec:
+      serviceAccountName: bank-ledger-sync
+      containers:
+        - name: archiver
+          image: korenetsacr.azurecr.io/sb-event-archiver:1.0.2
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: SERVICE_NAME
+              value: sb-archiver-tail-b
+            - name: TMPDIR
+              value: /tmp
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_PG_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: pgConnectionString
+                  optional: true
+            - name: ARCHIVE_TARGETS
+              value: "teams-events:teams-dispatcher;ncd-instruments:ncd-portal;treasury-events:teams-dispatcher;nostro-events:mcp-eventbus;nostro-events:mcp-korenet;nostro-events:teams-dispatcher;nostro-events:two-way-hub;institution-bpm-events:mcp-eventbus;institution-bpm-events:mcp-korenet;institution-bpm-events:teams-dispatcher;royal-vault-events:mcp-eventbus;royal-vault-events:mcp-korenet;royal-vault-events:teams-dispatcher;quantum-satellite-mesh-events:mcp-eventbus;quantum-satellite-mesh-events:mcp-korenet;quantum-satellite-mesh-events:teams-dispatcher;grpc-events:mcp-eventbus;grpc-events:mcp-korenet;grpc-events:teams-dispatcher;grpc-events:two-way-hub;golive.section.start:mcp-eventbus;golive.section.start:two-way-hub;gbcc-ops-events:mcp-eventbus;gbcc-ops-events:mcp-korenet;gbcc-ops-events:teams-dispatcher;gbcc-ops-events:two-way-hub;corridor-events:mcp-eventbus;corridor-events:mcp-korenet;corridor-events:teams-dispatcher;security-events:mcp-eventbus;security-events:mcp-korenet;security-events:teams-dispatcher;security-events:two-way-hub;bot-events:mcp-eventbus;bot-events:mcp-korenet;bot-events:teams-dispatcher;bot-events:two-way-hub;agent-fleet-events:mcp-eventbus;agent-fleet-events:mcp-korenet;agent-fleet-events:teams-dispatcher;agent-fleet-events:two-way-hub;korenet-accreditation-events:mcp-eventbus;korenet-accreditation-events:mcp-korenet;korenet-accreditation-events:teams-dispatcher;korenet-accreditation-events:two-way-hub;ull-events:mcp-eventbus;ull-events:mcp-korenet;ull-events:teams-dispatcher;ull-events:two-way-hub;toggle-events:mcp-eventbus;toggle-events:mcp-korenet;toggle-events:teams-dispatcher;toggle-events:two-way-hub;sovereign.operation.executed:mcp-eventbus;sovereign.operation.executed:mcp-korenet;sovereign.operation.executed:teams-dispatcher;sovereign.operation.executed:two-way-hub;persona-events:mcp-eventbus;persona-events:mcp-korenet;persona-events:teams-dispatcher;persona-events:two-way-hub;institution.sarb.outbound:teams-dispatcher;infinity-vortex-events:mcp-eventbus;infinity-vortex-events:mcp-korenet;infinity-vortex-events:teams-dispatcher;infinity-vortex-events:two-way-hub;connector-events:mcp-eventbus;connector-events:mcp-korenet;connector-events:teams-dispatcher"
+          readinessProbe:
+            exec:
+              command: ["sh","-c","test -f /tmp/archiver-ready"]
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+          resources:
+            requests: {cpu: "100m", memory: "512Mi"}
+            limits: {cpu: "1", memory: "1Gi"}
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
