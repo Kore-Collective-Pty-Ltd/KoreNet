@@ -87,6 +87,10 @@ ingress:
     paths:
       - path: /api/v1/treasury
         pathType: Prefix
+      - path: /api/treasury
+        pathType: Prefix
+      - path: /api/ops
+        pathType: Prefix
       - path: /api/v1/treasury/reservations/prepare
         pathType: Exact
       - path: /api/v1/ach
