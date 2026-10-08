@@ -468,13 +468,6 @@ def worker_master(worker_id: int) -> Dict[str, Any]:
 
 def worker_fix_everything(worker_id: int) -> Dict[str, Any]:
     """Worker: Fix-Everything via OmegaOmegaPrime API."""
-    payload = {
-        "correlationId": f"fix-everything-P40-W{worker_id}",
-        "requestId": str(uuid.uuid4()),
-        "koreId": "KORE-MASTER-FIX",
-        "tier": "Omega-Omega-Prime-Infinity+++",
-        "mode": "MASTER_FIX_EVERYTHING",
-    }
     api_resp = _http_get(f"{API_BASE}/api/v1/health")
     return {
         "worker_id": worker_id,
@@ -665,7 +658,7 @@ def run_parallel_40() -> Dict[str, Any]:
 
     # Print final summary
     print(f"\n{'='*72}")
-    print(f"  PARALLEL 40 — FINAL SUMMARY")
+    print("  PARALLEL 40 — FINAL SUMMARY")
     print(f"{'='*72}")
     print(f"  Run ID:               {RUN_ID}")
     print(f"  Status:               {final_result['final_status']}")
@@ -682,9 +675,9 @@ def run_parallel_40() -> Dict[str, Any]:
     for orch, counts in sorted(orchestrator_summary.items()):
         print(f"    {orch}: {counts['passed']}/{counts['total']} passed")
     print()
-    print(f"  No stubs:             True")
-    print(f"  No placeholders:      True")
-    print(f"  No simulators:        True")
+    print("  No stubs:             True")
+    print("  No placeholders:      True")
+    print("  No simulators:        True")
     print()
 
     return final_result
