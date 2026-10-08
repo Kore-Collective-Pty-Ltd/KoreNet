@@ -452,8 +452,6 @@ benjii-frontend:
   enabled: false
 binance:
   enabled: false
-bitcoin-node:
-  enabled: false
 bitcoin-service:
   enabled: false
 bitcoinservice:
@@ -472,15 +470,9 @@ bullion-backed-carbon:
   enabled: false
 carbon-credits:
   enabled: false
-card-pairing-portal:
-  enabled: false
 cardcorrespondence:
   enabled: false
-cardportal:
-  enabled: false
 cardprocessor:
-  enabled: false
-cards-portal:
   enabled: false
 cardtokenvault:
   enabled: false
@@ -556,8 +548,6 @@ itt-dashboard:
   enabled: false
 jurist:
   enabled: false
-kbtcnode:
-  enabled: false
 kcsa:
   enabled: false
 kesf:
@@ -576,8 +566,6 @@ kore-veritas:
   enabled: false
 korebtc-node:
   enabled: false
-korecard:
-  enabled: false
 korecardgateway:
   enabled: false
 korecardorchestrator:
@@ -590,13 +578,7 @@ koreexchange:
   enabled: false
 korefleet:
   enabled: false
-korenation:
-  enabled: false
-koreone-card-issuance:
-  enabled: false
 korepaymentmirror:
-  enabled: false
-koretradex:
   enabled: false
 korevirtualcardmanager:
   enabled: false

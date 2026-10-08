@@ -246,7 +246,7 @@ requirementsIntake:
         sourcePath: Common.Fabric/Services/LedgerService.cs
         symbol: CreateLedgerEntryAsync
         classification: APPLICATION_FREEZE_NOT_PERMANENT_LOCK
-        persistenceSource: Fabric.Data/Migrations/EF/20260508000001_AddAllInMemoryToEFPersistence.cs
+        persistenceSource: Fabric.Data/Migrations/20260508000001_AddAllInMemoryToEFPersistence.sql
         entitySource: Fabric.Data/Entities/AuditAndLedgerEntities.cs
         freezeMethod: FreezeUpstreamMutationAsync
         unfreezeMethod: UnfreezeUpstreamMutationAsync
