@@ -2132,6 +2132,7 @@ outputs = {
 for fname, data in outputs.items():
     with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
         json.dump(data, f, indent=1)
+        f.write("\n")
 
 # CSV matrix for spreadsheet consumption
 with open(os.path.join(OUT, "module_completion_matrix.csv"), "w",
