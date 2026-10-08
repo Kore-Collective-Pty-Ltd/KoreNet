@@ -42,6 +42,9 @@ public class PatternCorrelationService : IPatternCorrelationService
         _dbContext = dbContext;
         _lickService = lickService;
         _logger = logger;
+
+        // Configure QuestPDF license
+        QuestPDF.Settings.License = LicenseType.Community;
     }
 
     public async Task AnalyzeTransactionAsync(Guid transactionId)
