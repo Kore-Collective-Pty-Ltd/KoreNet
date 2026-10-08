@@ -3,11 +3,10 @@ repos:
     rev: v4.5.0
     hooks:
       - id: end-of-file-fixer
-        # Generated build artifacts must stay byte-exact with their compiler
-        # output (e.g. bicep emits no trailing newline and CI cmp-gates it).
-        exclude: 'generated/.*\.(json|arm)$'
+        # Generated artifacts are byte-compared against tool output in CI
+        # (apim-gateway-validate cmp) and must not be EOF-normalised.
+        exclude: '^Infrastructure/apim/korenet-api-gateway/generated/'
       - id: trailing-whitespace
-        exclude: 'generated/.*\.(json|arm)$'
       - id: check-yaml
         args: ['--allow-multiple-documents']
         exclude: '^(Infrastructure/helm/.*/(templates|charts)/.*\.yaml|.*/templates/.*\.yaml|deploy/helm/.*\.yaml)$'

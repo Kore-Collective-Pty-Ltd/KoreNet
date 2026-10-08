@@ -24,11 +24,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      # verify_estate_units.py falls back to a colon-in-line heuristic when
-      # PyYAML is absent, which misreports comment-only YAML placeholders as
-      # parse failures. Install PyYAML so the real yaml.safe_load_all check runs.
       - name: Install PyYAML
-        run: python -m pip install pyyaml
+        # Without it the verifier's heuristic fallback marks comment-only
+        # tombstone manifests as yaml parse failures.
+        run: pip install pyyaml
+
       - name: Verify all registry units
         run: python Scripts/verify_estate_units.py
       - name: Upload verification report
