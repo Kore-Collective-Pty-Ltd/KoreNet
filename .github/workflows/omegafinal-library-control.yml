@@ -40,6 +40,11 @@ jobs:
       - name: Policy tests
         run: python config/library/policies/run_tests.py
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Typecheck library MCP server
         working-directory: Tools/kore-library-mcp-server
         run: |
