@@ -182,7 +182,7 @@
         },
         "fabric": {
           "primary": "fabric-proxy-mcp",
-          "fallback": "postgres-mcp-read-only",
+          "fallback": "sql-mcp-read-only",
           "contract": "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
         },
         "koremesh": {
