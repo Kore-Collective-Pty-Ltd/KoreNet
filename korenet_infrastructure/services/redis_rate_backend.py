@@ -18,6 +18,8 @@ import threading
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.services.redis_url import normalize_redis_url
+
 logger = logging.getLogger("KoreNet.RedisRateBackend")
 
 
@@ -157,14 +159,14 @@ class RedisRateBackend:
         logger.info("RedisRateBackend initialized (connected=%s, url=%s)",
                      self._connected,
                      self._config.redis_url.split("@")[-1] if "@" in self._config.redis_url else
-                     (self._config.redis_url or "none"))
+                     "configured")
 
     def _try_connect(self) -> bool:
         """Attempt to connect to Redis and register Lua scripts."""
         try:
             import redis as redis_lib
             self._redis = redis_lib.from_url(
-                self._config.redis_url,
+                normalize_redis_url(self._config.redis_url),
                 socket_connect_timeout=self._config.connection_timeout_seconds,
                 socket_timeout=self._config.socket_timeout_seconds,
                 decode_responses=False,
