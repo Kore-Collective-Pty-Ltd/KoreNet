@@ -3540,8 +3540,8 @@ teams-approval-integration:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
-    # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
-    digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+    # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
+    digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
     tag: "77.7.7"
     pullPolicy: Always
   serviceAccount:
