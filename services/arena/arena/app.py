@@ -177,7 +177,11 @@ def run_action(action_id: str, ctx: _Ctx = Depends(_ctx),
     action = REGISTRY.get(action_id)
     if not action:
         raise HTTPException(404, {"error": "ACTION_UNKNOWN"})
-    correlation_id = body.get("correlationId") or body.get("uetr") or uuid.uuid4().hex
+    # UETR contract: downstream must pass/require the caller's correlation id
+    # or UETR — synthesising one would mint an untraceable payment reference.
+    correlation_id = body.get("correlationId") or body.get("uetr")
+    if not correlation_id:
+        raise HTTPException(422, {"error": "CORRELATION_ID_REQUIRED"})
     reason = body.get("reason") or ""
     outcome = "RECORDED"
     try:

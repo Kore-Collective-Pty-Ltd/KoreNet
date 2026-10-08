@@ -547,4 +547,11 @@ Copy-RepoPath "config/runbooks/RB-ETERNAL-SEAL-001.yaml"
 Copy-RepoPath "Scripts/rb_ethereum_stack_verify_001.py"
 Copy-RepoPath "config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml"
 
+# runtime-payload-bulk stage (added 25c2aba5c5): the Dockerfile now COPYs these
+# trees wholesale, so the staged context must carry them recursively.
+Copy-RepoPath "Scripts" -Recurse
+Copy-RepoPath "runbooks" -Recurse
+Copy-RepoPath "config/runbooks" -Recurse
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+
 Write-Output $StageRoot
