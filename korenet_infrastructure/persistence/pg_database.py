@@ -54,6 +54,7 @@ _PG_CONNECT_MAX_ATTEMPTS = _env_int("KORENET_PG_CONNECT_MAX_ATTEMPTS", 5)
 _PG_CONNECT_BACKOFF_BASE = _env_float("KORENET_PG_CONNECT_BACKOFF_BASE", 0.5)
 _PG_CONNECT_BACKOFF_MAX = _env_float("KORENET_PG_CONNECT_BACKOFF_MAX", 5.0)
 
+
 def _bootstrap_pg_connection_env() -> str:
     """Normalize KORENET_PG_CONNECTION_STRING to korenetprog at import."""
     raw = (
@@ -102,7 +103,9 @@ def _parse_connection_string(conn_str: str) -> Dict[str, str]:
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -167,6 +170,9 @@ class _InMemoryStore:
         self.internet_banking_bindings: List[Dict[str, Any]] = []
         self.vault_pairings: Dict[str, Dict[str, Any]] = {}
         self.credit_lines: Dict[str, Dict[str, Any]] = {}
+        # Published observability payloads consumed by the
+        # omega*-intelligence metrics-API snapshot contract.
+        self.domain_snapshots: Dict[str, Dict[str, Any]] = {}
 
 
 _mem_stores: Dict[str, _InMemoryStore] = {}
@@ -214,7 +220,9 @@ class KoreNetPGDatabase:
         self._mem = _get_mem_store(database or "default")
 
         if self._pg_available:
-            skip_boot = os.environ.get("KORENET_SKIP_PG_SCHEMA_ON_BOOT", "").lower() in (
+            skip_boot = os.environ.get(
+                "KORENET_SKIP_PG_SCHEMA_ON_BOOT", ""
+            ).lower() in (
                 "1",
                 "true",
                 "yes",
@@ -1733,6 +1741,85 @@ class KoreNetPGDatabase:
         results.sort(key=lambda x: x.get("repaired_at", ""), reverse=True)
         return results[:limit]
 
+    # -----------------------------------------------------------------
+    # Domain snapshots — published observability payloads consumed by the
+    # omega*-intelligence metrics-API contract (GET /api/v1/<domain>/snapshot).
+    # -----------------------------------------------------------------
+
+    def save_domain_snapshot(
+        self,
+        domain: str,
+        payload: Dict[str, Any],
+        updated_by: str = "",
+    ) -> str:
+        ts = datetime.now(timezone.utc).isoformat()
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "INSERT INTO domain_snapshots (domain, captured_at, updated_by, payload) "
+                    "VALUES (%s, %s, %s, %s) "
+                    "ON CONFLICT (domain) DO UPDATE SET "
+                    "captured_at=EXCLUDED.captured_at, "
+                    "updated_by=EXCLUDED.updated_by, "
+                    "payload=EXCLUDED.payload",
+                    (domain, ts, updated_by, json.dumps(payload, default=str)),
+                )
+        else:
+            self._mem.domain_snapshots[domain] = {
+                "domain": domain,
+                "captured_at": ts,
+                "updated_by": updated_by,
+                "payload": payload,
+            }
+        return domain
+
+    def get_domain_snapshot(self, domain: str) -> Optional[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT domain, captured_at, updated_by, payload "
+                    "FROM domain_snapshots WHERE domain = %s",
+                    (domain,),
+                )
+                row = cur.fetchone()
+                if not row:
+                    return None
+                payload = row[3]
+                if isinstance(payload, str):
+                    payload = json.loads(payload)
+                return {
+                    "domain": row[0],
+                    "captured_at": row[1],
+                    "updated_by": row[2],
+                    "payload": payload,
+                }
+        return self._mem.domain_snapshots.get(domain)
+
+    def list_domain_snapshots(self) -> List[Dict[str, Any]]:
+        if self._pg_available:
+            with self._connect() as conn:
+                cur = conn.cursor()
+                cur.execute(
+                    "SELECT domain, captured_at, updated_by "
+                    "FROM domain_snapshots ORDER BY domain"
+                )
+                return [
+                    {"domain": r[0], "captured_at": r[1], "updated_by": r[2]}
+                    for r in cur.fetchall()
+                ]
+        return [
+            {
+                "domain": r["domain"],
+                "captured_at": r["captured_at"],
+                "updated_by": r["updated_by"],
+            }
+            for r in sorted(
+                self._mem.domain_snapshots.values(), key=lambda r: r["domain"]
+            )
+        ]
+
     def get_statistics(self) -> Dict[str, Any]:
         if self._pg_available:
             with self._connect() as conn:
@@ -1969,6 +2056,12 @@ CREATE INDEX IF NOT EXISTS idx_uetr_sync_service_status ON uetr_sync_ledger(serv
 CREATE INDEX IF NOT EXISTS idx_uv_sync_service ON uv_sync_ledger(service_name);
 CREATE INDEX IF NOT EXISTS idx_rail_sync_service ON rail_sync_ledger(service_name);
 CREATE INDEX IF NOT EXISTS idx_ledger_sync_service_updated ON ledger_sync_status(service_name, updated_at DESC);
+CREATE TABLE IF NOT EXISTS domain_snapshots (
+    domain TEXT PRIMARY KEY,
+    captured_at TEXT NOT NULL,
+    updated_by TEXT,
+    payload TEXT
+);
 """
 )
 
@@ -2441,10 +2534,11 @@ def get_database(module: str = "") -> "KoreNetPGDatabase":
         "": DB_FABRIC,
     }
     db_name = db_map.get(module, module or DB_FABRIC)
-    if db_name == DB_AUTH and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
-        from korenet_infrastructure.persistence.sql_database import (
-            KoreNetSqlDatabase,
-        )
+    if (
+        db_name == DB_AUTH
+        and os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    ):
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
         if "azure_sql_auth" not in _db_instances:
             _db_instances["azure_sql_auth"] = KoreNetSqlDatabase()
