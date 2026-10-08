@@ -9369,7 +9369,7 @@
    "executionIntentRequired": true,
    "executable": true,
    "verificationOnly": false,
-   "executionPath": "Scripts/rb_investec_capitec_kore_collective_samos_001.py",
+   "executionPath": "Scripts/rb_stdbank_capitec_kore_collective_samos_001.py",
    "requiredParams": [
     "correlationId"
    ],
@@ -9396,7 +9396,7 @@
    "executionIntentRequired": true,
    "executable": true,
    "verificationOnly": false,
-   "executionPath": "Scripts/rb_investec_fnb_bw_maiden_samos_001.py",
+   "executionPath": "Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py",
    "requiredParams": [
     "correlationId"
    ],
@@ -9450,7 +9450,7 @@
    "executionIntentRequired": true,
    "executable": true,
    "verificationOnly": false,
-   "executionPath": "Scripts/rb_investec_sbsa_bw_maiden_samos_001.py",
+   "executionPath": "Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py",
    "requiredParams": [
     "correlationId"
    ],
