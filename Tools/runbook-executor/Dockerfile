@@ -379,6 +379,37 @@ COPY Scripts/ ./Scripts/
 COPY runbooks/ ./runbooks/
 COPY config/runbooks/ ./config/runbooks/
 
+# Stage 1e: explicit per-runbook payload registration
+FROM scratch AS runtime-payload-5
+WORKDIR /payload
+COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
+COPY config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml ./config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml
+COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
+COPY config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml ./config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml
+COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
+COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
+COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
+COPY config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml
+COPY config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml
+COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml
+COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml
+COPY Scripts/rb_master_sovereign_armable_001.py ./Scripts/rb_master_sovereign_armable_001.py
+COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
+COPY Scripts/rb_omegafinal_vault_demote_001.py ./Scripts/rb_omegafinal_vault_demote_001.py
+COPY Scripts/omegafinal_stage_a_daily_verdict.py ./Scripts/omegafinal_stage_a_daily_verdict.py
+COPY Scripts/execute_godmode_autonomous_orchestrator.py ./Scripts/execute_godmode_autonomous_orchestrator.py
+COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
+COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
+COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
+COPY Scripts/execute_pnr_golive_arm_20260612.py ./Scripts/execute_pnr_golive_arm_20260612.py
+COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
+COPY Scripts/verify_emp001_january_payroll_runbook.py ./Scripts/verify_emp001_january_payroll_runbook.py
+COPY runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py ./runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
+COPY runbooks/RB-STRIPE-CARD-ISSUING-001.py ./runbooks/RB-STRIPE-CARD-ISSUING-001.py
+COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
+
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
@@ -447,28 +478,20 @@ RUN npm install --omit=dev --ignore-scripts && npm cache clean --force \
 
 COPY --from=builder /app/dist ./dist
 COPY --from=redis-verifier-build /redis-publish ./redis-verifier
-COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
-COPY config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml ./config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml
 COPY deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml ./deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
-COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-korevaults ./deploy/k8s/mcp-korevaults
-COPY config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml ./config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml
 COPY deploy/k8s/tier-one-trading/deployment.yaml ./deploy/k8s/tier-one-trading/deployment.yaml
 COPY clients/kcm1-trading/ingress.yaml ./clients/kcm1-trading/ingress.yaml
 COPY deploy/k8s/korenet-vip-cloud-ingress.yaml ./deploy/k8s/korenet-vip-cloud-ingress.yaml
-COPY config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml ./config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml
 COPY Infrastructure/k8s/abnamro-ingress.yaml ./Infrastructure/k8s/abnamro-ingress.yaml
 COPY Infrastructure/k8s/abnamro-credentials-page.yaml ./Infrastructure/k8s/abnamro-credentials-page.yaml
-COPY config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml ./config/runbooks/RB-ABNAMRO-ACCOUNT-INFORMATION-ROLLOUT-001.yaml
 COPY services/search-events/searchevents/pipeline-project-discovery-catalog.json ./services/search-events/searchevents/pipeline-project-discovery-catalog.json
 COPY services/benjii-prime/ingress.yaml ./services/benjii-prime/ingress.yaml
 COPY deploy/k8s/bofa-prologis-edge.yaml ./deploy/k8s/bofa-prologis-edge.yaml
 COPY deploy/k8s/standardbank-edge.yaml ./deploy/k8s/standardbank-edge.yaml
-COPY config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml ./config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.json ./Infrastructure/apim/korenet-api-gateway/generated/main.json
 COPY Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json ./Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json
 COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-builder-copilot-manifest-v90014.0.0.zip
-COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
 COPY docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
 COPY Infrastructure/edge-nodes/helm/korenet-edge ./Infrastructure/edge-nodes/helm/korenet-edge
 COPY Infrastructure/edge-nodes/terraform ./Infrastructure/edge-nodes/terraform
@@ -482,10 +505,6 @@ COPY Infrastructure/edge-nodes/configs/capitec.yaml ./Infrastructure/edge-nodes/
 COPY Infrastructure/edge-nodes/configs/investec.yaml ./Infrastructure/edge-nodes/configs/investec.yaml
 COPY Infrastructure/edge-nodes/configs/nedbank.yaml ./Infrastructure/edge-nodes/configs/nedbank.yaml
 COPY Infrastructure/edge-nodes/configs/bidvest.yaml ./Infrastructure/edge-nodes/configs/bidvest.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml
 COPY _all_employees_extracted.json ./_all_employees_extracted.json
 COPY infra/agent-registry/agents.yaml ./infra/agent-registry/agents.yaml
 COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
@@ -501,7 +520,6 @@ COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_r
 # The handler re-verifies every gate itself against these baked-in authority records;
 # it never trusts parameter claims. All docs ship un-armed / unsigned-or-signed
 # exactly as registered — the image carries evidence, not authority.
-COPY Scripts/rb_master_sovereign_armable_001.py ./Scripts/rb_master_sovereign_armable_001.py
 COPY docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml ./docs/runbooks/RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.yaml
 COPY docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json
 COPY docs/runbooks/registration/WITNESS_DECISION_LOG_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json ./docs/runbooks/registration/WITNESS_DECISION_LOG_RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE.json
@@ -509,15 +527,12 @@ COPY docs/runbooks/tools/golive_readiness_check.py ./docs/runbooks/tools/golive_
 COPY docs/runbooks/tools/verify_quorum.py ./docs/runbooks/tools/verify_quorum.py
 COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-MASTER-SOVEREIGN-FULL-STACK-V1_20260629T222904Z.json
 COPY KoreNet.API/Fleet/fleet-sovereign-control-planes.json ./KoreNet.API/Fleet/fleet-sovereign-control-planes.json
-COPY Scripts/rb_unified_orch_live_enable_001.py ./Scripts/rb_unified_orch_live_enable_001.py
 COPY docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml ./docs/runbooks/RB-UNIFIED-ORCH-LIVE-ENABLE-001.yaml
 COPY docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json ./docs/runbooks/evidence/SHADOW_RUN_EVIDENCE_RB-UNIFIED-ORCH-SHADOW-001_20260726T045729Z.json
 # RB-OMEGAFINAL-VAULT-DEMOTE-001 Stage D handler + gate artifacts.
 # Same fail-closed contract as stage-12 arming: the handler re-verifies the
 # Stage A verdict window, live Stage C reconciliation, and the regulator
 # evidence pack itself — the image carries evidence, not authority.
-COPY Scripts/rb_omegafinal_vault_demote_001.py ./Scripts/rb_omegafinal_vault_demote_001.py
-COPY Scripts/omegafinal_stage_a_daily_verdict.py ./Scripts/omegafinal_stage_a_daily_verdict.py
 COPY docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml ./docs/runbooks/RB-OMEGAFINAL-VAULT-DEMOTE-001.yaml
 COPY config/blockchain/omegafinal-vault-cutover.v1.yaml ./config/blockchain/omegafinal-vault-cutover.v1.yaml
 COPY deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json ./deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
@@ -527,15 +542,10 @@ COPY korenet_infrastructure/orchestration/sovereign_stack_unified_orchestrator.p
 # RB-GODMODE-ORCH-DRYVERIFY-001 / -PRODVERIFY-002 + RB-MASTER-VAULT-SYNC-001 handlers.
 # Same fail-closed contract: handlers re-verify gates themselves; PRODVERIFY
 # rejects dryRun and fails on stub/mock output (anti-stub guard in index.ts).
-COPY Scripts/execute_godmode_autonomous_orchestrator.py ./Scripts/execute_godmode_autonomous_orchestrator.py
-COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
-COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
 # RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1 handler - fail-closed; live ops
 # still require exact confirmation phrase + dryRun=false inside the script.
-COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
 # sovereign-liquidity-production-deploy-v1 handler + its phase scripts and the
 # KoreChain deployment manifests it wires the address registry from.
-COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
 COPY docs/treasury/sovereign-liquidity/scripts/ ./docs/treasury/sovereign-liquidity/scripts/
 COPY Infrastructure/helm/KoreNet-umbrella/ ./Infrastructure/helm/KoreNet-umbrella/
 COPY KoreNet.Blockchain/deployments/korechain-production-20260611.json ./KoreNet.Blockchain/deployments/korechain-production-20260611.json
@@ -545,11 +555,6 @@ COPY KoreNet.Blockchain/deployments/korebtc-bridge-korechain.json ./KoreNet.Bloc
 # resolves a real handler in the image. Gating posture is unchanged: exact
 # confirmation phrase + RS256 approval envelope + PNR preflight still gate
 # every one of these before a single line runs.
-COPY Scripts/execute_pnr_golive_arm_20260612.py ./Scripts/execute_pnr_golive_arm_20260612.py
-COPY Scripts/force_lift_liquidity_blanket_quantum_sovereign.py ./Scripts/force_lift_liquidity_blanket_quantum_sovereign.py
-COPY Scripts/verify_emp001_january_payroll_runbook.py ./Scripts/verify_emp001_january_payroll_runbook.py
-COPY runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py ./runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
-COPY runbooks/RB-STRIPE-CARD-ISSUING-001.py ./runbooks/RB-STRIPE-CARD-ISSUING-001.py
 # Universal Node Mesh allocation manifests verified by the in-process
 # phase-evidence verifier (declared counts: 77 validators / 38 regions,
 # 6 core groups / 42 nodes / 6 cores).
@@ -557,7 +562,6 @@ COPY config/fleet/universal-validator-regional-allocation.omegafinal.json ./conf
 COPY config/fleet/universal-core-regional-allocation.omegafinal.json ./config/fleet/universal-core-regional-allocation.omegafinal.json
 # Bridge/Arena/Ledger-Live rollout spec + the deploy artifacts its
 # stage-evidence verifier checks for presence and digest integrity.
-COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
 COPY db/azure-sql/030_bridge_arena_ledgerlive.sql ./db/azure-sql/030_bridge_arena_ledgerlive.sql
 COPY services/continental-bridge/k8s.yaml ./services/continental-bridge/k8s.yaml
 COPY services/arena/k8s.yaml ./services/arena/k8s.yaml
@@ -570,6 +574,7 @@ COPY --from=runtime-payload-2 /payload/ ./
 COPY --from=runtime-payload-3 /payload/ ./
 COPY --from=runtime-payload-4 /payload/ ./
 COPY --from=runtime-payload-bulk /payload/ ./
+COPY --from=runtime-payload-5 /payload/ ./
 
 RUN test -s dist/index.js \
   && test -s dist/ncdSidecarRepairRunbook.js \
