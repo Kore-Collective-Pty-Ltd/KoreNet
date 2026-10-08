@@ -73,6 +73,56 @@ namespace Rtn.Module.Services
                 new[] { "//US021000021", "CHASUS33XXX", "PNBPUS3NXXX" });
             _topology.RegisterRail("TARGET2", new[] { "EUR" },
                 new[] { "DEUTDEFFXXX", "CHASUS33XXX", "BARCGB22XXX" });
+            _topology.RegisterRail("SEPA", new[] { "EUR" },
+                new[] { "DEUTDEFFXXX", "BNPAFRPPXXX", "TRWIBEB1XXX" });
+            _topology.RegisterRail("ACH", new[] { "USD" },
+                new[] { "021000021", "026009593", "121000358" });
+            _topology.RegisterRail("RTGS", new[] { "ZAR", "USD", "EUR", "GBP" },
+                new[] { "ABSAZAJJXXX", "FIRNZAJJXXX", "CHASUS33XXX",
+                        "BARCGB22XXX" });
+            _topology.RegisterRail("BAS", new[] { "ZAR" },
+                new[] { "ABSAZAJJXXX", "SBZAZAJJXXX" });
+            _topology.RegisterRail("CHAPS", new[] { "GBP" },
+                new[] { "BARCGB22XXX", "LOYDGB2LXXX" });
+            _topology.RegisterRail("FEDNOW", new[] { "USD" },
+                new[] { "021000021", "026009593" });
+            _topology.RegisterRail("PIX", new[] { "BRL" },
+                new[] { "BRASBRRJXXX" });
+            _topology.RegisterRail("PAYSHAP", new[] { "ZAR" },
+                new[] { "FIRNZAJJXXX", "ABSAZAJJXXX", "SBZAZAJJXXX" });
+            _topology.RegisterRail("RTC", new[] { "ZAR" },
+                new[] { "ABSAZAJJXXX", "SBZAZAJJXXX" });
+            _topology.RegisterRail("PASA", new[] { "ZAR" },
+                new[] { "ABSAZAJJXXX", "SBZAZAJJXXX" });
+            _topology.RegisterRail("DEBICHECK", new[] { "ZAR" },
+                new[] { "ABSAZAJJXXX", "SBZAZAJJXXX" });
+            _topology.RegisterRail("CHIPS", new[] { "USD" },
+                new[] { "CHASUS33XXX", "PNBPUS3NXXX" });
+            _topology.RegisterRail("LYNX", new[] { "CAD" },
+                new[] { "ROYCCAT2XXX", "TDOMCATTXXX" });
+            _topology.RegisterRail("INTERAC", new[] { "CAD" },
+                new[] { "ROYCCAT2XXX", "TDOMCATTXXX" });
+            _topology.RegisterRail("ACSS", new[] { "CAD" },
+                new[] { "ROYCCAT2XXX", "TDOMCATTXXX" });
+            _topology.RegisterRail("BACS", new[] { "GBP" },
+                new[] { "BARCGB22XXX", "LOYDGB2LXXX" });
+            _topology.RegisterRail("FPS", new[] { "GBP" },
+                new[] { "BARCGB22XXX", "LOYDGB2LXXX" });
+            _topology.RegisterRail("UAEFTS", new[] { "AED" },
+                new[] { "NBADAEAAXXX", "EBILAEADXXX" });
+            _topology.RegisterRail("IPP", new[] { "AED" },
+                new[] { "NBADAEAAXXX", "EBILAEADXXX" });
+            _topology.RegisterRail("EBICS", new[] { "EUR" },
+                new[] { "CEKOSKBXXXX", "DEUTDEFFXXX" });
+            _topology.RegisterRail("WISE",
+                new[] { "USD", "EUR", "GBP", "ZAR", "AED", "CAD",
+                        "AUD", "SGD", "JPY" },
+                new[] { "TRWIBEB1XXX" });
+            _topology.RegisterRail("OPENBANK", new[] { "ZAR", "EUR", "GBP" },
+                new[] { "FIRNZAJJXXX", "TRWIBEB1XXX", "BARCGB22XXX" });
+            _topology.RegisterRail("INTERNAL",
+                new[] { "KORE", "KBTC", "KRPT", "UV", "LICK" },
+                new[] { "KORENETVXXX", "RTN-ZA-1", "RTN-US-1", "RTN-EU-1" });
             _topology.RegisterRail("KORENET", new[] { "ZAR", "USD", "EUR", "USDT", "BTC", "KORE" },
                 new[] { "RTN-ZA-1", "RTN-US-1", "RTN-EU-1", "RTN-APAC-1" });
             // every bridge provider becomes a rail: chain endpoints are
