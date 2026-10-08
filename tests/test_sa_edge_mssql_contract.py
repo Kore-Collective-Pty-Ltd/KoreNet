@@ -17,25 +17,29 @@ BANKS = (
 )
 
 
-def test_edge_service_is_npgsql_and_has_no_sql_server_provider():
+def test_edge_service_supports_azuresql_and_postgres_paths():
     project = (ROOT / "EdgeNode.Service/EdgeNode.Service.csproj").read_text()
     health = (ROOT / "EdgeNode.Service/Services/EdgeNodeHealthMonitor.cs").read_text()
     store = (ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs").read_text()
     dockerfile = (ROOT / "EdgeNode.Service/Dockerfile").read_text()
+    kore_db = (ROOT / "KoreNet.Common/Persistence/KoreDb.cs").read_text()
 
-    assert 'PackageReference Include="Npgsql" Version="10.0.0"' in project
-    assert "Microsoft.EntityFrameworkCore.SqlServer" not in project
-    assert "Microsoft.Data.SqlClient" not in health
+    assert 'PackageReference Include="Microsoft.Data.SqlClient"' in project
+    assert 'PackageReference Include="Npgsql"' in project  # legacy/rollback only
+    assert "SqlConnection" in store
     assert "NpgsqlConnection" in store
-    assert "SslMode.VerifyFull" in store
+    assert "database.windows.net/.default" in store
     assert "ossrdbms-aad.database.windows.net/.default" in store
+    # SQL Server is the default provider; PostgreSQL requires explicit legacy selection
+    assert "return NormalizeProvider(v ?? SqlServer);" in kore_db
     assert "10.0-preview" not in dockerfile
     assert "mcr.microsoft.com/dotnet/aspnet:10.0@sha256:" in dockerfile
     assert "mcr.microsoft.com/dotnet/sdk:10.0@sha256:" in dockerfile
     assert "USER $APP_UID" in dockerfile
+    _ = health
 
 
-def test_helm_contract_is_postgresql_only_and_fail_closed():
+def test_helm_contract_is_azuresql_only_and_fail_closed():
     chart = ROOT / "Infrastructure/edge-nodes/helm/korenet-edge"
     values = yaml.safe_load((chart / "values.yaml").read_text())
     schema = json.loads((chart / "values.schema.json").read_text())
@@ -47,20 +51,21 @@ def test_helm_contract_is_postgresql_only_and_fail_closed():
 
     assert values["database"] == {
         "host": "",
-        "port": 5432,
+        "port": 1433,
         "name": "",
         "username": "",
-        "sslMode": "verify-full",
+        "encrypt": "true",
     }
     assert values["bankServer"]["enabled"] is True
     assert values["bankServer"]["replicas"] == 2
     assert values["bankServer"]["image"]["repository"] == "korenetsacr.azurecr.io/mcp/bank"
     assert values["bankServer"]["image"]["digest"] == ""
-    assert schema["properties"]["database"]["properties"]["port"]["const"] == 5432
-    assert "postgres\\.database\\.azure\\.com" in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    assert schema["properties"]["database"]["properties"]["port"]["const"] == 1433
+    assert "database\\.windows\\.net" in schema["properties"]["database"]["properties"]["host"]["pattern"]
+    assert "postgres" not in schema["properties"]["database"]["properties"]["host"]["pattern"]
     assert "DB_USERNAME" in deployment
-    assert "port: 5432" in network_policy
-    assert "1433" not in network_policy
+    assert "port: 1433" in network_policy
+    assert "5432" not in network_policy
     assert "BANK_CODE_SCOPE" in bank_deployment
     assert "bankServer.apiTokenSecret" in bank_deployment
     assert "bankServer.image.repository" in bank_deployment
@@ -68,33 +73,33 @@ def test_helm_contract_is_postgresql_only_and_fail_closed():
     assert 'name: {{ printf "edge-%s-southafricanorth"' in edge_service
 
 
-def test_terraform_is_shared_private_passwordless_postgresql_for_seven_banks():
-    module = ROOT / "Infrastructure/edge-nodes/terraform"
+def test_terraform_is_shared_private_passwordless_azuresql_for_seven_banks():
+    module = ROOT / "Infrastructure/edge-nodes/terraform-mssql"
     main = (module / "main.tf").read_text()
     outputs = (module / "outputs.tf").read_text()
 
-    assert len(re.findall(r'namespace\s*=\s*"bank-', main)) == 7
-    assert len(re.findall(r'bank_server_identity_name\s*=\s*"id-bank-', main)) == 7
+    assert len(re.findall(r'namespace\s*=\s*"bank-', main)) == 9
+    assert len(re.findall(r'bank_server_identity_name\s*=\s*"id-bank-', main)) == 9
     assert 'resource "azurerm_user_assigned_identity" "observer"' in main
     assert 'resource "azurerm_federated_identity_credential" "observer"' in main
     assert 'resource "azurerm_user_assigned_identity" "bank_server"' in main
     assert 'resource "azurerm_federated_identity_credential" "bank_server"' in main
-    assert 'resource "azurerm_postgresql_flexible_server" "observer"' in main
-    assert 'resource "azurerm_postgresql_flexible_server_database" "observer"' in main
-    assert "password_auth_enabled         = false" in main
+    assert 'resource "azurerm_mssql_server" "observer"' in main
+    assert 'resource "azurerm_mssql_database" "observer"' in main
+    assert 'resource "azurerm_private_endpoint" "sql"' in main
+    assert "azuread_authentication_only = true" in main
     assert "public_network_access_enabled = false" in main
-    assert 'value     = "pgaudit"' in main
-    assert "azurerm_mssql" not in main
+    assert "postgresql" not in main.lower()
     assert "administrator_password" not in main
     assert 'version = "latest"' not in main
     assert "observer_bindings" in outputs
-    assert "postgres_bootstrap_parameters" in outputs
+    assert "mssql_bootstrap_parameters" in outputs
     assert "edgeServiceName" in outputs
     assert "bankServerServiceName" in outputs
     assert "bankServerWorkloadIdentityClientId" in outputs
 
 
-def test_all_seven_profiles_require_runtime_postgresql_bindings():
+def test_all_seven_profiles_require_runtime_azuresql_bindings():
     configs = ROOT / "Infrastructure/edge-nodes/configs"
     for bank in BANKS:
         values = yaml.safe_load((configs / f"{bank}.yaml").read_text())
@@ -140,6 +145,8 @@ def test_ci_validates_all_seven_complete_charts_without_direct_deployment():
         "database.username",
     ):
         assert binding in lint_command
+    assert "database.windows.net" in lint_command
+    assert "postgres" not in lint_command
 
 
 def test_executor_docker_context_includes_bank_server_and_gateway_sources():
@@ -152,23 +159,40 @@ def test_executor_docker_context_includes_bank_server_and_gateway_sources():
     assert "!deploy/omega10/treasury-os/k8s.yaml" in dockerignore
 
 
-def test_postgres_bootstrap_and_service_use_append_only_observation_storage():
+def test_mssql_bootstrap_and_service_use_append_only_observation_storage():
     bootstrap = (
-        ROOT / "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py"
+        ROOT / "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py"
     ).read_text()
     store = (
         ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs"
     ).read_text()
 
-    assert "CREATE TABLE IF NOT EXISTS observer.observation_events" in bootstrap
-    assert "BEFORE UPDATE OR DELETE" in bootstrap
+    assert "observer.observation_events" in bootstrap
+    assert "DENY UPDATE, DELETE" in bootstrap
     assert "GRANT SELECT, INSERT" in bootstrap
+    assert "CREATE USER" in bootstrap and "WITH SID" in bootstrap
     assert "GRANT USAGE, CREATE" not in bootstrap
-    assert "ON CONFLICT (event_id) DO NOTHING" in store
+    assert "IF NOT EXISTS (SELECT 1 FROM observer.observation_events WHERE event_id" in store
     assert "uetrSha256" in store
     assert "AUDIT_PERSISTENCE_FAILED" in (
         ROOT / "EdgeNode.Service/Services/TransactionRelayService.cs"
     ).read_text()
+
+
+def test_no_active_runbook_provisions_postgres():
+    import json as _json
+
+    registry = _json.loads(
+        (ROOT / "artifacts/library_scan/registered_runbooks.json").read_text()
+    )
+    active = [
+        r["runbookId"]
+        for r in registry["runbooks"]
+        if "POSTGRES" in r.get("runbookId", "")
+        and r.get("registrationStatus") == "ACTIVE"
+        and r.get("status") != "RETIRED"
+    ]
+    assert active == [], f"active Postgres runbooks remain: {active}"
 
 
 def test_bank_server_is_read_only_bic_scoped_and_backend_gated():

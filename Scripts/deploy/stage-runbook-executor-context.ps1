@@ -169,8 +169,10 @@ $scriptFiles = @(
     "Scripts/rb_mcp_golive_preflight_config_repair_001.py",
     "Scripts/rb_sa_bank_edge_images_build_001.py",
     "Scripts/rb_sa_bank_edge_observers_rollout_001.py",
-    "Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py",
-    "Scripts/rb_sa_bank_edge_postgres_infra_001.py",
+    "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py",
+    "Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py",
+    "Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py",
+    "Scripts/rb_sa_bank_edge_mssql_infra_001.py",
     "Scripts/rb_globalpipelines_image_build_001.py",
     "Scripts/rb_koreoracle_image_build_001.py",
     "Scripts/rb_korevaults_image_build_001.py",
@@ -204,7 +206,7 @@ $scriptFiles = @(
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
-    "Scripts/rb_ledgergraph_postgres_001.py",
+    "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -244,7 +246,7 @@ foreach ($rel in $scriptFiles) {
 }
 
 Copy-RepoPath "Infrastructure/edge-nodes/helm/korenet-edge" -Recurse
-Copy-RepoPath "Infrastructure/edge-nodes/terraform" -Recurse
+Copy-RepoPath "Infrastructure/edge-nodes/terraform-mssql" -Recurse
 Copy-RepoPath "Infrastructure/edge-nodes/gateway" -Recurse
 Copy-RepoPath "Infrastructure/edge-nodes/configs" -Recurse
 Copy-RepoPath "EdgeNode.Service" -Recurse
@@ -342,7 +344,7 @@ Copy-RepoPath "config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml"
 Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
-Copy-RepoPath "db/migrations/2026_02_21_ledger_graph_materialization.sql"
+Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicep"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicepparam"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.json"
@@ -435,8 +437,11 @@ Copy-RepoPath "config/runbooks/rb-standardbank-edge-letsencrypt-001.yaml"
 Copy-RepoPath "config/runbooks/rb-bofa-prologis-h2h-submit-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml"
-Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml"
-Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml"
+Copy-RepoPath "config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml"
+Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-MAIL-SENDER-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001.yaml"
@@ -454,7 +459,7 @@ Copy-RepoPath "config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
-Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml"
+Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"

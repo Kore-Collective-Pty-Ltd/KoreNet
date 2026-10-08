@@ -1,7 +1,7 @@
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
-  name: microsoftfabric-postgres-rollout-executor
+  name: microsoftfabric-mssql-rollout-executor
   namespace: korenet
 rules:
   - apiGroups: ["apps"]
@@ -12,7 +12,7 @@ rules:
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
-  name: microsoftfabric-postgres-rollout-executor
+  name: microsoftfabric-mssql-rollout-executor
   namespace: korenet
 subjects:
   - kind: ServiceAccount
@@ -21,4 +21,4 @@ subjects:
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
-  name: microsoftfabric-postgres-rollout-executor
+  name: microsoftfabric-mssql-rollout-executor

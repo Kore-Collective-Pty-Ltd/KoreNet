@@ -291,7 +291,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-argo-appset-release.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-health-restart.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korebank-payroll-release.yaml
-          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-postgres-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-microsoftfabric-mssql-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-sync.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mcp-catalog-port-repair.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-kcm1-frontend-rollout.yaml
@@ -972,8 +972,8 @@ jobs:
               }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
-                'RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
-                'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                'RB-SA-BANK-EDGE-MSSQL-INFRA-001',
+                'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001',
               ];
               for (const runbookId of requiredSaBankRunbooks) {
