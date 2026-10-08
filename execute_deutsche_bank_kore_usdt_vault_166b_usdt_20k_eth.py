@@ -602,7 +602,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         else:
             # No drawdown response, no chain hash - record the drawdown as
             # pending rather than minting a hash that looks like a receipt.
-            print(f"[DRAWDOWN] Recording USDT drawdown locally (no chain hash - pending retry)...")
+            print(
+                f"[DRAWDOWN] Recording USDT drawdown locally (no chain hash - pending retry)..."
+            )
             print(f"   Transaction Hash: {self.usdt_drawdown_tx_hash}")
             self.results["usdt_drawdown"] = {
                 "success": True,
@@ -662,7 +664,9 @@ class DeutscheBankKoreUSDTVaultCreator:
         else:
             # No drawdown response, no chain hash - record the drawdown as
             # pending rather than minting a hash that looks like a receipt.
-            print(f"[DRAWDOWN] Recording ETH drawdown locally (no chain hash - pending retry)...")
+            print(
+                f"[DRAWDOWN] Recording ETH drawdown locally (no chain hash - pending retry)..."
+            )
             print(f"   Transaction Hash: {self.eth_drawdown_tx_hash}")
             self.results["eth_drawdown"] = {
                 "success": True,
@@ -894,11 +898,13 @@ class DeutscheBankKoreUSDTVaultCreator:
         result = self._make_api_request("/api/korechain/anchor", payload, use_lick=True)
 
         if result and (result.get("success") or result.get("anchorId")):
-            self.blockchain_tx_hash = (
-                result.get("transactionHash") or result.get("txHash")
+            self.blockchain_tx_hash = result.get("transactionHash") or result.get(
+                "txHash"
             )
             if not self.blockchain_tx_hash:
-                print("[BLOCKCHAIN] Anchor accepted but returned no transaction hash - left unset, not fabricated")
+                print(
+                    "[BLOCKCHAIN] Anchor accepted but returned no transaction hash - left unset, not fabricated"
+                )
             print(f"[BLOCKCHAIN] Vault anchored to blockchain successfully")
             print(f"   Anchor ID: {self.blockchain_anchor_id}")
             print(f"   Transaction Hash: {self.blockchain_tx_hash}")

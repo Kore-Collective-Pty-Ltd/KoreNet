@@ -19,7 +19,6 @@ Phases:
 """
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
 
 import hashlib
 import hmac
@@ -31,6 +30,11 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Dict, List, Optional
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    ScaffoldPersistedDict,
+    ScaffoldPersistedRecords,
+)
 
 logger = logging.getLogger("KoreNet.MobileOrchestrationOrchestrator")
 
@@ -55,11 +59,17 @@ def _resolve_hmac_key() -> bytes:
     try:
         return bytes.fromhex(raw)
     except ValueError:
-        return raw.encode("utf-8") if raw else (_ for _ in ()).throw(RuntimeError(
-            "[LICK_MOBILE_KEY_MISSING] LICK_HMAC_KEY env var not set — "
-            "mobile_orchestration_orchestrator refuses to sign with an insecure default key. "
-            "Set from Azure Key Vault."
-        ))
+        return (
+            raw.encode("utf-8")
+            if raw
+            else (_ for _ in ()).throw(
+                RuntimeError(
+                    "[LICK_MOBILE_KEY_MISSING] LICK_HMAC_KEY env var not set — "
+                    "mobile_orchestration_orchestrator refuses to sign with an insecure default key. "
+                    "Set from Azure Key Vault."
+                )
+            )
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -119,7 +129,9 @@ class MobilePaymentJob:
     escrow_ref: Optional[str] = None
     kip_tx_id: Optional[str] = None
     chain_tx_hash: Optional[str] = None
-    started_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat())
+    started_at: str = field(
+        default_factory=lambda: datetime.now(timezone.utc).isoformat()
+    )
     finished_at: Optional[str] = None
     error: Optional[str] = None
 
@@ -347,7 +359,8 @@ class MobileOrchestrationOrchestrator:
             "kip_api": KIP_API_URL,
             "kip_tx_ids": kip_tx_ids,
             "resync_status": (
-                "DRY_RUN" if self.mode == "RECONCILE"
+                "DRY_RUN"
+                if self.mode == "RECONCILE"
                 else ("SYNCED" if not missing else "PENDING_KIP_TX_ID")
             ),
         }
@@ -381,9 +394,13 @@ class MobileOrchestrationOrchestrator:
             "mode": self.mode,
             "chain_tx_hashes": chain_hashes,
             "chain_status": (
-                "N/A" if self.mode == "RECONCILE"
-                else ("UNSUBMITTED" if unsubmitted
-                      else ("SUBMITTED" if chain_hashes else "N/A"))
+                "N/A"
+                if self.mode == "RECONCILE"
+                else (
+                    "UNSUBMITTED"
+                    if unsubmitted
+                    else ("SUBMITTED" if chain_hashes else "N/A")
+                )
             ),
         }
         result = MobileOrchPhaseResult(
@@ -394,7 +411,9 @@ class MobileOrchestrationOrchestrator:
             evidence=evidence,
             error=(
                 f"{unsubmitted} blockchain-rail job(s) have no chain tx hash; "
-                "refusing to fabricate one" if failed else None
+                "refusing to fabricate one"
+                if failed
+                else None
             ),
         )
         self._results.append(result)
@@ -422,9 +441,17 @@ class MobileOrchestrationOrchestrator:
 
     def _phase_uv_seal(self) -> MobileOrchPhaseResult:
         started = datetime.now(timezone.utc).isoformat()
-        snap = {"run_id": self._run_id, "orchestration_id": self._orchestration_id, "mode": self.mode}
+        snap = {
+            "run_id": self._run_id,
+            "orchestration_id": self._orchestration_id,
+            "mode": self.mode,
+        }
         lick_sig = self._lick_sign(snap)
-        evidence = {"mode": self.mode, "uv_state": "SEALED", "lick_signature_sha256": lick_sig}
+        evidence = {
+            "mode": self.mode,
+            "uv_state": "SEALED",
+            "lick_signature_sha256": lick_sig,
+        }
         result = MobileOrchPhaseResult(
             phase=MobileOrchPhase.UV_SEAL.value,
             status=PhaseStatus.COMPLETED,
@@ -538,6 +565,7 @@ def execute(mode: str = "RECONCILE") -> Dict[str, Any]:
 
 if __name__ == "__main__":
     import sys
+
     _mode = sys.argv[1] if len(sys.argv) > 1 else "RECONCILE"
     result = execute(mode=_mode)
     print(json.dumps(result, indent=2))
