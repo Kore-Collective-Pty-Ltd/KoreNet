@@ -1,16 +1,14 @@
 import { spawnSync } from 'node:child_process';
 
-export const MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID =
-  'RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001';
+export const MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID =
+  'RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001';
 
 const NAMESPACE = 'korenet';
 const DEPLOYMENT = 'korenet-akskoreneet-microsoftfabric-integration';
 const CONTAINER = 'microsoftfabric-integration';
-const SOURCE_COMMIT = '444493d39ab82e17d925615d8d76376a65c35632';
-const TARGET_IMAGE =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:7c521f669610847fa02a57a08e597addd27fa10ae13ab757c786fc256020305e';
-const ROLLBACK_IMAGE =
-  'korenetsacr.azurecr.io/korenet/microsoftfabric-integration@sha256:c7d68ee0112459d945f7023256a0589e476f9d4ae497ea93caa5a002ef9415a0';
+const IMAGE_RE =
+  /^korenetsacr\.azurecr\.io\/korenet\/microsoftfabric-integration@sha256:[0-9a-f]{64}$/;
+const COMMIT_RE = /^[0-9a-f]{40}$/;
 const VERIFICATION_URLS = [
   'https://microsoftfabric-integration.korenet.cloud/health/live',
   'https://microsoftfabric-integration.korenet.cloud/health/ready',
@@ -68,11 +66,12 @@ function completed(
   correlationId: string,
   mode: 'DRY_RUN' | 'IDEMPOTENT' | 'APPLIED',
   detail: string,
+  targetImage: string,
 ): FabricRolloutResult {
   return {
     status: 'COMPLETED',
     exitCode: 0,
-    stdoutTail: JSON.stringify({ correlationId, mode, image: TARGET_IMAGE, detail }),
+    stdoutTail: JSON.stringify({ correlationId, mode, image: targetImage, detail }),
     stderrTail: '',
   };
 }
@@ -85,12 +84,18 @@ function validateParameters(parameters: Record<string, unknown>): string | null 
   if (parameters['namespace'] !== NAMESPACE) return `namespace must be ${NAMESPACE}`;
   if (parameters['deployment'] !== DEPLOYMENT) return `deployment must be ${DEPLOYMENT}`;
   if (parameters['container'] !== CONTAINER) return `container must be ${CONTAINER}`;
-  if (parameters['image'] !== TARGET_IMAGE) return `image must be ${TARGET_IMAGE}`;
-  if (parameters['sourceCommit'] !== SOURCE_COMMIT) {
-    return `sourceCommit must be ${SOURCE_COMMIT}`;
+  const image = parameters['image'];
+  if (typeof image !== 'string' || !IMAGE_RE.test(image)) {
+    return 'image must be an immutable korenetsacr microsoftfabric-integration sha256 digest';
   }
-  if (parameters['rollbackImage'] !== ROLLBACK_IMAGE) {
-    return `rollbackImage must be ${ROLLBACK_IMAGE}`;
+  const rollbackImage = parameters['rollbackImage'];
+  if (typeof rollbackImage !== 'string' || !IMAGE_RE.test(rollbackImage)) {
+    return 'rollbackImage must be an immutable korenetsacr microsoftfabric-integration sha256 digest';
+  }
+  if (image === rollbackImage) return 'image and rollbackImage must differ';
+  const sourceCommit = parameters['sourceCommit'];
+  if (typeof sourceCommit !== 'string' || !COMMIT_RE.test(sourceCommit)) {
+    return 'sourceCommit must be a full 40-character commit SHA';
   }
   if (parameters['rollbackOnFailure'] !== true) return 'rollbackOnFailure must be true';
   if (
@@ -164,7 +169,7 @@ function verifyPublicSurface(http: FabricHttpRunner): string | null {
       || ledger['currencyMismatchCount'] !== 0
       || ledger['latestBalanceMismatchCount'] !== 0
     ) {
-      return 'ledger response must prove non-empty Azure PostgreSQL reconciliation with zero mismatches';
+      return 'ledger response must prove non-empty Azure SQL reconciliation with zero mismatches';
     }
   } catch (error: unknown) {
     return `public response was invalid: ${error instanceof Error ? error.message : String(error)}`;
@@ -172,14 +177,14 @@ function verifyPublicSurface(http: FabricHttpRunner): string | null {
   return null;
 }
 
-function rollback(runner: FabricKubectlRunner): string {
-  const set = setImage(runner, ROLLBACK_IMAGE);
+function rollback(runner: FabricKubectlRunner, rollbackImage: string): string {
+  const set = setImage(runner, rollbackImage);
   if (set.status !== 0) return `rollback set-image failed: ${set.stderr || set.stdout}`;
   const rollout = waitForRollout(runner);
   if (rollout.status !== 0) return `rollback rollout failed: ${rollout.stderr || rollout.stdout}`;
   const current = readImage(runner);
-  return current.result.status === 0 && current.image === ROLLBACK_IMAGE
-    ? `rollback succeeded to ${ROLLBACK_IMAGE}`
+  return current.result.status === 0 && current.image === rollbackImage
+    ? `rollback succeeded to ${rollbackImage}`
     : `rollback image verification failed: got ${current.image || '<unreadable>'}`;
 }
 
@@ -188,43 +193,47 @@ function failAfterMutation(
   detail: string,
   runner: FabricKubectlRunner,
   output: string,
+  rollbackImage: string,
 ): FabricRolloutResult {
-  return failed(correlationId, `${detail}; ${rollback(runner)}`, output);
+  return failed(correlationId, `${detail}; ${rollback(runner, rollbackImage)}`, output);
 }
 
-export function dispatchMicrosoftFabricPostgresRolloutRunbook(
+export function dispatchMicrosoftFabricMssqlRolloutRunbook(
   correlationId: string,
   runbookId: string,
   parameters: Record<string, unknown>,
   kubectlRunner: FabricKubectlRunner = defaultKubectlRunner,
   httpRunner: FabricHttpRunner = defaultHttpRunner,
 ): FabricRolloutResult {
-  if (runbookId !== MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
+  if (runbookId !== MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID) {
     return failed(correlationId, 'runbookId is not permitted');
   }
   const invalid = validateParameters(parameters);
   if (invalid) return failed(correlationId, invalid);
+
+  const targetImage = parameters['image'] as string;
+  const rollbackImage = parameters['rollbackImage'] as string;
 
   const current = readImage(kubectlRunner);
   if (current.result.status !== 0) {
     return failed(correlationId, `failed to read current image: ${current.result.stderr}`);
   }
   if (
-    current.image !== ROLLBACK_IMAGE
-    && current.image !== TARGET_IMAGE
+    current.image !== rollbackImage
+    && current.image !== targetImage
   ) {
     return failed(correlationId, `refusing unexpected current image ${current.image}`);
   }
   if (parameters['dryRun'] === true || parameters['dry_run'] === true) {
-    return completed(correlationId, 'DRY_RUN', `current=${current.image}`);
+    return completed(correlationId, 'DRY_RUN', `current=${current.image}`, targetImage);
   }
 
-  if (current.image !== TARGET_IMAGE) {
-    const applied = setImage(kubectlRunner, TARGET_IMAGE);
+  if (current.image !== targetImage) {
+    const applied = setImage(kubectlRunner, targetImage);
     if (applied.status !== 0) return failed(correlationId, `set-image failed: ${applied.stderr}`);
     const rollout = waitForRollout(kubectlRunner);
     if (rollout.status !== 0) {
-      return failAfterMutation(correlationId, `target rollout failed: ${rollout.stderr}`, kubectlRunner, applied.stdout);
+      return failAfterMutation(correlationId, `target rollout failed: ${rollout.stderr}`, kubectlRunner, applied.stdout, rollbackImage);
     }
   } else {
     const rollout = waitForRollout(kubectlRunner);
@@ -232,31 +241,34 @@ export function dispatchMicrosoftFabricPostgresRolloutRunbook(
   }
 
   const deployed = readImage(kubectlRunner);
-  if (deployed.result.status !== 0 || deployed.image !== TARGET_IMAGE) {
+  if (deployed.result.status !== 0 || deployed.image !== targetImage) {
     return failAfterMutation(
       correlationId,
       `post-rollout image verification failed: got ${deployed.image || '<unreadable>'}`,
       kubectlRunner,
       deployed.result.stdout,
+      rollbackImage,
     );
   }
   const publicError = verifyPublicSurface(httpRunner);
   if (publicError) {
-    return failAfterMutation(correlationId, publicError, kubectlRunner, deployed.result.stdout);
+    return failAfterMutation(correlationId, publicError, kubectlRunner, deployed.result.stdout, rollbackImage);
   }
   const finalImage = readImage(kubectlRunner);
-  if (finalImage.result.status !== 0 || finalImage.image !== TARGET_IMAGE) {
+  if (finalImage.result.status !== 0 || finalImage.image !== targetImage) {
     return failAfterMutation(
       correlationId,
       `anti-reversion image verification failed: got ${finalImage.image || '<unreadable>'}`,
       kubectlRunner,
       finalImage.result.stdout,
+      rollbackImage,
     );
   }
 
   return completed(
     correlationId,
-    current.image === TARGET_IMAGE ? 'IDEMPOTENT' : 'APPLIED',
-    'Fabric live, readiness, and Azure PostgreSQL ledger checks passed',
+    current.image === targetImage ? 'IDEMPOTENT' : 'APPLIED',
+    'Fabric live, readiness, and Azure SQL ledger checks passed',
+    targetImage,
   );
 }

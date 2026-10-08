@@ -68,7 +68,8 @@ implementation:
   executionPreconditions:
     - executor image contains checksum-verified Helm v4.2.3
     - executor needs least-privilege cross-cluster RBAC for the bank-sbswszmb namespace
-    - SBS-scoped Workload Identity, PostgreSQL Entra principal (bank_sbswszmb / r_bank_sbswszmb), verified CBE/FSRA reference, TLS and client-CA bindings
+    - SBS-scoped Workload Identity, Azure SQL Entra principal (bank_sbswszmb / r_bank_sbswszmb), TLS and client-CA bindings
+    - CBE/FSRA licence reference is DEFERRED pending bank confirmation under KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001; shadow-mode rollout proceeds with bindings.sbs_eswatini.sarbLicenseReference omitted and the deployment renders bank.sarbLicense=UNVERIFIED-DEFERRED (owner amendment; non-shadow promotion remains blocked until a verified reference is supplied)
     - SBS-scoped API token Secret for the read-only bank server
     - SBS-scoped TLS certificate and client-CA Secrets for the mTLS gateway
     - dedicated production egress IPv4 for sbs.edge.korenet.cloud allocated and verified before production; shared UAT egress requires explicit approval

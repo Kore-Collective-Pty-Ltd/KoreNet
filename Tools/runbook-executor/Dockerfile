@@ -191,9 +191,9 @@ COPY config/runbooks/RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001.yaml 
 COPY Scripts/rb_koreoracle_repair_001.py ./Scripts/rb_koreoracle_repair_001.py
 COPY Scripts/rb_microsoft_fabric_e2e_001.py ./Scripts/rb_microsoft_fabric_e2e_001.py
 COPY config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml
-COPY Scripts/rb_ledgergraph_postgres_001.py ./Scripts/rb_ledgergraph_postgres_001.py
-COPY config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml ./config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml
-COPY db/migrations/2026_02_21_ledger_graph_materialization.sql ./db/migrations/2026_02_21_ledger_graph_materialization.sql
+COPY Scripts/rb_ledgergraph_mssql_001.py ./Scripts/rb_ledgergraph_mssql_001.py
+COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
+COPY db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql ./db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
 COPY infra/microsoft-fabric-integration/main.bicep ./infra/microsoft-fabric-integration/main.bicep
 COPY infra/microsoft-fabric-integration/main.bicepparam ./infra/microsoft-fabric-integration/main.bicepparam
 COPY infra/microsoft-fabric-integration/main.json ./infra/microsoft-fabric-integration/main.json
@@ -257,8 +257,10 @@ COPY Scripts/rb_unified_memory_brain_convergence_001.py ./Scripts/rb_unified_mem
 COPY Scripts/rb_mcp_golive_preflight_config_repair_001.py ./Scripts/rb_mcp_golive_preflight_config_repair_001.py
 COPY Scripts/rb_sa_bank_edge_images_build_001.py ./Scripts/rb_sa_bank_edge_images_build_001.py
 COPY Scripts/rb_sa_bank_edge_observers_rollout_001.py ./Scripts/rb_sa_bank_edge_observers_rollout_001.py
-COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py ./Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py
-COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py ./Scripts/rb_sa_bank_edge_postgres_infra_001.py
+COPY Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py ./Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py
+COPY Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py ./Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py
+COPY Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py ./Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py
+COPY Scripts/rb_sa_bank_edge_mssql_infra_001.py ./Scripts/rb_sa_bank_edge_mssql_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
 COPY Scripts/rb_korebank_payroll_images_build_001.py ./Scripts/rb_korebank_payroll_images_build_001.py
 COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
@@ -297,6 +299,12 @@ COPY Scripts/rb_standardbank_edge_letsencrypt_001.py ./Scripts/rb_standardbank_e
 COPY Scripts/execute_pnr_golive_route_repair_20260612.py Scripts/rb_fnb_kore_collective_account_pair_sync_001.py Scripts/rb_all_account_unification_orchestrator_001.py ./Scripts/
 FROM scratch AS runtime-payload-4
 WORKDIR /payload
+COPY Infrastructure/edge-nodes/terraform-mssql ./Infrastructure/edge-nodes/terraform-mssql
+COPY config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml
+COPY config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml ./config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml
+COPY config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml ./config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml
+COPY config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml
+COPY config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml ./config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml
 COPY Scripts/rb_prologis_tenant_provision_001.py ./Scripts/rb_prologis_tenant_provision_001.py
 COPY Scripts/rb_standardbank_credential_identity_provision_001.py ./Scripts/rb_standardbank_credential_identity_provision_001.py
 COPY Scripts/rb_investec_pb_secret_provision_001.py ./Scripts/rb_investec_pb_secret_provision_001.py
@@ -471,7 +479,6 @@ COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/bob-the-buil
 COPY config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml ./config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml
 COPY docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json ./docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
 COPY Infrastructure/edge-nodes/helm/korenet-edge ./Infrastructure/edge-nodes/helm/korenet-edge
-COPY Infrastructure/edge-nodes/terraform ./Infrastructure/edge-nodes/terraform
 COPY Infrastructure/edge-nodes/gateway ./Infrastructure/edge-nodes/gateway
 COPY EdgeNode.Service ./EdgeNode.Service
 COPY Tools/mcp-bank-server ./Tools/mcp-bank-server
@@ -484,8 +491,6 @@ COPY Infrastructure/edge-nodes/configs/nedbank.yaml ./Infrastructure/edge-nodes/
 COPY Infrastructure/edge-nodes/configs/bidvest.yaml ./Infrastructure/edge-nodes/configs/bidvest.yaml
 COPY config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml
 COPY config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml
-COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml
 COPY _all_employees_extracted.json ./_all_employees_extracted.json
 COPY infra/agent-registry/agents.yaml ./infra/agent-registry/agents.yaml
 COPY execute_global_vault_sync_and_pairing_release.py ./execute_global_vault_sync_and_pairing_release.py
