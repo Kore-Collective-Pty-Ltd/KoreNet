@@ -1,6 +1,6 @@
 # KoreReconcile.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -12,7 +12,7 @@
 | Family | KoreNet |
 | Path | `KoreReconcile.Tests` |
 | Files / size | 9 / 163513 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korereconcile.core, korereconcile.data, korereconcile.services |
 | Academy families | settlement-card-rails |
 | OmegaFinal mechanism | indexed-only |

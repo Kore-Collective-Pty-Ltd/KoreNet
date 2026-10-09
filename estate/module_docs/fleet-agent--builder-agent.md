@@ -1,12 +1,12 @@
 # builder-agent
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00107 |
+| Module ID | KORE-MOD-00106 |
 | Kind | fleet-agent |
 | Category | ai-agent |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/builder-agent.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00107` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00106` for the full
 evidence map backing every truth state above.
