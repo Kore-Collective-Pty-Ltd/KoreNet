@@ -3137,7 +3137,7 @@ for fname, data in outputs.items():
 with open(
     os.path.join(OUT, "module_completion_matrix.csv"), "w", newline="", encoding="utf-8"
 ) as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(
         ["moduleId", "name", "kind", "category"] + MATRIX_COLS + ["completionPct"]
     )
