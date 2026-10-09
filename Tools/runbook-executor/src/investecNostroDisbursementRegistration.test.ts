@@ -11,6 +11,9 @@ interface LegSpec {
   specPath: string;
   script: string;
   disableEnv: string;
+  sourceVaultId: string;
+  sourceNostroAccount: string;
+  sourcePairingId: string;
   beneficiaryAccount: string;
   beneficiaryBic: string;
   payeeIdentifier: string;
@@ -19,10 +22,14 @@ interface LegSpec {
 
 const LEGS: LegSpec[] = [
   {
+    // 2026-10-09 owner directive: this leg sources from Standard Bank treasury.
     runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
     script: 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777',
+    sourceVaultId: 'STANDBANK_ZAR_CORRIDOR',
+    sourceNostroAccount: '421058796',
+    sourcePairingId: 'PAIR-OMG777-SB-NOSTRO-001',
     beneficiaryAccount: '10277185279',
     beneficiaryBic: 'SBZAZAJJ',
     payeeIdentifier: 'BEN-SBZA-10277185279',
@@ -31,8 +38,11 @@ const LEGS: LegSpec[] = [
   {
     runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
-    script: 'Scripts/rb_stdbank_capitec_kore_collective_samos_001.py',
+    script: 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777',
+    sourceVaultId: 'kcsa_vault',
+    sourceNostroAccount: '50023258486',
+    sourcePairingId: 'PAIR-KCSA-INVESTEC-NOSTRO-58486',
     beneficiaryAccount: '1560706447',
     beneficiaryBic: 'CABLZAJJ',
     payeeIdentifier: 'SOV-CABLZAJJ-1560706447',
@@ -41,8 +51,11 @@ const LEGS: LegSpec[] = [
   {
     runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
-    script: 'Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py',
+    script: 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777',
+    sourceVaultId: 'kcsa_vault',
+    sourceNostroAccount: '50023258486',
+    sourcePairingId: 'PAIR-KCSA-INVESTEC-NOSTRO-58486',
     beneficiaryAccount: '63143136273',
     beneficiaryBic: 'FIRNZAJJ',
     payeeIdentifier: 'BEN-FNB-63143136273',
@@ -87,15 +100,19 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
         confirmationPhraseRequired: true,
         failClosed: true,
       });
-      expect(spec.scope.sourceNostroAccount).toBe('421058796');
-      expect(spec.scope.sourceVaultId).toBe('STANDBANK_ZAR_CORRIDOR');
-      expect(spec.scope.sourcePairingId).toBe('PAIR-OMG777-SB-NOSTRO-001');
+      expect(spec.scope.sourceNostroAccount).toBe(leg.sourceNostroAccount);
+      expect(spec.scope.sourceVaultId).toBe(leg.sourceVaultId);
+      expect(spec.scope.sourcePairingId).toBe(leg.sourcePairingId);
       expect(spec.scope.amount).toBe('7777777.77');
       expect(spec.scope.currency).toBe('ZAR');
       expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
       expect(spec.parties.destination.bic).toBe(leg.beneficiaryBic);
       expect(spec.settlementStack.rtn.railTerminationNode).toBe(leg.rtnNode);
+      expect(spec.settlementStack.mesh.plane).toBe('koremesh');
       expect(spec.settlementStack.qgmAnchor.chain).toBe('KoreChain');
+      expect(spec.ackWorkflow.preAckState).toBe('PRE_ACK');
+      expect(spec.ackWorkflow.ackStates).toContain('ACKNOWLEDGED');
+      expect(spec.ackWorkflow.ackRecordedAt).toBe('rail_sync_ledger.last_ack_at');
     },
   );
 
@@ -106,9 +123,10 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
       expect(src).toContain(`RUNBOOK = "${leg.runbookId}"`);
       expect(src).toContain('"beneficiaryAccount": "' + leg.beneficiaryAccount + '"');
       expect(src).toContain('"beneficiaryBic": "' + leg.beneficiaryBic + '"');
-      expect(src).toContain('"sourceVaultId": "STANDBANK_ZAR_CORRIDOR"');
-      expect(src).toContain('"sourceNostroAccount": "421058796"');
-      expect(src).toContain('PAIR-OMG777-SB-NOSTRO-001');
+      expect(src).toContain(`"sourceVaultId": "${leg.sourceVaultId}"`);
+      expect(src).toContain(`"sourceNostroAccount": "${leg.sourceNostroAccount}"`);
+      expect(src).toContain(leg.sourcePairingId);
+      expect(src).toContain('"ackStage": "PRE_ACK"');
       expect(src).toContain('"amount": "7777777.77"');
       expect(src).toContain("'INSTRUCTION_RECORDED'");
       expect(src).toContain("'PENDING_EVIDENCE'");
