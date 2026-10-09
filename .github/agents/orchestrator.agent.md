@@ -10,7 +10,7 @@ description: >
   supreme, every action LICK-signed / correlationId-tagged / revokable.
 model: auto
 version: v777
-tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreorchestrator-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
+tools: ['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'browser', 'todo', 'bob-mcp/*', 'control-plane-mcp/*', 'coordinator-mcp/*', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'graph-mcp/*', 'koreid-mcp/*', 'korenet-fleet-topology-mcp/*', 'koreorchestrator-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'runbook-mcp/*', 'sequential-thinking/*', 'verification-mcp/*']
 ---
 <!-- korenet:governance:v777 -->
 

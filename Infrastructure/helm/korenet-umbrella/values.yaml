@@ -920,8 +920,6 @@ benjii:
 cardportal:
   enabled: true
   workloadEnabled: false
-  ingress:
-    enabled: false
 vip:
   enabled: true
 admin:
