@@ -1,6 +1,7 @@
 # architecture drift baseline — accepted pre-existing findings.
 # This file may only SHRINK. A new key fails CI; a key here that no
 # longer matches also fails, so the list cannot silently rot.
+
 COMPONENT_LOST_CI_REFERENCE|.copilot/deploy-staging/adminportal/AdminPortal|admin-korenet-portal#0
 COMPONENT_LOST_CI_REFERENCE|ACB.Module|acb.module#0
 COMPONENT_LOST_CI_REFERENCE|AFRA.Module|afra.module#0
@@ -101,7 +102,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/alchemy-node-gateway|alchemy-node-gateway#0
 COMPONENT_LOST_CI_REFERENCE|Tools/jwt-issuance-service|jwt-issuance-service#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-blockchainmonitor-server|mcp-blockchainmonitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-churn-intelligence-server|mcp-churn-intelligence-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-compliance-server|mcp-compliance-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-control-plane-server|mcp-control-plane-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-cx-intelligence-server|mcp-cx-intelligence-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-devin-server|mcp-devin-server#0
@@ -117,7 +117,6 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-governance-server|mcp-governance-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-graph-server|mcp-graph-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreaudit-server|mcp-koreaudit-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-korehq-server|mcp-korehq-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreid-server|mcp-koreid-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-korenation-server|mcp-korenation-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-korenet-server|mcp-korenet-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreops-server|mcp-koreops-server#0
@@ -125,14 +124,12 @@ COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koreorchestrator-server|mcp-koreorchestrat
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-korerouter-server|mcp-korerouter-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-koretradex-server|mcp-koretradex-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-kors-server|mcp-kors-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-lickdashboard-server|mcp-lickdashboard-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-life-os-server|mcp-life-os-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-logicapps-server|mcp-logicapps-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-omniview-server|mcp-omniview-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-onboarding-server|mcp-onboarding-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-onekore-server|mcp-onekore-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-pnr-server|mcp-pnr-server#0
-COMPONENT_LOST_CI_REFERENCE|Tools/mcp-postgres-server|mcp-postgres-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-redis-server|mcp-redis-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-monitor-server|mcp-sentinel-monitor-server#0
 COMPONENT_LOST_CI_REFERENCE|Tools/mcp-sentinel-server|mcp-sentinel-server#0

@@ -1,6 +1,6 @@
 # artifacts
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T18:14:07.009491+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 

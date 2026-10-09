@@ -23,11 +23,13 @@ LIVE_PARAMETERS = (
     "microsoftfabric-integration.serviceAccount.workloadIdentityClientId="
     "153559a8-cfd1-4b80-b370-44b03a2ba721",
 )
+# korecard is deliberately disabled in the prod regional-scope values
+# (values-prod.yaml: korecard.enabled=false), so it cannot appear in the
+# live render; its source-level contracts are still pinned below.
 APPLY_BLOCKER_DEPLOYMENTS = (
     "bank-onboarding",
     "bank-onboarding-enhanced",
     "frontend-server",
-    "korecard",
 )
 STRATEGIC_REPLACE_SERVICE_TEMPLATES = (
     "charts/accounts-orchestrator/templates/service.yaml",
@@ -140,9 +142,9 @@ def live_umbrella_deployments() -> dict[str, dict]:
     }
 
     # The OMEGAFINAL REGIONAL SCOPE section added to values-prod.yaml on
-    # 2026-10-06 deliberately disables ~110 charts outside the payment
+    # 2026-10-06 deliberately disables ~118 charts outside the payment
     # lifecycle/assurance/mandated-portal scope, dropping the render from
-    # ~1434 documents to ~1000. The floor still trips on accidental further
+    # ~1434 documents to ~1016. The floor still trips on accidental further
     # template loss.
     assert len(tuple(document for document in documents if document)) >= 1000
     assert set(APPLY_BLOCKER_DEPLOYMENTS).issubset(deployments)

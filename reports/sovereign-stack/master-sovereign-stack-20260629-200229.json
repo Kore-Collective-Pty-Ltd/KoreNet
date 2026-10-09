@@ -155,7 +155,7 @@
           "redis-mcp",
           "devin-mcp",
           "foundry-toolkit-mcp",
-          "postgres-mcp",
+          "sql-mcp",
           "microsoft-sentinel"
         ],
         "servers": [
@@ -184,7 +184,7 @@
           "redis-mcp",
           "devin-mcp",
           "foundry-toolkit-mcp",
-          "postgres-mcp",
+          "sql-mcp",
           "microsoft-sentinel",
           "com.microsoft/azure",
           "microsoft/playwright-mcp",
@@ -304,8 +304,8 @@
             "reachable": true
           },
           {
-            "url": "https://mcp-postgres.korenet.cloud/mcp",
-            "name": "postgres-mcp",
+            "url": "https://mcp-sql.korenet.cloud/mcp",
+            "name": "sql-mcp",
             "statusCode": 503,
             "reachable": true
           },

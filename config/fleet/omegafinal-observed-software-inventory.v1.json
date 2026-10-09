@@ -598534,14 +598534,14 @@
    "name": "mcp-postgres",
    "className": "nginx",
    "hosts": [
-    "mcp-postgres.korenet.cloud"
+    "mcp-sql.korenet.cloud"
    ],
    "tlsHosts": [
-    "mcp-postgres.korenet.cloud"
+    "mcp-sql.korenet.cloud"
    ],
    "routes": [
     {
-     "host": "mcp-postgres.korenet.cloud",
+     "host": "mcp-sql.korenet.cloud",
      "path": "/",
      "pathType": "Prefix",
      "service": "mcp-postgres",
@@ -610039,5 +610039,5 @@
    "context": "belgiumcentral"
   }
  ],
- "payloadSha256": "6f2dd021edfd7f091ec43accbbe6e657b48b0c5639199b741b0ae857f83325c2"
+ "payloadSha256": "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269"
 }

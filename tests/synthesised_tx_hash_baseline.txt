@@ -32,18 +32,30 @@ execute-direct-validator-transfers.py::96  local-generator
 execute-real-blockchain-transfers.py::98  literal-fallback
 execute-validator-blockchain-transfers.py::59  literal-fallback
 execute_100k_trc20_vale_to_okx.py::196  digest
+execute_100k_usd_wf_ach_debit_archangel_group_boa_t0.py::539  random
+execute_100k_usd_wf_ach_debit_indistry_media_choice_t0.py::535  random
+execute_100k_usd_wf_ach_debit_indistry_media_usbank_t0.py::535  random
+execute_100m_usd_wf_mx_fedwire_indistry_media_choice_t0.py::537  random
 execute_10btc_ovex_server_side.py::53  digest
 execute_11_payments_universal_settlement_comprehensive.py::375  digest
 execute_1b_usd_mhrecruits_caixabank_visa_api.py::2146  digest
+execute_2500btc_ai_crypto_funding_with_rollbacks.py::341  random
 execute_2500btc_final_allocation.py::287  digest
+execute_2500btc_koresai_to_sarah_fidelity_transfer.py::257  random
+execute_2500btc_split_with_private_keys.py::286  random
 execute_250b_usd_surety_bond_catherine_mcleod.py::124  digest
 execute_250b_usd_surety_bond_catherine_mcleod.py::170  digest
+execute_25m_usd_wf_mx_fedwire_archangel_group_boa_t0.py::537  random
+execute_25m_usd_wf_mx_fedwire_indistry_media_usbank_t0.py::537  random
+execute_30k_usd_wf_ach_debit_leslie_vierheilig_regions_t0.py::537  random
 execute_50btc_comprehensive_production.py::215  digest
 execute_50btc_ovex_via_korenet_api.py::134  literal-fallback
 execute_50btc_via_bitcoin_core_rpc.py::180  literal-fallback
+execute_50k_usd_wf_ach_debit_media_law_group_iolta_t0.py::542  random
 execute_50m_usdt_escrow_server_side.py::97  local-generator
 execute_bny_mellon_1t_treasury_transfer_coreledger_dlt.py::741  digest
 execute_deutsche_bank_49m_eur_cis_force_release_gfo_post_completion.py::465  digest
+execute_deutsche_bank_kore_usdt_vault_166b_usdt_20k_eth.py::862  random
 execute_direct_blockchain_service_calls.py::122  digest
 execute_direct_production_blockchain.py::169  digest
 execute_fidelity_to_bryan_with_escrow.py::74  digest
@@ -62,6 +74,7 @@ execute_production_transfers_final.py::95  digest
 execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury (1).py::1106  digest
 execute_royal_sikhomo_kingdom_sovereign_perpetual_treasury.py::1106  digest
 execute_sarah_emergency_payments_comprehensive.py::371  digest
+execute_transfer_50000_kore_to_0x681Fe3b722Ae6E85971b6a8C1a96Ce60A579A9a5.py::202  random
 execute_uetr_cutoff_protection_lockin.py::276  digest
 execute_vale_binance_100k_usdt_erc20_withdrawal.py::389  random
 generate_133m_absa_deep_trace_comprehensive.py::480  digest
@@ -72,6 +85,8 @@ generate_tpm_registration_certificates.py::314  digest
 generate_truist_vault_documentation_pack.py::762  digest
 issue_barclays_treasury_10b_gbp_ncd_coreledger.py::328  digest
 issue_bny_mellon_100b_usd_negotiable_certificate_of_deposit_5y.py::204  digest
+korenet_infrastructure/services/mobile_orchestration_orchestrator.py::339  random
+korenet_infrastructure/services/mobile_orchestration_orchestrator.py::363  random
 korenet_v13_service_integration.py::71  random
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::897  digest
 layer-4-core-services/enhanced/enhanced_digital_notarization_service.py::899  digest

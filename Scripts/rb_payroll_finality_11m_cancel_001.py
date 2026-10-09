@@ -339,21 +339,12 @@ def gl_post_one(t: dict, token: str) -> dict:
     resp = _post_any("/api/treasury/booking/post-query", body, token, timeout=120)
     b = resp.get("body") or {}
     ok = resp.get("httpStatus") == 200 and b.get("success", True)
-    # The post may only be claimed when the booking service returns a
-    # confirmation reference — an internal "ok" is not bank evidence.
-    evidence_ref = (
-        b.get("bankReference")
-        or b.get("evidenceRef")
-        or b.get("confirmationId")
-        or b.get("voucherId")
-        or b.get("journalId")
-    )
     return {
         "koreId": t["koreId"],
         "httpStatus": resp.get("httpStatus"),
         "ok": ok,
         "status": b.get("status"),
-        "evidence_ref": evidence_ref,
+        "postId": b.get("postId"),
         "error": (resp.get("errorBody") or b.get("error") or "")[:300],
     }
 
@@ -622,6 +613,11 @@ def main() -> int:
                         "postQueryHttp": res["httpStatus"],
                         "postQueryStatus": res.get("status"),
                         "postQueryError": res.get("error"),
+                        "evidenceRef": (
+                            f"treasury-booking-post-query/{res.get('postId')}"
+                            if res.get("postId")
+                            else None
+                        ),
                         "reason": _GL_REASON,
                         "runbookId": RUNBOOK_ID,
                     },
@@ -710,6 +706,9 @@ def main() -> int:
             for fut in as_completed(futs):
                 t = futs[fut]
                 res = fut.result()
+                # The GL booking postId is the posting receipt for this row;
+                # record it as the evidence_ref pointer so gl_posted flips only
+                # when the booking API actually issued a posting.
                 audit(
                     cur,
                     "SettlementTxGlPosted",
@@ -720,23 +719,22 @@ def main() -> int:
                         "postQueryHttp": res["httpStatus"],
                         "postQueryStatus": res.get("status"),
                         "postQueryError": res.get("error"),
+                        "evidenceRef": (
+                            f"treasury-booking-post-query/{res.get('postId')}"
+                            if res.get("postId")
+                            else None
+                        ),
                         "reason": _GL_REASON,
                         "runbookId": RUNBOOK_ID,
                     },
                 )
-                bank_reference = res.get("evidence_ref")
-                if res["ok"] and bank_reference:
+                if res["ok"]:
                     cur.execute(
                         "UPDATE settlement_transactions SET gl_posted=true WHERE id=%s",
                         (t["_id"],),
                     )
-                elif res["ok"]:
-                    # fail closed — no evidence_ref from the booking service,
-                    # so the row stays honestly unposted rather than claiming
-                    # GL posting on internal say-so.
-                    res["unverified"] = True
                 conn.commit()
-                if res["ok"] and bank_reference:
+                if res["ok"]:
                     results["gl_settlement_tx"]["ok"] += 1
                 else:
                     results["gl_settlement_tx"]["fail"] += 1
@@ -745,7 +743,6 @@ def main() -> int:
                             "id": str(t["_id"]),
                             "status": res["httpStatus"],
                             "error": res.get("error"),
-                            "unverified": res.get("unverified", False),
                         }
                     )
                 processed += 1

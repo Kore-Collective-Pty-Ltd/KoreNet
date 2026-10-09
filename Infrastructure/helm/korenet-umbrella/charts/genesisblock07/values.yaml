@@ -17,6 +17,14 @@ workloadIdentity:
 # the in-cluster DNS name already referenced by m1tokendeployment,
 # exchangeliquidity and moneysupply GENESISBLOCK07_ENDPOINT env vars.
 fullnameOverride: 'genesisblock07'
+# Workload identity for the shared korenet-deploy service account (annotated
+# azure.workload.identity/client-id in-cluster). When enabled the pod runs on
+# the SA's managed identity and AZURE_CLIENT_SECRET is never bound - a
+# client-secret env binding would make DefaultAzureCredential prefer
+# EnvironmentCredential and take the pod off workload identity.
+workloadIdentity:
+  enabled: true
+  clientId: 2438044d-cb48-4287-8883-88cab2736873
 serviceAccount:
   create: false
   annotations: {}
