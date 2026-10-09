@@ -11,6 +11,10 @@ import struct
 import subprocess
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 NS = "default"
 SECRET = "korenet-sql-connection"
@@ -93,6 +97,7 @@ def main() -> int:
     now = datetime.now(timezone.utc).isoformat()
     updated = 0
     with conn.cursor() as cur:
+        require_autonomy(cur, "annotate_rail_dispatch_outcome", dialect="mssql")
         for uetr, (bic, rail_pid) in OUTCOMES.items():
             cur.execute(
                 "SELECT Metadata FROM fabric.TreasuryTransfers WHERE TransferId=?", uetr
