@@ -4,7 +4,7 @@ Walks the accessible KoreNet repository and emits one :class:`ModuleRecord`
 per discovered component.  Only *observed* facts are recorded (paths, file
 presence, metadata read from manifests); nothing is inferred about behaviour.
 
-Every record receives a stable ``KORE-MODULE-…`` identity derived from its
+Every record receives a stable ``KOREACADEMY-MODULE-…`` identity derived from its
 category and repository-relative path, so repeated runs yield the same IDs.
 """
 
@@ -115,7 +115,7 @@ def make_module_id(category: str, rel_path: str) -> str:
     digest = hashlib.sha1(
         f"{category}:{rel_path.replace(os.sep, '/').lower()}".encode("utf-8")
     ).hexdigest()
-    return "KORE-MODULE-" + abbr + "-" + digest[:10].upper()
+    return f"KOREACADEMY-MODULE-{abbr}-{digest[:10].upper()}"
 
 
 def _rel(root: str, path: str) -> str:

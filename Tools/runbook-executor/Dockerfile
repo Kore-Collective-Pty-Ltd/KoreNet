@@ -379,6 +379,7 @@ COPY Scripts/ ./Scripts/
 COPY runbooks/ ./runbooks/
 COPY config/runbooks/ ./config/runbooks/
 
+# Stage 1e: explicit per-runbook payload registration
 FROM scratch AS runtime-payload-5
 WORKDIR /payload
 COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
@@ -408,8 +409,8 @@ COPY Scripts/verify_emp001_january_payroll_runbook.py ./Scripts/verify_emp001_ja
 COPY runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py ./runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
 COPY runbooks/RB-STRIPE-CARD-ISSUING-001.py ./runbooks/RB-STRIPE-CARD-ISSUING-001.py
 COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml
-# Stage 2: Runtime
 
+# Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime
 ARG SOURCE_SHA
 ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}

@@ -15,6 +15,9 @@ spec:
   template:
     metadata:
       labels: {{ include "genesisblock07.selectorLabels" . | nindent 8 }}
+      {{- if .Values.workloadIdentity.enabled }}
+        azure.workload.identity/use: "true"
+      {{- end }}
       {{- with .Values.podAnnotations }}
       annotations:
         {{- toYaml . | nindent 8 }}
