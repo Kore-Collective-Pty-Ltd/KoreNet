@@ -30,6 +30,47 @@ os.makedirs(OUT, exist_ok=True)
 NOW = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
 # ---------------------------------------------------------------------------
+# Canonical file view: the committed git index.
+#
+# The drift gate regenerates estate/ on a Linux runner and diffs it against
+# the committed artifacts, so discovery must describe the *repository*, not
+# whichever worktree happened to run the generator. A filesystem walk is not
+# reproducible across platforms: case-divergent directories (KoreNet-umbrella
+# vs korenet-umbrella) merge on Windows but not Linux, CRLF checkouts inflate
+# sizes, and untracked build outputs leak into counts. INDEX maps each
+# tracked path (lowercased) to its canonical index path and blob size, which
+# is byte-identical on every platform.
+# ---------------------------------------------------------------------------
+
+import subprocess as _sp
+
+_INDEX: dict = {}
+try:
+    _raw = _sp.run(
+        ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        timeout=120,
+    ).stdout
+    for _rec in _raw.split(b"\0"):
+        if not _rec:
+            continue
+        _meta, _, _p = _rec.partition(b"\t")
+        _parts = _meta.split()
+        if len(_parts) >= 4 and _parts[1] == b"blob":
+            _cp = _p.decode("utf-8", "surrogateescape")
+            _INDEX.setdefault(_cp.lower(), (_cp, int(_parts[3])))
+except (OSError, _sp.SubprocessError):
+    _INDEX = {}
+
+
+def _tracked(rel):
+    """Canonical (index_path, blob_size) for a repo-relative path, or None."""
+    return _INDEX.get(rel.replace("\\", "/").lower())
+
+
+# ---------------------------------------------------------------------------
 # Stable-output writes
 #
 # The drift gate (estate-registry-check.yml) diffs estate/ byte-for-byte after
@@ -623,6 +664,10 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
             rel = os.path.relpath(full, ROOT).replace("\\", "/")
         except ValueError:
             continue
+        tracked = _tracked(rel)
+        if tracked is None:
+            continue  # untracked worktree artifact — not part of the committed estate
+        rel, size = tracked
         stats["files_walked"] += 1
         bucket = unit_of(rel)
         if not bucket:
@@ -633,10 +678,6 @@ for dirpath, dirnames, filenames in os.walk(ROOT):
             continue
         if kind == "workflow":
             continue
-        try:
-            size = os.path.getsize(full)
-        except OSError:
-            size = -1
         if kind == "topfile":
             ext = os.path.splitext(fn)[1].lower()
             top_files[ext] += 1
@@ -744,11 +785,14 @@ PROJREF = re.compile(r'ProjectReference\s+Include="([^"]+)"', re.I)
 CHART_DEP = re.compile(r"-\s*name:\s*([A-Za-z0-9_.-]+)")
 
 for key, rel in SIGNAL_FILES:
-    full = os.path.join(ROOT, rel)
+    tracked = _tracked(rel)
+    if tracked is None:
+        continue
+    rel, size = tracked
+    if size > 400_000:
+        continue
     try:
-        if os.path.getsize(full) > 400_000:
-            continue
-        with open(full, encoding="utf-8", errors="replace") as f:
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
             text = f.read().lower()
     except OSError:
         continue
@@ -1307,10 +1351,12 @@ def _scan_sample_sigs(key_u):
         if not rel.lower().endswith(CODE_SAMPLE_EXT):
             continue
         try:
-            full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            tracked = _tracked(rel)
+            if tracked is None or tracked[1] > 200_000:
                 continue
-            with open(full, encoding="utf-8", errors="replace") as f:
+            with open(
+                os.path.join(ROOT, tracked[0]), encoding="utf-8", errors="replace"
+            ) as f:
                 hits |= _source_signals(f.read().lower())
         except OSError:
             continue
@@ -1349,10 +1395,12 @@ def _deep_scan_sigs(key_u):
     cands.sort(key=lambda f: _SCAN_PRI.index(os.path.splitext(f)[1].lower()))
     for rel in cands:
         try:
-            full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            tracked = _tracked(rel)
+            if tracked is None or tracked[1] > 200_000:
                 continue
-            with open(full, encoding="utf-8", errors="replace") as f:
+            with open(
+                os.path.join(ROOT, tracked[0]), encoding="utf-8", errors="replace"
+            ) as f:
                 hits |= _source_signals(f.read().lower())
         except OSError:
             continue
@@ -1950,20 +1998,18 @@ estate_files = []
 for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
     dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
     for fn in fns:
-        estate_files.append(
-            os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
-        )
+        rel = os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
+        tracked = _tracked(rel)
+        if tracked is not None:
+            estate_files.append((tracked[0], tracked[1]))
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
-for rel in estate_files:
+for rel, size in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
-    try:
-        estate_size += os.path.getsize(os.path.join(ROOT, rel))
-    except OSError:
-        pass
+    estate_size += size
 for rel in estate_py:
     if rel not in syntax_results:
         try:
@@ -1995,7 +2041,7 @@ emit(
         "mdCount": estate_exts.get(".md", 0),
         "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
         "solFiles": [],
-        "sample": sorted(estate_files)[:40],
+        "sample": sorted(rel for rel, _ in estate_files)[:40],
         "pyFiles": estate_py,
     },
 )
