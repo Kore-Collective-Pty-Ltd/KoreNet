@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-09T18:14:07.009491+00:00",
+ "generated": "2026-10-09T19:39:14.112521+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -63324,7 +63324,7 @@
    "category": "utility",
    "family": null,
    "files": 1493,
-   "sizeBytes": 18712572,
+   "sizeBytes": 18714385,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
@@ -86672,18 +86672,18 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1124,
-   "sizeBytes": 91981236,
+   "files": 191,
+   "sizeBytes": 48760285,
    "sourceExtCounts": {
     "": 1,
+    ".md": 8,
     ".txt": 1,
-    ".json": 187,
-    ".md": 929,
-    ".csv": 1,
-    ".log": 1,
+    ".json": 175,
     ".sql": 2,
     ".db": 1,
-    ".py": 1
+    ".pyc": 1,
+    ".py": 1,
+    ".log": 1
    },
    "buildManifests": [],
    "projectRefs": [],
@@ -86719,7 +86719,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 929
+     "mdFiles": 8
     },
     "ACADEMY_COVERED": {
      "families": [

@@ -108,9 +108,9 @@ def _write_json_stable(path, data):
             and _strip_volatile(old) == _strip_volatile(data)
         ):
             return
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
-        f.write("\n")
+    payload = json.dumps(data, indent=1) + "\n"
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(payload)
 
 
 def _write_doc_stable(path, content):
@@ -122,7 +122,7 @@ def _write_doc_stable(path, content):
             old = None
         if old is not None and _ISO_TS_RE.sub("", old) == _ISO_TS_RE.sub("", content):
             return
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="") as f:
         f.write(content)
 
 
@@ -1991,17 +1991,35 @@ for rel in sorted(root_scripts):
 # generated docs would dwarf every real unit) but it is still a registered
 # module: it carries executable sources, a test suite (estate/tests), docs,
 # and is deep-indexed in generated_unit_audit_index.json. Emit a curated
-# module entry so the registry records the tooling itself, not just its
-# outputs. Python files are compile()ed here for real before SYNTAX_VERIFIED
-# is asserted.
-estate_files = []
-for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
-    dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
-    for fn in fns:
-        rel = os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
-        tracked = _tracked(rel)
-        if tracked is not None:
-            estate_files.append((tracked[0], tracked[1]))
+# module entry so the registry records the tooling itself, not its outputs.
+#
+# Files this script writes into estate/ are excluded from the inventory:
+# they change on every real regeneration, so counting them would make the
+# unit a lagging mirror of its own outputs — a diff the drift gate could
+# never clear. The unit therefore catalogs only inputs and tooling.
+ESTATE_OUTPUT_PREFIXES = ("estate/module_docs/",)
+ESTATE_OUTPUT_FILES = {
+    "estate/korenet_module_registry.json",
+    "estate/korenet_dependency_graph.json",
+    "estate/kore_academy_course_catalog.json",
+    "estate/kore_academy_exam_catalog.json",
+    "estate/kore_academy_certification_catalog.json",
+    "estate/kore_academy_certification_graph.json",
+    "estate/omega_full_capability_manifest.json",
+    "estate/omega_final_convergence_manifest.json",
+    "estate/master_quantum_sovereign_global_audit.json",
+    "estate/module_completion_matrix.json",
+    "estate/module_completion_matrix.csv",
+    "estate/estate_gap_register.json",
+    "estate/korenet_universal_estate_manifest.json",
+}
+estate_files = sorted(
+    (p, s)
+    for p, s in _INDEX.values()
+    if p.startswith("estate/")
+    and p not in ESTATE_OUTPUT_FILES
+    and not p.startswith(ESTATE_OUTPUT_PREFIXES)
+)
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
@@ -2037,11 +2055,11 @@ emit(
         "hasDockerfile": False,
         "hasK8s": False,
         "hasChart": False,
-        "hasReadme": os.path.isfile(os.path.join(ROOT, "estate/README.md")),
+        "hasReadme": "estate/readme.md" in _INDEX,
         "mdCount": estate_exts.get(".md", 0),
-        "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
+        "hasTestsDir": any(p.startswith("estate/tests/") for p, _ in estate_files),
         "solFiles": [],
-        "sample": sorted(rel for rel, _ in estate_files)[:40],
+        "sample": [rel for rel, _ in estate_files[:40]],
         "pyFiles": estate_py,
     },
 )
