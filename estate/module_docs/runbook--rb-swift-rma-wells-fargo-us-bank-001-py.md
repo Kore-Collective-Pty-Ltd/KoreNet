@@ -1,12 +1,12 @@
 # RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T18:14:07.009491+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06467 |
+| Module ID | KORE-MOD-06468 |
 | Kind | runbook |
 | Category | banking |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06467` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06468` for the full
 evidence map backing every truth state above.
