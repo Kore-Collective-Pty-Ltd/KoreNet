@@ -22,8 +22,8 @@
     { "id": "ATA-7", "when": "crossDomain access (tool domain != agent domain) without bridgingCertification", "then": "FLAG_REVIEW" }
   ],
   "tests": [
-    { "id": "T-ATA-ALLOW-1", "name": "read-only tool in scope", "given": { "tool": "postgres-mcp/*", "agentTools": ["postgres-mcp/*"], "toolClass": "READ_ONLY" }, "expect": "ALLOW" },
-    { "id": "T-ATA-DENY-1", "name": "undeclared tool", "given": { "tool": "bank-mcp/*", "agentTools": ["postgres-mcp/*"] }, "expect": "DENY", "rule": "ATA-1" },
+    { "id": "T-ATA-ALLOW-1", "name": "read-only tool in scope", "given": { "tool": "sql-mcp/*", "agentTools": ["sql-mcp/*"], "toolClass": "READ_ONLY" }, "expect": "ALLOW" },
+    { "id": "T-ATA-DENY-1", "name": "undeclared tool", "given": { "tool": "bank-mcp/*", "agentTools": ["sql-mcp/*"] }, "expect": "DENY", "rule": "ATA-1" },
     { "id": "T-ATA-DENY-2", "name": "uncertified agent + FINANCIAL tool", "given": { "tool": "payments-mcp/*", "toolClass": "FINANCIAL", "agentTools": ["payments-mcp/*"], "certification": "UNCERTIFIED" }, "expect": "DENY", "rule": "ATA-2" },
     { "id": "T-ATA-DENY-3", "name": "no KORS + SECURITY_CRITICAL", "given": { "tool": "sanctions-mcp/*", "toolClass": "SECURITY_CRITICAL", "agentTools": ["sanctions-mcp/*"], "korsApproved": false, "certification": "SOVEREIGN_CERTIFIED" }, "expect": "DENY", "rule": "ATA-4" },
     { "id": "T-ATA-BOUNDARY-1", "name": "sovereign agent + FINANCIAL + KORS", "given": { "tool": "treasury-mcp/*", "toolClass": "FINANCIAL", "agentTools": ["treasury-mcp/*"], "korsApproved": true, "certification": "SOVEREIGN_CERTIFIED" }, "expect": "ALLOW_WITH_CONTROLS" },

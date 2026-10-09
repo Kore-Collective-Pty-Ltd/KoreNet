@@ -624,7 +624,7 @@ liveIntegrations:
     services:
       - korenet-mcp      # korenet_* observability tools (settlement, fleet, SLA)
       - graph-mcp        # Teams alerting + subscription inspection fleet-wide; mail/subscription mutations remain gated
-      - postgres-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
+      - sql-mcp     # postgres.query/listSchemas/listTables/describeTable (read-only)
       - github-mcp       # github_getRepo/listPullRequests/listIssues/listWorkflowRuns (read-only)
       - devin-mcp        # devin.getSession (read-only); devin.createSession/postMessage stay gated
       - workiq-teams-mcp   # Work IQ Teams MCP Server - Microsoft Teams integration (korenet.tools/workiq_teams)
@@ -857,7 +857,7 @@ liveIntegrations:
     credentialSource: github-app-installation-token
   postgres:
     role: persistence (read-only over MCP)
-    mcp: postgres-mcp
+    mcp: sql-mcp
     tools: [postgres.query, postgres.listSchemas, postgres.listTables, postgres.describeTable]
     credentialSource: key-vault   # KORENET_PG_CONNECTION_STRING, never inline
   dataFabric:
@@ -904,7 +904,7 @@ liveIntegrations:
     # driven over (read/observe everywhere; irreversible action stays gated):
     boundAlongside:
       - github            # source + CI + PRs (github-mcp)
-      - postgres          # persistence (read-only via postgres-mcp)
+      - postgres          # persistence (read-only via sql-mcp)
       - entra             # identity + RBAC (workload identity)
       - m365              # Microsoft 365 / Graph (Teams + ops mailbox)
       - copilot           # Copilot / Foundry hosted agents

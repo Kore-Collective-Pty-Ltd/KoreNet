@@ -4,6 +4,7 @@ import importlib.util
 import json
 import logging
 import os
+import re
 import sys
 import types
 from datetime import datetime, timezone
@@ -492,8 +493,9 @@ def test_notification_retry_and_partial_delivery(
 def test_operational_registration_and_sql_schema_compatibility():
     source = (ROOT / "app.py").read_text(encoding="utf-8")
     ast.parse(source)
-    compact = "".join(source.split())
-    assert "register_operational_forms(app,_admin_request_submit" in compact
+    assert re.search(
+        r"register_operational_forms\(\s*app,\s*_admin_request_submit", source
+    )
     for column in ("correlation_id", "source", "tags", "sla_due_at", "created_by"):
         assert (
             column
