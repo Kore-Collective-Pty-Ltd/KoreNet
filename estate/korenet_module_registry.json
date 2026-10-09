@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-09T22:19:57.758219+00:00",
+ "generated": "2026-10-09T23:37:31.916125+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -591792,7 +591792,7 @@
    "category": "test",
    "family": null,
    "files": 774,
-   "sizeBytes": 10755641,
+   "sizeBytes": 10754319,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
