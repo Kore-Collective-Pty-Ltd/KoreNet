@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install generator deps
+        run: pip install "pyyaml>=6.0"
+
       - name: Regenerate estate manifests
         run: python Scripts/build_universal_estate.py
 

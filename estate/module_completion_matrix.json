@@ -1,6 +1,6 @@
 {
  "schema": "korenet.module-completion-matrix/v1",
- "generated": "2026-10-08T18:53:52.230387+00:00",
+ "generated": "2026-10-08T21:43:15.429519+00:00",
  "columns": [
   "source",
   "build",
@@ -1586,29 +1586,6 @@
   },
   {
    "moduleId": "KORE-MOD-00069",
-   "name": "bank_docs_output",
-   "kind": "artifact-bundle",
-   "category": "banking",
-   "source": true,
-   "build": null,
-   "deployConfig": null,
-   "deployed": null,
-   "connected": null,
-   "tests": null,
-   "docs": false,
-   "academy": null,
-   "exam": null,
-   "certification": null,
-   "observable": null,
-   "secured": null,
-   "audit": false,
-   "ci": null,
-   "omegaFull": true,
-   "omegaFinal": true,
-   "completionPct": 80.0
-  },
-  {
-   "moduleId": "KORE-MOD-00070",
    "name": "bsuki_advanced_integration",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -1631,7 +1608,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00071",
+   "moduleId": "KORE-MOD-00070",
    "name": "capitec_nkeza_100m_payment_documentation",
    "kind": "artifact-bundle",
    "category": "payment",
@@ -1654,7 +1631,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00072",
+   "moduleId": "KORE-MOD-00071",
    "name": "capitec_usdt_transfer_documentation_20251005",
    "kind": "artifact-bundle",
    "category": "payment",
@@ -1677,7 +1654,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00073",
+   "moduleId": "KORE-MOD-00072",
    "name": "certification",
    "kind": "artifact-bundle",
    "category": "academy-training",
@@ -1700,7 +1677,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00074",
+   "moduleId": "KORE-MOD-00073",
    "name": "documents",
    "kind": "artifact-bundle",
    "category": "documentation",
@@ -1723,7 +1700,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00075",
+   "moduleId": "KORE-MOD-00074",
    "name": "evidence",
    "kind": "artifact-bundle",
    "category": "audit",
@@ -1746,7 +1723,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00076",
+   "moduleId": "KORE-MOD-00075",
    "name": "fnb_299m_forensic_deep_dive",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -1769,7 +1746,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00077",
+   "moduleId": "KORE-MOD-00076",
    "name": "gbcc_audit",
    "kind": "artifact-bundle",
    "category": "audit",
@@ -1792,7 +1769,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00078",
+   "moduleId": "KORE-MOD-00077",
    "name": "github_issues",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -1815,7 +1792,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00079",
+   "moduleId": "KORE-MOD-00078",
    "name": "institutional_vaults",
    "kind": "artifact-bundle",
    "category": "vault-custody",
@@ -1838,7 +1815,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00080",
+   "moduleId": "KORE-MOD-00079",
    "name": "kip_resync_all_payments",
    "kind": "artifact-bundle",
    "category": "payment",
@@ -1861,7 +1838,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00081",
+   "moduleId": "KORE-MOD-00080",
    "name": "korenet-aks-infra",
    "kind": "artifact-bundle",
    "category": "infrastructure",
@@ -1884,7 +1861,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00082",
+   "moduleId": "KORE-MOD-00081",
    "name": "korenet-env",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -1907,7 +1884,7 @@
    "completionPct": 80.0
   },
   {
-   "moduleId": "KORE-MOD-00083",
+   "moduleId": "KORE-MOD-00082",
    "name": "korenet-orchestration",
    "kind": "artifact-bundle",
    "category": "workflow-automation",
@@ -1930,7 +1907,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00084",
+   "moduleId": "KORE-MOD-00083",
    "name": "migration-plan",
    "kind": "artifact-bundle",
    "category": "data",
@@ -1953,7 +1930,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00085",
+   "moduleId": "KORE-MOD-00084",
    "name": "payment_confirmations",
    "kind": "artifact-bundle",
    "category": "payment",
@@ -1976,7 +1953,7 @@
    "completionPct": 80.0
   },
   {
-   "moduleId": "KORE-MOD-00086",
+   "moduleId": "KORE-MOD-00085",
    "name": "pipelines",
    "kind": "artifact-bundle",
    "category": "workflow-automation",
@@ -1999,7 +1976,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00087",
+   "moduleId": "KORE-MOD-00086",
    "name": "policy",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2022,7 +1999,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00088",
+   "moduleId": "KORE-MOD-00087",
    "name": "postman-collections",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2045,7 +2022,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00089",
+   "moduleId": "KORE-MOD-00088",
    "name": "production_audit_2025_10_17",
    "kind": "artifact-bundle",
    "category": "audit",
@@ -2068,7 +2045,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00090",
+   "moduleId": "KORE-MOD-00089",
    "name": "remediation",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2091,7 +2068,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00091",
+   "moduleId": "KORE-MOD-00090",
    "name": "reports",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2114,7 +2091,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00092",
+   "moduleId": "KORE-MOD-00091",
    "name": "run-artifacts",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2137,7 +2114,7 @@
    "completionPct": 80.0
   },
   {
-   "moduleId": "KORE-MOD-00093",
+   "moduleId": "KORE-MOD-00092",
    "name": "schemas",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2160,7 +2137,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00094",
+   "moduleId": "KORE-MOD-00093",
    "name": "vantonder_payments_t0",
    "kind": "artifact-bundle",
    "category": "payment",
@@ -2183,7 +2160,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00095",
+   "moduleId": "KORE-MOD-00094",
    "name": "welcome_fidelity",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2206,7 +2183,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00096",
+   "moduleId": "KORE-MOD-00095",
    "name": "welcome_gustavo",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2229,7 +2206,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00097",
+   "moduleId": "KORE-MOD-00096",
    "name": "welcome_jpmorgan",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2252,7 +2229,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00098",
+   "moduleId": "KORE-MOD-00097",
    "name": "welcome_pack_eddy",
    "kind": "artifact-bundle",
    "category": "platform",
@@ -2275,7 +2252,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00099",
+   "moduleId": "KORE-MOD-00098",
    "name": "admiral-togo",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2298,7 +2275,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00100",
+   "moduleId": "KORE-MOD-00099",
    "name": "ananzi",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2321,7 +2298,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00101",
+   "moduleId": "KORE-MOD-00100",
    "name": "anna",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2344,7 +2321,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00102",
+   "moduleId": "KORE-MOD-00101",
    "name": "automation-architect",
    "kind": "fleet-agent",
    "category": "workflow-automation",
@@ -2367,7 +2344,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00103",
+   "moduleId": "KORE-MOD-00102",
    "name": "autonomous-operator",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2390,7 +2367,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00104",
+   "moduleId": "KORE-MOD-00103",
    "name": "benjii-prime",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2413,7 +2390,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00105",
+   "moduleId": "KORE-MOD-00104",
    "name": "bob-the-builder",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2436,7 +2413,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00106",
+   "moduleId": "KORE-MOD-00105",
    "name": "bryan-fury",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2459,7 +2436,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00107",
+   "moduleId": "KORE-MOD-00106",
    "name": "builder-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -2482,7 +2459,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00108",
+   "moduleId": "KORE-MOD-00107",
    "name": "bunny",
    "kind": "fleet-agent",
    "category": "operations-support",
@@ -2505,7 +2482,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00109",
+   "moduleId": "KORE-MOD-00108",
    "name": "captain-balto",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2528,7 +2505,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00110",
+   "moduleId": "KORE-MOD-00109",
    "name": "captain-benton",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2551,7 +2528,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00111",
+   "moduleId": "KORE-MOD-00110",
    "name": "chain-index-agent",
    "kind": "fleet-agent",
    "category": "smart-contract-dlt",
@@ -2574,7 +2551,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00112",
+   "moduleId": "KORE-MOD-00111",
    "name": "copilot-prime",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2597,7 +2574,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00113",
+   "moduleId": "KORE-MOD-00112",
    "name": "corridor-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -2620,7 +2597,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00114",
+   "moduleId": "KORE-MOD-00113",
    "name": "csob-sk-bank",
    "kind": "fleet-agent",
    "category": "banking",
@@ -2643,7 +2620,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00115",
+   "moduleId": "KORE-MOD-00114",
    "name": "csob-sk-edge",
    "kind": "fleet-agent",
    "category": "edge",
@@ -2666,7 +2643,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00116",
+   "moduleId": "KORE-MOD-00115",
    "name": "csob-sk-rail",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2689,7 +2666,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00117",
+   "moduleId": "KORE-MOD-00116",
    "name": "deployer-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -2712,7 +2689,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00118",
+   "moduleId": "KORE-MOD-00117",
    "name": "emperor-satoshi",
    "kind": "fleet-agent",
    "category": "sovereign",
@@ -2735,7 +2712,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00119",
+   "moduleId": "KORE-MOD-00118",
    "name": "eternal-dragon-kingdom",
    "kind": "fleet-agent",
    "category": "sovereign",
@@ -2758,7 +2735,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00120",
+   "moduleId": "KORE-MOD-00119",
    "name": "frontliners",
    "kind": "fleet-agent",
    "category": "operations-support",
@@ -2781,7 +2758,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00121",
+   "moduleId": "KORE-MOD-00120",
    "name": "graph-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -2804,7 +2781,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00122",
+   "moduleId": "KORE-MOD-00121",
    "name": "hachiko",
    "kind": "fleet-agent",
    "category": "monitoring-observability",
@@ -2827,7 +2804,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00123",
+   "moduleId": "KORE-MOD-00122",
    "name": "hardkore-team",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2850,7 +2827,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00124",
+   "moduleId": "KORE-MOD-00123",
    "name": "hummingbird",
    "kind": "fleet-agent",
    "category": "monitoring-observability",
@@ -2873,7 +2850,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00125",
+   "moduleId": "KORE-MOD-00124",
    "name": "hydration-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -2896,7 +2873,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00126",
+   "moduleId": "KORE-MOD-00125",
    "name": "inspector-gadget",
    "kind": "fleet-agent",
    "category": "audit",
@@ -2919,7 +2896,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00127",
+   "moduleId": "KORE-MOD-00126",
    "name": "invisible-force",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2942,7 +2919,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00128",
+   "moduleId": "KORE-MOD-00127",
    "name": "invisible-hand",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2965,7 +2942,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00129",
+   "moduleId": "KORE-MOD-00128",
    "name": "king-kong",
    "kind": "fleet-agent",
    "category": "platform",
@@ -2988,7 +2965,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00130",
+   "moduleId": "KORE-MOD-00129",
    "name": "kore-ops-01",
    "kind": "fleet-agent",
    "category": "operations-support",
@@ -3011,7 +2988,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00131",
+   "moduleId": "KORE-MOD-00130",
    "name": "koredoctor",
    "kind": "fleet-agent",
    "category": "monitoring-observability",
@@ -3034,7 +3011,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00132",
+   "moduleId": "KORE-MOD-00131",
    "name": "korehq",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3057,7 +3034,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00133",
+   "moduleId": "KORE-MOD-00132",
    "name": "koremesh",
    "kind": "fleet-agent",
    "category": "mesh-fabric",
@@ -3080,7 +3057,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00134",
+   "moduleId": "KORE-MOD-00133",
    "name": "korenet-fleet",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3103,7 +3080,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00135",
+   "moduleId": "KORE-MOD-00134",
    "name": "krypto",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3126,7 +3103,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00136",
+   "moduleId": "KORE-MOD-00135",
    "name": "lex",
    "kind": "fleet-agent",
    "category": "compliance",
@@ -3149,7 +3126,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00137",
+   "moduleId": "KORE-MOD-00136",
    "name": "liquidity-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -3172,7 +3149,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00138",
+   "moduleId": "KORE-MOD-00137",
    "name": "liquidity-oracle-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -3195,7 +3172,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00139",
+   "moduleId": "KORE-MOD-00138",
    "name": "livinci-codex",
    "kind": "fleet-agent",
    "category": "smart-contract-dlt",
@@ -3218,7 +3195,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00140",
+   "moduleId": "KORE-MOD-00139",
    "name": "livinci",
    "kind": "fleet-agent",
    "category": "analytics-ai-ml",
@@ -3241,7 +3218,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00141",
+   "moduleId": "KORE-MOD-00140",
    "name": "lord-vader",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3264,7 +3241,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00142",
+   "moduleId": "KORE-MOD-00141",
    "name": "mass",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3287,7 +3264,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00143",
+   "moduleId": "KORE-MOD-00142",
    "name": "morrison",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3310,7 +3287,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00144",
+   "moduleId": "KORE-MOD-00143",
    "name": "omegafinal-certification-authority",
    "kind": "fleet-agent",
    "category": "academy-training",
@@ -3333,7 +3310,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00145",
+   "moduleId": "KORE-MOD-00144",
    "name": "omegafinal-librarian",
    "kind": "fleet-agent",
    "category": "sovereign",
@@ -3356,7 +3333,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00146",
+   "moduleId": "KORE-MOD-00145",
    "name": "omegafinal-training-director",
    "kind": "fleet-agent",
    "category": "academy-training",
@@ -3379,7 +3356,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00147",
+   "moduleId": "KORE-MOD-00146",
    "name": "orchestrator",
    "kind": "fleet-agent",
    "category": "workflow-automation",
@@ -3402,7 +3379,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00148",
+   "moduleId": "KORE-MOD-00147",
    "name": "quantum-satellite-mesh",
    "kind": "fleet-agent",
    "category": "quantum",
@@ -3425,7 +3402,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00149",
+   "moduleId": "KORE-MOD-00148",
    "name": "sentinel",
    "kind": "fleet-agent",
    "category": "security",
@@ -3448,7 +3425,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00150",
+   "moduleId": "KORE-MOD-00149",
    "name": "settlement-reconciliation-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -3471,7 +3448,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00151",
+   "moduleId": "KORE-MOD-00150",
    "name": "smart-contract-auditor",
    "kind": "fleet-agent",
    "category": "smart-contract-dlt",
@@ -3494,7 +3471,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00152",
+   "moduleId": "KORE-MOD-00151",
    "name": "sniff-sniff",
    "kind": "fleet-agent",
    "category": "fraud-risk",
@@ -3517,7 +3494,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00153",
+   "moduleId": "KORE-MOD-00152",
    "name": "sovereign-cloud",
    "kind": "fleet-agent",
    "category": "sovereign",
@@ -3540,7 +3517,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00154",
+   "moduleId": "KORE-MOD-00153",
    "name": "the-commander",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3563,7 +3540,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00155",
+   "moduleId": "KORE-MOD-00154",
    "name": "the-dominatrix",
    "kind": "fleet-agent",
    "category": "compliance",
@@ -3586,7 +3563,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00156",
+   "moduleId": "KORE-MOD-00155",
    "name": "the-jurist",
    "kind": "fleet-agent",
    "category": "compliance",
@@ -3609,7 +3586,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00157",
+   "moduleId": "KORE-MOD-00156",
    "name": "the-oracle",
    "kind": "fleet-agent",
    "category": "analytics-ai-ml",
@@ -3632,7 +3609,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00158",
+   "moduleId": "KORE-MOD-00157",
    "name": "the-scribe",
    "kind": "fleet-agent",
    "category": "audit",
@@ -3655,7 +3632,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00159",
+   "moduleId": "KORE-MOD-00158",
    "name": "the-tart",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3678,7 +3655,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00160",
+   "moduleId": "KORE-MOD-00159",
    "name": "tokoloshe",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3701,7 +3678,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00161",
+   "moduleId": "KORE-MOD-00160",
    "name": "topology-agent",
    "kind": "fleet-agent",
    "category": "ai-agent",
@@ -3724,7 +3701,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00162",
+   "moduleId": "KORE-MOD-00161",
    "name": "worker-swarm",
    "kind": "fleet-agent",
    "category": "platform",
@@ -3747,7 +3724,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00163",
+   "moduleId": "KORE-MOD-00162",
    "name": "api-gateway",
    "kind": "helm-chart",
    "category": "api",
@@ -3770,7 +3747,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00164",
+   "moduleId": "KORE-MOD-00163",
    "name": "database",
    "kind": "helm-chart",
    "category": "data",
@@ -3793,7 +3770,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00165",
+   "moduleId": "KORE-MOD-00164",
    "name": "escrow-contracts",
    "kind": "helm-chart",
    "category": "smart-contract-dlt",
@@ -3816,7 +3793,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00166",
+   "moduleId": "KORE-MOD-00165",
    "name": "korenet-bank-overlay",
    "kind": "helm-chart",
    "category": "banking",
@@ -3839,7 +3816,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00167",
+   "moduleId": "KORE-MOD-00166",
    "name": "korenet-migrations",
    "kind": "helm-chart",
    "category": "data",
@@ -3862,7 +3839,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00168",
+   "moduleId": "KORE-MOD-00167",
    "name": "korenet-umbrella",
    "kind": "helm-chart",
    "category": "platform",
@@ -3885,7 +3862,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00169",
+   "moduleId": "KORE-MOD-00168",
    "name": "monitoring",
    "kind": "helm-chart",
    "category": "monitoring-observability",
@@ -3908,7 +3885,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00170",
+   "moduleId": "KORE-MOD-00169",
    "name": "payment-processor",
    "kind": "helm-chart",
    "category": "payment",
@@ -3931,7 +3908,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00171",
+   "moduleId": "KORE-MOD-00170",
    "name": "security",
    "kind": "helm-chart",
    "category": "security",
@@ -3954,7 +3931,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00172",
+   "moduleId": "KORE-MOD-00171",
    "name": "CRM_SINGLE_ROUTE_RUNBOOK.md",
    "kind": "infrastructure-package",
    "category": "workflow-automation",
@@ -3977,7 +3954,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00173",
+   "moduleId": "KORE-MOD-00172",
    "name": "DNS-CONFIGURATION.md",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4000,7 +3977,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00174",
+   "moduleId": "KORE-MOD-00173",
    "name": "INGRESS-FIX-SUMMARY.md",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4023,7 +4000,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00175",
+   "moduleId": "KORE-MOD-00174",
    "name": "STATIC_IP_VERIFICATION_REPORT.md",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4046,7 +4023,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00176",
+   "moduleId": "KORE-MOD-00175",
    "name": "SUPERSONIC_AUTO_INJECTION.md",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4069,7 +4046,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00177",
+   "moduleId": "KORE-MOD-00176",
    "name": "add_supersonic_to_all_charts.sh",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4092,7 +4069,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00178",
+   "moduleId": "KORE-MOD-00177",
    "name": "add_supersonic_to_manifests.sh",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4115,7 +4092,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00179",
+   "moduleId": "KORE-MOD-00178",
    "name": "apim",
    "kind": "infrastructure-package",
    "category": "api",
@@ -4138,7 +4115,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00180",
+   "moduleId": "KORE-MOD-00179",
    "name": "auto-inject-supersonic.sh",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4161,7 +4138,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00181",
+   "moduleId": "KORE-MOD-00180",
    "name": "azure",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4184,7 +4161,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00182",
+   "moduleId": "KORE-MOD-00181",
    "name": "azure-dns-deployment-guide.md",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4207,7 +4184,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00183",
+   "moduleId": "KORE-MOD-00182",
    "name": "azure-logic-apps",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4230,7 +4207,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00184",
+   "moduleId": "KORE-MOD-00183",
    "name": "azure-postgresql-migration",
    "kind": "infrastructure-package",
    "category": "data",
@@ -4253,7 +4230,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00185",
+   "moduleId": "KORE-MOD-00184",
    "name": "azure-regions",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4276,7 +4253,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00186",
+   "moduleId": "KORE-MOD-00185",
    "name": "banks",
    "kind": "infrastructure-package",
    "category": "banking",
@@ -4299,7 +4276,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00187",
+   "moduleId": "KORE-MOD-00186",
    "name": "bicep",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4322,7 +4299,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00188",
+   "moduleId": "KORE-MOD-00187",
    "name": "bitcoin-node",
    "kind": "infrastructure-package",
    "category": "node",
@@ -4345,7 +4322,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00189",
+   "moduleId": "KORE-MOD-00188",
    "name": "blockchain",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4368,7 +4345,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00190",
+   "moduleId": "KORE-MOD-00189",
    "name": "config",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4391,7 +4368,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00191",
+   "moduleId": "KORE-MOD-00190",
    "name": "configure_static_ips.sh",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4414,7 +4391,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00192",
+   "moduleId": "KORE-MOD-00191",
    "name": "database",
    "kind": "infrastructure-package",
    "category": "data",
@@ -4437,7 +4414,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00193",
+   "moduleId": "KORE-MOD-00192",
    "name": "deploy-subdomains.sh",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4460,7 +4437,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00194",
+   "moduleId": "KORE-MOD-00193",
    "name": "deploy-with-supersonic.sh",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4483,7 +4460,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00195",
+   "moduleId": "KORE-MOD-00194",
    "name": "deployment-guide.md",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4506,7 +4483,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00196",
+   "moduleId": "KORE-MOD-00195",
    "name": "docker",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4529,7 +4506,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00197",
+   "moduleId": "KORE-MOD-00196",
    "name": "docker-compose-minimal.yml",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4552,7 +4529,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00198",
+   "moduleId": "KORE-MOD-00197",
    "name": "docker-compose.yml",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4575,7 +4552,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00199",
+   "moduleId": "KORE-MOD-00198",
    "name": "docs",
    "kind": "infrastructure-package",
    "category": "documentation",
@@ -4598,7 +4575,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00200",
+   "moduleId": "KORE-MOD-00199",
    "name": "edge-nodes",
    "kind": "infrastructure-package",
    "category": "edge",
@@ -4621,7 +4598,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00201",
+   "moduleId": "KORE-MOD-00200",
    "name": "executor-deploy-guard",
    "kind": "infrastructure-package",
    "category": "security",
@@ -4644,7 +4621,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00202",
+   "moduleId": "KORE-MOD-00201",
    "name": "fabric",
    "kind": "infrastructure-package",
    "category": "mesh-fabric",
@@ -4667,7 +4644,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00203",
+   "moduleId": "KORE-MOD-00202",
    "name": "fleet-map.json",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4690,7 +4667,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00204",
+   "moduleId": "KORE-MOD-00203",
    "name": "helm",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4713,7 +4690,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00205",
+   "moduleId": "KORE-MOD-00204",
    "name": "identity",
    "kind": "infrastructure-package",
    "category": "identity",
@@ -4736,7 +4713,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00206",
+   "moduleId": "KORE-MOD-00205",
    "name": "k8s",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -4759,7 +4736,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00207",
+   "moduleId": "KORE-MOD-00206",
    "name": "korechain-anchoring",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4782,7 +4759,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00208",
+   "moduleId": "KORE-MOD-00207",
    "name": "koredoctor",
    "kind": "infrastructure-package",
    "category": "monitoring-observability",
@@ -4805,7 +4782,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00209",
+   "moduleId": "KORE-MOD-00208",
    "name": "koredoctor_bundle",
    "kind": "infrastructure-package",
    "category": "monitoring-observability",
@@ -4828,7 +4805,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00210",
+   "moduleId": "KORE-MOD-00209",
    "name": "korenet-api-ingress.yaml",
    "kind": "infrastructure-package",
    "category": "compliance",
@@ -4851,7 +4828,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00211",
+   "moduleId": "KORE-MOD-00210",
    "name": "korenet-api-zerotrust-ingress.yaml",
    "kind": "infrastructure-package",
    "category": "compliance",
@@ -4874,7 +4851,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00212",
+   "moduleId": "KORE-MOD-00211",
    "name": "korenet-topology-hydration-configmap.yaml",
    "kind": "infrastructure-package",
    "category": "compliance",
@@ -4897,7 +4874,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00213",
+   "moduleId": "KORE-MOD-00212",
    "name": "korenet-uv-hydration-configmap.yaml",
    "kind": "infrastructure-package",
    "category": "compliance",
@@ -4920,7 +4897,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00214",
+   "moduleId": "KORE-MOD-00213",
    "name": "kubernetes",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4943,7 +4920,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00215",
+   "moduleId": "KORE-MOD-00214",
    "name": "logic-apps",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -4966,7 +4943,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00216",
+   "moduleId": "KORE-MOD-00215",
    "name": "logicapps",
    "kind": "infrastructure-package",
    "category": "workflow-automation",
@@ -4989,7 +4966,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00217",
+   "moduleId": "KORE-MOD-00216",
    "name": "migration-runner",
    "kind": "infrastructure-package",
    "category": "data",
@@ -5012,7 +4989,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00218",
+   "moduleId": "KORE-MOD-00217",
    "name": "migrations",
    "kind": "infrastructure-package",
    "category": "data",
@@ -5035,7 +5012,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00219",
+   "moduleId": "KORE-MOD-00218",
    "name": "monitoring",
    "kind": "infrastructure-package",
    "category": "monitoring-observability",
@@ -5058,7 +5035,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00220",
+   "moduleId": "KORE-MOD-00219",
    "name": "parse_azure_credentials.py",
    "kind": "infrastructure-package",
    "category": "academy-training",
@@ -5081,7 +5058,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00221",
+   "moduleId": "KORE-MOD-00220",
    "name": "playbooks",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -5104,7 +5081,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00222",
+   "moduleId": "KORE-MOD-00221",
    "name": "qhs-production",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -5127,7 +5104,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00223",
+   "moduleId": "KORE-MOD-00222",
    "name": "rbac",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -5150,7 +5127,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00224",
+   "moduleId": "KORE-MOD-00223",
    "name": "scripts",
    "kind": "infrastructure-package",
    "category": "utility",
@@ -5173,7 +5150,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00225",
+   "moduleId": "KORE-MOD-00224",
    "name": "supersonic-injector",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -5196,7 +5173,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00226",
+   "moduleId": "KORE-MOD-00225",
    "name": "templates",
    "kind": "infrastructure-package",
    "category": "platform",
@@ -5219,7 +5196,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00227",
+   "moduleId": "KORE-MOD-00226",
    "name": "terraform",
    "kind": "infrastructure-package",
    "category": "infrastructure",
@@ -5242,7 +5219,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00228",
+   "moduleId": "KORE-MOD-00227",
    "name": "ACB.Module",
    "kind": "module",
    "category": "platform",
@@ -5265,7 +5242,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00229",
+   "moduleId": "KORE-MOD-00228",
    "name": "AFRA.Module",
    "kind": "module",
    "category": "platform",
@@ -5288,7 +5265,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00230",
+   "moduleId": "KORE-MOD-00229",
    "name": "AFRA_GLOBAL",
    "kind": "module",
    "category": "platform",
@@ -5311,7 +5288,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00231",
+   "moduleId": "KORE-MOD-00230",
    "name": "ALIE.Module",
    "kind": "module",
    "category": "platform",
@@ -5334,7 +5311,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00232",
+   "moduleId": "KORE-MOD-00231",
    "name": "AdminPortal",
    "kind": "module",
    "category": "portal-ux",
@@ -5357,7 +5334,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00233",
+   "moduleId": "KORE-MOD-00232",
    "name": "AfricanAI.Engine",
    "kind": "module",
    "category": "platform",
@@ -5380,7 +5357,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00234",
+   "moduleId": "KORE-MOD-00233",
    "name": "Alie.Fix",
    "kind": "module",
    "category": "platform",
@@ -5403,7 +5380,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00235",
+   "moduleId": "KORE-MOD-00234",
    "name": "ApiKoreMesh.Module",
    "kind": "module",
    "category": "mesh-fabric",
@@ -5426,7 +5403,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00236",
+   "moduleId": "KORE-MOD-00235",
    "name": "AtomicSettlement.Module",
    "kind": "module",
    "category": "settlement",
@@ -5449,7 +5426,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00237",
+   "moduleId": "KORE-MOD-00236",
    "name": "AtomicSwap.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -5472,7 +5449,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00238",
+   "moduleId": "KORE-MOD-00237",
    "name": "AzureAIFoundry.Module",
    "kind": "module",
    "category": "analytics-ai-ml",
@@ -5495,7 +5472,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00239",
+   "moduleId": "KORE-MOD-00238",
    "name": "AzureEventGrid.Integration.Module",
    "kind": "module",
    "category": "platform",
@@ -5518,7 +5495,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00240",
+   "moduleId": "KORE-MOD-00239",
    "name": "BRYAN.Module",
    "kind": "module",
    "category": "platform",
@@ -5541,7 +5518,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00241",
+   "moduleId": "KORE-MOD-00240",
    "name": "BankOnboarding.Module",
    "kind": "module",
    "category": "banking",
@@ -5564,7 +5541,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00242",
+   "moduleId": "KORE-MOD-00241",
    "name": "Banking.Module",
    "kind": "module",
    "category": "banking",
@@ -5587,7 +5564,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00243",
+   "moduleId": "KORE-MOD-00242",
    "name": "Banks.Module",
    "kind": "module",
    "category": "banking",
@@ -5610,7 +5587,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00244",
+   "moduleId": "KORE-MOD-00243",
    "name": "Binance.Module",
    "kind": "module",
    "category": "platform",
@@ -5633,7 +5610,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00245",
+   "moduleId": "KORE-MOD-00244",
    "name": "BitcoinService.Module",
    "kind": "module",
    "category": "platform",
@@ -5656,7 +5633,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00246",
+   "moduleId": "KORE-MOD-00245",
    "name": "Block07.Module",
    "kind": "module",
    "category": "sovereign",
@@ -5679,7 +5656,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00247",
+   "moduleId": "KORE-MOD-00246",
    "name": "BlockchainMonitor.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -5702,7 +5679,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00248",
+   "moduleId": "KORE-MOD-00247",
    "name": "BridgeDeployment.Module",
    "kind": "module",
    "category": "bridge",
@@ -5725,7 +5702,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00249",
+   "moduleId": "KORE-MOD-00248",
    "name": "CardCorrespondence.Module",
    "kind": "module",
    "category": "payment",
@@ -5748,7 +5725,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00250",
+   "moduleId": "KORE-MOD-00249",
    "name": "CardManagementPortal.Module",
    "kind": "module",
    "category": "payment",
@@ -5771,7 +5748,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00251",
+   "moduleId": "KORE-MOD-00250",
    "name": "CardProcessor.Module",
    "kind": "module",
    "category": "payment",
@@ -5794,7 +5771,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00252",
+   "moduleId": "KORE-MOD-00251",
    "name": "CardTokenVault.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -5817,7 +5794,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00253",
+   "moduleId": "KORE-MOD-00252",
    "name": "CelestialQuantumOrchestrator.Module",
    "kind": "module",
    "category": "quantum",
@@ -5840,7 +5817,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00254",
+   "moduleId": "KORE-MOD-00253",
    "name": "ChainDeployment.Module",
    "kind": "module",
    "category": "infrastructure",
@@ -5863,7 +5840,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00255",
+   "moduleId": "KORE-MOD-00254",
    "name": "_root",
    "kind": "module",
    "category": "platform",
@@ -5886,7 +5863,7 @@
    "completionPct": 85.7
   },
   {
-   "moduleId": "KORE-MOD-00256",
+   "moduleId": "KORE-MOD-00255",
    "name": "Common.Fabric",
    "kind": "module",
    "category": "mesh-fabric",
@@ -5909,7 +5886,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00257",
+   "moduleId": "KORE-MOD-00256",
    "name": "Complete_Investec_Deliverables_Final",
    "kind": "module",
    "category": "platform",
@@ -5932,7 +5909,7 @@
    "completionPct": 81.2
   },
   {
-   "moduleId": "KORE-MOD-00258",
+   "moduleId": "KORE-MOD-00257",
    "name": "ControlPlaneEvents",
    "kind": "module",
    "category": "platform",
@@ -5955,7 +5932,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00259",
+   "moduleId": "KORE-MOD-00258",
    "name": "CoreBanking.Connectors.Module",
    "kind": "module",
    "category": "banking",
@@ -5978,7 +5955,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00260",
+   "moduleId": "KORE-MOD-00259",
    "name": "CorridorManagement.Module",
    "kind": "module",
    "category": "platform",
@@ -6001,7 +5978,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00261",
+   "moduleId": "KORE-MOD-00260",
    "name": "CredentialLifecycle.Host",
    "kind": "module",
    "category": "academy-training",
@@ -6024,7 +6001,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00262",
+   "moduleId": "KORE-MOD-00261",
    "name": "CryptoHostService.Module",
    "kind": "module",
    "category": "security",
@@ -6047,7 +6024,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00263",
+   "moduleId": "KORE-MOD-00262",
    "name": "DeadManSwitch.Module",
    "kind": "module",
    "category": "platform",
@@ -6070,7 +6047,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00264",
+   "moduleId": "KORE-MOD-00263",
    "name": "DeploymentOrchestrator.Module",
    "kind": "module",
    "category": "workflow-automation",
@@ -6093,7 +6070,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00265",
+   "moduleId": "KORE-MOD-00264",
    "name": "DevinAI.Integration.Module",
    "kind": "module",
    "category": "platform",
@@ -6116,7 +6093,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00266",
+   "moduleId": "KORE-MOD-00265",
    "name": "Documentation",
    "kind": "module",
    "category": "documentation",
@@ -6139,7 +6116,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00267",
+   "moduleId": "KORE-MOD-00266",
    "name": "ESSL",
    "kind": "module",
    "category": "platform",
@@ -6162,7 +6139,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00268",
+   "moduleId": "KORE-MOD-00267",
    "name": "EdgeNode.Service",
    "kind": "module",
    "category": "edge",
@@ -6185,7 +6162,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00269",
+   "moduleId": "KORE-MOD-00268",
    "name": "Education.Module",
    "kind": "module",
    "category": "academy-training",
@@ -6208,7 +6185,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00270",
+   "moduleId": "KORE-MOD-00269",
    "name": "EmiratesIslamicBank.Module",
    "kind": "module",
    "category": "banking",
@@ -6231,7 +6208,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00271",
+   "moduleId": "KORE-MOD-00270",
    "name": "EmperorSatoshi.Module",
    "kind": "module",
    "category": "sovereign",
@@ -6254,7 +6231,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00272",
+   "moduleId": "KORE-MOD-00271",
    "name": "Enterprise.Orchestration.Module",
    "kind": "module",
    "category": "workflow-automation",
@@ -6277,7 +6254,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00273",
+   "moduleId": "KORE-MOD-00272",
    "name": "Escrow.Module",
    "kind": "module",
    "category": "payment",
@@ -6300,7 +6277,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00274",
+   "moduleId": "KORE-MOD-00273",
    "name": "EscrowWebhook.Module",
    "kind": "module",
    "category": "payment",
@@ -6323,7 +6300,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00275",
+   "moduleId": "KORE-MOD-00274",
    "name": "EternalDragon.Module",
    "kind": "module",
    "category": "platform",
@@ -6346,7 +6323,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00276",
+   "moduleId": "KORE-MOD-00275",
    "name": "EternalGateway.Module",
    "kind": "module",
    "category": "api",
@@ -6369,7 +6346,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00277",
+   "moduleId": "KORE-MOD-00276",
    "name": "ExchangeLiquidity.Module",
    "kind": "module",
    "category": "liquidity",
@@ -6392,7 +6369,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00278",
+   "moduleId": "KORE-MOD-00277",
    "name": "ExecuteCapitecCreditLine",
    "kind": "module",
    "category": "api",
@@ -6415,7 +6392,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00279",
+   "moduleId": "KORE-MOD-00278",
    "name": "Extensions.Module",
    "kind": "module",
    "category": "platform",
@@ -6438,7 +6415,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00280",
+   "moduleId": "KORE-MOD-00279",
    "name": "FX.Module",
    "kind": "module",
    "category": "payment",
@@ -6461,7 +6438,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00281",
+   "moduleId": "KORE-MOD-00280",
    "name": "Fabric.Data",
    "kind": "module",
    "category": "mesh-fabric",
@@ -6484,7 +6461,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00282",
+   "moduleId": "KORE-MOD-00281",
    "name": "Fabric.LedgerApi",
    "kind": "module",
    "category": "edge",
@@ -6507,7 +6484,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00283",
+   "moduleId": "KORE-MOD-00282",
    "name": "FastPass.Module",
    "kind": "module",
    "category": "platform",
@@ -6530,7 +6507,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00284",
+   "moduleId": "KORE-MOD-00283",
    "name": "FinancialDataProviders.Module",
    "kind": "module",
    "category": "data",
@@ -6553,7 +6530,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00285",
+   "moduleId": "KORE-MOD-00284",
    "name": "FlashLoan.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -6576,7 +6553,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00286",
+   "moduleId": "KORE-MOD-00285",
    "name": "FlashMint.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -6599,7 +6576,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00287",
+   "moduleId": "KORE-MOD-00286",
    "name": "FleetToolsClient",
    "kind": "module",
    "category": "utility",
@@ -6622,7 +6599,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00288",
+   "moduleId": "KORE-MOD-00287",
    "name": "GBA.Module",
    "kind": "module",
    "category": "platform",
@@ -6645,7 +6622,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00289",
+   "moduleId": "KORE-MOD-00288",
    "name": "GBCC.Module",
    "kind": "module",
    "category": "banking",
@@ -6668,7 +6645,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00290",
+   "moduleId": "KORE-MOD-00289",
    "name": "GBCC.PerBankAutomation.Module",
    "kind": "module",
    "category": "banking",
@@ -6691,7 +6668,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00291",
+   "moduleId": "KORE-MOD-00290",
    "name": "GBCC.TransactionFlow",
    "kind": "module",
    "category": "banking",
@@ -6714,7 +6691,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00292",
+   "moduleId": "KORE-MOD-00291",
    "name": "GRU.Module",
    "kind": "module",
    "category": "platform",
@@ -6737,7 +6714,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00293",
+   "moduleId": "KORE-MOD-00292",
    "name": "GSSC.Module",
    "kind": "module",
    "category": "platform",
@@ -6760,7 +6737,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00294",
+   "moduleId": "KORE-MOD-00293",
    "name": "GeneralBenjii.Allocation.Module",
    "kind": "module",
    "category": "platform",
@@ -6783,7 +6760,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00295",
+   "moduleId": "KORE-MOD-00294",
    "name": "GeneralBenjii.CommandCenter.Module",
    "kind": "module",
    "category": "platform",
@@ -6806,7 +6783,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00296",
+   "moduleId": "KORE-MOD-00295",
    "name": "Genesis.Reconcile.Service",
    "kind": "module",
    "category": "reconciliation",
@@ -6829,7 +6806,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00297",
+   "moduleId": "KORE-MOD-00296",
    "name": "GenesisBlock07.Module",
    "kind": "module",
    "category": "sovereign",
@@ -6852,7 +6829,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00298",
+   "moduleId": "KORE-MOD-00297",
    "name": "Genesys.Module",
    "kind": "module",
    "category": "platform",
@@ -6875,7 +6852,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00299",
+   "moduleId": "KORE-MOD-00298",
    "name": "GlobalMesh.Dashboard",
    "kind": "module",
    "category": "mesh-fabric",
@@ -6898,7 +6875,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00300",
+   "moduleId": "KORE-MOD-00299",
    "name": "GlobalMesh.Module",
    "kind": "module",
    "category": "mesh-fabric",
@@ -6921,7 +6898,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00301",
+   "moduleId": "KORE-MOD-00300",
    "name": "Healthcare.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -6944,7 +6921,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00302",
+   "moduleId": "KORE-MOD-00301",
    "name": "Hummingbird.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -6967,7 +6944,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00303",
+   "moduleId": "KORE-MOD-00302",
    "name": "IFICH.Module",
    "kind": "module",
    "category": "platform",
@@ -6990,7 +6967,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00304",
+   "moduleId": "KORE-MOD-00303",
    "name": "ITT-Transmission-Settlement-Escrow",
    "kind": "module",
    "category": "settlement",
@@ -7013,7 +6990,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00305",
+   "moduleId": "KORE-MOD-00304",
    "name": "InspectorGadget.Module",
    "kind": "module",
    "category": "audit",
@@ -7036,7 +7013,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00306",
+   "moduleId": "KORE-MOD-00305",
    "name": "InspectorGadget.Web",
    "kind": "module",
    "category": "audit",
@@ -7059,7 +7036,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00307",
+   "moduleId": "KORE-MOD-00306",
    "name": "Integrations.Module",
    "kind": "module",
    "category": "platform",
@@ -7082,7 +7059,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00308",
+   "moduleId": "KORE-MOD-00307",
    "name": "InternationalReceptors.Module",
    "kind": "module",
    "category": "platform",
@@ -7105,7 +7082,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00309",
+   "moduleId": "KORE-MOD-00308",
    "name": "JPM.Module",
    "kind": "module",
    "category": "platform",
@@ -7128,7 +7105,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00310",
+   "moduleId": "KORE-MOD-00309",
    "name": "JPMPrimevalSource.Module",
    "kind": "module",
    "category": "platform",
@@ -7151,7 +7128,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00311",
+   "moduleId": "KORE-MOD-00310",
    "name": "KCM1_LAUNCH",
    "kind": "module",
    "category": "platform",
@@ -7174,7 +7151,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00312",
+   "moduleId": "KORE-MOD-00311",
    "name": "KCSA.Module",
    "kind": "module",
    "category": "platform",
@@ -7197,7 +7174,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00313",
+   "moduleId": "KORE-MOD-00312",
    "name": "KESF.Module",
    "kind": "module",
    "category": "platform",
@@ -7220,7 +7197,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00314",
+   "moduleId": "KORE-MOD-00313",
    "name": "KMA.Module",
    "kind": "module",
    "category": "platform",
@@ -7243,7 +7220,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00315",
+   "moduleId": "KORE-MOD-00314",
    "name": "KORS.GoLive.Module",
    "kind": "module",
    "category": "platform",
@@ -7266,7 +7243,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00316",
+   "moduleId": "KORE-MOD-00315",
    "name": "KoreAI.Integration.Module",
    "kind": "module",
    "category": "platform",
@@ -7289,7 +7266,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00317",
+   "moduleId": "KORE-MOD-00316",
    "name": "KoreAegis.Module",
    "kind": "module",
    "category": "security",
@@ -7312,7 +7289,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00318",
+   "moduleId": "KORE-MOD-00317",
    "name": "KoreApprovals.Module",
    "kind": "module",
    "category": "platform",
@@ -7335,7 +7312,7 @@
    "completionPct": 93.3
   },
   {
-   "moduleId": "KORE-MOD-00319",
+   "moduleId": "KORE-MOD-00318",
    "name": "KoreAudit.Module",
    "kind": "module",
    "category": "audit",
@@ -7358,7 +7335,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00320",
+   "moduleId": "KORE-MOD-00319",
    "name": "KoreBridge.Module",
    "kind": "module",
    "category": "bridge",
@@ -7381,7 +7358,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00321",
+   "moduleId": "KORE-MOD-00320",
    "name": "KoreCRM.Module",
    "kind": "module",
    "category": "platform",
@@ -7404,7 +7381,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00322",
+   "moduleId": "KORE-MOD-00321",
    "name": "KoreCard.Module",
    "kind": "module",
    "category": "payment",
@@ -7427,7 +7404,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00323",
+   "moduleId": "KORE-MOD-00322",
    "name": "KoreCardGateway.Module",
    "kind": "module",
    "category": "payment",
@@ -7450,7 +7427,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00324",
+   "moduleId": "KORE-MOD-00323",
    "name": "KoreCardOrchestrator.Module",
    "kind": "module",
    "category": "payment",
@@ -7473,7 +7450,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00325",
+   "moduleId": "KORE-MOD-00324",
    "name": "KoreChain.Module",
    "kind": "module",
    "category": "platform",
@@ -7496,7 +7473,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00326",
+   "moduleId": "KORE-MOD-00325",
    "name": "KoreChain.Orchestration.Module",
    "kind": "module",
    "category": "workflow-automation",
@@ -7519,7 +7496,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00327",
+   "moduleId": "KORE-MOD-00326",
    "name": "KoreChain.Validators",
    "kind": "module",
    "category": "platform",
@@ -7542,7 +7519,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00328",
+   "moduleId": "KORE-MOD-00327",
    "name": "KoreCompliance.Module",
    "kind": "module",
    "category": "compliance",
@@ -7565,7 +7542,7 @@
    "completionPct": 93.3
   },
   {
-   "moduleId": "KORE-MOD-00329",
+   "moduleId": "KORE-MOD-00328",
    "name": "KoreConsensus.Module",
    "kind": "module",
    "category": "reconciliation",
@@ -7588,7 +7565,7 @@
    "completionPct": 93.3
   },
   {
-   "moduleId": "KORE-MOD-00330",
+   "moduleId": "KORE-MOD-00329",
    "name": "KoreConsensus.Rootmetric",
    "kind": "module",
    "category": "reconciliation",
@@ -7611,7 +7588,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00331",
+   "moduleId": "KORE-MOD-00330",
    "name": "KoreDex.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -7634,7 +7611,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00332",
+   "moduleId": "KORE-MOD-00331",
    "name": "KoreDiplomat.Module",
    "kind": "module",
    "category": "platform",
@@ -7657,7 +7634,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00333",
+   "moduleId": "KORE-MOD-00332",
    "name": "KoreDoctor.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -7680,7 +7657,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00334",
+   "moduleId": "KORE-MOD-00333",
    "name": "KoreEcoSystem",
    "kind": "module",
    "category": "platform",
@@ -7703,7 +7680,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00335",
+   "moduleId": "KORE-MOD-00334",
    "name": "KoreExchange.Module",
    "kind": "module",
    "category": "platform",
@@ -7726,7 +7703,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00336",
+   "moduleId": "KORE-MOD-00335",
    "name": "KoreGlobal.Module",
    "kind": "module",
    "category": "ledger",
@@ -7749,7 +7726,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00337",
+   "moduleId": "KORE-MOD-00336",
    "name": "KoreGuard.Module",
    "kind": "module",
    "category": "security",
@@ -7772,7 +7749,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00338",
+   "moduleId": "KORE-MOD-00337",
    "name": "KoreID.Module",
    "kind": "module",
    "category": "identity",
@@ -7795,7 +7772,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00339",
+   "moduleId": "KORE-MOD-00338",
    "name": "KoreISO20022.Module",
    "kind": "module",
    "category": "iso20022",
@@ -7818,7 +7795,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00340",
+   "moduleId": "KORE-MOD-00339",
    "name": "KoreIdBankSettlement.Module",
    "kind": "module",
    "category": "identity",
@@ -7841,7 +7818,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00341",
+   "moduleId": "KORE-MOD-00340",
    "name": "KoreLedger.Module",
    "kind": "module",
    "category": "edge",
@@ -7864,7 +7841,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00342",
+   "moduleId": "KORE-MOD-00341",
    "name": "KoreMesh.Module",
    "kind": "module",
    "category": "mesh-fabric",
@@ -7887,7 +7864,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00343",
+   "moduleId": "KORE-MOD-00342",
    "name": "KoreNation.Genesis",
    "kind": "module",
    "category": "sovereign",
@@ -7910,7 +7887,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00344",
+   "moduleId": "KORE-MOD-00343",
    "name": "KoreNation.Genesis.Module",
    "kind": "module",
    "category": "sovereign",
@@ -7933,7 +7910,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00345",
+   "moduleId": "KORE-MOD-00344",
    "name": "KoreNation.Module",
    "kind": "module",
    "category": "sovereign",
@@ -7956,7 +7933,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00346",
+   "moduleId": "KORE-MOD-00345",
    "name": "KoreNet.API",
    "kind": "module",
    "category": "api",
@@ -7979,7 +7956,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00347",
+   "moduleId": "KORE-MOD-00346",
    "name": "KoreNet.API.BounceHarness",
    "kind": "module",
    "category": "api",
@@ -8002,7 +7979,7 @@
    "completionPct": 93.3
   },
   {
-   "moduleId": "KORE-MOD-00348",
+   "moduleId": "KORE-MOD-00347",
    "name": "KoreNet.API.HealthProbe",
    "kind": "module",
    "category": "api",
@@ -8025,7 +8002,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00349",
+   "moduleId": "KORE-MOD-00348",
    "name": "KoreNet.AccountsOrchestrator.Module",
    "kind": "module",
    "category": "workflow-automation",
@@ -8048,7 +8025,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00350",
+   "moduleId": "KORE-MOD-00349",
    "name": "KoreNet.Auth",
    "kind": "module",
    "category": "platform",
@@ -8071,7 +8048,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00351",
+   "moduleId": "KORE-MOD-00350",
    "name": "KoreNet.BankingLayers",
    "kind": "module",
    "category": "banking",
@@ -8094,7 +8071,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00352",
+   "moduleId": "KORE-MOD-00351",
    "name": "KoreNet.Blockchain",
    "kind": "module",
    "category": "platform",
@@ -8117,7 +8094,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00353",
+   "moduleId": "KORE-MOD-00352",
    "name": "KoreNet.Common",
    "kind": "module",
    "category": "platform",
@@ -8140,7 +8117,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00354",
+   "moduleId": "KORE-MOD-00353",
    "name": "KoreNet.Config",
    "kind": "module",
    "category": "platform",
@@ -8163,7 +8140,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00355",
+   "moduleId": "KORE-MOD-00354",
    "name": "KoreNet.Connectivity.Core",
    "kind": "module",
    "category": "platform",
@@ -8186,7 +8163,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00356",
+   "moduleId": "KORE-MOD-00355",
    "name": "KoreNet.CrossIntegration",
    "kind": "module",
    "category": "platform",
@@ -8209,7 +8186,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00357",
+   "moduleId": "KORE-MOD-00356",
    "name": "KoreNet.Data",
    "kind": "module",
    "category": "data",
@@ -8232,7 +8209,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00358",
+   "moduleId": "KORE-MOD-00357",
    "name": "KoreNet.Data.Migrator",
    "kind": "module",
    "category": "data",
@@ -8255,7 +8232,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00359",
+   "moduleId": "KORE-MOD-00358",
    "name": "KoreNet.Data.Reconciler",
    "kind": "module",
    "category": "reconciliation",
@@ -8278,7 +8255,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00360",
+   "moduleId": "KORE-MOD-00359",
    "name": "KoreNet.Governance",
    "kind": "module",
    "category": "platform",
@@ -8301,7 +8278,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00361",
+   "moduleId": "KORE-MOD-00360",
    "name": "KoreNet.GovernanceDashboard",
    "kind": "module",
    "category": "portal-ux",
@@ -8324,7 +8301,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00362",
+   "moduleId": "KORE-MOD-00361",
    "name": "KoreNet.JPM.Genesis.Module",
    "kind": "module",
    "category": "sovereign",
@@ -8347,7 +8324,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00363",
+   "moduleId": "KORE-MOD-00362",
    "name": "KoreNet.JPM.Totality",
    "kind": "module",
    "category": "platform",
@@ -8370,7 +8347,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00364",
+   "moduleId": "KORE-MOD-00363",
    "name": "KoreNet.Ledger.Core",
    "kind": "module",
    "category": "edge",
@@ -8393,7 +8370,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00365",
+   "moduleId": "KORE-MOD-00364",
    "name": "KoreNet.OmegaEngine",
    "kind": "module",
    "category": "sovereign",
@@ -8416,7 +8393,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00366",
+   "moduleId": "KORE-MOD-00365",
    "name": "KoreNet.Platform",
    "kind": "module",
    "category": "platform",
@@ -8439,7 +8416,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00367",
+   "moduleId": "KORE-MOD-00366",
    "name": "KoreNet.Platform.Host",
    "kind": "module",
    "category": "platform",
@@ -8462,7 +8439,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00368",
+   "moduleId": "KORE-MOD-00367",
    "name": "KoreNet.SAPaymentVisibility.Module",
    "kind": "module",
    "category": "payment",
@@ -8485,7 +8462,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00369",
+   "moduleId": "KORE-MOD-00368",
    "name": "KoreNet.Sentinel.Contracts",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -8508,7 +8485,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00370",
+   "moduleId": "KORE-MOD-00369",
    "name": "KoreNet.Shared",
    "kind": "module",
    "category": "platform",
@@ -8531,7 +8508,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00371",
+   "moduleId": "KORE-MOD-00370",
    "name": "KoreNet.Sovereign.Core",
    "kind": "module",
    "category": "sovereign",
@@ -8554,7 +8531,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00372",
+   "moduleId": "KORE-MOD-00371",
    "name": "KoreNet.StripeWebhook",
    "kind": "module",
    "category": "api",
@@ -8577,7 +8554,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00373",
+   "moduleId": "KORE-MOD-00372",
    "name": "KoreNet.Teams",
    "kind": "module",
    "category": "platform",
@@ -8600,7 +8577,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00374",
+   "moduleId": "KORE-MOD-00373",
    "name": "KoreNet.Tools.LickSigner",
    "kind": "module",
    "category": "security",
@@ -8623,7 +8600,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00375",
+   "moduleId": "KORE-MOD-00374",
    "name": "KoreNet.Topology",
    "kind": "module",
    "category": "platform",
@@ -8646,7 +8623,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00376",
+   "moduleId": "KORE-MOD-00375",
    "name": "KoreNet.TransactionGate",
    "kind": "module",
    "category": "platform",
@@ -8669,7 +8646,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00377",
+   "moduleId": "KORE-MOD-00376",
    "name": "KoreNetMobileApp",
    "kind": "module",
    "category": "mobile",
@@ -8692,7 +8669,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00378",
+   "moduleId": "KORE-MOD-00377",
    "name": "KoreNext.Module",
    "kind": "module",
    "category": "platform",
@@ -8715,7 +8692,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00379",
+   "moduleId": "KORE-MOD-00378",
    "name": "KoreNow.Module",
    "kind": "module",
    "category": "platform",
@@ -8738,7 +8715,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00380",
+   "moduleId": "KORE-MOD-00379",
    "name": "KoreOps.Module",
    "kind": "module",
    "category": "operations-support",
@@ -8761,7 +8738,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00381",
+   "moduleId": "KORE-MOD-00380",
    "name": "KoreOps.PNR.Module",
    "kind": "module",
    "category": "operations-support",
@@ -8784,7 +8761,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00382",
+   "moduleId": "KORE-MOD-00381",
    "name": "KoreOps.PNR.StandaloneHost",
    "kind": "module",
    "category": "operations-support",
@@ -8807,7 +8784,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00383",
+   "moduleId": "KORE-MOD-00382",
    "name": "KoreOracle.Module",
    "kind": "module",
    "category": "analytics-ai-ml",
@@ -8830,7 +8807,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00384",
+   "moduleId": "KORE-MOD-00383",
    "name": "KoreOrch.Module",
    "kind": "module",
    "category": "platform",
@@ -8853,7 +8830,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00385",
+   "moduleId": "KORE-MOD-00384",
    "name": "KoreOrchestrator.Module",
    "kind": "module",
    "category": "workflow-automation",
@@ -8876,7 +8853,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00386",
+   "moduleId": "KORE-MOD-00385",
    "name": "KorePassport.Module",
    "kind": "module",
    "category": "platform",
@@ -8899,7 +8876,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00387",
+   "moduleId": "KORE-MOD-00386",
    "name": "KorePay.Module",
    "kind": "module",
    "category": "payment",
@@ -8922,7 +8899,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00388",
+   "moduleId": "KORE-MOD-00387",
    "name": "KorePayX.Module",
    "kind": "module",
    "category": "payment",
@@ -8945,7 +8922,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00389",
+   "moduleId": "KORE-MOD-00388",
    "name": "KorePaymentMirror.Module",
    "kind": "module",
    "category": "payment",
@@ -8968,7 +8945,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00390",
+   "moduleId": "KORE-MOD-00389",
    "name": "KorePerformance.Benchmarking",
    "kind": "module",
    "category": "test",
@@ -8991,7 +8968,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00391",
+   "moduleId": "KORE-MOD-00390",
    "name": "KorePerformance.Monitoring",
    "kind": "module",
    "category": "monitoring-observability",
@@ -9014,7 +8991,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00392",
+   "moduleId": "KORE-MOD-00391",
    "name": "KorePraetor.Module",
    "kind": "module",
    "category": "security",
@@ -9037,7 +9014,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00393",
+   "moduleId": "KORE-MOD-00392",
    "name": "KorePulse.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -9060,7 +9037,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00394",
+   "moduleId": "KORE-MOD-00393",
    "name": "KoreQuantum.Module",
    "kind": "module",
    "category": "quantum",
@@ -9083,7 +9060,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00395",
+   "moduleId": "KORE-MOD-00394",
    "name": "KoreQuantum.Security",
    "kind": "module",
    "category": "security",
@@ -9106,7 +9083,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00396",
+   "moduleId": "KORE-MOD-00395",
    "name": "KoreRecognition.Module",
    "kind": "module",
    "category": "platform",
@@ -9129,7 +9106,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00397",
+   "moduleId": "KORE-MOD-00396",
    "name": "KoreReconcile.Core",
    "kind": "module",
    "category": "reconciliation",
@@ -9152,7 +9129,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00398",
+   "moduleId": "KORE-MOD-00397",
    "name": "KoreReconcile.Data",
    "kind": "module",
    "category": "reconciliation",
@@ -9175,7 +9152,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00399",
+   "moduleId": "KORE-MOD-00398",
    "name": "KoreReconcile.Module",
    "kind": "module",
    "category": "reconciliation",
@@ -9198,7 +9175,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00400",
+   "moduleId": "KORE-MOD-00399",
    "name": "KoreReconcile.Services",
    "kind": "module",
    "category": "reconciliation",
@@ -9221,7 +9198,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00401",
+   "moduleId": "KORE-MOD-00400",
    "name": "KoreRouter.Module",
    "kind": "module",
    "category": "platform",
@@ -9244,7 +9221,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00402",
+   "moduleId": "KORE-MOD-00401",
    "name": "KoreS2SIBAN.Module",
    "kind": "module",
    "category": "platform",
@@ -9267,7 +9244,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00403",
+   "moduleId": "KORE-MOD-00402",
    "name": "KoreSafe.Module",
    "kind": "module",
    "category": "vault-custody",
@@ -9290,7 +9267,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00404",
+   "moduleId": "KORE-MOD-00403",
    "name": "KoreSettlement",
    "kind": "module",
    "category": "settlement",
@@ -9313,7 +9290,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00405",
+   "moduleId": "KORE-MOD-00404",
    "name": "KoreSettlement.Module",
    "kind": "module",
    "category": "settlement",
@@ -9336,7 +9313,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00406",
+   "moduleId": "KORE-MOD-00405",
    "name": "KoreSshDelivery.Module",
    "kind": "module",
    "category": "platform",
@@ -9359,7 +9336,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00407",
+   "moduleId": "KORE-MOD-00406",
    "name": "KoreSwiftNet.Module",
    "kind": "module",
    "category": "banking",
@@ -9382,7 +9359,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00408",
+   "moduleId": "KORE-MOD-00407",
    "name": "KoreTradeX.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -9405,7 +9382,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00409",
+   "moduleId": "KORE-MOD-00408",
    "name": "KoreTreasury.Module",
    "kind": "module",
    "category": "treasury",
@@ -9428,7 +9405,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00410",
+   "moduleId": "KORE-MOD-00409",
    "name": "KoreTunnel.Module",
    "kind": "module",
    "category": "platform",
@@ -9451,7 +9428,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00411",
+   "moduleId": "KORE-MOD-00410",
    "name": "KoreValues.Module",
    "kind": "module",
    "category": "platform",
@@ -9474,7 +9451,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00412",
+   "moduleId": "KORE-MOD-00411",
    "name": "KoreVault.CreditReconciliation",
    "kind": "module",
    "category": "vault-custody",
@@ -9497,7 +9474,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00413",
+   "moduleId": "KORE-MOD-00412",
    "name": "KoreVault.Master",
    "kind": "module",
    "category": "vault-custody",
@@ -9520,7 +9497,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00414",
+   "moduleId": "KORE-MOD-00413",
    "name": "KoreVault.Module",
    "kind": "module",
    "category": "vault-custody",
@@ -9543,7 +9520,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00415",
+   "moduleId": "KORE-MOD-00414",
    "name": "KoreVaultDAO.Module",
    "kind": "module",
    "category": "vault-custody",
@@ -9566,7 +9543,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00416",
+   "moduleId": "KORE-MOD-00415",
    "name": "KoreVeritas.Module",
    "kind": "module",
    "category": "platform",
@@ -9589,7 +9566,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00417",
+   "moduleId": "KORE-MOD-00416",
    "name": "KoreVirtualCardManager.Module",
    "kind": "module",
    "category": "payment",
@@ -9612,7 +9589,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00418",
+   "moduleId": "KORE-MOD-00417",
    "name": "Kraken.Module",
    "kind": "module",
    "category": "platform",
@@ -9635,7 +9612,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00419",
+   "moduleId": "KORE-MOD-00418",
    "name": "LAURA.Module",
    "kind": "module",
    "category": "platform",
@@ -9658,7 +9635,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00420",
+   "moduleId": "KORE-MOD-00419",
    "name": "LICK.Module",
    "kind": "module",
    "category": "security",
@@ -9681,7 +9658,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00421",
+   "moduleId": "KORE-MOD-00420",
    "name": "LICKCLI",
    "kind": "module",
    "category": "security",
@@ -9704,7 +9681,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00422",
+   "moduleId": "KORE-MOD-00421",
    "name": "LICKSovereign.Module",
    "kind": "module",
    "category": "security",
@@ -9727,7 +9704,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00423",
+   "moduleId": "KORE-MOD-00422",
    "name": "LIFE.Orchestrator",
    "kind": "module",
    "category": "workflow-automation",
@@ -9750,7 +9727,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00424",
+   "moduleId": "KORE-MOD-00423",
    "name": "LiquidityCard.Module",
    "kind": "module",
    "category": "liquidity",
@@ -9773,7 +9750,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00425",
+   "moduleId": "KORE-MOD-00424",
    "name": "M1TokenDeployment.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -9796,7 +9773,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00426",
+   "moduleId": "KORE-MOD-00425",
    "name": "MLG.AnomalyHunt.Module",
    "kind": "module",
    "category": "fraud-risk",
@@ -9819,7 +9796,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00427",
+   "moduleId": "KORE-MOD-00426",
    "name": "MSTeamsNotification.Module",
    "kind": "module",
    "category": "platform",
@@ -9842,7 +9819,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00428",
+   "moduleId": "KORE-MOD-00427",
    "name": "MessagingRail.Adapters.Module",
    "kind": "module",
    "category": "middleware-adapter",
@@ -9865,7 +9842,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00429",
+   "moduleId": "KORE-MOD-00428",
    "name": "MicrosoftFabric.Integration.Module",
    "kind": "module",
    "category": "mesh-fabric",
@@ -9888,7 +9865,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00430",
+   "moduleId": "KORE-MOD-00429",
    "name": "MoneySupply.Module",
    "kind": "module",
    "category": "platform",
@@ -9911,7 +9888,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00431",
+   "moduleId": "KORE-MOD-00430",
    "name": "Monitoring.Module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -9934,7 +9911,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00432",
+   "moduleId": "KORE-MOD-00431",
    "name": "NCD_Issuance_Orchestrator_Pack",
    "kind": "module",
    "category": "workflow-automation",
@@ -9957,7 +9934,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00433",
+   "moduleId": "KORE-MOD-00432",
    "name": "NFT.Module",
    "kind": "module",
    "category": "platform",
@@ -9980,7 +9957,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00434",
+   "moduleId": "KORE-MOD-00433",
    "name": "NetworkTokenService.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -10003,7 +9980,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00435",
+   "moduleId": "KORE-MOD-00434",
    "name": "NodeManagement.Module",
    "kind": "module",
    "category": "platform",
@@ -10026,7 +10003,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00436",
+   "moduleId": "KORE-MOD-00435",
    "name": "NostroManagement.Module",
    "kind": "module",
    "category": "banking",
@@ -10049,7 +10026,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00437",
+   "moduleId": "KORE-MOD-00436",
    "name": "NvidiaAIFoundry.Integration.Module",
    "kind": "module",
    "category": "analytics-ai-ml",
@@ -10072,7 +10049,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00438",
+   "moduleId": "KORE-MOD-00437",
    "name": "OKX.Module",
    "kind": "module",
    "category": "platform",
@@ -10095,7 +10072,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00439",
+   "moduleId": "KORE-MOD-00438",
    "name": "OmegaOmega.KoreNet.PortalModule",
    "kind": "module",
    "category": "sovereign",
@@ -10118,7 +10095,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00440",
+   "moduleId": "KORE-MOD-00439",
    "name": "OmniView",
    "kind": "module",
    "category": "portal-ux",
@@ -10141,7 +10118,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00441",
+   "moduleId": "KORE-MOD-00440",
    "name": "OmniView.Module",
    "kind": "module",
    "category": "portal-ux",
@@ -10164,7 +10141,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00442",
+   "moduleId": "KORE-MOD-00441",
    "name": "OnOffRamp.Module",
    "kind": "module",
    "category": "platform",
@@ -10187,7 +10164,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00443",
+   "moduleId": "KORE-MOD-00442",
    "name": "One.KoreNet.Module",
    "kind": "module",
    "category": "platform",
@@ -10210,7 +10187,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00444",
+   "moduleId": "KORE-MOD-00443",
    "name": "Operations",
    "kind": "module",
    "category": "platform",
@@ -10233,7 +10210,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00445",
+   "moduleId": "KORE-MOD-00444",
    "name": "PayBlockX.Module",
    "kind": "module",
    "category": "platform",
@@ -10256,7 +10233,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00446",
+   "moduleId": "KORE-MOD-00445",
    "name": "PayLockX",
    "kind": "module",
    "category": "platform",
@@ -10279,7 +10256,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00447",
+   "moduleId": "KORE-MOD-00446",
    "name": "PayLocksX.Module",
    "kind": "module",
    "category": "platform",
@@ -10302,7 +10279,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00448",
+   "moduleId": "KORE-MOD-00447",
    "name": "PaymentDiagnostics.Module",
    "kind": "module",
    "category": "payment",
@@ -10325,7 +10302,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00449",
+   "moduleId": "KORE-MOD-00448",
    "name": "PaymentFinality.Module",
    "kind": "module",
    "category": "payment",
@@ -10348,7 +10325,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00450",
+   "moduleId": "KORE-MOD-00449",
    "name": "PaymentReconciliation.Module",
    "kind": "module",
    "category": "reconciliation",
@@ -10371,7 +10348,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00451",
+   "moduleId": "KORE-MOD-00450",
    "name": "QuantumHandshake.Module",
    "kind": "module",
    "category": "quantum",
@@ -10394,7 +10371,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00452",
+   "moduleId": "KORE-MOD-00451",
    "name": "QuantumSovereignLauncher",
    "kind": "module",
    "category": "quantum",
@@ -10417,7 +10394,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00453",
+   "moduleId": "KORE-MOD-00452",
    "name": "Quarantine",
    "kind": "module",
    "category": "platform",
@@ -10440,7 +10417,7 @@
    "completionPct": 87.5
   },
   {
-   "moduleId": "KORE-MOD-00454",
+   "moduleId": "KORE-MOD-00453",
    "name": "Quest.Module",
    "kind": "module",
    "category": "platform",
@@ -10463,7 +10440,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00455",
+   "moduleId": "KORE-MOD-00454",
    "name": "RTGSConnector.Module",
    "kind": "module",
    "category": "middleware-adapter",
@@ -10486,7 +10463,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00456",
+   "moduleId": "KORE-MOD-00455",
    "name": "RailSync.Contracts",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -10509,7 +10486,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00457",
+   "moduleId": "KORE-MOD-00456",
    "name": "RailSync.Module",
    "kind": "module",
    "category": "platform",
@@ -10532,7 +10509,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00458",
+   "moduleId": "KORE-MOD-00457",
    "name": "Rails.Module",
    "kind": "module",
    "category": "platform",
@@ -10555,7 +10532,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00459",
+   "moduleId": "KORE-MOD-00458",
    "name": "RegulatoryGateway.Module",
    "kind": "module",
    "category": "api",
@@ -10578,7 +10555,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00460",
+   "moduleId": "KORE-MOD-00459",
    "name": "Rtn.Module",
    "kind": "module",
    "category": "platform",
@@ -10601,7 +10578,7 @@
    "completionPct": 81.2
   },
   {
-   "moduleId": "KORE-MOD-00461",
+   "moduleId": "KORE-MOD-00460",
    "name": "SATOSHI.Settlement.Core",
    "kind": "module",
    "category": "settlement",
@@ -10624,7 +10601,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00462",
+   "moduleId": "KORE-MOD-00461",
    "name": "Sahara.Module",
    "kind": "module",
    "category": "platform",
@@ -10647,7 +10624,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00463",
+   "moduleId": "KORE-MOD-00462",
    "name": "SatelliteMesh.Module",
    "kind": "module",
    "category": "mesh-fabric",
@@ -10670,7 +10647,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00464",
+   "moduleId": "KORE-MOD-00463",
    "name": "Scripts",
    "kind": "module",
    "category": "utility",
@@ -10693,7 +10670,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00465",
+   "moduleId": "KORE-MOD-00464",
    "name": "Sentinel",
    "kind": "module",
    "category": "security",
@@ -10716,7 +10693,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00466",
+   "moduleId": "KORE-MOD-00465",
    "name": "Sentinel.Core",
    "kind": "module",
    "category": "security",
@@ -10739,7 +10716,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00467",
+   "moduleId": "KORE-MOD-00466",
    "name": "Sentinel.Core.Client",
    "kind": "module",
    "category": "security",
@@ -10762,7 +10739,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00468",
+   "moduleId": "KORE-MOD-00467",
    "name": "Sentinel.Escalation.Module",
    "kind": "module",
    "category": "security",
@@ -10785,7 +10762,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00469",
+   "moduleId": "KORE-MOD-00468",
    "name": "Sentinel.ForceClear",
    "kind": "module",
    "category": "security",
@@ -10808,7 +10785,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00470",
+   "moduleId": "KORE-MOD-00469",
    "name": "Sentinel.ForceClear.Engine",
    "kind": "module",
    "category": "security",
@@ -10831,7 +10808,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00471",
+   "moduleId": "KORE-MOD-00470",
    "name": "Sentinel.ForceClear.Service",
    "kind": "module",
    "category": "security",
@@ -10854,7 +10831,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00472",
+   "moduleId": "KORE-MOD-00471",
    "name": "Sentinel.ForceClear.Smoke",
    "kind": "module",
    "category": "security",
@@ -10877,7 +10854,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00473",
+   "moduleId": "KORE-MOD-00472",
    "name": "Sentinel.Inbound.Module",
    "kind": "module",
    "category": "security",
@@ -10900,7 +10877,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00474",
+   "moduleId": "KORE-MOD-00473",
    "name": "Sentinel.Inbound.Worker",
    "kind": "module",
    "category": "security",
@@ -10923,7 +10900,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00475",
+   "moduleId": "KORE-MOD-00474",
    "name": "Sentinel.LedgerFinality",
    "kind": "module",
    "category": "edge",
@@ -10946,7 +10923,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00476",
+   "moduleId": "KORE-MOD-00475",
    "name": "Sentinel.Module",
    "kind": "module",
    "category": "security",
@@ -10969,7 +10946,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00477",
+   "moduleId": "KORE-MOD-00476",
    "name": "Sentinel.Persona.Module",
    "kind": "module",
    "category": "security",
@@ -10992,7 +10969,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00478",
+   "moduleId": "KORE-MOD-00477",
    "name": "SentinelCLI",
    "kind": "module",
    "category": "security",
@@ -11015,7 +10992,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00479",
+   "moduleId": "KORE-MOD-00478",
    "name": "SentinelDesktop",
    "kind": "module",
    "category": "security",
@@ -11038,7 +11015,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00480",
+   "moduleId": "KORE-MOD-00479",
    "name": "SentinelLiveMonitor.Module",
    "kind": "module",
    "category": "security",
@@ -11061,7 +11038,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00481",
+   "moduleId": "KORE-MOD-00480",
    "name": "SentinelMobileApp",
    "kind": "module",
    "category": "security",
@@ -11084,7 +11061,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00482",
+   "moduleId": "KORE-MOD-00481",
    "name": "SentinelWebApi",
    "kind": "module",
    "category": "security",
@@ -11107,7 +11084,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00483",
+   "moduleId": "KORE-MOD-00482",
    "name": "SentinelWebApp",
    "kind": "module",
    "category": "security",
@@ -11130,7 +11107,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00484",
+   "moduleId": "KORE-MOD-00483",
    "name": "SettlementClearing.Module",
    "kind": "module",
    "category": "settlement",
@@ -11153,7 +11130,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00485",
+   "moduleId": "KORE-MOD-00484",
    "name": "SignalR.Integration.Module",
    "kind": "module",
    "category": "platform",
@@ -11176,7 +11153,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00486",
+   "moduleId": "KORE-MOD-00485",
    "name": "SmartContractDeployment.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -11199,7 +11176,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00487",
+   "moduleId": "KORE-MOD-00486",
    "name": "SmartContracts.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -11222,7 +11199,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00488",
+   "moduleId": "KORE-MOD-00487",
    "name": "SniffSniff.Module",
    "kind": "module",
    "category": "fraud-risk",
@@ -11245,7 +11222,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00489",
+   "moduleId": "KORE-MOD-00488",
    "name": "SovereignDomains.Module",
    "kind": "module",
    "category": "sovereign",
@@ -11268,7 +11245,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00490",
+   "moduleId": "KORE-MOD-00489",
    "name": "SovereignEnvelope",
    "kind": "module",
    "category": "sovereign",
@@ -11291,7 +11268,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00491",
+   "moduleId": "KORE-MOD-00490",
    "name": "SovereignEscrow.Module",
    "kind": "module",
    "category": "payment",
@@ -11314,7 +11291,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00492",
+   "moduleId": "KORE-MOD-00491",
    "name": "SovereignGlobal.Module",
    "kind": "module",
    "category": "sovereign",
@@ -11337,7 +11314,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00493",
+   "moduleId": "KORE-MOD-00492",
    "name": "Stablecoin.Module",
    "kind": "module",
    "category": "platform",
@@ -11360,7 +11337,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00494",
+   "moduleId": "KORE-MOD-00493",
    "name": "Supersonic.Module",
    "kind": "module",
    "category": "platform",
@@ -11383,7 +11360,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00495",
+   "moduleId": "KORE-MOD-00494",
    "name": "SwiftGateway.Module",
    "kind": "module",
    "category": "banking",
@@ -11406,7 +11383,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00496",
+   "moduleId": "KORE-MOD-00495",
    "name": "Teams.Integration.Module",
    "kind": "module",
    "category": "platform",
@@ -11429,7 +11406,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00497",
+   "moduleId": "KORE-MOD-00496",
    "name": "TestCanonical",
    "kind": "module",
    "category": "test",
@@ -11452,7 +11429,7 @@
    "completionPct": 93.3
   },
   {
-   "moduleId": "KORE-MOD-00498",
+   "moduleId": "KORE-MOD-00497",
    "name": "TestLickSignature",
    "kind": "module",
    "category": "security",
@@ -11475,7 +11452,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00499",
+   "moduleId": "KORE-MOD-00498",
    "name": "ToggleManagement.Module",
    "kind": "module",
    "category": "platform",
@@ -11498,7 +11475,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00500",
+   "moduleId": "KORE-MOD-00499",
    "name": "TokenLaunch.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -11521,7 +11498,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00501",
+   "moduleId": "KORE-MOD-00500",
    "name": "Tokenization.Module",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -11544,7 +11521,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00502",
+   "moduleId": "KORE-MOD-00501",
    "name": "Tools",
    "kind": "module",
    "category": "utility",
@@ -11567,7 +11544,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00503",
+   "moduleId": "KORE-MOD-00502",
    "name": "Treasury.Module",
    "kind": "module",
    "category": "treasury",
@@ -11590,7 +11567,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00504",
+   "moduleId": "KORE-MOD-00503",
    "name": "Treaty.Module",
    "kind": "module",
    "category": "platform",
@@ -11613,7 +11590,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00505",
+   "moduleId": "KORE-MOD-00504",
    "name": "UAL.Module",
    "kind": "module",
    "category": "platform",
@@ -11636,7 +11613,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00506",
+   "moduleId": "KORE-MOD-00505",
    "name": "UBI.Module",
    "kind": "module",
    "category": "platform",
@@ -11659,7 +11636,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00507",
+   "moduleId": "KORE-MOD-00506",
    "name": "UCC.Module",
    "kind": "module",
    "category": "platform",
@@ -11682,7 +11659,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00508",
+   "moduleId": "KORE-MOD-00507",
    "name": "UFG.Module",
    "kind": "module",
    "category": "platform",
@@ -11705,7 +11682,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00509",
+   "moduleId": "KORE-MOD-00508",
    "name": "ULL.Module",
    "kind": "module",
    "category": "platform",
@@ -11728,7 +11705,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00510",
+   "moduleId": "KORE-MOD-00509",
    "name": "UMA.Module",
    "kind": "module",
    "category": "platform",
@@ -11751,7 +11728,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00511",
+   "moduleId": "KORE-MOD-00510",
    "name": "USA.Module",
    "kind": "module",
    "category": "platform",
@@ -11774,7 +11751,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00512",
+   "moduleId": "KORE-MOD-00511",
    "name": "UnifiedAccountView.Module",
    "kind": "module",
    "category": "platform",
@@ -11797,7 +11774,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00513",
+   "moduleId": "KORE-MOD-00512",
    "name": "UniversalBridges.Module",
    "kind": "module",
    "category": "bridge",
@@ -11820,7 +11797,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00514",
+   "moduleId": "KORE-MOD-00513",
    "name": "UniversalBridges.Service",
    "kind": "module",
    "category": "bridge",
@@ -11843,7 +11820,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00515",
+   "moduleId": "KORE-MOD-00514",
    "name": "UniversalOnboarding.Module",
    "kind": "module",
    "category": "platform",
@@ -11866,7 +11843,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00516",
+   "moduleId": "KORE-MOD-00515",
    "name": "Validation.Module",
    "kind": "module",
    "category": "platform",
@@ -11889,7 +11866,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00517",
+   "moduleId": "KORE-MOD-00516",
    "name": "Verify.Service",
    "kind": "module",
    "category": "platform",
@@ -11912,7 +11889,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00518",
+   "moduleId": "KORE-MOD-00517",
    "name": "WCF-Integration",
    "kind": "module",
    "category": "platform",
@@ -11935,7 +11912,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00519",
+   "moduleId": "KORE-MOD-00518",
    "name": "Watchdog.Module",
    "kind": "module",
    "category": "platform",
@@ -11958,7 +11935,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00520",
+   "moduleId": "KORE-MOD-00519",
    "name": "_publish",
    "kind": "module",
    "category": "platform",
@@ -11981,7 +11958,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00521",
+   "moduleId": "KORE-MOD-00520",
    "name": "aed_1m_barclays_adcb_20260220_094018",
    "kind": "module",
    "category": "platform",
@@ -12004,7 +11981,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00522",
+   "moduleId": "KORE-MOD-00521",
    "name": "agents",
    "kind": "module",
    "category": "ai-agent",
@@ -12027,7 +12004,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00523",
+   "moduleId": "KORE-MOD-00522",
    "name": "api",
    "kind": "module",
    "category": "api",
@@ -12050,7 +12027,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00524",
+   "moduleId": "KORE-MOD-00523",
    "name": "apps",
    "kind": "module",
    "category": "platform",
@@ -12073,7 +12050,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00525",
+   "moduleId": "KORE-MOD-00524",
    "name": "archive",
    "kind": "module",
    "category": "platform",
@@ -12096,7 +12073,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00526",
+   "moduleId": "KORE-MOD-00525",
    "name": "artifacts",
    "kind": "module",
    "category": "platform",
@@ -12119,7 +12096,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00527",
+   "moduleId": "KORE-MOD-00526",
    "name": "asset_reclamation_2025_10_20",
    "kind": "module",
    "category": "platform",
@@ -12142,7 +12119,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00528",
+   "moduleId": "KORE-MOD-00527",
    "name": "assets",
    "kind": "module",
    "category": "platform",
@@ -12165,7 +12142,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00529",
+   "moduleId": "KORE-MOD-00528",
    "name": "bank-korenet-deployment",
    "kind": "module",
    "category": "banking",
@@ -12188,7 +12165,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00530",
+   "moduleId": "KORE-MOD-00529",
    "name": "banking",
    "kind": "module",
    "category": "banking",
@@ -12211,7 +12188,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00531",
+   "moduleId": "KORE-MOD-00530",
    "name": "branding",
    "kind": "module",
    "category": "platform",
@@ -12234,7 +12211,7 @@
    "completionPct": 84.6
   },
   {
-   "moduleId": "KORE-MOD-00532",
+   "moduleId": "KORE-MOD-00531",
    "name": "canvases",
    "kind": "module",
    "category": "platform",
@@ -12257,7 +12234,7 @@
    "completionPct": 81.2
   },
   {
-   "moduleId": "KORE-MOD-00533",
+   "moduleId": "KORE-MOD-00532",
    "name": "certificates",
    "kind": "module",
    "category": "platform",
@@ -12280,7 +12257,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00534",
+   "moduleId": "KORE-MOD-00533",
    "name": "chaincode",
    "kind": "module",
    "category": "platform",
@@ -12303,7 +12280,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00535",
+   "moduleId": "KORE-MOD-00534",
    "name": "afri-commodity-nexus",
    "kind": "module",
    "category": "platform",
@@ -12326,7 +12303,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00536",
+   "moduleId": "KORE-MOD-00535",
    "name": "afri-token",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -12349,7 +12326,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00537",
+   "moduleId": "KORE-MOD-00536",
    "name": "africa-dashboard",
    "kind": "module",
    "category": "portal-ux",
@@ -12372,7 +12349,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00538",
+   "moduleId": "KORE-MOD-00537",
    "name": "autoheal-monitoring",
    "kind": "module",
    "category": "monitoring-observability",
@@ -12395,7 +12372,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00539",
+   "moduleId": "KORE-MOD-00538",
    "name": "balkc-ledger",
    "kind": "module",
    "category": "edge",
@@ -12418,7 +12395,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00540",
+   "moduleId": "KORE-MOD-00539",
    "name": "bridge-bsc-polygon",
    "kind": "module",
    "category": "bridge",
@@ -12441,7 +12418,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00541",
+   "moduleId": "KORE-MOD-00540",
    "name": "bridge-eth-btc",
    "kind": "module",
    "category": "bridge",
@@ -12464,7 +12441,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00542",
+   "moduleId": "KORE-MOD-00541",
    "name": "bridge-tron-eth",
    "kind": "module",
    "category": "bridge",
@@ -12487,7 +12464,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00543",
+   "moduleId": "KORE-MOD-00542",
    "name": "bullion-backed-carbon",
    "kind": "module",
    "category": "platform",
@@ -12510,7 +12487,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00544",
+   "moduleId": "KORE-MOD-00543",
    "name": "carbon-credits",
    "kind": "module",
    "category": "platform",
@@ -12533,7 +12510,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00545",
+   "moduleId": "KORE-MOD-00544",
    "name": "community-projects-tax",
    "kind": "module",
    "category": "platform",
@@ -12556,7 +12533,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00546",
+   "moduleId": "KORE-MOD-00545",
    "name": "controlcenter",
    "kind": "module",
    "category": "platform",
@@ -12579,7 +12556,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00547",
+   "moduleId": "KORE-MOD-00546",
    "name": "cryptohost-service",
    "kind": "module",
    "category": "security",
@@ -12602,7 +12579,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00548",
+   "moduleId": "KORE-MOD-00547",
    "name": "deploy-job",
    "kind": "module",
    "category": "infrastructure",
@@ -12625,7 +12602,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00549",
+   "moduleId": "KORE-MOD-00548",
    "name": "diamond-certification",
    "kind": "module",
    "category": "academy-training",
@@ -12648,7 +12625,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00550",
+   "moduleId": "KORE-MOD-00549",
    "name": "energy-credits",
    "kind": "module",
    "category": "platform",
@@ -12671,7 +12648,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00551",
+   "moduleId": "KORE-MOD-00550",
    "name": "ethereum-node",
    "kind": "module",
    "category": "node",
@@ -12694,7 +12671,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00552",
+   "moduleId": "KORE-MOD-00551",
    "name": "fabric-data",
    "kind": "module",
    "category": "mesh-fabric",
@@ -12717,7 +12694,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00553",
+   "moduleId": "KORE-MOD-00552",
    "name": "form-43-101",
    "kind": "module",
    "category": "platform",
@@ -12740,7 +12717,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00554",
+   "moduleId": "KORE-MOD-00553",
    "name": "fux-token",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -12763,7 +12740,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00555",
+   "moduleId": "KORE-MOD-00554",
    "name": "gfv-tokens",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -12786,7 +12763,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00556",
+   "moduleId": "KORE-MOD-00555",
    "name": "gold-tourism",
    "kind": "module",
    "category": "platform",
@@ -12809,7 +12786,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00557",
+   "moduleId": "KORE-MOD-00556",
    "name": "grafana-dashboard",
    "kind": "module",
    "category": "portal-ux",
@@ -12832,7 +12809,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00558",
+   "moduleId": "KORE-MOD-00557",
    "name": "green-bonds",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -12855,7 +12832,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00559",
+   "moduleId": "KORE-MOD-00558",
    "name": "help-token",
    "kind": "module",
    "category": "smart-contract-dlt",
@@ -12878,7 +12855,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00560",
+   "moduleId": "KORE-MOD-00559",
    "name": "iot-rfid-tracking",
    "kind": "module",
    "category": "platform",
@@ -12901,7 +12878,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00561",
+   "moduleId": "KORE-MOD-00560",
    "name": "korechain-api",
    "kind": "module",
    "category": "api",
@@ -12924,7 +12901,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00562",
+   "moduleId": "KORE-MOD-00561",
    "name": "korechain-listener",
    "kind": "module",
    "category": "platform",
@@ -12947,7 +12924,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00563",
+   "moduleId": "KORE-MOD-00562",
    "name": "koredoctor-module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -12970,7 +12947,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00564",
+   "moduleId": "KORE-MOD-00563",
    "name": "koreid-module",
    "kind": "module",
    "category": "identity",
@@ -12993,7 +12970,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00565",
+   "moduleId": "KORE-MOD-00564",
    "name": "korenet-api",
    "kind": "module",
    "category": "api",
@@ -13016,7 +12993,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00566",
+   "moduleId": "KORE-MOD-00565",
    "name": "koreoracle-module",
    "kind": "module",
    "category": "analytics-ai-ml",
@@ -13039,7 +13016,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00567",
+   "moduleId": "KORE-MOD-00566",
    "name": "korepulse-module",
    "kind": "module",
    "category": "monitoring-observability",
@@ -13062,7 +13039,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00568",
+   "moduleId": "KORE-MOD-00567",
    "name": "korerouter-module",
    "kind": "module",
    "category": "platform",
@@ -13085,7 +13062,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00569",
+   "moduleId": "KORE-MOD-00568",
    "name": "korevalues-module",
    "kind": "module",
    "category": "platform",
@@ -13108,7 +13085,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00570",
+   "moduleId": "KORE-MOD-00569",
    "name": "korevault-ledger",
    "kind": "module",
    "category": "edge",
@@ -13131,7 +13108,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00571",
+   "moduleId": "KORE-MOD-00570",
    "name": "lick-module",
    "kind": "module",
    "category": "security",
@@ -13154,7 +13131,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00572",
+   "moduleId": "KORE-MOD-00571",
    "name": "migration-runner",
    "kind": "module",
    "category": "data",
@@ -13177,7 +13154,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00573",
+   "moduleId": "KORE-MOD-00572",
    "name": "nomfc-community",
    "kind": "module",
    "category": "platform",
@@ -13200,7 +13177,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00574",
+   "moduleId": "KORE-MOD-00573",
    "name": "physical-storage-network",
    "kind": "module",
    "category": "platform",
@@ -13223,7 +13200,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00575",
+   "moduleId": "KORE-MOD-00574",
    "name": "prometheus",
    "kind": "module",
    "category": "platform",
@@ -13246,7 +13223,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00576",
+   "moduleId": "KORE-MOD-00575",
    "name": "reconciliation-cron",
    "kind": "module",
    "category": "reconciliation",
@@ -13269,7 +13246,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00577",
+   "moduleId": "KORE-MOD-00576",
    "name": "satellite-verification",
    "kind": "module",
    "category": "platform",
@@ -13292,7 +13269,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00578",
+   "moduleId": "KORE-MOD-00577",
    "name": "shadow-balancing",
    "kind": "module",
    "category": "platform",
@@ -13315,7 +13292,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00579",
+   "moduleId": "KORE-MOD-00578",
    "name": "skr-issuance",
    "kind": "module",
    "category": "platform",
@@ -13338,7 +13315,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00580",
+   "moduleId": "KORE-MOD-00579",
    "name": "spot-commodity-exchange",
    "kind": "module",
    "category": "platform",
@@ -13361,7 +13338,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00581",
+   "moduleId": "KORE-MOD-00580",
    "name": "stablecoin-module",
    "kind": "module",
    "category": "platform",
@@ -13384,7 +13361,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00582",
+   "moduleId": "KORE-MOD-00581",
    "name": "sustainable-gold",
    "kind": "module",
    "category": "platform",
@@ -13407,7 +13384,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00583",
+   "moduleId": "KORE-MOD-00582",
    "name": "vale",
    "kind": "module",
    "category": "platform",
@@ -13430,7 +13407,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00584",
+   "moduleId": "KORE-MOD-00583",
    "name": "workflow-job",
    "kind": "module",
    "category": "workflow-automation",
@@ -13453,7 +13430,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00585",
+   "moduleId": "KORE-MOD-00584",
    "name": "clients",
    "kind": "module",
    "category": "utility",
@@ -13476,7 +13453,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00586",
+   "moduleId": "KORE-MOD-00585",
    "name": "cmd",
    "kind": "module",
    "category": "platform",
@@ -13499,7 +13476,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00587",
+   "moduleId": "KORE-MOD-00586",
    "name": "compliance",
    "kind": "module",
    "category": "compliance",
@@ -13522,7 +13499,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00588",
+   "moduleId": "KORE-MOD-00587",
    "name": "config",
    "kind": "module",
    "category": "platform",
@@ -13545,7 +13522,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00589",
+   "moduleId": "KORE-MOD-00588",
    "name": "core",
    "kind": "module",
    "category": "platform",
@@ -13568,7 +13545,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00590",
+   "moduleId": "KORE-MOD-00589",
    "name": "dashboards",
    "kind": "module",
    "category": "portal-ux",
@@ -13591,7 +13568,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00591",
+   "moduleId": "KORE-MOD-00590",
    "name": "db",
    "kind": "module",
    "category": "data",
@@ -13614,7 +13591,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00592",
+   "moduleId": "KORE-MOD-00591",
    "name": "deliverables",
    "kind": "module",
    "category": "platform",
@@ -13637,7 +13614,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00593",
+   "moduleId": "KORE-MOD-00592",
    "name": "deploy",
    "kind": "module",
    "category": "infrastructure",
@@ -13660,7 +13637,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00594",
+   "moduleId": "KORE-MOD-00593",
    "name": "deploy_packages",
    "kind": "module",
    "category": "infrastructure",
@@ -13683,7 +13660,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00595",
+   "moduleId": "KORE-MOD-00594",
    "name": "deployments",
    "kind": "module",
    "category": "infrastructure",
@@ -13706,7 +13683,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00596",
+   "moduleId": "KORE-MOD-00595",
    "name": "docs",
    "kind": "module",
    "category": "documentation",
@@ -13729,7 +13706,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00597",
+   "moduleId": "KORE-MOD-00596",
    "name": "email-service",
    "kind": "module",
    "category": "platform",
@@ -13752,7 +13729,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00598",
+   "moduleId": "KORE-MOD-00597",
    "name": "estate",
    "kind": "module",
    "category": "platform",
@@ -13775,7 +13752,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00599",
+   "moduleId": "KORE-MOD-00598",
    "name": "evidence_archive",
    "kind": "module",
    "category": "audit",
@@ -13798,7 +13775,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00600",
+   "moduleId": "KORE-MOD-00599",
    "name": "frontend",
    "kind": "module",
    "category": "platform",
@@ -13821,7 +13798,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00601",
+   "moduleId": "KORE-MOD-00600",
    "name": "governance",
    "kind": "module",
    "category": "platform",
@@ -13844,7 +13821,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00602",
+   "moduleId": "KORE-MOD-00601",
    "name": "infra",
    "kind": "module",
    "category": "infrastructure",
@@ -13867,7 +13844,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00603",
+   "moduleId": "KORE-MOD-00602",
    "name": "internal",
    "kind": "module",
    "category": "platform",
@@ -13890,7 +13867,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00604",
+   "moduleId": "KORE-MOD-00603",
    "name": "iso20022",
    "kind": "module",
    "category": "iso20022",
@@ -13913,7 +13890,7 @@
    "completionPct": 84.6
   },
   {
-   "moduleId": "KORE-MOD-00605",
+   "moduleId": "KORE-MOD-00604",
    "name": "itt-dashboard",
    "kind": "module",
    "category": "portal-ux",
@@ -13936,7 +13913,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00606",
+   "moduleId": "KORE-MOD-00605",
    "name": "jukruti_logistics_4b_100m_deep_trace_20260131_184141",
    "kind": "module",
    "category": "platform",
@@ -13959,7 +13936,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00607",
+   "moduleId": "KORE-MOD-00606",
    "name": "k8s",
    "kind": "module",
    "category": "infrastructure",
@@ -13982,7 +13959,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00608",
+   "moduleId": "KORE-MOD-00607",
    "name": "k8s-deploy",
    "kind": "module",
    "category": "infrastructure",
@@ -14005,7 +13982,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00609",
+   "moduleId": "KORE-MOD-00608",
    "name": "kip",
    "kind": "module",
    "category": "platform",
@@ -14028,7 +14005,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00610",
+   "moduleId": "KORE-MOD-00609",
    "name": "kip_pack",
    "kind": "module",
    "category": "platform",
@@ -14051,7 +14028,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00611",
+   "moduleId": "KORE-MOD-00610",
    "name": "korechain_dlt_integration_20260218_162539",
    "kind": "module",
    "category": "platform",
@@ -14074,7 +14051,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00612",
+   "moduleId": "KORE-MOD-00611",
    "name": "koreid-portal",
    "kind": "module",
    "category": "identity",
@@ -14097,7 +14074,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00613",
+   "moduleId": "KORE-MOD-00612",
    "name": "korenet-omega777",
    "kind": "module",
    "category": "sovereign",
@@ -14120,7 +14097,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00614",
+   "moduleId": "KORE-MOD-00613",
    "name": "korenet_autonomous_final (1)",
    "kind": "module",
    "category": "platform",
@@ -14143,7 +14120,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00615",
+   "moduleId": "KORE-MOD-00614",
    "name": "korenet_deploy_package",
    "kind": "module",
    "category": "infrastructure",
@@ -14166,7 +14143,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00616",
+   "moduleId": "KORE-MOD-00615",
    "name": "korenet_gating",
    "kind": "module",
    "category": "platform",
@@ -14189,7 +14166,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00617",
+   "moduleId": "KORE-MOD-00616",
    "name": "korenet_portal",
    "kind": "module",
    "category": "portal-ux",
@@ -14212,7 +14189,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00618",
+   "moduleId": "KORE-MOD-00617",
    "name": "korenet_protocol",
    "kind": "module",
    "category": "platform",
@@ -14235,7 +14212,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00619",
+   "moduleId": "KORE-MOD-00618",
    "name": "layer-1-infrastructure",
    "kind": "module",
    "category": "infrastructure",
@@ -14258,7 +14235,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00620",
+   "moduleId": "KORE-MOD-00619",
    "name": "layer-2-data",
    "kind": "module",
    "category": "data",
@@ -14281,7 +14258,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00621",
+   "moduleId": "KORE-MOD-00620",
    "name": "layer-3-blockchain",
    "kind": "module",
    "category": "platform",
@@ -14304,7 +14281,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00622",
+   "moduleId": "KORE-MOD-00621",
    "name": "layer-4-core-services",
    "kind": "module",
    "category": "platform",
@@ -14327,7 +14304,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00623",
+   "moduleId": "KORE-MOD-00622",
    "name": "layer-5-api",
    "kind": "module",
    "category": "api",
@@ -14350,7 +14327,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00624",
+   "moduleId": "KORE-MOD-00623",
    "name": "layer-6-application",
    "kind": "module",
    "category": "platform",
@@ -14373,7 +14350,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00625",
+   "moduleId": "KORE-MOD-00624",
    "name": "layer-7-governance",
    "kind": "module",
    "category": "platform",
@@ -14396,7 +14373,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00626",
+   "moduleId": "KORE-MOD-00625",
    "name": "local-manual-payment",
    "kind": "module",
    "category": "payment",
@@ -14419,7 +14396,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00627",
+   "moduleId": "KORE-MOD-00626",
    "name": "manifests",
    "kind": "module",
    "category": "platform",
@@ -14442,7 +14419,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00628",
+   "moduleId": "KORE-MOD-00627",
    "name": "migrations-sql",
    "kind": "module",
    "category": "data",
@@ -14465,7 +14442,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00629",
+   "moduleId": "KORE-MOD-00628",
    "name": "mt950_production_real_1769923013",
    "kind": "module",
    "category": "platform",
@@ -14488,7 +14465,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00630",
+   "moduleId": "KORE-MOD-00629",
    "name": "nostro-operations",
    "kind": "module",
    "category": "banking",
@@ -14511,7 +14488,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00631",
+   "moduleId": "KORE-MOD-00630",
    "name": "nusantara_1_1t_asset_reclamation_2025_10_23",
    "kind": "module",
    "category": "platform",
@@ -14534,7 +14511,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00632",
+   "moduleId": "KORE-MOD-00631",
    "name": "omniview_godmode_12month",
    "kind": "module",
    "category": "portal-ux",
@@ -14557,7 +14534,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00633",
+   "moduleId": "KORE-MOD-00632",
    "name": "ops",
    "kind": "module",
    "category": "operations-support",
@@ -14580,7 +14557,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00634",
+   "moduleId": "KORE-MOD-00633",
    "name": "ops_commands",
    "kind": "module",
    "category": "operations-support",
@@ -14603,7 +14580,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00635",
+   "moduleId": "KORE-MOD-00634",
    "name": "orchestration",
    "kind": "module",
    "category": "workflow-automation",
@@ -14626,7 +14603,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00636",
+   "moduleId": "KORE-MOD-00635",
    "name": "orchestration-service",
    "kind": "module",
    "category": "workflow-automation",
@@ -14649,7 +14626,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00637",
+   "moduleId": "KORE-MOD-00636",
    "name": "output",
    "kind": "module",
    "category": "platform",
@@ -14672,7 +14649,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00638",
+   "moduleId": "KORE-MOD-00637",
    "name": "patch",
    "kind": "module",
    "category": "platform",
@@ -14695,7 +14672,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00639",
+   "moduleId": "KORE-MOD-00638",
    "name": "patches",
    "kind": "module",
    "category": "platform",
@@ -14718,7 +14695,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00640",
+   "moduleId": "KORE-MOD-00639",
    "name": "portals",
    "kind": "module",
    "category": "portal-ux",
@@ -14741,7 +14718,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00641",
+   "moduleId": "KORE-MOD-00640",
    "name": "proof",
    "kind": "module",
    "category": "platform",
@@ -14764,7 +14741,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00642",
+   "moduleId": "KORE-MOD-00641",
    "name": "protos",
    "kind": "module",
    "category": "platform",
@@ -14787,7 +14764,7 @@
    "completionPct": 92.3
   },
   {
-   "moduleId": "KORE-MOD-00643",
+   "moduleId": "KORE-MOD-00642",
    "name": "release",
    "kind": "module",
    "category": "platform",
@@ -14810,7 +14787,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00644",
+   "moduleId": "KORE-MOD-00643",
    "name": "release_procedure_1769923866",
    "kind": "module",
    "category": "platform",
@@ -14833,7 +14810,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00645",
+   "moduleId": "KORE-MOD-00644",
    "name": "settlement_package",
    "kind": "module",
    "category": "settlement",
@@ -14856,7 +14833,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00646",
+   "moduleId": "KORE-MOD-00645",
    "name": "simple-validator-api",
    "kind": "module",
    "category": "api",
@@ -14879,7 +14856,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00647",
+   "moduleId": "KORE-MOD-00646",
    "name": "simple-validator-api-production",
    "kind": "module",
    "category": "api",
@@ -14902,7 +14879,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00648",
+   "moduleId": "KORE-MOD-00647",
    "name": "src",
    "kind": "module",
    "category": "platform",
@@ -14925,7 +14902,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00649",
+   "moduleId": "KORE-MOD-00648",
    "name": "swagger-static",
    "kind": "module",
    "category": "platform",
@@ -14948,7 +14925,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00650",
+   "moduleId": "KORE-MOD-00649",
    "name": "symbolic",
    "kind": "module",
    "category": "platform",
@@ -14971,7 +14948,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00651",
+   "moduleId": "KORE-MOD-00650",
    "name": "symbolic-login",
    "kind": "module",
    "category": "platform",
@@ -14994,7 +14971,7 @@
    "completionPct": 93.8
   },
   {
-   "moduleId": "KORE-MOD-00652",
+   "moduleId": "KORE-MOD-00651",
    "name": "teams",
    "kind": "module",
    "category": "platform",
@@ -15017,7 +14994,7 @@
    "completionPct": 100.0
   },
   {
-   "moduleId": "KORE-MOD-00653",
+   "moduleId": "KORE-MOD-00652",
    "name": "templates",
    "kind": "module",
    "category": "platform",
@@ -15038,6 +15015,29 @@
    "omegaFull": true,
    "omegaFinal": true,
    "completionPct": 100.0
+  },
+  {
+   "moduleId": "KORE-MOD-00653",
+   "name": "tools",
+   "kind": "module",
+   "category": "utility",
+   "source": true,
+   "build": false,
+   "deployConfig": null,
+   "deployed": null,
+   "connected": null,
+   "tests": false,
+   "docs": true,
+   "academy": true,
+   "exam": true,
+   "certification": true,
+   "observable": true,
+   "secured": true,
+   "audit": true,
+   "ci": true,
+   "omegaFull": true,
+   "omegaFinal": true,
+   "completionPct": 92.3
   },
   {
    "moduleId": "KORE-MOD-00654",
@@ -151653,7 +151653,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -152251,7 +152251,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -152389,7 +152389,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -152435,7 +152435,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -152780,7 +152780,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -152826,7 +152826,7 @@
    "certification": null,
    "observable": null,
    "secured": null,
-   "audit": true,
+   "audit": false,
    "ci": null,
    "omegaFull": true,
    "omegaFinal": true,
@@ -248429,7 +248429,7 @@
   "documentationCoveragePct": 100.0,
   "academyCoveragePct": 100.0,
   "testCoveragePct": 4.7,
-  "auditCoveragePct": 8.2,
+  "auditCoveragePct": 8.1,
   "omegaFullCoveragePct": 100.0,
   "omegaFinalCoveragePct": 100.0,
   "deployedObservedPct": 4.1
