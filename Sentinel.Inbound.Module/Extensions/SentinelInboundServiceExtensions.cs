@@ -29,9 +29,6 @@ public static class SentinelInboundServiceExtensions
 
         if (!string.IsNullOrEmpty(connectionString))
         {
-            if (connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel Inbound.");
-
             services.AddDbContext<SentinelInboundDbContext>(options =>
                 options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
                 {
