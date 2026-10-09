@@ -18,9 +18,15 @@ import subprocess
 import sys
 
 NAMESPACE = "korenet"
-IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.1.6-58a422cf5f"
+IMAGE = "korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter"
 ICI_URL = "http://inward-confirmation-ingestor.default.svc.cluster.local"
 US_URL = "http://universal-settlement.korenet.svc.cluster.local"
+
+# Banks whose ``{slug}-agent-node`` name is already occupied by a different
+# deployment (e.g. fnb-agent-node is a bespoke HTTP-intake/publish service,
+# not the generic pull consumer). The override deploys the generic agent
+# under an alternate name so a rollout never clobbers the incumbent.
+NAME_OVERRIDES = {"fnb": "fnb-bank-agent-node"}
 
 
 def sh(*args: str, input: str = None, check: bool = True):
@@ -35,7 +41,7 @@ def bank_env(c):
 
 def manifests(bank, image):
     slug, key = bank["slug"], bank["key"]
-    name = f"{slug}-agent-node"
+    name = NAME_OVERRIDES.get(slug, f"{slug}-agent-node")
     env = [
         {"name": "KORENET_EDGE_NODE_ID", "value": f"agent-{slug}"},
         {"name": "KORENET_EDGE_REGION", "value": bank["region"]},
@@ -120,6 +126,9 @@ def main():
 
     deps = json.loads(sh("get", "deploy", "-n", NAMESPACE, "-o", "json").stdout)["items"]
     edges = [d for d in deps if d["metadata"]["name"].startswith("edge-")]
+    existing = {
+        d["metadata"]["name"]: d["metadata"].get("labels", {}) for d in deps
+    }
     print(f"{len(edges)} edge deployments -> bank-agent-nodes")
 
     for dep in edges:
@@ -134,6 +143,14 @@ def main():
         }
         if not bank["slug"]:
             print(f"skip {dep['metadata']['name']} — no bank slug"); continue
+        target = NAME_OVERRIDES.get(bank["slug"], f"{bank['slug']}-agent-node")
+        incumbent = existing.get(target)
+        if incumbent is not None and incumbent.get("app") != "bank-agent-node":
+            print(
+                f"skip {bank['slug']} — {target} exists and is not a "
+                "bank-agent-node (add a NAME_OVERRIDES entry)"
+            )
+            continue
         for obj in manifests(bank, image):
             if dry:
                 print(f"[dry-run] {obj['kind']} {obj['metadata']['name']}")
