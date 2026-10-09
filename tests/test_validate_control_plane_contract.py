@@ -17,7 +17,7 @@ def test_control_plane_contract_covers_expected_checks() -> None:
     assert "commander named" in joined
     assert "treasurer named" in joined
     assert "fleet.expectedAgents" in joined
-    assert "postgres-mcp read-only" in joined
+    assert "sql-mcp read-only" in joined
     assert "fabric-proxy-mcp controlled gateway" in joined
     assert "unified memory provider is VectorMesh" in joined
     assert "github-hosted-default" in joined
