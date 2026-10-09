@@ -1,16 +1,16 @@
-# Protos
+# protos
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00449 |
+| Module ID | KORE-MOD-00641 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
-| Path | `Protos` |
+| Path | `protos` |
 | Files / size | 51 / 43645 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
@@ -22,9 +22,9 @@
 
 Module in the **platform** domain of the
 KoreNet estate.
-Implementation lives at `Protos`.
+Implementation lives at `protos`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00449` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00641` for the full
 evidence map backing every truth state above.

@@ -1,12 +1,12 @@
 # compliance-dashboard
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06486 |
+| Module ID | KORE-MOD-06490 |
 | Kind | service-app |
 | Category | compliance |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `services/compliance-dashboard`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06486` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06490` for the full
 evidence map backing every truth state above.
