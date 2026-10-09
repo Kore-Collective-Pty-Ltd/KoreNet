@@ -822,6 +822,7 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
                 # executemany would have produced
                 for r in chunk:
                     ins_cur.execute(ins_sql + marks, r)
+        sql_conn.commit()
     except Exception as e:
         ins_cur.close()
         raise RuntimeError(
