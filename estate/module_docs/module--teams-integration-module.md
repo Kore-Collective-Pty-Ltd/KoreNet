@@ -1,6 +1,6 @@
 # Teams.Integration.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T20:32:52.751231+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 

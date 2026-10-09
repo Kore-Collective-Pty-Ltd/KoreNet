@@ -39,11 +39,10 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # live reintroduction vector: umbrella chart values, applied by ArgoCD
     "Infrastructure/helm/korenet-umbrella/charts/"
     "celestial-quantum-orchestrator/values.yaml": 1,
-    # regional-spine export of the live koredex deployment — records the
-    # honest-503 "not_implemented" responder actually running in-cluster
-    # (python payload + perl fallback; returns 503, not the spoofed 200).
-    # Removing it would diverge the export from live estate; the responder
-    # itself is fail-closed, not a health spoof.
+    # applied regional-spine manifest: koredex has no implementation, so the
+    # pod serves an honest HTTP 503 not_implemented responder until a real
+    # image exists. Same raw-socket signature, opposite intent — it reports
+    # unavailability rather than fabricating health.
     "Infrastructure/k8s/regional-spine/westus2/d-deploy-koredex.yaml": 2,
 }
 

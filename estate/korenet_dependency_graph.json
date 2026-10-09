@@ -1,14 +1,14 @@
 {
  "schema": "korenet.capability-dependency-graph/v1",
- "generated": "2026-10-09T18:14:07.009491+00:00",
+ "generated": "2026-10-08T21:43:15.429519+00:00",
  "counts": {
   "nodes": 10800,
-  "edges": 25476
+  "edges": 25483
  },
  "edgeTypes": {
   "academy-covers": 23385,
   "agent-references": 1376,
-  "helm-dependency": 4,
+  "helm-dependency": 11,
   "project-reference": 664,
   "tests": 47
  },
@@ -64815,6 +64815,62 @@
   }
  ],
  "edges": [
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00255",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:common-fabric"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00831",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:escrow"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00280",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:fabric-data"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00326",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:korechain-validators"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00130",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:koredoctor"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00132",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:koremesh"
+   }
+  },
+  {
+   "from": "KORE-MOD-00203",
+   "to": "KORE-MOD-00356",
+   "rel": "helm-dependency",
+   "evidence": {
+    "ref": "chart:korenet-data"
+   }
+  },
   {
    "from": "KORE-MOD-00227",
    "to": "KORE-MOD-00255",

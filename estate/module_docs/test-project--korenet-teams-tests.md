@@ -1,6 +1,6 @@
 # KoreNet.Teams.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T18:14:07.009491+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T20:32:52.751231+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -12,7 +12,7 @@
 | Family | KoreNet |
 | Path | `KoreNet.Teams.Tests` |
 | Files / size | 11 / 136875 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.common, korenet.config, korenet.shared, korenet.teams, teams.integration.module |
 | Academy families | core-platform |
 | OmegaFinal mechanism | indexed-only |

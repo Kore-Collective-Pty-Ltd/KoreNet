@@ -463,7 +463,10 @@ class EventBusChannel:
 
         if self.connection_string:
             try:
-                from azure.servicebus import ServiceBusClient, ServiceBusMessage  # type: ignore
+                from azure.servicebus import (  # type: ignore
+                    ServiceBusClient,
+                    ServiceBusMessage,
+                )
 
                 client = ServiceBusClient.from_connection_string(self.connection_string)
                 with client:

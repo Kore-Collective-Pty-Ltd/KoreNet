@@ -304,7 +304,7 @@ requirementsIntake:
           reviewedDate: "2026-09-14"
           server: korenetprog
           database: korenet_fabric
-          transport: https://mcp-postgres.korenet.cloud/mcp
+          transport: https://mcp-sql.korenet.cloud/mcp
           readOnly: true
           correlationIds:
             - b270eb46-0d7d-4f14-8a4b-b17860b64740

@@ -1,6 +1,6 @@
 {
  "schema": "korenet.omegafull-capability-manifest/v1",
- "generated": "2026-10-09T18:14:07.009491+00:00",
+ "generated": "2026-10-08T21:43:15.429519+00:00",
  "definition": "OmegaFull = complete functional capability estate index; every catalogued unit is fanned in regardless of runtime state.",
  "counts": {
   "totalCapabilities": 10800,
@@ -14081,6 +14081,7 @@
     "AUDIT_INDEXED",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
+    "CONNECTED",
     "DISCOVERED",
     "DOCUMENTED",
     "OBSERVABLE",
@@ -144858,7 +144859,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
@@ -145492,7 +145492,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
@@ -145640,7 +145639,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
@@ -145690,7 +145688,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
@@ -146063,7 +146060,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
@@ -146113,7 +146109,6 @@
    "states": [
     "ACADEMY_COVERED",
     "AUDIT_EXISTENCE_VERIFIED",
-    "AUDIT_INDEXED",
     "BUILDABLE",
     "CERTIFICATION_COVERED",
     "CI_PIPELINE_PRESENT",
