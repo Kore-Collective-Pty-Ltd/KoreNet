@@ -475,7 +475,13 @@ COPY Infrastructure/edge-nodes/terraform ./Infrastructure/edge-nodes/terraform
 COPY Infrastructure/edge-nodes/gateway ./Infrastructure/edge-nodes/gateway
 COPY EdgeNode.Service ./EdgeNode.Service
 COPY Tools/mcp-bank-server ./Tools/mcp-bank-server
-COPY Infrastructure/edge-nodes/configs/absa.yaml Infrastructure/edge-nodes/configs/standard_bank.yaml Infrastructure/edge-nodes/configs/fnb.yaml Infrastructure/edge-nodes/configs/capitec.yaml Infrastructure/edge-nodes/configs/investec.yaml Infrastructure/edge-nodes/configs/nedbank.yaml Infrastructure/edge-nodes/configs/bidvest.yaml ./Infrastructure/edge-nodes/configs/
+COPY Infrastructure/edge-nodes/configs/absa.yaml ./Infrastructure/edge-nodes/configs/absa.yaml
+COPY Infrastructure/edge-nodes/configs/standard_bank.yaml ./Infrastructure/edge-nodes/configs/standard_bank.yaml
+COPY Infrastructure/edge-nodes/configs/fnb.yaml ./Infrastructure/edge-nodes/configs/fnb.yaml
+COPY Infrastructure/edge-nodes/configs/capitec.yaml ./Infrastructure/edge-nodes/configs/capitec.yaml
+COPY Infrastructure/edge-nodes/configs/investec.yaml ./Infrastructure/edge-nodes/configs/investec.yaml
+COPY Infrastructure/edge-nodes/configs/nedbank.yaml ./Infrastructure/edge-nodes/configs/nedbank.yaml
+COPY Infrastructure/edge-nodes/configs/bidvest.yaml ./Infrastructure/edge-nodes/configs/bidvest.yaml
 COPY config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001.yaml
 COPY config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-IMAGES-BUILD-001.yaml
 COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml ./config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml
