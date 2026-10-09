@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-09T20:32:52.751231+00:00",
+ "generated": "2026-10-09T22:19:57.758219+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -4661,7 +4661,7 @@
    "category": "sovereign",
    "family": "OmegaFinal",
    "files": 57,
-   "sizeBytes": 12890128,
+   "sizeBytes": 12890115,
    "sourceExtCounts": {
     ".md": 4,
     ".json": 52,
@@ -4983,7 +4983,7 @@
    "category": "audit",
    "family": null,
    "files": 7,
-   "sizeBytes": 82783,
+   "sizeBytes": 82769,
    "sourceExtCounts": {
     ".md": 1,
     ".png": 2,
@@ -5073,7 +5073,7 @@
    "category": "platform",
    "family": null,
    "files": 7,
-   "sizeBytes": 78311,
+   "sizeBytes": 78297,
    "sourceExtCounts": {
     ".md": 1,
     ".png": 2,
@@ -6490,7 +6490,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 11,
-   "sizeBytes": 64337,
+   "sizeBytes": 64332,
    "sourceExtCounts": {
     ".md": 1,
     ".yml": 10
@@ -6882,7 +6882,7 @@
    "category": "platform",
    "family": null,
    "files": 65,
-   "sizeBytes": 1632960,
+   "sizeBytes": 1632890,
    "sourceExtCounts": {
     ".pdf": 2,
     ".xlsx": 5,
@@ -7477,7 +7477,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8620,
+   "sizeBytes": 8504,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -7571,7 +7571,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8638,
+   "sizeBytes": 8523,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -7665,7 +7665,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 7945,
+   "sizeBytes": 7840,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -7759,7 +7759,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 1,
-   "sizeBytes": 3358,
+   "sizeBytes": 3353,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -7853,7 +7853,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 12297,
+   "sizeBytes": 12101,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -7947,7 +7947,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 55946,
+   "sizeBytes": 55056,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8070,7 +8070,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 12890,
+   "sizeBytes": 12686,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8164,7 +8164,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 13087,
+   "sizeBytes": 12886,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8352,7 +8352,7 @@
    "category": "operations-support",
    "family": null,
    "files": 1,
-   "sizeBytes": 7887,
+   "sizeBytes": 7782,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8446,7 +8446,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8820,
+   "sizeBytes": 8704,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8540,7 +8540,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8541,
+   "sizeBytes": 8427,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8634,7 +8634,7 @@
    "category": "smart-contract-dlt",
    "family": null,
    "files": 1,
-   "sizeBytes": 3859,
+   "sizeBytes": 3774,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8728,7 +8728,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 29654,
+   "sizeBytes": 29241,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8822,7 +8822,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3810,
+   "sizeBytes": 3725,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -8916,7 +8916,7 @@
    "category": "banking",
    "family": null,
    "files": 1,
-   "sizeBytes": 5192,
+   "sizeBytes": 5187,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9104,7 +9104,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 5064,
+   "sizeBytes": 5059,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9292,7 +9292,7 @@
    "category": "sovereign",
    "family": null,
    "files": 1,
-   "sizeBytes": 11414,
+   "sizeBytes": 11252,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9406,7 +9406,7 @@
    "category": "sovereign",
    "family": null,
    "files": 1,
-   "sizeBytes": 11003,
+   "sizeBytes": 10851,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9500,7 +9500,7 @@
    "category": "operations-support",
    "family": null,
    "files": 1,
-   "sizeBytes": 8600,
+   "sizeBytes": 8485,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9630,7 +9630,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 7760,
+   "sizeBytes": 7619,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9724,7 +9724,7 @@
    "category": "monitoring-observability",
    "family": null,
    "files": 1,
-   "sizeBytes": 8472,
+   "sizeBytes": 8358,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9818,7 +9818,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 9240,
+   "sizeBytes": 9110,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -9912,7 +9912,7 @@
    "category": "monitoring-observability",
    "family": null,
    "files": 1,
-   "sizeBytes": 7870,
+   "sizeBytes": 7765,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10042,7 +10042,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3742,
+   "sizeBytes": 3658,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10136,7 +10136,7 @@
    "category": "audit",
    "family": null,
    "files": 1,
-   "sizeBytes": 8427,
+   "sizeBytes": 8314,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10266,7 +10266,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8123,
+   "sizeBytes": 8015,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10360,7 +10360,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8194,
+   "sizeBytes": 8086,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10454,7 +10454,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8496,
+   "sizeBytes": 8382,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10548,7 +10548,7 @@
    "category": "operations-support",
    "family": "Kore Operations",
    "files": 1,
-   "sizeBytes": 13705,
+   "sizeBytes": 13499,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10642,7 +10642,7 @@
    "category": "monitoring-observability",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 8156,
+   "sizeBytes": 8047,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10772,7 +10772,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 7879,
+   "sizeBytes": 7774,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -10894,7 +10894,7 @@
    "category": "mesh-fabric",
    "family": "KoreMesh",
    "files": 1,
-   "sizeBytes": 8542,
+   "sizeBytes": 8428,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11024,7 +11024,7 @@
    "category": "platform",
    "family": "KoreFleet",
    "files": 1,
-   "sizeBytes": 8895,
+   "sizeBytes": 8761,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11118,7 +11118,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 7877,
+   "sizeBytes": 7772,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11212,7 +11212,7 @@
    "category": "compliance",
    "family": null,
    "files": 1,
-   "sizeBytes": 8605,
+   "sizeBytes": 8491,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11306,7 +11306,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3863,
+   "sizeBytes": 3777,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11400,7 +11400,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3997,
+   "sizeBytes": 3910,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11494,7 +11494,7 @@
    "category": "smart-contract-dlt",
    "family": null,
    "files": 1,
-   "sizeBytes": 8781,
+   "sizeBytes": 8665,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11588,7 +11588,7 @@
    "category": "analytics-ai-ml",
    "family": null,
    "files": 1,
-   "sizeBytes": 7885,
+   "sizeBytes": 7780,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11682,7 +11682,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8647,
+   "sizeBytes": 8532,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11776,7 +11776,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8647,
+   "sizeBytes": 8531,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -11870,7 +11870,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8191,
+   "sizeBytes": 8068,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12006,7 +12006,7 @@
    "category": "academy-training",
    "family": "OmegaFinal",
    "files": 1,
-   "sizeBytes": 3412,
+   "sizeBytes": 3407,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12100,7 +12100,7 @@
    "category": "sovereign",
    "family": "OmegaFinal",
    "files": 1,
-   "sizeBytes": 3514,
+   "sizeBytes": 3509,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12194,7 +12194,7 @@
    "category": "academy-training",
    "family": "OmegaFinal",
    "files": 1,
-   "sizeBytes": 3344,
+   "sizeBytes": 3339,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12288,7 +12288,7 @@
    "category": "workflow-automation",
    "family": null,
    "files": 1,
-   "sizeBytes": 6649,
+   "sizeBytes": 6514,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12418,7 +12418,7 @@
    "category": "quantum",
    "family": "Global Quantum Mesh",
    "files": 1,
-   "sizeBytes": 8694,
+   "sizeBytes": 8579,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12512,7 +12512,7 @@
    "category": "security",
    "family": null,
    "files": 1,
-   "sizeBytes": 11432,
+   "sizeBytes": 11277,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12645,7 +12645,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3890,
+   "sizeBytes": 3805,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12739,7 +12739,7 @@
    "category": "smart-contract-dlt",
    "family": null,
    "files": 1,
-   "sizeBytes": 3376,
+   "sizeBytes": 3371,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12833,7 +12833,7 @@
    "category": "fraud-risk",
    "family": null,
    "files": 1,
-   "sizeBytes": 4989,
+   "sizeBytes": 4884,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -12963,7 +12963,7 @@
    "category": "sovereign",
    "family": null,
    "files": 1,
-   "sizeBytes": 16030,
+   "sizeBytes": 15772,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13057,7 +13057,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8743,
+   "sizeBytes": 8626,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13151,7 +13151,7 @@
    "category": "compliance",
    "family": null,
    "files": 1,
-   "sizeBytes": 8589,
+   "sizeBytes": 8475,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13245,7 +13245,7 @@
    "category": "compliance",
    "family": null,
    "files": 1,
-   "sizeBytes": 8618,
+   "sizeBytes": 8503,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13339,7 +13339,7 @@
    "category": "analytics-ai-ml",
    "family": null,
    "files": 1,
-   "sizeBytes": 8725,
+   "sizeBytes": 8610,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13433,7 +13433,7 @@
    "category": "audit",
    "family": null,
    "files": 1,
-   "sizeBytes": 8662,
+   "sizeBytes": 8546,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13527,7 +13527,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8617,
+   "sizeBytes": 8502,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13621,7 +13621,7 @@
    "category": "platform",
    "family": null,
    "files": 1,
-   "sizeBytes": 8813,
+   "sizeBytes": 8691,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -13715,7 +13715,7 @@
    "category": "ai-agent",
    "family": null,
    "files": 1,
-   "sizeBytes": 3785,
+   "sizeBytes": 3701,
    "sourceExtCounts": {
     ".md": 1
    },
@@ -17917,7 +17917,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 2999,
-   "sizeBytes": 19355315,
+   "sizeBytes": 19355849,
    "sourceExtCounts": {
     ".yaml": 2549,
     ".exe": 1,
@@ -27921,7 +27921,7 @@
    "category": "edge",
    "family": null,
    "files": 21,
-   "sizeBytes": 124068,
+   "sizeBytes": 124081,
    "sourceExtCounts": {
     ".cs": 17,
     "": 1,
@@ -41866,7 +41866,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 1411,
-   "sizeBytes": 20611915,
+   "sizeBytes": 20611928,
    "sourceExtCounts": {
     ".txt": 7,
     ".json": 9,
@@ -47806,7 +47806,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 23,
-   "sizeBytes": 269657,
+   "sizeBytes": 269673,
    "sourceExtCounts": {
     ".cs": 21,
     ".csproj": 1,
@@ -57158,7 +57158,7 @@
    "category": "platform",
    "family": null,
    "files": 496,
-   "sizeBytes": 94755693,
+   "sizeBytes": 94754944,
    "sourceExtCounts": {
     ".ps1": 10,
     ".md": 56,
@@ -63341,7 +63341,7 @@
    "category": "utility",
    "family": null,
    "files": 1493,
-   "sizeBytes": 18715140,
+   "sizeBytes": 18716711,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
@@ -66915,7 +66915,7 @@
    "category": "edge",
    "family": null,
    "files": 47,
-   "sizeBytes": 963248,
+   "sizeBytes": 963316,
    "sourceExtCounts": {
     ".cs": 42,
     "": 1,
@@ -70455,7 +70455,7 @@
    "category": "platform",
    "family": null,
    "files": 13,
-   "sizeBytes": 169231,
+   "sizeBytes": 169509,
    "sourceExtCounts": {
     ".cs": 6,
     "": 1,
@@ -71378,7 +71378,7 @@
    "category": "utility",
    "family": null,
    "files": 1679,
-   "sizeBytes": 28766059,
+   "sizeBytes": 28766420,
    "sourceExtCounts": {
     ".csproj": 7,
     ".cs": 7,
@@ -74419,7 +74419,7 @@
    "category": "platform",
    "family": null,
    "files": 189,
-   "sizeBytes": 1460363,
+   "sizeBytes": 1460486,
    "sourceExtCounts": {
     ".cs": 150,
     "": 1,
@@ -75967,7 +75967,7 @@
    "category": "platform",
    "family": null,
    "files": 324,
-   "sizeBytes": 13129045,
+   "sizeBytes": 13129010,
    "sourceExtCounts": {
     ".md": 106,
     ".pdf": 1,
@@ -85130,7 +85130,7 @@
    "category": "platform",
    "family": null,
    "files": 839,
-   "sizeBytes": 55850576,
+   "sizeBytes": 55849288,
    "sourceExtCounts": {
     ".md": 9,
     ".json": 144,
@@ -85812,7 +85812,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 794,
-   "sizeBytes": 31889811,
+   "sizeBytes": 31889786,
    "sourceExtCounts": {
     ".yaml": 444,
     "": 3,
@@ -86303,7 +86303,7 @@
    "category": "documentation",
    "family": null,
    "files": 4897,
-   "sizeBytes": 2705723398,
+   "sizeBytes": 2705723333,
    "sourceExtCounts": {
     ".md": 1143,
     ".pdf": 2286,
@@ -89312,7 +89312,7 @@
    "category": "portal-ux",
    "family": "KoreNet",
    "files": 1332,
-   "sizeBytes": 74799903,
+   "sizeBytes": 74800250,
    "sourceExtCounts": {
     "": 3,
     ".fast": 1,
@@ -97768,7 +97768,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 1,
-   "sizeBytes": 2693418,
+   "sizeBytes": 2693388,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -566321,7 +566321,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 17,
-   "sizeBytes": 396136,
+   "sizeBytes": 396197,
    "sourceExtCounts": {
     "": 1,
     ".acr": 1,
@@ -566653,7 +566653,7 @@
    "category": "analytics-ai-ml",
    "family": "AFRI",
    "files": 7,
-   "sizeBytes": 213904,
+   "sizeBytes": 213965,
    "sourceExtCounts": {
     "": 1,
     ".py": 4,
@@ -566820,7 +566820,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 11,
-   "sizeBytes": 352886,
+   "sizeBytes": 352947,
    "sourceExtCounts": {
     "": 1,
     ".py": 8,
@@ -566975,7 +566975,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 7,
-   "sizeBytes": 210372,
+   "sizeBytes": 210433,
    "sourceExtCounts": {
     "": 1,
     ".py": 4,
@@ -567118,7 +567118,7 @@
    "category": "platform",
    "family": null,
    "files": 18,
-   "sizeBytes": 135326,
+   "sizeBytes": 135496,
    "sourceExtCounts": {
     "": 1,
     ".py": 14,
@@ -567420,7 +567420,7 @@
    "category": "identity",
    "family": null,
    "files": 10,
-   "sizeBytes": 344347,
+   "sizeBytes": 344408,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -567743,7 +567743,7 @@
    "category": "banking",
    "family": null,
    "files": 11,
-   "sizeBytes": 384173,
+   "sizeBytes": 384234,
    "sourceExtCounts": {
     "": 1,
     ".py": 8,
@@ -568080,7 +568080,7 @@
    "category": "banking",
    "family": null,
    "files": 43,
-   "sizeBytes": 1434695,
+   "sizeBytes": 1434756,
    "sourceExtCounts": {
     "": 1,
     ".py": 35,
@@ -568277,7 +568277,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 13,
-   "sizeBytes": 394423,
+   "sizeBytes": 394484,
    "sourceExtCounts": {
     "": 1,
     ".py": 10,
@@ -568449,7 +568449,7 @@
    "category": "platform",
    "family": null,
    "files": 9,
-   "sizeBytes": 111825,
+   "sizeBytes": 111780,
    "sourceExtCounts": {
     ".example": 1,
     "": 1,
@@ -568753,7 +568753,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 8,
-   "sizeBytes": 200244,
+   "sizeBytes": 200305,
    "sourceExtCounts": {
     "": 1,
     ".py": 5,
@@ -569278,7 +569278,7 @@
    "category": "compliance",
    "family": null,
    "files": 10,
-   "sizeBytes": 341684,
+   "sizeBytes": 341745,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -569578,7 +569578,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 44,
-   "sizeBytes": 10877652,
+   "sizeBytes": 10877713,
    "sourceExtCounts": {
     "": 1,
     ".acr": 1,
@@ -569783,7 +569783,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 17,
-   "sizeBytes": 557354,
+   "sizeBytes": 557415,
    "sourceExtCounts": {
     "": 1,
     ".acr": 1,
@@ -570072,7 +570072,7 @@
    "category": "smart-contract-dlt",
    "family": null,
    "files": 10,
-   "sizeBytes": 352157,
+   "sizeBytes": 352218,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -570242,7 +570242,7 @@
    "category": "platform",
    "family": null,
    "files": 7,
-   "sizeBytes": 215163,
+   "sizeBytes": 215224,
    "sourceExtCounts": {
     "": 1,
     ".py": 4,
@@ -570564,7 +570564,7 @@
    "category": "banking",
    "family": null,
    "files": 7,
-   "sizeBytes": 261475,
+   "sizeBytes": 261536,
    "sourceExtCounts": {
     "": 1,
     ".py": 4,
@@ -570841,7 +570841,7 @@
    "category": "payment",
    "family": null,
    "files": 7,
-   "sizeBytes": 189281,
+   "sizeBytes": 189342,
    "sourceExtCounts": {
     "": 1,
     ".py": 4,
@@ -571160,7 +571160,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 10,
-   "sizeBytes": 345754,
+   "sizeBytes": 345815,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -572461,7 +572461,7 @@
    "category": "banking",
    "family": "GBCC",
    "files": 10,
-   "sizeBytes": 341541,
+   "sizeBytes": 341602,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -572615,7 +572615,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 11,
-   "sizeBytes": 378968,
+   "sizeBytes": 379029,
    "sourceExtCounts": {
     "": 1,
     ".py": 8,
@@ -573259,7 +573259,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 10,
-   "sizeBytes": 305513,
+   "sizeBytes": 305574,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -573413,7 +573413,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 10,
-   "sizeBytes": 306333,
+   "sizeBytes": 306394,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -573715,7 +573715,7 @@
    "category": "academy-training",
    "family": "Kore Academy",
    "files": 54,
-   "sizeBytes": 14094231,
+   "sizeBytes": 15741515,
    "sourceExtCounts": {
     "": 2,
     ".md": 2,
@@ -578739,7 +578739,7 @@
    "category": "edge",
    "family": null,
    "files": 10,
-   "sizeBytes": 285608,
+   "sizeBytes": 285669,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -578910,7 +578910,7 @@
    "category": "security",
    "family": "LICK",
    "files": 10,
-   "sizeBytes": 353970,
+   "sizeBytes": 354031,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -579361,7 +579361,7 @@
    "category": "banking",
    "family": null,
    "files": 10,
-   "sizeBytes": 261939,
+   "sizeBytes": 262000,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -579657,7 +579657,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 32,
-   "sizeBytes": 1857763,
+   "sizeBytes": 1857824,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -581246,7 +581246,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 10,
-   "sizeBytes": 313463,
+   "sizeBytes": 313524,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -581416,7 +581416,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 13,
-   "sizeBytes": 399828,
+   "sizeBytes": 399889,
    "sourceExtCounts": {
     "": 1,
     ".py": 10,
@@ -581588,7 +581588,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 11,
-   "sizeBytes": 373949,
+   "sizeBytes": 374010,
    "sourceExtCounts": {
     "": 1,
     ".py": 8,
@@ -582635,7 +582635,7 @@
    "category": "security",
    "family": null,
    "files": 11,
-   "sizeBytes": 379381,
+   "sizeBytes": 379442,
    "sourceExtCounts": {
     "": 1,
     ".py": 8,
@@ -583185,7 +583185,7 @@
    "category": "settlement",
    "family": null,
    "files": 10,
-   "sizeBytes": 339805,
+   "sizeBytes": 339866,
    "sourceExtCounts": {
     "": 1,
     ".py": 7,
@@ -583355,7 +583355,7 @@
    "category": "platform",
    "family": null,
    "files": 100,
-   "sizeBytes": 1575458,
+   "sizeBytes": 1575743,
    "sourceExtCounts": {
     ".py": 99,
     ".json": 1
@@ -583871,7 +583871,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 15,
-   "sizeBytes": 427635,
+   "sizeBytes": 427696,
    "sourceExtCounts": {
     "": 1,
     ".py": 12,
@@ -584051,7 +584051,7 @@
    "category": "banking",
    "family": null,
    "files": 8,
-   "sizeBytes": 304202,
+   "sizeBytes": 304263,
    "sourceExtCounts": {
     "": 1,
     ".py": 5,
@@ -584961,7 +584961,7 @@
    "category": "treasury",
    "family": null,
    "files": 12,
-   "sizeBytes": 399995,
+   "sizeBytes": 400056,
    "sourceExtCounts": {
     "": 1,
     ".py": 9,
@@ -585117,7 +585117,7 @@
    "category": "vault-custody",
    "family": "KoreVault",
    "files": 12,
-   "sizeBytes": 343646,
+   "sizeBytes": 343707,
    "sourceExtCounts": {
     "": 1,
     ".md": 1,
@@ -585274,7 +585274,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 16,
-   "sizeBytes": 502876,
+   "sizeBytes": 502937,
    "sourceExtCounts": {
     "": 1,
     ".py": 10,
@@ -585440,7 +585440,7 @@
    "category": "portal-ux",
    "family": null,
    "files": 7,
-   "sizeBytes": 218052,
+   "sizeBytes": 218113,
    "sourceExtCounts": {
     "": 1,
     ".py": 5,
@@ -585853,7 +585853,7 @@
    "category": "edge",
    "family": null,
    "files": 3,
-   "sizeBytes": 37093,
+   "sizeBytes": 37196,
    "sourceExtCounts": {
     ".csproj": 1,
     ".cs": 1,
@@ -588611,7 +588611,7 @@
    "category": "test",
    "family": "KoreNet",
    "files": 11,
-   "sizeBytes": 136875,
+   "sizeBytes": 137436,
    "sourceExtCounts": {
     ".csproj": 1,
     ".cs": 9,
@@ -591792,7 +591792,7 @@
    "category": "test",
    "family": null,
    "files": 774,
-   "sizeBytes": 10753583,
+   "sizeBytes": 10755641,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
