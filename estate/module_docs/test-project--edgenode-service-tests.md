@@ -1,6 +1,6 @@
 # EdgeNode.Service.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T20:32:52.751231+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T22:19:57.758219+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | edge |
 | Family | unclassified |
 | Path | `EdgeNode.Service.Tests` |
-| Files / size | 3 / 37093 B |
+| Files / size | 3 / 37196 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | edgenode.service |
 | Academy families | core-platform |
