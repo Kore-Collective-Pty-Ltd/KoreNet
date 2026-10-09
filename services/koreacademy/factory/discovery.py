@@ -115,7 +115,7 @@ def make_module_id(category: str, rel_path: str) -> str:
     digest = hashlib.sha1(
         f"{category}:{rel_path.replace(os.sep, '/').lower()}".encode("utf-8")
     ).hexdigest()
-    return f"KORE-MODULE-{abbr}-{digest[:10].upper()}"
+    return "KORE-MODULE-" + abbr + "-" + digest[:10].upper()
 
 
 def _rel(root: str, path: str) -> str:
