@@ -1,6 +1,6 @@
 # Teams.Integration.Module
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T20:32:52.751231+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T22:19:57.758219+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `Teams.Integration.Module` |
-| Files / size | 13 / 169231 B |
+| Files / size | 13 / 169509 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, fabric.data, korenet.teams |
 | Academy families | core-platform |
