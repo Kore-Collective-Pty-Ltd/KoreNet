@@ -29,7 +29,7 @@ def test_api_build_requires_successful_install_and_tests():
     ]
     assert commands[0] == "pytest --collect-only -q"
     bounded_run = (
-        "timeout 45m pytest -rfE -o faulthandler_timeout=300 "
+        "timeout 90m pytest -rfE -o faulthandler_timeout=300 "
         "> pytest-report.txt 2>&1"
     )
     run_index = commands.index(bounded_run)

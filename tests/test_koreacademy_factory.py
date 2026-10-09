@@ -96,7 +96,13 @@ def test_registry_ids_unique_and_well_formed():
     reg = _load("module_registry.json")
     ids = [m["module_id"] for m in reg["modules"]]
     assert len(ids) == len(set(ids))
-    assert all(i.startswith("KORE-MODULE-") for i in ids)
+    # Retired records keep the id they were minted under; the prefix contract
+    # applies to the live set.
+    active_ids = [
+        m["module_id"] for m in reg["modules"] if m.get("status") != "retired"
+    ]
+    assert active_ids
+    assert all(i.startswith("KOREACADEMY-MODULE-") for i in active_ids)
     assert reg["meta"]["active_modules"] >= 500
 
 

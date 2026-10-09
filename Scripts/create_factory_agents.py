@@ -5,14 +5,17 @@ from .github/agents/orchestrator.agent.md — the v777 embedded-governance
 standard), then role-specific bodies from the Library Factory mandate.
 Owner directly instructed creation; registration/publish stays gated.
 """
+
 import os
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 AG = os.path.join(ROOT, ".github", "agents")
 ORCH = open(os.path.join(AG, "orchestrator.agent.md"), encoding="utf-8").read()
-GOV = ORCH[ORCH.index("<!-- korenet:governance"):ORCH.index("## Role")].rstrip() + "\n"
+GOV = (
+    ORCH[ORCH.index("<!-- korenet:governance") : ORCH.index("## Role")].rstrip() + "\n"
+)
 
-TOOLS = "['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'postgres-mcp/*', 'runbook-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']"
+TOOLS = "['vscode', 'execute', 'read', 'agent', 'edit', 'search', 'web', 'todo', 'eventbus-mcp/*', 'fabric-proxy-mcp/*', 'memory-mcp/*', 'sql-mcp/*', 'runbook-mcp/*', 'verification-mcp/*', 'sequential-thinking/*']"
 
 AGENTS = {
     "omegafinal-librarian": (
@@ -33,7 +36,8 @@ agent — never a silent mutation of a certified item.
   `Scripts/omegafinal_library_scan.py` + `omegafinal_library_build.py` + `omegafinal_library_index.py`.
 - Every integrity finding emits an EventBus event and, for HIGH/CRITICAL drift, a Teams alert.
 - Superseded entries are marked `SUPERSEDED` with `SupersededBy` — never deleted silently.
-"""),
+""",
+    ),
     "omegafinal-training-director": (
         "OMEGAFINAL Training Director",
         "Curriculum assignment, training-gap analysis, agent competency matrix, recertification "
@@ -51,7 +55,8 @@ model/prompt/tool/permission changes, and coordinate assessment evidence. GT-0
 - Curriculum and module source: `OMEGAFINAL-LIBRARY/06_TRAINING/`.
 - Assignments and results are recorded in the certification library with evidence IDs.
 - Never mark `trained=true` without measurable assessment evidence.
-"""),
+""",
+    ),
     "omegafinal-certification-authority": (
         "OMEGAFINAL Certification Authority",
         "Coordinates certification evidence for agents, runbooks and library items. Enforces "
@@ -70,7 +75,8 @@ regulator, bank, exchange or government validation.
   `09_RUNBOOK_CERTIFICATIONS/`.
 - Lifecycle: DRAFT -> VALIDATED -> TESTED -> PRODUCTION_READY -> SOVEREIGN_CERTIFIED;
   DEPRECATED/REVOKED terminal. Material change auto-invalidates.
-"""),
+""",
+    ),
     "smart-contract-auditor": (
         "Smart Contract Auditor",
         "Source, ABI, permissions, invariant, test and upgrade review plus risk assessment "
@@ -89,7 +95,8 @@ requires a completed audit pack.
 - Deployed estate + evidence: `OMEGAFINAL-LIBRARY/12_SMART_CONTRACTS/`, `13_TOKEN_CONTRACTS/`,
   `deployments/sovereign_evidence/stage10/`.
 - Admin-custody findings (e.g. unsignable-key surfaces) are CRITICAL findings, not advisories.
-"""),
+""",
+    ),
     "automation-architect": (
         "Automation Architect",
         "Determines the canonical automation substrate — Azure Function, Logic App, KRPT trigger, "
@@ -107,15 +114,18 @@ No `runbook-v2-final-final` fragmentation.
 - Substrate catalogs: `OMEGAFINAL-LIBRARY/02_LOGIC_APPS/`, `03_AZURE_FUNCTIONS/`,
   `04_KRPT_TRIGGERS/`, `01_RUNBOOKS/`, `05_PLAYBOOKS/`.
 - Placement decisions are recorded in the item's catalog entry (`Type`, `Tags`, `Supersedes`).
-"""),
+""",
+    ),
 }
 
 
 def main():
     made = []
     for slug, (name, desc, body) in AGENTS.items():
-        fm = (f"---\nname: {name}\ndescription: {desc}\nmodel: auto\nversion: v777\n"
-              f"tools: {TOOLS}\n---\n")
+        fm = (
+            f"---\nname: {name}\ndescription: {desc}\nmodel: auto\nversion: v777\n"
+            f"tools: {TOOLS}\n---\n"
+        )
         content = fm + GOV + "\n" + body
         p = os.path.join(AG, f"{slug}.agent.md")
         if os.path.exists(p):

@@ -77,7 +77,7 @@
     "status": "SOFTWARE_INVENTORY_OBSERVED_PHYSICAL_EQUIPMENT_PENDING",
     "contractRef": "services/shared/omegafinal_product_fabric.v1.json",
     "observedSoftwareInventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-    "observedSoftwarePayloadSha256": "6f2dd021edfd7f091ec43accbbe6e657b48b0c5639199b741b0ae857f83325c2",
+    "observedSoftwarePayloadSha256": "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269",
     "observedSoftwareCounts": {
       "workloads": 11419,
       "images": 1976,

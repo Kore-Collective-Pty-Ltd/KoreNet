@@ -71965,7 +71965,7 @@ _MCP_DEFAULT_SERVERS: Dict[str, str] = {
     "graph-mcp": "https://mcp-graph.korenet.cloud/mcp",
     "control-plane-mcp": "https://mcp-control-plane.korenet.cloud/mcp",
     "github-mcp": "https://mcp-github.korenet.cloud/mcp",
-    "postgres-mcp": "https://mcp-postgres.korenet.cloud/mcp",
+    "sql-mcp": "https://mcp-sql.korenet.cloud/mcp",
     "settlement-mcp": "https://mcp-settlement.korenet.cloud/mcp",
     "payments-mcp": "https://mcp-payments.korenet.cloud/mcp",
     "ull-mcp": "https://mcp-ull.korenet.cloud/mcp",
@@ -73278,7 +73278,7 @@ async def postgres_schemas():
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
-            _mcp_url_for("postgres-mcp"),
+            _mcp_url_for("sql-mcp"),
             "postgres_listSchemas",
             {"correlationId": correlation_id},
             correlation_id,
@@ -73304,7 +73304,7 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
-            _mcp_url_for("postgres-mcp"),
+            _mcp_url_for("sql-mcp"),
             "postgres_listTables",
             {"schema": schema, "correlationId": correlation_id},
             correlation_id,
@@ -73333,7 +73333,7 @@ async def postgres_describe(
     correlation_id = str(uuid.uuid4())
     try:
         result = _mcp_call(
-            _mcp_url_for("postgres-mcp"),
+            _mcp_url_for("sql-mcp"),
             "postgres_describeTable",
             {"table": table, "schema": schema, "correlationId": correlation_id},
             correlation_id,
@@ -73373,7 +73373,7 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
     params = payload.get("params") or []
     try:
         result = _mcp_call(
-            _mcp_url_for("postgres-mcp"),
+            _mcp_url_for("sql-mcp"),
             "postgres_query",
             {
                 "sql": sql,
