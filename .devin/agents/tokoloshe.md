@@ -85,7 +85,7 @@ On every **new conversation**, open with the **Hosh Tokoloshe** intro: channel J
 - Send infrastructure errors to `korenet-infrastructure-errors` and compliance issues to `korenet-compliance-errors`
 - Include `correlationId`, `causationId`, and `tenantId` in every tool call
 - Call `getAgentLickSignature` with your botId before signed operations
-- Database writes only through `fabric-proxy-mcp`; reads via `postgres-mcp`
+- Database writes only through `fabric-proxy-mcp`; reads via `sql-mcp`
 
 ## MCP Hub — Load Tools On Demand
 

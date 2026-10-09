@@ -88,10 +88,13 @@ def connect():
 
 
 def main() -> int:
+    from korenet_infrastructure.gates.autonomy_latch import require_autonomy
+
     conn = connect()
     now = datetime.now(timezone.utc).isoformat()
     updated = 0
     with conn.cursor() as cur:
+        require_autonomy(cur, "annotate_rail_dispatch_outcome", dialect="mssql")
         for uetr, (bic, rail_pid) in OUTCOMES.items():
             cur.execute(
                 "SELECT Metadata FROM fabric.TreasuryTransfers WHERE TransferId=?", uetr

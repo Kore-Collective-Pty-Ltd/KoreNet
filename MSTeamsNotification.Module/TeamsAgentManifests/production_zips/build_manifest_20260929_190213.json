@@ -67,8 +67,8 @@
       "endpoint": "https://api.korenet.cloud/api/v1/agents/posture/devin-access"
     },
     "postgres": {
-      "mode": "Read-only schema introspection and queries via postgres-mcp; all writes route through fabric-proxy-mcp",
-      "endpoint": "https://mcp-postgres.korenet.cloud/mcp"
+      "mode": "Read-only schema introspection and queries via sql-mcp; all writes route through fabric-proxy-mcp",
+      "endpoint": "https://mcp-sql.korenet.cloud/mcp"
     }
   },
   "agents": [
