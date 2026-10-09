@@ -1,6 +1,6 @@
 # artifacts
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T18:14:07.009491+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | platform |
 | Family | unclassified |
 | Path | `artifacts` |
-| Files / size | 8615 / 672519645 B |
+| Files / size | 8615 / 671614571 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | core-platform |
