@@ -1,12 +1,12 @@
 # auto-inject-supersonic.sh
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00180 |
+| Module ID | KORE-MOD-00179 |
 | Kind | infrastructure-package |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Infrastructure/auto-inject-supersonic.sh`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00180` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00179` for the full
 evidence map backing every truth state above.

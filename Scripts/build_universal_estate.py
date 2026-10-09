@@ -611,127 +611,160 @@ def unit_of(rel):
 
 
 stats = {"files_walked": 0, "archive_files": 0}
-for dirpath, dirnames, filenames in os.walk(ROOT):
-    rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
-    top = rel_dir.split("/")[0] if rel_dir != "." else ""
-    dirnames[:] = [
-        d
-        for d in dirnames
-        if d not in PRUNE_ANYWHERE
-        and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
-        and not (rel_dir == "." and d in ARCHIVE_TREES)
-    ]
-    if top in ARCHIVE_TREES:
-        stats["archive_files"] += len(filenames)
-        dirnames[:] = []
+
+# Enumerate the COMMITTED tree, not the working tree: local checkouts carry
+# ignored scratch and build outputs that a clean CI checkout never has, which
+# made module counts/sizes machine-dependent. Fall back to os.walk only when
+# git is unavailable.
+_TRACKED = []
+try:
+    _ls_files = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, timeout=120
+    )
+    if _ls_files.returncode == 0:
+        _TRACKED = [
+            p.decode("utf-8", "replace") for p in _ls_files.stdout.split(b"\0") if p
+        ]
+except (OSError, subprocess.SubprocessError):
+    _TRACKED = []
+
+
+def _iter_repo_files():
+    if _TRACKED:
+        yield from _TRACKED
+        return
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        top = rel_dir.split("/")[0] if rel_dir != "." else ""
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in PRUNE_ANYWHERE
+            and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
+            and not (rel_dir == "." and d in ARCHIVE_TREES)
+        ]
+        if top in ARCHIVE_TREES:
+            stats["archive_files"] += len(filenames)
+            dirnames[:] = []
+            continue
+        for fn in filenames:
+            yield os.path.relpath(os.path.join(dirpath, fn), ROOT).replace("\\", "/")
+
+
+for rel in _iter_repo_files():
+    rel = rel.replace("\\", "/")
+    _parts = rel.split("/")
+    # Same pruning the directory walk applied, expressed per-path.
+    if any(c in PRUNE_ANYWHERE for c in _parts[:-1]):
         continue
-    for fn in filenames:
-        full = os.path.join(dirpath, fn)
-        try:
-            rel = os.path.relpath(full, ROOT).replace("\\", "/")
-        except ValueError:
-            continue
-        stats["files_walked"] += 1
-        bucket = unit_of(rel)
-        if not bucket:
-            continue
-        kind, key = bucket
-        if kind == "archive":
-            stats["archive_files"] += 1
-            continue
-        if kind == "workflow":
-            continue
-        size = _file_size(full, rel)
-        if kind == "topfile":
-            ext = os.path.splitext(fn)[1].lower()
-            top_files[ext] += 1
-            if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
-                root_scripts.append(rel)
-            continue
-        u = units[key]
-        u["files"] += 1
-        u["size"] += max(size, 0)
+    if len(_parts) > 1 and _parts[0].startswith(".") and _parts[0] not in DOT_DIRS_KEEP:
+        continue
+    if _parts[0] in ARCHIVE_TREES:
+        stats["archive_files"] += 1
+        continue
+    stats["files_walked"] += 1
+    full = os.path.join(ROOT, rel)
+    fn = _parts[-1]
+    bucket = unit_of(rel)
+    if not bucket:
+        continue
+    kind, key = bucket
+    if kind == "archive":
+        stats["archive_files"] += 1
+        continue
+    if kind == "workflow":
+        continue
+    size = _file_size(full, rel)
+    if kind == "topfile":
         ext = os.path.splitext(fn)[1].lower()
-        u["exts"][ext] += 1
-        # Sample for signal evidence: prefer code/manifest files — the
-        # first-N-by-walk-order approach missed wiring evidence deep in
-        # large modules. Doc/data files only fill leftover slots.
-        _code_ext = (
-            ".py",
-            ".cs",
-            ".ts",
-            ".tsx",
-            ".js",
-            ".mjs",
-            ".go",
-            ".java",
-            ".fs",
-            ".vb",
-            ".ps1",
-            ".sh",
-            ".proto",
-        )
-        _mani = (
-            fn.lower()
-            in (
-                "dockerfile",
-                "package.json",
-                "chart.yaml",
-                "requirements.txt",
-                "docker-compose.yml",
-                "docker-compose.yaml",
-                "host.json",
-            )
-            or ext == ".csproj"
-        )
-        if ext in _code_ext or _mani:
-            if len(u["sample"]) < 40:
-                u["sample"].append(rel)
-        elif len(u["sample"]) < 8:
-            u["sample"].append(rel)
-        # Full scan pool for the deep-signal pass: code + config/manifest
-        # files beyond the 40-file sample cap (large modules were missing
-        # wiring evidence simply because it sat deeper than slot 40).
-        if ext in _code_ext or _mani or ext in (".yaml", ".yml", ".json", ".toml"):
-            u["scanFiles"].append(rel)
-        # Real (non-test, non-generated) source count — used for honest
-        # module vs artifact-bundle classification. Generated smoke tests
-        # and test dirs are verification artifacts, not instrumentable code.
-        low = fn.lower()
-        if (
-            ext in SOURCE_EXT
-            and "/tests/" not in rel.replace("\\", "/").lower()
-            and not low.startswith("test_")
-            and "generated" not in low
-        ):
-            u["realSrc"] += 1
-        low = fn.lower()
-        if low.endswith(".csproj"):
-            u["csproj"].append(rel)
-        elif low in ("dockerfile",) or low.startswith("dockerfile"):
-            u["hasDockerfile"] = True
-        elif low in (
-            "k8s.yaml",
-            "deployment.yaml",
-            "ingress.yaml",
+        top_files[ext] += 1
+        if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
+            root_scripts.append(rel)
+        continue
+    u = units[key]
+    u["files"] += 1
+    u["size"] += max(size, 0)
+    ext = os.path.splitext(fn)[1].lower()
+    u["exts"][ext] += 1
+    # Sample for signal evidence: prefer code/manifest files — the
+    # first-N-by-walk-order approach missed wiring evidence deep in
+    # large modules. Doc/data files only fill leftover slots.
+    _code_ext = (
+        ".py",
+        ".cs",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".mjs",
+        ".go",
+        ".java",
+        ".fs",
+        ".vb",
+        ".ps1",
+        ".sh",
+        ".proto",
+    )
+    _mani = (
+        fn.lower()
+        in (
+            "dockerfile",
+            "package.json",
+            "chart.yaml",
+            "requirements.txt",
             "docker-compose.yml",
             "docker-compose.yaml",
-        ):
-            u["hasK8s"] = True
-        elif low == "chart.yaml":
-            u["hasChart"] = True
-        elif low in ("readme.md", "readme.rst"):
-            u["hasReadme"] = True
-        elif ext == ".md":
-            u["mdCount"] += 1
-        if low == "requirements.txt":
-            u["csproj"].append(rel)  # reuse slot: build-manifest list
-        if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
-            u["solFiles"].append(rel)
-        if ext == ".py" and "__pycache__" not in rel:
-            u["pyFiles"].append(rel)
-        if "/tests/" in rel.lower() or low.startswith("test_"):
-            u["hasTestsDir"] = True
+            "host.json",
+        )
+        or ext == ".csproj"
+    )
+    if ext in _code_ext or _mani:
+        if len(u["sample"]) < 40:
+            u["sample"].append(rel)
+    elif len(u["sample"]) < 8:
+        u["sample"].append(rel)
+    # Full scan pool for the deep-signal pass: code + config/manifest
+    # files beyond the 40-file sample cap (large modules were missing
+    # wiring evidence simply because it sat deeper than slot 40).
+    if ext in _code_ext or _mani or ext in (".yaml", ".yml", ".json", ".toml"):
+        u["scanFiles"].append(rel)
+    # Real (non-test, non-generated) source count — used for honest
+    # module vs artifact-bundle classification. Generated smoke tests
+    # and test dirs are verification artifacts, not instrumentable code.
+    low = fn.lower()
+    if (
+        ext in SOURCE_EXT
+        and "/tests/" not in rel.replace("\\", "/").lower()
+        and not low.startswith("test_")
+        and "generated" not in low
+    ):
+        u["realSrc"] += 1
+    low = fn.lower()
+    if low.endswith(".csproj"):
+        u["csproj"].append(rel)
+    elif low in ("dockerfile",) or low.startswith("dockerfile"):
+        u["hasDockerfile"] = True
+    elif low in (
+        "k8s.yaml",
+        "deployment.yaml",
+        "ingress.yaml",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+    ):
+        u["hasK8s"] = True
+    elif low == "chart.yaml":
+        u["hasChart"] = True
+    elif low in ("readme.md", "readme.rst"):
+        u["hasReadme"] = True
+    elif ext == ".md":
+        u["mdCount"] += 1
+    if low == "requirements.txt":
+        u["csproj"].append(rel)  # reuse slot: build-manifest list
+    if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
+        u["solFiles"].append(rel)
+    if ext == ".py" and "__pycache__" not in rel:
+        u["pyFiles"].append(rel)
+    if "/tests/" in rel.lower() or low.startswith("test_"):
+        u["hasTestsDir"] = True
 
 # ---------------------------------------------------------------------------
 # Read build manifests for dependency + signal evidence (small files only)
@@ -1951,13 +1984,21 @@ for rel in sorted(root_scripts):
 # module entry so the registry records the tooling itself, not just its
 # outputs. Python files are compile()ed here for real before SYNTAX_VERIFIED
 # is asserted.
-estate_files = []
-for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
-    dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
-    for fn in fns:
-        estate_files.append(
-            os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
-        )
+if _TRACKED:
+    estate_files = [
+        r
+        for r in _TRACKED
+        if r.startswith("estate/")
+        and not any(c in PRUNE_ANYWHERE for c in r.split("/")[:-1])
+    ]
+else:
+    estate_files = []
+    for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
+        dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
+        for fn in fns:
+            estate_files.append(
+                os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
+            )
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
