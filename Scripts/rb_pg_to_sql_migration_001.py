@@ -141,6 +141,20 @@ def row_digest(row) -> str:
     return hashlib.sha256(canonical(norm)).hexdigest()
 
 
+def _nk_str(v, ml=0) -> str:
+    """Natural-key canonicalisation shared by dedup and reconciliation.
+    psycopg2 yields uuid.UUID (lowercase); pyodbc yields uppercase,
+    brace-wrapped GUID strings — without folding, cross-driver key
+    comparisons never match (observed: every PG row re-inserted, then
+    reconciliation reporting targetRows=0)."""
+    if v is None:
+        return "None"
+    s = str(v)
+    if ml > 0 and isinstance(v, str):
+        s = s[:ml]
+    return s.strip().lower().strip("{}")
+
+
 # ---------------------------------------------------------------------------
 # Declared domain migrations. Every table pair is explicit — nothing is
 # crawled, nothing is guessed. `candidates` lists are resolved against the
@@ -970,7 +984,7 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
     if execute:
         sel = ", ".join(f"[{c}]" for c in nk_cols)
         cur.execute(f"SELECT {sel} FROM [{tgt_schema}].[{tgt_table}]")
-        existing = {sha256([str(v).strip().lower().strip("{}") for v in r])
+        existing = {sha256([_nk_str(v) for v in r])
                     for r in cur.fetchall()}
     else:
         existing = set()
@@ -1111,8 +1125,7 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
             # truncated key never matches `existing` and inserts a duplicate
             for c in nk_cols:
                 out[c] = to_param(out.get(c), tgt_cols[c], c, exceptions, row_id(row))
-            nk_digest = sha256([str(out.get(c)).strip().lower().strip("{}")
-                                for c in nk_cols])
+            nk_digest = sha256([_nk_str(out.get(c)) for c in nk_cols])
             if execute:
                 if nk_digest in existing:
                     result["alreadyPresent"] += 1
@@ -1277,15 +1290,11 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved, ctx):
             v = out.get(c)
             if v is None and pk and c == pk["column"]:
                 v = id2pk.get(str(row.get(pk["childSourceJoin"][0])))
-            ml = nk_ml[c]
-            if isinstance(v, str) and ml > 0:
-                v = v[:ml]
-            nk.append(str(v) if v is not None else "None")
+            nk.append(_nk_str(v, nk_ml[c]))
         return tuple(nk)
 
     def tgt_nk_of(r):
-        return tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
-                     else "None" for nk in nks)
+        return tuple(_nk_str(r[nk_pos[nk]]) for nk in nks)
 
     src_nk_set = set()
     if nks and all(nk in nk_pos for nk in nks) \
@@ -1295,9 +1304,7 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved, ctx):
             cur.execute("SELECT " + ", ".join(f'"{c}"' for c in nk_src_cols)
                         + f' FROM "{src_schema}"."{src_table}"')
             src_nk_set = {
-                tuple(str(v)[:nk_ml[nk]] if nk_ml[nk] > 0
-                      and isinstance(v, str) else str(v)
-                      for v, nk in zip(r, nks))
+                tuple(_nk_str(v, nk_ml[nk]) for v, nk in zip(r, nks))
                 for r in cur.fetchall()}
     elif nks and all(nk in nk_pos for nk in nks):
         # NK columns are computed — materialise each source row through the
