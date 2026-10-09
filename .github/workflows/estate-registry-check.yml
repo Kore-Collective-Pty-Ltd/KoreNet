@@ -24,6 +24,9 @@ jobs:
         with:
           python-version: "3.13"
 
+      - name: Install generator deps
+        run: pip install "pyyaml>=6.0"
+
       - name: Regenerate estate manifests
         run: python Scripts/build_universal_estate.py
 
@@ -47,12 +50,17 @@ jobs:
           if [ -n "$(git status --porcelain estate/)" ]; then
             echo "::error::estate/ manifests are stale vs live discovery."
             echo "Run 'python Scripts/build_universal_estate.py' and commit the result."
-            git status --porcelain estate/
+            git status --porcelain estate/ | head -50
+            echo "--- diff (bounded) ---"
+            git diff --stat estate/ | tail -15
+            git diff -- estate/korenet_module_registry.json | head -120
+            git diff -- 'estate/module_docs/*.md' | head -80
             exit 1
           fi
           echo "estate manifests in sync with discovery"
 
       - name: Upload estate artifacts
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: korenet-universal-estate
