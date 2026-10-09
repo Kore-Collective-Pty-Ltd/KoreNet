@@ -3,8 +3,6 @@
 Fabric.Data/Migrations/CreateReAnchorLedgerTransactionsProcedure.sql::64
 Fabric.Data/Repositories/SettlementTransactionRepository.cs::83
 KoreNet.API/Controllers/GfoForcedOperationsController.cs::311
-KoreNet.API/Controllers/OpenBankingTransferController.cs::144
-KoreNet.API/Controllers/OpenBankingTransferController.cs::49
 PaymentFinality.Module/Services/PaymentFinalityService.cs::243
 RailSync.Module/Services/UetrSyncService.cs::112
 Scripts/TransactionRealignment/sql/apply_mapping.sql::49

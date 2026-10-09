@@ -82,8 +82,8 @@ public sealed class R1ActivationBindingTests
     public void PersistenceRequiresApprovedDatabaseAndVerifiedTls(string database, string ssl, bool valid)
     {
         var connection = $"Host=database.example.invalid;Database={database};Username=test;SSL Mode={ssl}";
-        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric");
-        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric"));
+        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "postgres");
+        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "postgres"));
     }
 
     [Fact]
