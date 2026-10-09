@@ -1,6 +1,6 @@
 # testing-korenet-deployment
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 

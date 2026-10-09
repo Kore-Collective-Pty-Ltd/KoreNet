@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import warnings
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -29,101 +30,67 @@ os.makedirs(OUT, exist_ok=True)
 
 NOW = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
-# ---------------------------------------------------------------------------
-# Canonical file view: the committed git index.
-#
-# The drift gate regenerates estate/ on a Linux runner and diffs it against
-# the committed artifacts, so discovery must describe the *repository*, not
-# whichever worktree happened to run the generator. A filesystem walk is not
-# reproducible across platforms: case-divergent directories (KoreNet-umbrella
-# vs korenet-umbrella) merge on Windows but not Linux, CRLF checkouts inflate
-# sizes, and untracked build outputs leak into counts. INDEX maps each
-# tracked path (lowercased) to its canonical index path and blob size, which
-# is byte-identical on every platform.
-# ---------------------------------------------------------------------------
+_TS_RX = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\+00:00|Z)")
 
-import subprocess as _sp
 
-_INDEX: dict = {}
+def _write_if_changed(path: str, content: str) -> None:
+    """Write only on real change — generated output embeds NOW, so a naive
+    rewrite makes every CI reconcile run look like drift. Compare with
+    timestamps normalised; keep the existing file (and its stamp) when
+    nothing else differs."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+    except OSError:
+        old = None
+    if old is not None and _TS_RX.sub("<ts>", old) == _TS_RX.sub("<ts>", content):
+        return
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(content)
+
+
+# Committed-blob sizes for every tracked path. Manifests embed file sizes;
+# os.path.getsize() measures the working tree, which differs across platforms
+# because checkouts carry the blob verbatim on Linux but may carry CRLF on
+# Windows — and because text-mode writes translate newlines on Windows.
+# The blob size is exactly what a clean Linux checkout (CI) measures.
+_BLOB_SIZES = {}
 try:
-    _raw = _sp.run(
+    _ls = subprocess.run(
         ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
         cwd=ROOT,
         capture_output=True,
-        check=True,
         timeout=120,
-    ).stdout
-    for _rec in _raw.split(b"\0"):
-        if not _rec:
-            continue
-        _meta, _, _p = _rec.partition(b"\t")
-        _parts = _meta.split()
-        if len(_parts) >= 4 and _parts[1] == b"blob":
-            _cp = _p.decode("utf-8", "surrogateescape")
-            _INDEX.setdefault(_cp.lower(), (_cp, int(_parts[3])))
-except (OSError, _sp.SubprocessError):
-    _INDEX = {}
+    )
+    if _ls.returncode == 0:
+        for _entry in _ls.stdout.split(b"\0"):
+            if not _entry:
+                continue
+            _meta, _p = _entry.split(b"\t", 1)
+            _sz = _meta.split()[-1]
+            if _sz != b"-":
+                _BLOB_SIZES[_p.decode("utf-8", "replace")] = int(_sz)
+except (OSError, subprocess.SubprocessError):
+    _BLOB_SIZES = {}
 
 
-def _tracked(rel):
-    """Canonical (index_path, blob_size) for a repo-relative path, or None."""
-    return _INDEX.get(rel.replace("\\", "/").lower())
+def _file_size(full: str, rel: str) -> int:
+    """Platform-stable file size for manifests.
 
-
-# ---------------------------------------------------------------------------
-# Stable-output writes
-#
-# The drift gate (estate-registry-check.yml) diffs estate/ byte-for-byte after
-# regeneration, so volatile fields — generated timestamps, the generating
-# machine's root path, module-card timestamps — must never produce a diff when
-# real content is unchanged. A file is only rewritten when its content differs
-# ignoring those fields; the existing file (and its stamp) is then preserved.
-# A stamp therefore records the last *real* content change, not the last run.
-# ---------------------------------------------------------------------------
-
-_VOLATILE_KEYS = {"generated", "root"}
-_ISO_TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\+00:00|Z)")
-
-
-def _strip_volatile(value):
-    if isinstance(value, dict):
-        return {
-            k: _strip_volatile(v) for k, v in value.items() if k not in _VOLATILE_KEYS
-        }
-    if isinstance(value, list):
-        return [_strip_volatile(v) for v in value]
-    return value
-
-
-def _write_json_stable(path, data):
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                old = json.load(f)
-        except (OSError, ValueError):
-            old = None
-        if (
-            isinstance(old, dict)
-            and isinstance(data, dict)
-            and _strip_volatile(old) == _strip_volatile(data)
-        ):
-            return
-    payload = json.dumps(data, indent=1) + "\n"
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(payload)
-
-
-def _write_doc_stable(path, content):
-    if os.path.exists(path):
-        try:
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        except OSError:
-            old = None
-        if old is not None and _ISO_TS_RE.sub("", old) == _ISO_TS_RE.sub("", content):
-            return
-    with open(path, "w", encoding="utf-8", newline="") as f:
-        f.write(content)
+    estate/ outputs are measured on the working tree (LF-normalised) so the
+    estate module records the size of the files this run will commit rather
+    than the previous commit's blobs; everything else uses the committed blob
+    size, which is what CI's checkout sees. Untracked files fall back to
+    LF-normalised working size — the size they will have once committed under
+    the repo's LF convention.
+    """
+    if not rel.startswith("estate/") and rel in _BLOB_SIZES:
+        return _BLOB_SIZES[rel]
+    try:
+        with open(full, "rb") as f:
+            return len(f.read().replace(b"\r\n", b"\n"))
+    except OSError:
+        return -1
 
 
 # ---------------------------------------------------------------------------
@@ -644,130 +611,160 @@ def unit_of(rel):
 
 
 stats = {"files_walked": 0, "archive_files": 0}
-for dirpath, dirnames, filenames in os.walk(ROOT):
-    rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
-    top = rel_dir.split("/")[0] if rel_dir != "." else ""
-    dirnames[:] = [
-        d
-        for d in dirnames
-        if d not in PRUNE_ANYWHERE
-        and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
-        and not (rel_dir == "." and d in ARCHIVE_TREES)
-    ]
-    if top in ARCHIVE_TREES:
-        stats["archive_files"] += len(filenames)
-        dirnames[:] = []
+
+# Enumerate the COMMITTED tree, not the working tree: local checkouts carry
+# ignored scratch and build outputs that a clean CI checkout never has, which
+# made module counts/sizes machine-dependent. Fall back to os.walk only when
+# git is unavailable.
+_TRACKED = []
+try:
+    _ls_files = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, timeout=120
+    )
+    if _ls_files.returncode == 0:
+        _TRACKED = [
+            p.decode("utf-8", "replace") for p in _ls_files.stdout.split(b"\0") if p
+        ]
+except (OSError, subprocess.SubprocessError):
+    _TRACKED = []
+
+
+def _iter_repo_files():
+    if _TRACKED:
+        yield from _TRACKED
+        return
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        top = rel_dir.split("/")[0] if rel_dir != "." else ""
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in PRUNE_ANYWHERE
+            and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
+            and not (rel_dir == "." and d in ARCHIVE_TREES)
+        ]
+        if top in ARCHIVE_TREES:
+            stats["archive_files"] += len(filenames)
+            dirnames[:] = []
+            continue
+        for fn in filenames:
+            yield os.path.relpath(os.path.join(dirpath, fn), ROOT).replace("\\", "/")
+
+
+for rel in _iter_repo_files():
+    rel = rel.replace("\\", "/")
+    _parts = rel.split("/")
+    # Same pruning the directory walk applied, expressed per-path.
+    if any(c in PRUNE_ANYWHERE for c in _parts[:-1]):
         continue
-    for fn in filenames:
-        full = os.path.join(dirpath, fn)
-        try:
-            rel = os.path.relpath(full, ROOT).replace("\\", "/")
-        except ValueError:
-            continue
-        tracked = _tracked(rel)
-        if tracked is None:
-            continue  # untracked worktree artifact — not part of the committed estate
-        rel, size = tracked
-        stats["files_walked"] += 1
-        bucket = unit_of(rel)
-        if not bucket:
-            continue
-        kind, key = bucket
-        if kind == "archive":
-            stats["archive_files"] += 1
-            continue
-        if kind == "workflow":
-            continue
-        if kind == "topfile":
-            ext = os.path.splitext(fn)[1].lower()
-            top_files[ext] += 1
-            if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
-                root_scripts.append(rel)
-            continue
-        u = units[key]
-        u["files"] += 1
-        u["size"] += max(size, 0)
+    if len(_parts) > 1 and _parts[0].startswith(".") and _parts[0] not in DOT_DIRS_KEEP:
+        continue
+    if _parts[0] in ARCHIVE_TREES:
+        stats["archive_files"] += 1
+        continue
+    stats["files_walked"] += 1
+    full = os.path.join(ROOT, rel)
+    fn = _parts[-1]
+    bucket = unit_of(rel)
+    if not bucket:
+        continue
+    kind, key = bucket
+    if kind == "archive":
+        stats["archive_files"] += 1
+        continue
+    if kind == "workflow":
+        continue
+    size = _file_size(full, rel)
+    if kind == "topfile":
         ext = os.path.splitext(fn)[1].lower()
-        u["exts"][ext] += 1
-        # Sample for signal evidence: prefer code/manifest files — the
-        # first-N-by-walk-order approach missed wiring evidence deep in
-        # large modules. Doc/data files only fill leftover slots.
-        _code_ext = (
-            ".py",
-            ".cs",
-            ".ts",
-            ".tsx",
-            ".js",
-            ".mjs",
-            ".go",
-            ".java",
-            ".fs",
-            ".vb",
-            ".ps1",
-            ".sh",
-            ".proto",
-        )
-        _mani = (
-            fn.lower()
-            in (
-                "dockerfile",
-                "package.json",
-                "chart.yaml",
-                "requirements.txt",
-                "docker-compose.yml",
-                "docker-compose.yaml",
-                "host.json",
-            )
-            or ext == ".csproj"
-        )
-        if ext in _code_ext or _mani:
-            if len(u["sample"]) < 40:
-                u["sample"].append(rel)
-        elif len(u["sample"]) < 8:
-            u["sample"].append(rel)
-        # Full scan pool for the deep-signal pass: code + config/manifest
-        # files beyond the 40-file sample cap (large modules were missing
-        # wiring evidence simply because it sat deeper than slot 40).
-        if ext in _code_ext or _mani or ext in (".yaml", ".yml", ".json", ".toml"):
-            u["scanFiles"].append(rel)
-        # Real (non-test, non-generated) source count — used for honest
-        # module vs artifact-bundle classification. Generated smoke tests
-        # and test dirs are verification artifacts, not instrumentable code.
-        low = fn.lower()
-        if (
-            ext in SOURCE_EXT
-            and "/tests/" not in rel.replace("\\", "/").lower()
-            and not low.startswith("test_")
-            and "generated" not in low
-        ):
-            u["realSrc"] += 1
-        low = fn.lower()
-        if low.endswith(".csproj"):
-            u["csproj"].append(rel)
-        elif low in ("dockerfile",) or low.startswith("dockerfile"):
-            u["hasDockerfile"] = True
-        elif low in (
-            "k8s.yaml",
-            "deployment.yaml",
-            "ingress.yaml",
+        top_files[ext] += 1
+        if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
+            root_scripts.append(rel)
+        continue
+    u = units[key]
+    u["files"] += 1
+    u["size"] += max(size, 0)
+    ext = os.path.splitext(fn)[1].lower()
+    u["exts"][ext] += 1
+    # Sample for signal evidence: prefer code/manifest files — the
+    # first-N-by-walk-order approach missed wiring evidence deep in
+    # large modules. Doc/data files only fill leftover slots.
+    _code_ext = (
+        ".py",
+        ".cs",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".mjs",
+        ".go",
+        ".java",
+        ".fs",
+        ".vb",
+        ".ps1",
+        ".sh",
+        ".proto",
+    )
+    _mani = (
+        fn.lower()
+        in (
+            "dockerfile",
+            "package.json",
+            "chart.yaml",
+            "requirements.txt",
             "docker-compose.yml",
             "docker-compose.yaml",
-        ):
-            u["hasK8s"] = True
-        elif low == "chart.yaml":
-            u["hasChart"] = True
-        elif low in ("readme.md", "readme.rst"):
-            u["hasReadme"] = True
-        elif ext == ".md":
-            u["mdCount"] += 1
-        if low == "requirements.txt":
-            u["csproj"].append(rel)  # reuse slot: build-manifest list
-        if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
-            u["solFiles"].append(rel)
-        if ext == ".py" and "__pycache__" not in rel:
-            u["pyFiles"].append(rel)
-        if "/tests/" in rel.lower() or low.startswith("test_"):
-            u["hasTestsDir"] = True
+            "host.json",
+        )
+        or ext == ".csproj"
+    )
+    if ext in _code_ext or _mani:
+        if len(u["sample"]) < 40:
+            u["sample"].append(rel)
+    elif len(u["sample"]) < 8:
+        u["sample"].append(rel)
+    # Full scan pool for the deep-signal pass: code + config/manifest
+    # files beyond the 40-file sample cap (large modules were missing
+    # wiring evidence simply because it sat deeper than slot 40).
+    if ext in _code_ext or _mani or ext in (".yaml", ".yml", ".json", ".toml"):
+        u["scanFiles"].append(rel)
+    # Real (non-test, non-generated) source count — used for honest
+    # module vs artifact-bundle classification. Generated smoke tests
+    # and test dirs are verification artifacts, not instrumentable code.
+    low = fn.lower()
+    if (
+        ext in SOURCE_EXT
+        and "/tests/" not in rel.replace("\\", "/").lower()
+        and not low.startswith("test_")
+        and "generated" not in low
+    ):
+        u["realSrc"] += 1
+    low = fn.lower()
+    if low.endswith(".csproj"):
+        u["csproj"].append(rel)
+    elif low in ("dockerfile",) or low.startswith("dockerfile"):
+        u["hasDockerfile"] = True
+    elif low in (
+        "k8s.yaml",
+        "deployment.yaml",
+        "ingress.yaml",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+    ):
+        u["hasK8s"] = True
+    elif low == "chart.yaml":
+        u["hasChart"] = True
+    elif low in ("readme.md", "readme.rst"):
+        u["hasReadme"] = True
+    elif ext == ".md":
+        u["mdCount"] += 1
+    if low == "requirements.txt":
+        u["csproj"].append(rel)  # reuse slot: build-manifest list
+    if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
+        u["solFiles"].append(rel)
+    if ext == ".py" and "__pycache__" not in rel:
+        u["pyFiles"].append(rel)
+    if "/tests/" in rel.lower() or low.startswith("test_"):
+        u["hasTestsDir"] = True
 
 # ---------------------------------------------------------------------------
 # Read build manifests for dependency + signal evidence (small files only)
@@ -785,14 +782,11 @@ PROJREF = re.compile(r'ProjectReference\s+Include="([^"]+)"', re.I)
 CHART_DEP = re.compile(r"-\s*name:\s*([A-Za-z0-9_.-]+)")
 
 for key, rel in SIGNAL_FILES:
-    tracked = _tracked(rel)
-    if tracked is None:
-        continue
-    rel, size = tracked
-    if size > 400_000:
-        continue
+    full = os.path.join(ROOT, rel)
     try:
-        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
+        if _file_size(full, rel) > 400_000:
+            continue
+        with open(full, encoding="utf-8", errors="replace") as f:
             text = f.read().lower()
     except OSError:
         continue
@@ -1351,12 +1345,10 @@ def _scan_sample_sigs(key_u):
         if not rel.lower().endswith(CODE_SAMPLE_EXT):
             continue
         try:
-            tracked = _tracked(rel)
-            if tracked is None or tracked[1] > 200_000:
+            full = os.path.join(ROOT, rel)
+            if _file_size(full, rel) > 200_000:
                 continue
-            with open(
-                os.path.join(ROOT, tracked[0]), encoding="utf-8", errors="replace"
-            ) as f:
+            with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
         except OSError:
             continue
@@ -1395,12 +1387,10 @@ def _deep_scan_sigs(key_u):
     cands.sort(key=lambda f: _SCAN_PRI.index(os.path.splitext(f)[1].lower()))
     for rel in cands:
         try:
-            tracked = _tracked(rel)
-            if tracked is None or tracked[1] > 200_000:
+            full = os.path.join(ROOT, rel)
+            if _file_size(full, rel) > 200_000:
                 continue
-            with open(
-                os.path.join(ROOT, tracked[0]), encoding="utf-8", errors="replace"
-            ) as f:
+            with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
         except OSError:
             continue
@@ -1991,43 +1981,34 @@ for rel in sorted(root_scripts):
 # generated docs would dwarf every real unit) but it is still a registered
 # module: it carries executable sources, a test suite (estate/tests), docs,
 # and is deep-indexed in generated_unit_audit_index.json. Emit a curated
-# module entry so the registry records the tooling itself, not its outputs.
-#
-# Files this script writes into estate/ are excluded from the inventory:
-# they change on every real regeneration, so counting them would make the
-# unit a lagging mirror of its own outputs — a diff the drift gate could
-# never clear. The unit therefore catalogs only inputs and tooling.
-ESTATE_OUTPUT_PREFIXES = ("estate/module_docs/",)
-ESTATE_OUTPUT_FILES = {
-    "estate/korenet_module_registry.json",
-    "estate/korenet_dependency_graph.json",
-    "estate/kore_academy_course_catalog.json",
-    "estate/kore_academy_exam_catalog.json",
-    "estate/kore_academy_certification_catalog.json",
-    "estate/kore_academy_certification_graph.json",
-    "estate/omega_full_capability_manifest.json",
-    "estate/omega_final_convergence_manifest.json",
-    "estate/master_quantum_sovereign_global_audit.json",
-    "estate/module_completion_matrix.json",
-    "estate/module_completion_matrix.csv",
-    "estate/estate_gap_register.json",
-    "estate/korenet_universal_estate_manifest.json",
-}
-estate_files = sorted(
-    (p, s)
-    for p, s in _INDEX.values()
-    if p.startswith("estate/")
-    and p not in ESTATE_OUTPUT_FILES
-    and not p.startswith(ESTATE_OUTPUT_PREFIXES)
-)
+# module entry so the registry records the tooling itself, not just its
+# outputs. Python files are compile()ed here for real before SYNTAX_VERIFIED
+# is asserted.
+if _TRACKED:
+    estate_files = [
+        r
+        for r in _TRACKED
+        if r.startswith("estate/")
+        and not any(c in PRUNE_ANYWHERE for c in r.split("/")[:-1])
+    ]
+else:
+    estate_files = []
+    for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
+        dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
+        for fn in fns:
+            estate_files.append(
+                os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
+            )
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
-for rel, size in estate_files:
+for rel in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
-    estate_size += size
+    size = _file_size(os.path.join(ROOT, rel), rel)
+    if size > 0:
+        estate_size += size
 for rel in estate_py:
     if rel not in syntax_results:
         try:
@@ -2055,11 +2036,11 @@ emit(
         "hasDockerfile": False,
         "hasK8s": False,
         "hasChart": False,
-        "hasReadme": "estate/readme.md" in _INDEX,
+        "hasReadme": os.path.isfile(os.path.join(ROOT, "estate/README.md")),
         "mdCount": estate_exts.get(".md", 0),
-        "hasTestsDir": any(p.startswith("estate/tests/") for p, _ in estate_files),
+        "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
         "solFiles": [],
-        "sample": [rel for rel, _ in estate_files[:40]],
+        "sample": sorted(estate_files)[:40],
         "pyFiles": estate_py,
     },
 )
@@ -2742,7 +2723,7 @@ for fname, (mode, members) in gen_doc_files.items():
             )
             lines.append(f"| {m['moduleId']} | `{m['name']}` | {sv} |")
         content = "\n".join(lines) + "\n"
-    _write_doc_stable(os.path.join(DOC_DIR, fname), content)
+    _write_if_changed(os.path.join(DOC_DIR, fname), content)
 
 omega_full = {
     "schema": "korenet.omegafull-capability-manifest/v1",
@@ -3150,13 +3131,13 @@ outputs = {
 }
 
 for fname, data in outputs.items():
-    _write_json_stable(os.path.join(OUT, fname), data)
+    _write_if_changed(os.path.join(OUT, fname), json.dumps(data, indent=1) + "\n")
 
 # CSV matrix for spreadsheet consumption
 with open(
     os.path.join(OUT, "module_completion_matrix.csv"), "w", newline="", encoding="utf-8"
 ) as f:
-    w = csv.writer(f)
+    w = csv.writer(f, lineterminator="\n")
     w.writerow(
         ["moduleId", "name", "kind", "category"] + MATRIX_COLS + ["completionPct"]
     )

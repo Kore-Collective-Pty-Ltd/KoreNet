@@ -63,7 +63,7 @@
       "capturedAtUtc": "2026-10-05T22:25:56.683262+00:00",
       "sourceType": "KUBERNETES_API_READ",
       "inventoryRef": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-      "payloadSha256": "6f2dd021edfd7f091ec43accbbe6e657b48b0c5639199b741b0ae857f83325c2",
+      "payloadSha256": "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269",
       "counts": {
         "workloads": 11419,
         "images": 1976,
@@ -182,7 +182,7 @@
         },
         "fabric": {
           "primary": "fabric-proxy-mcp",
-          "fallback": "postgres-mcp-read-only",
+          "fallback": "sql-mcp-read-only",
           "contract": "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
         },
         "koremesh": {

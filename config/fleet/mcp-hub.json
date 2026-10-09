@@ -203,7 +203,7 @@
    "key": "postgres",
    "kind": "Mcp",
    "baseUrlEnvVar": "MCP_POSTGRES_URL",
-   "defaultBaseUrl": "https://mcp-postgres.korenet.cloud/mcp",
+   "defaultBaseUrl": "https://mcp-sql.korenet.cloud/mcp",
    "tier": "Read",
    "deployed": false,
    "description": "RETIRED 2026-10-05 — replaced by 'sql'. PostgreSQL MCP no longer deployed; PG remains quarantine/evidence only."

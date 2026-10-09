@@ -91,9 +91,8 @@ EXCLUDED_DIRS = {
     "_publish",
     "tests",
     "test",
-    # Docker build staging contexts: byte-copies of canonical sources that are
-    # already scanned (and baselined) at their canonical path. Flagging the
-    # copies adds no actionable information - the fix target is the source.
+    # Committed ACR build staging copies - duplicates of trees scanned at their
+    # canonical location, already excluded by the other fail-closed scanners.
     "build-stage-edge",
     "build-stage-agent",
     "build-stage-fnb",

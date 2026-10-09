@@ -25,6 +25,7 @@ health-tier only and may run zero actions.
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Any, Dict, FrozenSet, Optional
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Query, Request
@@ -225,9 +226,11 @@ def run_action(
     action = REGISTRY.get(action_id)
     if not action:
         raise HTTPException(404, {"error": "ACTION_UNKNOWN"})
+    # UETR contract: downstream must pass/require the caller's correlation id
+    # or UETR — synthesising one would mint an untraceable payment reference.
     correlation_id = body.get("correlationId") or body.get("uetr")
     if not correlation_id:
-        raise HTTPException(400, {"error": "CORRELATION_ID_REQUIRED"})
+        raise HTTPException(422, {"error": "CORRELATION_ID_REQUIRED"})
     reason = body.get("reason") or ""
     outcome = "RECORDED"
     try:
