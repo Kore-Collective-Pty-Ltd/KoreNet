@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-09T18:14:07.009491+00:00",
+ "generated": "2026-10-08T21:43:15.429519+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -14,7 +14,7 @@
    "readyReplicasObserved": 442
   },
   "Integration": {
-   "connectedSignal": 1050
+   "connectedSignal": 1051
   },
   "Health": {
    "readyReplicasObserved": 442
@@ -53,7 +53,7 @@
   "academy": 100.0,
   "tests": 4.7,
   "deployedObserved": 4.1,
-  "auditIndexed": 8.2
+  "auditIndexed": 8.1
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
 }

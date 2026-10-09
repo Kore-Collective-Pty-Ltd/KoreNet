@@ -1,6 +1,7 @@
 import json
 import os
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -61,10 +62,15 @@ def test_unapproved_provider_is_rejected(isolated_environment, monkeypatch, prov
 
 
 def test_driver_error_is_sanitized_and_does_not_return_memory(monkeypatch):
-    # pyodbc is an optional deployment driver (services/koreacademy/requirements.txt);
-    # the sanitization check runs wherever the driver is installed and skips
-    # cleanly on CI runners that do not provision it.
-    pyodbc = pytest.importorskip("pyodbc", reason="pyodbc driver not installed")
+    try:
+        import pyodbc
+    except ImportError:
+        # The sanitization contract is exercised through monkeypatching, so a
+        # stand-in module is enough when the ODBC driver stack is absent (the
+        # CI runners do not ship libodbc).
+        pyodbc = types.ModuleType("pyodbc")
+        pyodbc.connect = None
+        monkeypatch.setitem(sys.modules, "pyodbc", pyodbc)
     import mssql_store
 
     reports = []

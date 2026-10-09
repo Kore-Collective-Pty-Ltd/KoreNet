@@ -421,7 +421,7 @@ def test_configmap_render_is_immutable_and_exact() -> None:
         "korenet.io/validated-trunks": "8",
         "korenet.io/validated-control-routes": "14",
         "korenet.io/software-inventory-sha256": (
-            "6f2dd021edfd7f091ec43accbbe6e657b48b0c5639199b741b0ae857f83325c2"
+            "40fa5616ba72b44f7664322cf081aa8b111bf7e5e1c75ef9238230914a473269"
         ),
         "korenet.io/observed-workloads": "11419",
         "korenet.io/physical-equipment-status": "MISSING_AUTHORITATIVE_SOURCE",

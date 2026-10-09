@@ -1,6 +1,6 @@
 # overdraft-dashboard
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T18:14:07.009491+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T20:32:52.751231+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | portal-ux |
 | Family | unclassified |
 | Path | `services/overdraft-dashboard` |
-| Files / size | 11 / 368993 B |
+| Files / size | 11 / 373949 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |

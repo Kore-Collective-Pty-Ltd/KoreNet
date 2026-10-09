@@ -1,9 +1,9 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-09T18:14:07.009491+00:00",
+ "generated": "2026-10-08T21:43:15.429519+00:00",
  "estate": {
-  "filesWalked": 73062,
-  "archiveFilesExcluded": 0,
+  "filesWalked": 73056,
+  "archiveFilesExcluded": 6943,
   "canonicalUnits": 10800,
   "topLevelLooseFileExts": {
    "": 11,
@@ -95,7 +95,7 @@
   "academyCoursePackages": 37,
   "examArtifacts": 37,
   "certificationTracks": 37,
-  "ciWorkflows": 196,
+  "ciWorkflows": 198,
   "observedK8sWorkloads": 11419,
   "infrastructurePackages": {
    "_root": 21,
@@ -224,12 +224,12 @@
  "stateCounts": {
   "ACADEMY_COVERED": 10800,
   "AUDIT_EXISTENCE_VERIFIED": 10800,
-  "AUDIT_INDEXED": 885,
+  "AUDIT_INDEXED": 879,
   "BUILDABLE": 508,
   "CANONICAL_INVENTORY_REGISTERED": 33,
   "CERTIFICATION_COVERED": 10800,
   "CI_PIPELINE_PRESENT": 10800,
-  "CONNECTED": 1050,
+  "CONNECTED": 1051,
   "DEPLOYED": 448,
   "DEPLOY_CONFIG_PRESENT": 495,
   "DISCOVERED": 10800,
