@@ -1,4 +1,5 @@
 using Common.Fabric.Security;
+using Fabric.Data.Gates;
 using KoreNet.API.Services.Fleet;
 using KoreNet.API.Services.Gateway;
 using Microsoft.AspNetCore.Authorization;
@@ -429,6 +430,7 @@ public class InternalFabricController : ControllerBase
         vault.LastModified = DateTime.UtcNow;
         vault.AuditTrail =
             $"{vault.AuditTrail} | {DateTime.UtcNow:O} MIRROR-RECONCILE correlationId={correlationId}";
+        await AutonomyLatch.RequireAutonomyAsync(_fabricDb, "vault_reconcile_mirror", ct);
         await _fabricDb.SaveChangesAsync(ct);
 
         _logger.LogInformation(
