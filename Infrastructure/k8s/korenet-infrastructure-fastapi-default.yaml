@@ -245,6 +245,49 @@ spec:
           value: "1"
         - name: KORENET_SOVEREIGN_EVIDENCE_DIR
           value: /tmp/sovereign-evidence
+        # Sovereign control-plane posture (config/fleet/omega777-godmode-eternal-stack.yaml)
+        - name: KORENET_SOVEREIGN_AUTHORITY
+          value: "ASSERTED"
+        - name: KORENET_GODMODE_TOGGLE
+          value: "ON"
+        - name: KORENET_UV_TIER
+          value: "VERIFIED"
+        - name: SOVEREIGN_STACK_MODE
+          value: "ETERNAL_GODMODE"
+        - name: OMEGA777_ENABLED
+          value: "true"
+        - name: PNR_PREFLIGHT_URL
+          value: "https://pnr.korenet.cloud"
+        - name: KORENET_MTLS_CLIENT_FINGERPRINT
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_MTLS_CLIENT_FINGERPRINT
+              optional: true
+        - name: KORENET_MTLS_ALLOWED_FINGERPRINTS
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_MTLS_ALLOWED_FINGERPRINTS
+              optional: true
+        - name: KORENET_JWT_SUPERADMIN_SUBJECT
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_JWT_SUPERADMIN_SUBJECT
+              optional: true
+        - name: KORENET_JWT_SUPERADMIN_ALLOWLIST
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_JWT_SUPERADMIN_ALLOWLIST
+              optional: true
+        - name: KORENET_QUANTUM_HANDSHAKE_NONCE
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORENET_QUANTUM_HANDSHAKE_NONCE
+              optional: true
         resources:
           requests:
             memory: "512Mi"
