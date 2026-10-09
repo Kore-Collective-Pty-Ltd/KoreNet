@@ -1,12 +1,12 @@
 # liquidity-oracle-agent
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T17:27:49.690584+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00136 |
+| Module ID | KORE-MOD-00137 |
 | Kind | fleet-agent |
 | Category | ai-agent |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/liquidity-oracle-agent.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00136` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00137` for the full
 evidence map backing every truth state above.
