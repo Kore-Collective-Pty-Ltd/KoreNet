@@ -56,7 +56,7 @@ describe('Platform control-plane rollout runbook', () => {
     ];
     for (const chartFile of chartFiles) {
       expect(dockerfile).toContain(
-        `COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/${chartFile}`,
+        `COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/${chartFile}`,
       );
     }
     expect(dockerfile).toContain('FROM scratch AS runtime-payload');
@@ -67,7 +67,7 @@ describe('Platform control-plane rollout runbook', () => {
       .filter((line) => /^(RUN|COPY|ADD) /.test(line));
     expect(runtimeLayerInstructions.length).toBeLessThan(110);
     expect(runtimeSection).not.toContain(
-      'COPY Infrastructure/helm/KoreNet-umbrella/charts/watchdog/Chart.yaml',
+      'COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml',
     );
     expect(dockerfile).not.toMatch(
       /^COPY Infrastructure\/helm\/korenet-umbrella\/charts\/watchdog \.\/Infrastructure/m,
