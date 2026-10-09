@@ -152,6 +152,9 @@ def main() -> int:
                     "placementMode": "manual-operator-at-standardbank",
                     "evidenceContract": "pacs002-required-before-credit",
                     "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
+                    "ackStage": "PRE_ACK",
+                    "ackRecordedAt": "rail_sync_ledger.last_ack_at",
+                    "meshRelay": "korenet.bank-rail.standardbank.production.southafricanorth",
                     "rtnNode": "bank-standard-bank-southafricanorth",
                     "repeatOf": "1819cd40-a549-476f-80c3-d62dbfe42683",
                 })})
@@ -171,6 +174,7 @@ def main() -> int:
         "canonicalPaymentId": str(payment_id),
         "executionStatus": "INSTRUCTION_RECORDED",
         "instructionStatus": "AWAITING_OPERATOR_PLACEMENT",
+        "ackStage": "PRE_ACK",
         "bankInstructionSent": False,
         "amount": BOUND["amount"],
         "currency": BOUND["currency"],
