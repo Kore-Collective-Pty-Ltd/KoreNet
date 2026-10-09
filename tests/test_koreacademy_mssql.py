@@ -1,7 +1,8 @@
 import json
 import os
-from pathlib import Path
 import sys
+import types
+from pathlib import Path
 
 import pytest
 
@@ -9,8 +10,8 @@ SERVICE = Path(__file__).resolve().parents[1] / "services" / "koreacademy"
 sys.path.insert(0, str(SERVICE))
 
 import store
-from mssql_store import MssqlLearnerStore
 from factory.exam_engine import ExamEngine
+from mssql_store import MssqlLearnerStore
 
 
 @pytest.fixture
@@ -61,7 +62,15 @@ def test_unapproved_provider_is_rejected(isolated_environment, monkeypatch, prov
 
 
 def test_driver_error_is_sanitized_and_does_not_return_memory(monkeypatch):
-    import pyodbc
+    try:
+        import pyodbc
+    except ImportError:
+        # The sanitization contract is exercised through monkeypatching, so a
+        # stand-in module is enough when the ODBC driver stack is absent (the
+        # CI runners do not ship libodbc).
+        pyodbc = types.ModuleType("pyodbc")
+        pyodbc.connect = None
+        monkeypatch.setitem(sys.modules, "pyodbc", pyodbc)
     import mssql_store
 
     reports = []

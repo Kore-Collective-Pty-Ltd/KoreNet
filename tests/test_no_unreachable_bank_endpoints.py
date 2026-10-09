@@ -91,6 +91,11 @@ EXCLUDED_DIRS = {
     "_publish",
     "tests",
     "test",
+    # Committed ACR build staging copies - duplicates of trees scanned at their
+    # canonical location, already excluded by the other fail-closed scanners.
+    "build-stage-edge",
+    "build-stage-agent",
+    "build-stage-fnb",
 }
 
 SCANNED_SUFFIXES = {".json", ".csv", ".sql", ".py", ".cs", ".ts", ".yaml", ".yml"}

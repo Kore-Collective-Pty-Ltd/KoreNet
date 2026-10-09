@@ -37390,7 +37390,7 @@
   },
   {
    "LibraryItemId": "LIB-MCP_SERVER-25F01C52629F",
-   "Name": "postgres-crm-mcp",
+   "Name": "sql-crm-mcp",
    "Type": "MCP_SERVER",
    "driftClass": "REMOVED",
    "detectedAt": "2026-10-06T15:52:07.360549+00:00"
