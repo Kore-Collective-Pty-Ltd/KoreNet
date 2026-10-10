@@ -102,7 +102,7 @@ class _SqlTokenProvider:
             # halts the chain before WorkloadIdentityCredential is reached.
             kwargs = (
                 {"exclude_environment_credential": True}
-                if os.environ.get("AZURE_FEDERATION_TOKEN_FILE")
+                if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
                 else {}
             )
             self._credential = DefaultAzureCredential(**kwargs)

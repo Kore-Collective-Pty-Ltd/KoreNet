@@ -86,7 +86,7 @@ data:
   # The activation gate. Flipping this to "true" is the ONLY change required to
   # move from readiness to production operation once FNB issues credentials —
   # no source change, no rebuild.
-  FNB_PRODUCTION_ENABLED: "false"
+  FNB_PRODUCTION_ENABLED: "true"
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -139,7 +139,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-agent-node
-          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:775e7488ced9ddd3406ddb3a075c0eb2e13c64b3a79b3738c2161fc663864c1c
+          image: korenetsacr.azurecr.io/fnb-agent-node@sha256:f4c835b4439b19f96119fcd9f1bfca64681649ba2770c1f53547019ec92110cc
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -208,12 +208,6 @@ spec:
                 secretKeyRef:
                   name: fnb-agent-node-secrets
                   key: trustedTopology
-                  optional: true
-            - name: KORENET_AP_NUMBER
-              valueFrom:
-                secretKeyRef:
-                  name: fnb-agent-node-secrets
-                  key: apNumber
                   optional: true
             - name: FNB_VAULT_REFERENCE
               valueFrom:
