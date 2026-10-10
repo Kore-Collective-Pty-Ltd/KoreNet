@@ -78,15 +78,26 @@ class ReportStore:
                 )
             )
             return
-        self._pool = await asyncpg.create_pool(
-            dsn=self._settings.pg_connection_string,
-            min_size=self._settings.pg_min_pool,
-            max_size=self._settings.pg_max_pool,
-        )
-        async with self._pool.acquire() as conn:
-            await conn.execute(_CREATE_SCHEMA)
+        try:
+            self._pool = await asyncpg.create_pool(
+                dsn=self._settings.pg_connection_string,
+                min_size=self._settings.pg_min_pool,
+                max_size=self._settings.pg_max_pool,
+            )
+            async with self._pool.acquire() as conn:
+                await conn.execute(_CREATE_SCHEMA)
+        except Exception as exc:  # noqa: BLE001 - persistence must not crash startup
+            self._pool = None
+            _LOG.warning(
+                json.dumps(
+                    {
+                        "event": "omega20.obs.persistence.unavailable",
+                        "reason": str(exc),
+                    }
+                )
+            )
+            return
         _LOG.info(json.dumps({"event": "omega20.obs.persistence.ready"}))
-
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

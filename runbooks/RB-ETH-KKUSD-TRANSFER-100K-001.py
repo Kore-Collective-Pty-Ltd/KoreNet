@@ -170,7 +170,8 @@ def resolve_transfer_fields(params: Dict[str, Any]) -> Dict[str, Any]:
     amount_raw = params.get("amount_kkusd", DEFAULT_AMOUNT)
     amount = Decimal(str(amount_raw))
     corr_id = str(params.get("correlationId") or correlation_id())
-    dry_run = bool(params.get("dryRun", False))
+    # Fail-closed: broadcast only when dryRun is explicitly false.
+    dry_run = params.get("dryRun") is not False
     return {
         "to_address": to_address,
         "amount": amount,

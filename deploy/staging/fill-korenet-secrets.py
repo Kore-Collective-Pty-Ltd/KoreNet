@@ -40,6 +40,11 @@ def rand(n=32):
 
 # --- pull the real endpoints we already provisioned ---
 pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
+sql = (
+    get_secret_value("korenet-sql-connection", "KORENET_SQL_CONNECTION_STRING")
+    or get_secret_value("korenet-secrets", "KORENET_SQL_CONNECTION_STRING")
+    or ""
+)
 sb = get_secret_value("korenet-servicebus-secret", "SERVICEBUS_CONNECTION_STRING") or ""
 storage = (
     get_secret_value("korenet-storage-secret", "Azure__Storage__ConnectionString") or ""
@@ -63,26 +68,53 @@ jwt = rand(48)
 # --- categorised key -> value map (all 87+ referenced keys) ---
 values = {}
 
-# DB connection strings -> real staging Postgres
-db_keys = [
+# DB connection strings. When the cluster carries a SQL connection
+# (korenet-sql-connection / KORENET_SQL_CONNECTION_STRING) the environment
+# is SQL-authoritative (post-DC10): generic and migrated-database keys take
+# the SQL string, and PG-format strings stay on explicitly PG-named keys
+# only. With no SQL secret the environment is PG-authoritative — the
+# legacy staging behaviour is preserved unchanged.
+sql_db_keys = [
     "ConnectionStrings__DefaultConnection",
+    "ConnectionStrings__FabricDb",
     "ConnectionStrings__GenesisDb",
+    "ConnectionStrings__KoreNetDb",
+    "ConnectionStrings__KoreId",
     "ConnectionStrings__LedgerFinalityDb",
     "ConnectionStrings__ReadinessDb",
     "ConnectionStrings__SentinelDb",
+    "Database__ConnectionString",
+    "database-connection-string",
     "fabricdb-connection-string",
     "bank-onboarding-db-connection-string",
     "DATABASE_CONNECTION_STRING",
+    "DB_CONNECTION_STRING",
+    "FABRIC_DB_CONNECTION_STRING",
     "GENESIS_DB_CONNECTION_STRING",
     "LEDGER_DB_CONNECTION_STRING",
     "ledger-finality-db-connection",
     "ledger-finality-db-connection-string",
     "SOVEREIGN_DB_CONNECTION_STRING",
     "sql-connection-string",
-    "KORENET_CRM_PG_CONNECTION_STRING",
+    "KORENET_SQL_CONNECTION_STRING",
 ]
-for k in db_keys:
-    values[k] = pg
+pg_db_keys = [
+    "KORENET_CRM_PG_CONNECTION_STRING",
+    "ConnectionStrings__PostgresConnection",
+    "postgres-connection-string",
+    "POSTGRES_CONNECTION_STRING",
+    "KORENET_PG_CONNECTION_STRING",
+    "AZURE_POSTGRESQL_CONNECTION_STRING",
+]
+if sql:
+    for k in sql_db_keys:
+        values[k] = sql
+    if pg:
+        for k in pg_db_keys:
+            values[k] = pg
+else:
+    for k in sql_db_keys + pg_db_keys:
+        values[k] = pg
 
 # Service Bus -> real
 for k in [
