@@ -1,17 +1,17 @@
 # RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06456 |
+| Module ID | KORE-MOD-06462 |
 | Kind | runbook |
 | Category | banking |
 | Family | unclassified |
 | Path | `runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py` |
-| Files / size | 1 / 14228 B |
+| Files / size | 1 / 15299 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06456` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06462` for the full
 evidence map backing every truth state above.
