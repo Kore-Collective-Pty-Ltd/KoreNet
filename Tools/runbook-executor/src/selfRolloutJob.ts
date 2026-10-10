@@ -17,7 +17,7 @@ sleep "$HANDOFF_DELAY_SECONDS"
 LOCK_HOLDER="self-rollout:$CORRELATION_ID"
 LEASE_ACQUIRED=""
 
-rfc3339_now() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+rfc3339_now() { date -u +%Y-%m-%dT%H:%M:%S.000000Z; }
 
 rt_epoch() {
   t="$(printf '%s' "$1" | sed 's/T/ /; s/\\.[0-9]*//; s/Z$//; s/+00:00$//')"
@@ -26,7 +26,7 @@ rt_epoch() {
 
 create_lease() {
   now="$(rfc3339_now)"
-  kubectl -n "$TARGET_NAMESPACE" create -f - >/dev/null 2>&1 <<EOF || return 1
+  kubectl -n "$TARGET_NAMESPACE" create -f - >/dev/null <<EOF || return 1
 apiVersion: coordination.k8s.io/v1
 kind: Lease
 metadata:
@@ -106,7 +106,7 @@ rollout_failed() {
   rollback
   exit 1
 }
-acquire_lease || { echo "deploy lock not acquired: another writer holds $DEPLOY_LOCK"; exit 1; }
+acquire_lease || { echo "deploy lock not acquired: $DEPLOY_LOCK held by another writer or create/claim failed"; exit 1; }
 LEASE_ACQUIRED=1
 apply_image "$TARGET_IMAGE" || rollout_failed
 kubectl -n "$TARGET_NAMESPACE" patch "deployment/$TARGET_DEPLOYMENT" --type=merge -p "$(printf '{"spec":{"template":{"metadata":{"annotations":{"korenet.cloud/self-rollout-id":"%s"}}}}}' "$CORRELATION_ID")" || rollout_failed
