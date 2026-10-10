@@ -67,7 +67,7 @@ target:
     - name: bank-sbswszmb
       kind: Deployment
       service: bank-sbswszmb
-      image: korenetsacr.azurecr.io/bank-agent-node
+      image: korenetsacr.azurecr.io/bank-agent-node:1.2.0-bankidfilter
       imagePolicy: immutable-acr-digest-only
       replicas: 1
       port: 8080
@@ -82,7 +82,7 @@ target:
     - name: edge-sbswszmb
       kind: Deployment
       service: edge-sbswszmb
-      image: korenetsacr.azurecr.io/korenet-edge-gateway
+      image: korenetsacr.azurecr.io/korenet-edge-gateway:1.1.1-cff79de095
       imagePolicy: immutable-acr-digest-only
       replicas: 1
       port: 8443

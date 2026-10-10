@@ -8,6 +8,10 @@ SET XACT_ABORT ON;
 BEGIN TRANSACTION;
 
 -- ============ 1. Backfill fabric.settlement_transactions blank fields ============
+-- Bank evidence in scope: Mogomotsi leg confirmationHash
+-- a781d5c96e7a600f48964bc165e82b2fbf68e42fd54e1484504a476b9665037c
+-- (payment_confirmations/investec_200k_zar_tymebank_kms_mogomotsi_us_qgm_t0/);
+-- Porsche leg bankConfirmationRef VODS26X1W5XQ (row metadata below).
 UPDATE fabric.settlement_transactions SET
   bank_name      = 'TymeBank',
   bank_swift     = 'TYMEZAJJ',
@@ -140,6 +144,8 @@ SELECT NEWID(), '309ab37d-8d37-4b5c-9f2a-103d71a63db0', '50610010270', 'SETTLEME
 WHERE NOT EXISTS (SELECT 1 FROM ledger.ledger_entries r WHERE r.reference_id='db3b375d-5d33-40c4-85cb-a103d71a63db');
 
 -- ============ 6. Audit rows — repair evidence ============
+-- gl_posted set only for the two evidenced legs: confirmationHash
+-- a781d5c9 (Mogomotsi) and bankConfirmationRef VODS26X1W5XQ (Porsche).
 INSERT INTO fabric.audit_ledger_reanchor
   (id, reanchor_job_id, operation_type, source_table, source_record_id, kore_id, uetr,
    amount, currency, anomaly_type, anomaly_description, repair_action, repair_details,
