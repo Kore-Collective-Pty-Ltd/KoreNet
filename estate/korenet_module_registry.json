@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T12:38:47.872954+00:00",
+ "generated": "2026-10-10T12:49:24.448168+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -63609,7 +63609,7 @@
    "category": "utility",
    "family": null,
    "files": 1503,
-   "sizeBytes": 18894508,
+   "sizeBytes": 18900022,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
@@ -86977,7 +86977,7 @@
    "category": "platform",
    "family": null,
    "files": 1133,
-   "sizeBytes": 92063838,
+   "sizeBytes": 92063840,
    "sourceExtCounts": {
     "": 1,
     ".md": 938,
@@ -576370,7 +576370,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 4,
-   "sizeBytes": 17963,
+   "sizeBytes": 18216,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -579426,7 +579426,7 @@
    "category": "platform",
    "family": "KoreUp",
    "files": 4,
-   "sizeBytes": 17505,
+   "sizeBytes": 17758,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -593011,7 +593011,7 @@
    "category": "test",
    "family": null,
    "files": 773,
-   "sizeBytes": 10752800,
+   "sizeBytes": 10752828,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
