@@ -1,6 +1,6 @@
 # RB-ETH-KKUSD-TRANSFER-100K-001.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T12:38:47.872954+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | payment |
 | Family | KUSD |
 | Path | `runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py` |
-| Files / size | 1 / 15252 B |
+| Files / size | 1 / 15449 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
