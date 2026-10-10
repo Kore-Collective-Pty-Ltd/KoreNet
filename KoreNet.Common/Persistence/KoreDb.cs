@@ -211,12 +211,13 @@ public static partial class KoreDb
     /// never created/migrated, rather than surfacing a per-query exception.
     /// </summary>
     public static async Task<bool> RelationExistsAsync(
-        DbConnection conn, string? schema, string table, CancellationToken ct = default)
+        DbConnection conn, string? schema, string table, CancellationToken ct = default,
+        DbTransaction? tx = null)
     {
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.tables " +
             "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
-            "AND table_schema NOT IN ('pg_catalog', 'information_schema')");
+            "AND table_schema NOT IN ('pg_catalog', 'information_schema')", tx);
         cmd.AddParam("@t", table);
         cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
         var result = await cmd.ExecuteScalarAsync(ct);

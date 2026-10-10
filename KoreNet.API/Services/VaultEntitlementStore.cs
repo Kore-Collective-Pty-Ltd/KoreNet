@@ -38,7 +38,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND principal_id = @principal
           AND vault_id = @vault
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND max_amount >= @amount
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
@@ -51,7 +51,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND vault_id = @vault
           AND beneficiary_account = @beneficiary
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
         """;
@@ -76,9 +76,12 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_entitlements", cancellationToken))
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_entitlements",
+                cancellationToken, transaction))
             return false;
-        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (!isSqlServer)
         {
             await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
@@ -112,9 +115,12 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_beneficiaries", cancellationToken))
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_beneficiaries",
+                cancellationToken, transaction))
             return false;
-        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (!isSqlServer)
         {
             await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
