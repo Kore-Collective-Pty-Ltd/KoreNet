@@ -146,10 +146,41 @@ namespace KoreNet.API.Models
         public string BeneficiaryAccount { get; set; } = string.Empty;
     }
 
+    /// <summary>
+    /// Early authority evidence (ACK_POSTING_ACCEPTED): the authoritative bank
+    /// agent node / RTN accepted the posting instruction. This is the evidence
+    /// that permits escrow release — it is NOT proof the beneficiary was
+    /// credited. Beneficiary-credit proof arrives later as ACK_BENEFICIARY_CREDITED
+    /// (MT910 / camt.054 / core-ledger response).
+    /// </summary>
+    public class PostingAcceptanceAck
+    {
+        public string Uetr { get; set; } = string.Empty;
+        public string InstructionId { get; set; } = string.Empty;
+        public string NodeId { get; set; } = string.Empty;
+        public string BankCode { get; set; } = string.Empty;
+        public string AcceptanceReference { get; set; } = string.Empty;
+        public string UpstreamDigest { get; set; } = string.Empty;
+        public DateTime AcceptedAt { get; set; }
+    }
+
     public class ExecuteReleaseRequest
     {
         public string EscrowId { get; set; } = string.Empty;
-        public BankCreditConfirmation BankConfirmation { get; set; } = new();
+        public PostingAcceptanceAck PostingAcceptance { get; set; } = new();
+    }
+
+    /// <summary>
+    /// Outcome of an auto-release attempt triggered by a verified early ACK
+    /// (RTN_EARLY_ACK / POSTING_ACCEPTED). Never throws — release gates
+    /// (dual sign-off, releasable status, on-chain lock) fail closed and are
+    /// reported in <see cref="Reason"/>.
+    /// </summary>
+    public class EarlyAckReleaseResult
+    {
+        public string EscrowId { get; set; } = string.Empty;
+        public bool Released { get; set; }
+        public string Reason { get; set; } = string.Empty;
     }
 
     public class BankLegDispatchRequest
@@ -171,7 +202,7 @@ namespace KoreNet.API.Models
     {
         public string EscrowId { get; set; } = string.Empty;
         public List<SignerApproval> Approvals { get; set; } = new();
-        public BankCreditConfirmation BankConfirmation { get; set; } = new();
+        public PostingAcceptanceAck PostingAcceptance { get; set; } = new();
     }
 
     public class SignerApproval

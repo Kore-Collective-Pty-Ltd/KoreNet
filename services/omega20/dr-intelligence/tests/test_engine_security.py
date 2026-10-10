@@ -357,6 +357,105 @@ def test_jwt_enforced_without_key_raises() -> None:
 
 
 # --------------------------------------------------------------------------- #
+# Security: HS256 fleet service-token path
+# --------------------------------------------------------------------------- #
+def _service_token(secret: str, **claims) -> str:
+    import time
+
+    import jwt as pyjwt
+
+    now = int(time.time())
+    payload = {
+        "iss": "korenet.cloud",
+        "aud": "api.korenet.cloud",
+        "sub": "mcp-dr-intelligence",
+        "iat": now,
+        "exp": now + 300,
+    }
+    payload.update(claims)
+    return pyjwt.encode(payload, secret, algorithm="HS256")
+
+
+def _svc_settings(secret: str = "svc-secret") -> Settings:
+    return Settings(
+        auth_enforce=True,
+        jwt_public_key="unused-rs256-placeholder",
+        korenet_jwt_secret=secret,
+    )
+
+
+def test_jwt_hs256_service_token_accepted() -> None:
+    verifier = JwtVerifier(_svc_settings())
+    claims = verifier.verify(_service_token("svc-secret"))
+    assert claims.get("_verified") is True
+    assert claims.get("_auth_method") == "hs256-fleet-service"
+    assert claims.get("sub") == "mcp-dr-intelligence"
+
+
+def test_jwt_hs256_wrong_secret_rejected() -> None:
+    verifier = JwtVerifier(_svc_settings())
+    with pytest.raises(SecurityError) as excinfo:
+        verifier.verify(_service_token("other-secret"))
+    assert excinfo.value.code == "JWT_INVALID"
+    assert excinfo.value.http_status == 401
+
+
+def test_jwt_hs256_wrong_issuer_rejected() -> None:
+    verifier = JwtVerifier(_svc_settings())
+    with pytest.raises(SecurityError) as excinfo:
+        verifier.verify(_service_token("svc-secret", iss="evil.example"))
+    assert excinfo.value.code == "JWT_CLAIMS_REJECTED"
+    assert excinfo.value.http_status == 401
+
+
+def test_jwt_hs256_wrong_audience_rejected() -> None:
+    verifier = JwtVerifier(_svc_settings())
+    with pytest.raises(SecurityError) as excinfo:
+        verifier.verify(_service_token("svc-secret", aud="evil.example"))
+    assert excinfo.value.code == "JWT_CLAIMS_REJECTED"
+    assert excinfo.value.http_status == 401
+
+
+def test_jwt_hs256_expired_rejected() -> None:
+    import time
+
+    verifier = JwtVerifier(_svc_settings())
+    now = int(time.time())
+    with pytest.raises(SecurityError) as excinfo:
+        verifier.verify(
+            _service_token("svc-secret", iat=now - 600, exp=now - 300)
+        )
+    assert excinfo.value.code == "JWT_INVALID"
+    assert excinfo.value.http_status == 401
+
+
+def test_jwt_hs256_fleet_issuer_accepted() -> None:
+    verifier = JwtVerifier(_svc_settings())
+    claims = verifier.verify(
+        _service_token(
+            "svc-secret",
+            iss="https://auth.korenet.cloud",
+            aud="korenet-fleet",
+        )
+    )
+    assert claims.get("_verified") is True
+
+
+def test_jwt_hs256_rejected_when_secret_unconfigured() -> None:
+    verifier = JwtVerifier(
+        Settings(
+            auth_enforce=True,
+            jwt_public_key="unused-rs256-placeholder",
+            korenet_jwt_secret="",
+        )
+    )
+    with pytest.raises(SecurityError) as excinfo:
+        verifier.verify(_service_token("svc-secret"))
+    assert excinfo.value.code == "JWT_INVALID"
+    assert excinfo.value.http_status == 401
+
+
+# --------------------------------------------------------------------------- #
 # Security: upstream client fail-closed
 # --------------------------------------------------------------------------- #
 def test_upstream_not_configured_raises() -> None:

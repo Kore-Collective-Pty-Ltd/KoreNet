@@ -50,8 +50,18 @@ public sealed class MicrosoftFabricLedgerOptions
             if (KoreDb.IsSqlServer(KoreDb.Provider()))
             {
                 var sql = new SqlConnectionStringBuilder(value);
-                return !string.IsNullOrWhiteSpace(sql.DataSource)
-                    && sql.DataSource.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase)
+                var dataSource = sql.DataSource;
+                if (dataSource.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase))
+                {
+                    dataSource = dataSource[4..];
+                }
+                var portIndex = dataSource.IndexOf(',');
+                if (portIndex >= 0)
+                {
+                    dataSource = dataSource[..portIndex];
+                }
+                return !string.IsNullOrWhiteSpace(dataSource)
+                    && dataSource.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase)
                     && sql.Encrypt
                     && !sql.TrustServerCertificate
                     && !string.IsNullOrWhiteSpace(sql.InitialCatalog);

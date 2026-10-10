@@ -141,6 +141,11 @@ spec:
                 secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_API_BASE_URL, optional: true }
             - name: STANDARD_BANK_AUTH_URL
               value: https://api.standardbank.co.za/oauth2/token
+            # SA rail transport: direct | agent-node | hybrid
+            # agent-node delivers instructions to each bank's in-cluster
+            # agent node (RTN) for ledger-sync/mesh delivery.
+            - name: KORENET_RAIL_TRANSPORT
+              value: agent-node
             - name: NEDBANK_CLIENT_ID
               valueFrom:
                 secretKeyRef: { name: korenet-secrets, key: NEDBANK_CLIENT_ID, optional: true }

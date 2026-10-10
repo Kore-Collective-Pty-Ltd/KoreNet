@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-8F2034FE9958A111",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "rtn-service",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/rtn-service@sha256:7ad2f65287c7ee13be5dd8adc16e11e8cc0729c42b04bb4c3f4adae1abed7527"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:7ad2f65287c7ee13be5dd8adc16e11e8cc0729c42b04bb4c3f4adae1abed7527",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {}
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}
