@@ -41,7 +41,9 @@ def test_unified_orchestrator_is_registered_but_not_executable() -> None:
     # readiness, live PNR, executeMode intent — so dispatch is fail-closed.
     assert RUNBOOK_ID not in index[pending_start:pending_end]
     registration_start = index.index("runbookId: UNIFIED_ORCH_LIVE_ENABLE_RUNBOOK_ID")
-    registration_block = index[registration_start : index.index("\n  },", registration_start)]
+    registration_block = index[
+        registration_start : index.index("\n  },", registration_start)
+    ]
     for required in (
         "executionIntentRequired: true",
         "directExecutionSupported: false",
