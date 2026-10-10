@@ -28,6 +28,9 @@ public interface IVaultEntitlementStore
 /// </summary>
 public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
 {
+    // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
+    private const string SourceDb = "korenet_fabric";
+
     private const string Sql = """
         SELECT 1
         FROM treasury_vault_entitlements
@@ -81,7 +84,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(Sql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(Sql, null, SourceDb), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("principal", principalId);
         command.AddParam("vault", vaultId);
@@ -117,7 +120,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, SourceDb), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("vault", vaultId);
         command.AddParam("beneficiary", beneficiaryAccount);
