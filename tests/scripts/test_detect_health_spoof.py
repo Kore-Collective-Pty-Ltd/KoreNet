@@ -34,6 +34,9 @@ KNOWN_SPOOF_FILES: dict[str, int] = {
     # kubectl get -o yaml snapshots of the live estate — records the spoof, does not cause it
     "deploy/staging/prod-deploy.yaml": 154,
     "deploy/staging/prod-ns-korenet.yaml": 4,
+    # kubectl export of the same live estate for sovereign certification —
+    # same raw-socket responders recorded in container args
+    "deliverables/sovereign-certification/deploy.json": 60,
     # the injector's patch payload, sibling of the _fix_*_deploys.py scripts
     "_stub_deploy_patch.json": 1,
     # live reintroduction vector: umbrella chart values, applied by ArgoCD

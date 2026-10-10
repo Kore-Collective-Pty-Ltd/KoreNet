@@ -46,6 +46,7 @@ import os
 import sys
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.error import HTTPError, URLError
@@ -247,7 +248,7 @@ def _independent_bank_confirmation() -> tuple[bool, str]:
     return True, f"Independent bank confirmation evidence present: {path} (sha256={digest})"
 
 
-def _check_source_funds(token: str, vault_id: str, required: float) -> Dict[str, Any]:
+def _check_source_funds(token: str, vault_id: str, required: Decimal) -> Dict[str, Any]:
     """Source treasury funds availability from the vault balance endpoint.
     An unreadable balance is NOT availability — it fails closed."""
     result = _http_json("GET", f"/api/vault/{vault_id}/balance", None, token)
@@ -272,7 +273,7 @@ def build_bank_transfer_payload(
     *,
     from_vault_id: str,
     recipient_code: str,
-    amount: float,
+    amount: Decimal,
     uetr: str,
     kore_id: str,
     correlation_id: str,
@@ -284,7 +285,7 @@ def build_bank_transfer_payload(
         "approvalRequestId": approval_request_id,
         "fromVaultId": from_vault_id,
         "toRecipientCode": recipient_code,
-        "amount": amount,
+        "amount": float(amount),
         "currency": CURRENCY,
         "transferType": TRANSFER_TYPE,
         "destination": {
@@ -336,7 +337,7 @@ def _require_params(params: Dict[str, Any]) -> None:
         raise RunbookGateError(f"Missing required parameters: {', '.join(missing)}")
     if str(params["currency"]).upper() != CURRENCY:
         raise RunbookGateError(f"currency must be {CURRENCY}; got {params['currency']!r}")
-    amount = float(params["amount"])
+    amount = Decimal(str(params["amount"]))
     if amount <= 0:
         raise RunbookGateError(f"amount must be positive; got {amount}")
 
@@ -397,8 +398,8 @@ def main() -> int:
     gate_pnr_preflight()
 
     _require_params(params)
-    amount = float(params["amount"])
-    paye_amount = float(params["payeAmount"]) if params.get("payeAmount") else None
+    amount = Decimal(str(params["amount"]))
+    paye_amount = Decimal(str(params["payeAmount"])) if params.get("payeAmount") else None
     if paye_amount is not None and not params.get("payeApprovalTicket"):
         raise RunbookGateError("payeAmount requires a separate payeApprovalTicket approvalRequestId")
     from_vault_id = str(params.get("fromVaultId") or DEFAULT_SOURCE_VAULT)
@@ -423,7 +424,7 @@ def main() -> int:
 
     funds: Dict[str, Any] = {"available": False, "detail": "not evaluated (no token)"}
     if token:
-        required = amount + (paye_amount or 0.0)
+        required = amount + (paye_amount or Decimal("0"))
         funds = _check_source_funds(token, from_vault_id, required)
         print(f"  funds: {funds['detail']}")
     if not dry_run and not funds["available"]:
@@ -440,8 +441,8 @@ def main() -> int:
         "fundingSourceAccount": FUNDING_SOURCE_ACCOUNT,
         "recipientCode": recipient_code,
         "destinationAccount": DESTINATION_ACCOUNT,
-        "netPayAmount": amount,
-        "payeAmount": paye_amount,
+        "netPayAmount": float(amount),
+        "payeAmount": float(paye_amount) if paye_amount is not None else None,
         "currency": CURRENCY,
         "preflight": {
             "confirmationPhrase": True,

@@ -50,6 +50,9 @@ import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 EVIDENCE_DIR = REPO / "deployments" / "sovereign_evidence"
 
@@ -168,6 +171,7 @@ def main() -> int:
     inserted, skipped, missing = [], [], []
     try:
         cur = conn.cursor()
+        require_autonomy(cur, "register_trio_usetrtn_backfill", dialect="mssql")
         for leg in plan:
             if not leg["uetr"]:
                 missing.append(leg["runbook"])

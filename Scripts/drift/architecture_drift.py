@@ -50,7 +50,17 @@ DETECTOR = "architecture"
 WORKLOAD_KINDS = {"Deployment", "StatefulSet", "DaemonSet", "CronJob", "Job"}
 
 # Directories whose YAML is a rendered snapshot or an example, not an owner.
-NON_OWNING_PARTS = {"examples", "example", "samples", "sample", "docs", "tests", "test"}
+NON_OWNING_PARTS = {
+    "examples",
+    "example",
+    "samples",
+    "sample",
+    "docs",
+    "tests",
+    "test",
+    "rendered",
+    "staging",
+}
 
 _ASSEMBLY_NAME = re.compile(r"<AssemblyName>\s*([^<\s]+)\s*</AssemblyName>")
 _TEMPLATED = re.compile(r"\{\{|\$\{|\$\(")

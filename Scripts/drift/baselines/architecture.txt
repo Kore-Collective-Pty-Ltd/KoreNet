@@ -361,9 +361,14 @@ WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|mcp-supplychain
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega20/supplychain-intelligence|omega20-supplychain-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy/omega40/churn-intelligence|mcp-churn-intelligence#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korebridge#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|koreid#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-akskoreneet-korebridge#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-infrastructure-fastapi#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|korenet-korenet-api#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|koreoracle#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|koreorchestrator#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|korepassport#0
+WORKLOAD_MULTIPLE_OWNERS|deploy|korerouter#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|livinci-orchestrator#0
 WORKLOAD_MULTIPLE_OWNERS|deploy|mcp-vectormesh#0
 WORKLOAD_MULTIPLE_OWNERS|infra/helm/bank-overlays|kores2siban#0
@@ -437,6 +442,8 @@ WORKLOAD_MULTIPLE_OWNERS|services/gadget-portal|gadget-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/korenet-prime|korenet-prime#0
 WORKLOAD_MULTIPLE_OWNERS|services/koretreasury|koretreasury#0
 WORKLOAD_MULTIPLE_OWNERS|services/ledger-dashboard|ledger-dashboard#0
+WORKLOAD_MULTIPLE_OWNERS|services/omegaprime|omegaprime#0
+WORKLOAD_MULTIPLE_OWNERS|services/omegaprime|omegaprime-worker#0
 WORKLOAD_MULTIPLE_OWNERS|services/omniview|omniview#0
 WORKLOAD_MULTIPLE_OWNERS|services/onboarding-portal|onboarding-portal#0
 WORKLOAD_MULTIPLE_OWNERS|services/one-dashboard|one-dashboard#0
