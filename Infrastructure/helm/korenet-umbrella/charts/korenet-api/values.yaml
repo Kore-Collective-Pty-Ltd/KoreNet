@@ -676,12 +676,14 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
-  # H2H remains disabled until the bank-supplied API + OAuth hosts resolve,
-  # transport admission is configured, and the H2H rail is explicitly armed.
+  # H2H armed 2026-10-10: rail goes through the KoreNet edge gateway
+  # (StandardBankApi__EdgeBaseUrl -> standardbank.edge.korenet.cloud,
+  # bank-issued TLS + api-token in bank-sbzazajj), not api.standardbank.co.za.
+  # Owner-directed delivery of RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001.
   - name: STANDARD_BANK_ISO20022_LIVE
-    value: 'false'
+    value: 'true'
   - name: StandardBankApi__Iso20022Live
-    value: 'false'
+    value: 'true'
   - name: StandardBankApi__EdgeBaseUrl
     value: https://standardbank.edge.korenet.cloud
   - name: StandardBankApi__Iso20022Scope
