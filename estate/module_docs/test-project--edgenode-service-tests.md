@@ -1,17 +1,17 @@
 # EdgeNode.Service.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T20:58:19.078897+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06585 |
+| Module ID | KORE-MOD-06594 |
 | Kind | test-project |
 | Category | edge |
 | Family | unclassified |
 | Path | `EdgeNode.Service.Tests` |
-| Files / size | 3 / 37093 B |
+| Files / size | 3 / 37196 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | edgenode.service |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `EdgeNode.Service.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06585` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06594` for the full
 evidence map backing every truth state above.

@@ -5,7 +5,7 @@
  "execute": false,
  "executionIntentObject": {
   "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
-  "requestedAction": "DEPLOY_KORENET_API",
+  "requestedAction": "DEPLOY_DEFAULT_KORENET_API",
   "verificationOnly": false,
   "intent": "Health-gated rollout of korenet-api 77.7.67-finality-vale carrying WS1.1/WS1.3/WS3 changes; auto-rollback on failure",
   "requestedBy": "Bryan Maiden",
