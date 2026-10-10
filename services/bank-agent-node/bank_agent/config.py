@@ -31,6 +31,7 @@ class NodeConfig:
     universal_settlement_url: str
     rtn_evidence_path: str = "/api/settlement/callback/rtn"
     rtn_callback_enabled: bool = True
+    rtn_early_ack_enabled: bool = True
 
     def unmet_requirements(self) -> List[str]:
         reqs: List[str] = []
@@ -72,5 +73,7 @@ def load_config() -> NodeConfig:
             "RTN_EVIDENCE_PATH", "/api/settlement/callback/rtn"
         ),
         rtn_callback_enabled=_env("RTN_CALLBACK_ENABLED", "true").lower()
+        in ("1", "true", "yes"),
+        rtn_early_ack_enabled=_env("RTN_EARLY_ACK_ENABLED", "true").lower()
         in ("1", "true", "yes"),
     )

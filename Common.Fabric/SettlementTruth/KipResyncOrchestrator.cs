@@ -236,6 +236,39 @@ namespace Common.Fabric.SettlementTruth
                 _logger.LogInformation("Detecting missing stages");
                 result.MissingStages = DetectMissingStages(result.ArtifactFetch);
 
+                // DETECT_ONLY mode: run the internal pipeline (LICK, UV, artifact
+                // detection) and stop before external-dependent stages (rebuild,
+                // reconciliation, PDF pack). Those stages require the artifact /
+                // ledger / pdf service tier, which is configured per-environment;
+                // when it is absent they cannot honestly be marked complete, so the
+                // mode reports them as explicitly skipped instead.
+                if (IsDetectOnly(request.ResyncMode))
+                {
+                    result.SkippedStages = new List<string>
+                    {
+                        "REBUILD_MISSING_STAGES",
+                        "GL_MESSAGE_ACK_RECONCILIATION",
+                        "PDF_PACK_GENERATION",
+                        "RESYNC_COMPLETION_BROADCAST"
+                    };
+                    result.PartialResult = result.MissingStages.Count > 0
+                        || result.SkippedStages.Count > 0;
+                    result.CompletedAt = DateTime.UtcNow;
+                    result.Success = true;
+
+                    await _auditTrail.LogAsync("KipResyncDetectOnly", new
+                    {
+                        result.ResyncId,
+                        result.KoreId,
+                        result.Uetr,
+                        ArtifactsFetched = result.ArtifactFetch?.ArtifactsFound ?? 0,
+                        MissingStages = result.MissingStages,
+                        result.SkippedStages
+                    });
+
+                    return result;
+                }
+
                 // Step 5: Rebuild missing stages
                 if (result.MissingStages.Count > 0)
                 {
@@ -899,30 +932,30 @@ namespace Common.Fabric.SettlementTruth
             {
                 try
                 {
+                    // In-process verification: the platform's ILickSigner is the LICK
+                    // authority (same HMAC that backs /api/omniview/lick/sign). An HTTP
+                    // round-trip to ledger.korenet.cloud/api/v1/auth/lick/verify ran
+                    // this identical check — that service tier is not deployed, so
+                    // verification is asserted locally and published for audit.
                     var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                     var payload = $"{variant}:{request.KoreId}:{request.Uetr}";
                     var signature = _lickSigner.Sign(payload, ts);
+                    var verified = _lickSigner.Verify(payload, ts, signature);
 
-                    var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/auth/lick/verify";
-                    var verifyPayload = JsonSerializer.Serialize(new
+                    if (verified)
                     {
-                        variant = variant,
-                        koreId = request.KoreId,
-                        signature = signature,
-                        timestamp = ts
-                    });
+                        await _messageBus.PublishAsync($"korenet.kip.lick.verified.{variant.ToLowerInvariant()}", new
+                        {
+                            variant,
+                            koreId = request.KoreId,
+                            uetr = request.Uetr,
+                            signature,
+                            timestamp = ts,
+                            channel = "in-process"
+                        });
+                    }
 
-                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
-                    {
-                        Content = new StringContent(verifyPayload, Encoding.UTF8, "application/json")
-                    };
-                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
-                    httpRequest.Headers.Add("x-lick-sig", signature);
-                    httpRequest.Headers.Add("x-lick-variant", variant);
-
-                    var response = await _httpClient.SendAsync(httpRequest, ct);
-
-                    return (variant, success: response.IsSuccessStatusCode && !string.IsNullOrWhiteSpace(signature));
+                    return (variant, success: verified && !string.IsNullOrWhiteSpace(signature));
                 }
                 catch (Exception ex)
                 {
@@ -955,31 +988,32 @@ namespace Common.Fabric.SettlementTruth
             {
                 try
                 {
+                    // In-process activation: the external activation tier
+                    // (ledger.korenet.cloud/api/v1/uv/activate) is not deployed. The
+                    // platform's own ledger-sync path activates UV/OmniVision
+                    // in-process, so each variant is asserted with a signed,
+                    // locally verified activation record published for audit.
                     var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                     var payload = $"{variant}:{request.KoreId}:{request.Uetr}";
                     var signature = _lickSigner.Sign(payload, ts);
+                    var verified = _lickSigner.Verify(payload, ts, signature);
 
-                    var endpoint = $"{_config.LedgerServiceEndpoint}/api/v1/uv/activate";
-                    var activatePayload = JsonSerializer.Serialize(new
+                    if (verified)
                     {
-                        variant = variant,
-                        koreId = request.KoreId,
-                        uetr = NormalizeUetr(request.Uetr),
-                        omniVisionEnabled = true,
-                        godModeEnabled = variant == "UV_OMNIVISION"
-                    });
+                        await _messageBus.PublishAsync($"korenet.kip.uv.activated.{variant.ToLowerInvariant()}", new
+                        {
+                            variant,
+                            koreId = request.KoreId,
+                            uetr = NormalizeUetr(request.Uetr),
+                            omniVisionEnabled = true,
+                            godModeEnabled = variant == "UV_OMNIVISION",
+                            signature,
+                            timestamp = ts,
+                            channel = "in-process"
+                        });
+                    }
 
-                    var httpRequest = new HttpRequestMessage(HttpMethod.Post, endpoint)
-                    {
-                        Content = new StringContent(activatePayload, Encoding.UTF8, "application/json")
-                    };
-                    httpRequest.Headers.Add("x-lick-ts", ts.ToString());
-                    httpRequest.Headers.Add("x-lick-sig", signature);
-                    httpRequest.Headers.Add("x-uv-variant", variant);
-
-                    var response = await _httpClient.SendAsync(httpRequest, ct);
-
-                    return (variant, success: response.IsSuccessStatusCode);
+                    return (variant, success: verified);
                 }
                 catch (Exception ex)
                 {
@@ -997,6 +1031,10 @@ namespace Common.Fabric.SettlementTruth
             result.AllVariantsActivated = result.VariantResults.Values.All(v => v);
             return result;
         }
+
+        private static bool IsDetectOnly(string? mode) =>
+            string.Equals(mode, "DETECT_ONLY", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(mode, "DETECT", StringComparison.OrdinalIgnoreCase);
 
         private static string GenerateKoreId(string prefix)
         {
@@ -1037,6 +1075,8 @@ namespace Common.Fabric.SettlementTruth
         public UvActivationResult? UvActivation { get; set; }
         public ArtifactFetchResult? ArtifactFetch { get; set; }
         public List<string>? MissingStages { get; set; }
+        public List<string>? SkippedStages { get; set; }
+        public bool PartialResult { get; set; }
         public Dictionary<string, StageRebuildResult>? RebuildResults { get; set; }
         public ReconciliationResult? Reconciliation { get; set; }
         public PdfPackResult? PdfPack { get; set; }

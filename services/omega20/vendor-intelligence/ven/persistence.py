@@ -43,18 +43,21 @@ class ReportStore:
         return self._settings.persistence_enabled
 
     async def start(self) -> None:
-        if not self.enabled:
+        if not self.enabled or self._pool is not None:
             return
-        import asyncpg
+        try:
+            import asyncpg
 
-        self._pool = await asyncpg.create_pool(
-            dsn=self._settings.pg_connection_string,
-            min_size=self._settings.pg_min_pool,
-            max_size=self._settings.pg_max_pool,
-        )
-        async with self._pool.acquire() as conn:
-            await conn.execute(_CREATE_SCHEMA)
+            self._pool = await asyncpg.create_pool(
+                dsn=self._settings.pg_connection_string,
+                min_size=self._settings.pg_min_pool,
+                max_size=self._settings.pg_max_pool,
+            )
+            async with self._pool.acquire() as conn:
+                await conn.execute(_CREATE_SCHEMA)
 
+        except Exception:  # noqa: BLE001 - persistence must not crash startup
+            self._pool = None
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()
