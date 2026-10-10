@@ -10,8 +10,8 @@ describe('seven-bank shadow observer rollout registration', () => {
     'utf8'
   );
   const runbookId = 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
-  const postgresRunbookId = 'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
-  const postgresInfraRunbookId = 'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
+  const mssqlRunbookId = 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001';
+  const mssqlInfraRunbookId = 'RB-SA-BANK-EDGE-MSSQL-INFRA-001';
   const imagesBuildRunbookId = 'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
 
   it('registers the complete fail-closed metadata contract', () => {
@@ -100,14 +100,14 @@ describe('seven-bank shadow observer rollout registration', () => {
     }
   });
 
-  it('registers and packages the passwordless PostgreSQL principal bootstrap', () => {
-    expect(source).toContain(`'${postgresRunbookId}'`);
+  it('registers and packages the passwordless Azure SQL principal bootstrap', () => {
+    expect(source).toContain(`'${mssqlRunbookId}'`);
     expect(source).toContain(
-      "parseBooleanEnv(\n      'RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_BOOTSTRAP'"
+      "parseBooleanEnv(\n      'RUNBOOK_DISABLE_SA_BANK_EDGE_MSSQL_BOOTSTRAP'"
     );
 
     const detailsStart = source.indexOf(
-      "scriptPath: 'Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py'"
+      "scriptPath: 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py'"
     );
     expect(detailsStart).toBeGreaterThan(0);
     const details = source.slice(detailsStart, detailsStart + 1800);
@@ -119,27 +119,27 @@ describe('seven-bank shadow observer rollout registration', () => {
     expect(details).toContain('exactIdentityObjectIdsRequired: true');
 
     const dispatchStart = source.indexOf(
-      '} else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID)'
+      '} else if (runbookId === SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID)'
     );
     expect(dispatchStart).toBeGreaterThan(0);
     const dispatch = source.slice(dispatchStart, dispatchStart + 1800);
     expect(dispatch).toContain('await dispatchSimplePythonRunbookAsync(');
     expect(dispatch).toContain(
-      "path.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py')"
+      "path.join('Scripts', 'rb_sa_bank_edge_mssql_bootstrap_001.py')"
     );
     expect(dispatch).toContain("event: 'RUNBOOK_EXECUTION_FAILED'");
     expect(dockerfile).toContain(
-      'COPY Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py'
+      'COPY Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py'
     );
     expect(dockerfile).toContain(
-      'COPY config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml'
+      'COPY config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml'
     );
   });
 
   it('registers and packages the reviewed Terraform infrastructure runner', () => {
-    expect(source).toContain(`'${postgresInfraRunbookId}'`);
+    expect(source).toContain(`'${mssqlInfraRunbookId}'`);
     const detailsStart = source.indexOf(
-      "scriptPath: 'Scripts/rb_sa_bank_edge_postgres_infra_001.py'"
+      "scriptPath: 'Scripts/rb_sa_bank_edge_mssql_infra_001.py'"
     );
     expect(detailsStart).toBeGreaterThan(0);
     const details = source.slice(detailsStart, detailsStart + 1800);
@@ -150,19 +150,19 @@ describe('seven-bank shadow observer rollout registration', () => {
     expect(details).toContain('approvalEnvelopeRequired: true');
 
     const dispatchStart = source.indexOf(
-      '} else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID)'
+      '} else if (runbookId === SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID)'
     );
     expect(dispatchStart).toBeGreaterThan(0);
     expect(source.slice(dispatchStart, dispatchStart + 1600)).toContain(
-      "path.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py')"
+      "path.join('Scripts', 'rb_sa_bank_edge_mssql_infra_001.py')"
     );
     expect(dockerfile).toContain('ARG TERRAFORM_VERSION=1.16.3');
     expect(dockerfile).toContain(
       'ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91e25d8'
     );
-    expect(dockerfile).toContain('COPY Infrastructure/edge-nodes/terraform');
+    expect(dockerfile).toContain('COPY Infrastructure/edge-nodes/terraform-mssql');
     expect(dockerfile).toContain(
-      'COPY Scripts/rb_sa_bank_edge_postgres_infra_001.py'
+      'COPY Scripts/rb_sa_bank_edge_mssql_infra_001.py'
     );
   });
 });

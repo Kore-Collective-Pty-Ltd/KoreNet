@@ -1,0 +1,40 @@
+{
+  "certificateId": "SC-83315467D3663223",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "crm-portal",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/crm-portal@sha256:a1f882f1e6199e0c913406cf6c06d3236f9345030fd99354e5d66b97b833ca6e"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:a1f882f1e6199e0c913406cf6c06d3236f9345030fd99354e5d66b97b833ca6e",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/component": "crm",
+      "app.kubernetes.io/name": "crm-portal",
+      "app.kubernetes.io/part-of": "korenet",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/layer": "layer3",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -1,0 +1,37 @@
+{
+  "certificateId": "SC-773401145F66DCFC",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "nvidiaaifoundry-integration",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/nvidiaaifoundry-integration:77.7.7@sha256:428d3f12927118702061df6acb307053e6fb8a9fb8617666a2520f0917bdd3a5"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:428d3f12927118702061df6acb307053e6fb8a9fb8617666a2520f0917bdd3a5",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "nvidiaaifoundry-integration",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "nvidiaaifoundry-integration",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

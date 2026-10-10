@@ -17,6 +17,8 @@ import time
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
+from korenet_infrastructure.services.redis_url import normalize_redis_url
+
 logger = logging.getLogger("KoreNet.RedisRateLimiter")
 
 
@@ -118,17 +120,17 @@ class RedisRateLimiter:
         self._entries: Dict[str, RateLimitEntry] = {}
         self._enabled = True
         self._redis_connected = False
-        self._redis_url = redis_url
+        self._redis_url = normalize_redis_url(redis_url)
 
         # Try Redis connection
-        if redis_url:
+        if self._redis_url:
             try:
                 import redis
-                self._redis = redis.from_url(redis_url)
+                self._redis = redis.from_url(self._redis_url)
                 self._redis.ping()
                 self._redis_connected = True
                 logger.info("RedisRateLimiter connected to Redis: %s",
-                           redis_url.split("@")[-1] if "@" in redis_url else redis_url)
+                           self._redis_url.split("@")[-1] if "@" in self._redis_url else "configured")
             except Exception as exc:
                 logger.warning("Redis not available, using in-memory fallback: %s", exc)
                 self._redis = None
