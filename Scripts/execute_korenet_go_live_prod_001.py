@@ -304,7 +304,7 @@ def main() -> int:
     summary_path.write_text(json.dumps(execution_summary, indent=2), encoding="utf-8")
 
     print(json.dumps(execution_summary, indent=2))
-    return 0 if overall_status == "COMPLETED" else 1
+    return 0 if overall_status in ("COMPLETED", "VALIDATED") else 1
 
 
 if __name__ == "__main__":
