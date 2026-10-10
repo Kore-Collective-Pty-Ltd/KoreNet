@@ -149,6 +149,7 @@ public static partial class KoreDb
         if (IsSqlServer(provider))
         {
             var cs = ResolveConnectionString(cfg, csName, provider)
+                     ?? pgConnectionString
                      ?? throw new InvalidOperationException(
                          "[KoreDb] SQL Server provider selected but no connection string found. " +
                          "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
@@ -241,6 +242,7 @@ public static partial class KoreDb
         var provider = Provider(cfg);
         if (IsSqlServer(provider))
             return ResolveConnectionString(cfg, csName, provider)
+                   ?? pgConnectionString
                    ?? throw new InvalidOperationException(
                        "[KoreDb] SQL Server provider selected but no connection string found. " +
                        "Set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
