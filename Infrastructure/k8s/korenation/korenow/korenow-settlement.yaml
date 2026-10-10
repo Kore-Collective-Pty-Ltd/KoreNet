@@ -178,7 +178,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: korenow
-        image: korenetsacr.azurecr.io/korenow:77.7.7@sha256:929bbcc98c9a3545e8db026aceab4524d59303eb2a732fc66cf6dd38b66f396b
+        image: korenetsacr.azurecr.io/korenow:77.7.8-wise-settlement@sha256:4e5d534582ae857d188736359e0a63a9b3a5e1eeb7864bf298a0dd3fc23bd5d3
         imagePullPolicy: Always
         ports:
         - name: http
@@ -247,6 +247,23 @@ spec:
             secretKeyRef:
               name: lick-credentials
               key: hmac-secret
+        - name: LICK__HmacKey
+          valueFrom:
+            secretKeyRef:
+              name: lick-credentials
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: WiseBusiness__ApiToken
+          valueFrom:
+            secretKeyRef:
+              name: wise-business-secrets
+              key: wise-api-token
+        - name: WiseBusiness__ProfileId
+          valueFrom:
+            secretKeyRef:
+              name: wise-business-secrets
+              key: wise-profile-id
+        - name: WiseBusiness__BaseUrl
+          value: "https://api.transferwise.com"
         - name: TLS_CERT_SECRET_NAME
           value: "wildcardcloudcert"
         volumeMounts:
@@ -258,11 +275,11 @@ spec:
           readOnly: true
         resources:
           requests:
-            memory: "4Gi"
-            cpu: "2000m"
+            memory: "1Gi"
+            cpu: "500m"
           limits:
-            memory: "8Gi"
-            cpu: "4000m"
+            memory: "2Gi"
+            cpu: "2000m"
         livenessProbe:
           httpGet:
             path: /health/live

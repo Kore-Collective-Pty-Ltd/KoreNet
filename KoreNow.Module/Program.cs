@@ -36,6 +36,11 @@ builder.Services.AddHttpClient("KoreNowSettlement", client =>
 {
     client.Timeout = TimeSpan.FromSeconds(30);
 });
+builder.Services.AddHttpClient("WiseDirect", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(30);
+});
+builder.Services.AddScoped<IWiseDirectService, WiseDirectService>();
 
 builder.WebHost.ConfigureKestrel(options =>
 {
@@ -44,7 +49,7 @@ builder.WebHost.ConfigureKestrel(options =>
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
 
-    options.ListenAnyIP(50051, listenOptions =>
+    options.ListenAnyIP(50055, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
