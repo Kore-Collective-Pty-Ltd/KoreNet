@@ -48,7 +48,11 @@ EVIDENCE_DIR = (
 )
 
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
-API_BASE = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud").rstrip("/")
+API_BASE = (
+    os.environ.get("KORENET_API_URL")
+    or os.environ.get("KORENET_API_BASE")
+    or "https://api.korenet.cloud"
+).rstrip("/")
 
 # Payroll evidence artifacts the aggregation reads. Missing = fail closed —
 # statutory totals are never estimated.
@@ -167,7 +171,49 @@ def aggregate_statutory(params: Dict[str, Any]) -> Dict[str, Any]:
     totals: Dict[str, Decimal] = {"paye": Decimal("0"), "uif": Decimal("0"), "sdl": Decimal("0")}
     found_source = None
 
-    for candidate in [PAYROLL_LAST_RUN]:
+    # parameters.rosterPath — authoritative payroll roster artifact. Each ACTIVE
+    # ZAR employee's pay amount flows through the estate statutory engine
+    # (za_statutory_tax_overrides: PAYE registry rate, capped UIF EE+ER, 1% SDL)
+    # — the same basis as the June fleet-250 live remittance.
+    roster_path = params.get("rosterPath")
+    if roster_path:
+        candidate = REPO_ROOT / str(roster_path)
+        if not candidate.exists():
+            raise RunbookGateError(f"rosterPath not found: {candidate}")
+        try:
+            roster = json.loads(candidate.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            raise RunbookGateError(f"roster artifact unreadable {candidate}: {exc}")
+        from korenet_infrastructure.sovereign.payroll_compliance_settlement import (
+            za_statutory_tax_overrides,
+        )
+        employees = roster if isinstance(roster, list) else roster.get("employees", [])
+        za_count = 0
+        gross_total = Decimal("0")
+        for emp in employees:
+            if emp.get("currency") != "ZAR" or emp.get("status") != "ACTIVE":
+                continue
+            amount = Decimal(str(emp.get("amount") or emp.get("salary_usd") or 0))
+            if amount <= 0:
+                continue
+            za_count += 1
+            gross_total += amount
+            ov = za_statutory_tax_overrides(amount)
+            totals["paye"] += ov.get("PAYE", Decimal("0"))
+            totals["uif"] += ov.get("UIF_EE", Decimal("0")) + ov.get("UIF_ER", Decimal("0"))
+            totals["sdl"] += ov.get("SDL", Decimal("0"))
+        if za_count == 0:
+            raise RunbookGateError(f"roster artifact has no ACTIVE ZAR employees: {candidate}")
+        found_source = str(candidate.relative_to(REPO_ROOT))
+        artifacts.append({
+            "path": found_source,
+            "sha256": hashlib.sha256(candidate.read_bytes()).hexdigest(),
+            "zaStatutoryEmployeeCount": za_count,
+            "zaGrossTotal": str(gross_total),
+            "statutoryBasis": "za_statutory_tax_overrides",
+        })
+
+    for candidate in ([] if found_source else [PAYROLL_LAST_RUN]):
         if not candidate.exists():
             continue
         try:
@@ -199,8 +245,10 @@ def aggregate_statutory(params: Dict[str, Any]) -> Dict[str, Any]:
             k for k in ("payeAmount", "uifAmount", "sdlAmount") if params.get(k) is not None
         ],
         "totals": {k: str(v) for k, v in totals.items()},
-        "sarsTotal": str(totals["paye"] + totals["uif"] + totals["sdl"]),
-        "labourTotal": str(totals["uif"] + totals["sdl"]),
+        # June fleet-250 live precedent: SARS EMP201 leg = PAYE + SDL;
+        # Labour uFiling leg = UIF employee + employer contributions.
+        "sarsTotal": str(totals["paye"] + totals["sdl"]),
+        "labourTotal": str(totals["uif"]),
     }
 
 
@@ -226,32 +274,65 @@ def _collect_statutory(node: Any, key: str, totals: Dict[str, Decimal]) -> None:
 
 def dispatch_eft(
     leg_name: str,
+    leg_key: str,
     authority: str,
     channel: str,
     reference: str,
     amount: str,
     currency: str,
     uetr: str,
+    destination: Dict[str, Any],
     params: Dict[str, Any],
     dry_run: bool,
 ) -> Dict[str, Any]:
-    """Gated EFT dispatch. dry_run short-circuits BEFORE any token or
-    submission is attempted."""
+    """Gated EFT dispatch via POST /api/v1/bank/transfer (CreateTransferRequest
+    contract). dry_run fingerprints the payload BEFORE any token or submission.
+
+    Live mode requires per-leg dispatch parameters (fail closed before calling
+    the API — a missing recipient/vault/approval is a gate, not a 400):
+      - parameters.fromVaultId                       — treasury funding vault
+      - parameters.<leg>RecipientCode                — fabric.TreasuryRecipients code
+      - parameters.<leg>ApprovalRequestId            — maker-bound approved approval
+    """
+    recipient_code = str(params.get(f"{leg_key}RecipientCode") or "").strip()
+    approval_request_id = str(params.get(f"{leg_key}ApprovalRequestId") or "").strip()
+    from_vault = str(params.get("fromVaultId") or "").strip()
+
     payload = {
-        "leg": leg_name,
-        "authority": authority,
-        "channel": channel,
-        "reference": reference,
+        "approvalRequestId": approval_request_id,
+        "fromVaultId": from_vault,
+        "toRecipientCode": recipient_code,
         "amount": amount,
         "currency": currency,
-        "uetr": uetr,
-        "correlationId": params.get("correlationId"),
-        "approvalTicket": params.get("approvalTicket"),
-        "runbookId": RUNBOOK_ID,
+        "transferType": "STATUTORY_REMITTANCE",
+        "destination": destination,
+        "metadata": {
+            "leg": leg_name,
+            "authority": authority,
+            "channel": channel,
+            "reference": reference,
+            "uetr": uetr,
+            "correlationId": params.get("correlationId"),
+            "runbookId": RUNBOOK_ID,
+            "payPeriod": params.get("payPeriod"),
+        },
     }
     if dry_run:
         print(f"  [DRY] {leg_name}: {authority} {channel} ref={reference} {currency} {amount}")
         return {"leg": leg_name, "status": "DRY_RUN", "payloadFingerprint": hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()}
+
+    missing = [
+        name for name, value in (
+            ("fromVaultId", from_vault),
+            (f"{leg_key}RecipientCode", recipient_code),
+            (f"{leg_key}ApprovalRequestId", approval_request_id),
+        )
+        if not value
+    ]
+    if missing:
+        raise RunbookGateError(
+            f"{leg_name}: missing live dispatch parameters: {', '.join(missing)}"
+        )
     token = _jwt_token()
     if not token:
         raise RunbookGateError(f"{leg_name}: no API credential — cannot dispatch EFT")
@@ -316,12 +397,18 @@ def run() -> int:
         sars_uetr = str(params.get("sarsUetr") or uuid.uuid4())
         sars = dispatch_eft(
             "SARS_EMP201",
+            "sars",
             "SARS",
             "SARS eFiling EMP201",
             str(params["emp201Prn"]),
             agg["sarsTotal"],
             "ZAR",
             sars_uetr,
+            {
+                "provider": "SARS_EFiling",
+                "method": "EMP201",
+                "details": {"emp201Prn": str(params["emp201Prn"]), "payPeriod": str(params["payPeriod"])},
+            },
             params,
             dry_run,
         )
@@ -333,12 +420,18 @@ def run() -> int:
         labour_uetr = str(params.get("labourUetr") or uuid.uuid4())
         labour = dispatch_eft(
             "LABOUR_UIF_SDL",
+            "labour",
             "Department of Employment and Labour",
             "UIF/SDL employer declaration",
             labour_ref or "DRY-RUN-REF",
             agg["labourTotal"],
             "ZAR",
             labour_uetr,
+            {
+                "provider": "DEPT_EMPLOYMENT_LABOUR",
+                "method": "UIF_SDL_DECLARATION",
+                "details": {"uifReference": labour_ref, "payPeriod": str(params["payPeriod"])},
+            },
             params,
             dry_run,
         )
