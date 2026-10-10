@@ -128,7 +128,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
-                  (gen_random_uuid(), 'MAIDEN-BRYAN', %(uetr)s,
+                  (gen_random_uuid(), 'MAIDEN-BRYAN-SBSA-10277185279', %(uetr)s,
                    'outbound', 'SBZAZAJJ-SBZAZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
@@ -148,6 +148,7 @@ def main() -> int:
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                    "beneficiaryKoreId": "MAIDEN-BRYAN",
                     "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
                     "bankInstructionSent": False,
                     "placementMode": "manual-operator-at-standardbank",
