@@ -2221,7 +2221,7 @@
   {
    "id": "AFRA",
    "specSection": 31,
-   "description": "Asset registry: commodity, energy, mineral, agriculture, infrastructure, land, strategic reserve and other legally recognized assets.",
+   "description": "Afri-Commodity Nexus asset registry: commodity, energy, mineral, agriculture, infrastructure, land, strategic reserve and other legally recognized assets. The AFRA domain id and KRPT.AFRA trigger prefix are retained for downstream stability; this domain records the Afri-Commodity Nexus mandate per AFRA-CHARTER-001 (name revision, 7 July 2026), not the African Financial Regulatory Authority.",
    "defaults": {
     "kind": "WORKFLOW",
     "risk": "HIGH",
