@@ -4,10 +4,12 @@ RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001 — instruction record handle
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
   Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
-  -> Kore Collective Pty Ltd, Capitec 1560706447 (CABLZAJJ), via SAMOS RTGS.
+  -> Kore Collective Pty Ltd, Capitec 1053597150 (CABLZAJJ), via SAMOS RTGS.
 
-Destination is the Kore Collective Capitec sovereign treasury account
-(SOV-CABLZAJJ-1560706447). Distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001
+Destination is the Kore Collective Capitec Business account 1053597150
+(BEN-KORE-COLLECTIVE-20251222-001, bank-issued welcome letter 2025-11-17;
+owner directive 2026-10-10 — previously bound to the internal treasury
+account 1560706447). Distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001
 which is bound to the FNB account 63193789155. Settlement stack: ledger sync
 (railsync.canonical_payment) -> Universal Settlement (USETTLE) -> RTN
 (Rail Termination Node, bank-capitec-southafricanorth) -> QGM anchor.
@@ -38,7 +40,7 @@ BOUND = {
     "sourceNostroAccount": "50023258486",
     "amount": "7777777.77",
     "currency": "ZAR",
-    "beneficiaryAccount": "1560706447",
+    "beneficiaryAccount": "1053597150",
     "beneficiaryBic": "CABLZAJJ",
     "rail": "SAMOS_RTGS",
 }
@@ -100,9 +102,9 @@ def main() -> int:
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
-                " WHERE account_number='1560706447' AND swift_code='CABLZAJJ'")
+                " WHERE account_number='1053597150' AND swift_code='CABLZAJJ'")
             if not cur.fetchone():
-                fail("beneficiary linked account 1560706447/CABLZAJJ not onboarded")
+                fail("beneficiary linked account 1053597150/CABLZAJJ not onboarded")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=%s",
@@ -133,9 +135,9 @@ def main() -> int:
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
                    '50023258486', 'IVESZAJJ',
-                   'SOV-CABLZAJJ-1560706447', 'Kore Collective Pty Ltd',
-                   '1560706447', 'CABLZAJJ',
-                   '50023258486', '1560706447',
+                   'BEN-KORE-COLLECTIVE-20251222-001', 'Kore Collective Pty Ltd',
+                   '1053597150', 'CABLZAJJ',
+                   '50023258486', '1053597150',
                    NOW(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',

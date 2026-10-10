@@ -5759,7 +5759,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-KCSA-INVESTEC-NOSTRO-58486 pairing and beneficiary onboarding. Source is Investec nostro 50023258486 (kcsa_vault) — 2026-10-09 owner directive: legs 2+3 on Investec, leg 1 on Standard Bank treasury. Destination is the Kore Collective Capitec sovereign treasury account SOV-CABLZAJJ-1560706447 — distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001 (FNB 63193789155). Settlement stack: ledger sync -> USETTLE -> RTN (bank-capitec-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-KCSA-INVESTEC-NOSTRO-58486 pairing and beneficiary onboarding. Source is Investec nostro 50023258486 (kcsa_vault) — 2026-10-09 owner directive: legs 2+3 on Investec, leg 1 on Standard Bank treasury. Destination is the onboarded Kore Collective Capitec Business account 1053597150 (BEN-KORE-COLLECTIVE-20251222-001, CABLZAJJ — rebound from internal treasury 1560706447 per 2026-10-10 owner directive) — distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001 (FNB 63193789155). Settlement stack: ledger sync -> USETTLE -> RTN (bank-capitec-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
     runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
@@ -11398,10 +11398,37 @@ function createMcpServer(): McpServer {
         authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
         acceptanceReceipt: approvalDecision.acceptanceReceipt,
       });
-      if (!claimed) throw new Error('Executor correlation already claimed');
+      if (!claimed) {
+        // Idempotent read-back: a prior request (possibly on another replica)
+        // already claimed this correlationId. Return the recorded outcome
+        // instead of an opaque failure so the caller can reconcile state.
+        const existing = await executionStore.getRun(executionTenant, corrId);
+        log(corrId, 'LOW', `Duplicate runbook invocation; returning recorded outcome: ${runbookId}`, {
+          runbookId,
+          existingPhase: existing?.phase ?? 'DISPATCHING',
+        });
+        return {
+          content: [{
+            type: 'text',
+            text: JSON.stringify({
+              runbookId,
+              correlationId: corrId,
+              status: 'DUPLICATE',
+              phase: existing?.phase ?? 'DISPATCHING',
+              result: existing?.result ?? null,
+              runbookIdClaimed: existing?.runbook_id ?? null,
+              parametersSha256Claimed: existing?.parameters_sha256 ?? null,
+              createdAt: existing?.created_at ?? null,
+              recordedAt: existing?.recorded_at ?? null,
+              message: 'This correlationId was already claimed by a prior invocation. The recorded phase/result is returned; no second dispatch occurred.',
+            }),
+          }],
+        };
+      }
       executionClaimed = true;
-    } catch {
-      throw new Error('Executor database pre-dispatch persistence failed or invocation already exists; no dispatcher was called.');
+    } catch (claimError) {
+      log(corrId, 'HIGH', `Executor pre-dispatch persistence failed: ${String(claimError)}`, { runbookId });
+      throw new Error('Executor database pre-dispatch persistence failed; no dispatcher was called.');
     }
 
     let result: RunbookExecutionResult;

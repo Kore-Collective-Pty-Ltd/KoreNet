@@ -9,7 +9,7 @@ Investec nostro):
   leg 1  RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
          STANDBANK_ZAR_CORRIDOR / 421058796 -> SBSA 10277185279 (SBZAZAJJ)
   leg 2  RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001
-         kcsa_vault / 50023258486 -> Capitec 1560706447 (CABLZAJJ)
+         kcsa_vault / 50023258486 -> Capitec 1053597150 (CABLZAJJ)
   leg 3  RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001
          kcsa_vault / 50023258486 -> FNB 63143136273 (FIRNZAJJ)
 
@@ -73,9 +73,9 @@ LEGS = [
         "runbook": "RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001",
         "kore_id": "KORE-ENT-058F062B-0E5A",
         "from_vault": "kcsa_vault",
-        "to_recipient": "SOV-CABLZAJJ-1560706447",
+        "to_recipient": "BEN-KORE-COLLECTIVE-20251222-001",
         "method": "SAMOS_RTGS",
-        "destination": "Capitec acct 1560706447 (CABLZAJJ) via SAMOS RTGS",
+        "destination": "Capitec acct 1053597150 (CABLZAJJ) via SAMOS RTGS",
         "rtn_node": "bank-capitec-southafricanorth",
         "mesh_relay": "korenet.bank-rail.capitec.production.southafricanorth",
         "registered_uetr": None,
