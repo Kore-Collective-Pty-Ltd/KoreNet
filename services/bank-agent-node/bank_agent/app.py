@@ -304,8 +304,9 @@ async def receive_event(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = post_statement(
-            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        result = await asyncio.to_thread(
+            post_statement,
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
     except Exception as exc:
         _state.events_rejected += 1
@@ -325,7 +326,10 @@ async def receive_event(
     else:
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
-    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
     return JSONResponse(
         status_code=200 if ok else 502,
         content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
@@ -393,7 +397,9 @@ async def ingest_ledger_event(
         "pairing": _guard().provenance(),
     }
     try:
-        result = post_statement(cfg.ingestor_url, event, cfg.bank_key, cfg.node_id)
+        result = await asyncio.to_thread(
+            post_statement, cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        )
     except Exception as exc:
         _state.events_rejected += 1
         _state.last_error = f"{type(exc).__name__}: {exc}"
@@ -407,7 +413,10 @@ async def ingest_ledger_event(
     else:
         _state.events_rejected += 1
         _state.last_error = f"ingestor {result['httpStatus']}: {result['ingestorResponse'][:120]}"
-    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
     return JSONResponse(
         status_code=200 if ok else 502,
         content={"accepted": ok, "correlationId": cid, "rtn": rtn_outcome,
@@ -470,8 +479,9 @@ async def receive_e2e(
     _state.events_received += 1
     _state.last_event_at = datetime.now(timezone.utc).isoformat()
     try:
-        result = post_statement(
-            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        result = await asyncio.to_thread(
+            post_statement,
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id,
         )
     except Exception as exc:
         _state.events_rejected += 1
@@ -490,7 +500,10 @@ async def receive_e2e(
         _state.last_error = (
             f"ingestor {result['httpStatus']}: "
             f"{result['ingestorResponse'][:120]}")
-    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
+    rtn_outcome = (
+        await asyncio.to_thread(_emit_rtn_evidence, cfg, event, cid)
+        if ok else None
+    )
     return JSONResponse(
         status_code=200 if ok else 502,
         content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
@@ -552,13 +565,16 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                                 )
                                 await receiver.complete_message(msg)
                                 continue
-                            result = post_statement(
+                            result = await asyncio.to_thread(
+                                post_statement,
                                 cfg.ingestor_url, event,
                                 cfg.bank_key, cfg.node_id,
                             )
                             if result["httpStatus"] in (200, 201):
-                                _emit_rtn_evidence(cfg, event,
-                                                   str(uuid.uuid4()))
+                                await asyncio.to_thread(
+                                    _emit_rtn_evidence, cfg, event,
+                                    str(uuid.uuid4()),
+                                )
                             _state.events_received += 1
                             _state.events_forwarded += 1
                             _state.last_event_at = datetime.now(
