@@ -101,9 +101,22 @@ LEGS = [
 
 def conn_string() -> str:
     b64 = subprocess.run(
-        ["kubectl", "--context", "akskoreneet", "-n", NS, "get", "secret",
-         SECRET, f"-o", f"jsonpath={{.data.{KEY}}}"],
-        capture_output=True, text=True, check=True).stdout
+        [
+            "kubectl",
+            "--context",
+            "akskoreneet",
+            "-n",
+            NS,
+            "get",
+            "secret",
+            SECRET,
+            f"-o",
+            f"jsonpath={{.data.{KEY}}}",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
     raw = base64.b64decode(b64).decode()
     out = []
     for seg in raw.split(";"):
@@ -117,15 +130,20 @@ def conn_string() -> str:
         if k == "trustservercertificate":
             seg = "TrustServerCertificate=no"
         out.append(seg)
-    return ("DRIVER={ODBC Driver 17 for SQL Server};"
-            + ";".join(out).replace("Server=tcp:", "Server="))
+    return "DRIVER={ODBC Driver 17 for SQL Server};" + ";".join(out).replace(
+        "Server=tcp:", "Server="
+    )
 
 
 def connect():
     import pyodbc
     from azure.identity import DefaultAzureCredential
-    tok = DefaultAzureCredential().get_token(
-        "https://database.windows.net/.default").token
+
+    tok = (
+        DefaultAzureCredential()
+        .get_token("https://database.windows.net/.default")
+        .token
+    )
     attrs = {1256: struct.pack("=i", len(tok) * 2) + tok.encode("utf-16-le")}
     return pyodbc.connect(conn_string(), attrs_before=attrs, timeout=15)
 
@@ -157,13 +175,27 @@ def main() -> int:
             if ev:
                 uetr = ev["uetr"]
                 payment_id = ev.get("canonicalPaymentId")
-        plan.append({**leg, "uetr": uetr, "payment_id": payment_id,
-                     "evidence": bool(ev)})
+        plan.append(
+            {**leg, "uetr": uetr, "payment_id": payment_id, "evidence": bool(ev)}
+        )
 
-    print(json.dumps({"dryRun": not execute, "correlationId": corr,
-                      "legs": [{"runbook": p["runbook"], "uetr": p["uetr"],
-                                "evidenceSealed": p["evidence"]}
-                               for p in plan]}, indent=2))
+    print(
+        json.dumps(
+            {
+                "dryRun": not execute,
+                "correlationId": corr,
+                "legs": [
+                    {
+                        "runbook": p["runbook"],
+                        "uetr": p["uetr"],
+                        "evidenceSealed": p["evidence"],
+                    }
+                    for p in plan
+                ],
+            },
+            indent=2,
+        )
+    )
     if not execute:
         return 0
 
@@ -176,8 +208,9 @@ def main() -> int:
             if not leg["uetr"]:
                 missing.append(leg["runbook"])
                 continue
-            cur.execute("SELECT 1 FROM fabric.TreasuryTransfers WHERE TransferId=?",
-                        leg["uetr"])
+            cur.execute(
+                "SELECT 1 FROM fabric.TreasuryTransfers WHERE TransferId=?", leg["uetr"]
+            )
             if cur.fetchone():
                 skipped.append(leg["runbook"])
                 continue
@@ -202,12 +235,24 @@ def main() -> int:
                     Metadata, ProviderReference, Uetr, CreatedAt, InitiatedBy,
                     AttemptCount, MovementStatus)
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                leg["uetr"], leg["from_vault"], leg["to_recipient"],
-                7777777.77, "ZAR",
-                "MANUAL_BANK_PLACEMENT", "PENDING",
-                "MANUAL_OPERATOR", leg["method"], leg["destination"],
-                json.dumps(meta), leg["runbook"], leg["uetr"],
-                now, leg["runbook"], 0, "PENDING_APPROVAL")
+                leg["uetr"],
+                leg["from_vault"],
+                leg["to_recipient"],
+                7777777.77,
+                "ZAR",
+                "MANUAL_BANK_PLACEMENT",
+                "PENDING",
+                "MANUAL_OPERATOR",
+                leg["method"],
+                leg["destination"],
+                json.dumps(meta),
+                leg["runbook"],
+                leg["uetr"],
+                now,
+                leg["runbook"],
+                0,
+                "PENDING_APPROVAL",
+            )
             inserted.append(leg["runbook"])
         conn.commit()
     except Exception:
@@ -216,9 +261,17 @@ def main() -> int:
     finally:
         conn.close()
 
-    print(json.dumps({"inserted": inserted, "alreadyRegistered": skipped,
-                      "awaitingInstructionRecord": missing,
-                      "correlationId": corr}, indent=2))
+    print(
+        json.dumps(
+            {
+                "inserted": inserted,
+                "alreadyRegistered": skipped,
+                "awaitingInstructionRecord": missing,
+                "correlationId": corr,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
