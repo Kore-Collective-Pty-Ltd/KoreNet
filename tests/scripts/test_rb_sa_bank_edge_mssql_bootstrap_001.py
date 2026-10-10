@@ -7,9 +7,9 @@ from pathlib import Path
 import pytest
 
 MODULE_PATH = (
-    Path(__file__).parents[2] / "Scripts" / "rb_sa_bank_edge_postgres_bootstrap_001.py"
+    Path(__file__).parents[2] / "Scripts" / "rb_sa_bank_edge_mssql_bootstrap_001.py"
 )
-SPEC = importlib.util.spec_from_file_location("sa_bank_postgres_bootstrap", MODULE_PATH)
+SPEC = importlib.util.spec_from_file_location("sa_bank_mssql_bootstrap", MODULE_PATH)
 RUNBOOK = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(RUNBOOK)
@@ -26,49 +26,57 @@ def valid_parameters():
             "objectId": f"00000000-0000-4000-8000-{index:012d}",
         }
     return {
-        "postgresHost": "korenet-edge-sa.postgres.database.azure.com",
-        "postgresAdminUsername": "approved-postgres-admin",
+        "sqlServer": "korenet-edge-sa.database.windows.net",
         "identities": identities,
         "execute": False,
     }
 
 
 def test_accepts_exact_seven_bank_passwordless_plan():
-    host, admin, identities, execute = RUNBOOK.validate_parameters(valid_parameters())
+    host, identities, execute = RUNBOOK.validate_parameters(valid_parameters())
 
-    assert host.endswith(".postgres.database.azure.com")
-    assert admin == "approved-postgres-admin"
+    assert host.endswith(".database.windows.net")
     assert set(identities) == set(RUNBOOK.BANKS)
     assert execute is False
 
 
-def test_connect_uses_system_ca_with_hostname_verification(monkeypatch):
+def test_connect_uses_aad_token_with_verified_tls(monkeypatch):
     captured = {}
 
-    def connect(**kwargs):
+    def connect(conn_str, **kwargs):
+        captured["conn_str"] = conn_str
         captured.update(kwargs)
         return object()
 
-    monkeypatch.setitem(sys.modules, "psycopg2", types.SimpleNamespace(connect=connect))
+    monkeypatch.setitem(sys.modules, "pyodbc", types.SimpleNamespace(connect=connect))
 
-    RUNBOOK._connect("server.postgres.database.azure.com", "postgres", "admin", "token")
-
-    assert captured["sslmode"] == "verify-full"
-    # sslrootcert must pin a real CA bundle: the libpq "system" store, or the
-    # certifi bundle the runbook prefers when it is installed (32c9477bcd —
-    # the system store is not resolvable on every runner/container).
-    sslrootcert = captured["sslrootcert"]
-    assert sslrootcert == "system" or (
-        sslrootcert.endswith("cacert.pem") and "certifi" in sslrootcert
+    credential = types.SimpleNamespace(
+        get_token=lambda scope: types.SimpleNamespace(token="a" * 32)
     )
+    RUNBOOK._connect("server.database.windows.net", "edge_ledger_fnb", credential)
+
+    assert "Encrypt=yes" in captured["conn_str"]
+    assert "TrustServerCertificate=no" in captured["conn_str"]
+    # Passwordless only: the connection carries an AAD access token, never a
+    # UID/PWD pair, and the token scope is the Azure SQL audience.
+    assert "PWD" not in captured["conn_str"]
+    assert RUNBOOK._SQL_COPT_SS_ACCESS_TOKEN in captured["attrs_before"]
+    assert RUNBOOK.TOKEN_SCOPE == "https://database.windows.net/.default"
 
 
-def test_principal_lookup_uses_azure_postgres_rolname_column():
+def test_principal_lookup_binds_sid_not_name():
     source = MODULE_PATH.read_text(encoding="utf-8")
 
-    assert "SELECT rolname, objectid" in source
-    assert "WHERE rolname = %s" in source
-    assert "rolename" not in source
+    assert "sys.database_principals" in source
+    assert "mapped to a different Entra object" in source
+    assert "TYPE = E" in source
+
+
+def test_observer_schema_is_append_only():
+    source = MODULE_PATH.read_text(encoding="utf-8")
+
+    assert "DENY UPDATE, DELETE" in source
+    assert "GRANT SELECT, INSERT" in source
 
 
 def test_rejects_missing_bank_identity():
@@ -82,8 +90,7 @@ def test_rejects_missing_bank_identity():
 @pytest.mark.parametrize(
     "mutate,match",
     [
-        (lambda p: p.update(postgresHost="legacy.database.windows.net"), "PostgreSQL"),
-        (lambda p: p.update(postgresAdminUsername="THISISATESTVALUE"), "verified"),
+        (lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"), "FQDN"),
         (
             lambda p: p["identities"]["fnb"].update(database="wrong_database"),
             "approved mapping",
