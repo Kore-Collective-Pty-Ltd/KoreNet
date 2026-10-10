@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T11:30:30.976069+00:00",
+ "generated": "2026-10-10T12:38:47.872954+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -64742,7 +64742,9 @@
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py",
     "Scripts/rb_investec_bcey_delta_resorts_swift_001.py",
+    "Scripts/rb_investec_capitec_kore_collective_samos_001.py",
     "Scripts/rb_investec_fnb_bhavir_rana_samos_001.py",
+    "Scripts/rb_investec_fnb_bw_maiden_samos_001.py",
     "Scripts/rb_investec_fnb_kore_chain_samos_001.py",
     "Scripts/rb_investec_kore_collective_samos_001.py",
     "Scripts/rb_investec_pb_secret_provision_001.py",
@@ -64827,8 +64829,6 @@
     "Scripts/rb_split_brain_converge_001.py",
     "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
-    "Scripts/rb_stdbank_capitec_kore_collective_samos_001.py",
-    "Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py",
     "Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py",
     "Scripts/rb_swift_confirmation_escalation_tx_001.py",
     "Scripts/rb_teams_approvals_image_build_001.py",
@@ -71656,7 +71656,7 @@
    "category": "utility",
    "family": null,
    "files": 1683,
-   "sizeBytes": 28855298,
+   "sizeBytes": 28855302,
    "sourceExtCounts": {
     ".csproj": 7,
     ".cs": 7,
@@ -86096,7 +86096,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 806,
-   "sizeBytes": 31988859,
+   "sizeBytes": 31988857,
    "sourceExtCounts": {
     ".yaml": 454,
     "": 3,
@@ -86977,7 +86977,7 @@
    "category": "platform",
    "family": null,
    "files": 1133,
-   "sizeBytes": 92063722,
+   "sizeBytes": 92063838,
    "sourceExtCounts": {
     "": 1,
     ".md": 938,
@@ -565480,7 +565480,7 @@
    "category": "payment",
    "family": "KUSD",
    "files": 1,
-   "sizeBytes": 15252,
+   "sizeBytes": 15449,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -583193,7 +583193,7 @@
    "category": "platform",
    "family": null,
    "files": 9,
-   "sizeBytes": 31171,
+   "sizeBytes": 31381,
    "sourceExtCounts": {
     "": 2,
     ".py": 6,
@@ -583325,7 +583325,7 @@
    "category": "platform",
    "family": null,
    "files": 5,
-   "sizeBytes": 6625,
+   "sizeBytes": 6761,
    "sourceExtCounts": {
     "": 2,
     ".py": 2,
