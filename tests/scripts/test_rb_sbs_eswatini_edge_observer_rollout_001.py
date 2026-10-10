@@ -9,9 +9,13 @@ from urllib.request import Request
 import pytest
 
 MODULE_PATH = (
-    Path(__file__).parents[2] / "Scripts" / "rb_sbs_eswatini_edge_observer_rollout_001.py"
+    Path(__file__).parents[2]
+    / "Scripts"
+    / "rb_sbs_eswatini_edge_observer_rollout_001.py"
 )
-SPEC = importlib.util.spec_from_file_location("sbs_eswatini_observer_runbook", MODULE_PATH)
+SPEC = importlib.util.spec_from_file_location(
+    "sbs_eswatini_observer_runbook", MODULE_PATH
+)
 RUNBOOK = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(RUNBOOK)
