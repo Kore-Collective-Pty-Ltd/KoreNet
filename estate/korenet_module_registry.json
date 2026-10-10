@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T10:27:25.932571+00:00",
+ "generated": "2026-10-10T10:57:29.383720+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -86974,11 +86974,11 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1124,
-   "sizeBytes": 91994316,
+   "files": 1133,
+   "sizeBytes": 92063682,
    "sourceExtCounts": {
     "": 1,
-    ".md": 929,
+    ".md": 938,
     ".txt": 1,
     ".json": 187,
     ".csv": 1,
@@ -87021,7 +87021,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 929
+     "mdFiles": 938
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -574272,7 +574272,7 @@
    "category": "academy-training",
    "family": "Kore Academy",
    "files": 54,
-   "sizeBytes": 15607342,
+   "sizeBytes": 15848731,
    "sourceExtCounts": {
     "": 2,
     ".md": 2,
