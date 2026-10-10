@@ -77,6 +77,8 @@ def resolve_image(image: str, registry: str) -> str:
         raise SystemExit("REFUSE: 'latest' is not deployable — pass an immutable tag")
     repo = ref.split(".azurecr.io/")[-1]
     digest = _acr_digest_for_tag(repo, tag, registry)
+    if ".azurecr.io/" not in ref:
+        ref = f"{registry}.azurecr.io/{ref}"
     return f"{ref}@{digest}"
 
 
@@ -215,6 +217,11 @@ def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str
         pod_spec["terminationGracePeriodSeconds"] = drain_grace
         target["livenessProbe"] = {
             "httpGet": {"path": "/healthz", "port": "liveness"},
+            # Explicit nulls clear any handler the live spec carries, so the
+            # merged probe never holds more than one handler type.
+            "tcpSocket": None,
+            "exec": None,
+            "grpc": None,
             "initialDelaySeconds": 15,
             "periodSeconds": 20,
             "failureThreshold": 3,

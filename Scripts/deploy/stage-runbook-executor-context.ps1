@@ -532,6 +532,16 @@ Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
 Copy-RepoPath "SentinelWebApi/k8s.yaml"
 Copy-RepoPath "SentinelWebApp/k8s.yaml"
 Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
+# The Dockerfile COPYs the umbrella under the lowercase path
+# "Infrastructure/helm/korenet-umbrella" (case-sensitive in the ACR build
+# context); the repo directory is "KoreNet-umbrella". Rename the staged
+# copy to lowercase — a copy-alias cannot work because Windows path casing
+# is case-insensitive, so the tar would still pack the original spelling.
+$stagedUmbrella = Join-Path $StageRoot "Infrastructure/helm/KoreNet-umbrella"
+if (Test-Path $stagedUmbrella) {
+    Rename-Item $stagedUmbrella "korenet-umbrella-stagetmp"
+    Rename-Item (Join-Path $StageRoot "Infrastructure/helm/korenet-umbrella-stagetmp") "korenet-umbrella"
+}
 
 # The five previously known-not-in-image script handlers are staged via
 # $scriptFiles above. Universal Node Mesh allocation manifests and
