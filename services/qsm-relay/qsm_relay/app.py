@@ -25,7 +25,6 @@ import httpx
 import uvicorn
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
-
 from qsm_relay import __version__
 
 logging.basicConfig(level=logging.INFO)
@@ -65,13 +64,14 @@ def _peer_urls(bic: str, slug: str) -> list:
     list (in-cluster service first, public mTLS ingress as the cross-cluster
     fallback); EDGE_PEER_PATTERN alone still works."""
     raw = os.environ.get("EDGE_PEER_PATTERNS") or os.environ.get(
-        "EDGE_PEER_PATTERN", "")
+        "EDGE_PEER_PATTERN", ""
+    )
     patterns = [p.strip() for p in raw.split(";") if p.strip()]
     if not patterns:
         raise RuntimeError("EDGE_PEER_PATTERN(S) unset — cannot resolve peers")
     return [
-        p.replace("{bic}", bic.lower()).replace(
-            "{slug}", (slug or bic).lower()) + E2E_PATH
+        p.replace("{bic}", bic.lower()).replace("{slug}", (slug or bic).lower())
+        + E2E_PATH
         for p in patterns
     ]
 
@@ -83,8 +83,7 @@ def health() -> Dict[str, Any]:
     # cannot reach a peer without a pattern — either missing means not ready.
     hmac_ok = bool(_secret())
     peers_ok = bool(
-        os.environ.get("EDGE_PEER_PATTERNS")
-        or os.environ.get("EDGE_PEER_PATTERN")
+        os.environ.get("EDGE_PEER_PATTERNS") or os.environ.get("EDGE_PEER_PATTERN")
     )
     if not (hmac_ok and peers_ok):
         return JSONResponse(
@@ -122,15 +121,15 @@ async def relay(request: Request) -> JSONResponse:
     sig = request.headers.get("X-KoreNet-E2E-Signature", "")
     if not _verify(raw, sig):
         _state.rejected += 1
-        return JSONResponse({"relayed": False, "error": "SIGNATURE_INVALID"},
-                            401)
+        return JSONResponse({"relayed": False, "error": "SIGNATURE_INVALID"}, 401)
     try:
         doc = json.loads(raw)
     except json.JSONDecodeError:
         return JSONResponse({"relayed": False, "error": "invalid JSON"}, 422)
     if doc.get("schema") != "korenet.edge-to-edge.v1":
-        return JSONResponse({"relayed": False,
-                             "error": "not an edge-to-edge envelope"}, 422)
+        return JSONResponse(
+            {"relayed": False, "error": "not an edge-to-edge envelope"}, 422
+        )
     target_bic = str(doc.get("targetBic") or "").strip()
     if not target_bic:
         return JSONResponse({"relayed": False, "error": "no targetBic"}, 422)
@@ -145,32 +144,45 @@ async def relay(request: Request) -> JSONResponse:
         "Content-Type": "application/json",
         "X-KoreNet-E2E-Signature": sig,
         "X-KoreNet-E2E-Via": "qsm-relay",
-        **({"X-Correlation-Id": str(doc["correlationId"])}
-           if doc.get("correlationId") else {}),
+        **(
+            {"X-Correlation-Id": str(doc["correlationId"])}
+            if doc.get("correlationId")
+            else {}
+        ),
     }
     last_err = ""
     for url in urls:
         try:
-            resp = httpx.post(url, content=raw, headers=headers,
-                              timeout=_TIMEOUT)
+            resp = httpx.post(url, content=raw, headers=headers, timeout=_TIMEOUT)
         except Exception as exc:
             last_err = f"{url}: {exc}"
             logger.warning("relay attempt %s failed: %s", url, exc)
             continue
         if 200 <= resp.status_code < 300:
             _state.relays_ok += 1
-            logger.info("relayed envelope to %s via %s (HTTP %s)",
-                        target_bic, url, resp.status_code)
+            logger.info(
+                "relayed envelope to %s via %s (HTTP %s)",
+                target_bic,
+                url,
+                resp.status_code,
+            )
             return JSONResponse(
-                {"relayed": True, "targetBic": target_bic,
-                 "peerStatus": resp.status_code, "via": "qsm-relay",
-                 "peer": url.split(E2E_PATH)[0]}, 200)
+                {
+                    "relayed": True,
+                    "targetBic": target_bic,
+                    "peerStatus": resp.status_code,
+                    "via": "qsm-relay",
+                    "peer": url.split(E2E_PATH)[0],
+                },
+                200,
+            )
         last_err = f"{url}: HTTP {resp.status_code} {resp.text[:120]}"
     _state.relays_failed += 1
     _state.last_error = f"{target_bic}: {last_err}"
     logger.error("relay to %s failed on all peers: %s", target_bic, last_err)
     return JSONResponse(
-        {"relayed": False, "error": f"peer unreachable: {last_err}"}, 502)
+        {"relayed": False, "error": f"peer unreachable: {last_err}"}, 502
+    )
 
 
 if __name__ == "__main__":
