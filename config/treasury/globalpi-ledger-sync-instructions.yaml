@@ -66,19 +66,20 @@ instructions:
       ledger-sync tracking only, no destination-side connector validation.
 
   - instructionId: GLOBALPI-OUT-20261007-004
-    beneficiaryRef: null
-    beneficiaryName: RBC beneficiary (details pending)
+    beneficiaryRef: VANDAL-WISE-001
+    beneficiaryName: Guy R Vandal
     beneficiaryBank: Royal Bank of Canada
     beneficiaryBic: ROYCCAT2XXX
+    beneficiaryAccountKey: rbc-canada
     amount: "7777777.77"
     currency: USD
     rail: SWIFT_GPI
     corridor: JPM-RBC-CA
     purpose: OWNER_DIRECTED_TRANSFER
-    holdReasons:
-      - BENEFICIARY_DETAILS_UNAVAILABLE — source document
-        RBC-wire-transfer-information.pdf is image-only (no extractable text);
-        beneficiary name, account number and transit/institution required.
+    note: >-
+      Beneficiary details extracted from the scanned RBC account-information
+      sheet (transit 08577 / institution 003). RBC's stated USD intermediary is
+      JP Morgan Chase NY (CHASUS33) — the sender, so this routes direct.
 
   - instructionId: GLOBALPI-OUT-20261007-005
     beneficiaryRef: MLG-IOLTA-001
@@ -96,8 +97,8 @@ instructions:
       this manifest records the instruction for ledger-sync tracking only.
 
   - instructionId: GLOBALPI-OUT-20261007-006
-    beneficiaryRef: null
-    beneficiaryName: Khadija Perfumes
+    beneficiaryRef: BEN-MEBL-3708501517102
+    beneficiaryName: Khadija Islam Perfume Trading L.L.C
     beneficiaryBank: Emirates Islamic Bank
     beneficiaryBic: MEBLAEADXXX
     amount: "477777777.77"
@@ -105,9 +106,13 @@ instructions:
     rail: SWIFT_GPI
     corridor: JPM-EIB-AE
     purpose: OWNER_DIRECTED_TRANSFER
-    holdReasons:
-      - BENEFICIARY_NOT_ONBOARDED — no config/beneficiaries record exists.
-      - BENEFICIARY_ACCOUNT_MISSING — no IBAN/account number supplied.
+    note: >-
+      Resolved to the approved linked-account record
+      config/accounts/beneficiaries/emirates-islamic-3708501517102-khadija.yaml
+      (IBAN AE10 0340 0037 0850 1517 102, vault KORE-VLT-EIB-KHADIJA-20251226).
+      Legal name confirmed 2026-10-09 against the bank-issued CIS sheet:
+      registered as KHADIJA ISLAM PERFUME TRADING L.L.C — the earlier masked
+      repo artifact read "Khadija Islam Trading L.L.C".
 
   - instructionId: GLOBALPI-OUT-20261007-007
     beneficiaryRef: BCEYMVMV-BENEFICIARY-DELTA-RESORTS-001

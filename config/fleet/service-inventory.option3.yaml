@@ -57,7 +57,7 @@ serviceDomains:
   - name: messaging-trading
     services: [koremessages, koretradex, tier-one-trading]
   - name: agent-os-foundation
-    services: [korenet-prime, gadget-portal]
+    services: [korenet-prime, omegaprime, gadget-portal]
   - name: compliance-observability
     services: [event-compliance-monitor]
 
@@ -634,6 +634,25 @@ services:
         command-centre,
         knowledge-graph,
         event-fabric,
+      ]
+
+  - key: omegaprime
+    aliases: [omegaprime-kernel, mission-registry, prime-continuity-kernel]
+    host: null
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 404
+      health: 200
+    adapterHints:
+      [
+        internal-clusterip,
+        mssql-persistence,
+        durable-queue,
+        worker-leases,
+        mission-registry,
+        append-only-audit,
+        fail-closed,
       ]
 
   - key: gadget-portal

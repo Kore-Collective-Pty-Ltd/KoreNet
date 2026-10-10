@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20261002-113D8D247FA6</MsgId>
+      <CreDtTm>2026-10-09T16:26:27.829240</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>PAY-20261002-113D8D247FA6</InstrId>
+        <EndToEndId>DLAMINI-NF</EndToEndId>
+        <UETR>de97ae67-8fd8-55a3-9344-978fbb8e0776</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="SZL">2500000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-09</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETXX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>SDSBSZMB</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>INVESTEC-NOSTRO-MARJORIE-20B</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>KORENETXX</BICFI>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>SDSBSZMB</BICFI>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>MRS. NDAFUDHA F. DLAMINI</Nm>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>77402433728</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>KORENET VAULT TRANSFER - PAY-20261002-113D8D247FA6</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

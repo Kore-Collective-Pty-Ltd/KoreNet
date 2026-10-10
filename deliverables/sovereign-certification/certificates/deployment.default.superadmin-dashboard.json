@@ -1,0 +1,39 @@
+{
+  "certificateId": "SC-04F78A5B168CDFBF",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "superadmin-dashboard",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/superadmin-dashboard:77.7.7-lick@sha256:8a04a43c144b7057cc9e4c7079ef60be74f1c58a4539bfad2b3b89fe7201ab3d"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:8a04a43c144b7057cc9e4c7079ef60be74f1c58a4539bfad2b3b89fe7201ab3d",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/component": "dashboard",
+      "app.kubernetes.io/name": "superadmin-dashboard",
+      "app.kubernetes.io/part-of": "korenet",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

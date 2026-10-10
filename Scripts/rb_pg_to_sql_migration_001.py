@@ -141,6 +141,20 @@ def row_digest(row) -> str:
     return hashlib.sha256(canonical(norm)).hexdigest()
 
 
+def _nk_str(v, ml=0) -> str:
+    """Natural-key canonicalisation shared by dedup and reconciliation.
+    psycopg2 yields uuid.UUID (lowercase); pyodbc yields uppercase,
+    brace-wrapped GUID strings — without folding, cross-driver key
+    comparisons never match (observed: every PG row re-inserted, then
+    reconciliation reporting targetRows=0)."""
+    if v is None:
+        return "None"
+    s = str(v)
+    if ml > 0 and isinstance(v, str):
+        s = s[:ml]
+    return s.strip().lower().strip("{}")
+
+
 # ---------------------------------------------------------------------------
 # Declared domain migrations. Every table pair is explicit — nothing is
 # crawled, nothing is guessed. `candidates` lists are resolved against the
@@ -800,15 +814,29 @@ def _flush(sql_conn, tgt_schema, tgt_table, tcols_order, insert_rows, result):
     """One executemany batch; caller clears the list after. Row buffers stay
     bounded so multi-million-row tables stream rather than materialise."""
     col_list = ", ".join(f"[{c}]" for c in tcols_order)
-    marks = ", ".join("?" for _ in tcols_order)
-    sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES ({marks})"
+    marks = "(" + ", ".join("?" for _ in tcols_order) + ")"
+    ins_sql = f"INSERT INTO [{tgt_schema}].[{tgt_table}] ({col_list}) VALUES "
     ins_cur = sql_conn.cursor()
     # fast_executemany stays OFF: its bulk path infers parameter types from the
     # first row and mis-binds datetimeoffset/date mixes (observed as a phantom
     # 22008 Datetime field overflow on rows that insert cleanly one-by-one).
-    # Plain executemany is slower but binds correctly.
+    # Instead, batch N rows per multi-VALUES INSERT to cut per-row round
+    # trips — same binding semantics, SQL Server's 2100-param cap honoured.
+    per_stmt = max(1, 1900 // max(1, len(tcols_order)))
     try:
-        ins_cur.executemany(sql, insert_rows)
+        for i in range(0, len(insert_rows), per_stmt):
+            chunk = insert_rows[i:i + per_stmt]
+            stmt = ins_sql + ", ".join([marks] * len(chunk))
+            params = [p for r in chunk for p in r]
+            try:
+                ins_cur.execute(stmt, params)
+            except Exception:
+                # multi-row VALUES is atomic; replay the chunk row-at-a-time
+                # so the offending row fails at the same granularity plain
+                # executemany would have produced
+                for r in chunk:
+                    ins_cur.execute(ins_sql + marks, r)
+        sql_conn.commit()
     except Exception as e:
         ins_cur.close()
         raise RuntimeError(
@@ -956,7 +984,8 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
     if execute:
         sel = ", ".join(f"[{c}]" for c in nk_cols)
         cur.execute(f"SELECT {sel} FROM [{tgt_schema}].[{tgt_table}]")
-        existing = {sha256([str(v) for v in r]) for r in cur.fetchall()}
+        existing = {sha256([_nk_str(v) for v in r])
+                    for r in cur.fetchall()}
     else:
         existing = set()
 
@@ -1096,7 +1125,7 @@ def copy_table(pg_for, sql_conn, spec, execute, ctx):
             # truncated key never matches `existing` and inserts a duplicate
             for c in nk_cols:
                 out[c] = to_param(out.get(c), tgt_cols[c], c, exceptions, row_id(row))
-            nk_digest = sha256([str(out.get(c)) for c in nk_cols])
+            nk_digest = sha256([_nk_str(out.get(c)) for c in nk_cols])
             if execute:
                 if nk_digest in existing:
                     result["alreadyPresent"] += 1
@@ -1261,15 +1290,11 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved, ctx):
             v = out.get(c)
             if v is None and pk and c == pk["column"]:
                 v = id2pk.get(str(row.get(pk["childSourceJoin"][0])))
-            ml = nk_ml[c]
-            if isinstance(v, str) and ml > 0:
-                v = v[:ml]
-            nk.append(str(v) if v is not None else "None")
+            nk.append(_nk_str(v, nk_ml[c]))
         return tuple(nk)
 
     def tgt_nk_of(r):
-        return tuple(str(r[nk_pos[nk]]) if r[nk_pos[nk]] is not None
-                     else "None" for nk in nks)
+        return tuple(_nk_str(r[nk_pos[nk]]) for nk in nks)
 
     src_nk_set = set()
     if nks and all(nk in nk_pos for nk in nks) \
@@ -1279,9 +1304,7 @@ def canonical_digest(pg_conn, sql_conn, spec, resolved, ctx):
             cur.execute("SELECT " + ", ".join(f'"{c}"' for c in nk_src_cols)
                         + f' FROM "{src_schema}"."{src_table}"')
             src_nk_set = {
-                tuple(str(v)[:nk_ml[nk]] if nk_ml[nk] > 0
-                      and isinstance(v, str) else str(v)
-                      for v, nk in zip(r, nks))
+                tuple(_nk_str(v, nk_ml[nk]) for v, nk in zip(r, nks))
                 for r in cur.fetchall()}
     elif nks and all(nk in nk_pos for nk in nks):
         # NK columns are computed — materialise each source row through the

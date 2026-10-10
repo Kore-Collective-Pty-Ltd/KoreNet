@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>PAY-20261002-113D8D247FA6</MsgId>
+      <CreDtTm>2026-10-02T16:34:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>INSTR-ESW-113D8D247FA6</InstrId>
+        <EndToEndId>DLAMINI-NF</EndToEndId>
+        <UETR>de97ae67-8fd8-55a3-9344-978fbb8e0776</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="SZL">2500000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-02</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>KORESZSZ</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>SDSBSZMB</BICFI></FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>KORE-VLT-4242141C-8008</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>KORESZSZ</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>SDSBSZMB</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>MRS. NDAFUDHA F. DLAMINI</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>77402433728</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT STTL-202610021633581610</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>
