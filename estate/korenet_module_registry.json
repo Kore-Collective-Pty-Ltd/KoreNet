@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T01:59:35.737890+00:00",
+ "generated": "2026-10-10T11:30:30.976069+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -18179,7 +18179,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 2999,
-   "sizeBytes": 19357049,
+   "sizeBytes": 19358346,
    "sourceExtCounts": {
     ".yaml": 2549,
     ".exe": 1,
@@ -30749,7 +30749,7 @@
    "category": "edge",
    "family": null,
    "files": 10,
-   "sizeBytes": 100015,
+   "sizeBytes": 100016,
    "sourceExtCounts": {
     "": 1,
     ".cs": 7,
@@ -42128,7 +42128,7 @@
    "category": "api",
    "family": "KoreNet",
    "files": 1417,
-   "sizeBytes": 20715506,
+   "sizeBytes": 20715518,
    "sourceExtCounts": {
     ".txt": 7,
     ".json": 9,
@@ -44705,7 +44705,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 247,
-   "sizeBytes": 1485154,
+   "sizeBytes": 1485238,
    "sourceExtCounts": {
     ".cs": 242,
     ".csproj": 1,
@@ -63608,13 +63608,13 @@
    "path": "Scripts",
    "category": "utility",
    "family": null,
-   "files": 1501,
-   "sizeBytes": 18878500,
+   "files": 1503,
+   "sizeBytes": 18894508,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
     ".md": 17,
-    ".py": 1067,
+    ".py": 1069,
     ".sh": 109,
     ".sql": 12,
     ".csv": 2,
@@ -63662,7 +63662,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".ps1": 247,
-      ".py": 1067,
+      ".py": 1069,
       ".sh": 109,
       ".sql": 12,
       ".js": 7
@@ -63674,7 +63674,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 1067,
+     "compiledFiles": 1069,
      "checker": "python compile() \u2014 syntax verification"
     },
     "DEPLOY_CONFIG_PRESENT": {
@@ -63717,7 +63717,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1439,
+   "realSrc": 1441,
    "contractLib": false,
    "contractFiles": [
     "Scripts/Add-SwaggerDocs.ps1",
@@ -64827,6 +64827,8 @@
     "Scripts/rb_split_brain_converge_001.py",
     "Scripts/rb_standardbank_credential_identity_provision_001.py",
     "Scripts/rb_standardbank_edge_letsencrypt_001.py",
+    "Scripts/rb_stdbank_capitec_kore_collective_samos_001.py",
+    "Scripts/rb_stdbank_fnb_bw_maiden_samos_001.py",
     "Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py",
     "Scripts/rb_swift_confirmation_escalation_tx_001.py",
     "Scripts/rb_teams_approvals_image_build_001.py",
@@ -71654,7 +71656,7 @@
    "category": "utility",
    "family": null,
    "files": 1683,
-   "sizeBytes": 28855302,
+   "sizeBytes": 28855298,
    "sourceExtCounts": {
     ".csproj": 7,
     ".cs": 7,
@@ -85410,7 +85412,7 @@
    "category": "platform",
    "family": null,
    "files": 859,
-   "sizeBytes": 56167520,
+   "sizeBytes": 56168234,
    "sourceExtCounts": {
     ".md": 9,
     ".json": 144,
@@ -85926,7 +85928,7 @@
    "category": "platform",
    "family": null,
    "files": 5508,
-   "sizeBytes": 2133639737,
+   "sizeBytes": 2133640567,
    "sourceExtCounts": {
     ".json": 1899,
     ".md": 99,
@@ -86094,7 +86096,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 806,
-   "sizeBytes": 31987779,
+   "sizeBytes": 31988859,
    "sourceExtCounts": {
     ".yaml": 454,
     "": 3,
@@ -86975,7 +86977,7 @@
    "category": "platform",
    "family": null,
    "files": 1133,
-   "sizeBytes": 92063718,
+   "sizeBytes": 92063722,
    "sourceExtCounts": {
     "": 1,
     ".md": 938,
@@ -93555,7 +93557,7 @@
    "category": "platform",
    "family": null,
    "files": 1425,
-   "sizeBytes": 9036282,
+   "sizeBytes": 9036272,
    "sourceExtCounts": {
     ".csproj": 125,
     ".cs": 1074,
@@ -576368,7 +576370,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 4,
-   "sizeBytes": 16905,
+   "sizeBytes": 17963,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -579424,7 +579426,7 @@
    "category": "platform",
    "family": "KoreUp",
    "files": 4,
-   "sizeBytes": 16447,
+   "sizeBytes": 17505,
    "sourceExtCounts": {
     "": 1,
     ".py": 2,
@@ -583191,7 +583193,7 @@
    "category": "platform",
    "family": null,
    "files": 9,
-   "sizeBytes": 30872,
+   "sizeBytes": 31171,
    "sourceExtCounts": {
     "": 2,
     ".py": 6,
@@ -583323,7 +583325,7 @@
    "category": "platform",
    "family": null,
    "files": 5,
-   "sizeBytes": 6025,
+   "sizeBytes": 6625,
    "sourceExtCounts": {
     "": 2,
     ".py": 2,
@@ -587370,7 +587372,7 @@
    "category": "edge",
    "family": null,
    "files": 5,
-   "sizeBytes": 100404,
+   "sizeBytes": 100405,
    "sourceExtCounts": {
     ".csproj": 1,
     ".cs": 3,
@@ -593009,7 +593011,7 @@
    "category": "test",
    "family": null,
    "files": 773,
-   "sizeBytes": 10752482,
+   "sizeBytes": 10752800,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
