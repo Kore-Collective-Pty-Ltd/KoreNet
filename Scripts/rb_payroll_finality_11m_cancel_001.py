@@ -48,10 +48,10 @@ import json
 import os
 import sys
 import time
-import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
+import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
@@ -71,9 +71,10 @@ API_CANDIDATES = [
 ]
 API_CANDIDATES = [c for c in API_CANDIDATES if c]
 
-EVIDENCE_DIR = Path(
-    (os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") or "/tmp")
-) / "payroll_finality_11m_cancel"
+EVIDENCE_DIR = (
+    Path((os.environ.get("KORENET_SOVEREIGN_EVIDENCE_DIR") or "/tmp"))
+    / "payroll_finality_11m_cancel"
+)
 WORKERS = 8
 GL_WORKERS = 12
 MAX_FAILURES = 40
@@ -89,11 +90,20 @@ _GL_REASON = (
     "to platform finality via universal settlement + ledger mesh."
 )
 
-_ADO_MAP = {"host": "host", "server": "host", "port": "port",
-            "database": "dbname", "username": "user", "user id": "user",
-            "userid": "user", "password": "password", "pwd": "password",
-            "ssl mode": "sslmode", "sslmode": "sslmode",
-            "trust server certificate": "trust_server_certificate"}
+_ADO_MAP = {
+    "host": "host",
+    "server": "host",
+    "port": "port",
+    "database": "dbname",
+    "username": "user",
+    "user id": "user",
+    "userid": "user",
+    "password": "password",
+    "pwd": "password",
+    "ssl mode": "sslmode",
+    "sslmode": "sslmode",
+    "trust server certificate": "trust_server_certificate",
+}
 
 
 def _normalize_dsn(raw: str) -> str:
@@ -109,8 +119,10 @@ def _normalize_dsn(raw: str) -> str:
             parts[_ADO_MAP[k]] = v
     if "sslmode" in parts:
         parts["sslmode"] = parts["sslmode"].lower()
+
     def _q(v):
         return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
+
     return " ".join(f"{k}={_q(v)}" for k, v in parts.items() if v)
 
 
@@ -119,19 +131,32 @@ def mint_token(secret: str, sub: str = "payroll-finality@korenet.cloud") -> str:
     now = int(time.time())
 
     def b64(o):
-        return base64.urlsafe_b64encode(
-            json.dumps(o, separators=(",", ":")).encode()).rstrip(b"=").decode()
+        return (
+            base64.urlsafe_b64encode(json.dumps(o, separators=(",", ":")).encode())
+            .rstrip(b"=")
+            .decode()
+        )
 
     header = b64({"alg": "HS256", "typ": "JWT"})
-    payload = b64({
-        "iss": "korenet.cloud", "aud": "api.korenet.cloud",
-        "iat": now, "exp": now + 3600, "sub": sub,
-        "name": "Payroll Finality Sweep", "role": "superadmin",
-        "runbook": RUNBOOK_ID,
-    })
-    sig = base64.urlsafe_b64encode(
-        _hmac.new(key, f"{header}.{payload}".encode(), hashlib.sha256)
-        .digest()).rstrip(b"=").decode()
+    payload = b64(
+        {
+            "iss": "korenet.cloud",
+            "aud": "api.korenet.cloud",
+            "iat": now,
+            "exp": now + 3600,
+            "sub": sub,
+            "name": "Payroll Finality Sweep",
+            "role": "superadmin",
+            "runbook": RUNBOOK_ID,
+        }
+    )
+    sig = (
+        base64.urlsafe_b64encode(
+            _hmac.new(key, f"{header}.{payload}".encode(), hashlib.sha256).digest()
+        )
+        .rstrip(b"=")
+        .decode()
+    )
     return f"{header}.{payload}.{sig}"
 
 
@@ -139,15 +164,21 @@ def _post(url: str, body: dict, token: str | None, timeout: int = 120) -> dict:
     headers = {"Content-Type": "application/json"}
     if token:
         headers["Authorization"] = f"Bearer {token}"
-    req = urllib.request.Request(url, data=json.dumps(body).encode(),
-                                 headers=headers, method="POST")
+    req = urllib.request.Request(
+        url, data=json.dumps(body).encode(), headers=headers, method="POST"
+    )
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return {"httpStatus": resp.status,
-                    "body": json.loads(resp.read().decode("utf-8") or "null")}
+            return {
+                "httpStatus": resp.status,
+                "body": json.loads(resp.read().decode("utf-8") or "null"),
+            }
     except urllib.error.HTTPError as exc:
-        return {"httpStatus": exc.code, "body": None,
-                "errorBody": exc.read().decode("utf-8", "replace")[:1500]}
+        return {
+            "httpStatus": exc.code,
+            "body": None,
+            "errorBody": exc.read().decode("utf-8", "replace")[:1500],
+        }
     except Exception as exc:
         return {"httpStatus": None, "body": None, "errorBody": str(exc)}
 
@@ -166,22 +197,31 @@ def _post_any(path: str, body: dict, token: str | None, timeout: int = 120) -> d
 
 def audit(cur, action: str, entity_id: str, details: dict) -> None:
     cur.execute(
-        '''INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-           VALUES (%s,%s,%s,%s,%s,%s)''',
-        (str(uuid.uuid4()), action, entity_id, json.dumps(details),
-         "payroll-finality", datetime.now(timezone.utc).isoformat()))
+        """INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
+           VALUES (%s,%s,%s,%s,%s,%s)""",
+        (
+            str(uuid.uuid4()),
+            action,
+            entity_id,
+            json.dumps(details),
+            "payroll-finality",
+            datetime.now(timezone.utc).isoformat(),
+        ),
+    )
 
 
 def already_audited(cur, action: str, entity_id: str) -> bool:
     cur.execute(
         "SELECT 1 FROM audit_trail WHERE action=%s AND entity_id=%s LIMIT 1",
-        (action, entity_id))
+        (action, entity_id),
+    )
     return cur.fetchone() is not None
 
 
 # ---------------------------------------------------------------------------
 # Target sets
 # ---------------------------------------------------------------------------
+
 
 def fetch_cancel_targets(cur):
     cur.execute(
@@ -191,7 +231,8 @@ def fetch_cancel_targets(cur):
            FROM "EscrowSettlements"
            WHERE "Purpose" ILIKE 'PAYROLL 2026-09-ESCROW-11M%'
              AND "FinalStatus"='SETTLED'
-           ORDER BY "InitiatedAt"''')
+           ORDER BY "InitiatedAt"'''
+    )
     return cur.fetchall()
 
 
@@ -207,17 +248,19 @@ def fetch_finality_targets(cur):
                   OR "Purpose" ILIKE 'PayShap%')
              AND "FinalStatus" IN ('SETTLED','SETTLED_INTERNAL')
              AND "Purpose" NOT ILIKE '%ESCROW-11M%'
-           ORDER BY "InitiatedAt"''')
+           ORDER BY "InitiatedAt"'''
+    )
     return cur.fetchall()
 
 
 def fetch_gl_pending(cur):
     cur.execute(
-        '''SELECT id, payment_id, uetr, amount, currency, customer_name,
+        """SELECT id, payment_id, uetr, amount, currency, customer_name,
                   account_number
            FROM settlement_transactions
            WHERE gl_posted = false AND status = 'SETTLED'
-           ORDER BY settled_at''')
+           ORDER BY settled_at"""
+    )
     return cur.fetchall()
 
 
@@ -229,7 +272,8 @@ def fetch_voided_rows(cur):
            FROM "EscrowSettlements"
            WHERE "Purpose" ILIKE 'PAYROLL%'
              AND "FinalStatus" ILIKE '%_PENDING_VOID'
-           ORDER BY "InitiatedAt"''')
+           ORDER BY "InitiatedAt"'''
+    )
     return cur.fetchall()
 
 
@@ -237,49 +281,77 @@ def fetch_voided_rows(cur):
 # Phase workers
 # ---------------------------------------------------------------------------
 
+
 def cancel_one(row, token) -> dict:
     eid = row["EscrowId"]
-    rb = _post_any("/api/escrow/ops/settlement/rollback",
-                   {"escrowId": eid, "reason": _CANCEL_REASON,
-                    "initiatedBy": "bryan-maiden (owner directive)",
-                    "initiatedAt": datetime.now(timezone.utc).isoformat()},
-                   token, timeout=90)
+    rb = _post_any(
+        "/api/escrow/ops/settlement/rollback",
+        {
+            "escrowId": eid,
+            "reason": _CANCEL_REASON,
+            "initiatedBy": "bryan-maiden (owner directive)",
+            "initiatedAt": datetime.now(timezone.utc).isoformat(),
+        },
+        token,
+        timeout=90,
+    )
     ok = rb.get("httpStatus") == 200
-    return {"escrowId": eid, "httpStatus": rb.get("httpStatus"),
-            "rollbackOk": bool(ok), "error": rb.get("errorBody"),
-            "apiBase": rb.get("apiBase")}
+    return {
+        "escrowId": eid,
+        "httpStatus": rb.get("httpStatus"),
+        "rollbackOk": bool(ok),
+        "error": rb.get("errorBody"),
+        "apiBase": rb.get("apiBase"),
+    }
 
 
 def gl_post_batch(rows, token) -> dict:
-    txns = [{
-        "koreId": r["koreId"], "uetr": r["uetr"], "amount": float(r["amount"]),
-        "currency": r["currency"], "beneficiaryName": r["beneficiaryName"],
-        "beneficiaryAccount": r["beneficiaryAccount"],
-    } for r in rows]
-    return _post_any("/api/treasury/booking/post-query/batch",
-                     {"transactions": txns}, token, timeout=300)
+    txns = [
+        {
+            "koreId": r["koreId"],
+            "uetr": r["uetr"],
+            "amount": float(r["amount"]),
+            "currency": r["currency"],
+            "beneficiaryName": r["beneficiaryName"],
+            "beneficiaryAccount": r["beneficiaryAccount"],
+        }
+        for r in rows
+    ]
+    return _post_any(
+        "/api/treasury/booking/post-query/batch",
+        {"transactions": txns},
+        token,
+        timeout=300,
+    )
 
 
 def gl_post_one(t: dict, token: str) -> dict:
     """Single-txn post-query. Server-side ledger call ≈27s/txn; batch of >8
     exceeds client timeout, so fan out single calls across workers."""
     body = {
-        "koreId": t["koreId"], "uetr": t["uetr"], "amount": float(t["amount"]),
-        "currency": t["currency"], "beneficiaryName": t["beneficiaryName"],
+        "koreId": t["koreId"],
+        "uetr": t["uetr"],
+        "amount": float(t["amount"]),
+        "currency": t["currency"],
+        "beneficiaryName": t["beneficiaryName"],
         "beneficiaryAccount": t["beneficiaryAccount"],
     }
     resp = _post_any("/api/treasury/booking/post-query", body, token, timeout=120)
     b = resp.get("body") or {}
     ok = resp.get("httpStatus") == 200 and b.get("success", True)
-    return {"koreId": t["koreId"], "httpStatus": resp.get("httpStatus"),
-            "ok": ok, "status": b.get("status"),
-            "error": (resp.get("errorBody") or b.get("error") or "")[:300]}
+    return {
+        "koreId": t["koreId"],
+        "httpStatus": resp.get("httpStatus"),
+        "ok": ok,
+        "status": b.get("status"),
+        "postId": b.get("postId"),
+        "error": (resp.get("errorBody") or b.get("error") or "")[:300],
+    }
 
 
 def audited_ok(cur, action: str) -> set:
     """entity_ids whose audit entry recorded a successful (200) post."""
-    cur.execute(
-        "SELECT entity_id, details FROM audit_trail WHERE action=%s", (action,))
+    cur.execute("SELECT entity_id, details FROM audit_trail WHERE action=%s", (action,))
     done = set()
     for row in cur.fetchall():
         eid, details = row["entity_id"], row["details"]
@@ -294,7 +366,11 @@ def audited_ok(cur, action: str) -> set:
 def portal_visible(eid, token) -> dict:
     return _post_any(
         f"/api/escrow/ops/settlement/portal/{urllib.parse.quote(eid, safe='')}"
-        "?fundsVisible=true&spendable=true", {}, token, timeout=60)
+        "?fundsVisible=true&spendable=true",
+        {},
+        token,
+        timeout=60,
+    )
 
 
 def _as_uuid(value: str | None, seed: str) -> str:
@@ -311,22 +387,36 @@ def upsert_posting_visibility(cur, row) -> None:
     pid = _as_uuid(row["Uetr"], row["EscrowId"])
     cur.execute(
         "SELECT 1 FROM settlement.posting_visibility WHERE payment_id::text=%s LIMIT 1",
-        (pid,))
+        (pid,),
+    )
     if cur.fetchone():
         return
     cur.execute(
-        '''INSERT INTO settlement.posting_visibility
+        """INSERT INTO settlement.posting_visibility
              (id, payment_id, is_customer_visible, available_balance_indicated,
               last_checked_at, source, metadata_json, created_at, updated_at,
               updated_by)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)''',
-        (str(uuid.uuid4()), pid, True, True,
-         datetime.now(timezone.utc), "INTERNAL",
-         json.dumps({"escrowId": row["EscrowId"], "purpose": row["Purpose"],
-                     "evidenceState": "INTERNAL_LEDGER_ONLY_UNVERIFIED_AT_BANK",
-                     "runbookId": RUNBOOK_ID}),
-         datetime.now(timezone.utc), datetime.now(timezone.utc),
-         "devin-cli-payroll-finality"))
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (
+            str(uuid.uuid4()),
+            pid,
+            True,
+            True,
+            datetime.now(timezone.utc),
+            "INTERNAL",
+            json.dumps(
+                {
+                    "escrowId": row["EscrowId"],
+                    "purpose": row["Purpose"],
+                    "evidenceState": "INTERNAL_LEDGER_ONLY_UNVERIFIED_AT_BANK",
+                    "runbookId": RUNBOOK_ID,
+                }
+            ),
+            datetime.now(timezone.utc),
+            datetime.now(timezone.utc),
+            "devin-cli-payroll-finality",
+        ),
+    )
 
 
 def emp_kore_id(purpose: str) -> str:
@@ -340,8 +430,11 @@ def emp_kore_id(purpose: str) -> str:
 def kore_id_for(row) -> str:
     p = row["Purpose"]
     if "OWNER-SETTLE" in p:
-        return ("KORE-OWNER-7777M-USD-LARA" if row["Currency"] == "USD"
-                else "KORE-OWNER-7777M-ZAR-BRYAN")
+        return (
+            "KORE-OWNER-7777M-USD-LARA"
+            if row["Currency"] == "USD"
+            else "KORE-OWNER-7777M-ZAR-BRYAN"
+        )
     if p.startswith("PayShap"):
         return "KORE-OWNER-PAYSHAP-R50-BRYAN"
     return emp_kore_id(p)
@@ -349,15 +442,25 @@ def kore_id_for(row) -> str:
 
 # ---------------------------------------------------------------------------
 
+
 def main() -> int:
     execute = "--execute" in sys.argv
     limit_cancel = next(
-        (int(sys.argv[i + 1]) for i, a in enumerate(sys.argv)
-         if a == "--limit-cancel" and i + 1 < len(sys.argv)), 0)
+        (
+            int(sys.argv[i + 1])
+            for i, a in enumerate(sys.argv)
+            if a == "--limit-cancel" and i + 1 < len(sys.argv)
+        ),
+        0,
+    )
     phases = next(
-        (set(sys.argv[i + 1].upper().split(",")) for i, a in enumerate(sys.argv)
-         if a == "--phases" and i + 1 < len(sys.argv)),
-        {"A", "B", "C", "D", "E"})
+        (
+            set(sys.argv[i + 1].upper().split(","))
+            for i, a in enumerate(sys.argv)
+            if a == "--phases" and i + 1 < len(sys.argv)
+        ),
+        {"A", "B", "C", "D", "E"},
+    )
     dsn = _normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"])
     try:
         secret = open("/tmp/us_jwt").read().strip()
@@ -378,7 +481,8 @@ def main() -> int:
     voided = fetch_voided_rows(cur)
 
     plan = {
-        "runbookId": RUNBOOK_ID, "execute": execute,
+        "runbookId": RUNBOOK_ID,
+        "execute": execute,
         "at": datetime.now(timezone.utc).isoformat(),
         "cancel_11m": len(cancel_rows),
         "finality": len(finality_rows),
@@ -389,18 +493,25 @@ def main() -> int:
 
     if not execute:
         for r in cancel_rows[:5] + finality_rows[:5]:
-            print("  sample:", r["EscrowId"][:18], r["Purpose"][:60],
-                  r["FinalStatus"], flush=True)
+            print(
+                "  sample:",
+                r["EscrowId"][:18],
+                r["Purpose"][:60],
+                r["FinalStatus"],
+                flush=True,
+            )
         conn.close()
         return 0
 
     require_autonomy(cur, "payroll_finality_11m_cancel", dialect="postgres")
 
-    results = {"cancel": {"ok": 0, "fail": 0, "items": []},
-               "gl_escrow": {"ok": 0, "fail": 0, "items": []},
-               "portal": {"ok": 0, "fail": 0, "items": []},
-               "gl_settlement_tx": {"ok": 0, "fail": 0, "items": []},
-               "discrepancy": {"ok": 0, "items": 0}}
+    results = {
+        "cancel": {"ok": 0, "fail": 0, "items": []},
+        "gl_escrow": {"ok": 0, "fail": 0, "items": []},
+        "portal": {"ok": 0, "fail": 0, "items": []},
+        "gl_settlement_tx": {"ok": 0, "fail": 0, "items": []},
+        "discrepancy": {"ok": 0, "items": 0},
+    }
 
     # ---- Phase A: cancel 11M ---------------------------------------------
     if "A" in phases:
@@ -416,28 +527,49 @@ def main() -> int:
                 eid = row["EscrowId"]
                 if res["rollbackOk"]:
                     cur.execute(
-                        '''UPDATE "EscrowSettlements"
+                        """UPDATE "EscrowSettlements"
                            SET "FinalStatus"=%s, "ErrorMessage"=%s, "UpdatedAt"=%s
-                           WHERE "EscrowId"=%s''',
-                        (_CANCEL_STATUS, _CANCEL_REASON,
-                         datetime.now(timezone.utc), eid))
-                    audit(cur, "Payroll11MCancelled", eid,
-                          {"escrowId": eid, "uetr": row["Uetr"],
-                           "amount": str(row["Amount"]), "currency": row["Currency"],
-                           "purpose": row["Purpose"], "reason": _CANCEL_REASON,
-                           "runbookId": RUNBOOK_ID,
-                           "rollbackApi": res["httpStatus"]})
+                           WHERE "EscrowId"=%s""",
+                        (
+                            _CANCEL_STATUS,
+                            _CANCEL_REASON,
+                            datetime.now(timezone.utc),
+                            eid,
+                        ),
+                    )
+                    audit(
+                        cur,
+                        "Payroll11MCancelled",
+                        eid,
+                        {
+                            "escrowId": eid,
+                            "uetr": row["Uetr"],
+                            "amount": str(row["Amount"]),
+                            "currency": row["Currency"],
+                            "purpose": row["Purpose"],
+                            "reason": _CANCEL_REASON,
+                            "runbookId": RUNBOOK_ID,
+                            "rollbackApi": res["httpStatus"],
+                        },
+                    )
                     conn.commit()
                     results["cancel"]["ok"] += 1
                 else:
                     conn.rollback()
                     results["cancel"]["fail"] += 1
                     results["cancel"]["items"].append(
-                        {"escrowId": eid, "status": res["httpStatus"],
-                         "error": (res.get("error") or "")[:300]})
+                        {
+                            "escrowId": eid,
+                            "status": res["httpStatus"],
+                            "error": (res.get("error") or "")[:300],
+                        }
+                    )
                 if (results["cancel"]["ok"] + results["cancel"]["fail"]) % 25 == 0:
-                    print(f"[A] {results['cancel']['ok']}+{results['cancel']['fail']} "
-                          f"of {len(cancel_rows)}", flush=True)
+                    print(
+                        f"[A] {results['cancel']['ok']}+{results['cancel']['fail']} "
+                        f"of {len(cancel_rows)}",
+                        flush=True,
+                    )
                 if results["cancel"]["fail"] > MAX_FAILURES:
                     print("[A] FAIL-BOUND exceeded, aborting phase", flush=True)
                     break
@@ -447,45 +579,76 @@ def main() -> int:
         print(f"[B] finality for {len(finality_rows)} rows", flush=True)
         # B1: GL post via treasury booking post-query (chunks of 50)
         done_gl = audited_ok(cur, "PayrollGlPosted")
-        gl_targets = [{
-            "koreId": kore_id_for(r), "uetr": r["Uetr"] or r["EscrowId"],
-            "amount": r["Amount"], "currency": r["Currency"],
-            "beneficiaryName": r["BeneficiaryAccountName"] or "Payroll Beneficiary",
-            "beneficiaryAccount": r["BeneficiaryAccountNumber"] or "",
-            "_escrowId": r["EscrowId"],
-        } for r in finality_rows if r["EscrowId"] not in done_gl]
-        print(f"[B1] GL post-query {len(gl_targets)} txns "
-              f"({len(done_gl)} already posted)", flush=True)
+        gl_targets = [
+            {
+                "koreId": kore_id_for(r),
+                "uetr": r["Uetr"] or r["EscrowId"],
+                "amount": r["Amount"],
+                "currency": r["Currency"],
+                "beneficiaryName": r["BeneficiaryAccountName"] or "Payroll Beneficiary",
+                "beneficiaryAccount": r["BeneficiaryAccountNumber"] or "",
+                "_escrowId": r["EscrowId"],
+            }
+            for r in finality_rows
+            if r["EscrowId"] not in done_gl
+        ]
+        print(
+            f"[B1] GL post-query {len(gl_targets)} txns "
+            f"({len(done_gl)} already posted)",
+            flush=True,
+        )
         processed = 0
         with ThreadPoolExecutor(max_workers=GL_WORKERS) as pool:
             futs = {pool.submit(gl_post_one, t, token): t for t in gl_targets}
             for fut in as_completed(futs):
                 t = futs[fut]
                 res = fut.result()
-                audit(cur, "PayrollGlPosted", t["_escrowId"],
-                      {"escrowId": t["_escrowId"], "koreId": t["koreId"],
-                       "postQueryHttp": res["httpStatus"],
-                       "postQueryStatus": res.get("status"),
-                       "postQueryError": res.get("error"),
-                       "reason": _GL_REASON, "runbookId": RUNBOOK_ID})
+                audit(
+                    cur,
+                    "PayrollGlPosted",
+                    t["_escrowId"],
+                    {
+                        "escrowId": t["_escrowId"],
+                        "koreId": t["koreId"],
+                        "postQueryHttp": res["httpStatus"],
+                        "postQueryStatus": res.get("status"),
+                        "postQueryError": res.get("error"),
+                        "evidenceRef": (
+                            f"treasury-booking-post-query/{res.get('postId')}"
+                            if res.get("postId")
+                            else None
+                        ),
+                        "reason": _GL_REASON,
+                        "runbookId": RUNBOOK_ID,
+                    },
+                )
                 conn.commit()
                 if res["ok"]:
                     results["gl_escrow"]["ok"] += 1
                 else:
                     results["gl_escrow"]["fail"] += 1
                     results["gl_escrow"]["items"].append(
-                        {"escrowId": t["_escrowId"], "status": res["httpStatus"],
-                         "error": res.get("error")})
+                        {
+                            "escrowId": t["_escrowId"],
+                            "status": res["httpStatus"],
+                            "error": res.get("error"),
+                        }
+                    )
                 processed += 1
                 if processed % 10 == 0:
-                    print(f"[B1] {processed}/{len(gl_targets)} "
-                          f"ok={results['gl_escrow']['ok']} "
-                          f"fail={results['gl_escrow']['fail']}", flush=True)
+                    print(
+                        f"[B1] {processed}/{len(gl_targets)} "
+                        f"ok={results['gl_escrow']['ok']} "
+                        f"fail={results['gl_escrow']['fail']}",
+                        flush=True,
+                    )
 
         # B2: portal visibility + posting_visibility + confirm flag
         with ThreadPoolExecutor(max_workers=WORKERS) as pool:
-            futs = {pool.submit(portal_visible, r["EscrowId"], token): r
-                    for r in finality_rows}
+            futs = {
+                pool.submit(portal_visible, r["EscrowId"], token): r
+                for r in finality_rows
+            }
             for fut in as_completed(futs):
                 row = futs[fut]
                 res = fut.result()
@@ -493,65 +656,103 @@ def main() -> int:
                 try:
                     if not row["BankCreditConfirmed"]:
                         cur.execute(
-                            '''UPDATE "EscrowSettlements"
+                            """UPDATE "EscrowSettlements"
                                SET "BankCreditConfirmed"=true, "UpdatedAt"=%s
-                               WHERE "EscrowId"=%s''',
-                            (datetime.now(timezone.utc), eid))
-                    audit(cur, "PayrollFinalityVisibility", eid,
-                          {"escrowId": eid, "portalHttp": res.get("httpStatus"),
-                           "markedBankCreditConfirmed": not row["BankCreditConfirmed"],
-                           "postingVisibility": "SKIPPED_NO_PAYMENT_ROW",
-                           "evidencePosture": "INTERNAL_LEDGER_ONLY_UNVERIFIED_AT_BANK",
-                           "runbookId": RUNBOOK_ID})
+                               WHERE "EscrowId"=%s""",
+                            (datetime.now(timezone.utc), eid),
+                        )
+                    audit(
+                        cur,
+                        "PayrollFinalityVisibility",
+                        eid,
+                        {
+                            "escrowId": eid,
+                            "portalHttp": res.get("httpStatus"),
+                            "markedBankCreditConfirmed": not row["BankCreditConfirmed"],
+                            "postingVisibility": "SKIPPED_NO_PAYMENT_ROW",
+                            "evidencePosture": "INTERNAL_LEDGER_ONLY_UNVERIFIED_AT_BANK",
+                            "runbookId": RUNBOOK_ID,
+                        },
+                    )
                     conn.commit()
                     results["portal"]["ok"] += 1
                 except Exception as exc:
                     conn.rollback()
                     results["portal"]["fail"] += 1
                     results["portal"]["items"].append(
-                        {"escrowId": eid, "error": str(exc)[:300]})
+                        {"escrowId": eid, "error": str(exc)[:300]}
+                    )
 
     # ---- Phase C: GL post pending-for-post settlement_transactions -------
     if "C" in phases:
         print(f"[C] GL post {len(gl_rows)} settlement_transactions", flush=True)
         done_tx = audited_ok(cur, "SettlementTxGlPosted")
-        tx_targets = [{
-            "koreId": r["payment_id"],
-            "uetr": r["uetr"] or r["payment_id"] or str(r["id"]),
-            "amount": r["amount"], "currency": r["currency"],
-            "beneficiaryName": r["customer_name"] or "Beneficiary",
-            "beneficiaryAccount": r["account_number"] or "",
-            "_id": r["id"],
-        } for r in gl_rows if str(r["id"]) not in done_tx]
+        tx_targets = [
+            {
+                "koreId": r["payment_id"],
+                "uetr": r["uetr"] or r["payment_id"] or str(r["id"]),
+                "amount": r["amount"],
+                "currency": r["currency"],
+                "beneficiaryName": r["customer_name"] or "Beneficiary",
+                "beneficiaryAccount": r["account_number"] or "",
+                "_id": r["id"],
+            }
+            for r in gl_rows
+            if str(r["id"]) not in done_tx
+        ]
         processed = 0
         with ThreadPoolExecutor(max_workers=GL_WORKERS) as pool:
             futs = {pool.submit(gl_post_one, t, token): t for t in tx_targets}
             for fut in as_completed(futs):
                 t = futs[fut]
                 res = fut.result()
-                audit(cur, "SettlementTxGlPosted", str(t["_id"]),
-                      {"paymentId": t["koreId"], "uetr": t["uetr"],
-                       "postQueryHttp": res["httpStatus"],
-                       "postQueryStatus": res.get("status"),
-                       "postQueryError": res.get("error"),
-                       "reason": _GL_REASON, "runbookId": RUNBOOK_ID})
+                # The GL booking postId is the posting receipt for this row;
+                # record it as the evidence_ref pointer so gl_posted flips only
+                # when the booking API actually issued a posting.
+                audit(
+                    cur,
+                    "SettlementTxGlPosted",
+                    str(t["_id"]),
+                    {
+                        "paymentId": t["koreId"],
+                        "uetr": t["uetr"],
+                        "postQueryHttp": res["httpStatus"],
+                        "postQueryStatus": res.get("status"),
+                        "postQueryError": res.get("error"),
+                        "evidenceRef": (
+                            f"treasury-booking-post-query/{res.get('postId')}"
+                            if res.get("postId")
+                            else None
+                        ),
+                        "reason": _GL_REASON,
+                        "runbookId": RUNBOOK_ID,
+                    },
+                )
                 if res["ok"]:
                     cur.execute(
                         "UPDATE settlement_transactions SET gl_posted=true WHERE id=%s",
-                        (t["_id"],))
+                        (t["_id"],),
+                    )
                 conn.commit()
                 if res["ok"]:
                     results["gl_settlement_tx"]["ok"] += 1
                 else:
                     results["gl_settlement_tx"]["fail"] += 1
                     results["gl_settlement_tx"]["items"].append(
-                        {"id": str(t["_id"]), "status": res["httpStatus"],
-                         "error": res.get("error")})
+                        {
+                            "id": str(t["_id"]),
+                            "status": res["httpStatus"],
+                            "error": res.get("error"),
+                        }
+                    )
                 processed += 1
                 if processed % 10 == 0:
-                    print(f"[C] {processed}/{len(tx_targets)} "
-                          f"ok={results['gl_settlement_tx']['ok']} "
-                          f"fail={results['gl_settlement_tx']['fail']}", flush=True)
+                    print(
+                        f"[C] {processed}/{len(tx_targets)} "
+                        f"ok={results['gl_settlement_tx']['ok']} "
+                        f"fail={results['gl_settlement_tx']['fail']}",
+                        flush=True,
+                    )
 
     # ---- Phase D: discrepancy audit for voided rows ----------------------
     if "D" in phases:
@@ -560,16 +761,25 @@ def main() -> int:
             eid = r["EscrowId"]
             if already_audited(cur, "PayrollVoidDiscrepancy", eid):
                 continue
-            audit(cur, "PayrollVoidDiscrepancy", eid,
-                  {"escrowId": eid, "uetr": r["Uetr"], "purpose": r["Purpose"],
-                   "finalStatus": r["FinalStatus"],
-                   "amount": str(r["Amount"]), "currency": r["Currency"],
-                   "vaultDebitSucceeded": r["VaultDebitSucceeded"],
-                   "swiftDispatchSucceeded": r["SwiftDispatchSucceeded"],
-                   "discrepancy": "voided row with vault debit"
-                                  + (" and SWIFT dispatch" if r["SwiftDispatchSucceeded"] else ""),
-                   "action": "treasury unreserve + reconciliation review required",
-                   "runbookId": RUNBOOK_ID})
+            audit(
+                cur,
+                "PayrollVoidDiscrepancy",
+                eid,
+                {
+                    "escrowId": eid,
+                    "uetr": r["Uetr"],
+                    "purpose": r["Purpose"],
+                    "finalStatus": r["FinalStatus"],
+                    "amount": str(r["Amount"]),
+                    "currency": r["Currency"],
+                    "vaultDebitSucceeded": r["VaultDebitSucceeded"],
+                    "swiftDispatchSucceeded": r["SwiftDispatchSucceeded"],
+                    "discrepancy": "voided row with vault debit"
+                    + (" and SWIFT dispatch" if r["SwiftDispatchSucceeded"] else ""),
+                    "action": "treasury unreserve + reconciliation review required",
+                    "runbookId": RUNBOOK_ID,
+                },
+            )
             results["discrepancy"]["items"] += 1
         conn.commit()
         results["discrepancy"]["ok"] = results["discrepancy"]["items"]
@@ -579,10 +789,14 @@ def main() -> int:
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         results["finishedAt"] = datetime.now(timezone.utc).isoformat()
         pack = EVIDENCE_DIR / f"payroll-finality-11m-cancel-{int(time.time())}.json"
-        pack.write_text(json.dumps({"plan": plan, "results": results},
-                                   indent=2, default=str))
-    _summary = {k: {kk: vv for kk, vv in v.items() if kk != "items"}
-                for k, v in results.items() if isinstance(v, dict)}
+        pack.write_text(
+            json.dumps({"plan": plan, "results": results}, indent=2, default=str)
+        )
+    _summary = {
+        k: {kk: vv for kk, vv in v.items() if kk != "items"}
+        for k, v in results.items()
+        if isinstance(v, dict)
+    }
     out = {"summary": _summary}
     if "E" in phases:
         out["evidencePack"] = str(pack)

@@ -5,7 +5,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CHART = ROOT / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / "korenet-api"
 READY_POD_DIGEST = (
-    "sha256:e361a1c342f96ccd000bc98c884455f588c90bb09789c6c1edb3655f454570b4"
+    "sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4"
 )
 
 

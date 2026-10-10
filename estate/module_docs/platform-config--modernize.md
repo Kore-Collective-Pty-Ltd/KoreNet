@@ -1,18 +1,18 @@
 # modernize
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00667 |
+| Module ID | KORE-MOD-00670 |
 | Kind | platform-config |
 | Category | platform |
 | Family | unclassified |
 | Path | `.github/modernize` |
-| Files / size | 4 / 2045 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SOURCE_VERIFIED |
+| Files / size | 1 / 736 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OMEGA_FINAL, OMEGA_FULL, REGISTERED |
 | Dependencies | none detected |
 | Academy families | core-platform |
 | OmegaFinal mechanism | indexed-only (knowledge/evidence surface; never executed) |
@@ -26,5 +26,5 @@ Implementation lives at `.github/modernize`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00667` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00670` for the full
 evidence map backing every truth state above.

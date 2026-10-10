@@ -42,6 +42,9 @@ public class PatternCorrelationService : IPatternCorrelationService
         _dbContext = dbContext;
         _lickService = lickService;
         _logger = logger;
+
+        // Configure QuestPDF license
+        QuestPDF.Settings.License = LicenseType.Community;
     }
 
     public async Task AnalyzeTransactionAsync(Guid transactionId)
@@ -323,7 +326,7 @@ public class PatternCorrelationService : IPatternCorrelationService
         if (!transaction.SettledAt.HasValue) return;
 
         var settlementHour = transaction.SettledAt.Value.Hour;
-        
+
         // Check for delays during specific time windows (e.g., end of day)
         if (settlementHour >= 15 && settlementHour <= 18) // 3 PM - 6 PM
         {
@@ -386,13 +389,13 @@ public class PatternCorrelationService : IPatternCorrelationService
             // Update existing pattern
             existingPattern.OccurrenceCount++;
             existingPattern.LastOccurrenceAt = DateTime.UtcNow;
-            
+
             // Update delay statistics
             var currentAvg = existingPattern.AverageDelayMinutes ?? 0;
             var currentMax = existingPattern.MaxDelayMinutes ?? 0;
             var currentMin = existingPattern.MinDelayMinutes ?? double.MaxValue;
-            
-            existingPattern.AverageDelayMinutes = 
+
+            existingPattern.AverageDelayMinutes =
                 ((currentAvg * (existingPattern.OccurrenceCount - 1)) + delayMinutes) / existingPattern.OccurrenceCount;
             existingPattern.MaxDelayMinutes = Math.Max(currentMax, (double)delayMinutes);
             existingPattern.MinDelayMinutes = Math.Min(currentMin, (double)delayMinutes);

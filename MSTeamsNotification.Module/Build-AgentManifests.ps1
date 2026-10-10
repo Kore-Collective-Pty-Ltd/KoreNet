@@ -1049,8 +1049,8 @@ $RequiredAccessPosture = [pscustomobject]@{
         endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/devin-access"
     }
     postgres = [pscustomobject]@{
-        mode        = "Read-only schema introspection and queries via postgres-mcp; all writes route through fabric-proxy-mcp"
-        endpoint    = "https://mcp-postgres.korenet.cloud/mcp"
+        mode        = "Read-only schema introspection and queries via sql-mcp; all writes route through fabric-proxy-mcp"
+        endpoint    = "https://mcp-sql.korenet.cloud/mcp"
     }
 }
 
@@ -1291,7 +1291,7 @@ Fleet operations:
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
 - Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
-- Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
+- Database reads use sql-mcp (https://mcp-sql.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
 
 Training completion requirements:
@@ -1306,7 +1306,7 @@ Training completion requirements:
 - File upload and attachment review: supportsFiles is enabled; accept Teams and Copilot file uploads and analyze them with OneDriveAndSharePoint, GraphConnectors, and CodeInterpreter.
 - Voice interaction: accept Teams and M365 Copilot voice input; respond conversationally to spoken queries and confirm when a voice request is understood.
 - Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; sign state-changing requests with lickSignatureId LICK-$($entry.Folder.Replace('-','_').ToUpperInvariant()) using Key Vault ref $($entry.LickHmacKeyRef).
-- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via postgres-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all $($Fleet.Count) agents.
+- KoreNet production capability tier: full production KoreNet API, PostgreSQL read via sql-mcp, Fabric-approved writes, LICK-approved HMAC, JWT-approved bearer, two-way EventBus and Event Grid, Microsoft Graph, Devin automation, and inter-agent fleet routing to all $($Fleet.Count) agents.
 "@
             $accessTier = if ($entry.AccessTier) { $entry.AccessTier } else { 'operational' }
             $isGrandmaster = $GrandmasterOmegaUltraTiers -contains $accessTier
