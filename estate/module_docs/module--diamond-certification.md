@@ -1,12 +1,12 @@
 # diamond-certification
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00547 |
+| Module ID | KORE-MOD-00548 |
 | Kind | module |
 | Category | academy-training |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `charts/diamond-certification`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00547` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00548` for the full
 evidence map backing every truth state above.

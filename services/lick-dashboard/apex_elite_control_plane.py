@@ -81,6 +81,7 @@ _ssl_ctx.verify_mode = ssl.CERT_NONE
 # keyBytes = base64-decode(secret) with UTF-8 fallback — mirrors
 # Common.Fabric LickKeyService.DecodeKey / LickHmac.ComputeHexHmac.
 
+
 def _lick_key_bytes() -> Optional[bytes]:
     import base64
 
@@ -162,9 +163,7 @@ def _http_get(url: str, *, timeout: float = 5.0) -> Optional[Dict[str, Any]]:
         return None
 
 
-def _http_post(
-    url: str, payload: Dict, *, timeout: float = 10.0
-) -> Dict[str, Any]:
+def _http_post(url: str, payload: Dict, *, timeout: float = 10.0) -> Dict[str, Any]:
     try:
         data = json.dumps(payload, default=str).encode()
         headers = {"Content-Type": "application/json", "Accept": "application/json"}
@@ -220,7 +219,9 @@ class TeamsChannel:
         with self._token_lock:
             if self._token:
                 return self._token
-            url = f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
+            url = (
+                f"https://login.microsoftonline.com/{self.tenant_id}/oauth2/v2.0/token"
+            )
             data = (
                 f"client_id={self.client_id}"
                 f"&client_secret={self.client_secret}"
@@ -385,7 +386,11 @@ class SignalRChannel:
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
         url = f"{api_url}/api/v1/signalr/broadcast"
         result = _http_post(url, {"method": method, "payload": payload}, timeout=5)
-        return {"broadcast": result.get("ok", False), "method": method, "detail": result}
+        return {
+            "broadcast": result.get("ok", False),
+            "method": method,
+            "detail": result,
+        }
 
     def get_status(self) -> Dict[str, Any]:
         return {
@@ -450,11 +455,18 @@ class EventBusChannel:
             "timestamp": _utcnow(),
             **payload,
         }
-        record = {"topic": topic, "event_id": envelope["event_id"], "timestamp": _utcnow()}
+        record = {
+            "topic": topic,
+            "event_id": envelope["event_id"],
+            "timestamp": _utcnow(),
+        }
 
         if self.connection_string:
             try:
-                from azure.servicebus import ServiceBusClient, ServiceBusMessage  # type: ignore
+                from azure.servicebus import (  # type: ignore
+                    ServiceBusClient,
+                    ServiceBusMessage,
+                )
 
                 client = ServiceBusClient.from_connection_string(self.connection_string)
                 with client:
@@ -541,7 +553,9 @@ class EventGridChannel:
         return {
             "channel": "event_grid",
             "configured": self.is_configured,
-            "topic_endpoint": self.topic_endpoint[:40] + "..." if self.topic_endpoint else "",
+            "topic_endpoint": (
+                self.topic_endpoint[:40] + "..." if self.topic_endpoint else ""
+            ),
             "publish_count": self._publish_count,
             "version": VERSION,
         }
@@ -557,7 +571,9 @@ class EventHubChannel:
 
     def __init__(self) -> None:
         self.connection_string = _env("KORENET_EVENTHUB_CONNECTION_STRING")
-        self.error_hub = _env("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
+        self.error_hub = _env(
+            "KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors"
+        )
         self.telemetry_hub = _env("KORENET_EVENTHUB_TELEMETRY_HUB", "korenet-telemetry")
         self._publish_count = 0
 
@@ -565,9 +581,7 @@ class EventHubChannel:
     def is_configured(self) -> bool:
         return bool(self.connection_string)
 
-    def publish(
-        self, hub_name: str, payload: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def publish(self, hub_name: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         if not self.is_configured:
             return {"published": False, "reason": "not_configured"}
         try:
@@ -626,26 +640,32 @@ class FabricChannel:
     def is_configured(self) -> bool:
         return bool(self.proxy_url)
 
-    def execute(
-        self, command: str, payload: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def execute(self, command: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         url = f"{self.proxy_url}/execute"
         result = _http_post(
-            url, {"command": command, "payload": payload, "timestamp": _utcnow()}, timeout=15
+            url,
+            {"command": command, "payload": payload, "timestamp": _utcnow()},
+            timeout=15,
         )
         self._mutation_count += 1
-        return {"executed": result.get("ok", False), "command": command, "detail": result}
+        return {
+            "executed": result.get("ok", False),
+            "command": command,
+            "detail": result,
+        }
 
-    def confirm_route(
-        self, route_id: str, corridor: str
-    ) -> Dict[str, Any]:
+    def confirm_route(self, route_id: str, corridor: str) -> Dict[str, Any]:
         url = f"{self.proxy_url}/confirmRoute"
         result = _http_post(
             url,
             {"routeId": route_id, "corridor": corridor, "timestamp": _utcnow()},
             timeout=15,
         )
-        return {"confirmed": result.get("ok", False), "route_id": route_id, "detail": result}
+        return {
+            "confirmed": result.get("ok", False),
+            "route_id": route_id,
+            "detail": result,
+        }
 
     def query(self, query_payload: Dict[str, Any]) -> Dict[str, Any]:
         url = f"{self.proxy_url}/query"
@@ -657,7 +677,9 @@ class FabricChannel:
     ) -> Dict[str, Any]:
         url = f"{self.proxy_url}/postgresExecute"
         result = _http_post(
-            url, {"sql": sql, "params": params or [], "timestamp": _utcnow()}, timeout=15
+            url,
+            {"sql": sql, "params": params or [], "timestamp": _utcnow()},
+            timeout=15,
         )
         self._mutation_count += 1
         return {"executed": result.get("ok", False), "detail": result}
@@ -678,16 +700,36 @@ class FabricChannel:
 
 
 BANK_RAIL_CONNECTORS = [
-    "absa", "capitec", "fnb", "investec", "standard_bank", "stanlib",
-    "bofa", "citibank", "wells_fargo", "morgan_stanley",
-    "clearstream", "euroclear", "zig_rail",
+    "absa",
+    "capitec",
+    "fnb",
+    "investec",
+    "standard_bank",
+    "stanlib",
+    "bofa",
+    "citibank",
+    "wells_fargo",
+    "morgan_stanley",
+    "clearstream",
+    "euroclear",
+    "zig_rail",
 ]
 
 SETTLEMENT_CORRIDORS = [
-    "ZAR_DOMESTIC", "ZAR_RTGS", "ZAR_EFT", "ZAR_PASA",
-    "USD_SWIFT", "USD_FEDWIRE", "EUR_SEPA", "EUR_TARGET2",
-    "GBP_CHAPS", "GBP_BACS", "CROSS_BORDER_MT103",
-    "CROSS_BORDER_MT202COV", "CRYPTO_ONRAMP", "CRYPTO_OFFRAMP",
+    "ZAR_DOMESTIC",
+    "ZAR_RTGS",
+    "ZAR_EFT",
+    "ZAR_PASA",
+    "USD_SWIFT",
+    "USD_FEDWIRE",
+    "EUR_SEPA",
+    "EUR_TARGET2",
+    "GBP_CHAPS",
+    "GBP_BACS",
+    "CROSS_BORDER_MT103",
+    "CROSS_BORDER_MT202COV",
+    "CRYPTO_ONRAMP",
+    "CRYPTO_OFFRAMP",
 ]
 
 
@@ -697,7 +739,9 @@ class BankRailsControlPlane:
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
         self._rail_toggles: Dict[str, bool] = {c: True for c in SETTLEMENT_CORRIDORS}
-        self._connector_status: Dict[str, str] = {c: "ACTIVE" for c in BANK_RAIL_CONNECTORS}
+        self._connector_status: Dict[str, str] = {
+            c: "ACTIVE" for c in BANK_RAIL_CONNECTORS
+        }
 
     def toggle_corridor(self, corridor: str, enabled: bool) -> Dict[str, Any]:
         if corridor not in self._rail_toggles:
@@ -713,7 +757,12 @@ class BankRailsControlPlane:
                 "new_state": enabled,
             },
         )
-        return {"toggled": True, "corridor": corridor, "enabled": enabled, "previous": old}
+        return {
+            "toggled": True,
+            "corridor": corridor,
+            "enabled": enabled,
+            "previous": old,
+        }
 
     def toggle_connector(self, connector: str, status: str) -> Dict[str, Any]:
         if connector not in self._connector_status:
@@ -729,7 +778,12 @@ class BankRailsControlPlane:
                 "new_status": status,
             },
         )
-        return {"toggled": True, "connector": connector, "status": status, "previous": old}
+        return {
+            "toggled": True,
+            "connector": connector,
+            "status": status,
+            "previous": old,
+        }
 
     def get_nostro_positions(self) -> Dict[str, Any]:
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
@@ -837,7 +891,9 @@ class CryptoEngineControlPlane:
         self._eventbus = eventbus
         self._crypto_enabled = _env_bool("CRYPTO_ENGINE_ENABLED", default=True)
         self._bridge_enabled = _env_bool("CROSS_CHAIN_BRIDGE_ENABLED", default=True)
-        self._asset_toggles: Dict[str, bool] = {a: True for a in SUPPORTED_CRYPTO_ASSETS}
+        self._asset_toggles: Dict[str, bool] = {
+            a: True for a in SUPPORTED_CRYPTO_ASSETS
+        }
 
     def toggle_asset(self, asset: str, enabled: bool) -> Dict[str, Any]:
         if asset not in self._asset_toggles:
@@ -943,16 +999,50 @@ class KCM1ControlPlane:
 
 
 FLEET_AGENTS = [
-    "sovereign-cloud", "copilot-prime", "korenet-fleet", "admiral-togo",
-    "ananzi", "anna", "benjii", "bob-the-builder", "bryan-fury", "bunny",
-    "captain-balto", "captain-benton", "eternal-dragon-kingdom",
-    "emperor-satoshi", "frontliners", "general-benjii", "hachiko",
-    "hardkore-team", "hummingbird", "inspector-gadget", "invisible-force",
-    "invisible-hand", "king-kong", "korehq", "koredoctor", "koremesh",
-    "krypto", "lex", "livinci", "livinci-codex", "lord-vader", "mass",
-    "morrison", "quantum-satellite-mesh", "sentinel", "sniff-sniff",
-    "the-commander", "the-dominatrix", "the-jurist", "the-oracle",
-    "the-scribe", "the-tart", "tokoloshe", "autonomous-operator",
+    "sovereign-cloud",
+    "copilot-prime",
+    "korenet-fleet",
+    "admiral-togo",
+    "ananzi",
+    "anna",
+    "benjii",
+    "bob-the-builder",
+    "bryan-fury",
+    "bunny",
+    "captain-balto",
+    "captain-benton",
+    "eternal-dragon-kingdom",
+    "emperor-satoshi",
+    "frontliners",
+    "general-benjii",
+    "hachiko",
+    "hardkore-team",
+    "hummingbird",
+    "inspector-gadget",
+    "invisible-force",
+    "invisible-hand",
+    "king-kong",
+    "korehq",
+    "koredoctor",
+    "koremesh",
+    "krypto",
+    "lex",
+    "livinci",
+    "livinci-codex",
+    "lord-vader",
+    "mass",
+    "morrison",
+    "quantum-satellite-mesh",
+    "sentinel",
+    "sniff-sniff",
+    "the-commander",
+    "the-dominatrix",
+    "the-jurist",
+    "the-oracle",
+    "the-scribe",
+    "the-tart",
+    "tokoloshe",
+    "autonomous-operator",
 ]
 
 
@@ -1003,11 +1093,31 @@ class FleetMeshControlPlane:
 
 
 ECOSYSTEM_TARGETS = [
-    "OneKore", "KoreHQ", "Omega777", "OmegaUltra", "InfinitePrime",
-    "QUEST", "Passport", "Symbolic", "OmniVision", "UniversalRegistry",
-    "Sentinel", "KoreMesh", "KoreOracle", "KoreChain", "KoreBridge",
-    "LifeBridge", "MasterVault", "ULL", "MCPFleet", "KESF", "ESC",
-    "KoreSettlement", "KorePulse", "KoreGuard", "PipelineApexMesh",
+    "OneKore",
+    "KoreHQ",
+    "Omega777",
+    "OmegaUltra",
+    "InfinitePrime",
+    "QUEST",
+    "Passport",
+    "Symbolic",
+    "OmniVision",
+    "UniversalRegistry",
+    "Sentinel",
+    "KoreMesh",
+    "KoreOracle",
+    "KoreChain",
+    "KoreBridge",
+    "LifeBridge",
+    "MasterVault",
+    "ULL",
+    "MCPFleet",
+    "KESF",
+    "ESC",
+    "KoreSettlement",
+    "KorePulse",
+    "KoreGuard",
+    "PipelineApexMesh",
 ]
 
 
@@ -1150,14 +1260,30 @@ class ControlToggles:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 PAYMENT_TYPES = [
-    "SWIFT_MT103", "SWIFT_MT202COV", "RTGS", "EFT", "PASA",
-    "FEDWIRE", "SEPA", "TARGET2", "CHAPS", "BACS",
-    "CRYPTO_ONRAMP", "CRYPTO_OFFRAMP", "INTERNAL_TRANSFER",
+    "SWIFT_MT103",
+    "SWIFT_MT202COV",
+    "RTGS",
+    "EFT",
+    "PASA",
+    "FEDWIRE",
+    "SEPA",
+    "TARGET2",
+    "CHAPS",
+    "BACS",
+    "CRYPTO_ONRAMP",
+    "CRYPTO_OFFRAMP",
+    "INTERNAL_TRANSFER",
 ]
 
 PAYMENT_STATUSES = [
-    "INITIATED", "PENDING_APPROVAL", "APPROVED", "EXECUTING",
-    "SETTLED", "FAILED", "REVERSED", "CANCELLED",
+    "INITIATED",
+    "PENDING_APPROVAL",
+    "APPROVED",
+    "EXECUTING",
+    "SETTLED",
+    "FAILED",
+    "REVERSED",
+    "CANCELLED",
 ]
 
 
@@ -1185,7 +1311,12 @@ class PaymentsControlPlane:
         self._payment_toggles[ptype] = enabled
         self._eventbus.publish(
             "payment-events",
-            {"event_type": "PAYMENT_TYPE_TOGGLE", "type": ptype, "old": old, "new": enabled},
+            {
+                "event_type": "PAYMENT_TYPE_TOGGLE",
+                "type": ptype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": ptype, "enabled": enabled, "previous": old}
 
@@ -1220,8 +1351,13 @@ class PaymentsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 BOND_TYPES = [
-    "NCD", "TREASURY_BILL", "SOVEREIGN_BOND", "CORPORATE_BOND",
-    "INSTITUTIONAL_BOND", "MUNICIPAL_BOND", "GREEN_BOND",
+    "NCD",
+    "TREASURY_BILL",
+    "SOVEREIGN_BOND",
+    "CORPORATE_BOND",
+    "INSTITUTIONAL_BOND",
+    "MUNICIPAL_BOND",
+    "GREEN_BOND",
 ]
 
 BOND_STATUSES = ["DRAFT", "ISSUED", "ACTIVE", "MATURED", "REDEEMED", "DEFAULTED"]
@@ -1242,7 +1378,12 @@ class BondsControlPlane:
         self._bond_toggles[btype] = enabled
         self._eventbus.publish(
             "bond-events",
-            {"event_type": "BOND_TYPE_TOGGLE", "type": btype, "old": old, "new": enabled},
+            {
+                "event_type": "BOND_TYPE_TOGGLE",
+                "type": btype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": btype, "enabled": enabled, "previous": old}
 
@@ -1276,8 +1417,14 @@ class BondsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 CARD_TYPES = [
-    "VIRTUAL_DEBIT", "VIRTUAL_CREDIT", "PHYSICAL_DEBIT", "PHYSICAL_CREDIT",
-    "CORPORATE_CARD", "PREPAID_CARD", "FLEET_CARD", "GIFT_CARD",
+    "VIRTUAL_DEBIT",
+    "VIRTUAL_CREDIT",
+    "PHYSICAL_DEBIT",
+    "PHYSICAL_CREDIT",
+    "CORPORATE_CARD",
+    "PREPAID_CARD",
+    "FLEET_CARD",
+    "GIFT_CARD",
 ]
 
 CARD_STATUSES = ["ACTIVE", "FROZEN", "BLOCKED", "EXPIRED", "PENDING_ACTIVATION"]
@@ -1300,7 +1447,12 @@ class CardsControlPlane:
         self._card_toggles[ctype] = enabled
         self._eventbus.publish(
             "card-events",
-            {"event_type": "CARD_TYPE_TOGGLE", "type": ctype, "old": old, "new": enabled},
+            {
+                "event_type": "CARD_TYPE_TOGGLE",
+                "type": ctype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": ctype, "enabled": enabled, "previous": old}
 
@@ -1367,26 +1519,46 @@ class TeamsResponseCardsControlPlane:
             "version": "1.4",
             "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
             "body": [
-                {"type": "TextBlock", "text": "KoreNet Apex Elite Approval Required", "weight": "Bolder", "size": "Large"},
-                {"type": "FactSet", "facts": [
-                    {"title": "Request ID", "value": request_id},
-                    {"title": "Title", "value": title},
-                    {"title": "Scope", "value": scope},
-                    {"title": "Requester", "value": requester},
-                    {"title": "Timestamp", "value": request["created_at"]},
-                ]},
+                {
+                    "type": "TextBlock",
+                    "text": "KoreNet Apex Elite Approval Required",
+                    "weight": "Bolder",
+                    "size": "Large",
+                },
+                {
+                    "type": "FactSet",
+                    "facts": [
+                        {"title": "Request ID", "value": request_id},
+                        {"title": "Title", "value": title},
+                        {"title": "Scope", "value": scope},
+                        {"title": "Requester", "value": requester},
+                        {"title": "Timestamp", "value": request["created_at"]},
+                    ],
+                },
                 {"type": "TextBlock", "text": description, "wrap": True},
             ],
             "actions": [
-                {"type": "Action.Submit", "title": "YES - Approve", "data": {"action": "approve", "request_id": request_id}},
-                {"type": "Action.Submit", "title": "NO - Reject", "data": {"action": "reject", "request_id": request_id}},
+                {
+                    "type": "Action.Submit",
+                    "title": "YES - Approve",
+                    "data": {"action": "approve", "request_id": request_id},
+                },
+                {
+                    "type": "Action.Submit",
+                    "title": "NO - Reject",
+                    "data": {"action": "reject", "request_id": request_id},
+                },
             ],
         }
         self._teams.send_adaptive_card(title, {"card": card})
-        self._eventbus.publish("approval-events", {"event_type": "APPROVAL_REQUESTED", **request})
+        self._eventbus.publish(
+            "approval-events", {"event_type": "APPROVAL_REQUESTED", **request}
+        )
         return request
 
-    def process_response(self, request_id: str, action: str, decided_by: str) -> Dict[str, Any]:
+    def process_response(
+        self, request_id: str, action: str, decided_by: str
+    ) -> Dict[str, Any]:
         if request_id not in self._pending:
             return {"processed": False, "reason": "unknown_request_id"}
         request = self._pending.pop(request_id)
@@ -1417,8 +1589,16 @@ class TeamsResponseCardsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 ARMING_SYSTEMS = [
-    "sentinel", "gbcc", "kors", "quest", "fleet",
-    "pnr", "kcm1", "trading", "crypto", "payments",
+    "sentinel",
+    "gbcc",
+    "kors",
+    "quest",
+    "fleet",
+    "pnr",
+    "kcm1",
+    "trading",
+    "crypto",
+    "payments",
 ]
 
 
@@ -1444,7 +1624,12 @@ class AutonomyArmingControlPlane:
         self._arm_states[system] = "ARMED"
         self._eventbus.publish(
             "arming-events",
-            {"event_type": "SYSTEM_ARMED", "system": system, "old": old, "new": "ARMED"},
+            {
+                "event_type": "SYSTEM_ARMED",
+                "system": system,
+                "old": old,
+                "new": "ARMED",
+            },
         )
         return {"armed": True, "system": system, "previous": old, "state": "ARMED"}
 
@@ -1455,9 +1640,19 @@ class AutonomyArmingControlPlane:
         self._arm_states[system] = "DISARMED"
         self._eventbus.publish(
             "arming-events",
-            {"event_type": "SYSTEM_DISARMED", "system": system, "old": old, "new": "DISARMED"},
+            {
+                "event_type": "SYSTEM_DISARMED",
+                "system": system,
+                "old": old,
+                "new": "DISARMED",
+            },
         )
-        return {"disarmed": True, "system": system, "previous": old, "state": "DISARMED"}
+        return {
+            "disarmed": True,
+            "system": system,
+            "previous": old,
+            "state": "DISARMED",
+        }
 
     def arm_all(self) -> Dict[str, Any]:
         results = {}
@@ -1508,7 +1703,10 @@ class AutonomyArmingControlPlane:
         pnr_url = _env("PNR_PREFLIGHT_URL", "")
         if pnr_url:
             result = _http_get(f"{pnr_url}/api/v1/pnr/go-live/status", timeout=5)
-            return result or {"state": "UNREACHABLE", "killSwitchArmed": self._kill_switch_armed}
+            return result or {
+                "state": "UNREACHABLE",
+                "killSwitchArmed": self._kill_switch_armed,
+            }
         return {
             "state": "ARMED" if self._pnr_armed else "DISARMED",
             "killSwitchArmed": self._kill_switch_armed,
@@ -1536,13 +1734,22 @@ class AutonomyArmingControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 TRAINING_MODULES = [
-    "onboarding_essentials", "payment_operations", "settlement_workflows",
-    "compliance_certification", "sovereign_stack_operations",
-    "fleet_agent_management", "crypto_treasury_management",
-    "trading_platform_operations", "card_issuance_management",
-    "bond_lifecycle_management", "risk_management", "audit_procedures",
-    "teams_integration_operations", "apex_elite_masterclass",
-    "incident_response_playbook", "gbcc_operations",
+    "onboarding_essentials",
+    "payment_operations",
+    "settlement_workflows",
+    "compliance_certification",
+    "sovereign_stack_operations",
+    "fleet_agent_management",
+    "crypto_treasury_management",
+    "trading_platform_operations",
+    "card_issuance_management",
+    "bond_lifecycle_management",
+    "risk_management",
+    "audit_procedures",
+    "teams_integration_operations",
+    "apex_elite_masterclass",
+    "incident_response_playbook",
+    "gbcc_operations",
 ]
 
 
@@ -1554,8 +1761,10 @@ class TrainingControlPlane:
         self._module_toggles: Dict[str, bool] = {m: True for m in TRAINING_MODULES}
         self._certifications: Dict[str, List[str]] = {}
         self._mandatory_modules = [
-            "onboarding_essentials", "compliance_certification",
-            "sovereign_stack_operations", "incident_response_playbook",
+            "onboarding_essentials",
+            "compliance_certification",
+            "sovereign_stack_operations",
+            "incident_response_playbook",
         ]
 
     def toggle_module(self, module: str, enabled: bool) -> Dict[str, Any]:
@@ -1565,7 +1774,12 @@ class TrainingControlPlane:
         self._module_toggles[module] = enabled
         self._eventbus.publish(
             "training-events",
-            {"event_type": "TRAINING_MODULE_TOGGLE", "module": module, "old": old, "new": enabled},
+            {
+                "event_type": "TRAINING_MODULE_TOGGLE",
+                "module": module,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "module": module, "enabled": enabled, "previous": old}
 
@@ -1601,14 +1815,29 @@ class TrainingControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 TOPOLOGY_LAYERS = [
-    "ingress", "api_gateway", "service_mesh", "data_plane",
-    "control_plane", "observability", "security", "dns",
+    "ingress",
+    "api_gateway",
+    "service_mesh",
+    "data_plane",
+    "control_plane",
+    "observability",
+    "security",
+    "dns",
 ]
 
 HYDRATION_TARGETS = [
-    "redis_cache", "fabric_state", "settlement_ledger", "payment_queue",
-    "fleet_registry", "corridor_config", "toggle_state", "session_store",
-    "ncd_portfolio", "bond_registry", "card_registry", "training_state",
+    "redis_cache",
+    "fabric_state",
+    "settlement_ledger",
+    "payment_queue",
+    "fleet_registry",
+    "corridor_config",
+    "toggle_state",
+    "session_store",
+    "ncd_portfolio",
+    "bond_registry",
+    "card_registry",
+    "training_state",
 ]
 
 
@@ -1618,7 +1847,9 @@ class TopologyHydrationControlPlane:
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
         self._layer_health: Dict[str, str] = {ly: "HEALTHY" for ly in TOPOLOGY_LAYERS}
-        self._hydration_status: Dict[str, str] = {t: "DEHYDRATED" for t in HYDRATION_TARGETS}
+        self._hydration_status: Dict[str, str] = {
+            t: "DEHYDRATED" for t in HYDRATION_TARGETS
+        }
 
     def hydrate_target(self, target: str) -> Dict[str, Any]:
         if target not in self._hydration_status:
@@ -1629,7 +1860,12 @@ class TopologyHydrationControlPlane:
             "hydration-events",
             {"event_type": "TARGET_HYDRATED", "target": target, "old": old},
         )
-        return {"hydrated": True, "target": target, "previous": old, "state": "HYDRATED"}
+        return {
+            "hydrated": True,
+            "target": target,
+            "previous": old,
+            "state": "HYDRATED",
+        }
 
     def hydrate_all(self) -> Dict[str, Any]:
         results = {}
@@ -1672,10 +1908,19 @@ class TopologyHydrationControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 TRACKING_DOMAINS = [
-    "payments", "settlements", "corridors", "fleet_agents",
-    "approvals", "deployments", "compliance_events", "trading_orders",
-    "crypto_transfers", "card_transactions", "bond_lifecycle",
-    "training_progress", "topology_changes",
+    "payments",
+    "settlements",
+    "corridors",
+    "fleet_agents",
+    "approvals",
+    "deployments",
+    "compliance_events",
+    "trading_orders",
+    "crypto_transfers",
+    "card_transactions",
+    "bond_lifecycle",
+    "training_progress",
+    "topology_changes",
 ]
 
 
@@ -1695,11 +1940,18 @@ class TrackingTracingControlPlane:
         self._domain_toggles[domain] = enabled
         self._eventbus.publish(
             "tracking-events",
-            {"event_type": "TRACKING_DOMAIN_TOGGLE", "domain": domain, "old": old, "new": enabled},
+            {
+                "event_type": "TRACKING_DOMAIN_TOGGLE",
+                "domain": domain,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "domain": domain, "enabled": enabled, "previous": old}
 
-    def register_uetr(self, uetr: str, metadata: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def register_uetr(
+        self, uetr: str, metadata: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         entry = {
             "uetr": uetr,
             "registered_at": _utcnow(),
@@ -1708,7 +1960,9 @@ class TrackingTracingControlPlane:
             "correlation_id": str(uuid.uuid4()),
         }
         self._uetr_registry[uetr] = entry
-        self._eventbus.publish("tracking-events", {"event_type": "UETR_REGISTERED", **entry})
+        self._eventbus.publish(
+            "tracking-events", {"event_type": "UETR_REGISTERED", **entry}
+        )
         return entry
 
     def get_uetr(self, uetr: str) -> Dict[str, Any]:
@@ -1718,7 +1972,9 @@ class TrackingTracingControlPlane:
         result = _http_get(f"{api_url}/api/v1/uetr/{uetr}", timeout=5)
         return result or {"uetr": uetr, "status": "NOT_FOUND"}
 
-    def emit_trace(self, domain: str, operation: str, details: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def emit_trace(
+        self, domain: str, operation: str, details: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         trace = {
             "trace_id": str(uuid.uuid4()),
             "domain": domain,
@@ -1754,8 +2010,16 @@ DEFAULT_OPERATORS = [
     {"email": "bryan.maiden@korenet.cloud", "role": "ADMIN", "name": "Bryan Maiden"},
     {"email": "guy@korenet.cloud", "role": "OPERATOR", "name": "Guy Vandal"},
     {"email": "guy.vandal@korenet.cloud", "role": "OPERATOR", "name": "Guy Vandal"},
-    {"email": "millicent@korenet.cloud", "role": "OPERATOR", "name": "Millicent Bozeman"},
-    {"email": "millicent.bozeman@korenet.cloud", "role": "OPERATOR", "name": "Millicent Bozeman"},
+    {
+        "email": "millicent@korenet.cloud",
+        "role": "OPERATOR",
+        "name": "Millicent Bozeman",
+    },
+    {
+        "email": "millicent.bozeman@korenet.cloud",
+        "role": "OPERATOR",
+        "name": "Millicent Bozeman",
+    },
     {"email": "buddy@korenet.cloud", "role": "OPERATOR", "name": "Buddy"},
     {"email": "brett@korenet.cloud", "role": "OPERATOR", "name": "Brett"},
     {"email": "francis@korenet.cloud", "role": "OPERATOR", "name": "Francis"},
@@ -1814,25 +2078,53 @@ class OperatorRegistry:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 ORCHESTRATOR_REGISTRY = [
-    "full_chain_master", "master_genesis", "sentinel_gbcc_arming",
-    "arming_control_plane", "life_bridge", "mainnet_deploy",
-    "sovereign_orchestrator", "accounts_genesis", "banks_regulators_genesis",
-    "block07_sovereign_genesis", "celestial_transcendental_genesis",
-    "genesias07", "korenation_kors_gbcc_sentinel_genesis",
-    "master_genesis_full", "real_evm_genesis", "global_ledger_sync",
-    "godmode_supervisor", "self_healing", "teams_approval_integration",
-    "korebtc_genesis", "omega_ultra_ecosystem",
-    "sovereign_stack_unified", "broadcast_reconciliation",
-    "apex_sovereign", "api_load_test", "api_unified_gateway",
-    "automated_failover", "autonomous", "celestial",
-    "celestial_transcendental", "central_orchestration",
-    "credit_rating", "global_ledger_merge_sync",
-    "global_release_resync", "global_repair_remediate",
-    "kore_orchestrator", "korenation_sovereignty", "lkore",
-    "mass_orchestrator", "migration", "monetary_layer_genesis",
-    "product_activation", "ecosystem_genesis",
-    "session_orchestrators", "sovereign_persona_fleet",
-    "kors_autonomous", "quest_engine",
+    "full_chain_master",
+    "master_genesis",
+    "sentinel_gbcc_arming",
+    "arming_control_plane",
+    "life_bridge",
+    "mainnet_deploy",
+    "sovereign_orchestrator",
+    "accounts_genesis",
+    "banks_regulators_genesis",
+    "block07_sovereign_genesis",
+    "celestial_transcendental_genesis",
+    "genesias07",
+    "korenation_kors_gbcc_sentinel_genesis",
+    "master_genesis_full",
+    "real_evm_genesis",
+    "global_ledger_sync",
+    "godmode_supervisor",
+    "self_healing",
+    "teams_approval_integration",
+    "korebtc_genesis",
+    "omega_ultra_ecosystem",
+    "sovereign_stack_unified",
+    "broadcast_reconciliation",
+    "apex_sovereign",
+    "api_load_test",
+    "api_unified_gateway",
+    "automated_failover",
+    "autonomous",
+    "celestial",
+    "celestial_transcendental",
+    "central_orchestration",
+    "credit_rating",
+    "global_ledger_merge_sync",
+    "global_release_resync",
+    "global_repair_remediate",
+    "kore_orchestrator",
+    "korenation_sovereignty",
+    "lkore",
+    "mass_orchestrator",
+    "migration",
+    "monetary_layer_genesis",
+    "product_activation",
+    "ecosystem_genesis",
+    "session_orchestrators",
+    "sovereign_persona_fleet",
+    "kors_autonomous",
+    "quest_engine",
 ]
 
 
@@ -1892,10 +2184,25 @@ class OrchestratorsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 ACCOUNT_TYPES = [
-    "NOSTRO", "VOSTRO", "CORRESPONDENT", "SETTLEMENT", "POSTING",
-    "SUB_ACCOUNT", "OMNIBUS", "ESCROW", "TRUST", "MIGRATION",
-    "TREASURY", "OPERATING", "SUSPENSE", "CLEARING", "CUSTODY",
-    "CLIENT_MONEY", "COLLATERAL", "MARGIN", "FBO",
+    "NOSTRO",
+    "VOSTRO",
+    "CORRESPONDENT",
+    "SETTLEMENT",
+    "POSTING",
+    "SUB_ACCOUNT",
+    "OMNIBUS",
+    "ESCROW",
+    "TRUST",
+    "MIGRATION",
+    "TREASURY",
+    "OPERATING",
+    "SUSPENSE",
+    "CLEARING",
+    "CUSTODY",
+    "CLIENT_MONEY",
+    "COLLATERAL",
+    "MARGIN",
+    "FBO",
 ]
 
 
@@ -1913,7 +2220,12 @@ class AccountsControlPlane:
         self._account_toggles[atype] = enabled
         self._eventbus.publish(
             "account-events",
-            {"event_type": "ACCOUNT_TYPE_TOGGLE", "type": atype, "old": old, "new": enabled},
+            {
+                "event_type": "ACCOUNT_TYPE_TOGGLE",
+                "type": atype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": atype, "enabled": enabled, "previous": old}
 
@@ -1946,9 +2258,19 @@ class AccountsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 COMPLIANCE_DOMAINS = [
-    "KYC_AML", "SANCTIONS_SCREENING", "PCI_DSS", "BASEL_III",
-    "MIFID_II", "GDPR", "POPIA", "FATF", "SARB", "PASA",
-    "SOX", "IFRS9", "FAIS",
+    "KYC_AML",
+    "SANCTIONS_SCREENING",
+    "PCI_DSS",
+    "BASEL_III",
+    "MIFID_II",
+    "GDPR",
+    "POPIA",
+    "FATF",
+    "SARB",
+    "PASA",
+    "SOX",
+    "IFRS9",
+    "FAIS",
 ]
 
 
@@ -1967,7 +2289,12 @@ class ComplianceRiskControlPlane:
         self._domain_toggles[domain] = enabled
         self._eventbus.publish(
             "compliance-events",
-            {"event_type": "COMPLIANCE_DOMAIN_TOGGLE", "domain": domain, "old": old, "new": enabled},
+            {
+                "event_type": "COMPLIANCE_DOMAIN_TOGGLE",
+                "domain": domain,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "domain": domain, "enabled": enabled, "previous": old}
 
@@ -1989,9 +2316,15 @@ class ComplianceRiskControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 RECON_TYPES = [
-    "SETTLEMENT_MATCHING", "NOSTRO_RECON", "VOSTRO_RECON",
-    "INTERBANK_CLEARING", "CRYPTO_RECON", "CARD_SETTLEMENT",
-    "BOND_MATURITY", "FX_SETTLEMENT", "EXCEPTION_HANDLING",
+    "SETTLEMENT_MATCHING",
+    "NOSTRO_RECON",
+    "VOSTRO_RECON",
+    "INTERBANK_CLEARING",
+    "CRYPTO_RECON",
+    "CARD_SETTLEMENT",
+    "BOND_MATURITY",
+    "FX_SETTLEMENT",
+    "EXCEPTION_HANDLING",
 ]
 
 
@@ -2009,7 +2342,12 @@ class ReconciliationControlPlane:
         self._recon_toggles[rtype] = enabled
         self._eventbus.publish(
             "recon-events",
-            {"event_type": "RECON_TYPE_TOGGLE", "type": rtype, "old": old, "new": enabled},
+            {
+                "event_type": "RECON_TYPE_TOGGLE",
+                "type": rtype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": rtype, "enabled": enabled, "previous": old}
 
@@ -2036,8 +2374,14 @@ class ReconciliationControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 NOTIFICATION_CHANNELS = [
-    "TEAMS_ADAPTIVE_CARD", "EMAIL_GRAPH", "SMS", "PUSH",
-    "IN_APP", "WEBHOOK", "SIGNALR_REALTIME", "SERVICE_BUS",
+    "TEAMS_ADAPTIVE_CARD",
+    "EMAIL_GRAPH",
+    "SMS",
+    "PUSH",
+    "IN_APP",
+    "WEBHOOK",
+    "SIGNALR_REALTIME",
+    "SERVICE_BUS",
 ]
 
 
@@ -2046,7 +2390,9 @@ class NotificationsControlPlane:
 
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
-        self._channel_toggles: Dict[str, bool] = {c: True for c in NOTIFICATION_CHANNELS}
+        self._channel_toggles: Dict[str, bool] = {
+            c: True for c in NOTIFICATION_CHANNELS
+        }
 
     def toggle_channel(self, channel: str, enabled: bool) -> Dict[str, Any]:
         if channel not in self._channel_toggles:
@@ -2055,9 +2401,19 @@ class NotificationsControlPlane:
         self._channel_toggles[channel] = enabled
         self._eventbus.publish(
             "notification-events",
-            {"event_type": "NOTIFICATION_CHANNEL_TOGGLE", "channel": channel, "old": old, "new": enabled},
+            {
+                "event_type": "NOTIFICATION_CHANNEL_TOGGLE",
+                "channel": channel,
+                "old": old,
+                "new": enabled,
+            },
         )
-        return {"toggled": True, "channel": channel, "enabled": enabled, "previous": old}
+        return {
+            "toggled": True,
+            "channel": channel,
+            "enabled": enabled,
+            "previous": old,
+        }
 
     def get_status(self) -> Dict[str, Any]:
         active = sum(1 for v in self._channel_toggles.values() if v)
@@ -2076,10 +2432,18 @@ class NotificationsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 REPORT_TYPES = [
-    "SETTLEMENT_SITREP", "FLEET_TOPOLOGY", "COMPLIANCE_DASHBOARD",
-    "RISK_SCORECARD", "TREASURY_POSITIONS", "PAYMENT_ANALYTICS",
-    "RECONCILIATION_BREAKS", "SLA_PERFORMANCE", "AUDIT_TRAIL",
-    "NOSTRO_POSITIONS", "CORRIDOR_HEALTH", "ECOSYSTEM_FEDERATION",
+    "SETTLEMENT_SITREP",
+    "FLEET_TOPOLOGY",
+    "COMPLIANCE_DASHBOARD",
+    "RISK_SCORECARD",
+    "TREASURY_POSITIONS",
+    "PAYMENT_ANALYTICS",
+    "RECONCILIATION_BREAKS",
+    "SLA_PERFORMANCE",
+    "AUDIT_TRAIL",
+    "NOSTRO_POSITIONS",
+    "CORRIDOR_HEALTH",
+    "ECOSYSTEM_FEDERATION",
 ]
 
 
@@ -2122,7 +2486,9 @@ class AuditTrailControlPlane:
         self._audit_log: List[Dict[str, Any]] = []
         self._lick_signing_enabled = _env_bool("LICK_SIGNING_ENABLED", default=True)
 
-    def emit_audit_event(self, event_type: str, action: str, details: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    def emit_audit_event(
+        self, event_type: str, action: str, details: Optional[Dict[str, Any]] = None
+    ) -> Dict[str, Any]:
         entry = {
             "audit_id": str(uuid.uuid4()),
             "event_type": event_type,
@@ -2151,9 +2517,21 @@ class AuditTrailControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 SWIFT_MESSAGE_TYPES = [
-    "MT103", "MT103_STP", "MT202", "MT202COV", "MT199",
-    "MT299", "MT900", "MT910", "MT940", "MT950",
-    "MT541", "MT543", "MX_PACS008", "MX_PACS009", "MX_CAMT053",
+    "MT103",
+    "MT103_STP",
+    "MT202",
+    "MT202COV",
+    "MT199",
+    "MT299",
+    "MT900",
+    "MT910",
+    "MT940",
+    "MT950",
+    "MT541",
+    "MT543",
+    "MX_PACS008",
+    "MX_PACS009",
+    "MX_CAMT053",
 ]
 
 
@@ -2171,7 +2549,12 @@ class SwiftMessagingControlPlane:
         self._message_toggles[mtype] = enabled
         self._eventbus.publish(
             "swift-events",
-            {"event_type": "SWIFT_MSG_TOGGLE", "type": mtype, "old": old, "new": enabled},
+            {
+                "event_type": "SWIFT_MSG_TOGGLE",
+                "type": mtype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": mtype, "enabled": enabled, "previous": old}
 
@@ -2198,9 +2581,20 @@ class SwiftMessagingControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 FX_PAIRS = [
-    "USD_ZAR", "EUR_ZAR", "GBP_ZAR", "EUR_USD", "GBP_USD",
-    "USD_BWP", "USD_KES", "USD_NGN", "USD_GHS", "USD_TZS",
-    "BTC_USD", "ETH_USD", "KUSD_USD", "KGOLD_XAU",
+    "USD_ZAR",
+    "EUR_ZAR",
+    "GBP_ZAR",
+    "EUR_USD",
+    "GBP_USD",
+    "USD_BWP",
+    "USD_KES",
+    "USD_NGN",
+    "USD_GHS",
+    "USD_TZS",
+    "BTC_USD",
+    "ETH_USD",
+    "KUSD_USD",
+    "KGOLD_XAU",
 ]
 
 
@@ -2243,9 +2637,15 @@ class FxTreasuryControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 ONBOARDING_STAGES = [
-    "IDENTITY_VERIFICATION", "DOCUMENT_COLLECTION", "SANCTIONS_CHECK",
-    "RISK_ASSESSMENT", "ACCOUNT_CREATION", "CARD_ISSUANCE",
-    "WELCOME_PACK", "TRAINING_ENROLLMENT", "COMPLIANCE_SIGN_OFF",
+    "IDENTITY_VERIFICATION",
+    "DOCUMENT_COLLECTION",
+    "SANCTIONS_CHECK",
+    "RISK_ASSESSMENT",
+    "ACCOUNT_CREATION",
+    "CARD_ISSUANCE",
+    "WELCOME_PACK",
+    "TRAINING_ENROLLMENT",
+    "COMPLIANCE_SIGN_OFF",
 ]
 
 
@@ -2280,9 +2680,14 @@ class KycOnboardingControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 ESC_CONTRACT_TYPES = [
-    "PAYMENT_ESCROW", "SETTLEMENT_ESCROW", "NCD_ESCROW",
-    "BOND_ESCROW", "TRADE_ESCROW", "CROSS_BORDER_ESCROW",
-    "LOCKMINT_GENESIS", "MAINNET_DEPLOY",
+    "PAYMENT_ESCROW",
+    "SETTLEMENT_ESCROW",
+    "NCD_ESCROW",
+    "BOND_ESCROW",
+    "TRADE_ESCROW",
+    "CROSS_BORDER_ESCROW",
+    "LOCKMINT_GENESIS",
+    "MAINNET_DEPLOY",
 ]
 
 
@@ -2301,7 +2706,12 @@ class EscrowSmartContractsControlPlane:
         self._contract_toggles[ctype] = enabled
         self._eventbus.publish(
             "escrow-events",
-            {"event_type": "CONTRACT_TYPE_TOGGLE", "type": ctype, "old": old, "new": enabled},
+            {
+                "event_type": "CONTRACT_TYPE_TOGGLE",
+                "type": ctype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": ctype, "enabled": enabled, "previous": old}
 
@@ -2323,10 +2733,18 @@ class EscrowSmartContractsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 KORECHAIN_COMPONENTS = [
-    "validators", "orchestration_module", "anchor_service",
-    "cross_chain_orchestrator", "lock_relayer", "controller_relocate",
-    "listener", "api_service", "dlt_integration",
-    "ripple_validator", "aztec_validator", "root_hash_compute",
+    "validators",
+    "orchestration_module",
+    "anchor_service",
+    "cross_chain_orchestrator",
+    "lock_relayer",
+    "controller_relocate",
+    "listener",
+    "api_service",
+    "dlt_integration",
+    "ripple_validator",
+    "aztec_validator",
+    "root_hash_compute",
 ]
 
 
@@ -2335,7 +2753,9 @@ class KoreChainControlPlane:
 
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
-        self._component_toggles: Dict[str, bool] = {c: True for c in KORECHAIN_COMPONENTS}
+        self._component_toggles: Dict[str, bool] = {
+            c: True for c in KORECHAIN_COMPONENTS
+        }
         self._anchoring_enabled = _env_bool("KORECHAIN_ANCHORING_ENABLED", default=True)
 
     def toggle_component(self, component: str, enabled: bool) -> Dict[str, Any]:
@@ -2345,9 +2765,19 @@ class KoreChainControlPlane:
         self._component_toggles[component] = enabled
         self._eventbus.publish(
             "korechain-events",
-            {"event_type": "KORECHAIN_COMPONENT_TOGGLE", "component": component, "old": old, "new": enabled},
+            {
+                "event_type": "KORECHAIN_COMPONENT_TOGGLE",
+                "component": component,
+                "old": old,
+                "new": enabled,
+            },
         )
-        return {"toggled": True, "component": component, "enabled": enabled, "previous": old}
+        return {
+            "toggled": True,
+            "component": component,
+            "enabled": enabled,
+            "previous": old,
+        }
 
     def get_chain_status(self) -> Dict[str, Any]:
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
@@ -2373,12 +2803,22 @@ class KoreChainControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 STABLECOIN_ASSETS = [
-    "KUSD", "KGOLD", "KZAR", "KEUR", "KGBP",
+    "KUSD",
+    "KGOLD",
+    "KZAR",
+    "KEUR",
+    "KGBP",
 ]
 
 STABLECOIN_OPERATIONS = [
-    "MINT", "BURN", "TRANSFER", "FREEZE", "UNFREEZE",
-    "BACKING_AUDIT", "RESERVE_PROOF", "COLLATERAL_REBALANCE",
+    "MINT",
+    "BURN",
+    "TRANSFER",
+    "FREEZE",
+    "UNFREEZE",
+    "BACKING_AUDIT",
+    "RESERVE_PROOF",
+    "COLLATERAL_REBALANCE",
 ]
 
 
@@ -2388,7 +2828,9 @@ class StablecoinsControlPlane:
     def __init__(self, eventbus: EventBusChannel) -> None:
         self._eventbus = eventbus
         self._asset_toggles: Dict[str, bool] = {a: True for a in STABLECOIN_ASSETS}
-        self._operation_toggles: Dict[str, bool] = {o: True for o in STABLECOIN_OPERATIONS}
+        self._operation_toggles: Dict[str, bool] = {
+            o: True for o in STABLECOIN_OPERATIONS
+        }
 
     def toggle_asset(self, asset: str, enabled: bool) -> Dict[str, Any]:
         if asset not in self._asset_toggles:
@@ -2397,7 +2839,12 @@ class StablecoinsControlPlane:
         self._asset_toggles[asset] = enabled
         self._eventbus.publish(
             "stablecoin-events",
-            {"event_type": "STABLECOIN_TOGGLE", "asset": asset, "old": old, "new": enabled},
+            {
+                "event_type": "STABLECOIN_TOGGLE",
+                "asset": asset,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "asset": asset, "enabled": enabled, "previous": old}
 
@@ -2406,7 +2853,12 @@ class StablecoinsControlPlane:
             return {"toggled": False, "reason": "unknown_operation"}
         old = self._operation_toggles[operation]
         self._operation_toggles[operation] = enabled
-        return {"toggled": True, "operation": operation, "enabled": enabled, "previous": old}
+        return {
+            "toggled": True,
+            "operation": operation,
+            "enabled": enabled,
+            "previous": old,
+        }
 
     def get_reserve_proof(self) -> Dict[str, Any]:
         api_url = _env("KORENET_API_URL", "http://korenet-api:8080").rstrip("/")
@@ -2435,9 +2887,16 @@ class StablecoinsControlPlane:
 # ═══════════════════════════════════════════════════════════════════════════════
 
 VAULT_TYPES = [
-    "CUSTODY_VAULT", "TREASURY_VAULT", "ESCROW_VAULT", "COLD_STORAGE",
-    "HOT_WALLET", "INSTITUTIONAL_VAULT", "DRAGON_VAULT",
-    "MASTER_VAULT", "SETTLEMENT_VAULT", "COLLATERAL_VAULT",
+    "CUSTODY_VAULT",
+    "TREASURY_VAULT",
+    "ESCROW_VAULT",
+    "COLD_STORAGE",
+    "HOT_WALLET",
+    "INSTITUTIONAL_VAULT",
+    "DRAGON_VAULT",
+    "MASTER_VAULT",
+    "SETTLEMENT_VAULT",
+    "COLLATERAL_VAULT",
 ]
 
 
@@ -2456,7 +2915,12 @@ class VaultsControlPlane:
         self._vault_toggles[vtype] = enabled
         self._eventbus.publish(
             "vault-events",
-            {"event_type": "VAULT_TYPE_TOGGLE", "type": vtype, "old": old, "new": enabled},
+            {
+                "event_type": "VAULT_TYPE_TOGGLE",
+                "type": vtype,
+                "old": old,
+                "new": enabled,
+            },
         )
         return {"toggled": True, "type": vtype, "enabled": enabled, "previous": old}
 
@@ -2537,11 +3001,21 @@ class ApexEliteMasterControlPlane:
 
         # Default SignalR subscriptions
         for evt in [
-            "settlement.completed", "payment.status", "approval.required",
-            "fleet.heartbeat", "sentinel.alert", "corridor.toggle",
-            "trading.order", "crypto.transfer", "kcm1.launch",
-            "bond.issued", "card.activated", "arming.state",
-            "training.certified", "topology.changed", "uetr.registered",
+            "settlement.completed",
+            "payment.status",
+            "approval.required",
+            "fleet.heartbeat",
+            "sentinel.alert",
+            "corridor.toggle",
+            "trading.order",
+            "crypto.transfer",
+            "kcm1.launch",
+            "bond.issued",
+            "card.activated",
+            "arming.state",
+            "training.certified",
+            "topology.changed",
+            "uetr.registered",
         ]:
             self.signalr.subscribe(evt)
 
@@ -2562,19 +3036,44 @@ class ApexEliteMasterControlPlane:
                 "portal": self.portal_key,
                 "control_plane_id": self.control_plane_id,
                 "channels": [
-                    "teams_graph_2way", "signalr", "eventbus",
-                    "event_grid", "event_hub", "fabric",
+                    "teams_graph_2way",
+                    "signalr",
+                    "eventbus",
+                    "event_grid",
+                    "event_hub",
+                    "fabric",
                 ],
                 "control_planes": [
-                    "bank_rails", "trading", "crypto", "kcm1",
-                    "fleet_mesh", "ecosystem", "toggles",
-                    "payments", "bonds", "cards", "teams_response_cards",
-                    "autonomy_arming", "training", "topology_hydration",
-                    "tracking_tracing", "operator_registry", "orchestrators",
-                    "accounts", "compliance_risk", "reconciliation",
-                    "notifications", "reporting_analytics", "audit_trail",
-                    "swift_messaging", "fx_treasury", "kyc_onboarding",
-                    "escrow_smart_contracts", "korechain", "stablecoins", "vaults",
+                    "bank_rails",
+                    "trading",
+                    "crypto",
+                    "kcm1",
+                    "fleet_mesh",
+                    "ecosystem",
+                    "toggles",
+                    "payments",
+                    "bonds",
+                    "cards",
+                    "teams_response_cards",
+                    "autonomy_arming",
+                    "training",
+                    "topology_hydration",
+                    "tracking_tracing",
+                    "operator_registry",
+                    "orchestrators",
+                    "accounts",
+                    "compliance_risk",
+                    "reconciliation",
+                    "notifications",
+                    "reporting_analytics",
+                    "audit_trail",
+                    "swift_messaging",
+                    "fx_treasury",
+                    "kyc_onboarding",
+                    "escrow_smart_contracts",
+                    "korechain",
+                    "stablecoins",
+                    "vaults",
                 ],
                 "activated_at": self.activated_at,
             },
@@ -2640,7 +3139,11 @@ class ApexEliteMasterControlPlane:
             "event_hub": self.event_hub.get_status(),
             "fabric": self.fabric.get_status(),
         }
-        configured = sum(1 for c in channels.values() if c.get("configured", c.get("graph_configured", False)))
+        configured = sum(
+            1
+            for c in channels.values()
+            if c.get("configured", c.get("graph_configured", False))
+        )
         return {
             "total": len(channels),
             "configured": configured,
@@ -2719,9 +3222,13 @@ class ApexEliteMasterControlPlane:
 
             body = _req.get_json(silent=True) or {}
             enabled = body.get("enabled", True)
-            return _flask_jsonify(cp.bank_rails.toggle_corridor(corridor, bool(enabled)))
+            return _flask_jsonify(
+                cp.bank_rails.toggle_corridor(corridor, bool(enabled))
+            )
 
-        @app.route("/api/apex-elite/bank-rails/connectors/<connector>", methods=["POST"])
+        @app.route(
+            "/api/apex-elite/bank-rails/connectors/<connector>", methods=["POST"]
+        )
         def api_apex_elite_connector_toggle(connector):
             from flask import request as _req
 
@@ -2738,7 +3245,9 @@ class ApexEliteMasterControlPlane:
             from flask import request as _req
 
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.trading.toggle_trading(bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.trading.toggle_trading(bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/crypto")
         def api_apex_elite_crypto():
@@ -2749,14 +3258,18 @@ class ApexEliteMasterControlPlane:
             from flask import request as _req
 
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.crypto.toggle_asset(asset, bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.crypto.toggle_asset(asset, bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/crypto/bridge/toggle", methods=["POST"])
         def api_apex_elite_crypto_bridge_toggle():
             from flask import request as _req
 
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.crypto.toggle_bridge(bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.crypto.toggle_bridge(bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/kcm1")
         def api_apex_elite_kcm1():
@@ -2805,7 +3318,9 @@ class ApexEliteMasterControlPlane:
 
             body = _req.get_json(silent=True) or {}
             return _flask_jsonify(
-                cp.signalr.broadcast(body.get("method", "notify"), body.get("payload", {}))
+                cp.signalr.broadcast(
+                    body.get("method", "notify"), body.get("payload", {})
+                )
             )
 
         @app.route("/api/apex-elite/eventbus/publish", methods=["POST"])
@@ -2814,7 +3329,9 @@ class ApexEliteMasterControlPlane:
 
             body = _req.get_json(silent=True) or {}
             return _flask_jsonify(
-                cp.eventbus.publish(body.get("topic", "control-plane-events"), body.get("payload", {}))
+                cp.eventbus.publish(
+                    body.get("topic", "control-plane-events"), body.get("payload", {})
+                )
             )
 
         @app.route("/api/apex-elite/fabric/execute", methods=["POST"])
@@ -2835,8 +3352,11 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/payments/types/<ptype>", methods=["POST"])
         def api_apex_elite_payment_type_toggle(ptype):
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.payments.toggle_payment_type(ptype, bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.payments.toggle_payment_type(ptype, bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/bonds")
         def api_apex_elite_bonds():
@@ -2845,8 +3365,11 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/bonds/types/<btype>", methods=["POST"])
         def api_apex_elite_bond_type_toggle(btype):
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.bonds.toggle_bond_type(btype, bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.bonds.toggle_bond_type(btype, bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/cards")
         def api_apex_elite_cards():
@@ -2855,8 +3378,11 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/cards/types/<ctype>", methods=["POST"])
         def api_apex_elite_card_type_toggle(ctype):
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.cards.toggle_card_type(ctype, bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.cards.toggle_card_type(ctype, bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/teams-cards")
         def api_apex_elite_teams_cards():
@@ -2865,19 +3391,29 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/teams-cards/request", methods=["POST"])
         def api_apex_elite_teams_cards_request():
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.teams_cards.create_approval_request(
-                body.get("title", ""), body.get("description", ""),
-                body.get("scope", ""), body.get("requester", "guy@korenet.cloud"),
-            ))
+            return _flask_jsonify(
+                cp.teams_cards.create_approval_request(
+                    body.get("title", ""),
+                    body.get("description", ""),
+                    body.get("scope", ""),
+                    body.get("requester", "guy@korenet.cloud"),
+                )
+            )
 
         @app.route("/api/apex-elite/teams-cards/respond", methods=["POST"])
         def api_apex_elite_teams_cards_respond():
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.teams_cards.process_response(
-                body.get("request_id", ""), body.get("action", ""), body.get("decided_by", ""),
-            ))
+            return _flask_jsonify(
+                cp.teams_cards.process_response(
+                    body.get("request_id", ""),
+                    body.get("action", ""),
+                    body.get("decided_by", ""),
+                )
+            )
 
         @app.route("/api/apex-elite/autonomy")
         def api_apex_elite_autonomy():
@@ -2894,8 +3430,11 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/autonomy/kill-switch", methods=["POST"])
         def api_apex_elite_kill_switch():
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.autonomy.toggle_kill_switch(bool(body.get("armed", False))))
+            return _flask_jsonify(
+                cp.autonomy.toggle_kill_switch(bool(body.get("armed", False)))
+            )
 
         @app.route("/api/apex-elite/training")
         def api_apex_elite_training():
@@ -2904,8 +3443,11 @@ class ApexEliteMasterControlPlane:
         @app.route("/api/apex-elite/training/modules/<module>", methods=["POST"])
         def api_apex_elite_training_toggle(module):
             from flask import request as _req
+
             body = _req.get_json(silent=True) or {}
-            return _flask_jsonify(cp.training.toggle_module(module, bool(body.get("enabled", True))))
+            return _flask_jsonify(
+                cp.training.toggle_module(module, bool(body.get("enabled", True)))
+            )
 
         @app.route("/api/apex-elite/topology")
         def api_apex_elite_topology():

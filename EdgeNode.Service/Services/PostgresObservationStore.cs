@@ -40,7 +40,7 @@ public sealed class EntraPostgresConnectionFactory : IPostgresConnectionFactory
     {
         _configuration = configuration;
         _credential = credential;
-        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider(configuration));
     }
 
     public async Task<DbConnection> OpenAsync(

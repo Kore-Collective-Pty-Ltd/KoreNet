@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import subprocess
 import warnings
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
@@ -29,15 +30,90 @@ os.makedirs(OUT, exist_ok=True)
 
 NOW = datetime.datetime.now(datetime.timezone.utc).isoformat()
 
+_TS_RX = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:\+00:00|Z)")
+
+
+def _write_if_changed(path: str, content: str) -> None:
+    """Write only on real change — generated output embeds NOW, so a naive
+    rewrite makes every CI reconcile run look like drift. Compare with
+    timestamps normalised; keep the existing file (and its stamp) when
+    nothing else differs."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+    except OSError:
+        old = None
+    if old is not None and _TS_RX.sub("<ts>", old) == _TS_RX.sub("<ts>", content):
+        return
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.write(content)
+
+
+# Committed-blob sizes for every tracked path. Manifests embed file sizes;
+# os.path.getsize() measures the working tree, which differs across platforms
+# because checkouts carry the blob verbatim on Linux but may carry CRLF on
+# Windows — and because text-mode writes translate newlines on Windows.
+# The blob size is exactly what a clean Linux checkout (CI) measures.
+_BLOB_SIZES = {}
+try:
+    _ls = subprocess.run(
+        ["git", "ls-tree", "-r", "-l", "-z", "HEAD"],
+        cwd=ROOT,
+        capture_output=True,
+        timeout=120,
+    )
+    if _ls.returncode == 0:
+        for _entry in _ls.stdout.split(b"\0"):
+            if not _entry:
+                continue
+            _meta, _p = _entry.split(b"\t", 1)
+            _sz = _meta.split()[-1]
+            if _sz != b"-":
+                _BLOB_SIZES[_p.decode("utf-8", "replace")] = int(_sz)
+except (OSError, subprocess.SubprocessError):
+    _BLOB_SIZES = {}
+
+
+def _file_size(full: str, rel: str) -> int:
+    """Platform-stable file size for manifests.
+
+    estate/ outputs are measured on the working tree (LF-normalised) so the
+    estate module records the size of the files this run will commit rather
+    than the previous commit's blobs; everything else uses the committed blob
+    size, which is what CI's checkout sees. Untracked files fall back to
+    LF-normalised working size — the size they will have once committed under
+    the repo's LF convention.
+    """
+    if not rel.startswith("estate/") and rel in _BLOB_SIZES:
+        return _BLOB_SIZES[rel]
+    try:
+        with open(full, "rb") as f:
+            return len(f.read().replace(b"\r\n", b"\n"))
+    except OSError:
+        return -1
+
+
 # ---------------------------------------------------------------------------
 # Scope control
 # ---------------------------------------------------------------------------
 
 # Pruned everywhere: never canonical content.
 PRUNE_ANYWHERE = {
-    ".git", "node_modules", "bin", "obj", ".vs", "dist", "__pycache__",
-    ".terraform", ".next", "coverage", ".pytest_cache", "target", "out",
-    ".playwright-mcp", ".vfsmeta",
+    ".git",
+    "node_modules",
+    "bin",
+    "obj",
+    ".vs",
+    "dist",
+    "__pycache__",
+    ".terraform",
+    ".next",
+    "coverage",
+    ".pytest_cache",
+    "target",
+    "out",
+    ".playwright-mcp",
+    ".vfsmeta",
 }
 
 # Top-level mirrors / staging trees: copies, not canonical items.
@@ -45,9 +121,16 @@ PRUNE_ANYWHERE = {
 # self-referential (it was briefly scored as a module with build/test
 # obligations it can never meet).
 ARCHIVE_TREES = {
-    ".acr", ".buildctx-edge", ".buildctx-banknode", ".buildctx-executor",
-    ".tmp-buildctx", "korenet-fresh", "KoreNet_FINAL_BUILD",
-    "build-stage-edge", "build-stage-agent", "build-stage-fnb",
+    ".acr",
+    ".buildctx-edge",
+    ".buildctx-banknode",
+    ".buildctx-executor",
+    ".tmp-buildctx",
+    "korenet-fresh",
+    "KoreNet_FINAL_BUILD",
+    "build-stage-edge",
+    "build-stage-agent",
+    "build-stage-fnb",
     "estate",
 }
 
@@ -55,14 +138,45 @@ ARCHIVE_TREES = {
 DOT_DIRS_KEEP = {".github", ".agents"}
 
 SOURCE_EXT = {
-    ".cs", ".py", ".ts", ".tsx", ".js", ".jsx", ".go", ".java", ".rs",
-    ".sol", ".vy", ".move", ".ps1", ".sh", ".sql", ".fs", ".vb", ".proto",
+    ".cs",
+    ".py",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".jsx",
+    ".go",
+    ".java",
+    ".rs",
+    ".sol",
+    ".vy",
+    ".move",
+    ".ps1",
+    ".sh",
+    ".sql",
+    ".fs",
+    ".vb",
+    ".proto",
 }
-BUILD_FILES = {".csproj", "package.json", "requirements.txt", "pyproject.toml",
-               "go.mod", "Cargo.toml", "pom.xml", "build.gradle"}
-DEPLOY_FILES = {"Dockerfile", "k8s.yaml", "deployment.yaml", "Chart.yaml",
-                "values.yaml", "ingress.yaml", "docker-compose.yml",
-                "docker-compose.yaml"}
+BUILD_FILES = {
+    ".csproj",
+    "package.json",
+    "requirements.txt",
+    "pyproject.toml",
+    "go.mod",
+    "Cargo.toml",
+    "pom.xml",
+    "build.gradle",
+}
+DEPLOY_FILES = {
+    "Dockerfile",
+    "k8s.yaml",
+    "deployment.yaml",
+    "Chart.yaml",
+    "values.yaml",
+    "ingress.yaml",
+    "docker-compose.yml",
+    "docker-compose.yaml",
+}
 DOC_EXT = {".md", ".rst", ".adoc"}
 
 # ---------------------------------------------------------------------------
@@ -70,109 +184,225 @@ DOC_EXT = {".md", ".rst", ".adoc"}
 # ---------------------------------------------------------------------------
 
 CATEGORY_RULES = [
-    ("academy-training",     ["academy", "course", "education", "training",
-                              "certification", "korecert", "badge", "credential"]),
-    ("iso20022",             ["iso20022", "iso-", "pacs", "pain-", "camt", " mx ", "-mx"]),
-    ("smart-contract-dlt",   ["contract", "token", "defi", "swap", "dex",
-                              "flashloan", "flashmint", "bond", "solidity"]),
-    ("ai-agent",             ["agent"]),
-    ("bridge",               ["bridge"]),
-    ("edge",                 ["edge"]),
-    ("node",                 ["supernode", "-node", "node-"]),
-    ("identity",             ["koreid", "identity", "-auth", "auth-"]),
-    ("security",             ["secur", "lick", "sentinel", "cipher", "crypto-host",
-                              "cryptohost", "guard", "aegis", "praetor"]),
-    ("compliance",           ["complian", "kyc", "aml", "sanction", "korereg",
-                              "regreport", "jurist", "dominatrix", "lex"]),
-    ("fraud-risk",           ["fraud", "risk", "anomal", "sniff", "surveillance"]),
-    ("audit",                ["audit", "evidence", "scribe", "inspector", "gadget"]),
-    ("vault-custody",        ["vault", "custody", "koresafe"]),
-    ("treasury",             ["treasury"]),
-    ("liquidity",            ["liquid"]),
-    ("settlement",           ["settle", "settlement", "clearing", "atomic"]),
-    ("reconciliation",       ["recon", "korerecon"]),
-    ("ledger",               ["ledger", "koregl", "korebank"]),
-    ("payment",              ["payment", "-pay", "korepay", "card", "remit",
-                              "escrow", "transfer", "fx"]),
-    ("banking",              ["bank", "nostro", "vostro", "swift", "fedwire",
-                              "ach-", "samos", "gbcc", "correspondent"]),
-    ("quantum",              ["quantum"]),
-    ("sovereign",            ["sovereign", "genesis", "block07", "kingdom",
-                              "emperor", "omega", "korenation"]),
-    ("mesh-fabric",          ["mesh", "fabric"]),
-    ("middleware-adapter",   ["middleware", "adapter", "connector"]),
-    ("api",                  ["api", "gateway", "webhook"]),
-    ("workflow-automation",  ["automat", "workflow", "orchestr", "logicapp",
-                              "function", "pipeline", "runbook"]),
-    ("monitoring-observability", ["monitor", "observ", "metric", "pulse",
-                                  "health", "telemetry", "hachiko", "hummingbird",
-                                  "doctor"]),
-    ("analytics-ai-ml",      ["analytic", "intel", "oracle", "-ml", "ml-",
-                              "ai-", "-ai", "livinci", "foundry"]),
-    ("mobile",               ["mobile", "maui", "xaml"]),
-    ("portal-ux",            ["portal", "dashboard", "omniview", "console",
-                              "-ui", "admin"]),
-    ("infrastructure",       ["infra", "helm", "chart", "k8s", "terraform",
-                              "bicep", "deploy", "aks", "acr", "docker"]),
-    ("data",                 ["data", "db", "sql", "postgres", "migrat"]),
-    ("test",                 ["test", "harness", "benchmark"]),
-    ("documentation",        ["doc"]),
-    ("operations-support",   ["ops", "sop", "support", "frontline", "bunny"]),
-    ("utility",              ["script", "tool", "util", "cli"]),
+    (
+        "academy-training",
+        [
+            "academy",
+            "course",
+            "education",
+            "training",
+            "certification",
+            "korecert",
+            "badge",
+            "credential",
+        ],
+    ),
+    ("iso20022", ["iso20022", "iso-", "pacs", "pain-", "camt", " mx ", "-mx"]),
+    (
+        "smart-contract-dlt",
+        [
+            "contract",
+            "token",
+            "defi",
+            "swap",
+            "dex",
+            "flashloan",
+            "flashmint",
+            "bond",
+            "solidity",
+        ],
+    ),
+    ("ai-agent", ["agent"]),
+    ("bridge", ["bridge"]),
+    ("edge", ["edge"]),
+    ("node", ["supernode", "-node", "node-"]),
+    ("identity", ["koreid", "identity", "-auth", "auth-"]),
+    (
+        "security",
+        [
+            "secur",
+            "lick",
+            "sentinel",
+            "cipher",
+            "crypto-host",
+            "cryptohost",
+            "guard",
+            "aegis",
+            "praetor",
+        ],
+    ),
+    (
+        "compliance",
+        [
+            "complian",
+            "kyc",
+            "aml",
+            "sanction",
+            "korereg",
+            "regreport",
+            "jurist",
+            "dominatrix",
+            "lex",
+        ],
+    ),
+    ("fraud-risk", ["fraud", "risk", "anomal", "sniff", "surveillance"]),
+    ("audit", ["audit", "evidence", "scribe", "inspector", "gadget"]),
+    ("vault-custody", ["vault", "custody", "koresafe"]),
+    ("treasury", ["treasury"]),
+    ("liquidity", ["liquid"]),
+    ("settlement", ["settle", "settlement", "clearing", "atomic"]),
+    ("reconciliation", ["recon", "korerecon"]),
+    ("ledger", ["ledger", "koregl", "korebank"]),
+    (
+        "payment",
+        ["payment", "-pay", "korepay", "card", "remit", "escrow", "transfer", "fx"],
+    ),
+    (
+        "banking",
+        [
+            "bank",
+            "nostro",
+            "vostro",
+            "swift",
+            "fedwire",
+            "ach-",
+            "samos",
+            "gbcc",
+            "correspondent",
+        ],
+    ),
+    ("quantum", ["quantum"]),
+    (
+        "sovereign",
+        [
+            "sovereign",
+            "genesis",
+            "block07",
+            "kingdom",
+            "emperor",
+            "omega",
+            "korenation",
+        ],
+    ),
+    ("mesh-fabric", ["mesh", "fabric"]),
+    ("middleware-adapter", ["middleware", "adapter", "connector"]),
+    ("api", ["api", "gateway", "webhook"]),
+    (
+        "workflow-automation",
+        [
+            "automat",
+            "workflow",
+            "orchestr",
+            "logicapp",
+            "function",
+            "pipeline",
+            "runbook",
+        ],
+    ),
+    (
+        "monitoring-observability",
+        [
+            "monitor",
+            "observ",
+            "metric",
+            "pulse",
+            "health",
+            "telemetry",
+            "hachiko",
+            "hummingbird",
+            "doctor",
+        ],
+    ),
+    (
+        "analytics-ai-ml",
+        [
+            "analytic",
+            "intel",
+            "oracle",
+            "-ml",
+            "ml-",
+            "ai-",
+            "-ai",
+            "livinci",
+            "foundry",
+        ],
+    ),
+    ("mobile", ["mobile", "maui", "xaml"]),
+    ("portal-ux", ["portal", "dashboard", "omniview", "console", "-ui", "admin"]),
+    (
+        "infrastructure",
+        [
+            "infra",
+            "helm",
+            "chart",
+            "k8s",
+            "terraform",
+            "bicep",
+            "deploy",
+            "aks",
+            "acr",
+            "docker",
+        ],
+    ),
+    ("data", ["data", "db", "sql", "postgres", "migrat"]),
+    ("test", ["test", "harness", "benchmark"]),
+    ("documentation", ["doc"]),
+    ("operations-support", ["ops", "sop", "support", "frontline", "bunny"]),
+    ("utility", ["script", "tool", "util", "cli"]),
 ]
 
 # §25 family mapping (keyword -> family). Checked before generic category so
 # family names survive alongside the technical category.
 FAMILY_RULES = [
-    ("OmegaFinal",             ["omegafinal", "omega-final"]),
-    ("OmegaFull",              ["omegafull", "omega-full"]),
-    ("Omega777",               ["omega777"]),
-    ("Omega",                  ["omega"]),
-    ("Genesis Block 07",       ["block07", "genesis"]),
-    ("KoreISO SuperPak",       ["isosuperpak", "koreiso20022"]),
-    ("KoreISO",                ["koreiso", "iso20022"]),
-    ("KoreChain",              ["korechain", "korebtc"]),
-    ("KoreVault",              ["korevault", "vault"]),
-    ("KoreID",                 ["koreid", "krpt-identity"]),
-    ("KoreMesh",               ["koremesh", "apikoremesh"]),
-    ("Continental Bridge",     ["continental"]),
-    ("Banking Bridge",         ["bankbridge", "banking-bridge"]),
-    ("KoreBridge",             ["korebridge", "bridge"]),
-    ("KoreTradex",             ["tradex"]),
-    ("KoreNow",                ["korenow"]),
-    ("KoreOne",                ["koreone"]),
-    ("KoreUp",                 ["koreup"]),
-    ("KoreSafe",               ["koresafe"]),
-    ("KoreFleet",              ["korefleet", "fleet"]),
-    ("KoreBank",               ["korebank"]),
-    ("Kore Academy",           ["academy", "koreacademy"]),
-    ("Kore Operations",        ["koreops", "kore-ops"]),
-    ("Kore Collective",        ["collective", "korecollect"]),
-    ("Universal Settlement",   ["universal-settlement", "universal_settlement"]),
-    ("Global Quantum Mesh",    ["quantum-satellite", "quantum-mesh"]),
-    ("Global Infinity Mesh",   ["infinity"]),
-    ("GETBACK",                ["getback"]),
-    ("AFRA",                   ["afra"]),
-    ("ACB",                    ["acb"]),
-    ("Financial-Li",           ["financial-li", "financialli"]),
-    ("IFICH",                  ["ifich"]),
-    ("RRR",                    ["rrr"]),
-    ("ASABACQ",                ["asabacq"]),
-    ("GBCC",                   ["gbcc"]),
-    ("AFRI",                   ["afri"]),
-    ("GRU",                    ["gru"]),
-    ("KUSD",                   ["kusd"]),
-    ("KSOV",                   ["ksov"]),
-    ("DQS",                    ["dqs"]),
-    ("LICK",                   ["lick"]),
-    ("KRPT",                   ["krpt"]),
-    ("GBA",                    ["gba"]),
-    ("GSSC",                   ["gssc"]),
-    ("KCSA",                   ["kcsa"]),
-    ("KESF",                   ["kesf"]),
-    ("KMA",                    ["kma"]),
-    ("M-Architecture",         ["m0", "m1", "m2", "m3", "m4"]),
-    ("KoreNet",                ["korenet", "kore"]),
+    ("OmegaFinal", ["omegafinal", "omega-final"]),
+    ("OmegaFull", ["omegafull", "omega-full"]),
+    ("Omega777", ["omega777"]),
+    ("Omega", ["omega"]),
+    ("Genesis Block 07", ["block07", "genesis"]),
+    ("KoreISO SuperPak", ["isosuperpak", "koreiso20022"]),
+    ("KoreISO", ["koreiso", "iso20022"]),
+    ("KoreChain", ["korechain", "korebtc"]),
+    ("KoreVault", ["korevault", "vault"]),
+    ("KoreID", ["koreid", "krpt-identity"]),
+    ("KoreMesh", ["koremesh", "apikoremesh"]),
+    ("Continental Bridge", ["continental"]),
+    ("Banking Bridge", ["bankbridge", "banking-bridge"]),
+    ("KoreBridge", ["korebridge", "bridge"]),
+    ("KoreTradex", ["tradex"]),
+    ("KoreNow", ["korenow"]),
+    ("KoreOne", ["koreone"]),
+    ("KoreUp", ["koreup"]),
+    ("KoreSafe", ["koresafe"]),
+    ("KoreFleet", ["korefleet", "fleet"]),
+    ("KoreBank", ["korebank"]),
+    ("Kore Academy", ["academy", "koreacademy"]),
+    ("Kore Operations", ["koreops", "kore-ops"]),
+    ("Kore Collective", ["collective", "korecollect"]),
+    ("Universal Settlement", ["universal-settlement", "universal_settlement"]),
+    ("Global Quantum Mesh", ["quantum-satellite", "quantum-mesh"]),
+    ("Global Infinity Mesh", ["infinity"]),
+    ("GETBACK", ["getback"]),
+    ("AFRA", ["afra"]),
+    ("ACB", ["acb"]),
+    ("Financial-Li", ["financial-li", "financialli"]),
+    ("IFICH", ["ifich"]),
+    ("RRR", ["rrr"]),
+    ("ASABACQ", ["asabacq"]),
+    ("GBCC", ["gbcc"]),
+    ("AFRI", ["afri"]),
+    ("GRU", ["gru"]),
+    ("KUSD", ["kusd"]),
+    ("KSOV", ["ksov"]),
+    ("DQS", ["dqs"]),
+    ("LICK", ["lick"]),
+    ("KRPT", ["krpt"]),
+    ("GBA", ["gba"]),
+    ("GSSC", ["gssc"]),
+    ("KCSA", ["kcsa"]),
+    ("KESF", ["kesf"]),
+    ("KMA", ["kma"]),
+    ("M-Architecture", ["m0", "m1", "m2", "m3", "m4"]),
+    ("KoreNet", ["korenet", "kore"]),
 ]
 
 # Category -> Academy family fallback when no keyword mapping hits. This is a
@@ -181,78 +411,162 @@ FAMILY_RULES = [
 # direct keyword match.
 ACADEMY_CATEGORY_DEFAULT = {
     "monitoring-observability": "observability-operations",
-    "workflow-automation":      "observability-operations",
-    "operations-support":       "observability-operations",
-    "compliance":               "compliance-enforcement-sovereignty",
-    "fraud-risk":               "compliance-enforcement-sovereignty",
-    "sovereign":                "compliance-enforcement-sovereignty",
-    "vault-custody":            "custody-treasury",
-    "treasury":                 "custody-treasury",
-    "liquidity":                "custody-treasury",
-    "identity":                 "identity-signing-access",
-    "security":                 "identity-signing-access",
-    "ledger":                   "ledger-chain-bridge",
-    "bridge":                   "ledger-chain-bridge",
-    "smart-contract-dlt":       "ledger-chain-bridge",
-    "payment":                  "settlement-card-rails",
-    "banking":                  "settlement-card-rails",
-    "settlement":               "settlement-card-rails",
-    "reconciliation":           "settlement-card-rails",
-    "iso20022":                 "settlement-card-rails",
-    "academy-training":         "core-platform",
+    "workflow-automation": "observability-operations",
+    "operations-support": "observability-operations",
+    "compliance": "compliance-enforcement-sovereignty",
+    "fraud-risk": "compliance-enforcement-sovereignty",
+    "sovereign": "compliance-enforcement-sovereignty",
+    "vault-custody": "custody-treasury",
+    "treasury": "custody-treasury",
+    "liquidity": "custody-treasury",
+    "identity": "identity-signing-access",
+    "security": "identity-signing-access",
+    "ledger": "ledger-chain-bridge",
+    "bridge": "ledger-chain-bridge",
+    "smart-contract-dlt": "ledger-chain-bridge",
+    "payment": "settlement-card-rails",
+    "banking": "settlement-card-rails",
+    "settlement": "settlement-card-rails",
+    "reconciliation": "settlement-card-rails",
+    "iso20022": "settlement-card-rails",
+    "academy-training": "core-platform",
 }
 ACADEMY_DEFAULT_FAMILY = "core-platform"
 
 ACADEMY_FAMILY_MAP = {
-    "core-platform":              ["platform", "core", "fabric", "korenet"],
-    "compliance-enforcement-sovereignty": ["compliance", "sovereign", "kyc",
-                                           "aml", "sanction", "lex", "jurist",
-                                           "dominatrix", "policy", "governance"],
-    "custody-treasury":           ["custody", "treasury", "vault", "koresafe",
-                                   "collateral"],
-    "identity-signing-access":    ["koreid", "identity", "auth", "lick",
-                                   "signing", "access", "mtls"],
-    "ledger-chain-bridge":        ["ledger", "chain", "bridge", "korechain",
-                                   "korebank", "contract", "token"],
-    "observability-operations":   ["monitor", "observ", "ops", "pulse",
-                                   "health", "sentinel", "doctor", "runbook",
-                                   "hachiko", "hummingbird", "metric"],
-    "settlement-card-rails":      ["settle", "payment", "card", "rail",
-                                   "swift", "bank", "iso", "pacs", "fx",
-                                   "recon", "corridor"],
+    "core-platform": ["platform", "core", "fabric", "korenet"],
+    "compliance-enforcement-sovereignty": [
+        "compliance",
+        "sovereign",
+        "kyc",
+        "aml",
+        "sanction",
+        "lex",
+        "jurist",
+        "dominatrix",
+        "policy",
+        "governance",
+    ],
+    "custody-treasury": ["custody", "treasury", "vault", "koresafe", "collateral"],
+    "identity-signing-access": [
+        "koreid",
+        "identity",
+        "auth",
+        "lick",
+        "signing",
+        "access",
+        "mtls",
+    ],
+    "ledger-chain-bridge": [
+        "ledger",
+        "chain",
+        "bridge",
+        "korechain",
+        "korebank",
+        "contract",
+        "token",
+    ],
+    "observability-operations": [
+        "monitor",
+        "observ",
+        "ops",
+        "pulse",
+        "health",
+        "sentinel",
+        "doctor",
+        "runbook",
+        "hachiko",
+        "hummingbird",
+        "metric",
+    ],
+    "settlement-card-rails": [
+        "settle",
+        "payment",
+        "card",
+        "rail",
+        "swift",
+        "bank",
+        "iso",
+        "pacs",
+        "fx",
+        "recon",
+        "corridor",
+    ],
 }
 
 # Signal keyword sets scanned from build/config manifests.
 SIGNAL_KEYWORDS = {
-    "connected": ["servicebus", "eventbus", "eventgrid", "grpc", "fastapi",
-                  "aspnet", "signalr", "kafka", "webhook", "express",
-                  "flask", "controller"],
-    "observable": ["opentelemetry", "otel", "prometheus", "applicationinsights",
-                   "serilog", "health", "metrics", "grafana"],
-    "secured": ["keyvault", "identity", "jwt", "mtls", "certificate",
-                "lick", "auth", "secret"],
+    "connected": [
+        "servicebus",
+        "eventbus",
+        "eventgrid",
+        "grpc",
+        "fastapi",
+        "aspnet",
+        "signalr",
+        "kafka",
+        "webhook",
+        "express",
+        "flask",
+        "controller",
+    ],
+    "observable": [
+        "opentelemetry",
+        "otel",
+        "prometheus",
+        "applicationinsights",
+        "serilog",
+        "health",
+        "metrics",
+        "grafana",
+    ],
+    "secured": [
+        "keyvault",
+        "identity",
+        "jwt",
+        "mtls",
+        "certificate",
+        "lick",
+        "auth",
+        "secret",
+    ],
 }
 
 # ---------------------------------------------------------------------------
 # Walk — bucket every canonical file to an owner unit
 # ---------------------------------------------------------------------------
 
-units = defaultdict(lambda: {
-    "files": 0, "size": 0, "exts": defaultdict(int), "realSrc": 0,
-    "csproj": [], "csprojRefs": [], "pkgSignals": set(),
-    "hasDockerfile": False, "hasK8s": False, "hasChart": False,
-    "hasReadme": False, "mdCount": 0, "hasTestsDir": False,
-    "solFiles": [], "sample": [], "pyFiles": [], "scanFiles": [],
-})
+units = defaultdict(
+    lambda: {
+        "files": 0,
+        "size": 0,
+        "exts": defaultdict(int),
+        "realSrc": 0,
+        "csproj": [],
+        "csprojRefs": [],
+        "pkgSignals": set(),
+        "hasDockerfile": False,
+        "hasK8s": False,
+        "hasChart": False,
+        "hasReadme": False,
+        "mdCount": 0,
+        "hasTestsDir": False,
+        "solFiles": [],
+        "sample": [],
+        "pyFiles": [],
+        "scanFiles": [],
+    }
+)
 
 workflow_files = []
 ESTATE_CI_WORKFLOW = ".github/workflows/estate-unit-verification.yml"
-agent_files = []          # (path) .github/agents/*.agent.md
+agent_files = []  # (path) .github/agents/*.agent.md
 skill_dirs = set()
-course_parts = defaultdict(set)   # family/level -> artifact filenames
-top_files = defaultdict(int)      # top-level loose file ext counts
+course_parts = defaultdict(set)  # family/level -> artifact filenames
+top_files = defaultdict(int)  # top-level loose file ext counts
 root_scripts = []
-infra_pkgs = defaultdict(int)     # Infrastructure/<sub> file counts
+infra_pkgs = defaultdict(int)  # Infrastructure/<sub> file counts
+
 
 def unit_of(rel):
     """Map a relpath to (bucket, key)."""
@@ -297,99 +611,160 @@ def unit_of(rel):
 
 
 stats = {"files_walked": 0, "archive_files": 0}
-for dirpath, dirnames, filenames in os.walk(ROOT):
-    rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
-    top = rel_dir.split("/")[0] if rel_dir != "." else ""
-    dirnames[:] = [
-        d for d in dirnames
-        if d not in PRUNE_ANYWHERE
-        and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
-        and not (rel_dir == "." and d in ARCHIVE_TREES)
-    ]
-    if top in ARCHIVE_TREES:
-        stats["archive_files"] += len(filenames)
-        dirnames[:] = []
+
+# Enumerate the COMMITTED tree, not the working tree: local checkouts carry
+# ignored scratch and build outputs that a clean CI checkout never has, which
+# made module counts/sizes machine-dependent. Fall back to os.walk only when
+# git is unavailable.
+_TRACKED = []
+try:
+    _ls_files = subprocess.run(
+        ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, timeout=120
+    )
+    if _ls_files.returncode == 0:
+        _TRACKED = [
+            p.decode("utf-8", "replace") for p in _ls_files.stdout.split(b"\0") if p
+        ]
+except (OSError, subprocess.SubprocessError):
+    _TRACKED = []
+
+
+def _iter_repo_files():
+    if _TRACKED:
+        yield from _TRACKED
+        return
+    for dirpath, dirnames, filenames in os.walk(ROOT):
+        rel_dir = os.path.relpath(dirpath, ROOT).replace("\\", "/")
+        top = rel_dir.split("/")[0] if rel_dir != "." else ""
+        dirnames[:] = [
+            d
+            for d in dirnames
+            if d not in PRUNE_ANYWHERE
+            and not (d.startswith(".") and top in ("", ".") and d not in DOT_DIRS_KEEP)
+            and not (rel_dir == "." and d in ARCHIVE_TREES)
+        ]
+        if top in ARCHIVE_TREES:
+            stats["archive_files"] += len(filenames)
+            dirnames[:] = []
+            continue
+        for fn in filenames:
+            yield os.path.relpath(os.path.join(dirpath, fn), ROOT).replace("\\", "/")
+
+
+for rel in _iter_repo_files():
+    rel = rel.replace("\\", "/")
+    _parts = rel.split("/")
+    # Same pruning the directory walk applied, expressed per-path.
+    if any(c in PRUNE_ANYWHERE for c in _parts[:-1]):
         continue
-    for fn in filenames:
-        full = os.path.join(dirpath, fn)
-        try:
-            rel = os.path.relpath(full, ROOT).replace("\\", "/")
-        except ValueError:
-            continue
-        stats["files_walked"] += 1
-        bucket = unit_of(rel)
-        if not bucket:
-            continue
-        kind, key = bucket
-        if kind == "archive":
-            stats["archive_files"] += 1
-            continue
-        if kind == "workflow":
-            continue
-        try:
-            size = os.path.getsize(full)
-        except OSError:
-            size = -1
-        if kind == "topfile":
-            ext = os.path.splitext(fn)[1].lower()
-            top_files[ext] += 1
-            if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
-                root_scripts.append(rel)
-            continue
-        u = units[key]
-        u["files"] += 1
-        u["size"] += max(size, 0)
+    if len(_parts) > 1 and _parts[0].startswith(".") and _parts[0] not in DOT_DIRS_KEEP:
+        continue
+    if _parts[0] in ARCHIVE_TREES:
+        stats["archive_files"] += 1
+        continue
+    stats["files_walked"] += 1
+    full = os.path.join(ROOT, rel)
+    fn = _parts[-1]
+    bucket = unit_of(rel)
+    if not bucket:
+        continue
+    kind, key = bucket
+    if kind == "archive":
+        stats["archive_files"] += 1
+        continue
+    if kind == "workflow":
+        continue
+    size = _file_size(full, rel)
+    if kind == "topfile":
         ext = os.path.splitext(fn)[1].lower()
-        u["exts"][ext] += 1
-        # Sample for signal evidence: prefer code/manifest files — the
-        # first-N-by-walk-order approach missed wiring evidence deep in
-        # large modules. Doc/data files only fill leftover slots.
-        _code_ext = (".py", ".cs", ".ts", ".tsx", ".js", ".mjs", ".go",
-                     ".java", ".fs", ".vb", ".ps1", ".sh", ".proto")
-        _mani = (fn.lower() in ("dockerfile", "package.json", "chart.yaml",
-                                "requirements.txt", "docker-compose.yml",
-                                "docker-compose.yaml", "host.json")
-                 or ext == ".csproj")
-        if ext in _code_ext or _mani:
-            if len(u["sample"]) < 40:
-                u["sample"].append(rel)
-        elif len(u["sample"]) < 8:
+        top_files[ext] += 1
+        if ext in (".py", ".ps1", ".sh", ".js", ".mjs"):
+            root_scripts.append(rel)
+        continue
+    u = units[key]
+    u["files"] += 1
+    u["size"] += max(size, 0)
+    ext = os.path.splitext(fn)[1].lower()
+    u["exts"][ext] += 1
+    # Sample for signal evidence: prefer code/manifest files — the
+    # first-N-by-walk-order approach missed wiring evidence deep in
+    # large modules. Doc/data files only fill leftover slots.
+    _code_ext = (
+        ".py",
+        ".cs",
+        ".ts",
+        ".tsx",
+        ".js",
+        ".mjs",
+        ".go",
+        ".java",
+        ".fs",
+        ".vb",
+        ".ps1",
+        ".sh",
+        ".proto",
+    )
+    _mani = (
+        fn.lower()
+        in (
+            "dockerfile",
+            "package.json",
+            "chart.yaml",
+            "requirements.txt",
+            "docker-compose.yml",
+            "docker-compose.yaml",
+            "host.json",
+        )
+        or ext == ".csproj"
+    )
+    if ext in _code_ext or _mani:
+        if len(u["sample"]) < 40:
             u["sample"].append(rel)
-        # Full scan pool for the deep-signal pass: code + config/manifest
-        # files beyond the 40-file sample cap (large modules were missing
-        # wiring evidence simply because it sat deeper than slot 40).
-        if (ext in _code_ext or _mani
-                or ext in (".yaml", ".yml", ".json", ".toml")):
-            u["scanFiles"].append(rel)
-        # Real (non-test, non-generated) source count — used for honest
-        # module vs artifact-bundle classification. Generated smoke tests
-        # and test dirs are verification artifacts, not instrumentable code.
-        low = fn.lower()
-        if (ext in SOURCE_EXT and "/tests/" not in rel.replace("\\", "/").lower()
-                and not low.startswith("test_") and "generated" not in low):
-            u["realSrc"] += 1
-        low = fn.lower()
-        if low.endswith(".csproj"):
-            u["csproj"].append(rel)
-        elif low in ("dockerfile",) or low.startswith("dockerfile"):
-            u["hasDockerfile"] = True
-        elif low in ("k8s.yaml", "deployment.yaml", "ingress.yaml",
-                     "docker-compose.yml", "docker-compose.yaml"):
-            u["hasK8s"] = True
-        elif low == "chart.yaml":
-            u["hasChart"] = True
-        elif low in ("readme.md", "readme.rst"):
-            u["hasReadme"] = True
-        elif ext == ".md":
-            u["mdCount"] += 1
-        if low == "requirements.txt":
-            u["csproj"].append(rel)  # reuse slot: build-manifest list
-        if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
-            u["solFiles"].append(rel)
-        if ext == ".py" and "__pycache__" not in rel:
-            u["pyFiles"].append(rel)
-        if "/tests/" in rel.lower() or low.startswith("test_"):
-            u["hasTestsDir"] = True
+    elif len(u["sample"]) < 8:
+        u["sample"].append(rel)
+    # Full scan pool for the deep-signal pass: code + config/manifest
+    # files beyond the 40-file sample cap (large modules were missing
+    # wiring evidence simply because it sat deeper than slot 40).
+    if ext in _code_ext or _mani or ext in (".yaml", ".yml", ".json", ".toml"):
+        u["scanFiles"].append(rel)
+    # Real (non-test, non-generated) source count — used for honest
+    # module vs artifact-bundle classification. Generated smoke tests
+    # and test dirs are verification artifacts, not instrumentable code.
+    low = fn.lower()
+    if (
+        ext in SOURCE_EXT
+        and "/tests/" not in rel.replace("\\", "/").lower()
+        and not low.startswith("test_")
+        and "generated" not in low
+    ):
+        u["realSrc"] += 1
+    low = fn.lower()
+    if low.endswith(".csproj"):
+        u["csproj"].append(rel)
+    elif low in ("dockerfile",) or low.startswith("dockerfile"):
+        u["hasDockerfile"] = True
+    elif low in (
+        "k8s.yaml",
+        "deployment.yaml",
+        "ingress.yaml",
+        "docker-compose.yml",
+        "docker-compose.yaml",
+    ):
+        u["hasK8s"] = True
+    elif low == "chart.yaml":
+        u["hasChart"] = True
+    elif low in ("readme.md", "readme.rst"):
+        u["hasReadme"] = True
+    elif ext == ".md":
+        u["mdCount"] += 1
+    if low == "requirements.txt":
+        u["csproj"].append(rel)  # reuse slot: build-manifest list
+    if ext == ".sol" and "/artifacts/" not in rel and "/cache/" not in rel:
+        u["solFiles"].append(rel)
+    if ext == ".py" and "__pycache__" not in rel:
+        u["pyFiles"].append(rel)
+    if "/tests/" in rel.lower() or low.startswith("test_"):
+        u["hasTestsDir"] = True
 
 # ---------------------------------------------------------------------------
 # Read build manifests for dependency + signal evidence (small files only)
@@ -409,7 +784,7 @@ CHART_DEP = re.compile(r"-\s*name:\s*([A-Za-z0-9_.-]+)")
 for key, rel in SIGNAL_FILES:
     full = os.path.join(ROOT, rel)
     try:
-        if os.path.getsize(full) > 400_000:
+        if _file_size(full, rel) > 400_000:
             continue
         with open(full, encoding="utf-8", errors="replace") as f:
             text = f.read().lower()
@@ -437,93 +812,242 @@ for key, rel in SIGNAL_FILES:
 # Parallel: 50 workers (I/O-bound reads + compile()).
 # ---------------------------------------------------------------------------
 
-SOURCE_SIG_HINTS = {   # real wiring evidence visible in source imports/refs
-    "connected": ["import requests", "import aiohttp", "import httpx",
-                  "import grpc", "from fastapi", "import fastapi",
-                  "import flask", "azure.servicebus", "azure.messaging",
-                  "import pika", "import kafka", "websocket",
-                  "import urllib.request", "servicebus", "eventgrid",
-                  # C# / .NET connectivity surfaces
-                  "httpclient", "servicebusclient", "restsharp",
-                  "[apicontroller]", "mapget(", "mappost(", "mapcontrollers",
-                  "grpc.channel", "daprclient", "masstransit",
-                  "system.net.http", "webapplication.create",
-                  # JS/TS surfaces
-                  "express(", ".listen(", "axios.", "fetch(",
-                  "http.createserver", "@azure/service-bus",
-                  # generic protocol evidence
-                  "swagger", "openapi", "grpc_server", "rest_endpoint",
-                  # manifest/config-level connectivity evidence
-                  "containerport", "ingress:", "endpoint:",
-                  "connectionstring", "eventhub", "servicediscovery",
-                  # transport / I/O surface evidence
-                  "invoke-webrequest", "invoke-restmethod", "tcpclient",
-                  "tcplistener", "socket", "websocket", "sftp", "smtp",
-                  "amqp", "mqtt", "stdin", "commandline",
-                  # Go / generic net surfaces
-                  "net/http", "grpc.dial", "net.dial", "urlopen",
-                  "url.request", "http.get", "http.post",
-                  # database / broker connectivity — real wiring evidence
-                  "sqlconnection", "npgsql", "dbcontext", "entityframework",
-                  "dapper", "idconn", "sqlite", "mongodb", "cosmos",
-                  "sqlcommand", "psycopg", "sqlalchemy", "pymongo", "jdbc",
-                  "odbc", "redis", "rabbitmq", "kafkaclient",
-                  # ops tooling that talks to real systems
-                  "kubectl", "curl ", "az acr", "az aks", "helm ",
-                  "docker pull", "docker push"],
-    "observable": ["opentelemetry", "prometheus_client", "applicationinsights",
-                   "import logging", "getlogger", "structlog",
-                   "def health", "/health", "/metrics", "import serilog",
-                   # C# / .NET observability
-                   "ilogger", "ilogger<", "addhealthchecks",
-                   "usehealthchecks", "activitysource", "addapplicationinsights",
-                   "microsoft.extensions.logging", "serilog.",
-                   # JS/TS observability
-                   "winston", "pino(", "@opentelemetry",
-                   # generic
-                   "healthz", "readiness", "liveness",
-                   # manifest/config-level observability evidence
-                   "livenessprobe", "readinessprobe", "prometheus.io",
-                   "app_insights", "instrumentationkey",
-                   "azuremonitor", "fluentbit",
-                   # operational output evidence (CLI/log/audit surfaces)
-                   "console.writeline", "writeline(", "write-host",
-                   "write-output", "console.log", "print(", "log4net",
-                   "nlog", "correlationid", "audit-trail", "audit event",
-                   "auditlog",
-                   # Go / JVM / shell output surfaces
-                   "fmt.print", "log.print", "slog.", "system.out.print",
-                   "echo ", "puts ",
-                   # structured logger packages (Go/Java ecosystems)
-                   "uber.org/zap", "logrus", "zerolog", "log/slog",
-                   "zap.newproduction", "winston.create"],
-    "secured": ["azure.keyvault", "keyvault", "import jwt", "from jwt",
-                "azure.identity", "defaultazurecredential", "import ssl",
-                "x-lick", "lick_sig", "hmac.new", "import cryptography",
-                "from cryptography", "mtls",
-                # C# / .NET security surfaces
-                "[authorize", "jwtbearer", "addauthentication",
-                "addauthorization", "managedidentity", "secretclient",
-                "x509certificate", "clientcertificatecredential",
-                # generic
-                "oauth", "openid", "bearer ", "hmacsha256", "rs256",
-                "vault.azure.net",
-                # manifest/config-level security evidence
-                "secretkeyref", "secretref:", "secretproviderclass",
-                "workloadidentity", "serviceprincipal", "tls:",
-                "networkpolicy",
-                # KoreNet signature protocol + security surfaces in code
-                "lick signature", "licksignature", "lick_sig", "lick-hmac",
-                "lickhmac", "lick_key", "lick key", "get_lick", ".security",
-                "encrypt", "certificate", "credential", "signing",
-                "authentication",
-                # runbook / ops gating evidence (fail-closed controls)
-                "confirmation_phrase", "confirm runbook", "preflight",
-                "gate_confirmation", "approval", "rbac", "accessdenied",
-                "forbidden", "i_understand", "force-prod", "forceprod",
-                # blockchain identity / cert-authority evidence
-                "fabric_ca", "getcreator", "mspid", "clientidentity",
-                "x509", "pkcs", "signatureverification"],
+SOURCE_SIG_HINTS = {  # real wiring evidence visible in source imports/refs
+    "connected": [
+        "import requests",
+        "import aiohttp",
+        "import httpx",
+        "import grpc",
+        "from fastapi",
+        "import fastapi",
+        "import flask",
+        "azure.servicebus",
+        "azure.messaging",
+        "import pika",
+        "import kafka",
+        "websocket",
+        "import urllib.request",
+        "servicebus",
+        "eventgrid",
+        # C# / .NET connectivity surfaces
+        "httpclient",
+        "servicebusclient",
+        "restsharp",
+        "[apicontroller]",
+        "mapget(",
+        "mappost(",
+        "mapcontrollers",
+        "grpc.channel",
+        "daprclient",
+        "masstransit",
+        "system.net.http",
+        "webapplication.create",
+        # JS/TS surfaces
+        "express(",
+        ".listen(",
+        "axios.",
+        "fetch(",
+        "http.createserver",
+        "@azure/service-bus",
+        # generic protocol evidence
+        "swagger",
+        "openapi",
+        "grpc_server",
+        "rest_endpoint",
+        # manifest/config-level connectivity evidence
+        "containerport",
+        "ingress:",
+        "endpoint:",
+        "connectionstring",
+        "eventhub",
+        "servicediscovery",
+        # transport / I/O surface evidence
+        "invoke-webrequest",
+        "invoke-restmethod",
+        "tcpclient",
+        "tcplistener",
+        "socket",
+        "websocket",
+        "sftp",
+        "smtp",
+        "amqp",
+        "mqtt",
+        "stdin",
+        "commandline",
+        # Go / generic net surfaces
+        "net/http",
+        "grpc.dial",
+        "net.dial",
+        "urlopen",
+        "url.request",
+        "http.get",
+        "http.post",
+        # database / broker connectivity — real wiring evidence
+        "sqlconnection",
+        "npgsql",
+        "dbcontext",
+        "entityframework",
+        "dapper",
+        "idconn",
+        "sqlite",
+        "mongodb",
+        "cosmos",
+        "sqlcommand",
+        "psycopg",
+        "sqlalchemy",
+        "pymongo",
+        "jdbc",
+        "odbc",
+        "redis",
+        "rabbitmq",
+        "kafkaclient",
+        # ops tooling that talks to real systems
+        "kubectl",
+        "curl ",
+        "az acr",
+        "az aks",
+        "helm ",
+        "docker pull",
+        "docker push",
+    ],
+    "observable": [
+        "opentelemetry",
+        "prometheus_client",
+        "applicationinsights",
+        "import logging",
+        "getlogger",
+        "structlog",
+        "def health",
+        "/health",
+        "/metrics",
+        "import serilog",
+        # C# / .NET observability
+        "ilogger",
+        "ilogger<",
+        "addhealthchecks",
+        "usehealthchecks",
+        "activitysource",
+        "addapplicationinsights",
+        "microsoft.extensions.logging",
+        "serilog.",
+        # JS/TS observability
+        "winston",
+        "pino(",
+        "@opentelemetry",
+        # generic
+        "healthz",
+        "readiness",
+        "liveness",
+        # manifest/config-level observability evidence
+        "livenessprobe",
+        "readinessprobe",
+        "prometheus.io",
+        "app_insights",
+        "instrumentationkey",
+        "azuremonitor",
+        "fluentbit",
+        # operational output evidence (CLI/log/audit surfaces)
+        "console.writeline",
+        "writeline(",
+        "write-host",
+        "write-output",
+        "console.log",
+        "print(",
+        "log4net",
+        "nlog",
+        "correlationid",
+        "audit-trail",
+        "audit event",
+        "auditlog",
+        # Go / JVM / shell output surfaces
+        "fmt.print",
+        "log.print",
+        "slog.",
+        "system.out.print",
+        "echo ",
+        "puts ",
+        # structured logger packages (Go/Java ecosystems)
+        "uber.org/zap",
+        "logrus",
+        "zerolog",
+        "log/slog",
+        "zap.newproduction",
+        "winston.create",
+    ],
+    "secured": [
+        "azure.keyvault",
+        "keyvault",
+        "import jwt",
+        "from jwt",
+        "azure.identity",
+        "defaultazurecredential",
+        "import ssl",
+        "x-lick",
+        "lick_sig",
+        "hmac.new",
+        "import cryptography",
+        "from cryptography",
+        "mtls",
+        # C# / .NET security surfaces
+        "[authorize",
+        "jwtbearer",
+        "addauthentication",
+        "addauthorization",
+        "managedidentity",
+        "secretclient",
+        "x509certificate",
+        "clientcertificatecredential",
+        # generic
+        "oauth",
+        "openid",
+        "bearer ",
+        "hmacsha256",
+        "rs256",
+        "vault.azure.net",
+        # manifest/config-level security evidence
+        "secretkeyref",
+        "secretref:",
+        "secretproviderclass",
+        "workloadidentity",
+        "serviceprincipal",
+        "tls:",
+        "networkpolicy",
+        # KoreNet signature protocol + security surfaces in code
+        "lick signature",
+        "licksignature",
+        "lick_sig",
+        "lick-hmac",
+        "lickhmac",
+        "lick_key",
+        "lick key",
+        "get_lick",
+        ".security",
+        "encrypt",
+        "certificate",
+        "credential",
+        "signing",
+        "authentication",
+        # runbook / ops gating evidence (fail-closed controls)
+        "confirmation_phrase",
+        "confirm runbook",
+        "preflight",
+        "gate_confirmation",
+        "approval",
+        "rbac",
+        "accessdenied",
+        "forbidden",
+        "i_understand",
+        "force-prod",
+        "forceprod",
+        # blockchain identity / cert-authority evidence
+        "fabric_ca",
+        "getcreator",
+        "mspid",
+        "clientidentity",
+        "x509",
+        "pkcs",
+        "signatureverification",
+    ],
 }
 
 
@@ -537,8 +1061,7 @@ def _source_signals(text_low):
 
 def _syntax_check(rel):
     try:
-        with open(os.path.join(ROOT, rel), encoding="utf-8",
-                  errors="replace") as f:
+        with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
             src = f.read()
         sigs = _source_signals(src.lower()[:200_000])
         with warnings.catch_warnings():
@@ -549,6 +1072,7 @@ def _syntax_check(rel):
         return rel, f"SyntaxError: {exc.msg} line {exc.lineno}", sigs
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         return rel, f"unreadable: {exc}", set()
+
 
 _py_targets = {rel for u in units.values() for rel in u["pyFiles"]}
 _py_targets.update(r for r in root_scripts if r.endswith(".py"))
@@ -569,10 +1093,13 @@ _BASH = _GIT_BASH if os.path.exists(_GIT_BASH) else "bash"
 
 def _shell_check(rel):
     import subprocess
+
     try:
         r = subprocess.run(
             [_BASH, "-n", os.path.join(ROOT, rel).replace("\\", "/")],
-            capture_output=True, timeout=30)
+            capture_output=True,
+            timeout=30,
+        )
         err = r.stderr.decode(errors="replace")[:200]
         # WSL-relay bash (System32) cannot exec — report as unchecked
         if "execvpe" in err or "WSL" in err:
@@ -584,11 +1111,16 @@ def _shell_check(rel):
 
 def _node_check(rel):
     import subprocess
+
     try:
-        r = subprocess.run(["node", "--check", os.path.join(ROOT, rel)],
-                           capture_output=True, timeout=30)
-        return rel, (True if r.returncode == 0
-                     else r.stderr.decode(errors="replace")[:200])
+        r = subprocess.run(
+            ["node", "--check", os.path.join(ROOT, rel)],
+            capture_output=True,
+            timeout=30,
+        )
+        return rel, (
+            True if r.returncode == 0 else r.stderr.decode(errors="replace")[:200]
+        )
     except (OSError, subprocess.TimeoutExpired) as e:
         return rel, f"unreadable: {e}"
 
@@ -602,9 +1134,12 @@ with ThreadPoolExecutor(max_workers=50) as pool:
     for rel, res in pool.map(_node_check, _js_targets):
         syntax_results[rel] = res
 if _ps_targets:
-    import subprocess, tempfile
-    listf = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False,
-                                        encoding="utf-8")
+    import subprocess
+    import tempfile
+
+    listf = tempfile.NamedTemporaryFile(
+        "w", suffix=".txt", delete=False, encoding="utf-8"
+    )
     for r in _ps_targets:
         listf.write(os.path.join(ROOT, r) + "\n")
     listf.close()
@@ -613,23 +1148,25 @@ if _ps_targets:
         try:
             r = subprocess.run(
                 ["pwsh", "-NoProfile", "-File", checker, listf.name],
-                capture_output=True, timeout=600)
-            data = json.loads(r.stdout.decode("utf-8", errors="replace")
-                              or "{}")
+                capture_output=True,
+                timeout=600,
+            )
+            data = json.loads(r.stdout.decode("utf-8", errors="replace") or "{}")
             for rel in _ps_targets:
                 full = os.path.join(ROOT, rel).replace("/", "\\")
                 err = data.get(full) or data.get(rel)
                 syntax_results[rel] = True if not err else f"PSParse: {err}"
-        except (subprocess.TimeoutExpired, json.JSONDecodeError,
-                OSError) as e:
+        except (subprocess.TimeoutExpired, json.JSONDecodeError, OSError) as e:
             print("ps1 parse check failed:", e)
     os.unlink(listf.name)
 
 # recompute after non-Python results merged in (None = tool unavailable,
 # treated as unchecked, not failed)
 syntax_ok = sum(1 for v in syntax_results.values() if v is True)
-syntax_fail = {k: v for k, v in syntax_results.items()
-               if v is not True and v is not None}
+syntax_fail = {
+    k: v for k, v in syntax_results.items() if v is not True and v is not None
+}
+
 
 def _artifact_check(rel):
     """Validate a manifest/config file-unit. Returns (ok, error, checker)."""
@@ -643,6 +1180,7 @@ def _artifact_check(rel):
     try:
         if low.endswith((".yaml", ".yml")):
             import yaml
+
             sub = re.sub(r"\{\{[^}]*\}\}", "x", text)
             sub = re.sub(r"__[A-Z0-9_]+__", "x", sub)
             list(yaml.safe_load_all(sub))
@@ -652,6 +1190,7 @@ def _artifact_check(rel):
             return True, None, "json.loads"
         if low.endswith(".toml"):
             import tomllib
+
             tomllib.loads(text)
             return True, None, "tomllib.loads"
         if os.path.basename(low).startswith("dockerfile"):
@@ -667,8 +1206,8 @@ def _artifact_check(rel):
             # Braces counted on raw text — comment-stripping would break on
             # '//' inside string literals (e.g. URLs).
             if not re.search(
-                    r"\b(namespace|class|interface|enum|struct|record)\b",
-                    text):
+                r"\b(namespace|class|interface|enum|struct|record)\b", text
+            ):
                 return False, "no C# type/namespace declaration found", None
             if text.count("{") != text.count("}"):
                 return False, "unbalanced braces", None
@@ -682,12 +1221,14 @@ def _artifact_check(rel):
 # Load canonical inventories for deployment + audit evidence
 # ---------------------------------------------------------------------------
 
+
 def _load_json(path):
     try:
         with open(os.path.join(ROOT, path), encoding="utf-8") as f:
             return json.load(f)
     except (OSError, json.JSONDecodeError):
         return None
+
 
 observed = _load_json("config/fleet/omegafinal-observed-software-inventory.v1.json")
 observed_workloads = {}
@@ -699,8 +1240,10 @@ if observed:
 service_inventory = _load_json.__wrapped__ if False else None
 inv_domains = {}
 try:
-    with open(os.path.join(ROOT, "config/fleet/service-inventory.option3.yaml"),
-              encoding="utf-8") as f:
+    with open(
+        os.path.join(ROOT, "config/fleet/service-inventory.option3.yaml"),
+        encoding="utf-8",
+    ) as f:
         cur = None
         for line in f:
             m = re.match(r"\s*-\s*name:\s*(\S+)", line)
@@ -718,16 +1261,20 @@ except OSError:
 audit_paths = set()
 idx = _load_json("OMEGAFINAL-LIBRARY/00_INDEX/OMEGAFINAL_LIBRARY_INDEX.json")
 
+
 def _harvest_paths(obj):
     if isinstance(obj, dict):
         for k, v in obj.items():
-            if k in ("path", "Path", "sourcePath", "file", "item") and isinstance(v, str):
+            if k in ("path", "Path", "sourcePath", "file", "item") and isinstance(
+                v, str
+            ):
                 audit_paths.add(v.replace("\\", "/").lstrip("./"))
             else:
                 _harvest_paths(v)
     elif isinstance(obj, list):
         for v in obj:
             _harvest_paths(v)
+
 
 if idx:
     _harvest_paths(idx)
@@ -740,16 +1287,16 @@ if idx:
 # observable signals to fleet-agent units with provenance to that file.
 fleet_posture_signals = set()
 try:
-    _top = os.path.join(ROOT,
-        "config/fleet/quantum-sovereign-mesh-topology.option3.yaml")
+    _top = os.path.join(
+        ROOT, "config/fleet/quantum-sovereign-mesh-topology.option3.yaml"
+    )
     with open(_top, encoding="utf-8", errors="replace") as _f:
         _tt = _f.read().lower()
-    if ("appliesto: all-fleet-agents" in _tt
-            and "mutualtls" in _tt and "lick" in _tt):
+    if "appliesto: all-fleet-agents" in _tt and "mutualtls" in _tt and "lick" in _tt:
         fleet_posture_signals.add("secured")
-    if ("fleet-copilot" in _tt and "transports" in _tt):
+    if "fleet-copilot" in _tt and "transports" in _tt:
         fleet_posture_signals.add("connected")
-    if ("agent.heartbeat" in _tt or "heartbeat" in _tt):
+    if "agent.heartbeat" in _tt or "heartbeat" in _tt:
         fleet_posture_signals.add("observable")
 except OSError:
     pass
@@ -770,9 +1317,25 @@ audit_basenames = {os.path.basename(p) for p in audit_paths}
 # agent manifests) and config/manifests (.yaml/.json/.toml — k8s probes,
 # secretRef, ingress endpoints are real wiring evidence) for the same
 # keywords — real evidence, not just package manifests.
-CODE_SAMPLE_EXT = (".cs", ".ts", ".tsx", ".js", ".mjs", ".ps1", ".sh", ".md",
-                   ".go", ".java", ".fs", ".vb", ".proto",
-                   ".yaml", ".yml", ".json", ".toml")
+CODE_SAMPLE_EXT = (
+    ".cs",
+    ".ts",
+    ".tsx",
+    ".js",
+    ".mjs",
+    ".ps1",
+    ".sh",
+    ".md",
+    ".go",
+    ".java",
+    ".fs",
+    ".vb",
+    ".proto",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".toml",
+)
 
 
 def _scan_sample_sigs(key_u):
@@ -783,7 +1346,7 @@ def _scan_sample_sigs(key_u):
             continue
         try:
             full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            if _file_size(full, rel) > 200_000:
                 continue
             with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
@@ -800,8 +1363,19 @@ with ThreadPoolExecutor(max_workers=50) as pool:
 # scanned (code + config beyond the 40-slot sample). Stops early once all
 # three signals are found — real evidence, just deeper coverage.
 _ALL_SIGS = {"connected", "observable", "secured"}
-_SCAN_PRI = (".py", ".cs", ".ts", ".js", ".yaml", ".yml", ".json",
-             ".toml", ".ps1", ".sh", ".md")
+_SCAN_PRI = (
+    ".py",
+    ".cs",
+    ".ts",
+    ".js",
+    ".yaml",
+    ".yml",
+    ".json",
+    ".toml",
+    ".ps1",
+    ".sh",
+    ".md",
+)
 
 
 def _deep_scan_sigs(key_u):
@@ -810,12 +1384,11 @@ def _deep_scan_sigs(key_u):
         return key, set()
     hits = set()
     cands = [f for f in u.get("scanFiles", []) if f.lower().endswith(_SCAN_PRI)]
-    cands.sort(key=lambda f: _SCAN_PRI.index(
-        os.path.splitext(f)[1].lower()))
+    cands.sort(key=lambda f: _SCAN_PRI.index(os.path.splitext(f)[1].lower()))
     for rel in cands:
         try:
             full = os.path.join(ROOT, rel)
-            if os.path.getsize(full) > 200_000:
+            if _file_size(full, rel) > 200_000:
                 continue
             with open(full, encoding="utf-8", errors="replace") as f:
                 hits |= _source_signals(f.read().lower())
@@ -840,8 +1413,10 @@ for key, u in units.items():
 # Build registry entries
 # ---------------------------------------------------------------------------
 
+
 def norm(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
 
 def classify(name):
     n = " " + norm(name).replace("-", " ") + " "
@@ -852,6 +1427,7 @@ def classify(name):
                 return cat
     return "platform"
 
+
 def family_of(name, path=""):
     n = norm(name + " " + path)
     for fam, kws in FAMILY_RULES:
@@ -859,6 +1435,7 @@ def family_of(name, path=""):
             if kw in n:
                 return fam
     return None
+
 
 def academy_cover(name, family, category=None):
     n = norm(name)
@@ -871,13 +1448,26 @@ def academy_cover(name, family, category=None):
         hits.append(default)
     return hits
 
-entries = []          # registry rows
+
+entries = []  # registry rows
 kind_counter = defaultdict(int)
 
-_ENTRY_NAMES = {"program.cs", "startup.cs", "app.py", "main.py", "wsgi.py",
-                "manage.py", "__main__.py", "index.js", "server.js",
-                "host.json", "requirements.txt", "package.json",
-                "main.go", "cmd.go"}
+_ENTRY_NAMES = {
+    "program.cs",
+    "startup.cs",
+    "app.py",
+    "main.py",
+    "wsgi.py",
+    "manage.py",
+    "__main__.py",
+    "index.js",
+    "server.js",
+    "host.json",
+    "requirements.txt",
+    "package.json",
+    "main.go",
+    "cmd.go",
+}
 
 
 def _unit_has_entrypoint(u):
@@ -888,21 +1478,24 @@ def _unit_has_entrypoint(u):
         return False
     if u["hasDockerfile"] or u["hasK8s"] or u["hasChart"]:
         return True
-    names = {os.path.basename(s).lower()
-             for s in (u["sample"] + u["pyFiles"] + u["csproj"])}
+    names = {
+        os.path.basename(s).lower() for s in (u["sample"] + u["pyFiles"] + u["csproj"])
+    }
     if names & _ENTRY_NAMES:
         return True
     for cp in u["csproj"]:
         if not cp.lower().endswith(".csproj"):
             continue
         try:
-            with open(os.path.join(ROOT, cp), encoding="utf-8",
-                      errors="replace") as f:
+            with open(os.path.join(ROOT, cp), encoding="utf-8", errors="replace") as f:
                 t = f.read(60_000).lower()
         except OSError:
             continue
-        if ("microsoft.net.sdk.web" in t or "microsoft.net.sdk.worker" in t
-                or re.search(r"<outputtype>\s*exe", t)):
+        if (
+            "microsoft.net.sdk.web" in t
+            or "microsoft.net.sdk.worker" in t
+            or re.search(r"<outputtype>\s*exe", t)
+        ):
             return True
     return False
 
@@ -914,13 +1507,31 @@ def _unit_contract_only(u):
     (.proto, .sql) which define schemas, not runtime behaviour."""
     if not u:
         return False, []
-    files = [f for f in u.get("scanFiles", [])
-             if f.lower().endswith(
-                 (".py", ".cs", ".ts", ".tsx", ".js", ".mjs", ".go",
-                  ".java", ".fs", ".vb", ".ps1", ".sh", ".proto", ".sol",
-                  ".sql"))
-             and "/tests/" not in f.replace("\\", "/").lower()
-             and not os.path.basename(f).lower().startswith("test_")]
+    files = [
+        f
+        for f in u.get("scanFiles", [])
+        if f.lower().endswith(
+            (
+                ".py",
+                ".cs",
+                ".ts",
+                ".tsx",
+                ".js",
+                ".mjs",
+                ".go",
+                ".java",
+                ".fs",
+                ".vb",
+                ".ps1",
+                ".sh",
+                ".proto",
+                ".sol",
+                ".sql",
+            )
+        )
+        and "/tests/" not in f.replace("\\", "/").lower()
+        and not os.path.basename(f).lower().startswith("test_")
+    ]
     if not files:
         return False, []
     for rel in files:
@@ -928,10 +1539,9 @@ def _unit_contract_only(u):
         if ext in (".proto", ".sql"):
             continue
         if ext != ".cs":
-            return False, files   # real executable code exists
+            return False, files  # real executable code exists
         try:
-            with open(os.path.join(ROOT, rel), encoding="utf-8",
-                      errors="replace") as f:
+            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as f:
                 t = f.read(200_000)
         except OSError:
             return False, files
@@ -944,9 +1554,11 @@ def emit(key, name, kind, path, u, extra=None):
     kind_counter[kind] += 1
     exts = dict(u["exts"]) if u else {}
     has_source = any(exts.get(e, 0) for e in SOURCE_EXT) or bool(u and u["solFiles"])
-    has_build = bool(u and u["csproj"]) or bool(
-        u and any(s.endswith(("package.json",)) for s in u["sample"])) \
+    has_build = (
+        bool(u and u["csproj"])
+        or bool(u and any(s.endswith(("package.json",)) for s in u["sample"]))
         or (kind == "helm-chart" and bool(u and u["hasChart"]))
+    )
     has_deploy = bool(u and (u["hasDockerfile"] or u["hasK8s"] or u["hasChart"]))
     has_tests = bool(u and u["hasTestsDir"])
     has_docs = bool(u and (u["hasReadme"] or u["mdCount"] > 0))
@@ -981,9 +1593,23 @@ def emit(key, name, kind, path, u, extra=None):
     # generic substrings never count as deployment evidence.
     nname = norm(name)
     deploy_ev = []
-    TIER_SUFFIXES = ("api", "svc", "service", "web", "worker", "func",
-                     "function", "job", "cron", "gateway", "proxy", "server",
-                     "ui", "app", "monitor")
+    TIER_SUFFIXES = (
+        "api",
+        "svc",
+        "service",
+        "web",
+        "worker",
+        "func",
+        "function",
+        "job",
+        "cron",
+        "gateway",
+        "proxy",
+        "server",
+        "ui",
+        "app",
+        "monitor",
+    )
     CLUSTER_PREFIXES = ("korenet-", "korenet-akskoreneet-", "kore-")
     # X.Module / X.Service units deploy under their stem (koresettlement,
     # genesis-reconcile) — stems still bounded by length + exact/tier/prefix
@@ -991,7 +1617,7 @@ def emit(key, name, kind, path, u, extra=None):
     stems = {nname}
     for suf in ("-module", "-services", "-service", "-api", "-client"):
         if nname.endswith(suf) and len(nname) - len(suf) >= 3:
-            stems.add(nname[:-len(suf)])
+            stems.add(nname[: -len(suf)])
     squash_stems = {s.replace("-", "") for s in stems if len(s.replace("-", "")) >= 6}
     # Manifest-declared deployment names: when a unit ships its own
     # k8s.yaml/deployment.yaml, the Deployment metadata.name inside it is the
@@ -1002,30 +1628,45 @@ def emit(key, name, kind, path, u, extra=None):
         try:
             for fn in os.listdir(os.path.join(ROOT, path)):
                 if fn.lower() in ("k8s.yaml", "k8s.yml", "deployment.yaml"):
-                    txt = open(os.path.join(ROOT, path, fn),
-                               encoding="utf-8", errors="replace").read()
+                    txt = open(
+                        os.path.join(ROOT, path, fn), encoding="utf-8", errors="replace"
+                    ).read()
                     for m in re.finditer(
-                            r"(?ms)^kind:\s*Deployment\s*\n.*?^  name:\s*([A-Za-z0-9-]+)",
-                            txt):
+                        r"(?ms)^kind:\s*Deployment\s*\n.*?^  name:\s*([A-Za-z0-9-]+)",
+                        txt,
+                    ):
                         manifest_deploy_names.add(
-                            re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-"))
+                            re.sub(r"[^a-z0-9]+", "-", m.group(1).lower()).strip("-")
+                        )
         except OSError:
             pass
     if nname and len(nname) >= 4:
         for wname, ws in observed_workloads.items():
             hit = wname in manifest_deploy_names
             for stem in stems if not hit else ():
-                if (wname == stem and len(stem) >= 4) \
-                        or (len(stem) >= 4
-                            and wname.startswith(stem + "-")
-                            and wname[len(stem) + 1:] in TIER_SUFFIXES) \
-                        or (len(stem) >= 3 and any(
-                            wname.startswith(p) and wname[len(p):] == stem
-                            for p in CLUSTER_PREFIXES)) \
-                        or (len(stem) >= 4 and any(
+                if (
+                    (wname == stem and len(stem) >= 4)
+                    or (
+                        len(stem) >= 4
+                        and wname.startswith(stem + "-")
+                        and wname[len(stem) + 1 :] in TIER_SUFFIXES
+                    )
+                    or (
+                        len(stem) >= 3
+                        and any(
+                            wname.startswith(p) and wname[len(p) :] == stem
+                            for p in CLUSTER_PREFIXES
+                        )
+                    )
+                    or (
+                        len(stem) >= 4
+                        and any(
                             wname.startswith(p + stem + "-")
-                            and wname[len(p + stem) + 1:] in TIER_SUFFIXES
-                            for p in CLUSTER_PREFIXES)):
+                            and wname[len(p + stem) + 1 :] in TIER_SUFFIXES
+                            for p in CLUSTER_PREFIXES
+                        )
+                    )
+                ):
                     hit = True
                     break
             # Dash-stripped equality (inspectorgadget vs inspector-gadget) and
@@ -1033,8 +1674,11 @@ def emit(key, name, kind, path, u, extra=None):
             # repository basename equals this unit's name is direct deployment
             # evidence, regardless of workload naming drift (korenet-swift-gpi
             # runs swift-gpi-oracle:1.0.2).
-            if not hit and len(wname.replace("-", "")) >= 6 \
-                    and wname.replace("-", "") in squash_stems:
+            if (
+                not hit
+                and len(wname.replace("-", "")) >= 6
+                and wname.replace("-", "") in squash_stems
+            ):
                 hit = True
             if not hit:
                 for w in ws:
@@ -1043,22 +1687,25 @@ def emit(key, name, kind, path, u, extra=None):
                             continue
                         repo = img.rsplit("/", 1)[-1].split(":")[0].split("@")[0]
                         repo = re.sub(r"[^a-z0-9]+", "-", repo.lower()).strip("-")
-                        if repo in stems or (len(repo) >= 6
-                                and repo.replace("-", "") in squash_stems):
+                        if repo in stems or (
+                            len(repo) >= 6 and repo.replace("-", "") in squash_stems
+                        ):
                             hit = True
                             break
                     if hit:
                         break
             if hit:
                 for w in ws:
-                    deploy_ev.append({
-                        "workload": w.get("name"),
-                        "kind": w.get("kind"),
-                        "namespace": w.get("namespace"),
-                        "readyReplicas": w.get("readyReplicas"),
-                        "desiredReplicas": w.get("desiredReplicas"),
-                        "source": "config/fleet/omegafinal-observed-software-inventory.v1.json",
-                    })
+                    deploy_ev.append(
+                        {
+                            "workload": w.get("name"),
+                            "kind": w.get("kind"),
+                            "namespace": w.get("namespace"),
+                            "readyReplicas": w.get("readyReplicas"),
+                            "desiredReplicas": w.get("desiredReplicas"),
+                            "source": "config/fleet/omegafinal-observed-software-inventory.v1.json",
+                        }
+                    )
 
     # Canonical-inventory registration (service-inventory.option3.yaml).
     inv_ev = [d for s, d in inv_domains.items() if s == name or norm(s) == nname]
@@ -1066,14 +1713,20 @@ def emit(key, name, kind, path, u, extra=None):
     # CI coverage: workflow filename mentions this unit's normalized name,
     # OR the shared estate verification workflow exists (it re-verifies every
     # registered unit: compile/XML/YAML/projectRef checks — real coverage).
-    ci_ev = [w for w in workflow_files
-             if nname and len(nname) >= 5 and nname in norm(os.path.basename(w))]
+    ci_ev = [
+        w
+        for w in workflow_files
+        if nname and len(nname) >= 5 and nname in norm(os.path.basename(w))
+    ]
     if ESTATE_CI_WORKFLOW in workflow_files:
         ci_ev = ci_ev + [ESTATE_CI_WORKFLOW]
 
     # Audit evidence: path indexed in OMEGAFINAL-LIBRARY.
-    audit_ev = [p for p in (u["sample"] if u else []) if p in audit_paths
-                or os.path.basename(p) in audit_basenames]
+    audit_ev = [
+        p
+        for p in (u["sample"] if u else [])
+        if p in audit_paths or os.path.basename(p) in audit_basenames
+    ]
     if path.replace("\\", "/") in audit_paths:
         audit_ev.append(path)
 
@@ -1081,8 +1734,9 @@ def emit(key, name, kind, path, u, extra=None):
     evidence = {}
     if has_source:
         states["SOURCE_VERIFIED"] = True
-        evidence["SOURCE_VERIFIED"] = {"files": {k: v for k, v in exts.items()
-                                                 if k in SOURCE_EXT}}
+        evidence["SOURCE_VERIFIED"] = {
+            "files": {k: v for k, v in exts.items() if k in SOURCE_EXT}
+        }
     if has_build:
         states["BUILDABLE"] = True
         evidence["BUILDABLE"] = {"manifests": u["csproj"][:4]}
@@ -1091,7 +1745,8 @@ def emit(key, name, kind, path, u, extra=None):
             states["SYNTAX_VERIFIED"] = True
             evidence["SYNTAX_VERIFIED"] = {
                 "compiledFiles": py_ok,
-                "checker": "python compile() — syntax verification"}
+                "checker": "python compile() — syntax verification",
+            }
         else:
             evidence["SYNTAX_ERRORS"] = py_errors
     elif not u or not u["pyFiles"]:
@@ -1101,7 +1756,8 @@ def emit(key, name, kind, path, u, extra=None):
             states["SYNTAX_VERIFIED"] = True
             evidence["SYNTAX_VERIFIED"] = {
                 "compiledFiles": 1,
-                "checker": "bash -n / node --check / powershell parse"}
+                "checker": "bash -n / node --check / powershell parse",
+            }
         elif res:
             evidence["SYNTAX_ERRORS"] = [{"file": path, "error": res}]
         elif os.path.isfile(os.path.join(ROOT, path)):
@@ -1111,53 +1767,66 @@ def emit(key, name, kind, path, u, extra=None):
             a_ok, a_err, a_checker = _artifact_check(path)
             if a_ok:
                 states["SYNTAX_VERIFIED"] = True
-                evidence["SYNTAX_VERIFIED"] = {
-                    "compiledFiles": 1, "checker": a_checker}
+                evidence["SYNTAX_VERIFIED"] = {"compiledFiles": 1, "checker": a_checker}
             elif a_err:
                 evidence["SYNTAX_ERRORS"] = [{"file": path, "error": a_err}]
     if has_deploy:
         states["DEPLOY_CONFIG_PRESENT"] = True
         evidence["DEPLOY_CONFIG_PRESENT"] = {
-            "dockerfile": u["hasDockerfile"], "k8s": u["hasK8s"],
-            "chart": u["hasChart"]}
+            "dockerfile": u["hasDockerfile"],
+            "k8s": u["hasK8s"],
+            "chart": u["hasChart"],
+        }
     if deploy_ev:
-        states["DEPLOYED"] = True   # observed in live K8s read
+        states["DEPLOYED"] = True  # observed in live K8s read
         evidence["DEPLOYED"] = deploy_ev[:4]
-        if any((w.get("readyReplicas") or 0) >= max(w.get("desiredReplicas") or 0, 1)
-               and (w.get("desiredReplicas") or 0) > 0 for w in deploy_ev):
+        if any(
+            (w.get("readyReplicas") or 0) >= max(w.get("desiredReplicas") or 0, 1)
+            and (w.get("desiredReplicas") or 0) > 0
+            for w in deploy_ev
+        ):
             states["READY_REPLICAS_OBSERVED"] = True
-    _sig_src = ("fleet posture contract: quantum-sovereign-mesh-topology"
-                if kind == "fleet-agent" and fleet_posture_signals
-                else None)
+    _sig_src = (
+        "fleet posture contract: quantum-sovereign-mesh-topology"
+        if kind == "fleet-agent" and fleet_posture_signals
+        else None
+    )
     if "connected" in signals:
         states["CONNECTED"] = True
-        evidence["CONNECTED"] = {"signals":
-            f"{_sig_src} (fleet-copilot channel transports)"
-            if _sig_src else
-            "messaging/api packages in build manifests"}
+        evidence["CONNECTED"] = {
+            "signals": (
+                f"{_sig_src} (fleet-copilot channel transports)"
+                if _sig_src
+                else "messaging/api packages in build manifests"
+            )
+        }
     if has_tests:
         states["TEST_ARTIFACTS_PRESENT"] = True
     if "observable" in signals:
         states["OBSERVABLE"] = True
-        evidence["OBSERVABLE"] = {"signals": _sig_src and
-            f"{_sig_src} (agent.heartbeat)" or
-            "otel/health/metrics packages"}
+        evidence["OBSERVABLE"] = {
+            "signals": _sig_src
+            and f"{_sig_src} (agent.heartbeat)"
+            or "otel/health/metrics packages"
+        }
     if "secured" in signals:
         states["SECURED"] = True
-        evidence["SECURED"] = {"signals": _sig_src and
-            f"{_sig_src} (mTLS+JWT+LICK, Key Vault sourced)" or
-            "keyvault/identity/mtls packages"}
+        evidence["SECURED"] = {
+            "signals": _sig_src
+            and f"{_sig_src} (mTLS+JWT+LICK, Key Vault sourced)"
+            or "keyvault/identity/mtls packages"
+        }
     if has_docs:
         states["DOCUMENTED"] = True
         evidence["DOCUMENTED"] = {"readme": u["hasReadme"], "mdFiles": u["mdCount"]}
     if acad:
         states["ACADEMY_COVERED"] = True
         states["CERTIFICATION_COVERED"] = True
-        kw_hit = any(kw in nname for kws in ACADEMY_FAMILY_MAP.values()
-                     for kw in kws)
+        kw_hit = any(kw in nname for kws in ACADEMY_FAMILY_MAP.values() for kw in kws)
         evidence["ACADEMY_COVERED"] = {
             "families": acad,
-            "mapping": "keyword" if kw_hit else "category-default"}
+            "mapping": "keyword" if kw_hit else "category-default",
+        }
     if inv_ev:
         states["CANONICAL_INVENTORY_REGISTERED"] = True
         evidence["CANONICAL_INVENTORY_REGISTERED"] = {"domains": inv_ev}
@@ -1179,28 +1848,31 @@ def emit(key, name, kind, path, u, extra=None):
     file_unit = os.path.isfile(os.path.join(ROOT, path))
     has_entry = (not file_unit) and _unit_has_entrypoint(u)
 
-    entries.append({
-        "name": name,
-        "kind": kind,
-        "path": path,
-        "category": cat,
-        "family": fam,
-        "files": u["files"] if u else 0,
-        "sizeBytes": u["size"] if u else 0,
-        "sourceExtCounts": {k: v for k, v in exts.items() if v},
-        "buildManifests": (u["csproj"][:6] if u else []),
-        "projectRefs": sorted(set(u["csprojRefs"])) if u else [],
-        "signals": signals,
-        "academyFamilies": acad,
-        "states": sorted(states),
-        "evidence": evidence,
-        "fileUnit": file_unit,
-        "hasEntrypoint": has_entry,
-        "realSrc": u.get("realSrc", 0) if u else 0,
-        "contractLib": _cl[0],
-        "contractFiles": _cl[1],
-        "extra": extra or {},
-    })
+    entries.append(
+        {
+            "name": name,
+            "kind": kind,
+            "path": path,
+            "category": cat,
+            "family": fam,
+            "files": u["files"] if u else 0,
+            "sizeBytes": u["size"] if u else 0,
+            "sourceExtCounts": {k: v for k, v in exts.items() if v},
+            "buildManifests": (u["csproj"][:6] if u else []),
+            "projectRefs": sorted(set(u["csprojRefs"])) if u else [],
+            "signals": signals,
+            "academyFamilies": acad,
+            "states": sorted(states),
+            "evidence": evidence,
+            "fileUnit": file_unit,
+            "hasEntrypoint": has_entry,
+            "realSrc": u.get("realSrc", 0) if u else 0,
+            "contractLib": _cl[0],
+            "contractFiles": _cl[1],
+            "extra": extra or {},
+        }
+    )
+
 
 # --- emit units ------------------------------------------------------------
 
@@ -1244,7 +1916,9 @@ for key in sorted(units):
         # is verification artifacts is an evidence bundle, not a module.
         has_src = u["realSrc"] > 0
         has_csproj = bool(u["csproj"])
-        if name.lower().endswith((".tests", "tests", ".test")) or "tests" in name.lower().split("."):
+        if name.lower().endswith(
+            (".tests", "tests", ".test")
+        ) or "tests" in name.lower().split("."):
             kind = "test-project"
         elif has_csproj or has_src:
             kind = "module"
@@ -1266,8 +1940,11 @@ for key in sorted(units):
         # a dir under charts/ without Chart.yaml is not a chart —
         # reclassify by what it actually contains
         if not u["hasChart"]:
-            kind = "module" if u["realSrc"] > 0 \
-                or u["hasDockerfile"] else "artifact-bundle"
+            kind = (
+                "module"
+                if u["realSrc"] > 0 or u["hasDockerfile"]
+                else "artifact-bundle"
+            )
     if prefix == "runbook":
         path = "runbooks/" + name
     if prefix == "infra":
@@ -1281,12 +1958,23 @@ for key in sorted(units):
 # Loose root scripts as utility-script entries.
 for rel in sorted(root_scripts):
     u = units.get("dir/" + rel)  # not bucketed; build a synthetic unit
-    pseudo = {"files": 1, "size": 0, "exts": {os.path.splitext(rel)[1]: 1},
-              "csproj": [], "csprojRefs": [], "pkgSignals": set(),
-              "hasDockerfile": False, "hasK8s": False, "hasChart": False,
-              "hasReadme": False, "mdCount": 0, "hasTestsDir": False,
-              "solFiles": [], "sample": [rel],
-              "pyFiles": [rel] if rel.endswith(".py") else []}
+    pseudo = {
+        "files": 1,
+        "size": 0,
+        "exts": {os.path.splitext(rel)[1]: 1},
+        "csproj": [],
+        "csprojRefs": [],
+        "pkgSignals": set(),
+        "hasDockerfile": False,
+        "hasK8s": False,
+        "hasChart": False,
+        "hasReadme": False,
+        "mdCount": 0,
+        "hasTestsDir": False,
+        "solFiles": [],
+        "sample": [rel],
+        "pyFiles": [rel] if rel.endswith(".py") else [],
+    }
     emit("script/" + rel, os.path.basename(rel), "utility-script", rel, pseudo)
 
 # The estate tooling dir stays out of the unit scan (ARCHIVE_TREES — its
@@ -1296,12 +1984,21 @@ for rel in sorted(root_scripts):
 # module entry so the registry records the tooling itself, not just its
 # outputs. Python files are compile()ed here for real before SYNTAX_VERIFIED
 # is asserted.
-estate_files = []
-for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
-    dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
-    for fn in fns:
-        estate_files.append(os.path.relpath(
-            os.path.join(dp, fn), ROOT).replace("\\", "/"))
+if _TRACKED:
+    estate_files = [
+        r
+        for r in _TRACKED
+        if r.startswith("estate/")
+        and not any(c in PRUNE_ANYWHERE for c in r.split("/")[:-1])
+    ]
+else:
+    estate_files = []
+    for dp, dn, fns in os.walk(os.path.join(ROOT, "estate")):
+        dn[:] = [d for d in dn if d not in PRUNE_ANYWHERE]
+        for fn in fns:
+            estate_files.append(
+                os.path.relpath(os.path.join(dp, fn), ROOT).replace("\\", "/")
+            )
 estate_exts = defaultdict(int)
 estate_py = []
 estate_size = 0
@@ -1309,31 +2006,44 @@ for rel in estate_files:
     estate_exts[os.path.splitext(rel)[1].lower()] += 1
     if rel.endswith(".py"):
         estate_py.append(rel)
-    try:
-        estate_size += os.path.getsize(os.path.join(ROOT, rel))
-    except OSError:
-        pass
+    size = _file_size(os.path.join(ROOT, rel), rel)
+    if size > 0:
+        estate_size += size
 for rel in estate_py:
     if rel not in syntax_results:
         try:
-            with open(os.path.join(ROOT, rel), encoding="utf-8-sig",
-                      errors="replace") as fh:
+            with open(
+                os.path.join(ROOT, rel), encoding="utf-8-sig", errors="replace"
+            ) as fh:
                 compile(fh.read(), rel, "exec")
             syntax_results[rel] = True
         except SyntaxError as exc:
             syntax_results[rel] = f"{exc.msg} (line {exc.lineno})"
 estate_src = sum(v for k, v in estate_exts.items() if k in SOURCE_EXT)
-emit("dir/estate", "estate", "module", "estate", {
-    "files": len(estate_files), "size": estate_size, "exts": estate_exts,
-    "realSrc": estate_src,
-    "csproj": [], "csprojRefs": [], "pkgSignals": set(),
-    "hasDockerfile": False, "hasK8s": False, "hasChart": False,
-    "hasReadme": os.path.isfile(os.path.join(ROOT, "estate/README.md")),
-    "mdCount": estate_exts.get(".md", 0),
-    "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
-    "solFiles": [], "sample": sorted(estate_files)[:40],
-    "pyFiles": estate_py,
-})
+emit(
+    "dir/estate",
+    "estate",
+    "module",
+    "estate",
+    {
+        "files": len(estate_files),
+        "size": estate_size,
+        "exts": estate_exts,
+        "realSrc": estate_src,
+        "csproj": [],
+        "csprojRefs": [],
+        "pkgSignals": set(),
+        "hasDockerfile": False,
+        "hasK8s": False,
+        "hasChart": False,
+        "hasReadme": os.path.isfile(os.path.join(ROOT, "estate/README.md")),
+        "mdCount": estate_exts.get(".md", 0),
+        "hasTestsDir": os.path.isdir(os.path.join(ROOT, "estate/tests")),
+        "solFiles": [],
+        "sample": sorted(estate_files)[:40],
+        "pyFiles": estate_py,
+    },
+)
 
 # Assign deterministic KORE-MODULE-IDs (stable: sort by kind,path).
 entries.sort(key=lambda e: (e["kind"], e["path"]))
@@ -1353,9 +2063,11 @@ for e in entries:
 
 edges = []
 
+
 def add_edge(src, dst, rel, ev):
     if src and dst and src != dst:
         edges.append({"from": src, "to": dst, "rel": rel, "evidence": ev})
+
 
 # module -> module via ProjectReference / Chart deps
 for e in entries:
@@ -1363,9 +2075,12 @@ for e in entries:
         tgt = ref[6:] if ref.startswith("chart:") else ref
         te = by_name.get(norm(tgt))
         if te:
-            add_edge(e["moduleId"], te["moduleId"],
-                     "helm-dependency" if ref.startswith("chart:") else "project-reference",
-                     {"ref": ref})
+            add_edge(
+                e["moduleId"],
+                te["moduleId"],
+                "helm-dependency" if ref.startswith("chart:") else "project-reference",
+                {"ref": ref},
+            )
 
 # test-project -> module linkage
 for e in entries:
@@ -1375,28 +2090,40 @@ for e in entries:
             if base.endswith(suffix):
                 cand = base[: -len(suffix)].strip("-")
                 if cand in by_name:
-                    add_edge(e["moduleId"], by_name[cand]["moduleId"],
-                             "tests", {"siblingTestProject": True})
+                    add_edge(
+                        e["moduleId"],
+                        by_name[cand]["moduleId"],
+                        "tests",
+                        {"siblingTestProject": True},
+                    )
                     by_name[cand]["_testsLinked"] = True
                     break
 
 # agent -> service/module mention scan (agents are small md files)
-slug_index = {e["slug"]: e for e in entries
-              if len(e["slug"]) >= 5 and e["kind"] in
-              ("service-app", "module", "top-level-component", "helm-chart")}
+slug_index = {
+    e["slug"]: e
+    for e in entries
+    if len(e["slug"]) >= 5
+    and e["kind"] in ("service-app", "module", "top-level-component", "helm-chart")
+}
 for e in entries:
     if e["kind"] != "fleet-agent":
         continue
     try:
-        with open(os.path.join(ROOT, e["path"]), encoding="utf-8",
-                  errors="replace") as f:
+        with open(
+            os.path.join(ROOT, e["path"]), encoding="utf-8", errors="replace"
+        ) as f:
             text = norm(f.read())
     except OSError:
         continue
     for slug, tgt in slug_index.items():
         if slug in text:
-            add_edge(e["moduleId"], tgt["moduleId"], "agent-references",
-                     {"mentionIn": e["path"]})
+            add_edge(
+                e["moduleId"],
+                tgt["moduleId"],
+                "agent-references",
+                {"mentionIn": e["path"]},
+            )
 
 # course -> module coverage edges (academy family keyword coverage)
 for e in entries:
@@ -1405,10 +2132,10 @@ for e in entries:
     fam = e["name"].split("/")[0]
     kws = ACADEMY_FAMILY_MAP.get(fam, [])
     for tgt in entries:
-        if tgt["kind"] in ("service-app", "module", "python-component") and \
-           any(kw in tgt["slug"] for kw in kws):
-            add_edge(e["moduleId"], tgt["moduleId"], "academy-covers",
-                     {"family": fam})
+        if tgt["kind"] in ("service-app", "module", "python-component") and any(
+            kw in tgt["slug"] for kw in kws
+        ):
+            add_edge(e["moduleId"], tgt["moduleId"], "academy-covers", {"family": fam})
 
 # ---------------------------------------------------------------------------
 # Documentation remediation — generated module cards.
@@ -1422,10 +2149,19 @@ for e in entries:
 
 DOC_DIR = os.path.join(OUT, "module_docs")
 os.makedirs(DOC_DIR, exist_ok=True)
-CARD_KINDS = {"module", "service-app", "fleet-agent", "helm-chart", "runbook",
-              "infrastructure-package", "test-project", "academy-course",
-              "agent-skill", "platform-config"}
-gen_doc_files = {}   # fname -> writer(entry list)
+CARD_KINDS = {
+    "module",
+    "service-app",
+    "fleet-agent",
+    "helm-chart",
+    "runbook",
+    "infrastructure-package",
+    "test-project",
+    "academy-course",
+    "agent-skill",
+    "platform-config",
+}
+gen_doc_files = {}  # fname -> writer(entry list)
 
 for e in entries:
     if e["kind"] in CARD_KINDS:
@@ -1434,14 +2170,14 @@ for e in entries:
         if "DOCUMENTED" not in e["states"]:
             e["states"] = sorted(set(e["states"]) | {"DOCUMENTED"})
             e["evidence"]["DOCUMENTED"] = {
-                "generatedDoc": f"estate/module_docs/{fname}"}
+                "generatedDoc": f"estate/module_docs/{fname}"
+            }
 
 pkg_groups = defaultdict(list)
 for e in entries:
     if e["kind"] == "python-component":
         parts = e["path"].split("/")
-        pkg = "/".join(parts[:2]) if len(parts) > 2 \
-            else "korenet_infrastructure/_root"
+        pkg = "/".join(parts[:2]) if len(parts) > 2 else "korenet_infrastructure/_root"
         pkg_groups[pkg].append(e)
 for pkg, members in sorted(pkg_groups.items()):
     fname = f"package--{norm(pkg)}.md".replace("/", "_")
@@ -1450,7 +2186,8 @@ for pkg, members in sorted(pkg_groups.items()):
         if "DOCUMENTED" not in m["states"]:
             m["states"] = sorted(set(m["states"]) | {"DOCUMENTED"})
             m["evidence"]["DOCUMENTED"] = {
-                "generatedPackageDoc": f"estate/module_docs/{fname}"}
+                "generatedPackageDoc": f"estate/module_docs/{fname}"
+            }
 
 script_entries = [e for e in entries if e["kind"] == "utility-script"]
 if script_entries:
@@ -1459,42 +2196,97 @@ if script_entries:
         if "DOCUMENTED" not in m["states"]:
             m["states"] = sorted(set(m["states"]) | {"DOCUMENTED"})
             m["evidence"]["DOCUMENTED"] = {
-                "generatedIndexDoc": "estate/module_docs/index--utility-scripts.md"}
+                "generatedIndexDoc": "estate/module_docs/index--utility-scripts.md"
+            }
 
 # ---------------------------------------------------------------------------
 # Truth-state rollups, completion matrix, gaps
 # ---------------------------------------------------------------------------
 
-MATRIX_COLS = ["source", "build", "deployConfig", "deployed", "connected",
-               "tests", "docs", "academy", "exam", "certification",
-               "observable", "secured", "audit", "ci", "omegaFull", "omegaFinal"]
+MATRIX_COLS = [
+    "source",
+    "build",
+    "deployConfig",
+    "deployed",
+    "connected",
+    "tests",
+    "docs",
+    "academy",
+    "exam",
+    "certification",
+    "observable",
+    "secured",
+    "audit",
+    "ci",
+    "omegaFull",
+    "omegaFinal",
+]
 
 # Applicability is kind-aware: a library .py has no standalone deployment,
 # CI or connectivity surface — requiring one would be a misclassification,
 # not a gap. Structural units (module/service/agent/chart/runbook) keep the
 # full obligation set.
 APPLICABLE = {
-    "python-component":      ["source", "build", "docs", "academy", "exam",
-                              "certification", "audit", "omegaFull", "omegaFinal"],
-    "utility-script":        ["source", "build", "docs", "audit",
-                              "omegaFull", "omegaFinal"],
-    "artifact-bundle":       ["source", "docs", "audit", "omegaFull", "omegaFinal"],
-    "academy-course":        ["source", "docs", "audit", "omegaFull", "omegaFinal"],
-    "agent-skill":           ["source", "docs", "omegaFull", "omegaFinal"],
-    "test-project":          ["source", "docs", "audit", "omegaFull", "omegaFinal"],
-    "platform-config":       ["source", "docs", "audit", "omegaFull", "omegaFinal"],
+    "python-component": [
+        "source",
+        "build",
+        "docs",
+        "academy",
+        "exam",
+        "certification",
+        "audit",
+        "omegaFull",
+        "omegaFinal",
+    ],
+    "utility-script": ["source", "build", "docs", "audit", "omegaFull", "omegaFinal"],
+    "artifact-bundle": ["source", "docs", "audit", "omegaFull", "omegaFinal"],
+    "academy-course": ["source", "docs", "audit", "omegaFull", "omegaFinal"],
+    "agent-skill": ["source", "docs", "omegaFull", "omegaFinal"],
+    "test-project": ["source", "docs", "audit", "omegaFull", "omegaFinal"],
+    "platform-config": ["source", "docs", "audit", "omegaFull", "omegaFinal"],
     "infrastructure-package": ["source", "docs", "audit", "omegaFull", "omegaFinal"],
-    "helm-chart":            ["source", "build", "deployConfig", "docs", "audit",
-                              "ci", "academy", "omegaFull", "omegaFinal"],
-    "runbook":               ["source", "docs", "audit", "secured", "academy",
-                              "omegaFull", "omegaFinal"],
-    "fleet-agent":           ["source", "docs", "deployed", "audit", "secured",
-                              "academy", "omegaFull", "omegaFinal"],
+    "helm-chart": [
+        "source",
+        "build",
+        "deployConfig",
+        "docs",
+        "audit",
+        "ci",
+        "academy",
+        "omegaFull",
+        "omegaFinal",
+    ],
+    "runbook": [
+        "source",
+        "docs",
+        "audit",
+        "secured",
+        "academy",
+        "omegaFull",
+        "omegaFinal",
+    ],
+    "fleet-agent": [
+        "source",
+        "docs",
+        "deployed",
+        "audit",
+        "secured",
+        "academy",
+        "omegaFull",
+        "omegaFinal",
+    ],
 }
 # Kinds where "audit" requires deep OMEGAFINAL-LIBRARY indexing rather than
 # existence verification — these are the units an auditor actually walks.
-DEEP_AUDIT_KINDS = {"module", "service-app", "fleet-agent", "helm-chart",
-                    "runbook", "infrastructure-package"}
+DEEP_AUDIT_KINDS = {
+    "module",
+    "service-app",
+    "fleet-agent",
+    "helm-chart",
+    "runbook",
+    "infrastructure-package",
+}
+
 
 def matrix_row(e):
     st = set(e["states"])
@@ -1504,40 +2296,40 @@ def matrix_row(e):
         # those obligations attach to the containing project/assembly.
         # 'deployed' stays: file units (agent manifests, charts) can be
         # observed in the workload inventory.
-        applicable = [c for c in applicable
-                      if c not in ("tests", "deployConfig")]
+        applicable = [c for c in applicable if c not in ("tests", "deployConfig")]
     elif e["kind"] in ("module", "service-app") and not e.get("hasEntrypoint"):
         # a class-library dir with no executable entrypoint isn't a
         # deployable artifact — deployConfig/deployed don't apply to it.
         # Nor does 'connected': a library's only interface is in-process
         # calls from its consumers — connectivity is a property of
         # executable units, not class libraries.
-        applicable = [c for c in applicable
-                      if c not in ("deployConfig", "deployed", "connected")]
+        applicable = [
+            c for c in applicable if c not in ("deployConfig", "deployed", "connected")
+        ]
     if e.get("contractLib"):
         # Interface/DTO-only unit — nothing executes, so nothing connects.
         applicable = [c for c in applicable if c != "connected"]
     if e.get("contractLib") and not any(
-            f.lower().endswith(".cs") for f in e.get("contractFiles", [])):
+        f.lower().endswith(".cs") for f in e.get("contractFiles", [])
+    ):
         # Pure IDL/DDL (.proto/.sql) contract dir — schema files cannot
         # emit telemetry or enforce auth; all signal obligations N/A.
-        applicable = [c for c in applicable
-                      if c not in ("observable", "secured")]
+        applicable = [c for c in applicable if c not in ("observable", "secured")]
     if e["path"] == "estate":
         # Build-time generator/audit tooling, not a deployed runtime —
         # telemetry and request-auth obligations attach to the services the
         # estate describes, not to the generator itself.
-        applicable = [c for c in applicable
-                      if c not in ("observable", "secured")]
+        applicable = [c for c in applicable if c not in ("observable", "secured")]
     if e["kind"] in ("module", "service-app") and not e.get("realSrc"):
         # Deploy-config wrapper / contract-only dir with no instrumentable
         # source — signal obligations attach to the app unit that builds
         # the image, not to this wrapper. Deploy obligations stay.
-        applicable = [c for c in applicable
-                      if c not in ("connected", "observable", "secured")]
-    audit_ok = ("AUDIT_INDEXED" in st or
-                (e["kind"] not in DEEP_AUDIT_KINDS
-                 and "AUDIT_EXISTENCE_VERIFIED" in st))
+        applicable = [
+            c for c in applicable if c not in ("connected", "observable", "secured")
+        ]
+    audit_ok = "AUDIT_INDEXED" in st or (
+        e["kind"] not in DEEP_AUDIT_KINDS and "AUDIT_EXISTENCE_VERIFIED" in st
+    )
     row = {
         "source": "SOURCE_VERIFIED" in st or e["files"] > 0,
         "build": "BUILDABLE" in st or "SYNTAX_VERIFIED" in st,
@@ -1547,7 +2339,7 @@ def matrix_row(e):
         "tests": "TEST_ARTIFACTS_PRESENT" in st or bool(e.get("_testsLinked")),
         "docs": "DOCUMENTED" in st,
         "academy": "ACADEMY_COVERED" in st,
-        "exam": "ACADEMY_COVERED" in st,   # every covered family ships 04-mock-exam.md
+        "exam": "ACADEMY_COVERED" in st,  # every covered family ships 04-mock-exam.md
         "certification": "CERTIFICATION_COVERED" in st,
         "observable": "OBSERVABLE" in st,
         "secured": "SECURED" in st,
@@ -1560,28 +2352,50 @@ def matrix_row(e):
     score = sum(1 for c in applicable if row.get(c)) / max(len(applicable), 1)
     return row, applicable, round(score * 100, 1)
 
+
 gaps = []
 for e in entries:
     row, applicable, score = matrix_row(e)
     e["completionPct"] = score
     e["matrixApplicable"] = applicable
     if e["evidence"].get("SYNTAX_ERRORS"):
-        gaps.append({
-            "moduleId": e["moduleId"], "name": e["name"], "kind": e["kind"],
-            "gap": "syntax-error", "severity": "critical", "path": e["path"],
-            "detail": e["evidence"]["SYNTAX_ERRORS"],
-        })
+        gaps.append(
+            {
+                "moduleId": e["moduleId"],
+                "name": e["name"],
+                "kind": e["kind"],
+                "gap": "syntax-error",
+                "severity": "critical",
+                "path": e["path"],
+                "detail": e["evidence"]["SYNTAX_ERRORS"],
+            }
+        )
     for col in applicable:
         if not row.get(col):
-            sev = {"tests": "high", "docs": "medium", "deployed": "medium",
-                   "deployConfig": "high", "audit": "medium",
-                   "academy": "low", "ci": "low", "observable": "medium",
-                   "secured": "high", "connected": "medium",
-                   "build": "high", "source": "critical"}.get(col, "low")
-            gaps.append({
-                "moduleId": e["moduleId"], "name": e["name"], "kind": e["kind"],
-                "gap": f"missing-{col}", "severity": sev, "path": e["path"],
-            })
+            sev = {
+                "tests": "high",
+                "docs": "medium",
+                "deployed": "medium",
+                "deployConfig": "high",
+                "audit": "medium",
+                "academy": "low",
+                "ci": "low",
+                "observable": "medium",
+                "secured": "high",
+                "connected": "medium",
+                "build": "high",
+                "source": "critical",
+            }.get(col, "low")
+            gaps.append(
+                {
+                    "moduleId": e["moduleId"],
+                    "name": e["name"],
+                    "kind": e["kind"],
+                    "gap": f"missing-{col}",
+                    "severity": sev,
+                    "path": e["path"],
+                }
+            )
 
 state_counts = defaultdict(int)
 for e in entries:
@@ -1600,8 +2414,9 @@ families_declared = [f for f, _ in FAMILY_RULES]
 families_found = {e["family"] for e in entries if e["family"]}
 families_concept = [f for f in families_declared if f not in families_found]
 
-avg_completion = round(sum(e["completionPct"] for e in entries)
-                       / max(len(entries), 1), 1)
+avg_completion = round(
+    sum(e["completionPct"] for e in entries) / max(len(entries), 1), 1
+)
 
 # ---------------------------------------------------------------------------
 # Academy catalogs
@@ -1614,38 +2429,52 @@ LEVEL_TITLES = {
     "architect": "Advanced Professional / Architect",
     "sovereign-auditor": "Master Architect / Sovereign Auditor",
 }
-LEVEL_NUM = {"associate": 1, "engineer": 2, "practitioner": 3,
-             "architect": 5, "sovereign-auditor": 6}
+LEVEL_NUM = {
+    "associate": 1,
+    "engineer": 2,
+    "practitioner": 3,
+    "architect": 5,
+    "sovereign-auditor": 6,
+}
 
 courses = []
 exams = []
 for cp, artifacts in sorted(course_parts.items()):
     fam, level = cp.split("/", 1)
     course_id = f"KAC-{norm(fam).upper().replace('-', '')}-{norm(level).upper()}"
-    courses.append({
-        "courseId": course_id, "family": fam, "level": level,
-        "levelNum": LEVEL_NUM.get(level, 0),
-        "title": f"{fam.replace('-', ' ').title()} — {LEVEL_TITLES.get(level, level)}",
-        "path": f"docs/whitepapers/courses/kore-academy/{cp}",
-        "artifacts": sorted(artifacts),
-        "artifactCoverage": {
-            "syllabus": any("syllabus" in a for a in artifacts),
-            "handbook": any("handbook" in a for a in artifacts),
-            "labRunbook": any("lab" in a for a in artifacts),
-            "mockExam": any("mock" in a for a in artifacts),
-            "caseScenarios": any("scenario" in a for a in artifacts),
-            "instructorGuide": any("instructor" in a for a in artifacts),
-        },
-        "state": "COURSE_PACKAGE_PRESENT",
-    })
+    courses.append(
+        {
+            "courseId": course_id,
+            "family": fam,
+            "level": level,
+            "levelNum": LEVEL_NUM.get(level, 0),
+            "title": f"{fam.replace('-', ' ').title()} — {LEVEL_TITLES.get(level, level)}",
+            "path": f"docs/whitepapers/courses/kore-academy/{cp}",
+            "artifacts": sorted(artifacts),
+            "artifactCoverage": {
+                "syllabus": any("syllabus" in a for a in artifacts),
+                "handbook": any("handbook" in a for a in artifacts),
+                "labRunbook": any("lab" in a for a in artifacts),
+                "mockExam": any("mock" in a for a in artifacts),
+                "caseScenarios": any("scenario" in a for a in artifacts),
+                "instructorGuide": any("instructor" in a for a in artifacts),
+            },
+            "state": "COURSE_PACKAGE_PRESENT",
+        }
+    )
     for a in artifacts:
         if "mock" in a:
-            exams.append({
-                "examId": f"{course_id}-MOCK",
-                "courseId": course_id, "family": fam, "level": level,
-                "type": "mock-exam", "artifact": f"{cp}/{a}",
-                "state": "EXAM_ARTIFACT_PRESENT",
-            })
+            exams.append(
+                {
+                    "examId": f"{course_id}-MOCK",
+                    "courseId": course_id,
+                    "family": fam,
+                    "level": level,
+                    "type": "mock-exam",
+                    "artifact": f"{cp}/{a}",
+                    "state": "EXAM_ARTIFACT_PRESENT",
+                }
+            )
 
 certifications = []
 # Capstone family is excluded: its levels (master-architect, quantum-
@@ -1654,52 +2483,76 @@ certifications = []
 for fam in sorted({c["family"] for c in courses if c["level"] in LEVEL_NUM}):
     for level, lnum in LEVEL_NUM.items():
         cid = f"KCERT-{norm(fam).upper().replace('-', '')}-L{lnum}"
-        course = next((c for c in courses
-                       if c["family"] == fam and c["level"] == level), None)
-        certifications.append({
-            "certificationId": cid, "family": fam,
-            "level": level, "levelNum": lnum,
-            "title": f"KoreNet Certified {fam.replace('-', ' ').title()} "
-                     f"{LEVEL_TITLES.get(level, level)}",
-            "courseId": course["courseId"] if course else None,
-            "examId": f"{course['courseId']}-MOCK" if course else None,
-            "state": ("CERTIFICATION_TRACK_DEFINED" if course
-                      else "COURSE_MISSING"),
-            "credentialService": "services/korecert (implemented; issuance "
-                                 "evidence not yet audited)",
-        })
+        course = next(
+            (c for c in courses if c["family"] == fam and c["level"] == level), None
+        )
+        certifications.append(
+            {
+                "certificationId": cid,
+                "family": fam,
+                "level": level,
+                "levelNum": lnum,
+                "title": f"KoreNet Certified {fam.replace('-', ' ').title()} "
+                f"{LEVEL_TITLES.get(level, level)}",
+                "courseId": course["courseId"] if course else None,
+                "examId": f"{course['courseId']}-MOCK" if course else None,
+                "state": (
+                    "CERTIFICATION_TRACK_DEFINED" if course else "COURSE_MISSING"
+                ),
+                "credentialService": "services/korecert (implemented; issuance "
+                "evidence not yet audited)",
+            }
+        )
+
+
 def _capstone_cert(cert_id, level, lnum, title, prerequisites):
     course_id = f"KAC-CAPSTONE-{norm(level).upper()}"
     course = next((c for c in courses if c["courseId"] == course_id), None)
     return {
-        "certificationId": cert_id, "family": "korenet",
-        "level": level, "levelNum": lnum, "title": title,
+        "certificationId": cert_id,
+        "family": "korenet",
+        "level": level,
+        "levelNum": lnum,
+        "title": title,
         "courseId": course["courseId"] if course else None,
         "examId": f"{course['courseId']}-MOCK" if course else None,
         "capstone": True,
         "prerequisites": prerequisites,
-        "state": ("CAPSTONE_TRACK_DEFINED" if course
-                  else "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"),
+        "state": (
+            "CAPSTONE_TRACK_DEFINED"
+            if course
+            else "CAPSTONE_PATH_DEFINED_CONTENT_PENDING"
+        ),
         "credentialService": "services/korecert (implemented; issuance "
-                             "evidence not yet audited)",
+        "evidence not yet audited)",
     }
 
 
 certifications += [
     _capstone_cert(
-        "KCERT-MASTER-ARCHITECT", "master-architect", 6,
+        "KCERT-MASTER-ARCHITECT",
+        "master-architect",
+        6,
         "KoreNet Master Architect",
-        ["Architect credential (KN-X-*) on any Kore Academy track",
-         "48 months aggregate sovereign operating experience",
-         "Ratified sovereign design document on record",
-         "Board nomination with seconding officer"]),
+        [
+            "Architect credential (KN-X-*) on any Kore Academy track",
+            "48 months aggregate sovereign operating experience",
+            "Ratified sovereign design document on record",
+            "Board nomination with seconding officer",
+        ],
+    ),
     _capstone_cert(
-        "KCERT-MASTER-QSG-ARCHITECT", "quantum-sovereign-global", 7,
+        "KCERT-MASTER-QSG-ARCHITECT",
+        "quantum-sovereign-global",
+        7,
         "KoreNet Master Quantum Sovereign Global Architect",
-        ["KCERT-MASTER-ARCHITECT",
-         "60 months aggregate sovereign operating experience",
-         "Board nomination with two seconding officers",
-         "Ratified system-of-systems design on record"]),
+        [
+            "KCERT-MASTER-ARCHITECT",
+            "60 months aggregate sovereign operating experience",
+            "Board nomination with two seconding officers",
+            "Ratified system-of-systems design on record",
+        ],
+    ),
 ]
 
 # ---------------------------------------------------------------------------
@@ -1718,18 +2571,24 @@ for c in certifications:
 for fam, cs in by_fam.items():
     rungs = sorted(cs, key=lambda c: c["levelNum"])
     for lower, higher in zip(rungs, rungs[1:]):
-        cert_edges.append({
-            "from": lower["certificationId"],
-            "to": higher["certificationId"],
-            "rel": "requires",
-        })
+        cert_edges.append(
+            {
+                "from": lower["certificationId"],
+                "to": higher["certificationId"],
+                "rel": "requires",
+            }
+        )
 for c in certifications:
     if c["certificationId"] == "KCERT-MASTER-ARCHITECT":
         for a in certifications:
             if a["level"] == "architect" and not a.get("capstone"):
-                cert_edges.append({"from": a["certificationId"],
-                                   "to": c["certificationId"],
-                                   "rel": "requires_any"})
+                cert_edges.append(
+                    {
+                        "from": a["certificationId"],
+                        "to": c["certificationId"],
+                        "rel": "requires_any",
+                    }
+                )
 
 rel_counts = defaultdict(int)
 for e in cert_edges:
@@ -1743,17 +2602,23 @@ cert_graph = {
         "edges": len(cert_edges),
         "relTypes": dict(sorted(rel_counts.items())),
     },
-    "nodes": [{
-        "certificationId": c["certificationId"], "family": c["family"],
-        "level": c["level"], "levelNum": c["levelNum"],
-        "capstone": bool(c.get("capstone")),
-    } for c in certifications],
+    "nodes": [
+        {
+            "certificationId": c["certificationId"],
+            "family": c["family"],
+            "level": c["level"],
+            "levelNum": c["levelNum"],
+            "capstone": bool(c.get("capstone")),
+        }
+        for c in certifications
+    ],
     "edges": cert_edges,
 }
 
 # ---------------------------------------------------------------------------
 # OmegaFull / OmegaFinal manifests
 # ---------------------------------------------------------------------------
+
 
 def convergence(e):
     st = set(e["states"])
@@ -1771,13 +2636,19 @@ def convergence(e):
         # Importable components execute inside their hosting services — they
         # are wired into the runtime fabric, not indexed-only knowledge.
         return "runtime-integrated — importable module wired via hosting services"
-    if e["kind"] in ("academy-course", "artifact-bundle", "utility-script",
-                     "platform-config"):
+    if e["kind"] in (
+        "academy-course",
+        "artifact-bundle",
+        "utility-script",
+        "platform-config",
+    ):
         return "indexed-only (knowledge/evidence surface; never executed)"
     return "indexed-only"
 
+
 for e in entries:
     e["omegaFinalMechanism"] = convergence(e)
+
 
 # Write the generated module cards now that completionPct + mechanism exist.
 def _doc_card(e):
@@ -1813,102 +2684,143 @@ See `estate/korenet_module_registry.json` → `{e['moduleId']}` for the full
 evidence map backing every truth state above.
 """
 
+
 for fname, (mode, members) in gen_doc_files.items():
     if mode == "card":
         content = _doc_card(members[0])
     elif mode == "package":
-        pkg = members[0]["path"].rsplit("/", 1)[0] if "/" in members[0]["path"] \
+        pkg = (
+            members[0]["path"].rsplit("/", 1)[0]
+            if "/" in members[0]["path"]
             else "korenet_infrastructure"
-        lines = [f"# {pkg}",
-                 f"> GENERATED package card — {NOW}. Covers {len(members)} "
-                 "python components in this package.\n",
-                 "| Module ID | Component | States |",
-                 "|---|---|---|"]
+        )
+        lines = [
+            f"# {pkg}",
+            f"> GENERATED package card — {NOW}. Covers {len(members)} "
+            "python components in this package.\n",
+            "| Module ID | Component | States |",
+            "|---|---|---|",
+        ]
         for m in members:
-            lines.append(f"| {m['moduleId']} | `{m['name']}` | "
-                         f"{', '.join(m['states'][:6])} |")
+            lines.append(
+                f"| {m['moduleId']} | `{m['name']}` | "
+                f"{', '.join(m['states'][:6])} |"
+            )
         content = "\n".join(lines) + "\n"
     else:  # script-index
-        lines = ["# Root Utility Scripts",
-                 f"> GENERATED index — {NOW}. {len(members)} loose scripts "
-                 "at repo root, catalogued as utility-script units.\n",
-                 "| Module ID | Script | Syntax |",
-                 "|---|---|---|"]
+        lines = [
+            "# Root Utility Scripts",
+            f"> GENERATED index — {NOW}. {len(members)} loose scripts "
+            "at repo root, catalogued as utility-script units.\n",
+            "| Module ID | Script | Syntax |",
+            "|---|---|---|",
+        ]
         for m in members:
-            sv = ("verified" if "SYNTAX_VERIFIED" in m["states"]
-                  else "ERROR" if "SYNTAX_ERRORS" in m["evidence"] else "n/a")
+            sv = (
+                "verified"
+                if "SYNTAX_VERIFIED" in m["states"]
+                else "ERROR" if "SYNTAX_ERRORS" in m["evidence"] else "n/a"
+            )
             lines.append(f"| {m['moduleId']} | `{m['name']}` | {sv} |")
         content = "\n".join(lines) + "\n"
-    with open(os.path.join(DOC_DIR, fname), "w", encoding="utf-8") as f:
-        f.write(content)
+    _write_if_changed(os.path.join(DOC_DIR, fname), content)
 
 omega_full = {
     "schema": "korenet.omegafull-capability-manifest/v1",
     "generated": NOW,
     "definition": "OmegaFull = complete functional capability estate index; "
-                  "every catalogued unit is fanned in regardless of runtime state.",
+    "every catalogued unit is fanned in regardless of runtime state.",
     "counts": {
         "totalCapabilities": len(entries),
         "byKind": dict(sorted(kind_counts.items())),
         "byCategory": dict(sorted(cat_counts.items())),
         "byFamily": dict(sorted(fam_counts.items())),
     },
-    "capabilities": [{
-        "moduleId": e["moduleId"], "name": e["name"], "kind": e["kind"],
-        "category": e["category"], "family": e["family"], "path": e["path"],
-        "states": e["states"],
-    } for e in entries],
+    "capabilities": [
+        {
+            "moduleId": e["moduleId"],
+            "name": e["name"],
+            "kind": e["kind"],
+            "category": e["category"],
+            "family": e["family"],
+            "path": e["path"],
+            "states": e["states"],
+        }
+        for e in entries
+    ],
 }
 
 omega_final = {
     "schema": "korenet.omegafinal-convergence-manifest/v1",
     "generated": NOW,
     "definition": "OmegaFinal = orchestration/intelligence layer. Runtime-"
-                  "orchestrated units carry a deployment/agent/runbook "
-                  "mechanism; importable components are runtime-integrated "
-                  "through their hosting services (wired, fanned out, "
-                  "validated and monitored); documentation, evidence and "
-                  "learning units are indexed-only (available to OmegaFinal, "
-                  "never executed).",
+    "orchestrated units carry a deployment/agent/runbook "
+    "mechanism; importable components are runtime-integrated "
+    "through their hosting services (wired, fanned out, "
+    "validated and monitored); documentation, evidence and "
+    "learning units are indexed-only (available to OmegaFinal, "
+    "never executed).",
     "counts": {
         "totalConverged": len(entries),
         # Disjoint classification: indexed-only units are never counted as
         # runtime (the old substring test double-counted them).
         "runtimeOrchestrated": sum(
-            1 for e in entries
+            1
+            for e in entries
             if "indexed-only" not in e["omegaFinalMechanism"]
-            and any(tok in e["omegaFinalMechanism"]
-                    for tok in ("deploy", "workload", "runtime"))),
-        "indexedOnly": sum(1 for e in entries
-                           if "indexed-only" in e["omegaFinalMechanism"]),
+            and any(
+                tok in e["omegaFinalMechanism"]
+                for tok in ("deploy", "workload", "runtime")
+            )
+        ),
+        "indexedOnly": sum(
+            1 for e in entries if "indexed-only" in e["omegaFinalMechanism"]
+        ),
         "unclassified": sum(
-            1 for e in entries
+            1
+            for e in entries
             if "indexed-only" not in e["omegaFinalMechanism"]
-            and not any(tok in e["omegaFinalMechanism"]
-                        for tok in ("deploy", "workload", "runtime"))),
+            and not any(
+                tok in e["omegaFinalMechanism"]
+                for tok in ("deploy", "workload", "runtime")
+            )
+        ),
         "deployedObserved": state_counts.get("DEPLOYED", 0),
     },
-    "mechanisms": dict(sorted(
-        defaultdict(int, {m: sum(1 for e in entries
-                                 if e["omegaFinalMechanism"] == m)
-                          for m in {e["omegaFinalMechanism"]
-                                    for e in entries}}).items())),
-    "convergence": [{
-        "moduleId": e["moduleId"], "name": e["name"],
-        "mechanism": e["omegaFinalMechanism"],
-        "deployed": "DEPLOYED" in e["states"],
-    } for e in entries],
+    "mechanisms": dict(
+        sorted(
+            defaultdict(
+                int,
+                {
+                    m: sum(1 for e in entries if e["omegaFinalMechanism"] == m)
+                    for m in {e["omegaFinalMechanism"] for e in entries}
+                },
+            ).items()
+        )
+    ),
+    "convergence": [
+        {
+            "moduleId": e["moduleId"],
+            "name": e["name"],
+            "mechanism": e["omegaFinalMechanism"],
+            "deployed": "DEPLOYED" in e["states"],
+        }
+        for e in entries
+    ],
 }
 
 # ---------------------------------------------------------------------------
 # Master Quantum Sovereign Global Audit — re-verify evidence on disk
 # ---------------------------------------------------------------------------
 
-audit_checks = {"evidenceRefsVerified": 0, "evidenceRefsFailed": 0,
-                "stateAssertionsUnsupported": []}
+audit_checks = {
+    "evidenceRefsVerified": 0,
+    "evidenceRefsFailed": 0,
+    "stateAssertionsUnsupported": [],
+}
 for e in entries:
     for state, ev in e["evidence"].items():
-        for val in (ev if isinstance(ev, list) else [ev]):
+        for val in ev if isinstance(ev, list) else [ev]:
             if isinstance(val, str):
                 p = os.path.join(ROOT, val)
                 if os.path.exists(p):
@@ -1916,25 +2828,38 @@ for e in entries:
                 elif val.startswith(("services/", "config/", ".github")):
                     audit_checks["evidenceRefsFailed"] += 1
                     audit_checks["stateAssertionsUnsupported"].append(
-                        {"moduleId": e["moduleId"], "state": state, "ref": val})
+                        {"moduleId": e["moduleId"], "state": state, "ref": val}
+                    )
     # every registry path must exist
     if not os.path.exists(os.path.join(ROOT, e["path"])):
         audit_checks["stateAssertionsUnsupported"].append(
-            {"moduleId": e["moduleId"], "state": "DISCOVERED",
-             "ref": e["path"], "note": "registry path missing on disk"})
+            {
+                "moduleId": e["moduleId"],
+                "state": "DISCOVERED",
+                "ref": e["path"],
+                "note": "registry path missing on disk",
+            }
+        )
 
 audit = {
     "schema": "korenet.master-quantum-sovereign-global-audit/v1",
     "generated": NOW,
     "method": "Independent re-verification: every evidence path emitted by "
-              "the registry was re-checked on disk; states are only honoured "
-              "where evidence exists. PRODUCTION_VERIFIED is never "
-              "self-asserted — it requires external sign-off.",
+    "the registry was re-checked on disk; states are only honoured "
+    "where evidence exists. PRODUCTION_VERIFIED is never "
+    "self-asserted — it requires external sign-off.",
     "reconciliation": {
-        "Existence": {"checked": len(entries),
-                      "verified": len(entries)
-                      - len([f for f in audit_checks["stateAssertionsUnsupported"]
-                             if f.get("state") == "DISCOVERED"])},
+        "Existence": {
+            "checked": len(entries),
+            "verified": len(entries)
+            - len(
+                [
+                    f
+                    for f in audit_checks["stateAssertionsUnsupported"]
+                    if f.get("state") == "DISCOVERED"
+                ]
+            ),
+        },
         "Source": state_counts.get("SOURCE_VERIFIED", 0),
         "Deployment": {
             "deployConfigPresent": state_counts.get("DEPLOY_CONFIG_PRESENT", 0),
@@ -1942,20 +2867,27 @@ audit = {
             "readyReplicasObserved": state_counts.get("READY_REPLICAS_OBSERVED", 0),
         },
         "Integration": {"connectedSignal": state_counts.get("CONNECTED", 0)},
-        "Health": {"readyReplicasObserved":
-                   state_counts.get("READY_REPLICAS_OBSERVED", 0)},
+        "Health": {
+            "readyReplicasObserved": state_counts.get("READY_REPLICAS_OBSERVED", 0)
+        },
         "Security": {"securedSignal": state_counts.get("SECURED", 0)},
-        "Testing": {"testArtifactsPresent":
-                    state_counts.get("TEST_ARTIFACTS_PRESENT", 0)},
-        "Build": {"buildableManifests": state_counts.get("BUILDABLE", 0),
-                  "syntaxVerified": state_counts.get("SYNTAX_VERIFIED", 0),
-                  "pythonFilesChecked": len(syntax_results),
-                  "pythonFilesFailed": len(syntax_fail)},
-        "Documentation": {"documented": state_counts.get("DOCUMENTED", 0),
-                          "generatedModuleDocs": len(gen_doc_files)},
+        "Testing": {
+            "testArtifactsPresent": state_counts.get("TEST_ARTIFACTS_PRESENT", 0)
+        },
+        "Build": {
+            "buildableManifests": state_counts.get("BUILDABLE", 0),
+            "syntaxVerified": state_counts.get("SYNTAX_VERIFIED", 0),
+            "pythonFilesChecked": len(syntax_results),
+            "pythonFilesFailed": len(syntax_fail),
+        },
+        "Documentation": {
+            "documented": state_counts.get("DOCUMENTED", 0),
+            "generatedModuleDocs": len(gen_doc_files),
+        },
         "Academy": {"academyCovered": state_counts.get("ACADEMY_COVERED", 0)},
-        "Certification": {"certificationCovered":
-                          state_counts.get("CERTIFICATION_COVERED", 0)},
+        "Certification": {
+            "certificationCovered": state_counts.get("CERTIFICATION_COVERED", 0)
+        },
         "OmegaFull": state_counts.get("OMEGA_FULL", 0),
         "OmegaFinal": state_counts.get("OMEGA_FINAL", 0),
     },
@@ -1964,21 +2896,27 @@ audit = {
     "syntaxFailures": dict(list(syntax_fail.items())[:200]),
     "syntaxFailureCount": len(syntax_fail),
     "coveragePct": {
-        "documentation": round(100 * state_counts.get("DOCUMENTED", 0)
-                               / max(len(entries), 1), 1),
-        "academy": round(100 * state_counts.get("ACADEMY_COVERED", 0)
-                         / max(len(entries), 1), 1),
-        "tests": round(100 * state_counts.get("TEST_ARTIFACTS_PRESENT", 0)
-                       / max(len(entries), 1), 1),
-        "deployedObserved": round(100 * state_counts.get("DEPLOYED", 0)
-                                  / max(len(entries), 1), 1),
-        "auditIndexed": round(100 * state_counts.get("AUDIT_INDEXED", 0)
-                              / max(len(entries), 1), 1),
+        "documentation": round(
+            100 * state_counts.get("DOCUMENTED", 0) / max(len(entries), 1), 1
+        ),
+        "academy": round(
+            100 * state_counts.get("ACADEMY_COVERED", 0) / max(len(entries), 1), 1
+        ),
+        "tests": round(
+            100 * state_counts.get("TEST_ARTIFACTS_PRESENT", 0) / max(len(entries), 1),
+            1,
+        ),
+        "deployedObserved": round(
+            100 * state_counts.get("DEPLOYED", 0) / max(len(entries), 1), 1
+        ),
+        "auditIndexed": round(
+            100 * state_counts.get("AUDIT_INDEXED", 0) / max(len(entries), 1), 1
+        ),
     },
     "note": "No unit may mark itself COMPLETE on metadata alone. States "
-            "above reflect evidence found on disk or in the live-observed "
-            "K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: "
-            "0 by policy — requires external verification pass.",
+    "above reflect evidence found on disk or in the live-observed "
+    "K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: "
+    "0 by policy — requires external verification pass.",
 }
 
 # ---------------------------------------------------------------------------
@@ -1988,7 +2926,7 @@ audit = {
 registry = {
     "schema": "korenet.universal-module-registry/v1",
     "generated": NOW,
-    "root": ROOT,
+    "root": ".",
     "policy": {
         "truthStates": sorted(state_counts),
         "deployedMeans": "observed in live K8s inventory snapshot only",
@@ -2010,12 +2948,26 @@ graph = {
     "schema": "korenet.capability-dependency-graph/v1",
     "generated": NOW,
     "counts": {"nodes": len(entries), "edges": len(edges)},
-    "edgeTypes": dict(sorted(
-        defaultdict(int, {r: sum(1 for e in edges if e["rel"] == r)
-                          for r in {e["rel"] for e in edges}}).items())),
-    "nodes": [{"moduleId": e["moduleId"], "name": e["name"],
-               "kind": e["kind"], "category": e["category"]}
-              for e in entries],
+    "edgeTypes": dict(
+        sorted(
+            defaultdict(
+                int,
+                {
+                    r: sum(1 for e in edges if e["rel"] == r)
+                    for r in {e["rel"] for e in edges}
+                },
+            ).items()
+        )
+    ),
+    "nodes": [
+        {
+            "moduleId": e["moduleId"],
+            "name": e["name"],
+            "kind": e["kind"],
+            "category": e["category"],
+        }
+        for e in entries
+    ],
     "edges": edges,
 }
 
@@ -2023,22 +2975,46 @@ matrix = {
     "schema": "korenet.module-completion-matrix/v1",
     "generated": NOW,
     "columns": MATRIX_COLS,
-    "rows": [{
-        "moduleId": e["moduleId"], "name": e["name"], "kind": e["kind"],
-        "category": e["category"],
-        **{c: (dict(zip(MATRIX_COLS, [
-            ("SOURCE_VERIFIED" in e["states"] or e["files"] > 0),
-            "BUILDABLE" in e["states"], "DEPLOY_CONFIG_PRESENT" in e["states"],
-            "DEPLOYED" in e["states"], "CONNECTED" in e["states"],
-            "TEST_ARTIFACTS_PRESENT" in e["states"], "DOCUMENTED" in e["states"],
-            "ACADEMY_COVERED" in e["states"], "ACADEMY_COVERED" in e["states"],
-            "CERTIFICATION_COVERED" in e["states"], "OBSERVABLE" in e["states"],
-            "SECURED" in e["states"], "AUDIT_INDEXED" in e["states"],
-            "CI_PIPELINE_PRESENT" in e["states"], "OMEGA_FULL" in e["states"],
-            "OMEGA_FINAL" in e["states"]]))[c] if c in e["matrixApplicable"]
-           else None) for c in MATRIX_COLS},
-        "completionPct": e["completionPct"],
-    } for e in entries],
+    "rows": [
+        {
+            "moduleId": e["moduleId"],
+            "name": e["name"],
+            "kind": e["kind"],
+            "category": e["category"],
+            **{
+                c: (
+                    dict(
+                        zip(
+                            MATRIX_COLS,
+                            [
+                                ("SOURCE_VERIFIED" in e["states"] or e["files"] > 0),
+                                "BUILDABLE" in e["states"],
+                                "DEPLOY_CONFIG_PRESENT" in e["states"],
+                                "DEPLOYED" in e["states"],
+                                "CONNECTED" in e["states"],
+                                "TEST_ARTIFACTS_PRESENT" in e["states"],
+                                "DOCUMENTED" in e["states"],
+                                "ACADEMY_COVERED" in e["states"],
+                                "ACADEMY_COVERED" in e["states"],
+                                "CERTIFICATION_COVERED" in e["states"],
+                                "OBSERVABLE" in e["states"],
+                                "SECURED" in e["states"],
+                                "AUDIT_INDEXED" in e["states"],
+                                "CI_PIPELINE_PRESENT" in e["states"],
+                                "OMEGA_FULL" in e["states"],
+                                "OMEGA_FINAL" in e["states"],
+                            ],
+                        )
+                    )[c]
+                    if c in e["matrixApplicable"]
+                    else None
+                )
+                for c in MATRIX_COLS
+            },
+            "completionPct": e["completionPct"],
+        }
+        for e in entries
+    ],
     "aggregate": {
         "modules": len(entries),
         "avgCompletionPct": avg_completion,
@@ -2059,12 +3035,28 @@ gap_register = {
     "generated": NOW,
     "counts": {
         "total": len(gaps),
-        "bySeverity": dict(sorted(
-            defaultdict(int, {s: sum(1 for g in gaps if g["severity"] == s)
-                              for s in {g["severity"] for g in gaps}}).items())),
-        "byGap": dict(sorted(
-            defaultdict(int, {s: sum(1 for g in gaps if g["gap"] == s)
-                              for s in {g["gap"] for g in gaps}}).items())),
+        "bySeverity": dict(
+            sorted(
+                defaultdict(
+                    int,
+                    {
+                        s: sum(1 for g in gaps if g["severity"] == s)
+                        for s in {g["severity"] for g in gaps}
+                    },
+                ).items()
+            )
+        ),
+        "byGap": dict(
+            sorted(
+                defaultdict(
+                    int,
+                    {
+                        s: sum(1 for g in gaps if g["gap"] == s)
+                        for s in {g["gap"] for g in gaps}
+                    },
+                ).items()
+            )
+        ),
     },
     "items": gaps,
 }
@@ -2089,7 +3081,7 @@ estate_manifest = {
         "implemented": sorted(families_found),
         "conceptOrUndetected": families_concept,
         "note": "Families with no discovered implementation are listed as "
-                "concept/undetected — never fabricated as implemented.",
+        "concept/undetected — never fabricated as implemented.",
     },
     "deliverables": {
         "korenet_module_registry": "estate/korenet_module_registry.json",
@@ -2112,14 +3104,23 @@ outputs = {
     "korenet_module_registry.json": registry,
     "korenet_dependency_graph.json": graph,
     "kore_academy_course_catalog.json": {
-        "schema": "korenet.academy-course-catalog/v1", "generated": NOW,
-        "count": len(courses), "courses": courses},
+        "schema": "korenet.academy-course-catalog/v1",
+        "generated": NOW,
+        "count": len(courses),
+        "courses": courses,
+    },
     "kore_academy_exam_catalog.json": {
-        "schema": "korenet.academy-exam-catalog/v1", "generated": NOW,
-        "count": len(exams), "exams": exams},
+        "schema": "korenet.academy-exam-catalog/v1",
+        "generated": NOW,
+        "count": len(exams),
+        "exams": exams,
+    },
     "kore_academy_certification_catalog.json": {
-        "schema": "korenet.academy-certification-catalog/v1", "generated": NOW,
-        "count": len(certifications), "certifications": certifications},
+        "schema": "korenet.academy-certification-catalog/v1",
+        "generated": NOW,
+        "count": len(certifications),
+        "certifications": certifications,
+    },
     "kore_academy_certification_graph.json": cert_graph,
     "omega_full_capability_manifest.json": omega_full,
     "omega_final_convergence_manifest.json": omega_final,
@@ -2130,43 +3131,66 @@ outputs = {
 }
 
 for fname, data in outputs.items():
-    with open(os.path.join(OUT, fname), "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=1)
+    _write_if_changed(os.path.join(OUT, fname), json.dumps(data, indent=1) + "\n")
 
 # CSV matrix for spreadsheet consumption
-with open(os.path.join(OUT, "module_completion_matrix.csv"), "w",
-          newline="", encoding="utf-8") as f:
-    w = csv.writer(f)
-    w.writerow(["moduleId", "name", "kind", "category"] + MATRIX_COLS
-               + ["completionPct"])
+with open(
+    os.path.join(OUT, "module_completion_matrix.csv"), "w", newline="", encoding="utf-8"
+) as f:
+    w = csv.writer(f, lineterminator="\n")
+    w.writerow(
+        ["moduleId", "name", "kind", "category"] + MATRIX_COLS + ["completionPct"]
+    )
     for e in entries:
         st = set(e["states"])
-        w.writerow([e["moduleId"], e["name"], e["kind"], e["category"]] + [
-            {"source": "SOURCE_VERIFIED" in st or e["files"] > 0,
-             "build": "BUILDABLE" in st,
-             "deployConfig": "DEPLOY_CONFIG_PRESENT" in st,
-             "deployed": "DEPLOYED" in st, "connected": "CONNECTED" in st,
-             "tests": "TEST_ARTIFACTS_PRESENT" in st,
-             "docs": "DOCUMENTED" in st, "academy": "ACADEMY_COVERED" in st,
-             "exam": "ACADEMY_COVERED" in st,
-             "certification": "CERTIFICATION_COVERED" in st,
-             "observable": "OBSERVABLE" in st, "secured": "SECURED" in st,
-             "audit": "AUDIT_INDEXED" in st, "ci": "CI_PIPELINE_PRESENT" in st,
-             "omegaFull": "OMEGA_FULL" in st,
-             "omegaFinal": "OMEGA_FINAL" in st}[c]
-            if c in e["matrixApplicable"] else "" for c in MATRIX_COLS]
-        + [e["completionPct"]])
+        w.writerow(
+            [e["moduleId"], e["name"], e["kind"], e["category"]]
+            + [
+                (
+                    {
+                        "source": "SOURCE_VERIFIED" in st or e["files"] > 0,
+                        "build": "BUILDABLE" in st,
+                        "deployConfig": "DEPLOY_CONFIG_PRESENT" in st,
+                        "deployed": "DEPLOYED" in st,
+                        "connected": "CONNECTED" in st,
+                        "tests": "TEST_ARTIFACTS_PRESENT" in st,
+                        "docs": "DOCUMENTED" in st,
+                        "academy": "ACADEMY_COVERED" in st,
+                        "exam": "ACADEMY_COVERED" in st,
+                        "certification": "CERTIFICATION_COVERED" in st,
+                        "observable": "OBSERVABLE" in st,
+                        "secured": "SECURED" in st,
+                        "audit": "AUDIT_INDEXED" in st,
+                        "ci": "CI_PIPELINE_PRESENT" in st,
+                        "omegaFull": "OMEGA_FULL" in st,
+                        "omegaFinal": "OMEGA_FINAL" in st,
+                    }[c]
+                    if c in e["matrixApplicable"]
+                    else ""
+                )
+                for c in MATRIX_COLS
+            ]
+            + [e["completionPct"]]
+        )
 
-print(json.dumps({
-    "modules": len(entries),
-    "byKind": dict(sorted(kind_counts.items())),
-    "states": dict(sorted(state_counts.items())),
-    "edges": len(edges),
-    "gaps": gap_register["counts"],
-    "avgCompletionPct": avg_completion,
-    "courses": len(courses), "exams": len(exams), "certs": len(certifications),
-    "familiesConcept": families_concept,
-    "integrityFindings": audit["integrityFindingCount"],
-    "syntaxChecked": len(syntax_results), "syntaxFailures": len(syntax_fail),
-    "generatedDocs": len(gen_doc_files),
-}, indent=1))
+print(
+    json.dumps(
+        {
+            "modules": len(entries),
+            "byKind": dict(sorted(kind_counts.items())),
+            "states": dict(sorted(state_counts.items())),
+            "edges": len(edges),
+            "gaps": gap_register["counts"],
+            "avgCompletionPct": avg_completion,
+            "courses": len(courses),
+            "exams": len(exams),
+            "certs": len(certifications),
+            "familiesConcept": families_concept,
+            "integrityFindings": audit["integrityFindingCount"],
+            "syntaxChecked": len(syntax_results),
+            "syntaxFailures": len(syntax_fail),
+            "generatedDocs": len(gen_doc_files),
+        },
+        indent=1,
+    )
+)

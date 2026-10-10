@@ -71,7 +71,7 @@ spec:
               value: "/data/vectormesh.snapshot.json"
             - name: FABRIC_PROXY_URL
               value: "http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp"
-            # postgres-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
+            # sql-mcp read gate (read-only SELECT/WITH via MCP Streamable-HTTP).
             - name: POSTGRES_MCP_URL
               value: "http://mcp-postgres.korenet-copilot.svc.cluster.local:8080/mcp"
             # Azure Event Grid outbound topic (domain-event fan-out). Endpoint is
