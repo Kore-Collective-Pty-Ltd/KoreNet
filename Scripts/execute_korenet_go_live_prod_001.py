@@ -370,7 +370,18 @@ def main() -> int:
     summary_path = out_dir / "execution_summary.json"
     summary_path.write_text(json.dumps(execution_summary, indent=2), encoding="utf-8")
 
-    print(json.dumps(execution_summary, indent=2))
+    # stdout is captured by the executor's spawnSync with a 1MB maxBuffer —
+    # the terminal-state payload (full report + markdown) can exceed that and
+    # get the child SIGKILLed after the work is already done. Keep stdout
+    # bounded; the full-fidelity record lives in execution_summary.json.
+    print(json.dumps({
+        k: execution_summary[k]
+        for k in (
+            "success", "status", "runbookId", "correlationId", "execId",
+            "timestamp", "operation", "title", "dryRun", "note",
+        )
+        if k in execution_summary
+    }, indent=2))
     return 0 if overall_status in ("COMPLETED", "VALIDATED") else 1
 
 
