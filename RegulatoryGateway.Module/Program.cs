@@ -718,7 +718,7 @@ public class RegulatoryDataService
 
             if (!string.IsNullOrEmpty(connectionString))
             {
-                await using var conn = KoreDb.CreateResolved(connectionString);
+                await using var conn = KoreDb.CreateResolved(connectionString, _configuration, "FabricSqlDb");
                 await conn.OpenAsync();
 
                 var query = KoreDb.Sql(@"

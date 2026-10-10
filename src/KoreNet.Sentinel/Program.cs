@@ -79,6 +79,7 @@ builder.Services.AddSingleton<SentinelModeConfig>(sp => new SentinelModeConfig
 // PRODUCTION ENFORCEMENT: Repositories must use PostgreSQL — no InMemory fallback
 var sentinelDbCs = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "SentinelDb")
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] SentinelDb connection string is required. No InMemory fallback allowed.");
 

@@ -1,6 +1,8 @@
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.Common.Persistence;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Data;
 
@@ -29,6 +31,60 @@ public interface IDbConnectionSource
     /// for Dapper call sites that open lazily.
     /// </summary>
     DbConnection CreateConnection(string? connectionStringOverride = null);
+}
+
+/// <summary>
+/// Default provider-neutral implementation, resolved through
+/// <see cref="KoreDb"/>. SQL Server (Azure SQL) is the authoritative default;
+/// PostgreSQL is only reached when the provider is explicitly selected as the
+/// legacy arm (KoreDb:Provider / FabricDb:Provider / DbProvider or the provider
+/// environment variables). The supplied connection string is expected to be
+/// already resolved and managed-service-policy validated by the caller; use
+/// <see cref="Resolve"/> for a fully configuration-driven path.
+/// </summary>
+public sealed class KoreDbConnectionSource : IDbConnectionSource
+{
+    private readonly string _provider;
+    private readonly string _connectionString;
+
+    public KoreDbConnectionSource(string connectionString, IConfiguration? configuration = null)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("connection string must be non-empty", nameof(connectionString));
+        _provider = KoreDb.Provider(configuration);
+        _connectionString = connectionString;
+    }
+
+    public bool IsSqlServer => KoreDb.IsSqlServer(_provider);
+
+    /// <summary>
+    /// Fully configuration-driven resolution for call sites that do not
+    /// already hold a validated connection string: the SqlServer arm resolves
+    /// through <see cref="KoreDb.ResolveConnectionString"/>
+    /// (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb); the
+    /// PostgreSQL legacy arm uses <paramref name="pgConnectionString"/> or the
+    /// configured PostgreSQL chain. Fails closed when nothing resolves.
+    /// </summary>
+    public static KoreDbConnectionSource Resolve(
+        IConfiguration configuration, string? csName = null, string? pgConnectionString = null)
+    {
+        var provider = KoreDb.Provider(configuration);
+        var cs = KoreDb.IsSqlServer(provider)
+            ? KoreDb.ResolveConnectionString(configuration, csName, provider)
+            : pgConnectionString ?? KoreDb.ResolveConnectionString(configuration, csName, provider);
+        if (string.IsNullOrWhiteSpace(cs))
+            throw new InvalidOperationException(
+                $"[IDbConnectionSource] No connection string resolvable for provider '{provider}'. " +
+                "SqlServer: set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb. " +
+                $"PostgreSQL (legacy): pass an explicit connection string or ConnectionStrings:{csName ?? "FabricDb"}.");
+        return new KoreDbConnectionSource(cs, configuration);
+    }
+
+    public async Task<DbConnection> OpenConnectionAsync(string? connectionStringOverride = null, CancellationToken cancellationToken = default)
+        => await KoreDb.OpenAsync(connectionStringOverride ?? _connectionString, _provider, cancellationToken);
+
+    public DbConnection CreateConnection(string? connectionStringOverride = null)
+        => KoreDb.Create(connectionStringOverride ?? _connectionString, _provider);
 }
 
 /// <summary>PostgreSQL implementation (legacy estate / korenet_crm).</summary>

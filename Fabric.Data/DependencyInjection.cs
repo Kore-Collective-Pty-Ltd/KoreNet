@@ -56,9 +56,7 @@ namespace Fabric.Data
 
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
-            var provider = cfg["FabricDb:Provider"]
-                           ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
-                           ?? "postgres";
+            var provider = KoreDb.Provider(cfg);
 
             var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider);
 

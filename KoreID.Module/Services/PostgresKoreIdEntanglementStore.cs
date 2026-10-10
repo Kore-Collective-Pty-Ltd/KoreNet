@@ -10,12 +10,16 @@ namespace KoreID.Module.Services;
 
 public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglementStore
 {
+    private readonly IConfiguration _configuration;
+    private readonly string _provider;
     private readonly string _connectionString;
     private readonly Guid _tenantId;
     private readonly string _senderKoreId;
 
     public PostgresKoreIdEntanglementStore(IConfiguration configuration)
     {
+        _configuration = configuration;
+        _provider = KoreDb.Provider(configuration);
         _connectionString = configuration.GetConnectionString("KoreId")
             ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration["KORENET_SQL_CONNECTION_STRING"]
@@ -34,7 +38,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
 
     public async Task CreateAsync(KoreIdEntanglementRecord record, CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = connection.CreateCommand();
@@ -42,7 +46,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         command.CommandText = KoreDb.Sql("""
             INSERT INTO koreid.entanglements (tenant_id, pairing_id, record)
             VALUES (@tenant, @pairing, @record)
-            """, null, null);
+            """, _provider);
         BindRecord(command, record);
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, record, "KoreIdEntanglement.Created", ct);
@@ -51,10 +55,10 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
 
     public async Task CheckReadyAsync(CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
-        if (KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (KoreDb.IsSqlServer(_provider))
         {
             command.CommandText = """
                 SELECT CASE WHEN
@@ -92,7 +96,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
                   AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'SELECT')
                   AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'INSERT')
                   AND has_table_privilege(current_user, 'koreid.entanglement_outbox', 'UPDATE')
-                """, null, null);
+                """, _provider);
             if (await command.ExecuteScalarAsync(ct) is not true)
                 throw new InvalidOperationException("KoreID durable relationship storage is not ready.");
         }
@@ -100,13 +104,13 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
 
     public async Task<KoreIdEntanglementRecord?> GetAsync(string pairingId, CancellationToken ct = default)
     {
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var command = connection.CreateCommand();
         command.CommandText = KoreDb.Sql("""
             SELECT record::text FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """, null, null);
+            """, _provider);
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         return json is null ? null : Deserialize(json);
@@ -116,12 +120,12 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         string pairingId, string reason, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(reason)) throw new ArgumentException("reason is required", nameof(reason));
-        await using var connection = KoreDb.CreateResolved(_connectionString);
+        await using var connection = KoreDb.CreateResolved(_connectionString, _configuration, "KoreId");
         await connection.OpenAsync(ct);
         await using var transaction = await connection.BeginTransactionAsync(ct);
         await using var command = connection.CreateCommand();
         command.Transaction = transaction;
-        command.CommandText = KoreDb.IsSqlServer(KoreDb.Provider())
+        command.CommandText = KoreDb.IsSqlServer(_provider)
             ? """
             SELECT CAST(record AS nvarchar(max)) FROM koreid.entanglements WITH (UPDLOCK)
             WHERE tenant_id = @tenant AND pairing_id = @pairing
@@ -129,7 +133,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
             : KoreDb.Sql("""
             SELECT record::text FROM koreid.entanglements
             WHERE tenant_id = @tenant AND pairing_id = @pairing FOR UPDATE
-            """, null, null);
+            """, _provider);
         BindIdentity(command, pairingId);
         var json = await command.ExecuteScalarAsync(ct) as string;
         if (json is null) return (null, false);
@@ -144,7 +148,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
         command.CommandText = KoreDb.Sql("""
             UPDATE koreid.entanglements SET record = @record
             WHERE tenant_id = @tenant AND pairing_id = @pairing
-            """, null, null);
+            """, _provider);
         command.AddParam("record", NpgsqlDbType.Jsonb, JsonSerializer.Serialize(revoked));
         await command.ExecuteNonQueryAsync(ct);
         await AppendAuditAsync(connection, transaction, revoked, "KoreIdEntanglement.Revoked", ct);
@@ -173,7 +177,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
             INSERT INTO koreid.entanglement_audit
                 (tenant_id, pairing_id, event_type, occurred_at_utc, evidence)
             VALUES (@tenant, @pairing, @event, @occurred, @evidence)
-            """, null, null);
+            """, _provider);
         BindIdentity(command, record.PairingId);
         command.AddParam("event", eventType);
         command.AddParam("occurred", record.RevokedAtUtc ?? record.CreatedAtUtc);
@@ -196,7 +200,7 @@ public sealed partial class PostgresKoreIdEntanglementStore : IKoreIdEntanglemen
             INSERT INTO koreid.entanglement_outbox
                 (tenant_id, pairing_id, event_type, event_id, created_at_utc)
             VALUES (@tenant, @pairing, @event, @eventId, @occurred)
-            """, null, null);
+            """, _provider);
         await command.ExecuteNonQueryAsync(ct);
     }
 

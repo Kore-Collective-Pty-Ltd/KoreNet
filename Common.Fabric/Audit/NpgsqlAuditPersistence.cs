@@ -20,9 +20,11 @@ namespace Common.Fabric.Audit
         public NpgsqlAuditPersistence(IConfiguration configuration,
                                       ILogger<NpgsqlAuditPersistence> logger)
         {
-            _connectionString = configuration.GetConnectionString("FabricDb")
+            _connectionString = KoreDb.ResolveConnectionString(configuration, "FabricDb")
                 ?? throw new InvalidOperationException(
-                    "ConnectionStrings:FabricDb is required for audit persistence.");
+                    "A FabricDb connection string for the active provider is required for audit " +
+                    "persistence (ConnectionStrings:FabricDb / ConnectionStrings:FabricSqlDb / " +
+                    "KORENET_SQL_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING).");
             _logger = logger;
         }
 

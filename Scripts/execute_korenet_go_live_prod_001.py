@@ -181,6 +181,73 @@ def invoke_golive_stage(
         return {"stage": stage, "ok": False, "detail": str(exc.reason)}
 
 
+def invoke_golive_execute(
+    golive_base_url: str,
+    bearer_token: Optional[str],
+) -> Dict[str, Any]:
+    """Dispatch the detached KORS go-live pipeline and poll execute/status
+    until a terminal state. The pipeline intentionally outlives the dispatch
+    request — a proxy/client timeout must never cancel a sovereign run, so
+    POST /execute returns 202 + runId and the terminal state (with the final
+    report) is read back via GET /execute/status."""
+    base = golive_base_url.rstrip("/")
+    try:
+        start = http_json("POST", f"{base}/execute", bearer_token=bearer_token, timeout=120)
+    except HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:2000]
+        return {"stage": "execute", "ok": False, "httpStatus": exc.code, "detail": detail}
+    except URLError as exc:
+        return {"stage": "execute", "ok": False, "detail": str(exc.reason)}
+
+    # Backward compatibility: a synchronous implementation may return the
+    # report inline instead of 202 + runId.
+    run_id = start.get("runId") or start.get("run_id")
+    if not run_id:
+        return {"stage": "execute", "ok": True, "response": start, "mode": "inline"}
+
+    status_url = f"{base}/execute/status?runId={run_id}"
+    deadline = time.time() + int(os.getenv("GOLIVE_EXECUTE_TIMEOUT_SECONDS", "1500"))
+    poll_secs = max(5, int(os.getenv("GOLIVE_EXECUTE_POLL_SECONDS", "30")))
+
+    while time.time() < deadline:
+        time.sleep(poll_secs)
+        try:
+            state = http_json("GET", status_url, bearer_token=bearer_token, timeout=60)
+        except (HTTPError, URLError) as exc:
+            continue
+        status = str(state.get("status") or "").upper()
+        if status == "RUNNING":
+            continue
+        if status in ("SUCCEEDED", "COMPLETED"):
+            return {
+                "stage": "execute",
+                "ok": True,
+                "response": state,
+                "runId": run_id,
+                "mode": "detached",
+            }
+        return {
+            "stage": "execute",
+            "ok": False,
+            "runId": run_id,
+            "status": status or "UNKNOWN",
+            "detail": state.get("error") or json.dumps(state)[:2000],
+        }
+
+    return {
+        "stage": "execute",
+        "ok": False,
+        "runId": run_id,
+        "status": "RUNNING",
+        "detail": (
+            "Go-live pipeline still RUNNING past the dispatcher window "
+            f"({os.getenv('GOLIVE_EXECUTE_TIMEOUT_SECONDS', '1500')}s); runId={run_id} — "
+            "detached execution continues server-side; collect terminal state "
+            "via GET /api/v1/golive/execute/status."
+        ),
+    }
+
+
 def main() -> int:
     repo_root = Path(os.getenv("REPO_ROOT", Path(__file__).resolve().parents[1]))
     writable_root = Path(
@@ -252,7 +319,7 @@ def main() -> int:
     if dry_run:
         note = "Dry run completed. KORS validate succeeded; execute stage skipped."
     else:
-        execute_result = invoke_golive_stage(golive_base, "execute", bearer_token)
+        execute_result = invoke_golive_execute(golive_base, bearer_token)
         if not execute_result.get("ok"):
             overall_status = "EXECUTE_HALTED"
             note = (

@@ -27,11 +27,20 @@ public sealed class LedgerDb
     {
         get
         {
+            // Mirrors KoreDb.Provider env precedence; invalid values fail closed.
             var p = (Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
-                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
                 ?? "sqlserver").Trim().ToLowerInvariant();
-            return p is not ("postgres" or "postgresql" or "npgsql");
+            return p switch
+            {
+                "sqlserver" or "mssql" or "azuresql" => true,
+                "postgres" or "postgresql" or "npgsql" => false,
+                _ => throw new InvalidOperationException(
+                    "[LedgerDb] Unsupported database provider '" + p + "'. Configure sqlserver, mssql or azuresql; " +
+                    "PostgreSQL requires an explicit legacy/rollback selection.")
+            };
         }
     }
 
@@ -62,7 +71,9 @@ internal static class LedgerDbCommandExtensions
     public static DbParameter AddParam(this DbCommand command, string name, object? value)
     {
         var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
+        parameter.ParameterName = name.StartsWith('@') || name.StartsWith(':') || name.StartsWith('?')
+            ? name
+            : "@" + name;
         parameter.Value = value ?? DBNull.Value;
         command.Parameters.Add(parameter);
         return parameter;

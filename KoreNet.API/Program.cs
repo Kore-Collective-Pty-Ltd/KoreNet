@@ -690,19 +690,16 @@ builder.Services.AddScoped<Common.Fabric.SurvivableFinancialOS.Data.ISurvivableD
 // FabricDbContext is available.
 builder.Services.AddScoped<KoreNet.API.Services.Settlement.ISettlementQueryService, KoreNet.API.Services.Settlement.SettlementQueryService>();
 
-// Database provider selection: "sqlserver"/"mssql" (default — Azure SQL
-// Database, the KoreNetProd system-of-record per
-// config/datastore/estate-datastore-authority.v1.yaml; PD-1 MSSQL-only owner
-// decision) or "postgresql" (legacy opt-in during WO-2026-1005 cutover).
-// Config: DbProvider / KORENET_DB_PROVIDER / DB_PROVIDER.
-var dbProviderRaw = builder.Configuration["DbProvider"]
-    ?? Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
-    ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
-    ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
-    ?? "sqlserver";
-var useSqlServer = dbProviderRaw.Equals("sqlserver", StringComparison.OrdinalIgnoreCase)
-    || dbProviderRaw.Equals("mssql", StringComparison.OrdinalIgnoreCase);
+// Database provider selection, resolved through KoreDb so aliases and the
+// fail-closed posture match the rest of the estate: "sqlserver"/"mssql"/
+// "azuresql" (default — Azure SQL Database, the KoreNetProd system-of-record
+// per config/datastore/estate-datastore-authority.v1.yaml; PD-1 MSSQL-only
+// owner decision) or an explicit "postgres"/"postgresql"/"npgsql" legacy
+// selection during WO-2026-1005 cutover. Invalid values throw; they do not
+// silently downgrade to PostgreSQL. KoreDb.Provider consults
+// KoreDb:Provider / FabricDb:Provider / DbProvider and the provider env vars.
+var dbProvider = KoreDb.Provider(builder.Configuration);
+var useSqlServer = KoreDb.IsSqlServer(dbProvider);
 
 // Provider-conditional resolution: the production SPC binds
 // ConnectionStrings__FabricDb/KoreNetDb to the Azure SQL `Server=` string and
@@ -723,7 +720,8 @@ var koreNetDbCs = useSqlServer
         builder.Configuration.GetConnectionString("FabricDb"),
         Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
         Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"),
-        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"))
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
+        KoreDb.ResolveConnectionString(builder.Configuration, null, dbProvider))
     : GetFirstReal(
         Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
         Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
@@ -735,7 +733,8 @@ var koreNetDbCs = useSqlServer
         Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
         Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
         Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"),
-        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"));
+        Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
+        KoreDb.ResolveConnectionString(builder.Configuration, "FabricDb", dbProvider));
 if (string.IsNullOrWhiteSpace(koreNetDbCs))
 {
     throw new InvalidOperationException(
@@ -760,20 +759,19 @@ builder.Services.AddDbContext<KoreNet.API.Data.KoreNetDbContext>(options =>
     options.UseKoreDb(managedDbCs, builder.Configuration));
 
 // Provider-neutral connection source for direct-ADO call sites (internal
-// fabric execute path — /internal/fabric/execute). The fabric gateway is the
-// fleet's governed write front door; the apply handler needs real DB access
-// to stop writes from evaporating at a stub endpoint.
-if (useSqlServer)
-    builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
-        new KoreNet.API.Data.SqlConnectionSource(managedDbCs));
-else
-    builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
-        new KoreNet.API.Data.NpgsqlConnectionSource(managedDbCs));
+// fabric execute path — /internal/fabric/execute). Resolved through KoreDb:
+// SqlServer is authoritative; PostgreSQL remains reachable only as the
+// explicit legacy selection (NpgsqlConnectionSource is retained for that arm).
+// The fabric gateway is the fleet's governed write front door; the apply
+// handler needs real DB access to stop writes from evaporating at a stub
+// endpoint.
+builder.Services.AddSingleton<KoreNet.API.Data.IDbConnectionSource>(
+    new KoreNet.API.Data.KoreDbConnectionSource(managedDbCs, builder.Configuration));
 
 // Provider-neutral DbDataSource for the internal fabric execute path
 // (InternalFabricController postgres.execute/sqlserver.execute).
 builder.Services.AddSingleton<System.Data.Common.DbDataSource>(
-    KoreNet.Common.Persistence.KoreDb.CreateDataSource(managedDbCs, useSqlServer ? "sqlserver" : "postgresql"));
+    KoreNet.Common.Persistence.KoreDb.CreateDataSource(managedDbCs, dbProvider));
 
 // Audit persistence twins for the SqlServer provider — registered ahead of
 // AddCommonFabric's TryAdd<IAuditPersistence> (line ~2572) so the Npgsql

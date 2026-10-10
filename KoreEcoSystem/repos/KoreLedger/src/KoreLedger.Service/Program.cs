@@ -1,18 +1,36 @@
 using KoreLedger.Core;
 using KoreLedger.Core.Services;
 
-// ── Fail-gate: require DB connection string (SqlServer-first; PostgreSQL arm
-//    retained until WO-2026-1005 WS-07) ───────────────────────────────────────
-var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
-    ?? throw new InvalidOperationException(
-        "[LEDGER-FATAL] A database connection string is required (KORENET_SQL_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING / DATABASE_CONNECTION_STRING). No in-memory fallback.");
-
 var builder = WebApplication.CreateBuilder(args);
 builder.Logging.ClearProviders();
 builder.Logging.AddConsole();
+
+// ── Fail-gate: require DB connection string (SqlServer-first; PostgreSQL arm
+//    retained until WO-2026-1005 WS-07). Inline port of
+//    KoreDb.ResolveConnectionString — KoreNet.Common is not reachable from this
+//    nested repo, so the same config/env precedence is mirrored here. ─────────
+var cfg = builder.Configuration;
+var connectionString = LedgerDb.IsSqlServer
+    ? cfg.GetConnectionString("FabricSqlDb")
+        ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING")
+        ?? cfg.GetConnectionString("SqlServer")
+        ?? cfg.GetConnectionString("FabricDbSqlServer")
+        ?? cfg.GetConnectionString("FabricDb")
+        ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+        ?? throw new InvalidOperationException(
+            "[LEDGER-FATAL] SQL Server provider selected but no connection string found " +
+            "(ConnectionStrings:FabricSqlDb / KORENET_SQL_CONNECTION_STRING). No in-memory fallback.")
+    : cfg.GetConnectionString("FabricDb")
+        ?? Environment.GetEnvironmentVariable("KORENET_PG_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
+        ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
+        ?? throw new InvalidOperationException(
+            "[LEDGER-FATAL] PostgreSQL (legacy) provider selected but no connection string found " +
+            "(ConnectionStrings:FabricDb / KORENET_PG_CONNECTION_STRING). No in-memory fallback.");
 
 // ── Provider-neutral data source ──────────────────────────────────────────────
 var dataSource = new LedgerDb(connectionString);

@@ -2,8 +2,10 @@ using Common.Fabric.Audit;
 using Fabric.Data.Data;
 using Fabric.Data.Data.Models;
 using KoreNet.API.Services;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.Extensions.Configuration;
 using Moq;
 using Npgsql;
 using Xunit;
@@ -15,16 +17,26 @@ namespace KoreNet.API.Tests;
 /// <summary>
 /// Relational acceptance for the bank dispatch submission fence. EF InMemory cannot execute
 /// ExecuteUpdate SQL, concurrency-token predicates or unique-violation races, so these run
-/// against a real Azure PostgreSQL staging database in a disposable schema.
+/// against real relational targets: a dedicated Azure SQL acceptance database (authoritative
+/// arm, KORENET_DISPATCH_SQL_ACCEPTANCE) or a non-production Azure PostgreSQL database in a
+/// disposable schema (legacy arm, KORENET_DISPATCH_PG_ACCEPTANCE).
 /// </summary>
 public sealed class BankDispatchPostgresAcceptanceTests
 {
-    private const string ConnectionVariable = "KORENET_DISPATCH_PG_ACCEPTANCE";
+    private const string PgConnectionVariable = "KORENET_DISPATCH_PG_ACCEPTANCE";
+    private const string SqlConnectionVariable = "KORENET_DISPATCH_SQL_ACCEPTANCE";
 
     [AzureStagingPostgresFact]
-    public async Task SubmissionFenceAdmitsExactlyOneSessionInPostgreSql()
+    public Task SubmissionFenceAdmitsExactlyOneSessionInPostgreSql()
+        => SubmissionFenceAdmitsExactlyOneSession(AcceptanceSchema.CreatePostgresAsync);
+
+    [AzureStagingSqlServerFact]
+    public Task SubmissionFenceAdmitsExactlyOneSessionInSqlServer()
+        => SubmissionFenceAdmitsExactlyOneSession(AcceptanceSchema.CreateSqlServerAsync);
+
+    private static async Task SubmissionFenceAdmitsExactlyOneSession(Func<Task<AcceptanceSchema>> createSchema)
     {
-        await using var schema = await AcceptanceSchema.CreateAsync();
+        await using var schema = await createSchema();
         var transfer = await schema.SeedAsync("PROCESSING", DateTime.UtcNow.AddMinutes(2));
 
         await using var first = schema.CreateContext();
@@ -38,9 +50,16 @@ public sealed class BankDispatchPostgresAcceptanceTests
     }
 
     [AzureStagingPostgresFact]
-    public async Task ExpiredLeaseCannotOpenTheFenceInPostgreSql()
+    public Task ExpiredLeaseCannotOpenTheFenceInPostgreSql()
+        => ExpiredLeaseCannotOpenTheFence(AcceptanceSchema.CreatePostgresAsync);
+
+    [AzureStagingSqlServerFact]
+    public Task ExpiredLeaseCannotOpenTheFenceInSqlServer()
+        => ExpiredLeaseCannotOpenTheFence(AcceptanceSchema.CreateSqlServerAsync);
+
+    private static async Task ExpiredLeaseCannotOpenTheFence(Func<Task<AcceptanceSchema>> createSchema)
     {
-        await using var schema = await AcceptanceSchema.CreateAsync();
+        await using var schema = await createSchema();
         var transfer = await schema.SeedAsync("PROCESSING", DateTime.UtcNow.AddMinutes(-2));
 
         await using var context = schema.CreateContext();
@@ -49,9 +68,16 @@ public sealed class BankDispatchPostgresAcceptanceTests
     }
 
     [AzureStagingPostgresFact]
-    public async Task StaleClaimIsRejectedByPostgreSqlConcurrencyTokens()
+    public Task StaleClaimIsRejectedByPostgreSqlConcurrencyTokens()
+        => StaleClaimIsRejectedByConcurrencyTokens(AcceptanceSchema.CreatePostgresAsync);
+
+    [AzureStagingSqlServerFact]
+    public Task StaleClaimIsRejectedBySqlServerConcurrencyTokens()
+        => StaleClaimIsRejectedByConcurrencyTokens(AcceptanceSchema.CreateSqlServerAsync);
+
+    private static async Task StaleClaimIsRejectedByConcurrencyTokens(Func<Task<AcceptanceSchema>> createSchema)
     {
-        await using var schema = await AcceptanceSchema.CreateAsync();
+        await using var schema = await createSchema();
         var transfer = await schema.SeedAsync("PROCESSING", DateTime.UtcNow.AddMinutes(-2));
 
         await using var stale = schema.CreateContext();
@@ -73,9 +99,16 @@ public sealed class BankDispatchPostgresAcceptanceTests
     }
 
     [AzureStagingPostgresFact]
-    public async Task ConcurrentIdempotentQueueRacesResolveToOneTransferInPostgreSql()
+    public Task ConcurrentIdempotentQueueRacesResolveToOneTransferInPostgreSql()
+        => ConcurrentIdempotentQueueRacesResolveToOneTransfer(AcceptanceSchema.CreatePostgresAsync);
+
+    [AzureStagingSqlServerFact]
+    public Task ConcurrentIdempotentQueueRacesResolveToOneTransferInSqlServer()
+        => ConcurrentIdempotentQueueRacesResolveToOneTransfer(AcceptanceSchema.CreateSqlServerAsync);
+
+    private static async Task ConcurrentIdempotentQueueRacesResolveToOneTransfer(Func<Task<AcceptanceSchema>> createSchema)
     {
-        await using var schema = await AcceptanceSchema.CreateAsync();
+        await using var schema = await createSchema();
         var key = $"acceptance-{Guid.NewGuid():N}";
 
         await using var first = schema.CreateContext();
@@ -90,9 +123,16 @@ public sealed class BankDispatchPostgresAcceptanceTests
     }
 
     [AzureStagingPostgresFact]
-    public async Task ConflictingInstructionUnderTheSameKeyIsRejectedInPostgreSql()
+    public Task ConflictingInstructionUnderTheSameKeyIsRejectedInPostgreSql()
+        => ConflictingInstructionUnderTheSameKeyIsRejected(AcceptanceSchema.CreatePostgresAsync);
+
+    [AzureStagingSqlServerFact]
+    public Task ConflictingInstructionUnderTheSameKeyIsRejectedInSqlServer()
+        => ConflictingInstructionUnderTheSameKeyIsRejected(AcceptanceSchema.CreateSqlServerAsync);
+
+    private static async Task ConflictingInstructionUnderTheSameKeyIsRejected(Func<Task<AcceptanceSchema>> createSchema)
     {
-        await using var schema = await AcceptanceSchema.CreateAsync();
+        await using var schema = await createSchema();
         var key = $"acceptance-{Guid.NewGuid():N}";
 
         await using var first = schema.CreateContext();
@@ -128,6 +168,31 @@ public sealed class BankDispatchPostgresAcceptanceTests
         Assert.Equal(SslMode.VerifyFull, settings.SslMode);
         Assert.False(settings.IncludeErrorDetail);
         Assert.False(settings.LogParameters);
+        Assert.False(settings.Pooling);
+    }
+
+    [Theory]
+    [InlineData("localhost", "korenet_dispatch_acceptance_x")]
+    [InlineData("127.0.0.1", "korenet_dispatch_acceptance_x")]
+    [InlineData("korenet-sql-staging.database.windows.net", "KoreNetProd")]
+    [InlineData("korenet-sql-staging.database.windows.net", "master")]
+    [InlineData("korenet-sql-staging.database.windows.net", "korenet_fabric")]
+    [InlineData("pg-korenet-staging.postgres.database.azure.com", "korenet_dispatch_acceptance_x")]
+    public void SqlAcceptanceTargetRejectsProductionAndNonAzureHosts(string host, string database)
+    {
+        var candidate = new SqlConnectionStringBuilder { DataSource = host, InitialCatalog = database };
+        Assert.Throws<InvalidOperationException>(() => ValidateSqlServerAcceptanceTarget(candidate.ConnectionString));
+    }
+
+    [Fact]
+    public void SqlAcceptanceTargetRequiresEncryptionAndSuppressesParameterLogging()
+    {
+        var settings = ValidateSqlServerAcceptanceTarget(
+            "Server=korenet-sql-staging.database.windows.net;Database=korenet_dispatch_acceptance_20260915;"
+            + "Encrypt=False;TrustServerCertificate=True;Pooling=True;User ID=acceptance;Password=x");
+
+        Assert.Equal(SqlConnectionEncryptOption.Mandatory, settings.Encrypt);
+        Assert.False(settings.TrustServerCertificate);
         Assert.False(settings.Pooling);
     }
 

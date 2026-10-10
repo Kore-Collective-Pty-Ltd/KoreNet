@@ -5,6 +5,7 @@ using System.Text.Json;
 using KoreID.Module.Services;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Data.SqlClient;
 using Moq;
 using Npgsql;
 using System.Security.Cryptography;
@@ -189,6 +190,46 @@ public sealed class KoreIdEntanglementServiceTests
             ["ConnectionStrings:KoreId"] = connection,
             ["KoreId:TenantId"] = tenant,
             ["KoreId:ServiceKoreId"] = sender,
+        }).Build();
+        Assert.Throws<InvalidOperationException>(() => new PostgresKoreIdEntanglementStore(configuration));
+    }
+
+    private const string UnreachableSqlServer =
+        "Server=localhost,1;Initial Catalog=koreid_isolated_test;Connect Timeout=1;Encrypt=False;TrustServerCertificate=True";
+
+    private static PostgresKoreIdEntanglementStore SqlServerStore() => new(new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["KoreDb:Provider"] = "sqlserver",
+            ["ConnectionStrings:KoreId"] = UnreachableSqlServer,
+            ["KoreId:TenantId"] = "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            ["KoreId:ServiceKoreId"] = "test-publishing-service-koreid",
+        }).Build());
+
+    [Fact]
+    public async Task DurableStoreUsesSqlClientUnderSqlServerProvider()
+    {
+        var store = SqlServerStore();
+        var record = new KoreIdEntanglementRecord("pairing", "entity-a", "entity-b",
+            "test-purpose", "test-nonce", "token", DateTimeOffset.UtcNow, false, null, null);
+        await Assert.ThrowsAsync<SqlException>(() => store.CheckReadyAsync());
+        await Assert.ThrowsAsync<SqlException>(() => store.GetAsync(record.PairingId));
+        await Assert.ThrowsAsync<SqlException>(() => store.CreateAsync(record));
+        await Assert.ThrowsAsync<SqlException>(() => store.RevokeAsync(record.PairingId, "reason"));
+        await Assert.ThrowsAsync<SqlException>(() => store.ClaimEventAsync());
+        await Assert.ThrowsAsync<SqlException>(() => store.RetryEventAsync(
+            new KoreIdOutboxDelivery("event", Guid.NewGuid(), 1, null!), "SyntheticBrokerOutage"));
+    }
+
+    [Fact]
+    public void DurableStoreRejectsInvalidProviderSelection()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["KoreDb:Provider"] = "sqlsever",
+            ["ConnectionStrings:KoreId"] = UnreachableSqlServer,
+            ["KoreId:TenantId"] = "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            ["KoreId:ServiceKoreId"] = "test-publishing-service-koreid",
         }).Build();
         Assert.Throws<InvalidOperationException>(() => new PostgresKoreIdEntanglementStore(configuration));
     }

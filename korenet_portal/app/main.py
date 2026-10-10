@@ -239,6 +239,12 @@ from app.vector_zulu import routes as _vz_routes  # noqa: E402
 
 app.include_router(_vz_routes.init(templates))
 
+# Microsoft 365 (Entra) sign-in — adds /signin/m365* routes covering both the
+# operator and tenant login audiences on the /signin page.
+from app import m365_auth  # noqa: E402
+
+m365_auth.init(app, tenants=TENANTS)
+
 
 def current_tenant(request: Request) -> Optional[Tenant]:
     """Return only the tenant authenticated by the signed session.
@@ -287,6 +293,7 @@ def ctx(request: Request, **extra) -> dict:
         "portal_operator_email": request.session.get("operator_email"),
         "portal_operator_display": request.session.get("operator_display"),
         "deals_scope": request.session.get("deals_scope"),
+        "m365_enabled": m365_auth.is_configured(),
         "portal_authenticated": has_portal_session(request),
         **extra,
     }

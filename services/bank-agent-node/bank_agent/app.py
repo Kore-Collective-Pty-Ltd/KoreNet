@@ -610,7 +610,16 @@ async def _startup() -> None:
         cfg.ingestor_url,
     )
     if cfg.sb_connection_present:
-        asyncio.create_task(_sb_loop(cfg))
+        # The AMQP consumer runs on its own thread + event loop. The azure
+        # servicebus client performs long blocking handshakes/churn that
+        # would starve uvicorn's loop and trip the health probes.
+        import threading
+
+        threading.Thread(
+            target=lambda: asyncio.run(_sb_loop(cfg)),
+            name="sb-consumer",
+            daemon=True,
+        ).start()
 
 
 if __name__ == "__main__":

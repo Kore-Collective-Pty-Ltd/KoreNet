@@ -438,4 +438,27 @@ public sealed class ApprovalPersistenceTests
         var rawCount = await reader.Database.SqlQuery<int>($"SELECT count(*)::int AS \"Value\" FROM teams.teams_card_nonce WHERE nonce_sha256={nonce}").SingleAsync();
         Assert.Equal(0, rawCount);
     }
+
+    [Theory]
+    [InlineData("korenet_fabric", "true", "false", true)]
+    [InlineData("wrong_database", "true", "false", false)]
+    [InlineData("korenet_fabric", "false", "false", false)]
+    [InlineData("korenet_fabric", "true", "true", false)]
+    public void SqlServerPersistenceRequiresApprovedDatabaseAndVerifiedTls(
+        string database, string encrypt, string trustServerCertificate, bool valid)
+    {
+        var connection = $"Server=teams-db.database.windows.net;Initial Catalog={database};" +
+            $"User ID=test;Password=test;Encrypt={encrypt};TrustServerCertificate={trustServerCertificate}";
+        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver");
+        else Assert.Throws<InvalidOperationException>(() =>
+            TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver"));
+    }
+
+    [Fact]
+    public void SqlServerPersistenceRejectsNpgsqlSyntax()
+    {
+        Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(
+            "Host=db.example.com;Database=korenet_fabric;Username=u;Password=p;SSL Mode=VerifyFull",
+            "korenet_fabric", "sqlserver"));
+    }
 }

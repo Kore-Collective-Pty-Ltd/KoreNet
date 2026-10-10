@@ -58,7 +58,7 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         _logger = logger;
         _connectionString = db.Database.GetConnectionString()
             ?? throw new InvalidOperationException(
-                "FinancialMessageIngestor requires a PostgreSQL connection string (fail-closed).");
+                "FinancialMessageIngestor requires a database connection string (fail-closed).");
     }
 
     public async Task<string> IngestMessage(string content, string format)
