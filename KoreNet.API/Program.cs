@@ -464,6 +464,7 @@ builder.Services.AddHttpClient("BlockchainMonitor", client =>
     PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2)
 });
 builder.Services.AddHttpClient("RailsService", client => client.Timeout = TimeSpan.FromSeconds(60));
+builder.Services.AddHttpClient("postman", client => client.Timeout = TimeSpan.FromSeconds(30));
 builder.Services.AddScoped<IRailsService, RailsService>();
 builder.Services.AddScoped<global::Common.Fabric.Services.IGlobalPaymentEscrowOrchestrator, global::Common.Fabric.Services.GlobalPaymentEscrowOrchestrator>();
 builder.Services.AddScoped<global::Common.Fabric.Services.UniversalLickService>();
@@ -497,6 +498,7 @@ builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.BitcoinOnchainRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.PayShapRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WiseRailProvider>();
+builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.UniversalSettlementRailProvider>();
 builder.Services.AddScoped<KoreNet.API.Workers.IMovementRailProvider, KoreNet.API.Workers.Rails.WellsFargoRailProvider>(); // default/catch-all
 
 builder.Services.AddHostedService<KoreNet.API.Workers.MovementOrchestratorWorker>();
@@ -601,6 +603,7 @@ builder.Services.AddScoped<KoreNet.API.Services.IWelcomePackGenerator, KoreNet.A
 builder.Services.AddScoped<global::Common.Fabric.Services.IInvestecOpenBankingService, global::Common.Fabric.Services.InvestecOpenBankingService>();
 builder.Services.AddScoped<KoreNet.API.Services.IBankOfAmericaService, KoreNet.API.Services.BankOfAmericaService>();
 builder.Services.AddHttpClient<KoreNet.API.Services.IWellsFargoAchService, KoreNet.API.Services.WellsFargoAchService>();
+builder.Services.AddHttpClient<KoreNet.API.Services.IJpmorganTreasuryService, KoreNet.API.Services.JpmorganTreasuryService>();
 builder.Services.AddScoped<KoreNet.API.Services.IPrologisBankOfAmericaService, KoreNet.API.Services.PrologisBankOfAmericaService>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultProofOfFundsGenerator, KoreNet.API.Services.VaultProofOfFundsGenerator>();
 builder.Services.AddScoped<KoreNet.API.Services.Interfaces.ISharePointDocumentService, KoreNet.API.Services.SharePointDocumentService>();
@@ -1142,9 +1145,12 @@ if (!string.IsNullOrWhiteSpace(dbCs))
     else hc.AddNpgSql(dbCs);
 }
 
-var redisCsRaw = builder.Configuration.GetConnectionString("Redis")
-    ?? builder.Configuration["Redis:ConnectionString"]
-    ?? builder.Configuration["REDIS_CONNECTION_STRING"];
+var redisCsRaw = GetFirstReal(
+    builder.Configuration.GetConnectionString("Redis"),
+    builder.Configuration["Redis:ConnectionString"],
+    Environment.GetEnvironmentVariable("REDIS_CONNECTION_STRING"),
+    builder.Configuration["REDIS_CONNECTION_STRING"],
+    Environment.GetEnvironmentVariable("AZURE_REDIS_CONNECTION_STRING"));
 var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNull(redisCsRaw);
 if (!string.IsNullOrWhiteSpace(redisCsRaw) && redisCs is null)
 {
@@ -1412,6 +1418,7 @@ builder.Services.AddScoped<KoreNet.API.Services.Ecosystem.IEcosystemSitrepNotifi
 // Azure PostgreSQL + Redis + Service Bus backed.
 // ═══════════════════════════════════════════════════════════════════════════
 builder.Services.AddPaymentFinalityModule(builder.Configuration);
+builder.Services.AddHostedService<KoreNet.API.Workers.PaymentFinalitySentinelWorker>();
 
 // ═══════════════════════════════════════════════════════════════════════════
 // SENTINEL ESCALATION — SLA resolution, document generation, workflow,

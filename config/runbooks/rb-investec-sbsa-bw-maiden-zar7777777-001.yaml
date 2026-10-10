@@ -88,10 +88,29 @@ settlementStack:
     gateway: standardbank.edge.korenet.cloud
     emits: pacs002_mt910_credit_evidence
     healthRequiredBeforeDispatch: true
+  mesh:
+    # KoreMesh — service discovery + inter-corridor routing plane between the
+    # bank agents; RTN evidence is relayed over the mesh back to the
+    # settlement-reconciliation agent.
+    plane: koremesh
+    discovery: fleet-service-registry
+    relay: korenet.bank-rail.standardbank.production.southafricanorth
   qgmAnchor:
     chain: KoreChain
     sealOn: INSTRUCTION_RECORDED
     finaliseOn: CONFIRMED_BANK_CREDIT
+
+ackWorkflow:
+  # Two-stage acknowledgement. PRE_ACK: the instruction is recorded and
+  # placed for dispatch; the bank has not acknowledged it. ACKNOWLEDGED:
+  # the bank returned an acknowledgement status. Ack is read from the bank
+  # response only — it is never assumed or minted locally.
+  preAckState: PRE_ACK
+  ackStates: [ACKNOWLEDGED, ACTC, ACCP, ACWC]
+  ackEvidence: bank-issued status + acknowledgedAt
+  ackRecordedAt: rail_sync_ledger.last_ack_at
+  unacknowledgedOutcome: PENDING — reconciler tracks the UETR until bank ack or timeout
+  settlementSource: ledger-reconciler
 
 implementation:
   # KoreNet transmits nothing; the sealed-register handler records the

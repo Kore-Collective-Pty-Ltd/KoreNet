@@ -445,23 +445,32 @@ def validate_parameters(
     required = {
         "workloadIdentityClientId",
         "bankServerWorkloadIdentityClientId",
-        "sarbLicenseReference",
-        "postgresHost",
-        "postgresUsername",
+        "sqlServerFqdn",
+        "sqlUsername",
         "mtlsClientCaSecret",
         "tlsSecret",
         "bankApiTokenSecret",
     }
+    # sarbLicenseReference is DEFERRED pending bank-confirmed CBE/FSRA
+    # verification (KRN-SBS-ESWATINI-MS-PROPOSAL-20261004-001). Shadow-mode
+    # rollout proceeds without it; the deployment carries an explicit
+    # UNVERIFIED-DEFERRED marker rather than a fabricated licence number.
+    optional = {"sarbLicenseReference"}
     validated: dict[str, dict[str, str]] = {}
     for bank, binding in bindings.items():
-        if not isinstance(binding, dict) or set(binding) != required:
+        if not isinstance(binding, dict) or not required.issubset(binding):
             raise ValidationError(
-                f"{bank} binding must contain exactly {sorted(required)}"
+                f"{bank} binding must contain at least {sorted(required)}"
+            )
+        if set(binding) - required - optional:
+            raise ValidationError(
+                f"{bank} binding contains unknown keys "
+                f"{sorted(set(binding) - required - optional)}"
             )
         values = {
             key: value for key, value in binding.items() if isinstance(value, str)
         }
-        if set(values) != required or any(
+        if not required.issubset(values) or any(
             not value.strip() for value in values.values()
         ):
             raise ValidationError(f"{bank} binding values must be non-empty strings")
@@ -471,16 +480,17 @@ def validate_parameters(
             raise ValidationError(
                 f"{bank} bankServerWorkloadIdentityClientId is not a GUID"
             )
-        if PLACEHOLDER_RE.search(values["sarbLicenseReference"]):
+        licence_ref = values.get("sarbLicenseReference")
+        if licence_ref and PLACEHOLDER_RE.search(licence_ref):
             raise ValidationError(
                 f"{bank} regulator licence reference is not verified input"
             )
-        if not values["postgresHost"].endswith(".postgres.database.azure.com"):
+        if not values["sqlServerFqdn"].endswith(".database.windows.net"):
             raise ValidationError(
-                f"{bank} postgresHost is not an Azure PostgreSQL FQDN"
+                f"{bank} sqlServerFqdn is not an Azure SQL FQDN"
             )
-        if PLACEHOLDER_RE.search(values["postgresUsername"]):
-            raise ValidationError(f"{bank} postgresUsername is not verified input")
+        if PLACEHOLDER_RE.search(values["sqlUsername"]):
+            raise ValidationError(f"{bank} sqlUsername is not verified input")
         validated[bank] = values
     return (
         image,
@@ -540,11 +550,12 @@ def helm_arguments(
             "serviceAccount.annotations.azure\\.workload\\.identity/client-id="
             + binding["workloadIdentityClientId"],
             "--set-string",
-            f"bank.sarbLicense={binding['sarbLicenseReference']}",
+            "bank.sarbLicense="
+            + binding.get("sarbLicenseReference", "UNVERIFIED-DEFERRED"),
             "--set-string",
-            f"database.host={binding['postgresHost']}",
+            f"database.host={binding['sqlServerFqdn']}",
             "--set-string",
-            f"database.username={binding['postgresUsername']}",
+            f"database.username={binding['sqlUsername']}",
             "--set-string",
             "auth.authority=https://login.microsoftonline.com/"
             "c44685be-fd01-4433-a3b6-c46d3e11b82c/v2.0",

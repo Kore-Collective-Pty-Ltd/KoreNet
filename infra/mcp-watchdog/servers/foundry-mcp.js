@@ -22,6 +22,15 @@ const ENDPOINT_MODE_RAW = (process.env.FOUNDRY_ENDPOINT_MODE || process.env.AZUR
 const ENDPOINT_MODE = ENDPOINT_MODE_RAW === 'openai' || ENDPOINT_MODE_RAW === 'project' ? ENDPOINT_MODE_RAW : null;
 const DEFAULT_DEPLOYMENT = process.env.OPENAI_DEFAULT_DEPLOYMENT || process.env.AZURE_OPENAI_DEPLOYMENT || '';
 const API_BASE = (process.env.KORENET_API_URL || process.env.KORENET_API_BASE_URL || 'https://api.korenet.cloud').replace(/\/+$/, '');
+// Zero-trust bearer for KoreNet API calls (evalStatus). Same env chain as the
+// watchdog: Key Vault JWT-API-KEY via KORENET_MCP_JWT/KORENET_API_TOKEN.
+const KORENET_API_TOKEN =
+  process.env.KORENET_MCP_JWT || process.env.KORENET_API_TOKEN || process.env.KORENET_BEARER_TOKEN || '';
+// The /api/v1/fleet/* routes are gated by agent_plugin_auth: the registered
+// M365 plugin key (cluster secret korenet-agent-auth-key, surfaced locally as
+// KORENET_AGENT_AUTH_KEY) is the intended credential for agent/MCP callers and
+// passes the zero-trust gate that rejects the fleet JWT on this namespace.
+const KORENET_AGENT_AUTH_KEY = process.env.KORENET_AGENT_AUTH_KEY || '';
 const FOUNDRY_TIMEOUT_MS = Number(process.env.FOUNDRY_TIMEOUT_MS || 30000);
 
 function endpointCandidates(rawEndpoint) {
@@ -169,7 +178,10 @@ async function handleToolCall(name, args) {
     }
     case 'foundry.evalStatus': {
       if (!args.agentSlug) throw new Error('agentSlug is required');
-      const data = await request('GET', `${API_BASE}/api/v1/fleet/agents/${encodeURIComponent(args.agentSlug)}/status`, {}, null, correlationId);
+      const headers = {};
+      const evalToken = KORENET_AGENT_AUTH_KEY || KORENET_API_TOKEN;
+      if (evalToken) headers.Authorization = `Bearer ${evalToken}`;
+      const data = await request('GET', `${API_BASE}/api/v1/fleet/agents/${encodeURIComponent(args.agentSlug)}/status`, headers, null, correlationId);
       return { correlationId, timestamp: ts, tool: name, agentSlug: args.agentSlug, status: data };
     }
     default:

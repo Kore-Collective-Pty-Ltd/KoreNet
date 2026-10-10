@@ -49,3 +49,5 @@ operatorNotes:
   - Arm PNR first with CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612
   - Generate per-employee packs before remittance dispatch
   - Do not dispatch without live EMP201 PRN from SARS eFiling
+
+scriptPath: Scripts/execute_payroll_statutory_remittance_v1.py
