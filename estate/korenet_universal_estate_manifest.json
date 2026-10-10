@@ -1,10 +1,10 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-08T21:43:15.429519+00:00",
+ "generated": "2026-10-10T01:20:30.218124+00:00",
  "estate": {
-  "filesWalked": 73056,
+  "filesWalked": 74774,
   "archiveFilesExcluded": 6943,
-  "canonicalUnits": 10800,
+  "canonicalUnits": 10813,
   "topLevelLooseFileExts": {
    "": 11,
    ".2": 1,
@@ -43,7 +43,7 @@
    ".html": 63,
    ".jpg": 1,
    ".js": 10,
-   ".json": 939,
+   ".json": 940,
    ".kip-reports": 1,
    ".koreid": 1,
    ".korenet": 1,
@@ -69,7 +69,7 @@
    ".props": 2,
    ".ps1": 297,
    ".psm1": 2,
-   ".py": 3629,
+   ".py": 3631,
    ".realtime-service": 1,
    ".sh": 215,
    ".simple-api": 1,
@@ -91,7 +91,7 @@
    ".{n": 1,
    ".{name": 1
   },
-  "utilityScriptsAtRoot": 4151,
+  "utilityScriptsAtRoot": 4153,
   "academyCoursePackages": 37,
   "examArtifacts": 37,
   "certificationTracks": 37,
@@ -112,7 +112,7 @@
    "database": 1,
    "docker": 24,
    "docs": 4,
-   "edge-nodes": 68,
+   "edge-nodes": 69,
    "executor-deploy-guard": 2,
    "fabric": 4,
    "helm": 2999,
@@ -205,44 +205,45 @@
   "gap_register": "estate/estate_gap_register.json"
  },
  "remediationSummary": {
-  "total": 175,
+  "total": 189,
   "bySeverity": {
-   "high": 13,
-   "medium": 162
+   "high": 16,
+   "medium": 173
   },
   "byGap": {
+   "missing-audit": 3,
    "missing-build": 1,
    "missing-connected": 4,
    "missing-deployConfig": 1,
-   "missing-deployed": 148,
+   "missing-deployed": 156,
    "missing-docs": 4,
    "missing-observable": 6,
    "missing-secured": 5,
-   "missing-tests": 6
+   "missing-tests": 9
   }
  },
  "stateCounts": {
-  "ACADEMY_COVERED": 10800,
-  "AUDIT_EXISTENCE_VERIFIED": 10800,
-  "AUDIT_INDEXED": 879,
-  "BUILDABLE": 508,
-  "CANONICAL_INVENTORY_REGISTERED": 33,
-  "CERTIFICATION_COVERED": 10800,
-  "CI_PIPELINE_PRESENT": 10800,
-  "CONNECTED": 1051,
+  "ACADEMY_COVERED": 10813,
+  "AUDIT_EXISTENCE_VERIFIED": 10813,
+  "AUDIT_INDEXED": 884,
+  "BUILDABLE": 513,
+  "CANONICAL_INVENTORY_REGISTERED": 34,
+  "CERTIFICATION_COVERED": 10813,
+  "CI_PIPELINE_PRESENT": 10813,
+  "CONNECTED": 1061,
   "DEPLOYED": 448,
-  "DEPLOY_CONFIG_PRESENT": 495,
-  "DISCOVERED": 10800,
-  "DOCUMENTED": 10796,
-  "OBSERVABLE": 1280,
-  "OMEGA_FINAL": 10800,
-  "OMEGA_FULL": 10800,
+  "DEPLOY_CONFIG_PRESENT": 500,
+  "DISCOVERED": 10813,
+  "DOCUMENTED": 10809,
+  "OBSERVABLE": 1291,
+  "OMEGA_FINAL": 10813,
+  "OMEGA_FULL": 10813,
   "READY_REPLICAS_OBSERVED": 442,
-  "REGISTERED": 10800,
-  "SECURED": 1365,
-  "SOURCE_VERIFIED": 10574,
-  "SYNTAX_VERIFIED": 10555,
-  "TEST_ARTIFACTS_PRESENT": 507
+  "REGISTERED": 10813,
+  "SECURED": 1376,
+  "SOURCE_VERIFIED": 10583,
+  "SYNTAX_VERIFIED": 10568,
+  "TEST_ARTIFACTS_PRESENT": 509
  },
  "avgCompletionPct": 99.9
 }
