@@ -426,7 +426,7 @@ siloed:
     on a persistent **Azure Files RWX PVC** (`services/benjii-prime/k8s-durable.yaml`) —
     restored on boot, atomically re-snapshotted after every mutation, survives
     restart/reschedule.
-  - **PostgreSQL / pgvector** (via `postgres-mcp`, Workload Identity) for the brain
+  - **PostgreSQL / pgvector** (via `sql-mcp`, Workload Identity) for the brain
     servers' vector + relational state.
   - **Redis cache** (`redis-mcp`) for hot shared context / working memory.
   - **KoreChain (GENESIS-07 hash chain)** anchors every authoritative decision;
@@ -466,7 +466,7 @@ handle up to 1500 tools** without breaching the active-tool cap:
 
 The **MCP hub interface** is `.vscode/mcp.json`: every KoreNet/sovereign/brain-layer
 MCP server (`korenet-mcp`, `eventbus-mcp`, `graph-mcp`, `runbook-mcp`, `azure-mcp`,
-`postgres-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
+`sql-mcp`, `foundry-*`, the brain-layer servers, …) is registered there once as a
 hub entry (`http` endpoint or `stdio` command). VS Code is the hub; Benjii Prime does
 **not** bind every tool up front — it pulls tools from the hub on demand:
 
@@ -690,7 +690,7 @@ skillset made available on call:
 - **Evidence-pack review** — assemble/verify regulated evidence packs (audit trails,
   receipts, provenance) — see the `pr-governance` and `testing-*` skills it uses.
 - **Risk-signal assessment** — surface risk indicators and inspection findings across
-  settlement/payment/compliance data (read-only observability + `postgres-mcp`).
+  settlement/payment/compliance data (read-only observability + `sql-mcp`).
 - **Compliance/inspection workflow** — coordinate an inspection, flag gaps, and route
   failures to `korenet-compliance-errors` with `correlationId`.
 

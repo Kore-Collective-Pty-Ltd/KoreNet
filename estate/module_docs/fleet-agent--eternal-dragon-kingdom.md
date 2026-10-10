@@ -1,17 +1,17 @@
 # eternal-dragon-kingdom
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-05T22:27:51.467330+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00117 |
+| Module ID | KORE-MOD-00118 |
 | Kind | fleet-agent |
 | Category | sovereign |
 | Family | unclassified |
 | Path | `.github/agents/eternal-dragon-kingdom.agent.md` |
-| Files / size | 1 / 11003 B |
+| Files / size | 1 / 10851 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SYNTAX_VERIFIED |
 | Dependencies | none detected |
 | Academy families | compliance-enforcement-sovereignty |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/eternal-dragon-kingdom.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00117` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00118` for the full
 evidence map backing every truth state above.

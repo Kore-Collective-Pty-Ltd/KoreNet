@@ -6,12 +6,12 @@ namespace KoreNet.Teams.Services;
 
 public static class TeamsApprovalDatabaseTarget
 {
-    public static void Validate(string connectionString, string? expectedDatabase)
+    public static void Validate(string connectionString, string? expectedDatabase, string? provider = null)
     {
         if (string.IsNullOrWhiteSpace(expectedDatabase))
             throw new InvalidOperationException("An explicitly approved Teams database name is required");
 
-        if (KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (KoreDb.IsSqlServer(provider))
         {
             SqlConnectionStringBuilder sql;
             try { sql = new SqlConnectionStringBuilder(connectionString); }
