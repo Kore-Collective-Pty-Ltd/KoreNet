@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using KoreNet.API.Helpers;
@@ -34,6 +34,7 @@ namespace KoreNet.API.Controllers
         private readonly IAuditTrail _auditTrail;
         private readonly ITreasuryTransferService _treasuryTransferService;
         private readonly IHubContext<UnifiedChatHub> _hubContext;
+        private readonly IEscrowSettlementService _escrowSettlementService;
 
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
@@ -41,7 +42,8 @@ namespace KoreNet.API.Controllers
             ITreasuryTransferService treasuryTransferService,
             IHubContext<UnifiedChatHub> hubContext,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            IEscrowSettlementService escrowSettlementService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -49,6 +51,7 @@ namespace KoreNet.API.Controllers
             _auditTrail = auditTrail;
             _treasuryTransferService = treasuryTransferService;
             _hubContext = hubContext;
+            _escrowSettlementService = escrowSettlementService;
         }
         /// <summary>
         /// Logic Apps Callback.
@@ -261,6 +264,9 @@ namespace KoreNet.API.Controllers
         /// Terminal classes mutate transfer status only when the transfer is
         /// found; every call is audited; nothing is fabricated for unknown
         /// transfers — they are rejected, not recorded as delivered.
+        /// POSTING_ACCEPTED is early authority evidence (ACK_POSTING_ACCEPTED):
+        /// it permits escrow release but does not assert beneficiary credit.
+        /// CREDIT_EVIDENCE is final evidence (ACK_BENEFICIARY_CREDITED).
         /// </summary>
         [HttpPost("rtn")]
         public async Task<IActionResult> RtnEvidence([FromBody] RtnEvidenceCallbackRequest request)
@@ -290,7 +296,7 @@ namespace KoreNet.API.Controllers
             {
                 await _auditTrail.LogAsync("SettlementCallback_RtnEvidence_Unmatched", new
                 {
-                    request.BankCode, request.NodeId, rtnClass,
+                    request.BankCode, request.BankId, request.NodeId, rtnClass,
                     request.InstructionId, request.EndToEndId, request.Uetr,
                     request.UpstreamDigest, correlationId, timestamp = DateTime.UtcNow
                 });
@@ -302,7 +308,46 @@ namespace KoreNet.API.Controllers
                     : Accepted(new { recorded = true, transferMatched = false, correlationId });
             }
 
-            if (isTerminal)
+            // Two-ACK contract — anchored independently so authorization to
+            // release can never be conflated with proof of beneficiary credit:
+            //   POSTING_ACCEPTED / EARLY_ACK (non-terminal) = ACK_POSTING_ACCEPTED:
+            //     the bank agent node accepted the posting instruction (pacs.002
+            //     ACCP/ACSC/ACSP/ACWC/ACWP). Permits escrow release. Says nothing
+            //     about beneficiary credit.
+            //   CREDIT_EVIDENCE (terminal) = ACK_BENEFICIARY_CREDITED: final bank
+            //     evidence (MT910/camt.054/core-ledger). Closes the escrow
+            //     settlement via ConfirmBeneficiaryCreditAsync.
+            var earlyAckRelease = (KoreNet.API.Models.EarlyAckReleaseResult?)null;
+            if (rtnClass == "POSTING_ACCEPTED" || rtnClass == "EARLY_ACK")
+            {
+                var bankId = request.BankId ?? request.BankCode;
+                await _treasuryTransferService.RecordPostingAcceptanceAsync(
+                    transfer.TransferId, request.KoreId, request.Uetr,
+                    request.NodeId, request.ProviderReference, request.UpstreamDigest,
+                    bankId: bankId);
+
+                // Auto-release: the acceptance anchor this call just recorded is
+                // the gate ExecuteMultisigReleaseAsync consumes (ACK_POSTING_ACCEPTED
+                // + dual sign-off + releasable status + on-chain lock). A refusal
+                // never fails the callback — the ACK is recorded regardless and
+                // the refusal is surfaced in the response.
+                if (!string.IsNullOrWhiteSpace(request.Uetr))
+                {
+                    earlyAckRelease = await _escrowSettlementService.ReleaseOnEarlyAckAsync(
+                        request.Uetr,
+                        new KoreNet.API.Models.PostingAcceptanceAck
+                        {
+                            Uetr = request.Uetr,
+                            InstructionId = request.InstructionId ?? string.Empty,
+                            NodeId = request.NodeId ?? string.Empty,
+                            BankCode = bankId ?? string.Empty,
+                            AcceptanceReference = request.ProviderReference ?? string.Empty,
+                            UpstreamDigest = request.UpstreamDigest ?? string.Empty,
+                            AcceptedAt = DateTime.UtcNow
+                        });
+                }
+            }
+            else if (isTerminal)
             {
                 var target = rtnClass == "CREDIT_EVIDENCE"
                     ? Fabric.Data.Data.Models.TransferStatus.Completed
@@ -311,12 +356,24 @@ namespace KoreNet.API.Controllers
                     transfer.TransferId, target,
                     request.ProviderReference ?? request.UpstreamDigest,
                     rtnClass == "REJECTION" ? (request.ErrorMessage ?? "bank rejection observed at RTN") : null);
+
+                if (rtnClass == "CREDIT_EVIDENCE")
+                {
+                    await _treasuryTransferService.RecordBeneficiaryCreditAsync(
+                        transfer.TransferId, request.KoreId, request.Uetr,
+                        request.ProviderReference, request.UpstreamDigest);
+                    if (!string.IsNullOrWhiteSpace(request.Uetr))
+                    {
+                        await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
+                            request.Uetr, request.ProviderReference, request.UpstreamDigest);
+                    }
+                }
             }
 
             await _auditTrail.LogAsync("SettlementCallback_RtnEvidence", new
             {
                 transferId = transfer.TransferId,
-                request.BankCode, request.NodeId, rtnClass,
+                request.BankCode, request.BankId, request.NodeId, rtnClass,
                 request.ClassificationBasis,
                 request.InstructionId, request.EndToEndId, request.Uetr,
                 request.Amount, request.Currency,
@@ -341,14 +398,20 @@ namespace KoreNet.API.Controllers
                 transferId = transfer.TransferId,
                 rtnClass,
                 status = transfer.Status,
-                correlationId
+                correlationId,
+                escrowRelease = earlyAckRelease is null ? (object?)null : new
+                {
+                    released = earlyAckRelease.Released,
+                    escrowId = earlyAckRelease.EscrowId,
+                    reason = earlyAckRelease.Reason
+                }
             });
         }
 
         /// <summary>RTN classes the bank-agent may report; anything else is rejected rather than persisted.</summary>
         private static readonly HashSet<string> AcceptedRtnClasses = new(StringComparer.Ordinal)
         {
-            "CREDIT_EVIDENCE", "DEBIT_ADVICE", "REJECTION", "STATUS_UPDATE"
+            "POSTING_ACCEPTED", "EARLY_ACK", "CREDIT_EVIDENCE", "DEBIT_ADVICE", "REJECTION", "STATUS_UPDATE"
         };
 
         /// <summary>Classes permitted to move a transfer's terminal status.</summary>
@@ -376,6 +439,7 @@ namespace KoreNet.API.Controllers
     {
         public string RtnClass { get; set; } = string.Empty;
         public string? ClassificationBasis { get; set; }
+        public string? BankId { get; set; }
         public string? BankCode { get; set; }
         public string? BankSlug { get; set; }
         public string? NodeId { get; set; }
