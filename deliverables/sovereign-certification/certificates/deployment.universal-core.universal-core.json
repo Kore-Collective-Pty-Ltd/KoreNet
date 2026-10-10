@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-FF1BEFE91FC2074D",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "universal-core",
+    "namespace": "universal-core"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/universal-core:77.7.7@sha256:461dc00f2264c42bebd6bff4c80eb1920a677cce306f76afddba7f9824b25469"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:461dc00f2264c42bebd6bff4c80eb1920a677cce306f76afddba7f9824b25469",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {}
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}
