@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T01:20:30.218124+00:00",
+ "generated": "2026-10-10T01:38:37.017901+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -86974,11 +86974,11 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1124,
-   "sizeBytes": 91994352,
+   "files": 1133,
+   "sizeBytes": 92063718,
    "sourceExtCounts": {
     "": 1,
-    ".md": 929,
+    ".md": 938,
     ".txt": 1,
     ".json": 187,
     ".csv": 1,
@@ -87021,7 +87021,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 929
+     "mdFiles": 938
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -593008,15 +593008,15 @@
    "path": "tests",
    "category": "test",
    "family": null,
-   "files": 774,
-   "sizeBytes": 10756000,
+   "files": 771,
+   "sizeBytes": 10742776,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
     ".json": 6,
     ".txt": 12,
     ".trx": 1,
-    ".py": 715,
+    ".py": 712,
     ".mjs": 1,
     ".ex": 1,
     "": 1,
@@ -593080,7 +593080,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".cs": 27,
-      ".py": 715,
+      ".py": 712,
       ".sh": 2
      }
     },
@@ -593093,7 +593093,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 715,
+     "compiledFiles": 712,
      "checker": "python compile() \u2014 syntax verification"
     },
     "CONNECTED": {
