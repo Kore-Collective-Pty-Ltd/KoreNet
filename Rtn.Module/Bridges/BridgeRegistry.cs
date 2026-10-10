@@ -88,6 +88,23 @@ namespace Rtn.Module.Bridges
                 ["EDGE_CBA_AU"] = "EDGE-CBA-AU",
                 ["EDGE_BOC_CN"] = "EDGE-BOC-CN",
                 ["EDGE_METRO_SEA"] = "EDGE-METRO-SEA",
+                // bank supernodes — every railsync.bank_agent_node BIC gets a
+                // Vale-reachable terminal (sa-bank-supernode-wiring.v1.yaml)
+                ["BANK_ABSAZAJJ"] = "SN-ABSAZAJJ",
+                ["BANK_AFRCZAJJ"] = "SN-AFRCZAJJ",
+                ["BANK_BIDBZAJJ"] = "SN-BIDBZAJJ",
+                ["BANK_CABLZAJJ"] = "SN-CABLZAJJ",
+                ["BANK_CITIUS33"] = "SN-CITIUS33",
+                ["BANK_FIRNZAJJ"] = "SN-FIRNZAJJ",
+                ["BANK_GSLTUS33"] = "SN-GSLTUS33",
+                ["BANK_IVESZAJJ"] = "SN-IVESZAJJ",
+                ["BANK_ITHLZAJJ"] = "SN-ITHLZAJJ",
+                ["BANK_NEDSZAJJ"] = "SN-NEDSZAJJ",
+                ["BANK_RMBSZAJJ"] = "SN-RMBSZAJJ",
+                ["BANK_SARBZAJP"] = "SN-SARBZAJP",
+                ["BANK_SBZAZAJJ"] = "SN-SBZAZAJJ",
+                ["BANK_TYMEZAJJ"] = "SN-TYMEZAJJ",
+                ["BANK_ZERBZAJJ"] = "SN-ZERBZAJJ",
             };
 
         private static decimal P(string s) =>
@@ -198,16 +215,49 @@ namespace Rtn.Module.Bridges
                         "0.05", "1", "2000000", "0", "rest:koresafe");
         }
 
+        /// <summary>Every railsync.bank_agent_node BIC — a Vale liquidity
+        /// corridor per registered bank supernode. Registry-sourced; adding a
+        /// BIC to the fleet registry also requires adding it here.</summary>
+        private static readonly string[] ValeBankSupernodes =
+        {
+            "BANK_ABSAZAJJ", "BANK_AFRCZAJJ", "BANK_BIDBZAJJ", "BANK_CABLZAJJ",
+            "BANK_CITIUS33", "BANK_FIRNZAJJ", "BANK_GSLTUS33", "BANK_IVESZAJJ",
+            "BANK_ITHLZAJJ", "BANK_NEDSZAJJ", "BANK_RMBSZAJJ", "BANK_SARBZAJP",
+            "BANK_SBZAZAJJ", "BANK_TYMEZAJJ", "BANK_ZERBZAJJ",
+        };
+
+        /// <summary>Continental edge terminals shared by the continental hub
+        /// and the Vale liquidity mesh.</summary>
+        private static readonly string[] ContinentalEdges =
+        {
+            "EDGE_AFRIBANK_ZA", "EDGE_NEDBANK_ZA", "EDGE_STANDARDBANK_ZA",
+            "EDGE_TYMEBANK_ZA", "EDGE_UBANK_ZA", "EDGE_BOU_UG", "EDGE_CITI_UG",
+            "EDGE_CITI_US", "EDGE_BOA_US", "EDGE_TD_CA", "EDGE_DEUTSCHE_EU",
+            "EDGE_RABOBANK_EU", "EDGE_CBA_AU", "EDGE_BOC_CN", "EDGE_METRO_SEA",
+        };
+
         /// <summary>Vale banking bridge: Citibank, Capitec, JPMorgan,
-        /// Bank of China over SWIFT/SEPA/Fedwire (global_mesh.json).</summary>
+        /// Bank of China over SWIFT/SEPA/Fedwire (global_mesh.json), plus a
+        /// VALE&lt;-&gt;node corridor for every registered bank supernode and
+        /// every continental edge — Vale is the fleet liquidity hub, all
+        /// nodes and supernodes bridge through it.</summary>
         private static IEnumerable<BridgeSpec> ValeBridgeSpecs()
         {
+            var assets = new[] { "USD", "EUR", "ZAR", "GBP", "SZL", "USDT",
+                                 "USDC", "BTC", "ETH", "KORE" };
             var eps = new[] { "VALE", "CITIBANK", "CAPITEC", "JPMORGAN", "BANK_OF_CHINA" };
             foreach (var a in eps)
                 foreach (var b in eps.Where(x => x != a))
-                    yield return X("valebridge", a, b,
-                        new[] { "USD", "EUR", "ZAR", "GBP", "USDT", "USDC", "BTC", "ETH" },
+                    yield return X("valebridge", a, b, assets,
                         "0.03", "1", "10000000", "0", "rest:valebridge");
+            // hub-spoke liquidity: VALE <-> every registered supernode + edge
+            foreach (var n in ValeBankSupernodes.Concat(ContinentalEdges))
+            {
+                yield return X("valebridge", "VALE", n, assets,
+                    "0.03", "1", "10000000", "0", "rest:valebridge");
+                yield return X("valebridge", n, "VALE", assets,
+                    "0.03", "1", "10000000", "0", "rest:valebridge");
+            }
         }
 
         /// <summary>SWIFT bridge (blockchainswiftbridge workload):
@@ -255,14 +305,7 @@ namespace Rtn.Module.Bridges
         /// into CONTINENTAL-HUB (ZA/UG/NA/EU/AU/CN/SEA).</summary>
         private static IEnumerable<BridgeSpec> ContinentalSpecs()
         {
-            var edges = new[]
-            {
-                "EDGE_AFRIBANK_ZA", "EDGE_NEDBANK_ZA", "EDGE_STANDARDBANK_ZA",
-                "EDGE_TYMEBANK_ZA", "EDGE_UBANK_ZA", "EDGE_BOU_UG", "EDGE_CITI_UG",
-                "EDGE_CITI_US", "EDGE_BOA_US", "EDGE_TD_CA", "EDGE_DEUTSCHE_EU",
-                "EDGE_RABOBANK_EU", "EDGE_CBA_AU", "EDGE_BOC_CN", "EDGE_METRO_SEA",
-            };
-            foreach (var e in edges)
+            foreach (var e in ContinentalEdges)
             {
                 yield return X("continentalbridge", e, "CONTINENTAL_HUB",
                     FiatMesh, "0.05", "1", "25000000", "0", "rest:continentalbridge");
@@ -326,6 +369,18 @@ namespace Rtn.Module.Bridges
                             "LIFE-OS" },
                     new[] { "BTC", "ETH", "SOL", "ALGO", "KORE", "USDT", "USDC",
                             "USD", "EUR", "ZAR", "LIFE" }),
+                // Vale liquidity mesh — coverage umbrella marking every bank
+                // supernode and continental edge as Vale-reachable (routing
+                // still goes through the valebridge specs above)
+                ["VALE-LIQUIDITY"] = (
+                    new[] { "VALE-HUB", "CITI-GW", "CAPITEC-GW", "JPM-GW",
+                            "BOC-GW", "KORESAFE-GW", "OVEX-GW", "OKX-GW",
+                            "WISE-GW" }
+                        .Concat(ValeBankSupernodes.Select(n => Terminals[n]))
+                        .Concat(ContinentalEdges.Select(e => Terminals[e]))
+                        .ToArray(),
+                    new[] { "USD", "EUR", "ZAR", "GBP", "SZL", "USDT", "USDC",
+                            "BTC", "ETH", "KORE" }),
             };
             var result = rails.ToDictionary(
                 kv => kv.Key,

@@ -42,6 +42,14 @@ CLASS_CREDIT_EVIDENCE = "CREDIT_EVIDENCE"  # terminal beneficiary credit (pacs.0
 CLASS_REJECTION = "REJECTION"              # bank rejection (pacs.002 RJCT / pain.002 RJCT)
 CLASS_UNKNOWN = "UNKNOWN"                  # observed but not classifiable
 
+# Early acknowledgement — NOT a finality evidence class. Emitted when the
+# beneficiary-side node reports ACCEPTANCE of the instruction (pacs.002
+# accepted-family statuses) before posting executes, so the escrow oracle can
+# release against a signed early ACK while CREDIT_EVIDENCE still drives
+# settlement finality. Splitting the two removes the circular dependency
+# where release waits on posted evidence and posting waits on release.
+CLASS_EARLY_ACK = "EARLY_ACK"
+
 EVIDENCE_CLASSES = frozenset(
     {CLASS_CREDIT_EVIDENCE, CLASS_DEBIT_ADVICE, CLASS_REJECTION, CLASS_STATUS_UPDATE}
 )
@@ -61,6 +69,10 @@ _INSTRUCTION_TOKENS = {
     "INSTRUCTION", "PAYMENT_INSTRUCTION", "PACS008", "PAIN001", "DISPATCH",
     "INSTRUCTION_DISPATCHED",
 }
+# ISO 20022 accepted-for-settlement statuses: the destination agent has
+# accepted the instruction for settlement but has NOT posted credit yet.
+# PDNG/RCVD are deliberately excluded — receipt alone is not acceptance.
+_EARLY_ACK_TOKENS = {"ACCP", "ACSC", "ACSP", "ACWC", "ACWP"}
 
 
 def _event_tokens(event: Dict[str, Any]) -> Dict[str, str]:
@@ -121,6 +133,52 @@ def classify_event(event: Dict[str, Any]) -> Tuple[str, str]:
     return CLASS_UNKNOWN, "no classification-bearing field matched"
 
 
+def detect_early_ack(event: Dict[str, Any]) -> Tuple[bool, str]:
+    """Detect beneficiary-side acceptance-for-settlement — the early-ACK trigger.
+
+    Returns (True, basis) when an observed event carries an accepted-family
+    status token (ACCP/ACSC/ACSP/ACWC/ACWP), meaning the destination agent
+    accepted the instruction for settlement prior to posting. Credit evidence,
+    rejections, instructions and mere receipt (PDNG/RCVD) are not early ACKs.
+    An event that ALSO carries a terminal credit or rejection token never
+    produces an early ACK — finality evidence always supersedes acceptance.
+    """
+    tokens = _event_tokens(event)
+    for val in tokens.values():
+        if val in _CREDIT_TOKENS or val in _REJECT_TOKENS:
+            return False, "terminal credit/rejection token present"
+    for key, val in tokens.items():
+        if val in _EARLY_ACK_TOKENS:
+            return True, f"{key}={val}"
+    return False, "no acceptance-bearing field matched"
+
+
+def build_early_ack_envelope(
+    event: Dict[str, Any],
+    basis: str,
+    bank_key: str,
+    bank_slug: str,
+    bank_bic: str,
+    node_id: str,
+    correlation_id: str,
+) -> Dict[str, Any]:
+    """Signed early-ACK envelope for the escrow-release path.
+
+    Same provenance/correlation surface as the evidence envelope — including
+    ``instructionId`` / ``endToEndId`` / ``uetr`` and ``upstreamDigest`` (the
+    sha256 over the observed bytes, usable as the instructionHash the escrow
+    contract verifies the release against) — re-typed as EARLY_ACK so the
+    consumer cannot mistake acceptance for posted-credit finality.
+    """
+    envelope = build_evidence_envelope(
+        event, CLASS_EARLY_ACK, basis,
+        bank_key, bank_slug, bank_bic, node_id, correlation_id,
+    )
+    envelope["messageType"] = "RTN_EARLY_ACK"
+    envelope["earlyAck"] = True
+    return envelope
+
+
 def _first_present(fields: Dict[str, Any], *keys: str) -> str:
     for k in keys:
         v = fields.get(k)
@@ -162,6 +220,7 @@ def build_evidence_envelope(
         "messageType": f"RTN_{rtn_class}",
         "rtnClass": rtn_class,
         "classificationBasis": basis,
+        "bankId": bank_key,
         "bankCode": bank_key,
         "bankSlug": bank_slug,
         "bankBic": bank_bic,

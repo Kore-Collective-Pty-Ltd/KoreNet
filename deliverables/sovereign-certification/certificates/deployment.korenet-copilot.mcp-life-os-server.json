@@ -1,0 +1,32 @@
+{
+  "certificateId": "SC-B41419A1C0E42F4E",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "mcp-life-os-server",
+    "namespace": "korenet-copilot"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp-life-os-server:77.7.7@sha256:6ad0a2dd4fbf04fbb2ab9f542e2b8588881a7ca3a223202a0a2d5dd4c0e0fc81"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:6ad0a2dd4fbf04fbb2ab9f542e2b8588881a7ca3a223202a0a2d5dd4c0e0fc81",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/part-of": "korenet-mcp-fleet"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}
