@@ -79,6 +79,23 @@ def _peer_urls(bic: str, slug: str) -> list:
 @app.get("/health")
 @app.get("/ready")
 def health() -> Dict[str, Any]:
+    # The relay cannot verify a single envelope without the HMAC secret and
+    # cannot reach a peer without a pattern — either missing means not ready.
+    hmac_ok = bool(_secret())
+    peers_ok = bool(
+        os.environ.get("EDGE_PEER_PATTERNS")
+        or os.environ.get("EDGE_PEER_PATTERN")
+    )
+    if not (hmac_ok and peers_ok):
+        return JSONResponse(
+            {
+                "status": "not_ready",
+                "service": "qsm-relay",
+                "hmacConfigured": hmac_ok,
+                "peerPattern": peers_ok,
+            },
+            status_code=503,
+        )
     return {"status": "ok", "service": "qsm-relay", "version": __version__}
 
 
