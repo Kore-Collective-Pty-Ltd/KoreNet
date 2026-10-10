@@ -83,6 +83,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-INVESTEC-FNB-KORE-CHAIN-SAMOS-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
   'RB-INVESTEC-KORE-COLLECTIVE-SAMOS-001': 'Scripts/rb_investec_kore_collective_samos_001.py',
   'RB-INVESTEC-PB-SECRET-PROVISION-001': 'Scripts/rb_investec_pb_secret_provision_001.py',
+  'RB-INVESTEC-SBSA-BW-MAIDEN-SAMOS-001': 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
   'RB-JOURNAL-REPAIR-MASTER-VAULT-001': 'Scripts/rb_journal_repair_master_vault_001.py',
   'RB-KCM-HOST-SWAP-001': 'Scripts/rb_kcm_host_swap_001.py',
   'RB-KCSA-USDT-ERC20-WITHDRAW-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',

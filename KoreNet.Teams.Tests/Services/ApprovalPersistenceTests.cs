@@ -33,8 +33,12 @@ public sealed class ApprovalPersistenceTests
     private const string ComplianceActor = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
     private readonly TeamsOptions _options = new();
 
+    private static readonly IConfiguration PostgresProvider = new ConfigurationBuilder()
+        .AddInMemoryCollection(new Dictionary<string, string?> { ["KoreDb:Provider"] = "postgres" })
+        .Build();
+
     private TeamsApprovalDbContext Open() => new(new DbContextOptionsBuilder<TeamsApprovalDbContext>()
-        .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")).Options);
+        .UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), PostgresProvider).Options);
 
     private ApprovalService Service(TeamsApprovalDbContext database) => new(Options.Create(_options),
         NullLogger<ApprovalService>.Instance, Mock.Of<ITeamsClient>(), Mock.Of<ITeamsMessageComposer>(),
@@ -380,7 +384,7 @@ public sealed class ApprovalPersistenceTests
         var caseId = await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), PostgresProvider));
         _options.CardSecurity.HmacSecret = "isolated-approval-card-test-signing-key";
         TeamsApprovalDto approval;
         string token;
@@ -416,7 +420,7 @@ public sealed class ApprovalPersistenceTests
         await SeedCaseAsync();
         var services = new ServiceCollection();
         services.AddDbContext<TeamsApprovalDbContext>(options =>
-            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")));
+            options.UseKoreDb(Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION"), PostgresProvider));
         var nonce = Guid.NewGuid().ToString();
         using (var provider = services.BuildServiceProvider())
         {

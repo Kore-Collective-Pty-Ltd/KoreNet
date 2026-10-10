@@ -3,6 +3,9 @@ repos:
     rev: v4.5.0
     hooks:
       - id: end-of-file-fixer
+        # Generated artifacts are byte-compared against tool output in CI
+        # (apim-gateway-validate cmp) and must not be EOF-normalised.
+        exclude: '^Infrastructure/apim/korenet-api-gateway/generated/'
       - id: trailing-whitespace
       - id: check-yaml
         args: ['--allow-multiple-documents']
