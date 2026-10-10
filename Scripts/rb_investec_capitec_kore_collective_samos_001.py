@@ -3,7 +3,7 @@
 RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
+  Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
   -> Kore Collective Pty Ltd, Capitec 1560706447 (CABLZAJJ), via SAMOS RTGS.
 
 Destination is the Kore Collective Capitec sovereign treasury account
@@ -19,7 +19,7 @@ KoreNet transmits NO bank instruction. This handler:
      finality_state=INSTRUCTION_RECORDED and nostro_posted/gl_posted=false,
   4. seals an evidence JSON under deployments/sovereign_evidence/,
   5. reports bankInstructionSent=false — placement is an authorised human
-     action at Standard Bank; credit is only recognised on pacs.002 evidence.
+     action at Investec; credit is only recognised on pacs.002 evidence.
 """
 from __future__ import annotations
 
@@ -34,8 +34,8 @@ RUNBOOK = "RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
-    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
-    "sourceNostroAccount": "421058796",
+    "sourceVaultId": "kcsa_vault",
+    "sourceNostroAccount": "50023258486",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "1560706447",
@@ -100,11 +100,11 @@ def main() -> int:
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'"
+                " WHERE \"Id\"='PAIR-KCSA-INVESTEC-NOSTRO-58486'"
             )
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
-                fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
+                fail("nostro pairing PAIR-KCSA-INVESTEC-NOSTRO-58486 missing/inactive")
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
@@ -141,17 +141,17 @@ def main() -> int:
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
                   (gen_random_uuid(), 'KORE-ENT-058F062B-0E5A', %(uetr)s,
-                   'outbound', 'SBZAZAJJ-CABLZAJJ-ZA',
+                   'outbound', 'IVESZAJJ-CABLZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
-                   '421058796', 'SBZAZAJJ',
+                   'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
+                   '50023258486', 'IVESZAJJ',
                    'SOV-CABLZAJJ-1560706447', 'Kore Collective Pty Ltd',
                    '1560706447', 'CABLZAJJ',
-                   '421058796', '1560706447',
+                   '50023258486', '1560706447',
                    NOW(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
+                   'SAMOS_RTGS', 'INVESTEC-NOSTRO-50023258486',
                    false, false, false,
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
@@ -162,12 +162,15 @@ def main() -> int:
                         {
                             "runbookId": RUNBOOK,
                             "correlationId": corr,
-                            "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
-                            "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+                            "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
+                            "sourceVaultId": "kcsa_vault",
                             "bankInstructionSent": False,
-                            "placementMode": "manual-operator-at-standardbank",
+                            "placementMode": "manual-operator-at-investec",
                             "evidenceContract": "pacs002-required-before-credit",
                             "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
+                            "ackStage": "PRE_ACK",
+                            "ackRecordedAt": "rail_sync_ledger.last_ack_at",
+                            "meshRelay": "korenet.bank-rail.capitec.production.southafricanorth",
                             "rtnNode": "bank-capitec-southafricanorth",
                         }
                     ),
@@ -189,6 +192,7 @@ def main() -> int:
         "canonicalPaymentId": str(payment_id),
         "executionStatus": "INSTRUCTION_RECORDED",
         "instructionStatus": "AWAITING_OPERATOR_PLACEMENT",
+        "ackStage": "PRE_ACK",
         "bankInstructionSent": False,
         "amount": BOUND["amount"],
         "currency": BOUND["currency"],
