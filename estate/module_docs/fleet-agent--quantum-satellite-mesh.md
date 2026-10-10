@@ -1,12 +1,12 @@
 # quantum-satellite-mesh
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-09T22:19:57.758219+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00147 |
+| Module ID | KORE-MOD-00150 |
 | Kind | fleet-agent |
 | Category | quantum |
 | Family | Global Quantum Mesh |
@@ -26,5 +26,5 @@ Implementation lives at `.github/agents/quantum-satellite-mesh.agent.md`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00147` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00150` for the full
 evidence map backing every truth state above.
