@@ -117,20 +117,29 @@ namespace KoreNet.API.Controllers
         [ProducesResponseType(401)]
         public async Task<IActionResult> ExecuteMultisigRelease(
             string escrowId,
-            [FromBody] BankCreditConfirmation bankConfirmation,
+            [FromBody] PostingAcceptanceAck postingAcceptance,
             CancellationToken ct = default)
         {
             try
             {
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
 
-                if (!bankConfirmation.CreditConfirmed)
+                // Escrow release is gated on ACK_POSTING_ACCEPTED — authoritative
+                // bank-agent acceptance of the posting instruction — verified
+                // server-side against recorded RTN evidence. Beneficiary-credit
+                // proof (MT910/camt.054) cannot exist until after release + posting,
+                // so it is not and must not be a release precondition.
+                if (postingAcceptance is null
+                    || (string.IsNullOrWhiteSpace(postingAcceptance.Uetr)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.InstructionId)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.AcceptanceReference)
+                        && string.IsNullOrWhiteSpace(postingAcceptance.UpstreamDigest)))
                 {
-                    return BadRequest(new { error = "Bank credit must be confirmed before release" });
+                    return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
                 }
 
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
-                    escrowId, bankConfirmation, ct);
+                    escrowId, postingAcceptance, ct);
 
                 return Ok(releaseRequest);
             }
@@ -159,15 +168,19 @@ namespace KoreNet.API.Controllers
                 {
                     return BadRequest(new { error = "escrowId is required" });
                 }
-                if (request.BankConfirmation == null || !request.BankConfirmation.CreditConfirmed)
+                if (request.PostingAcceptance == null
+                    || (string.IsNullOrWhiteSpace(request.PostingAcceptance.Uetr)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.InstructionId)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.AcceptanceReference)
+                        && string.IsNullOrWhiteSpace(request.PostingAcceptance.UpstreamDigest)))
                 {
-                    return BadRequest(new { error = "Bank credit must be confirmed before release" });
+                    return BadRequest(new { error = "A posting acceptance acknowledgement (ACK_POSTING_ACCEPTED) is required before release" });
                 }
 
                 _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", request.EscrowId);
 
                 var releaseRequest = await _escrowService.ExecuteMultisigReleaseAsync(
-                    request.EscrowId, request.BankConfirmation, ct);
+                    request.EscrowId, request.PostingAcceptance, ct);
 
                 return Ok(releaseRequest);
             }

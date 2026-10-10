@@ -29,17 +29,21 @@ namespace KoreNet.API.Tests
         private static SettlementCallbacksController Build(
             StubTreasuryTransfers transfers,
             RecordingAudit audit,
-            out RecordingClientProxy clientProxy)
+            out RecordingClientProxy clientProxy,
+            out StubEscrowSettlement escrow)
         {
             var proxy = new RecordingClientProxy();
             clientProxy = proxy;
+            var escrowStub = new StubEscrowSettlement();
+            escrow = escrowStub;
             return new SettlementCallbacksController(
                 NullLogger<SettlementCallbacksController>.Instance,
                 audit,
                 transfers,
                 new StubHubContext(proxy),
                 new StubLick(),
-                new StubVisibility());
+                new StubVisibility(),
+                escrowStub);
         }
 
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
@@ -50,7 +54,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-1"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out var proxy);
+            var sut = Build(transfers, audit, out var proxy, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -74,7 +78,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-2"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -93,7 +97,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(); // empty — nothing to match
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -111,7 +115,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers();
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -128,7 +132,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-3"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -141,11 +145,182 @@ namespace KoreNet.API.Tests
         }
 
         [Fact]
+        public async Task PostingAccepted_MatchedTransfer_RecordsAck_DoesNotMutateStatus()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-PA"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "POSTING_ACCEPTED",
+                InstructionId = "INS-PA",
+                NodeId = "node-sz-01",
+                ProviderReference = "ACC-REF-1",
+                Uetr = "UETR-PA"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            // Early authority evidence: anchored + audited, but never terminal.
+            Assert.Equal("INS-PA", transfers.PostingAcceptanceRecordedFor);
+            Assert.Null(transfers.LastStatus); // no status mutation
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence");
+        }
+
+        [Fact]
+        public async Task PostingAccepted_UnknownTransfer_RecordedNotRejected()
+        {
+            var transfers = new StubTreasuryTransfers();
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "POSTING_ACCEPTED",
+                Uetr = "UETR-GHOST"
+            });
+
+            Assert.IsType<AcceptedResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unmatched");
+        }
+
+        [Fact]
+        public async Task EarlyAck_MatchedTransfer_RecordsAck_DoesNotMutateStatus_CarriesBankId()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-EA"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "EARLY_ACK",
+                InstructionId = "INS-EA",
+                BankId = "FNB",
+                BankCode = "FNB",
+                NodeId = "agent-fnb",
+                Uetr = "UETR-EA",
+                UpstreamDigest = "sha256:def",
+                CorrelationId = "cid-ea"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-EA", transfers.PostingAcceptanceRecordedFor);
+            Assert.Equal("FNB", transfers.LastBankId);
+            Assert.Null(transfers.LastStatus); // never terminal — not finality
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence");
+        }
+
+        [Fact]
+        public async Task EarlyAck_TriggersAutoRelease_AgainstUetr()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-EA2"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            escrow.ReleaseResult = true;
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "RTN_EARLY_ACK",
+                InstructionId = "INS-EA2",
+                BankId = "FNB",
+                NodeId = "agent-fnb",
+                Uetr = "UETR-EA2",
+                UpstreamDigest = "sha256:abc"
+            });
+
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Single(escrow.ReleaseAttempts);
+            Assert.Equal("UETR-EA2", escrow.ReleaseAttempts[0]);
+            // The response surfaces the release outcome — released, never
+            // silently assumed.
+            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
+            Assert.Contains("\"released\":true", payload);
+        }
+
+        [Fact]
+        public async Task EarlyAck_ReleaseRefused_StillRecordsAck_AndReportsRefusal()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-EA3"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+            escrow.ReleaseResult = false;
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "EARLY_ACK",
+                InstructionId = "INS-EA3",
+                Uetr = "UETR-EA3"
+            });
+
+            var ok = Assert.IsType<OkObjectResult>(result);
+            Assert.Equal("INS-EA3", transfers.PostingAcceptanceRecordedFor);
+            Assert.Single(escrow.ReleaseAttempts);
+            var payload = System.Text.Json.JsonSerializer.Serialize(ok.Value);
+            Assert.Contains("\"released\":false", payload);
+        }
+
+        [Fact]
+        public async Task CreditEvidence_DoesNotTriggerAutoRelease()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-NR"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out var escrow);
+
+            await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-NR",
+                Uetr = "UETR-NR"
+            });
+
+            Assert.Empty(escrow.ReleaseAttempts);
+        }
+
+        [Fact]
+        public async Task EarlyAck_UnknownTransfer_RecordedNotRejected()
+        {
+            var transfers = new StubTreasuryTransfers();
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "RTN_EARLY_ACK",
+                Uetr = "UETR-GHOST"
+            });
+
+            Assert.IsType<AcceptedResult>(result);
+            Assert.Null(transfers.PostingAcceptanceRecordedFor);
+            Assert.Contains(audit.Actions, a => a == "SettlementCallback_RtnEvidence_Unmatched");
+        }
+
+        [Fact]
+        public async Task CreditEvidence_AnchorsBeneficiaryCredit_SeparatelyFromAcceptance()
+        {
+            var transfers = new StubTreasuryTransfers(Transfer("INS-BC"));
+            var audit = new RecordingAudit();
+            var sut = Build(transfers, audit, out _, out _);
+
+            var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
+            {
+                RtnClass = "CREDIT_EVIDENCE",
+                InstructionId = "INS-BC",
+                ProviderReference = "MT910-REF",
+                Uetr = "UETR-BC"
+            });
+
+            Assert.IsType<OkObjectResult>(result);
+            Assert.Equal(TransferStatus.Completed, transfers.LastStatus);
+            Assert.Equal("INS-BC", transfers.BeneficiaryCreditRecordedFor);
+        }
+
+        [Fact]
         public async Task NonTerminal_MatchedTransfer_DoesNotMutateStatus()
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-4"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -162,7 +337,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("INS-5"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
             var httpContext = new Microsoft.AspNetCore.Http.DefaultHttpContext();
             sut.ControllerContext = new ControllerContext { HttpContext = httpContext };
 
@@ -181,7 +356,7 @@ namespace KoreNet.API.Tests
         {
             var transfers = new StubTreasuryTransfers(Transfer("KORE-77"));
             var audit = new RecordingAudit();
-            var sut = Build(transfers, audit, out _);
+            var sut = Build(transfers, audit, out _, out _);
 
             var result = await sut.RtnEvidence(new RtnEvidenceCallbackRequest
             {
@@ -236,6 +411,51 @@ namespace KoreNet.API.Tests
             public Task<IReadOnlyList<TreasuryTransfer>> GetDispatchedForReconciliationAsync(int batchSize, TimeSpan olderThan, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<TreasuryTransfer> MarkSettledAsync(string transferId, string? providerStatus, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<TreasuryTransfer> MarkSettlementFailedAsync(string transferId, string reason, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task RecordPostingAcceptanceAsync(string transferId, string? koreId, string? uetr, string? nodeId, string? acceptanceReference, string? upstreamDigest, string? bankId = null, CancellationToken ct = default)
+            {
+                PostingAcceptanceRecordedFor = transferId;
+                LastBankId = bankId;
+                return Task.CompletedTask;
+            }
+            public Task RecordBeneficiaryCreditAsync(string transferId, string? koreId, string? uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default)
+            {
+                BeneficiaryCreditRecordedFor = transferId;
+                return Task.CompletedTask;
+            }
+            public string? PostingAcceptanceRecordedFor { get; private set; }
+            public string? LastBankId { get; private set; }
+            public string? BeneficiaryCreditRecordedFor { get; private set; }
+        }
+
+        private sealed class StubEscrowSettlement : IEscrowSettlementService
+        {
+            public List<string> ConfirmedUetrs { get; } = new();
+            public Task<bool> ConfirmBeneficiaryCreditAsync(string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default)
+            {
+                ConfirmedUetrs.Add(uetr);
+                return Task.FromResult(true);
+            }
+            public List<string> ReleaseAttempts { get; } = new();
+            public bool ReleaseResult { get; set; }
+            public Task<global::KoreNet.API.Models.EarlyAckReleaseResult> ReleaseOnEarlyAckAsync(
+                string uetr, global::KoreNet.API.Models.PostingAcceptanceAck ack, CancellationToken ct = default)
+            {
+                ReleaseAttempts.Add(uetr);
+                return Task.FromResult(new global::KoreNet.API.Models.EarlyAckReleaseResult
+                {
+                    EscrowId = "ESC-" + uetr,
+                    Released = ReleaseResult,
+                    Reason = ReleaseResult ? "released on verified early ACK" : "gate refused"
+                });
+            }
+            public Task<global::KoreNet.API.Models.EscrowSettlementResult> InitiateEscrowSettlementAsync(global::KoreNet.API.Models.EscrowSettlementRequest request, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.BankCreditConfirmation> MonitorBankCreditConfirmationAsync(string uetr, int timeoutMinutes = 120, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, global::KoreNet.API.Models.PostingAcceptanceAck postingAcceptance, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.EscrowRollbackResult> ExecuteRollbackAsync(global::KoreNet.API.Models.EscrowRollbackRequest request, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.SignOffResult> ExecuteSignOffAsync(global::KoreNet.API.Models.SignOffRequest request, CancellationToken ct = default) => throw new NotImplementedException();
+            public Task<global::KoreNet.API.Models.EscrowSettlementResult?> GetSettlementStatusAsync(string escrowId, CancellationToken ct = default) => throw new NotImplementedException();
         }
 
         private sealed class RecordingAudit : IAuditTrail

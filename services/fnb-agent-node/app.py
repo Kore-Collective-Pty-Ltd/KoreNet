@@ -69,6 +69,10 @@ _rtn_state: Dict[str, Any] = {
     "callbacksFailed": 0,
     "lastCallbackAt": None,
     "lastCallbackError": None,
+    # early-ACK surface — acceptance-for-settlement envelopes emitted to the
+    # same callback surface for the escrow-release path
+    "earlyAcksEmitted": 0,
+    "earlyAcksFailed": 0,
 }
 
 
@@ -763,6 +767,57 @@ def _emit_rtn_evidence(
         outcome["callback"] = "FAILED"
         outcome["callbackStatus"] = result["httpStatus"]
         outcome["callbackResponse"] = result["callbackResponse"][:300]
+
+    # Early ACK — a second, distinctly-typed envelope when the observation is
+    # beneficiary-side acceptance-for-settlement. Drives escrow release ahead
+    # of posting; CREDIT_EVIDENCE remains the finality trigger.
+    acked, ack_basis = rtn.detect_early_ack(observed)
+    if acked:
+        outcome["earlyAck"] = (
+            "DISABLED" if not _config.rtn_early_ack_enabled else "PENDING"
+        )
+        if _config.rtn_early_ack_enabled:
+            ack_env = rtn.build_early_ack_envelope(
+                observed,
+                ack_basis,
+                _config.bank_id,
+                _config.bank_id.lower(),
+                _config.bank_swift,
+                _config.bank_agent_node_id,
+                correlation_id,
+            )
+            try:
+                ack_result = rtn.post_rtn_evidence(
+                    _config.universal_settlement_url,
+                    _config.rtn_evidence_path,
+                    ack_env,
+                    secret=_config.ici_webhook_secret,
+                    token=_config.rtn_callback_token,
+                )
+            except Exception as exc:  # noqa: BLE001
+                _rtn_state["earlyAcksFailed"] += 1
+                _rtn_state["lastCallbackError"] = (
+                    f"early-ack {type(exc).__name__}: {exc}"
+                )
+                _log(correlation_id, "HIGH", "rtn early-ack callback failed",
+                     error=str(exc))
+                outcome["earlyAck"] = "FAILED"
+                outcome["earlyAckError"] = str(exc)
+                return outcome
+            _rtn_state["lastCallbackAt"] = (
+                datetime.now(timezone.utc).isoformat()
+            )
+            if ack_result["httpStatus"] in (200, 201, 202):
+                _rtn_state["earlyAcksEmitted"] += 1
+                outcome["earlyAck"] = "DELIVERED"
+            else:
+                _rtn_state["earlyAcksFailed"] += 1
+                _rtn_state["lastCallbackError"] = (
+                    f"early-ack http {ack_result['httpStatus']}: "
+                    f"{ack_result['callbackResponse'][:200]}"
+                )
+                outcome["earlyAck"] = "REJECTED"
+                outcome["earlyAckHttpStatus"] = ack_result["httpStatus"]
     return outcome
 
 
