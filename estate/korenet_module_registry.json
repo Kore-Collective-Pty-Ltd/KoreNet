@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-10T12:49:24.448168+00:00",
+ "generated": "2026-10-10T12:57:41.448314+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -63609,7 +63609,7 @@
    "category": "utility",
    "family": null,
    "files": 1503,
-   "sizeBytes": 18900022,
+   "sizeBytes": 18900492,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
