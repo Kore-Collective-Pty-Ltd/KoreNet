@@ -106,6 +106,8 @@ def _clean_env(monkeypatch):
     app_module._state.instructions.clear()
     app_module._state.rtn_callbacks_ok = 0
     app_module._state.rtn_callbacks_failed = 0
+    app_module._state.rtn_early_acks_emitted = 0
+    app_module._state.rtn_early_acks_failed = 0
     app_module._state.rtn_last_callback_error = None
     app_module._state.events_received = 0
     app_module._state.events_forwarded = 0
@@ -324,3 +326,154 @@ def test_status_reports_rtn_block():
     assert out["rtn"]["evidencePath"] == "/api/settlement/callback/rtn"
     assert out["rtn"]["callbackEnabled"] is True
     assert "byClass" in out["rtn"]
+
+
+# ---- early ACK (escrow-release acceptance evidence) ----------------------------
+
+def test_early_ack_tokens_detect_acceptance():
+    for status in ("ACCP", "ACSC", "ACSP", "ACWC", "ACWP"):
+        acked, basis = rtn.detect_early_ack({"status": status})
+        assert acked, status
+        assert status in basis
+
+
+def test_early_ack_rejects_terminal_and_receipt_statuses():
+    # ACCC/MT910 are posted credit; PDNG/RCVD are mere receipt — none of them
+    # are acceptance-for-settlement, so none may issue an early ACK.
+    for event in (
+        {"status": "ACCC"}, {"messageType": "MT910"}, {"status": "PDNG"},
+        {"status": "RCVD"}, {"status": "RJCT"}, {"foo": "bar"},
+    ):
+        acked, _ = rtn.detect_early_ack(event)
+        assert not acked, event
+
+
+def test_terminal_token_supersedes_acceptance_token():
+    # A mixed event carrying both an acceptance status and terminal credit/
+    # rejection must never emit an early ACK — finality wins.
+    for event in (
+        {"status": "ACCC", "txStatus": "ACSC"},
+        {"status": "RJCT", "txStatus": "ACCP"},
+    ):
+        acked, basis = rtn.detect_early_ack(event)
+        assert not acked, event
+        assert "terminal" in basis
+
+
+def test_early_ack_is_not_a_finality_class():
+    assert rtn.CLASS_EARLY_ACK not in rtn.EVIDENCE_CLASSES
+
+
+def test_early_ack_envelope_is_distinct_and_correlated():
+    env = rtn.build_early_ack_envelope(
+        {"status": "ACSC", "instructionId": "INS-1", "uetr": "UETR-9",
+         "amount": "100.00", "currency": "ZAR"},
+        "status=ACSC", "FNB", "fnb", "FIRNZAJJ", "agent-fnb", "cid-1",
+    )
+    assert env["messageType"] == "RTN_EARLY_ACK"
+    assert env["rtnClass"] == rtn.CLASS_EARLY_ACK
+    assert env["earlyAck"] is True
+    assert env["instructionId"] == "INS-1"
+    assert env["uetr"] == "UETR-9"
+    assert env["correlationId"] == "cid-1"
+    # upstreamDigest is the instructionHash the escrow oracle verifies against
+    assert env["upstreamDigest"].startswith("sha256:")
+    assert "upstreamPayload" not in env
+
+
+def test_acceptance_event_emits_status_evidence_and_early_ack(monkeypatch):
+    cfg = _cfg()
+    app_module._config = cfg
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    posted = []
+
+    def fake_cb(url, path, envelope, timeout=30.0):
+        posted.append(envelope["messageType"])
+        return {"httpStatus": 200, "correlationId": envelope["correlationId"],
+                "callbackResponse": "{}", "callbackUrl": url + path}
+
+    monkeypatch.setattr(rtn, "post_rtn_evidence", fake_cb)
+    resp = _run(app_module.receive_event(
+        _Request(b'{"messageType":"PACS002","status":"ACSC","instructionId":"INS-20","uetr":"U9"}'),
+        None))
+    assert resp.status_code == 200
+    assert resp.content["rtn"]["rtnClass"] == "STATUS_UPDATE"
+    assert resp.content["rtn"]["callback"] == "DELIVERED"
+    assert resp.content["rtn"]["earlyAck"] == "DELIVERED"
+    # evidence envelope first, early-ACK envelope second — both typed
+    assert posted == ["RTN_STATUS_UPDATE", "RTN_EARLY_ACK"]
+    assert app_module._state.rtn_early_acks_emitted == 1
+
+
+def test_credit_evidence_emits_no_early_ack(monkeypatch):
+    cfg = _cfg()
+    app_module._config = cfg
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    posted = []
+    monkeypatch.setattr(
+        rtn, "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env["messageType"]) or {
+            "httpStatus": 200, "correlationId": env["correlationId"],
+            "callbackResponse": "{}", "callbackUrl": url + path})
+    resp = _run(app_module.receive_event(
+        _Request(b'{"status":"ACCC","instructionId":"INS-21"}'), None))
+    assert resp.content["rtn"]["rtnClass"] == "CREDIT_EVIDENCE"
+    assert "earlyAck" not in resp.content["rtn"]
+    assert posted == ["RTN_CREDIT_EVIDENCE"]
+    assert app_module._state.rtn_early_acks_emitted == 0
+
+
+def test_early_ack_disabled_reports_disabled(monkeypatch):
+    cfg = _cfg(rtn_early_ack_enabled=False)
+    app_module._config = cfg
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    posted = []
+    monkeypatch.setattr(
+        rtn, "post_rtn_evidence",
+        lambda url, path, env, **k: posted.append(env["messageType"]) or {
+            "httpStatus": 200, "correlationId": env["correlationId"],
+            "callbackResponse": "{}", "callbackUrl": url + path})
+    resp = _run(app_module.receive_event(
+        _Request(b'{"status":"ACSP","instructionId":"INS-22"}'), None))
+    assert resp.content["rtn"]["earlyAck"] == "DISABLED"
+    # only the status-evidence envelope went out
+    assert posted == ["RTN_STATUS_UPDATE"]
+
+
+def test_early_ack_callback_failure_surfaced(monkeypatch):
+    cfg = _cfg()
+    app_module._config = cfg
+    monkeypatch.setattr(
+        app_module, "post_statement",
+        lambda *a, **k: {"httpStatus": 200, "correlationId": "c",
+                         "ingestorResponse": "{}"},
+    )
+    calls = []
+
+    def selective_fail(url, path, env, **k):
+        calls.append(env["messageType"])
+        if env["messageType"] == "RTN_EARLY_ACK":
+            raise RuntimeError("universal-settlement unreachable")
+        return {"httpStatus": 200, "correlationId": env["correlationId"],
+                "callbackResponse": "{}", "callbackUrl": url + path}
+
+    monkeypatch.setattr(rtn, "post_rtn_evidence", selective_fail)
+    resp = _run(app_module.receive_event(
+        _Request(b'{"status":"ACSC","instructionId":"INS-23"}'), None))
+    # evidence leg delivered; early-ACK leg failed and is reported — never faked
+    assert resp.content["rtn"]["callback"] == "DELIVERED"
+    assert resp.content["rtn"]["earlyAck"] == "FAILED"
+    assert "unreachable" in resp.content["rtn"]["earlyAckError"]
+    assert app_module._state.rtn_early_acks_failed == 1

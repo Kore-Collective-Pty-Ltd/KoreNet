@@ -1,0 +1,79 @@
+# qsm-relay — Quantum Satellite Mesh edge-to-edge transport hop.
+#
+# Relays korenet.edge-to-edge.v1 envelopes between bank edges when
+# EDGE_TO_EDGE_TRANSPORT=qsm. Forwards the exact signed body so the
+# ICI_WEBHOOK_SECRET HMAC stays verifiable end-to-end; the relay never
+# alters, signs, or acknowledges an envelope itself.
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: qsm-relay
+  namespace: korenet
+  labels:
+    app: qsm-relay
+    role: delivery
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: qsm-relay
+  template:
+    metadata:
+      labels:
+        app: qsm-relay
+        role: delivery
+    spec:
+      serviceAccountName: korenet-deploy
+      containers:
+        - name: qsm-relay
+          image: korenetsacr.azurecr.io/qsm-relay:1.0.1
+          imagePullPolicy: IfNotPresent
+          env:
+            # peer candidates in try-order: in-cluster service first, then
+            # the public mTLS ingress for cross-cluster bank edges
+            - name: EDGE_PEER_PATTERNS
+              value: "http://{slug}-agent-node.korenet.svc.cluster.local:8080;https://{slug}.edge.korenet.cloud"
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: edge-gateway-secrets
+                  key: iciWebhookSecret
+                  optional: true
+          ports:
+            - containerPort: 8080
+              name: http
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            limits:
+              cpu: 200m
+              memory: 128Mi
+            requests:
+              cpu: 25m
+              memory: 64Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: qsm-relay
+  namespace: korenet
+  labels:
+    app: qsm-relay
+spec:
+  selector:
+    app: qsm-relay
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

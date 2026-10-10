@@ -48,10 +48,29 @@ namespace Common.Fabric.KoreChain
             var root = doc.RootElement;
             var anchorHash = root.GetProperty("anchorHash").GetString() ?? "";
             var txId = root.GetProperty("txId").GetString() ?? "";
-            var ts = root.TryGetProperty("timestamp", out var tsEl) ? tsEl.GetDateTimeOffset() : DateTimeOffset.UtcNow;
+            var ts = ParseTimestamp(root) ?? DateTimeOffset.UtcNow;
             var network = root.TryGetProperty("network", out var nEl) ? (nEl.GetString() ?? _opts.Network) : _opts.Network;
             var certJson = root.TryGetProperty("certificateJson", out var cEl) ? cEl.GetRawText() : null;
             return new AnchorResult(anchorHash, txId, ts, network, certJson);
+        }
+
+        private static DateTimeOffset? ParseTimestamp(JsonElement root)
+        {
+            if (!root.TryGetProperty("timestamp", out var tsEl) || tsEl.ValueKind != JsonValueKind.String)
+                return null;
+            var raw = tsEl.GetString();
+            if (string.IsNullOrEmpty(raw))
+                return null;
+            if (DateTimeOffset.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind, out var parsed))
+                return parsed;
+            // Tolerate malformed "+00:00Z" (offset AND Z suffix) emitted by the
+            // Python anchor service — strip the redundant Z and re-parse.
+            if (raw.EndsWith('Z') && DateTimeOffset.TryParse(raw[..^1],
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    System.Globalization.DateTimeStyles.RoundtripKind, out parsed))
+                return parsed;
+            return null;
         }
 
         public async Task BroadcastAsync(string koreId, string uetr, string pid, string txHash, CancellationToken ct = default)
