@@ -489,6 +489,13 @@ builder.Services.AddScoped<global::Common.Fabric.Services.ITreasuryBookingPostQu
 builder.Services.AddScoped<global::Common.Fabric.Services.ICISVerificationService, global::Common.Fabric.Services.CISVerificationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryReservationService, KoreNet.API.Services.TreasuryReservationService>();
 builder.Services.AddScoped<KoreNet.API.Services.ITreasuryTransferService, KoreNet.API.Services.TreasuryTransferService>();
+builder.Services.AddSingleton<KoreNet.API.Services.IVaultEntitlementStore>(sp =>
+    new KoreNet.API.Services.PostgresVaultEntitlementStore(
+        builder.Configuration.GetConnectionString("PostgresConnection")
+            ?? builder.Configuration.GetValue<string>("Data:PostgresConnectionString")
+            ?? throw new InvalidOperationException(
+                "A connection string named 'PostgresConnection' (or 'Data:PostgresConnectionString') is required for vault entitlements."),
+        sp.GetRequiredService<ILogger<KoreNet.API.Services.PostgresVaultEntitlementStore>>()));
 
 // Movement Orchestrator — safety-poller that picks up PENDING transfers and dispatches via multi-rail
 builder.Services.Configure<KoreNet.API.Workers.MovementOrchestratorOptions>(
