@@ -325,12 +325,17 @@ COPY Scripts/rb_korechain_contract_registry_001.py ./Scripts/rb_korechain_contra
 COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
 COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore_collective_samos_001.py
 COPY Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py ./Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py
+COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
+COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+COPY Scripts/rb_zar_batch_rail_dispatch_001.py ./Scripts/rb_zar_batch_rail_dispatch_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
 COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-zar-batch-rail-dispatch-001.yaml ./config/runbooks/rb-zar-batch-rail-dispatch-001.yaml
+COPY deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007 ./deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
 COPY config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml ./config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml
 COPY config/runbooks/RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001.yaml ./config/runbooks/RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001.yaml
 COPY config/vaults/koresafe-kore-collective-usdt-vault.yaml ./config/vaults/koresafe-kore-collective-usdt-vault.yaml
@@ -371,6 +376,7 @@ COPY config/runbooks/rb-payroll-dual-signoff-batch-001.yaml ./config/runbooks/rb
 COPY korenet_infrastructure/sovereign/emergency_payroll_crm.py ./korenet_infrastructure/sovereign/emergency_payroll_crm.py
 COPY korenet_infrastructure/sovereign/emergency_payroll_rails.py ./korenet_infrastructure/sovereign/emergency_payroll_rails.py
 COPY korenet_infrastructure/uetr.py ./korenet_infrastructure/uetr.py
+COPY korenet_infrastructure/banking_rails ./korenet_infrastructure/banking_rails
 COPY services/crm-portal/payroll_card_vault_policy.py ./services/crm-portal/payroll_card_vault_policy.py
 
 # Bulk handler payload in its own scratch stage — every file copied here

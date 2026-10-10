@@ -4,7 +4,8 @@ RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
   Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
-  -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via SAMOS RTGS.
+  -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via
+  INTRA_BANK_BOOK_TRANSFER (intra-bank — settles inside Standard Bank).
 
 Repeat of the 2026-10-02 instruction (prior UETR
 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync
@@ -39,7 +40,7 @@ BOUND = {
     "currency": "ZAR",
     "beneficiaryAccount": "10277185279",
     "beneficiaryBic": "SBZAZAJJ",
-    "rail": "SAMOS_RTGS",
+    "rail": "INTRA_BANK_BOOK_TRANSFER",
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
@@ -138,7 +139,7 @@ def main() -> int:
                    NOW(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
+                   'INTRA_BANK_BOOK_TRANSFER', 'SBSA-NOSTRO-421058796',
                    false, false, false,
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id

@@ -5782,6 +5782,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-KCSA-INVESTEC-NOSTRO-58486 pairing and BEN-FNB-63143136273 onboarding. Source is Investec nostro 50023258486 (kcsa_vault) — 2026-10-09 owner directive: legs 2+3 on Investec, leg 1 on Standard Bank treasury. Aligned with USETTLE/RTN batch registration TransferId 6f382472-a59b-4f0a-8f7d-7a51fced4620. Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. SARB settlement contingency via OMEGA777-NOSTRO-SARBZAJP-ZAR if FNB RTN unreachable. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-ZAR-BATCH-RAIL-DISPATCH-001',
+    title: 'ZAR batch rail dispatch — six approved legs via real bank connectors',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-rail-dispatch',
+    requiredParams: [],
+    optionalParams: ['connectOnly'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-zar-batch-rail-dispatch-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'TRANSMITS real bank instructions — unlike the sealed-register disbursement runbooks this dispatches all six owner-approved 2026-10-07 batch legs through the BankingRail connectors (Investec/StandardBank/Citibank) once every gate passes. Fail-closed on: missing owner+treasury signoff evidence pack, missing production connector credentials, KORENET_PRODUCTION unset. Idempotent per leg on the sealed UETR (RUNBOOK:UETR idempotency keys). Leg 1 (Investec->FNB BW Maiden, UETR 6f382472) is the bank-placement mechanism for the RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001 instruction record. USETTLE/RTN correlation rows registered by Scripts/register_zar_batch_usetrtn_pipeline.py.',
+  },
+  {
     runbookId: 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001',
     title: 'Citibank USD Treasury to Media Law Group IOLTA at Bank of America USD 7,777,777.77 via Fedwire',
     registered: true,
@@ -13089,6 +13109,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+      || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
@@ -13113,6 +13134,7 @@ function createMcpServer(): McpServer {
         'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
         'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
         'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+        'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
@@ -13135,7 +13157,8 @@ function createMcpServer(): McpServer {
           || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001'
           || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
-          || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001';
+          || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+          || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });

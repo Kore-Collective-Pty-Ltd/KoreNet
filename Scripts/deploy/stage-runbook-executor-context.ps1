@@ -319,6 +319,10 @@ Copy-RepoPath "Scripts/rb_investec_kore_collective_samos_001.py"
 Copy-RepoPath "Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py"
 Copy-RepoPath "Scripts/rb_investec_capitec_kore_collective_samos_001.py"
 Copy-RepoPath "Scripts/rb_investec_fnb_bw_maiden_samos_001.py"
+Copy-RepoPath "Scripts/rb_zar_batch_rail_dispatch_001.py"
+Copy-RepoPath "korenet_infrastructure/banking_rails" -Recurse
+Copy-RepoPath "deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007" -Recurse
+Copy-RepoPath "config/runbooks/rb-zar-batch-rail-dispatch-001.yaml"
 Copy-RepoPath "Scripts/rb_kcsa_usdt_erc20_withdraw_001.py"
 Copy-RepoPath "Scripts/rb_korechain_contract_registry_001.py"
 Copy-RepoPath "Scripts/rb_korechain_evidence_archive_001.py"
