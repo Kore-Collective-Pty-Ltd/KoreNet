@@ -36,6 +36,7 @@ using KoreNet.Topology.Extensions;
 using KoreNet.Ledger.Core.Extensions;
 using KoreNet.Messaging.Extensions;
 using KORS.GoLive.Module;
+using CoreBanking.Connectors.Module;
 using KoreOps.PNR.Module;
 using Genesys.Module;
 using KoreOrchestrator.Module;
@@ -1627,7 +1628,9 @@ builder.Services.AddControllers(options =>
     // KoreOps Genuine Genesys omnichannel orchestration
     .AddApplicationPart(typeof(Genesys.Module.Controllers.GenesysController).Assembly)
     // KORS Global Autonomy Go-Live pipeline (Sections 1–16)
-    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly);
+    .AddApplicationPart(typeof(KORS.GoLive.Module.Controllers.GoLiveController).Assembly)
+    // Core-banking OBAPI gateway + connector controllers (health/discover/balance/transactions/nostro)
+    .AddApplicationPart(typeof(CoreBanking.Connectors.Module.Controllers.ConnectorObApiGatewayController).Assembly);
 
 // Welcome-pack onboarding: allow sovereign override to reach controller soft-pass before automatic 400.
 builder.Services.Configure<Microsoft.AspNetCore.Mvc.ApiBehaviorOptions>(options =>
@@ -1992,6 +1995,9 @@ builder.Services.AddScoped<IVaultToCardFundingService, VaultToCardFundingService
 builder.Services.AddScoped<
     CoreBanking.Connectors.Module.Services.IConnectorInstitutionalCatalog,
     KoreNet.API.Services.ConnectorInstitutionalCatalog>();
+// Connector registry + OBAPI gateway proxy service; connectors register only when a
+// real gateway URL is configured (unresolved ${...} placeholders are rejected).
+builder.Services.AddCoreBankingConnectors(builder.Configuration);
 
 // Bank of America services
 builder.Services.AddScoped<IPrologisBankOfAmericaService, PrologisBankOfAmericaService>();
