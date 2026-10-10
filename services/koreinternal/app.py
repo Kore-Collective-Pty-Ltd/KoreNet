@@ -139,6 +139,18 @@ class IntentStore:
     def get(self, intent_id: str) -> Optional[Dict[str, Any]]:
         return self._mem.get(intent_id)
 
+    def probe(self) -> Dict[str, Any]:
+        """Ping the configured backends. Raises when the memory store — the
+        floor this service cannot function without — is unusable; reports the
+        Redis mirror truthfully rather than claiming it."""
+        if self._mem is None:
+            raise RuntimeError("memory store not initialised")
+        redis_ok = None
+        if self._redis is not None:
+            self._redis.ping()
+            redis_ok = True
+        return {"backend": self.backend, "redisMirror": redis_ok}
+
     def for_account(self, account_id: str) -> List[Dict[str, Any]]:
         return [self._mem[i] for i in self._by_account.get(account_id, [])
                 if i in self._mem]
@@ -266,23 +278,36 @@ async def _record_intent(request: Request, trigger_key: str,
 @app.get("/health")
 @app.get("/healthz")
 async def health() -> Dict[str, Any]:
-    return {"status": "ok", "service": SERVICE, "version": __version__}
+    probe = _store.probe()
+    return {"status": "ok", "service": SERVICE, "version": __version__,
+            "store": probe}
 
 
 @app.get("/ready")
 async def ready() -> Dict[str, Any]:
+    try:
+        probe = _store.probe()
+    except Exception as exc:  # noqa: BLE001 — readiness must report, not crash
+        return JSONResponse(
+            {"status": "not_ready", "service": SERVICE, "reason": str(exc)},
+            status_code=503)
     return {
         "status": "ready",
         "service": SERVICE,
         "version": __version__,
         "capability": CAPABILITY,
-        "storeBackend": _store.backend,
+        "storeBackend": probe["backend"],
+        "redisMirror": probe["redisMirror"],
         "eventBusConfigured": bool(_config.servicebus_namespace),
     }
 
 
 @app.get("/status")
 async def status() -> Dict[str, Any]:
+    try:
+        store_probe = _store.probe()
+    except Exception as exc:  # noqa: BLE001
+        store_probe = {"error": str(exc)}
     return {
         "service": SERVICE,
         "version": __version__,
@@ -291,6 +316,7 @@ async def status() -> Dict[str, Any]:
         "rejected": _state.rejected,
         "triggers": {k: v["id"] for k, v in TRIGGERS.items()},
         "lastError": _state.last_error,
+        "store": store_probe,
     }
 
 

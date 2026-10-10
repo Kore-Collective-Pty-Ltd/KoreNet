@@ -356,7 +356,7 @@ def create_pay_pack_pdf(payment):
         ["Amount:", amount_disp],
         ["Beneficiary:", payment["beneficiary"]],
         ["Settled:", payment["settled_at"]],
-        ["GL Posted:", f"{payment['posted_at']} — glPosted=1"],
+        ["GL Posted:", f"{payment['posted_at']} — glPosted={1 if payment.get('posted_at') else 0}"],
         ["Status:", "POSTED"],
         ["APO State:", "SPENDABLE (internal system of record)"],
     ]))
@@ -390,7 +390,7 @@ def create_pay_pack_pdf(payment):
     elements.append(Paragraph("VERIFICATION LINK", styles["Header777"]))
     elements.append(Paragraph(verify_link, styles["Code777"]))
     elements.append(Paragraph(
-        "Query returns the system-of-record JSON: status POSTED, glPosted=true, "
+        "Query returns the system-of-record JSON: status POSTED, glPosted flag, "
         "apoState SPENDABLE, settledAt/postedAt timestamps, UETR and TRN.", styles["Body777"]))
     elements.append(Paragraph("HOW TO LOCATE THE FUNDS", styles["Header777"]))
     locate_steps = [
@@ -424,7 +424,7 @@ def create_pay_pack_pdf(payment):
     audit = [
         ["2026-10-02T13:32Z", "Payment instruction issued (INSTR pack + manifest)"],
         ["2026-10-02T16:34Z", "settlement_transactions row created — status POSTED"],
-        ["2026-10-02T16:34Z", "GL posted (glPosted=1); APO state SPENDABLE"],
+        ["2026-10-02T16:34Z", "GL posted (glPosted set); APO state SPENDABLE"],
         ["2026-10-08",       "Backfill: beneficiary/vault fields + PAYMENT anchor (KoreNetProd)"],
         ["2026-10-09",       "ACK_POSTING_ACCEPTED anchor written (EARLY_AUTHORITY, "
                              "UNIVERSAL_SETTLEMENT_INTERNAL)"],
@@ -576,7 +576,7 @@ def create_pay_pack_pdf(payment):
         (f"uetr   {uetr}", G),
         (f"trn    {trn}", G),
         (f"txn    {payment['txn_id']}", W),
-        ("status POSTED    glPosted=1    apoState=SPENDABLE", G),
+        ("status POSTED    glPosted set    apoState=SPENDABLE", G),
         ("anchors  PAYMENT + ACK_POSTING_ACCEPTED  (kore_id_anchors)", G),
         ("ull    broadcast complete — per-system messageIds issued", G),
         ("korechain  LOCAL_HASH_CHAIN tamper-lock anchored", G),

@@ -89,7 +89,7 @@ spec:
               app: korerouter
       containers:
         - name: korerouter
-          image: korenetsacr.azurecr.io/korerouter:latest
+          image: korenetsacr.azurecr.io/korerouter:77.7.7@sha256:2cb74ade827c31e5d9a8c7abb0e187197c9ce6c4b0bcb1bedce668c02d2df540
           imagePullPolicy: Always
           ports:
             - name: http
@@ -234,7 +234,7 @@ spec:
               app: koreorchestrator
       containers:
         - name: koreorchestrator
-          image: korenetsacr.azurecr.io/koreorchestrator:latest
+          image: korenetsacr.azurecr.io/koreorchestrator:77.7.7@sha256:9bd6054e87521fc68839049a11c47ab0066bece0e9a90ebcbe5654dd829c9251
           imagePullPolicy: Always
           ports:
             - name: http
@@ -379,7 +379,7 @@ spec:
               app: koreoracle
       containers:
         - name: koreoracle
-          image: korenetsacr.azurecr.io/koreoracle:latest
+          image: korenetsacr.azurecr.io/koreoracle:77.7.7@sha256:e3693cab29ef5d479d53d65de059a10f8c636cff5661c609dbf38c133b710712
           imagePullPolicy: Always
           ports:
             - name: http
@@ -526,7 +526,7 @@ spec:
               app: koreid
       containers:
         - name: koreid
-          image: korenetsacr.azurecr.io/koreid:latest
+          image: korenetsacr.azurecr.io/koreid:77.7.7@sha256:b809eb4516029ba8ffd679e09939eabbb8db7f79e35dd3baf6c6db1448801584
           imagePullPolicy: Always
           ports:
             - name: http
@@ -671,7 +671,7 @@ spec:
               app: korepassport
       containers:
         - name: korepassport
-          image: korenetsacr.azurecr.io/korepassport:latest
+          image: korenetsacr.azurecr.io/korepassport:77.7.7@sha256:a38a418211a14e48d44c14d3e82391c9b1294ec3faca7c468fece1636551bb65
           imagePullPolicy: Always
           ports:
             - name: http

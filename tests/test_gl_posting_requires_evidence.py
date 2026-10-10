@@ -77,6 +77,7 @@ _BANK_EVIDENCE = re.compile(
     r"(?i)\b("
     r"evidence_?ref|bank_?reference|acct_?svcr_?ref|"
     r"inward_?confirmation|confirmation_?id|confirmed_?by_?bank|"
+    r"bank_?confirmation|confirmation_?ref|confirmation_?hash|"
     r"bank_?ack|acknowledg|"
     r"mt9[0-5]\d|camt\.?0[35][0-9]|pacs\.?002|pain\.?002"
     r")\b"
