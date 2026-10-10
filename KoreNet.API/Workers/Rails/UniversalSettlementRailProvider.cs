@@ -293,7 +293,8 @@ VALUES
         string instructionId,
         CancellationToken ct)
     {
-        var koreId = ReadMetadata(transfer.Metadata, "koreId") ?? $"KORE-US-{transfer.TransferId}";
+        var koreId = ReadMetadata(transfer.Metadata, "koreId")
+            ?? "KORE-US-" + transfer.TransferId;
 
         try
         {

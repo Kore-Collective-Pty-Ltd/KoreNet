@@ -34,9 +34,7 @@ def test_unified_orchestrator_is_registered_but_not_executable() -> None:
     )
 
     pending_start = index.index("const PENDING_SPEC_RUNBOOKS")
-    pending_end = index.index(
-        "].map(([runbookId, title, risk, specPath])", pending_start
-    )
+    pending_end = index.index("const PIPELINE_PROJECT_INDEX_RUNBOOKS", pending_start)
 
     # Bound per owner commit fd87934678: registered ACTIVE, but every gate is
     # re-verified inside the handler — quorum, shadow evidence hash, golive
