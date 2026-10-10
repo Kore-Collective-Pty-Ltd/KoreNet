@@ -1,12 +1,12 @@
 # Quest.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06637 |
+| Module ID | KORE-MOD-06648 |
 | Kind | test-project |
 | Category | test |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Quest.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06637` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06648` for the full
 evidence map backing every truth state above.
