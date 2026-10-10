@@ -1,12 +1,12 @@
 # KoreNet.API.BatchMigration.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06608 |
+| Module ID | KORE-MOD-06619 |
 | Kind | test-project |
 | Category | api |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.API.BatchMigration.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06608` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06619` for the full
 evidence map backing every truth state above.
