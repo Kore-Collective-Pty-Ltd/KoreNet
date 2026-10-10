@@ -9,7 +9,10 @@ CONTROLLER = ROOT / "KoreNet.API" / "Controllers" / "GodmodeOrchestratorControll
 def test_unimplemented_godmode_routes_fail_closed_without_business_claims() -> None:
     source = CONTROLLER.read_text(encoding="utf-8")
 
-    assert source.count("return await ProviderUnavailableAsync(") == 16
+    # kip.resync and ull.broadcast.settlement graduated from stub to real
+    # implementations (KipResyncOrchestrator / ULL broadcast service), so the
+    # unimplemented count is 14 while the total route count stays 19.
+    assert source.count("return await ProviderUnavailableAsync(") == 14
     assert "Status503ServiceUnavailable" in source
     assert 'error = "provider_unavailable"' in source
 

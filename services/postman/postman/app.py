@@ -170,7 +170,14 @@ async def _deliver(envelope: Dict[str, Any]) -> Dict[str, Any]:
 @app.get("/healthz")
 @app.get("/ready")
 async def health() -> Dict[str, Any]:
-    return {"status": "ok", "service": SERVICE, "version": __version__}
+    try:
+        cfg = _cfg()
+    except Exception as exc:  # noqa: BLE001 — readiness must report, not crash
+        return JSONResponse(
+            {"status": "not_ready", "service": SERVICE, "reason": str(exc)},
+            status_code=503)
+    return {"status": "ok", "service": SERVICE, "version": __version__,
+            "pullMode": bool(cfg.mssql_connection)}
 
 
 @app.get("/status")

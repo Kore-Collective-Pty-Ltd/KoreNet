@@ -290,7 +290,7 @@ def create_pay_pack_pdf(payment, output_dir):
         ["Amount:", amount_disp],
         ["Beneficiary:", payment["beneficiary"]],
         ["Settled:", payment["settled_at"]],
-        ["GL Posted:", f"{payment['posted_at']} — glPosted=1"],
+        ["GL Posted:", f"{payment['posted_at']} — glPosted={1 if payment.get('posted_at') else 0}"],
         ["Status:", "SETTLED / POSTED"],
         ["APO State:", "SPENDABLE (internal system of record)"],
     ]))
@@ -325,7 +325,7 @@ def create_pay_pack_pdf(payment, output_dir):
     elements.append(Paragraph(verify_link, styles["Code777"]))
     elements.append(Paragraph(
         "Query returns the system-of-record JSON: status SETTLED/POSTED, "
-        "glPosted=true, apoState SPENDABLE, settledAt/postedAt timestamps, "
+        "glPosted flag, apoState SPENDABLE, settledAt/postedAt timestamps, "
         "UETR and TRN.", styles["Body777"]))
     elements.append(Paragraph("HOW TO LOCATE THE FUNDS", styles["Header777"]))
     locate_steps = [
