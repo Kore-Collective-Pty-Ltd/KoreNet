@@ -126,7 +126,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
-                  (gen_random_uuid(), 'MAIDEN-BRYAN', %(uetr)s,
+                  (gen_random_uuid(), 'MAIDEN-BRYAN-FNB-63143136273', %(uetr)s,
                    'outbound', 'IVESZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
@@ -146,6 +146,7 @@ def main() -> int:
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
+                    "beneficiaryKoreId": "MAIDEN-BRYAN",
                     "sourceVaultId": "kcsa_vault",
                     "bankInstructionSent": False,
                     "placementMode": "manual-operator-at-investec",

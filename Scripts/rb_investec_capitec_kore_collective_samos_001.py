@@ -130,7 +130,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
-                  (gen_random_uuid(), 'KORE-ENT-058F062B-0E5A', %(uetr)s,
+                  (gen_random_uuid(), 'KORE-COLLECTIVE-CABLZAJJ-1053597150', %(uetr)s,
                    'outbound', 'IVESZAJJ-CABLZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
@@ -150,6 +150,7 @@ def main() -> int:
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
+                    "beneficiaryKoreId": "KORE-ENT-058F062B-0E5A",
                     "sourceVaultId": "kcsa_vault",
                     "bankInstructionSent": False,
                     "placementMode": "manual-operator-at-investec",
