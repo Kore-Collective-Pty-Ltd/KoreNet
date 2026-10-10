@@ -1,48 +1,48 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-08T21:43:15.429519+00:00",
+ "generated": "2026-10-10T10:27:25.932571+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
-   "checked": 10800,
-   "verified": 10800
+   "checked": 10813,
+   "verified": 10813
   },
-  "Source": 10574,
+  "Source": 10583,
   "Deployment": {
-   "deployConfigPresent": 495,
+   "deployConfigPresent": 500,
    "deployedObservedK8s": 448,
    "readyReplicasObserved": 442
   },
   "Integration": {
-   "connectedSignal": 1051
+   "connectedSignal": 1061
   },
   "Health": {
    "readyReplicasObserved": 442
   },
   "Security": {
-   "securedSignal": 1365
+   "securedSignal": 1376
   },
   "Testing": {
-   "testArtifactsPresent": 507
+   "testArtifactsPresent": 509
   },
   "Build": {
-   "buildableManifests": 508,
-   "syntaxVerified": 10555,
-   "pythonFilesChecked": 14658,
+   "buildableManifests": 513,
+   "syntaxVerified": 10568,
+   "pythonFilesChecked": 14694,
    "pythonFilesFailed": 0
   },
   "Documentation": {
-   "documented": 10796,
-   "generatedModuleDocs": 863
+   "documented": 10809,
+   "generatedModuleDocs": 872
   },
   "Academy": {
-   "academyCovered": 10800
+   "academyCovered": 10813
   },
   "Certification": {
-   "certificationCovered": 10800
+   "certificationCovered": 10813
   },
-  "OmegaFull": 10800,
-  "OmegaFinal": 10800
+  "OmegaFull": 10813,
+  "OmegaFinal": 10813
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
@@ -53,7 +53,7 @@
   "academy": 100.0,
   "tests": 4.7,
   "deployedObserved": 4.1,
-  "auditIndexed": 8.1
+  "auditIndexed": 8.2
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
 }
