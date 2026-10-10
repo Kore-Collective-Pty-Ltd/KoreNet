@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-C72201BB587F1A9B",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-akskoreneet-korenet-api",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/api@sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:077df4acf411b19798fbc54f40183b3d1e16891b79219b3669680d9f725e64e4",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korenet-api",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

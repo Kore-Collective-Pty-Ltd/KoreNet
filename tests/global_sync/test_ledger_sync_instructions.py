@@ -94,9 +94,11 @@ def test_real_manifest_loads_and_classifies():
     assert statuses["GLOBALPI-OUT-20261007-005"] == []
     # Delta Resorts resolves but carries open risk flags into the event.
     assert statuses["GLOBALPI-OUT-20261007-007"] == []
-    # RBC (no beneficiary details) and Khadija (not onboarded) stay blocked.
-    assert statuses["GLOBALPI-OUT-20261007-004"]
-    assert statuses["GLOBALPI-OUT-20261007-006"]
+    # RBC flow resolves via Vandal's rbc-canada account (extracted from the
+    # scanned PDF); Khadija resolves via the linked-account record in
+    # config/accounts/beneficiaries (schema C).
+    assert statuses["GLOBALPI-OUT-20261007-004"] == []
+    assert statuses["GLOBALPI-OUT-20261007-006"] == []
 
 
 def test_schema_validation_fails_closed(tmp_path):
