@@ -50,36 +50,76 @@ __version__ = "0.1.0"
 # Trigger metadata mirrored from the canonical KRPT catalog (specSection 28).
 # Used to annotate emitted events; the catalog remains the source of truth.
 TRIGGERS: Dict[str, Dict[str, str]] = {
-    "REGISTER": {"id": "KRPT.KOREUP.REGISTER", "kind": "WORKFLOW",
-                 "risk": "MEDIUM", "authorization": "SERVICE",
-                 "mode": "VALIDATE"},
-    "ACCOUNT_CREATE": {"id": "KRPT.KOREUP.ACCOUNT_CREATE", "kind": "WORKFLOW",
-                       "risk": "MEDIUM", "authorization": "SERVICE",
-                       "mode": "VALIDATE"},
-    "IDENTITY_BIND": {"id": "KRPT.KOREUP.IDENTITY_BIND", "kind": "WORKFLOW",
-                      "risk": "HIGH", "authorization": "SERVICE",
-                      "mode": "VALIDATE"},
-    "BALANCE_UPDATE": {"id": "KRPT.KOREUP.BALANCE_UPDATE", "kind": "WORKFLOW",
-                       "risk": "HIGH", "authorization": "SERVICE",
-                       "mode": "VALIDATE"},
-    "PAYMENT": {"id": "KRPT.KOREUP.PAYMENT", "kind": "WORKFLOW",
-                "risk": "CRITICAL", "authorization": "MAKER_CHECKER",
-                "mode": "APPROVAL_REQUIRED"},
-    "PAYOUT": {"id": "KRPT.KOREUP.PAYOUT", "kind": "WORKFLOW",
-               "risk": "CRITICAL", "authorization": "MAKER_CHECKER",
-               "mode": "APPROVAL_REQUIRED"},
-    "REFUND": {"id": "KRPT.KOREUP.REFUND", "kind": "COMPENSATION",
-               "risk": "HIGH", "authorization": "MAKER_CHECKER",
-               "mode": "VALIDATE"},
-    "DISPUTE": {"id": "KRPT.KOREUP.DISPUTE", "kind": "ESCALATION",
-                "risk": "HIGH", "authorization": "SERVICE",
-                "mode": "VALIDATE"},
-    "SUSPEND": {"id": "KRPT.KOREUP.SUSPEND", "kind": "COMMAND",
-                "risk": "HIGH", "authorization": "OPERATOR",
-                "mode": "VALIDATE"},
-    "RESTORE": {"id": "KRPT.KOREUP.RESTORE", "kind": "COMMAND",
-                "risk": "HIGH", "authorization": "MAKER_CHECKER",
-                "mode": "VALIDATE"},
+    "REGISTER": {
+        "id": "KRPT.KOREUP.REGISTER",
+        "kind": "WORKFLOW",
+        "risk": "MEDIUM",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "ACCOUNT_CREATE": {
+        "id": "KRPT.KOREUP.ACCOUNT_CREATE",
+        "kind": "WORKFLOW",
+        "risk": "MEDIUM",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "IDENTITY_BIND": {
+        "id": "KRPT.KOREUP.IDENTITY_BIND",
+        "kind": "WORKFLOW",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "BALANCE_UPDATE": {
+        "id": "KRPT.KOREUP.BALANCE_UPDATE",
+        "kind": "WORKFLOW",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "PAYMENT": {
+        "id": "KRPT.KOREUP.PAYMENT",
+        "kind": "WORKFLOW",
+        "risk": "CRITICAL",
+        "authorization": "MAKER_CHECKER",
+        "mode": "APPROVAL_REQUIRED",
+    },
+    "PAYOUT": {
+        "id": "KRPT.KOREUP.PAYOUT",
+        "kind": "WORKFLOW",
+        "risk": "CRITICAL",
+        "authorization": "MAKER_CHECKER",
+        "mode": "APPROVAL_REQUIRED",
+    },
+    "REFUND": {
+        "id": "KRPT.KOREUP.REFUND",
+        "kind": "COMPENSATION",
+        "risk": "HIGH",
+        "authorization": "MAKER_CHECKER",
+        "mode": "VALIDATE",
+    },
+    "DISPUTE": {
+        "id": "KRPT.KOREUP.DISPUTE",
+        "kind": "ESCALATION",
+        "risk": "HIGH",
+        "authorization": "SERVICE",
+        "mode": "VALIDATE",
+    },
+    "SUSPEND": {
+        "id": "KRPT.KOREUP.SUSPEND",
+        "kind": "COMMAND",
+        "risk": "HIGH",
+        "authorization": "OPERATOR",
+        "mode": "VALIDATE",
+    },
+    "RESTORE": {
+        "id": "KRPT.KOREUP.RESTORE",
+        "kind": "COMMAND",
+        "risk": "HIGH",
+        "authorization": "MAKER_CHECKER",
+        "mode": "VALIDATE",
+    },
 }
 
 _DOCTRINE_NOTE = (
@@ -107,7 +147,8 @@ class IntentStore:
                 import redis  # type: ignore
 
                 self._redis = redis.Redis.from_url(
-                    redis_url, socket_timeout=2, socket_connect_timeout=2)
+                    redis_url, socket_timeout=2, socket_connect_timeout=2
+                )
                 self._redis.ping()
                 self.backend = "redis+memory"
                 logger.info("koreup intent store: redis mirror active")
@@ -115,19 +156,20 @@ class IntentStore:
                 self._redis = None
                 logger.warning(
                     "koreup intent store: redis unavailable (%s); "
-                    "running memory-only", exc)
+                    "running memory-only",
+                    exc,
+                )
 
     def put(self, record: Dict[str, Any]) -> None:
         self._mem[record["intentId"]] = record
         account = record.get("accountId")
         if account:
-            self._by_account.setdefault(str(account), []).append(
-                record["intentId"])
+            self._by_account.setdefault(str(account), []).append(record["intentId"])
         if self._redis is not None:
             try:
                 self._redis.set(
-                    f"koreup:intent:{record['intentId']}",
-                    json.dumps(record))
+                    f"koreup:intent:{record['intentId']}", json.dumps(record)
+                )
             except Exception as exc:  # noqa: BLE001
                 logger.error("redis intent write failed: %s", exc)
 
@@ -147,8 +189,9 @@ class IntentStore:
         return {"backend": self.backend, "redisMirror": redis_ok}
 
     def for_account(self, account_id: str) -> List[Dict[str, Any]]:
-        return [self._mem[i] for i in self._by_account.get(account_id, [])
-                if i in self._mem]
+        return [
+            self._mem[i] for i in self._by_account.get(account_id, []) if i in self._mem
+        ]
 
     def all(self) -> List[Dict[str, Any]]:
         return list(self._mem.values())
@@ -170,8 +213,7 @@ app = FastAPI(title="KoreNet KoreUp", version=__version__)
 @app.middleware("http")
 async def correlation_middleware(request: Request, call_next):
     """Guarantee a correlationId on every response, including errors."""
-    correlation_id = request.headers.get("X-Correlation-Id") or str(
-        uuid.uuid4())
+    correlation_id = request.headers.get("X-Correlation-Id") or str(uuid.uuid4())
     request.state.correlation_id = correlation_id
     response = await call_next(request)
     response.headers["X-Correlation-Id"] = correlation_id
@@ -186,11 +228,13 @@ def _correlation_id(request: Request, payload: Dict[str, Any]) -> str:
     return str(
         payload.get("correlationId")
         or getattr(request.state, "correlation_id", None)
-        or uuid.uuid4())
+        or uuid.uuid4()
+    )
 
 
-def _emit_krpt(trigger: Dict[str, str], record: Dict[str, Any],
-               correlation_id: str) -> None:
+def _emit_krpt(
+    trigger: Dict[str, str], record: Dict[str, Any], correlation_id: str
+) -> None:
     """Emit the KRPT trigger event to the log stream. This is the event of
     record for the intent — KoreUp never publishes payment instructions."""
     event = {
@@ -217,8 +261,9 @@ def _emit_krpt(trigger: Dict[str, str], record: Dict[str, Any],
     logger.info("KRPT_EVENT %s", json.dumps(event, sort_keys=True))
 
 
-async def _record_intent(request: Request, trigger_key: str,
-                         intent_kind: str) -> JSONResponse:
+async def _record_intent(
+    request: Request, trigger_key: str, intent_kind: str
+) -> JSONResponse:
     trigger = TRIGGERS[trigger_key]
     try:
         payload = await request.json()
@@ -228,9 +273,14 @@ async def _record_intent(request: Request, trigger_key: str,
         _state.rejected += 1
         cid = getattr(request.state, "correlation_id", str(uuid.uuid4()))
         return JSONResponse(
-            {"status": "REJECTED", "correlationId": cid,
-             "triggerId": trigger["id"], "error": "invalid JSON body"},
-            400)
+            {
+                "status": "REJECTED",
+                "correlationId": cid,
+                "triggerId": trigger["id"],
+                "error": "invalid JSON body",
+            },
+            400,
+        )
 
     correlation_id = _correlation_id(request, payload)
     record = {
@@ -244,8 +294,7 @@ async def _record_intent(request: Request, trigger_key: str,
         "receivedAt": _utcnow(),
         # Store the caller-supplied fields minus transport metadata so the
         # intent view shows what was proposed — never what was posted.
-        "payload": {k: v for k, v in payload.items()
-                    if k != "correlationId"},
+        "payload": {k: v for k, v in payload.items() if k != "correlationId"},
     }
     _store.put(record)
     _state.intents_recorded += 1
@@ -273,8 +322,7 @@ async def _record_intent(request: Request, trigger_key: str,
 @app.get("/healthz")
 async def health() -> Dict[str, Any]:
     probe = _store.probe()
-    return {"status": "ok", "service": SERVICE, "version": __version__,
-            "store": probe}
+    return {"status": "ok", "service": SERVICE, "version": __version__, "store": probe}
 
 
 @app.get("/ready")
@@ -284,7 +332,8 @@ async def ready() -> Dict[str, Any]:
     except Exception as exc:  # noqa: BLE001 — readiness must report, not crash
         return JSONResponse(
             {"status": "not_ready", "service": SERVICE, "reason": str(exc)},
-            status_code=503)
+            status_code=503,
+        )
     return {
         "status": "ready",
         "service": SERVICE,
@@ -376,46 +425,56 @@ async def restore(request: Request) -> JSONResponse:
 async def balance_view(account_id: str, request: Request) -> JSONResponse:
     """Read-only intent/proposal view for an account. This is NOT an
     authoritative balance — no funds value is ever returned as posted."""
-    correlation_id = getattr(request.state, "correlation_id",
-                             str(uuid.uuid4()))
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
     intents = _store.for_account(account_id)
-    return JSONResponse({
-        "status": "PROPOSAL_VIEW",
-        "correlationId": correlation_id,
-        "accountId": account_id,
-        "balance": None,
-        "balanceAuthoritative": False,
-        "note": ("Intent/proposal records only; authoritative balances "
-                 "live in KoreNet settlement services."),
-        "intents": intents,
-    }, 200)
+    return JSONResponse(
+        {
+            "status": "PROPOSAL_VIEW",
+            "correlationId": correlation_id,
+            "accountId": account_id,
+            "balance": None,
+            "balanceAuthoritative": False,
+            "note": (
+                "Intent/proposal records only; authoritative balances "
+                "live in KoreNet settlement services."
+            ),
+            "intents": intents,
+        },
+        200,
+    )
 
 
 @app.get(f"{API_PREFIX}/intent/{{intent_id}}")
 async def get_intent(intent_id: str, request: Request) -> JSONResponse:
-    correlation_id = getattr(request.state, "correlation_id",
-                             str(uuid.uuid4()))
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
     record = _store.get(intent_id)
     if record is None:
         return JSONResponse(
-            {"status": "NOT_FOUND", "correlationId": correlation_id,
-             "intentId": intent_id}, 404)
+            {
+                "status": "NOT_FOUND",
+                "correlationId": correlation_id,
+                "intentId": intent_id,
+            },
+            404,
+        )
     return JSONResponse(record, 200)
 
 
 @app.get(f"{API_PREFIX}/intents")
-async def list_intents(request: Request,
-                       accountId: Optional[str] = None) -> JSONResponse:
-    correlation_id = getattr(request.state, "correlation_id",
-                             str(uuid.uuid4()))
-    records = (_store.for_account(accountId)
-               if accountId else _store.all())
-    return JSONResponse({
-        "status": "ok",
-        "correlationId": correlation_id,
-        "count": len(records),
-        "intents": records,
-    }, 200)
+async def list_intents(
+    request: Request, accountId: Optional[str] = None
+) -> JSONResponse:
+    correlation_id = getattr(request.state, "correlation_id", str(uuid.uuid4()))
+    records = _store.for_account(accountId) if accountId else _store.all()
+    return JSONResponse(
+        {
+            "status": "ok",
+            "correlationId": correlation_id,
+            "count": len(records),
+            "intents": records,
+        },
+        200,
+    )
 
 
 if __name__ == "__main__":
