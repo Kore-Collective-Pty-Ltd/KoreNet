@@ -361,5 +361,87 @@ namespace KoreNet.API.Services
 
             return transfer;
         }
+
+        public async Task RecordPostingAcceptanceAsync(
+            string transferId, string? koreId, string? uetr,
+            string? nodeId, string? acceptanceReference, string? upstreamDigest,
+            string? bankId = null, CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+
+            _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
+            {
+                Id = Guid.NewGuid(),
+                KoreId = (koreId ?? transfer.TransferId).Length > 34 ? (koreId ?? transfer.TransferId)[..34] : (koreId ?? transfer.TransferId),
+                Uetr = string.IsNullOrWhiteSpace(uetr) ? transfer.Uetr : uetr,
+                SettlementReference = transferId,
+                AnchorType = "ACK_POSTING_ACCEPTED",
+                AnchorStatus = "ACTIVE",
+                Amount = transfer.Amount,
+                Currency = transfer.Currency,
+                SourceSystem = "RTN_EVIDENCE",
+                SourceTransactionId = transferId,
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    nodeId,
+                    bankId,
+                    acceptanceReference,
+                    upstreamDigest,
+                    acceptedAt = DateTime.UtcNow
+                }),
+                CreatedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("PostingAcceptanceAck", new
+            {
+                transferId,
+                uetr = uetr ?? transfer.Uetr,
+                nodeId,
+                bankId,
+                acceptanceReference,
+                upstreamDigest
+            });
+        }
+
+        public async Task RecordBeneficiaryCreditAsync(
+            string transferId, string? koreId, string? uetr,
+            string? bankReference, string? upstreamDigest,
+            CancellationToken ct = default)
+        {
+            var transfer = await _context.TreasuryTransfers.FindAsync([transferId], ct)
+                ?? throw new InvalidOperationException($"Transfer {transferId} not found");
+
+            _context.KoreIdAnchors.Add(new Fabric.Data.Entities.KoreIdAnchorEntity
+            {
+                Id = Guid.NewGuid(),
+                KoreId = (koreId ?? transfer.TransferId).Length > 34 ? (koreId ?? transfer.TransferId)[..34] : (koreId ?? transfer.TransferId),
+                Uetr = string.IsNullOrWhiteSpace(uetr) ? transfer.Uetr : uetr,
+                SettlementReference = transferId,
+                AnchorType = "ACK_BENEFICIARY_CREDITED",
+                AnchorStatus = "ACTIVE",
+                Amount = transfer.Amount,
+                Currency = transfer.Currency,
+                SourceSystem = "RTN_EVIDENCE",
+                SourceTransactionId = transferId,
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    bankReference,
+                    upstreamDigest,
+                    creditedAt = DateTime.UtcNow
+                }),
+                CreatedAt = DateTime.UtcNow
+            });
+            await _context.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("BeneficiaryCreditAck", new
+            {
+                transferId,
+                uetr = uetr ?? transfer.Uetr,
+                bankReference,
+                upstreamDigest
+            });
+        }
     }
 }

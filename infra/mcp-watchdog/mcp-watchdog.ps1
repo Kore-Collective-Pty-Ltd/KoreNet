@@ -301,8 +301,27 @@ function Test-GovernanceIntegrity {
         return [pscustomobject]$result
     }
 
-    $validatorArgs = @($Guard.validatorArgs)
-    $output = & ([string]$Guard.validatorCommand) @validatorArgs 2>&1
+    $validatorCommand = [string]$Guard.validatorCommand
+    if (-not (Get-Command $validatorCommand -ErrorAction SilentlyContinue)) {
+        $result.Healthy = $false
+        $result.Message = "validator command not found: $validatorCommand"
+        return [pscustomobject]$result
+    }
+
+    # validatorArgs are repo-relative (e.g. Scripts/validate_agent_manifests.py)
+    # and the validator resolves paths from its cwd, so resolve args against the
+    # repo root and run the check there - the watchdog is often launched from
+    # C:\Windows\System32 where relative paths silently produce a false alarm.
+    $validatorArgs = @($Guard.validatorArgs | ForEach-Object {
+        $arg = [string]$_
+        if (-not [System.IO.Path]::IsPathRooted($arg) -and (Test-Path (Join-Path $RepoRoot $arg))) {
+            (Resolve-Path (Join-Path $RepoRoot $arg)).Path
+        } else { $arg }
+    })
+
+    Push-Location $RepoRoot
+    try { $output = & $validatorCommand @validatorArgs 2>&1 }
+    finally { Pop-Location }
     if ($LASTEXITCODE -ne 0) {
         $result.Healthy = $false
         $result.Message = "agent governance validation failed (exit $LASTEXITCODE)"
@@ -399,13 +418,28 @@ if (-not (Test-Path $logPath)) {
     New-Item -ItemType Directory -Path $logPath -Force | Out-Null
 }
 
-# Normalise each server's workingDirectory: if the configured path is missing or
-# does not exist, substitute the resolved repo root so fallback restarts spawn
-# the local server scripts from the correct clone.
+# Normalise each server's workingDirectory: relative entries resolve against the
+# resolved repo root, and absolute entries pointing at a DIFFERENT clone (e.g.
+# the config was authored on C:\Code\korenetnew while multiple clones coexist)
+# are stale — substitute the resolved repo root so fallback restarts always
+# spawn the local server scripts from THIS clone.
 foreach ($srv in $servers) {
     $wd = $null
     if ($srv.PSObject.Properties.Name -contains 'workingDirectory') { $wd = $srv.workingDirectory }
-    if (-not $wd -or -not (Test-Path $wd)) {
+    $resolvedWd = $null
+    if ($wd) {
+        $resolvedWd = if ([System.IO.Path]::IsPathRooted($wd)) {
+            try { (Resolve-Path $wd -ErrorAction Stop).Path } catch { $null }
+        } else {
+            try { (Resolve-Path (Join-Path $repoRoot $wd) -ErrorAction Stop).Path } catch { $null }
+        }
+    }
+    $staleClone = $resolvedWd -and ($resolvedWd -ne $repoRoot) -and
+        (Test-Path (Join-Path $resolvedWd 'infra\mcp-watchdog'))
+    if (-not $resolvedWd -or $staleClone) {
+        if ($wd -and $resolvedWd) {
+            Write-Host "  WARN stale workingDirectory '$wd' for '$($srv.name)' - re-anchored to $repoRoot" -ForegroundColor Yellow
+        }
         if ($srv.PSObject.Properties.Name -contains 'workingDirectory') {
             $srv.workingDirectory = $repoRoot
         }

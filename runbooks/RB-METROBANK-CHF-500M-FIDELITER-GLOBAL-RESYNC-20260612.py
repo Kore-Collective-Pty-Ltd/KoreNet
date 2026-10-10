@@ -784,7 +784,9 @@ def main() -> int:
         or params.get("correlationId")
         or str(uuid.uuid4())
     )
-    dry_run = args.dry_run or bool(params.get("dryRun"))
+    # Fail-closed: resync only when dryRun is explicitly false or --dry-run absent
+    # is overridden by an explicit params dryRun === false.
+    dry_run = args.dry_run or params.get("dryRun") is not False
     payload_path = Path(args.payload_path or params.get("payloadPath") or DEFAULT_PAYLOAD)
     skip_bank_docs = args.skip_bank_docs or bool(params.get("skipBankDocs"))
     evidence_tag = args.evidence_tag or params.get("evidenceTag")
