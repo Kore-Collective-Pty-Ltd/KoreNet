@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-8677038C70774FAF",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "korenet-akskoreneet-korepulse",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korepulse@sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:8c411a6118f066e86ceabfb7712dd2fe1b7730bba55f30014fa1b4969e52c4af",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "korenet-akskoreneet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "korepulse",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -57,6 +57,7 @@ from .citibank_connector import CitibankConnector
 from .clearstream_connector import ClearstreamConnector
 from .csob_sk_connector import CsobSkConnector
 from .desjardins_connector import DesjardinsConnector
+from .agent_node_connector import AgentNodeConnector, agent_node_url_for
 from .euroclear_connector import EuroclearConnector
 from .fnb_connector import FNBConnector
 from .goldman_sachs_connector import GoldmanSachsConnector
@@ -114,17 +115,17 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "051001",
         "connector": "StandardBankConnector",
         "status": "SOVEREIGN_CONNECTED",
-        # Configured host is NXDOMAIN (probed 2026-09-22 from laptop + prod
-        # egress). Real endpoint pending bank-side provisioning — source both
-        # URLs from env so no dead literal is baked into the registry.
-        "api_base_url": os.environ.get("STANDARD_BANK_API_BASE_URL", ""),
-        "auth_url": os.environ.get("STANDARD_BANK_AUTH_URL", ""),
+        "agent_node_slug": "standardbank",
+        "api_base_url": "https://api.standardbank.co.za/open-banking/v3.1",
+        # Matches StandardBankApi__H2H__AuthUrl on korenet-korenet-api.
+        "auth_url": "https://api.standardbank.co.za/oauth2/token",
     },
     "CABLZAJJ": {
         "name": "Capitec Bank",
         "branch": "470010",
         "connector": "CapitecConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "capitec",
         "api_base_url": "https://api.capitecbank.co.za/open-banking/v1",
         "auth_url": "https://api.capitecbank.co.za/oauth2/token",
     },
@@ -133,6 +134,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "250655",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "fnb",
         "api_base_url": "https://api.p.fnb.co.za/apigateway",
         "auth_url": "https://api.p.fnb.co.za/apigateway/oauth2/token/v2",
         # FNB's token endpoint rejects unknown scope claims (invalid_scope) —
@@ -144,6 +146,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "632005",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "absa",
         "api_base_url": "https://api.absa.africa/payments/v1",
         "auth_url": "https://api.absa.africa/oauth2/token",
     },
@@ -152,6 +155,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "198765",
         "connector": "NedbankConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "nedbank",
         "api_base_url": "https://api.nedbank.co.za/apimarket/v3",
         "auth_url": "https://api.nedbank.co.za/oauth2/token",
     },
@@ -160,6 +164,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "580105",
         "connector": "SARailConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "investec",
         "api_base_url": "https://openapi.investec.com/za/pb/v1",
         "auth_url": "https://openapi.investec.com/identity/v2/oauth2/token",
     },
@@ -168,6 +173,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "678910",
         "connector": "TymeBankConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "tymebank",
         "api_base_url": "https://api.tymebank.co.za/v1",
         "auth_url": "https://api.tymebank.co.za/oauth2/token",
     },
@@ -176,6 +182,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "888000",
         "connector": "BankZeroConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "zerobank",
         "api_base_url": "https://api.bankzero.co.za/v1",
         "auth_url": "https://api.bankzero.co.za/oauth2/token",
     },
@@ -184,6 +191,7 @@ SA_BANK_REGISTRY: Dict[str, Dict[str, str]] = {
         "branch": "051001",
         "connector": "StanlibConnector",
         "status": "INTEGRATION_READY",
+        "agent_node_slug": "stanlib",
         "api_base_url": "https://api.stanlib.com/open-banking/v1",
     },
 }
@@ -245,6 +253,14 @@ def _resolve_bank_credentials(bic: str, base: Dict[str, Any]) -> Dict[str, Any]:
             else None
         )
         or registry.get("auth_url"),
+        "agent_node_url": (
+            env.get(f"{prefix}_AGENT_NODE_URL") if prefix else None
+        )
+        or (
+            agent_node_url_for(registry["agent_node_slug"])
+            if registry.get("agent_node_slug")
+            else None
+        ),
         "cert_path": env.get(f"{prefix}_CERT_PATH") if prefix else None,
     }
     for key, value in overrides.items():
@@ -381,19 +397,62 @@ class RailDispatcher:
                 **extra,
             }
 
+        # Rail transport selection:
+        #   direct     — bank HTTPS connectors only (default; unchanged)
+        #   agent-node — SA rails terminate at each bank's in-cluster agent
+        #                node (RTN): instruction -> ICI -> RTN evidence ->
+        #                universal-settlement -> ledger-sync workers/mesh/QGM
+        #   hybrid     — direct first; if the bank API is unreachable the
+        #                agent node is tried and only replaces the connector
+        #                when it actually connects
+        transport = os.environ.get("KORENET_RAIL_TRANSPORT", "direct").strip().lower()
+
+        def _agent_node_connect(
+            bic: str, info: Dict[str, Any], creds: Dict[str, Any], bank_label: str
+        ) -> tuple:
+            if not info.get("agent_node_slug"):
+                return None, False
+            conn = _safe_construct(
+                lambda: AgentNodeConnector(
+                    bank_name=info["name"],
+                    bic=bic,
+                    rail_type=BankingRailType.SAMOS_RTGS,
+                    agent_node_url=creds.get("agent_node_url", ""),
+                ),
+                bank_label,
+            )
+            if conn is None:
+                return None, False
+            return conn, _safe_connect(conn, creds, bank_label)
+
+        def _connect_sa_rail(
+            bic: str, direct_factory: Any, bank_label: str, creds: Dict[str, Any]
+        ) -> tuple:
+            info = SA_BANK_REGISTRY.get(bic, {})
+            if transport == "agent-node":
+                return _agent_node_connect(bic, info, creds, bank_label)
+            connector = _safe_construct(direct_factory, bank_label)
+            connected = (
+                _safe_connect(connector, creds, bank_label)
+                if connector is not None
+                else False
+            )
+            if transport == "hybrid" and not connected:
+                an_conn, an_ok = _agent_node_connect(bic, info, creds, bank_label)
+                if an_ok:
+                    connector, connected = an_conn, an_ok
+            return connector, connected
+
         # Initialize Standard Bank (sovereign treasury)
-        sb_connector = _safe_construct(
-            lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
-            "Standard Bank of South Africa",
-        )
         sb_creds = _resolve_bank_credentials("SBZAZAJJ", credentials)
         sb_creds["lick_variants"] = lick_variants
         sb_creds["uv_variants"] = uv_variants
         sb_creds["channel"] = credentials.get("channel", "API_GATEWAY")
-        sb_connected = (
-            _safe_connect(sb_connector, sb_creds, "Standard Bank of South Africa")
-            if sb_connector is not None
-            else False
+        sb_connector, sb_connected = _connect_sa_rail(
+            "SBZAZAJJ",
+            lambda: StandardBankConnector(rail_type=BankingRailType.SAMOS_RTGS),
+            "Standard Bank of South Africa",
+            sb_creds,
         )
         _register(
             "SBZAZAJJ",
@@ -404,18 +463,11 @@ class RailDispatcher:
         )
 
         # Initialize Capitec
-        capitec_connector = _safe_construct(
+        capitec_connector, capitec_connected = _connect_sa_rail(
+            "CABLZAJJ",
             lambda: CapitecConnector(rail_type=BankingRailType.SAMOS_RTGS),
             "Capitec Bank",
-        )
-        capitec_connected = (
-            _safe_connect(
-                capitec_connector,
-                _resolve_bank_credentials("CABLZAJJ", credentials),
-                "Capitec Bank",
-            )
-            if capitec_connector is not None
-            else False
+            _resolve_bank_credentials("CABLZAJJ", credentials),
         )
         _register("CABLZAJJ", capitec_connector, capitec_connected, "Capitec Bank")
 
@@ -441,13 +493,11 @@ class RailDispatcher:
                     bic=bic,
                     rail_type=BankingRailType.SAMOS_RTGS,
                 )
-            connector = _safe_construct(factory, info["name"])
-            connected = (
-                _safe_connect(
-                    connector, _resolve_bank_credentials(bic, credentials), info["name"]
-                )
-                if connector is not None
-                else False
+            connector, connected = _connect_sa_rail(
+                bic,
+                factory,
+                info["name"],
+                _resolve_bank_credentials(bic, credentials),
             )
             _register(bic, connector, connected, info["name"])
 
@@ -939,7 +989,8 @@ class RailDispatcher:
                 now = time.monotonic()
                 if (
                     state["sig"] != sig
-                    or (now - state["last_emit"]) >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
+                    or (now - state["last_emit"])
+                    >= _STATEMENT_FAIL_HEARTBEAT_SECONDS
                 ):
                     state["sig"] = sig
                     state["last_emit"] = now

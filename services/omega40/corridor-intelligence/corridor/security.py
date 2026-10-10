@@ -134,6 +134,56 @@ class JwtVerifier:
             return {"sub": "anonymous", "enforced": False}
         if not token:
             raise SecurityError("JWT_MISSING", "Bearer token required", http_status=401)
+
+        # Fleet service-token path: MCP intelligence callers authenticate with a
+        # shared HS256 JWT (KORENET_JWT_SECRET) under the service-token contract.
+        # Signature, exp/iat, iss and aud are all verified; anything else falls
+        # through to RS256 fleet verification below.
+        if self._settings.korenet_jwt_secret:
+            try:
+                import jwt as _jwt_svc  # PyJWT
+
+                _svc_alg = _jwt_svc.get_unverified_header(token).get("alg")
+            except Exception:
+                _svc_alg = None
+            if _svc_alg == "HS256":
+                try:
+                    claims = _jwt_svc.decode(
+                        token,
+                        self._settings.korenet_jwt_secret,
+                        algorithms=["HS256"],
+                        options={
+                            "verify_aud": False,
+                            "verify_iss": False,
+                            "require": ["exp", "iat", "iss", "aud"],
+                        },
+                    )
+                    if claims.get("iss") not in {
+                        self._settings.korenet_jwt_issuer,
+                        self._settings.auth_issuer,
+                        "korenet.cloud",
+                    } or claims.get("aud") not in {
+                        self._settings.korenet_jwt_audience,
+                        self._settings.auth_audience,
+                        "api.korenet.cloud",
+                    }:
+                        raise SecurityError(
+                            "JWT_CLAIMS_REJECTED",
+                            "Service-token issuer/audience not recognised.",
+                            http_status=401,
+                        )
+                    claims["verified"] = True
+                    claims["_auth_method"] = "hs256-fleet-service"
+                    return claims
+                except SecurityError:
+                    raise
+                except Exception as exc:
+                    raise SecurityError(
+                        "JWT_INVALID",
+                        f"JWT verification failed: {exc}",
+                        http_status=401,
+                    ) from exc
+
         if not self._settings.jwt_public_key:
             raise SecurityError(
                 "JWT_KEY_NOT_PROVISIONED",

@@ -139,12 +139,13 @@ spec:
             - name: STANDARD_BANK_API_BASE_URL
               valueFrom:
                 secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_API_BASE_URL, optional: true }
-            # Configured host is NXDOMAIN (probed 2026-09-22). The real auth URL
-            # comes from the vault once Standard Bank provisions it — no dead
-            # literal baked into the manifest.
             - name: STANDARD_BANK_AUTH_URL
-              valueFrom:
-                secretKeyRef: { name: korenet-secrets, key: STANDARD_BANK_AUTH_URL, optional: true }
+              value: https://api.standardbank.co.za/oauth2/token
+            # SA rail transport: direct | agent-node | hybrid
+            # agent-node delivers instructions to each bank's in-cluster
+            # agent node (RTN) for ledger-sync/mesh delivery.
+            - name: KORENET_RAIL_TRANSPORT
+              value: agent-node
             - name: NEDBANK_CLIENT_ID
               valueFrom:
                 secretKeyRef: { name: korenet-secrets, key: NEDBANK_CLIENT_ID, optional: true }

@@ -87,7 +87,11 @@ settlementStack:
     # OAuth credentials projected — DNS/TLS/tcp/cert checks PASS. State now
     # CREDENTIAL_PENDING: transport auth outstanding (FNB-issued PKCS#12 client
     # cert, or bank allowlist of egress 102.133.202.254 + AP/ASN number).
-    currentState: CREDENTIAL_PENDING
+    # 2026-10-08: PRODUCTION_READY — bank allowlist confirmed IP-based (705
+    # operator); trusted-topology flag-only gate deployed; live OAuth token
+    # exchange succeeded; all 20 readiness checks PASS (clock measured via
+    # bank-stamped event timestamps, 0.2s skew).
+    currentState: PRODUCTION_READY
   sarbSettlement:
     # Owner contingency 2026-10-07: FNB RTN endpoint retry failed; settle the
     # SAMOS leg into the FNB settlement (nostro) account at SARB for further
