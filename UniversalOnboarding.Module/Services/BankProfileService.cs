@@ -48,6 +48,9 @@ public class BankProfileService : IScopedService
     public async Task<BankProfileEntity> UpsertProfileAsync(
         string onboardingId, BankProfilePayload payload, string actor, CancellationToken ct = default)
     {
+        await Gates.AutonomyLatch.RequireAutonomyAsync(
+            _db, "universal_onboarding_upsert_bank_profile", ct);
+
         var app = await _onboarding.RequireAsync(onboardingId, ct);
 
         var errors = BankProfileEngine.ValidateProfile(payload);
