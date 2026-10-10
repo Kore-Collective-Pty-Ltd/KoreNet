@@ -37,6 +37,7 @@ from bank_agent.config import NodeConfig, load_config  # noqa: E402
 from bank_agent.forward import post_statement  # noqa: E402
 from bank_agent.pairing import PairingGuard  # noqa: E402
 from bank_agent import rtn  # noqa: E402
+from bank_agent import e2e  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("bank-agent")
@@ -79,6 +80,10 @@ class _State:
         self.rtn_callbacks_failed = 0
         self.rtn_last_callback_at: Optional[str] = None
         self.rtn_last_callback_error: Optional[str] = None
+        # early-ACK surface — acceptance-for-settlement envelopes emitted to the
+        # same callback surface for the escrow-release path
+        self.rtn_early_acks_emitted = 0
+        self.rtn_early_acks_failed = 0
         # instructionId/endToEndId -> latest observed RTN class
         self.instructions: Dict[str, Dict[str, str]] = {}
 
@@ -143,6 +148,45 @@ def _emit_rtn_evidence(
         )
         outcome["callback"] = "REJECTED"
         outcome["callbackHttpStatus"] = result["httpStatus"]
+
+    # Early ACK — a second, distinctly-typed envelope when the observation is
+    # beneficiary-side acceptance-for-settlement. Drives escrow release ahead
+    # of posting; CREDIT_EVIDENCE remains the finality trigger.
+    acked, ack_basis = rtn.detect_early_ack(event)
+    if acked:
+        outcome["earlyAck"] = "DISABLED" if not cfg.rtn_early_ack_enabled else "PENDING"
+        if cfg.rtn_early_ack_enabled:
+            ack_env = rtn.build_early_ack_envelope(
+                event, ack_basis,
+                cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+            )
+            try:
+                result = rtn.post_rtn_evidence(
+                    cfg.universal_settlement_url, cfg.rtn_evidence_path, ack_env
+                )
+            except Exception as exc:
+                _state.rtn_early_acks_failed += 1
+                _state.rtn_last_callback_error = (
+                    f"early-ack {type(exc).__name__}: {exc}"
+                )
+                logger.error("rtn early-ack callback failed cid=%s err=%s", cid, exc)
+                outcome["earlyAck"] = "FAILED"
+                outcome["earlyAckError"] = str(exc)
+                return outcome
+            _state.rtn_last_callback_at = (
+                datetime.now(timezone.utc).isoformat()
+            )
+            if result["httpStatus"] in (200, 201, 202):
+                _state.rtn_early_acks_emitted += 1
+                outcome["earlyAck"] = "DELIVERED"
+            else:
+                _state.rtn_early_acks_failed += 1
+                _state.rtn_last_callback_error = (
+                    f"early-ack universal-settlement {result['httpStatus']}: "
+                    f"{result['callbackResponse'][:120]}"
+                )
+                outcome["earlyAck"] = "REJECTED"
+                outcome["earlyAckHttpStatus"] = result["httpStatus"]
     return outcome
 
 
@@ -210,6 +254,9 @@ def status() -> Dict[str, Any]:
             "callbacksFailed": _state.rtn_callbacks_failed,
             "lastCallbackAt": _state.rtn_last_callback_at,
             "lastCallbackError": _state.rtn_last_callback_error,
+            "earlyAckEnabled": cfg.rtn_early_ack_enabled,
+            "earlyAcksEmitted": _state.rtn_early_acks_emitted,
+            "earlyAcksFailed": _state.rtn_early_acks_failed,
             "trackedInstructions": len(_state.instructions),
         },
         "counters": {
@@ -365,6 +412,89 @@ async def ingest_ledger_event(
         status_code=200 if ok else 502,
         content={"accepted": ok, "correlationId": cid, "rtn": rtn_outcome,
                  **result},
+    )
+
+
+@app.post("/api/v1/e2e/envelope")
+async def receive_e2e(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+    x_korenet_e2e_signature: Optional[str] = Header(default=None),
+) -> JSONResponse:
+    """Edge-to-edge ingress: a peer bank node (or the QSM relay) delivers an
+    instruction/evidence envelope. The HMAC signature over the raw body is
+    verified first — an unsigned or mis-signed envelope is refused outright,
+    never processed."""
+    cfg = _cfg()
+    cid = x_correlation_id or str(uuid.uuid4())
+    raw = await request.body()
+    if not e2e.verify_body(raw, x_korenet_e2e_signature or ""):
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=401,
+            content={"error": "E2E_SIGNATURE_INVALID", "correlationId": cid},
+        )
+    try:
+        doc = json.loads(raw)
+    except json.JSONDecodeError:
+        return JSONResponse(
+            status_code=422,
+            content={"error": "body must be JSON", "correlationId": cid},
+        )
+    if doc.get("schema") != "korenet.edge-to-edge.v1" or not isinstance(
+            doc.get("envelope"), dict):
+        return JSONResponse(
+            status_code=422,
+            content={"error": "not an edge-to-edge envelope",
+                     "correlationId": cid},
+        )
+    # An envelope addressed to another bank must never be processed here.
+    target = str(doc.get("targetBic") or "").strip().upper()
+    if target and cfg.bank_bic and target != cfg.bank_bic.upper():
+        _state.events_rejected += 1
+        return JSONResponse(
+            status_code=409,
+            content={"error": "E2E_TARGET_MISMATCH",
+                     "reason": f"envelope targets {target}, this node is "
+                               f"{cfg.bank_bic}",
+                     "correlationId": cid},
+        )
+    event = dict(doc["envelope"])
+    event["e2e"] = {
+        "transport": "edge-to-edge",
+        "sourceNode": doc.get("sourceNode"),
+        "sourceBic": doc.get("sourceBic"),
+        "sentAt": doc.get("sentAt"),
+        "signatureVerified": True,
+    }
+    _state.events_received += 1
+    _state.last_event_at = datetime.now(timezone.utc).isoformat()
+    try:
+        result = post_statement(
+            cfg.ingestor_url, event, cfg.bank_key, cfg.node_id
+        )
+    except Exception as exc:
+        _state.events_rejected += 1
+        _state.last_error = f"{type(exc).__name__}: {exc}"
+        logger.error("e2e forward failed cid=%s err=%s", cid, exc)
+        return JSONResponse(
+            status_code=502,
+            content={"error": "INGESTOR_FORWARD_FAILED", "message": str(exc),
+                     "correlationId": cid},
+        )
+    ok = result["httpStatus"] in (200, 201)
+    if ok:
+        _state.events_forwarded += 1
+    else:
+        _state.events_rejected += 1
+        _state.last_error = (
+            f"ingestor {result['httpStatus']}: "
+            f"{result['ingestorResponse'][:120]}")
+    rtn_outcome = _emit_rtn_evidence(cfg, event, cid) if ok else None
+    return JSONResponse(
+        status_code=200 if ok else 502,
+        content={"correlationId": cid, "forwarded": ok, "rtn": rtn_outcome,
+                 "e2eSource": doc.get("sourceNode"), **result},
     )
 
 

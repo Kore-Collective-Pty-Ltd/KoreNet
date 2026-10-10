@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-06-25T22:02:44.605679+00:00",
   "source": "SOVEREIGN-BWM-FNB-VISIBILITY-PROMOTION-20260625",
-  "count": 254,
+  "count": 371,
   "payrollEmployeeCount": 232,
   "settlements": [
     {
@@ -11483,9 +11483,6 @@
         "phases": 6,
         "status": "COMPLETE"
       }
-    }
-  ]
-
     },
     {
       "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-640177",

@@ -1,0 +1,42 @@
+{
+  "certificateId": "SC-A3E861A0DE531740",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "bridge-eth-btc",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/bridge-eth-btc:77.7.7@sha256:f598413a4a97cf1a60230535660da9fa5ea1decf5d1fcc8a838bba7f8f5ca756"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:f598413a4a97cf1a60230535660da9fa5ea1decf5d1fcc8a838bba7f8f5ca756",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/instance": "bridge-eth-btc",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "bridge-eth-btc",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

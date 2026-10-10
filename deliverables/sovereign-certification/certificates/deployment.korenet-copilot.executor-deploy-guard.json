@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-AB6B1DC3ED77DA5C",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "executor-deploy-guard",
+    "namespace": "korenet-copilot"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp/executor-deploy-guard@sha256:d008cd55bfa503eb6cb80407ebab2916bbe784e3ae92e9f65223d7bb3bef53c7"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:d008cd55bfa503eb6cb80407ebab2916bbe784e3ae92e9f65223d7bb3bef53c7",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {}
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

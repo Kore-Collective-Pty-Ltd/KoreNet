@@ -20,8 +20,24 @@ namespace KoreNet.API.Services
     {
         Task<EscrowSettlementResult> InitiateEscrowSettlementAsync(EscrowSettlementRequest request, CancellationToken ct = default);
         Task<BankCreditConfirmation> MonitorBankCreditConfirmationAsync(string uetr, int timeoutMinutes = 120, CancellationToken ct = default);
-        Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, BankCreditConfirmation bankConfirmation, CancellationToken ct = default);
+        Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(string escrowId, PostingAcceptanceAck postingAcceptance, CancellationToken ct = default);
         Task<BankLegDispatchResult> DispatchBankLegAsync(string escrowId, CancellationToken ct = default);
+        /// <summary>
+        /// ACK_BENEFICIARY_CREDITED: final bank evidence (MT910 / camt.054 /
+        /// core-ledger response) establishing beneficiary credit. Closes the
+        /// escrow settlement — the only path permitted to set BankCreditConfirmed.
+        /// </summary>
+        /// <summary>
+        /// Auto-release on verified early ACK: resolves the escrow by UETR and
+        /// runs <see cref="ExecuteMultisigReleaseAsync"/>. All existing release
+        /// gates still apply (dual sign-off, releasable status, recorded
+        /// ACK_POSTING_ACCEPTED, on-chain lock verification) — this only removes
+        /// the manual trigger. Fail-closed: any gate failure returns
+        /// Released=false with the reason; nothing is fabricated.
+        /// Gated by Escrow:EarlyAckAutoRelease (default enabled).
+        /// </summary>
+        Task<EarlyAckReleaseResult> ReleaseOnEarlyAckAsync(string uetr, PostingAcceptanceAck ack, CancellationToken ct = default);
+        Task<bool> ConfirmBeneficiaryCreditAsync(string uetr, string? bankReference, string? upstreamDigest, CancellationToken ct = default);
         Task<ClientPortalUpdate> UpdateClientPortalAsync(string escrowId, bool fundsVisible, bool spendable, CancellationToken ct = default);
         Task<EscrowRollbackResult> ExecuteRollbackAsync(EscrowRollbackRequest request, CancellationToken ct = default);
         Task<SignOffResult> ExecuteSignOffAsync(SignOffRequest request, CancellationToken ct = default);
@@ -45,6 +61,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly IConfiguration _configuration;
         private readonly KoreNetDbContext _dbContext;
+        private readonly Fabric.Data.Data.FabricDbContext _fabricContext;
         private readonly IHttpContextAccessor _httpContextAccessor;
 
         public EscrowSettlementService(
@@ -63,6 +80,7 @@ namespace KoreNet.API.Services
             IHttpClientFactory httpClientFactory,
             IConfiguration configuration,
             KoreNetDbContext dbContext,
+            Fabric.Data.Data.FabricDbContext fabricContext,
             IHttpContextAccessor httpContextAccessor)
         {
             _logger = logger;
@@ -80,6 +98,7 @@ namespace KoreNet.API.Services
             _httpClient = httpClientFactory.CreateClient("KoreOrchestrator");
             _configuration = configuration;
             _dbContext = dbContext;
+            _fabricContext = fabricContext;
             _httpContextAccessor = httpContextAccessor;
         }
 
@@ -194,7 +213,7 @@ namespace KoreNet.API.Services
                     IsRegulatory = true,
                     Conditions = new List<string>
                     {
-                        "bank_credit_confirmation_received",
+                        "posting_acceptance_ack_received",
                         "treasury_release_approved",
                         "client_portal_visibility_flag_set"
                     },
@@ -225,7 +244,7 @@ namespace KoreNet.API.Services
                             ["parties"] = request.EscrowContract.Multisig.SignerRoles,
                             ["conditions"] = new Dictionary<string, string>
                             {
-                                ["bank_credit_confirmation"] = "required",
+                                ["posting_acceptance"] = "required",
                                 ["treasury_release"] = "required",
                                 ["client_portal_visibility"] = "required"
                             }
@@ -445,7 +464,7 @@ namespace KoreNet.API.Services
 
         public async Task<MultisigReleaseRequest> ExecuteMultisigReleaseAsync(
             string escrowId,
-            BankCreditConfirmation bankConfirmation,
+            PostingAcceptanceAck postingAcceptance,
             CancellationToken ct = default)
         {
             _logger.LogInformation("Executing multisig release for escrow: {EscrowId}", escrowId);
@@ -453,7 +472,7 @@ namespace KoreNet.API.Services
             var releaseRequest = new MultisigReleaseRequest
             {
                 EscrowId = escrowId,
-                BankConfirmation = bankConfirmation,
+                PostingAcceptance = postingAcceptance,
                 Approvals = new List<SignerApproval>()
             };
 
@@ -494,9 +513,9 @@ namespace KoreNet.API.Services
                 LickSignature = settlement.LegalSignature
             });
 
-            if (settlement.FinalStatus == "SETTLED")
+            if (settlement.FinalStatus == "SETTLED" || settlement.FinalStatus == "RELEASED_PENDING_CREDIT")
             {
-                throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already SETTLED");
+                throw new InvalidOperationException($"Escrow release failed: settlement '{escrowId}' is already released ({settlement.FinalStatus})");
             }
             // Releasable once the settlement leg has been delivered: either awaiting
             // delivery (pre-dispatch) or delivered via universal settlement.
@@ -505,6 +524,28 @@ namespace KoreNet.API.Services
             {
                 throw new InvalidOperationException(
                     $"Escrow release failed: settlement '{escrowId}' status '{settlement.FinalStatus}' is not releasable");
+            }
+
+            // Two-ACK contract: escrow release is gated on ACK_POSTING_ACCEPTED —
+            // authoritative bank-agent/RTN acceptance of the posting instruction —
+            // recorded via the settlement callback evidence path. Beneficiary
+            // credit (ACK_BENEFICIARY_CREDITED: MT910/camt.054/core-ledger) is
+            // final evidence that can only arrive AFTER release + posting, so it
+            // must not gate release. Fail closed when no acceptance is recorded.
+            var releaseUetr = !string.IsNullOrWhiteSpace(settlement.Uetr)
+                ? settlement.Uetr
+                : postingAcceptance.Uetr;
+            var hasPostingAcceptance = await _fabricContext.KoreIdAnchors
+                    .AsNoTracking()
+                    .AnyAsync(a => a.AnchorType == "ACK_POSTING_ACCEPTED"
+                        && a.AnchorStatus == "ACTIVE"
+                        && (a.Uetr == releaseUetr || a.SettlementReference == escrowId), ct);
+            if (!hasPostingAcceptance)
+            {
+                _logger.LogWarning("Multisig release blocked for {EscrowId}: no ACK_POSTING_ACCEPTED recorded for UETR {Uetr}",
+                    LogSanitizer.Safe(escrowId, 100), LogSanitizer.Safe(releaseUetr ?? string.Empty, 64));
+                throw new InvalidOperationException(
+                    $"Escrow release failed: no recorded ACK_POSTING_ACCEPTED for settlement '{escrowId}' (uetr '{releaseUetr}') — the bank agent node must accept the posting instruction first");
             }
 
             // KoreChain escrow verification: the on-chain lock is an attestation record
@@ -533,13 +574,17 @@ namespace KoreNet.API.Services
                 }
             }
 
-            settlement.BankCreditConfirmed = true;
-            settlement.FinalStatus = "SETTLED";
-            settlement.CompletedAt = DateTime.UtcNow;
+            // Release does not assert beneficiary credit — that is asserted only
+            // by final bank evidence (ACK_BENEFICIARY_CREDITED). The settlement
+            // moves to RELEASED_PENDING_CREDIT and stays there until the RTN
+            // CREDIT_EVIDENCE path calls ConfirmBeneficiaryCreditAsync.
+            settlement.FinalStatus = "RELEASED_PENDING_CREDIT";
             settlement.UpdatedAt = DateTime.UtcNow;
             if (string.IsNullOrWhiteSpace(settlement.BankInstructionReference))
             {
-                settlement.BankInstructionReference = bankConfirmation.BankReference;
+                settlement.BankInstructionReference = !string.IsNullOrWhiteSpace(postingAcceptance.AcceptanceReference)
+                    ? postingAcceptance.AcceptanceReference
+                    : postingAcceptance.UpstreamDigest;
             }
             await _dbContext.SaveChangesAsync(ct);
 
@@ -547,7 +592,7 @@ namespace KoreNet.API.Services
             {
                 escrowId,
                 approvals = releaseRequest.Approvals.Select(a => new { a.SignerRole, a.SignerName, a.SignedAt }),
-                bankConfirmation = new { bankConfirmation.Uetr, bankConfirmation.BankReference, bankConfirmation.Amount, bankConfirmation.Currency, bankConfirmation.ConfirmedAt },
+                postingAcceptance = new { postingAcceptance.Uetr, postingAcceptance.NodeId, postingAcceptance.BankCode, postingAcceptance.AcceptanceReference, postingAcceptance.AcceptedAt },
                 onChainVerified = onChain != null,
                 onChainState = onChain?.State,
                 onChainContract = escrowContract,
@@ -557,6 +602,145 @@ namespace KoreNet.API.Services
             _logger.LogInformation("Multisig release completed for escrow: {EscrowId}", escrowId);
 
             return releaseRequest;
+        }
+
+        public async Task<EarlyAckReleaseResult> ReleaseOnEarlyAckAsync(
+            string uetr,
+            PostingAcceptanceAck ack,
+            CancellationToken ct = default)
+        {
+            var enabled = !string.Equals(
+                _configuration["Escrow:EarlyAckAutoRelease"], "false",
+                StringComparison.OrdinalIgnoreCase);
+            if (!enabled)
+            {
+                return new EarlyAckReleaseResult
+                {
+                    Released = false,
+                    Reason = "early-ack auto-release disabled (Escrow:EarlyAckAutoRelease=false)"
+                };
+            }
+            if (string.IsNullOrWhiteSpace(uetr))
+            {
+                return new EarlyAckReleaseResult
+                {
+                    Released = false,
+                    Reason = "no UETR on the early-ACK envelope — cannot resolve the escrow"
+                };
+            }
+
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.Uetr == uetr, ct);
+            if (settlement is null)
+            {
+                _logger.LogWarning(
+                    "Early ACK for UETR {Uetr} matched no escrow settlement — nothing released",
+                    LogSanitizer.Safe(uetr, 64));
+                await _auditTrail.LogAsync("EarlyAckRelease_Unmatched", new
+                {
+                    uetr,
+                    ack.NodeId,
+                    ack.BankCode,
+                    ack.AcceptanceReference,
+                    ack.UpstreamDigest,
+                    timestamp = DateTime.UtcNow
+                });
+                return new EarlyAckReleaseResult
+                {
+                    Released = false,
+                    Reason = $"no escrow settlement found for UETR '{uetr}'"
+                };
+            }
+
+            try
+            {
+                var release = await ExecuteMultisigReleaseAsync(settlement.EscrowId, ack, ct);
+                await _auditTrail.LogAsync("EarlyAckRelease_Executed", new
+                {
+                    settlement.EscrowId,
+                    uetr,
+                    ack.NodeId,
+                    ack.BankCode,
+                    approvals = release.Approvals.Count,
+                    timestamp = DateTime.UtcNow
+                });
+                return new EarlyAckReleaseResult
+                {
+                    EscrowId = settlement.EscrowId,
+                    Released = true,
+                    Reason = "released on verified early ACK (ACK_POSTING_ACCEPTED anchor)"
+                };
+            }
+            catch (Exception ex)
+            {
+                // Release gates fail closed — the ACK stays recorded, the refusal
+                // is surfaced and audited, never translated into a release.
+                _logger.LogWarning(ex,
+                    "Early-ack auto-release refused for escrow {EscrowId} (uetr={Uetr})",
+                    LogSanitizer.Safe(settlement.EscrowId, 100), LogSanitizer.Safe(uetr, 64));
+                await _auditTrail.LogAsync("EarlyAckRelease_Refused", new
+                {
+                    settlement.EscrowId,
+                    uetr,
+                    reason = ex.Message,
+                    timestamp = DateTime.UtcNow
+                });
+                return new EarlyAckReleaseResult
+                {
+                    EscrowId = settlement.EscrowId,
+                    Released = false,
+                    Reason = ex.Message
+                };
+            }
+        }
+
+        /// <summary>
+        /// ACK_BENEFICIARY_CREDITED: closes a released settlement on final bank
+        /// evidence (MT910 / camt.054 / core-ledger response delivered via the
+        /// RTN CREDIT_EVIDENCE callback). This is the only path that sets
+        /// BankCreditConfirmed — internal POSTED/SPENDABLE state is KoreNet's
+        /// system of record, not proof of beneficiary credit.
+        /// </summary>
+        public async Task<bool> ConfirmBeneficiaryCreditAsync(
+            string uetr,
+            string? bankReference,
+            string? upstreamDigest,
+            CancellationToken ct = default)
+        {
+            var settlement = await _dbContext.EscrowSettlements
+                .FirstOrDefaultAsync(e => e.Uetr == uetr, ct);
+            if (settlement is null)
+            {
+                _logger.LogWarning("Beneficiary credit evidence for UETR {Uetr} matched no escrow settlement",
+                    LogSanitizer.Safe(uetr, 64));
+                return false;
+            }
+            if (settlement.FinalStatus == "SETTLED" && settlement.BankCreditConfirmed)
+            {
+                return true; // idempotent — already closed on final evidence
+            }
+
+            settlement.BankCreditConfirmed = true;
+            settlement.FinalStatus = "SETTLED";
+            settlement.CompletedAt = DateTime.UtcNow;
+            settlement.UpdatedAt = DateTime.UtcNow;
+            if (!string.IsNullOrWhiteSpace(bankReference))
+            {
+                settlement.BankInstructionReference = bankReference;
+            }
+            await _dbContext.SaveChangesAsync(ct);
+
+            await _auditTrail.LogAsync("BeneficiaryCreditConfirmed", new
+            {
+                settlement.EscrowId,
+                uetr,
+                bankReference,
+                upstreamDigest,
+                confirmedAt = DateTime.UtcNow
+            });
+
+            _logger.LogInformation("Beneficiary credit confirmed for escrow {EscrowId} (UETR {Uetr})", settlement.EscrowId, uetr);
+            return true;
         }
 
         public async Task<ClientPortalUpdate> UpdateClientPortalAsync(
@@ -987,14 +1171,39 @@ namespace KoreNet.API.Services
                     $"Settlement leg dispatch failed for '{escrowId}': {internalRelease.ErrorMessage}");
             }
 
-            // The settlement transaction + ULL broadcast evidence IS the credit
-            // confirmation on our ledger — shadow-ledger sync propagates it to
+            // The settlement transaction + ULL broadcast evidence IS the delivery
+            // on our ledger — shadow-ledger sync propagates it to
             // railsync.bank_shadow_ledger; payment-confirmation-fabric observes it.
+            // For rail-less escrows this internal delivery is the authoritative
+            // posting acceptance, so it is recorded as ACK_POSTING_ACCEPTED.
+            // It is NOT beneficiary credit — BankCreditConfirmed is set only by
+            // ACK_BENEFICIARY_CREDITED via ConfirmBeneficiaryCreditAsync.
             settlement.FinalStatus = "SETTLED_INTERNAL";
-            settlement.BankCreditConfirmed = true;
             settlement.BankInstructionReference = internalRelease.SettlementId;
             settlement.UpdatedAt = DateTime.UtcNow;
             await _dbContext.SaveChangesAsync(ct);
+
+            _fabricContext.KoreIdAnchors.Add(new global::Fabric.Data.Entities.KoreIdAnchorEntity
+            {
+                Id = Guid.NewGuid(),
+                KoreId = internalRelease.SettlementId.Length > 34 ? internalRelease.SettlementId[..34] : internalRelease.SettlementId,
+                Uetr = string.IsNullOrWhiteSpace(settlement.Uetr) ? null : settlement.Uetr,
+                SettlementReference = escrowId,
+                AnchorType = "ACK_POSTING_ACCEPTED",
+                AnchorStatus = "ACTIVE",
+                Amount = settlement.Amount,
+                Currency = settlement.Currency,
+                SourceSystem = "UNIVERSAL_SETTLEMENT_INTERNAL",
+                SourceTransactionId = internalRelease.SettlementId,
+                Metadata = System.Text.Json.JsonSerializer.Serialize(new
+                {
+                    acceptanceBasis = "internal universal settlement release (rail-less escrow)",
+                    internalRelease.TransactionHash,
+                    internalRelease.ReleaseCode
+                }),
+                CreatedAt = DateTime.UtcNow
+            });
+            await _fabricContext.SaveChangesAsync(ct);
 
             await _auditTrail.LogAsync("EscrowSettlementLegDelivered", new
             {

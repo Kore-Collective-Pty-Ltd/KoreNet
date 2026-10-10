@@ -1,0 +1,34 @@
+{
+  "certificateId": "SC-B9F7A37CFBF28BCB",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "cronjob",
+    "name": "bank-ledger-puller",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/bank-ledger-puller@sha256:6eafb17394dd1b526326fe6b69945067889215b3885096366fb64da04c94e5be"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:6eafb17394dd1b526326fe6b69945067889215b3885096366fb64da04c94e5be",
+    "replicasDesired": 1,
+    "replicasReady": 0,
+    "labels": {
+      "app.kubernetes.io/component": "settlement-ingestion",
+      "app.kubernetes.io/name": "bank-ledger-puller",
+      "korenet.io/owner": "admiral-togo"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "schedule=30 * * * * last=2026-10-09T21:30:00Z active=0"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

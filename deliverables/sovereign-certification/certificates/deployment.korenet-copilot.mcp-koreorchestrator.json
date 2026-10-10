@@ -1,0 +1,34 @@
+{
+  "certificateId": "SC-67C668BB5DD3831E",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "mcp-koreorchestrator",
+    "namespace": "korenet-copilot"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/mcp/koreorchestrator:77.7.7@sha256:a2ace52ff3856b688f38bbe8b76f614662b7786f09025b92743da24380af4e4d"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:a2ace52ff3856b688f38bbe8b76f614662b7786f09025b92743da24380af4e4d",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "app.kubernetes.io/name": "mcp-koreorchestrator",
+      "app.kubernetes.io/part-of": "korenet-mcp",
+      "app.kubernetes.io/version": "1.0.0"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}
