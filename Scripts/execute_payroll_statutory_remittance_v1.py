@@ -130,7 +130,7 @@ def gate_pnr_preflight() -> None:
 
 
 def _jwt_token() -> Optional[str]:
-    for name in ("SENTINEL_BEARER", "KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
+    for name in ("KORENET_PAYROLL_DISPATCH_JWT", "SENTINEL_BEARER", "KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
         raw = os.environ.get(name, "").strip()
         if raw:
             return raw.removeprefix("Bearer ").strip()
