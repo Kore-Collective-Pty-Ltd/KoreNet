@@ -91,6 +91,21 @@ const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
   process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE']
 );
 
+// (namespace, deployment) -> the registered runbook-executor rollout runbook
+// that owns that exact target. The executor rejects any runbookId that is not
+// registered with a dispatcher, so proposals MUST reference an id from this
+// map; unmapped targets produce a non-executable proposal.
+const REGISTERED_ROLLOUT_RUNBOOKS: Record<string, { runbookId: string; requestedAction: string }> = {
+  'default/korenet-korenet-api': {
+    runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
+    requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
+  },
+  'korenet/korenet-akskoreneet-korenet-api': {
+    runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
+    requestedAction: 'DEPLOY_KORENET_API',
+  },
+};
+
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
   ['KORE_LICK_HMAC_KEY', KORE_LICK_HMAC_KEY],
@@ -686,27 +701,68 @@ function createMcpServer(): McpServer {
 
         const ns = namespace ?? 'default';
         const timeout = healthTimeoutSeconds ?? 180;
-        const runbookId = `RB-GOLIVE-ROLLOUT-${service.toUpperCase().replace(/[^A-Z0-9]/g, '-')}`;
+        // The executor dispatches only runbookIds registered in its own
+        // registry — a synthesized RB-GOLIVE-* id has no dispatcher and would
+        // fail with "No dispatcher for runbookId". Map the (namespace, service)
+        // to the registered rollout runbook that owns that exact target.
+        const registered = REGISTERED_ROLLOUT_RUNBOOKS[`${ns}/${service}`];
+        if (!registered) {
+          const proposal = {
+            runbookId: null,
+            action: 'deployment.rollout',
+            executable: false,
+            service,
+            namespace: ns,
+            image,
+            confirmationPhrase: null,
+            executor: 'runbook-executor',
+            note:
+              'No registered runbook-executor dispatcher exists for this namespace/deployment. ' +
+              'A confirmation phrase against a synthesized RB-GOLIVE-* id would be rejected with ' +
+              '"No dispatcher for runbookId". Register a fixed-target rollout runbook in the ' +
+              'executor registry for this deployment first, then re-propose.',
+            correlationId,
+          };
+          const lick = lickSign(JSON.stringify(proposal));
+          log(correlationId, 'MEDIUM', 'golive.proposeRolloutRunbook (unregistered target)', { service, namespace: ns });
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({ ...proposal, lick: { signature: lick.signature, timestamp: lick.timestamp, nonce: lick.nonce } }),
+              },
+            ],
+          };
+        }
+        const runbookId = registered.runbookId;
         const parameters = {
-          service,
-          namespace: ns,
           image,
-          strategy: 'health-gated-rolling',
-          healthTimeoutSeconds: timeout,
-          autoRollbackOnFailure: true,
-          rollbackTo: 'previous-ready-replicaset',
+          rollbackImage:
+            '<required: immutable digest of the currently-running image, attested by a Ready pod imageID>',
+          executionIntentObject: {
+            runbookId,
+            requestedAction: registered.requestedAction,
+            verificationOnly: false,
+            intent:
+              'Health-gated rollout proposed by golive.proposeRolloutRunbook; auto-rollback on failure',
+          },
+          execute: true,
+          proposedStrategy: 'health-gated-rolling',
+          proposedHealthTimeoutSeconds: timeout,
         };
         const proposal = {
           runbookId,
           action: 'deployment.rollout',
+          executable: true,
           parameters,
           confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
           executor: 'runbook-executor',
           note:
             'This is a PROPOSAL only. mcp-golive-server does not execute rollouts. ' +
-            'Supply the confirmationPhrase to the runbook-executor to run it. The runbook ' +
-            'sets the image, watches rollout for healthTimeoutSeconds, and auto-rolls-back ' +
-            'to the previous ready ReplicaSet if the readiness gate is not met.',
+            'Fill parameters.rollbackImage with the digest currently attested by a Ready pod, ' +
+            'sign an approval envelope over the exact final parameters, then supply the ' +
+            'confirmationPhrase to the runbook-executor. The runbook sets the image, watches ' +
+            'rollout for healthTimeoutSeconds, and auto-rolls-back on readiness failure.',
           correlationId,
         };
         const lick = lickSign(JSON.stringify(proposal));
