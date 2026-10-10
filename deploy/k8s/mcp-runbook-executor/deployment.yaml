@@ -28,6 +28,11 @@ spec:
     spec:
       restartPolicy: Always
 
+      # Runbook dispatches block the event loop for up to 30 minutes
+      # (MAX_RUNBOOK_EXECUTION_MS). On pod deletion the executor drains the
+      # in-flight dispatch before exiting, so the grace window must cover it.
+      terminationGracePeriodSeconds: 1900
+
       serviceAccountName: mcp-runbook-executor-sa
 
       securityContext:

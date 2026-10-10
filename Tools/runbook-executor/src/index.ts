@@ -11007,6 +11007,7 @@ function createMcpServer(): McpServer {
     let executionRecorded = false;
 
     livenessSentinel?.markBusy(runbookId, MAX_RUNBOOK_EXECUTION_MS);
+    inFlightExecutions += 1;
 
     try {
 
@@ -15556,6 +15557,8 @@ function createMcpServer(): McpServer {
       return createRunbookFailureResult(runbookId, corrId, severity, err);
     } finally {
       livenessSentinel?.markIdle();
+      inFlightExecutions -= 1;
+      exitIfDrained();
     }
   }
 );
@@ -15664,6 +15667,25 @@ const LIVENESS_PORT = parseInt(process.env['LIVENESS_PORT'] ?? '8081', 10);
 const MAX_RUNBOOK_EXECUTION_MS = 1_800_000;
 
 let livenessSentinel: LivenessSentinel | undefined;
+
+// Pod deletions (HPA scale-down, rollouts) send SIGTERM to PID 1. Without a
+// handler Node exits immediately and the spawnSync child dies with it, losing
+// the runbook's completion record and evidence. With a handler installed the
+// signal is deferred until the event loop frees, so an in-flight dispatch
+// finishes inside terminationGracePeriodSeconds; an idle pod exits at once.
+let inFlightExecutions = 0;
+let shutdownRequested = false;
+const exitIfDrained = (): void => {
+  if (shutdownRequested && inFlightExecutions === 0) {
+    log('shutdown', 'HIGH', 'Drained after SIGTERM; exiting');
+    process.exit(0);
+  }
+};
+process.on('SIGTERM', () => {
+  shutdownRequested = true;
+  log('shutdown', 'HIGH', 'SIGTERM received; draining in-flight runbook executions before exit');
+  exitIfDrained();
+});
 
 app.use('/thorium', express.static(path.join(REPO_ROOT, 'public', 'thorium'), {
   setHeaders: res => {

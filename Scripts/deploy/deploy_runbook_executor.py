@@ -197,14 +197,33 @@ def _parse_ts(value: str | None):
 
 def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str],
                         container: str, holder: str,
-                        env_secret: dict[str, tuple[str, str]] | None = None) -> None:
+                        env_secret: dict[str, tuple[str, str]] | None = None,
+                        drain_grace: int | None = None) -> None:
     deploy = kubectl_json("-n", ns, "get", "deployment", deployment)
-    containers = deploy["spec"]["template"]["spec"]["containers"]
+    pod_spec = deploy["spec"]["template"]["spec"]
+    containers = pod_spec["containers"]
     target = next((c for c in containers if c["name"] == container), None)
     if target is None:
         raise SystemExit(f"REFUSE: container '{container}' not in {deployment}")
     old_image = target.get("image")
     target["image"] = image
+    if drain_grace is not None:
+        # Runbook dispatches block the event loop up to ~30 min; the executor
+        # drains the in-flight dispatch on SIGTERM, so deletion must wait.
+        # Liveness is pointed at the off-loop sentinel so a busy executor is
+        # only killed when it exceeds its declared budget.
+        pod_spec["terminationGracePeriodSeconds"] = drain_grace
+        target["livenessProbe"] = {
+            "httpGet": {"path": "/healthz", "port": "liveness"},
+            "initialDelaySeconds": 15,
+            "periodSeconds": 20,
+            "failureThreshold": 3,
+        }
+        ports = {p.get("name"): p for p in target.get("ports", [])}
+        ports.setdefault("liveness", {
+            "name": "liveness", "containerPort": 8081, "protocol": "TCP",
+        })
+        target["ports"] = list(ports.values())
     existing = {e["name"]: e for e in target.get("env", [])}
     for k, v in env.items():
         existing[k] = {"name": k, "value": v}
@@ -220,9 +239,12 @@ def apply_image_and_env(ns: str, deployment: str, image: str, env: dict[str, str
     # The lock-holder annotation rides the same atomic patch — the
     # executor-deploy-guard webhook admits the write only when it equals the
     # live Lease holderIdentity.
+    patch_pod_spec: dict = {"containers": [target]}
+    if drain_grace is not None:
+        patch_pod_spec["terminationGracePeriodSeconds"] = drain_grace
     patch = {
         "metadata": {"annotations": {LOCK_ANNOTATION: holder}},
-        "spec": {"template": {"spec": {"containers": [target]}}},
+        "spec": {"template": {"spec": patch_pod_spec}},
     }
     res = run(["kubectl", "-n", ns, "patch", "deployment", deployment,
                "--type", "strategic", "-p", json.dumps(patch)], check=False)
@@ -249,6 +271,10 @@ def main() -> int:
     ap.add_argument("--holder", default=None,
                     help="lease holderIdentity — defaults to "
                          "<k8s username>:<session> for the admission webhook")
+    ap.add_argument("--drain-grace", type=int, default=None,
+                    help="terminationGracePeriodSeconds for in-flight "
+                         "dispatch drain; also repoints livenessProbe at the "
+                         "off-event-loop sentinel port")
     ap.add_argument("--rollout-timeout", type=int, default=600)
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
@@ -275,7 +301,8 @@ def main() -> int:
     acquire_lease(args.namespace, holder)
     try:
         apply_image_and_env(args.namespace, args.deployment, pinned, env,
-                            args.container, holder, env_secret)
+                            args.container, holder, env_secret,
+                            drain_grace=args.drain_grace)
         res = run(["kubectl", "-n", args.namespace, "rollout", "status",
                    f"deployment/{args.deployment}",
                    f"--timeout={args.rollout_timeout}s"], check=False)
