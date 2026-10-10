@@ -71,27 +71,29 @@ LEGS = [
     },
     {
         "runbook": "RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001",
-        "kore_id": "KORE-ENT-058F062B-0E5A",
-        "from_vault": "kcsa_vault",
+        "kore_id": "KORE-COLLECTIVE-CABLZAJJ-1053597150",
+        "from_vault": "OMEGA777-NOSTRO-ABSAZAJJ-ZAR",
         "to_recipient": "BEN-KORE-COLLECTIVE-20251222-001",
-        "method": "SAMOS_RTGS",
-        "destination": "Capitec acct 1053597150 (CABLZAJJ) via SAMOS RTGS",
+        "method": "KORENET_CHEQUE",
+        "destination": "Capitec acct 1053597150 (CABLZAJJ) via KoreNet cheque",
         "rtn_node": "bank-capitec-southafricanorth",
         "mesh_relay": "korenet.bank-rail.capitec.production.southafricanorth",
         "registered_uetr": None,
+        "supersedes": "a5eac9fd-a42d-4abf-a122-3e6b9506e314",
     },
     {
-        # Already registered by RB-ZAR-BATCH-DUAL-SIGNOFF-001 — resync check only.
+        # Supersedes the Investec-bound record (BANK_REJECTED) after the
+        # 2026-10-10 owner directive to send from ABSA via KoreNet cheque.
         "runbook": "RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001",
-        "kore_id": "MAIDEN-BRYAN",
-        "from_vault": "kcsa_vault",
+        "kore_id": "MAIDEN-BRYAN-FNB-63143136273",
+        "from_vault": "OMEGA777-NOSTRO-ABSAZAJJ-ZAR",
         "to_recipient": "BEN-FNB-63143136273",
-        "method": "SAMOS_RTGS",
-        "destination": "FNB acct 63143136273 (FIRNZAJJ) via SAMOS RTGS at SARB",
+        "method": "KORENET_CHEQUE",
+        "destination": "FNB acct 63143136273 (FIRNZAJJ) via KoreNet cheque",
         "rtn_node": "bank-fnb-southafricanorth",
         "mesh_relay": "korenet.bank-rail.fnb.production.southafricanorth",
-        "registered_uetr": "6f382472-a59b-4f0a-8f7d-7a51fced4620",
-        "registered_payment_id": "a18be9e7-8d07-4fc3-8776-0b4b6d6c6542",
+        "registered_uetr": None,
+        "supersedes": "a18be9e7-8d07-4fc3-8776-0b4b6d6c6542",
     },
 ]
 
@@ -128,8 +130,10 @@ def connect():
 
 
 def find_evidence(runbook: str) -> dict | None:
-    """Locate the sealed evidence JSON for a runbook's recorded instruction."""
-    for f in sorted(EVIDENCE_DIR.glob(f"{runbook}-*.json")):
+    """Locate the newest sealed evidence JSON for a runbook's recorded instruction."""
+    candidates = sorted(EVIDENCE_DIR.glob(f"{runbook}-*.json"),
+                        key=lambda f: f.stat().st_mtime, reverse=True)
+    for f in candidates:
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
@@ -177,12 +181,14 @@ def main() -> int:
             if cur.fetchone():
                 skipped.append(leg["runbook"])
                 continue
+            cheque = leg["method"] == "KORENET_CHEQUE"
             meta = {
                 "canonicalPaymentId": leg["payment_id"],
                 "koreId": leg["kore_id"],
                 "uetr": leg["uetr"],
                 "runbookId": leg["runbook"],
-                "placementMode": "manual-operator-at-bank",
+                "placementMode": ("korenet-cheque-issuance" if cheque
+                                 else "manual-operator-at-bank"),
                 "ackStage": "PRE_ACK",
                 "ackRecordedAt": "rail_sync_ledger.last_ack_at",
                 "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
@@ -200,10 +206,22 @@ def main() -> int:
                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 leg["uetr"], leg["from_vault"], leg["to_recipient"],
                 7777777.77, "ZAR",
-                "MANUAL_BANK_PLACEMENT", "PENDING",
-                "MANUAL_OPERATOR", leg["method"], leg["destination"],
+                "KORENET_CHEQUE_ISSUANCE" if cheque else "MANUAL_BANK_PLACEMENT",
+                "PENDING",
+                "KORENET_UNIVERSAL_SETTLEMENT" if cheque else "MANUAL_OPERATOR",
+                leg["method"], leg["destination"],
                 json.dumps(meta), leg["runbook"], leg["uetr"],
                 now, leg["runbook"], 0, "PENDING_APPROVAL")
+            if leg.get("supersedes") and leg["payment_id"]:
+                cur.execute(
+                    """INSERT INTO kore_control.settlement_supersession
+                       (supersession_id, old_canonical_payment_id,
+                        new_canonical_payment_id, reason, created_at)
+                       VALUES (?,?,?,?,?)""",
+                    str(uuid.uuid4()), leg["supersedes"],
+                    leg["payment_id"],
+                    "SOURCE_REBIND_TO_ABSA_OMG777_KORENET_CHEQUE_2026-10-10",
+                    now)
             inserted.append(leg["runbook"])
         conn.commit()
     except Exception:

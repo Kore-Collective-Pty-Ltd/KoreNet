@@ -39,36 +39,38 @@ const LEGS: LegSpec[] = [
     rail: 'INTRA_BANK_BOOK_TRANSFER',
   },
   {
+    // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
     runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
     script: 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777',
-    sourceVaultId: 'kcsa_vault',
-    sourceNostroAccount: '50023258486',
-    sourcePairingId: 'PAIR-KCSA-INVESTEC-NOSTRO-58486',
+    sourceVaultId: 'OMEGA777-NOSTRO-ABSAZAJJ-ZAR',
+    sourceNostroAccount: '4078012345',
+    sourcePairingId: 'PAIR-OMG777-ABSAZA-12345',
     beneficiaryAccount: '1053597150',
     beneficiaryBic: 'CABLZAJJ',
     payeeIdentifier: 'BEN-KORE-COLLECTIVE-20251222-001',
     rtnNode: 'bank-capitec-southafricanorth',
-    rail: 'SAMOS_RTGS',
+    rail: 'KORENET_CHEQUE',
   },
   {
+    // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
     runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
     specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
     script: 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
     disableEnv: 'RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777',
-    sourceVaultId: 'kcsa_vault',
-    sourceNostroAccount: '50023258486',
-    sourcePairingId: 'PAIR-KCSA-INVESTEC-NOSTRO-58486',
+    sourceVaultId: 'OMEGA777-NOSTRO-ABSAZAJJ-ZAR',
+    sourceNostroAccount: '4078012345',
+    sourcePairingId: 'PAIR-OMG777-ABSAZA-12345',
     beneficiaryAccount: '63143136273',
     beneficiaryBic: 'FIRNZAJJ',
     payeeIdentifier: 'BEN-FNB-63143136273',
     rtnNode: 'bank-fnb-southafricanorth',
-    rail: 'SAMOS_RTGS',
+    rail: 'KORENET_CHEQUE',
   },
 ];
 
-describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
+describe('ZAR 7,777,777.77 trio disbursement runbooks (SBSA book transfer + 2 x ABSA KoreNet cheque)', () => {
   test.each(LEGS.map((l) => [l.runbookId, l] as const))(
     'registers and dispatches %s',
     (_id, leg) => {

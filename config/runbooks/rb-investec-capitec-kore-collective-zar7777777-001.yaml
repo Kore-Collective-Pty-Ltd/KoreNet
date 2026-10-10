@@ -1,4 +1,4 @@
-# Runbook — Investec nostro 50023258486 -> Capitec Kore Collective 1053597150
+# Runbook — ABSA Omega777 nostro 4078012345 -> Capitec Kore Collective 1053597150
 # Owner instruction 2026-10-05. Distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001,
 # which is bound to the Kore Collective FNB account 63193789155.
 # 2026-10-09 owner directive: this leg reverts to the Investec nostro source
@@ -7,11 +7,16 @@
 # treasury account (SOV-CABLZAJJ-1560706447) to the onboarded Kore Collective
 # Capitec Business account 1053597150 (BEN-KORE-COLLECTIVE-20251222-001,
 # bank-issued welcome letter 2025-11-17).
+# 2026-10-10 owner directive: source moved to ABSA Omega777 nostro 4078012345
+# (OMEGA777-NOSTRO-ABSAZAJJ-ZAR / PAIR-OMG777-ABSAZA-12345); settlement is a
+# KoreNet cheque instrument issued on our own rails under Universal
+# Settlement — the beneficiary deposits the instrument at their bank; no
+# bank wire, no SAMOS placement.
 
 runbookId: RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001
 version: "1.0.0"
 status: ACTIVE
-title: Investec Nostro 50023258486 to Capitec Kore Collective ZAR 7,777,777.77 via SAMOS
+title: ABSA Omega777 Nostro 4078012345 to Capitec Kore Collective ZAR 7,777,777.77 via KoreNet cheque
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001"
 
@@ -27,11 +32,11 @@ contract:
   failClosed: true
 
 scope:
-  sourceVaultId: kcsa_vault
-  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
-  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
-  sourceNostroAccount: "50023258486"
-  sourceBankBic: IVESZAJJ
+  sourceVaultId: OMEGA777-NOSTRO-ABSAZAJJ-ZAR
+  sourcePairingId: PAIR-OMG777-ABSAZA-12345
+  sourceTreasuryAccountId: SOV-ABSAZAJJ-4078012345
+  sourceNostroAccount: "4078012345"
+  sourceBankBic: ABSAZAJJ
   beneficiaryId: BEN-KORE-COLLECTIVE-20251222-001
   beneficiaryName: Kore Collective Pty Ltd
   beneficiaryKoreId: KORE-ENT-058F062B-0E5A
@@ -62,10 +67,14 @@ limits:
   amountWithinConfiguredSingleLimit: true
 
 rail:
-  selected: SAMOS_RTGS
-  # PayShap is a low-value rail and cannot carry this amount.
+  selected: KORENET_CHEQUE
+  # KoreNet cheque instrument issued on our own rails under Universal
+  # Settlement; the beneficiary deposits it at their bank. No bank wire,
+  # no SAMOS placement, no manual bank action required to transmit.
   excluded:
+    - SAMOS_RTGS
     - PAYSHAP
+    - SWIFT
 
 settlementStack:
   ledgerSync:
@@ -78,7 +87,7 @@ settlementStack:
     finalityOn: credit_evidence
   rtn:
     # Rail Termination Node — built into the destination bank agent; terminates
-    # the SAMOS leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    # the deposit leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
     railTerminationNode: bank-capitec-southafricanorth
     edgeNode: edge-capitec-southafricanorth
     namespace: bank-cablzajj
@@ -111,8 +120,9 @@ ackWorkflow:
 
 implementation:
   # KoreNet transmits nothing; the sealed-register handler records the
-  # instruction and an authorised human places the SAMOS payment at
-  # Investec. Evidence is recorded back through the pacs.002 surface.
+  # instruction and the KoreNet cheque instrument is issued from the
+  # ABSA treasury nostro. Evidence is recorded back through the pacs.002
+  # surface when the instrument presents against the nostro.
   executionPath: python-script-sealed-register-disbursement
   registrationStatus: ACTIVE
   implementationStatus: READY
@@ -122,11 +132,11 @@ manualSettlement:
   permitted: true
   transmitsBankInstruction: false
   requiresDualApproval: true
-  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  recordEndpoint: /api/v1/absa/iso20022/inbound/pacs002
   requiredEvidence:
-    - Investec debit advice or statement line on nostro 50023258486
+    - ABSA debit advice or statement line on nostro 4078012345 (cheque presented)
     - Capitec credit advice or statement line on account 1053597150
-    - Bank reference or UETR issued by Investec for the SAMOS instruction
+    - KoreNet cheque serial or UETR issued for the instrument
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true
@@ -140,8 +150,8 @@ acceptance:
   - credit is confirmed by beneficiary-bank evidence before any settlement document
 
 evidenceContract:
-  submittedStatusRequires: Investec receipt with stable reference
-  debitStatusRequires: Investec nostro statement line or debit advice
+  submittedStatusRequires: KoreNet cheque issuance record with serial/UETR
+  debitStatusRequires: ABSA nostro statement line or debit advice (cheque presented)
   creditStatusRequires: Capitec credit advice or statement line
   ambiguousStatus: UNKNOWN
   accountMasking: LAST_FOUR_ONLY

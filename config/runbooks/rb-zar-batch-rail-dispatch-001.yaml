@@ -1,5 +1,5 @@
 runbookId: RB-ZAR-BATCH-RAIL-DISPATCH-001
-title: ZAR batch rail dispatch — six approved legs via real bank connectors (Investec / Standard Bank / Citibank)
+title: ZAR batch rail dispatch — five approved legs via real bank connectors (Investec / Standard Bank / Citibank)
 version: 1
 owner: KoreNet Treasury Ops
 risk: CRITICAL
@@ -20,13 +20,11 @@ contract:
 # BankingRail connectors once all gates pass. Each leg is idempotent on its
 # sealed UETR; the script fail-closes without the owner+treasury signoff
 # evidence pack and without production connector credentials.
+# 2026-10-10 owner directive: the BW Maiden FNB leg (UETR
+# 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED) is SUPERSEDED and
+# removed — it is now issued as a KoreNet cheque from the ABSA Omega777
+# nostro under RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001.
 legs:
-  - legRunbook: RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001
-    corridor: IVESZAJJ -> FIRNZAJJ
-    uetr: 6f382472-a59b-4f0a-8f7d-7a51fced4620
-    source: Investec nostro 50023258486
-    beneficiary: BW Maiden FNB 63143136273
-    rail: SAMOS_RTGS
   - legRunbook: RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001
     corridor: IVESZAJJ -> FIRNZAJJ
     source: Investec nostro 50023258486

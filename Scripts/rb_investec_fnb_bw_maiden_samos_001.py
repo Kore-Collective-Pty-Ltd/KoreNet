@@ -3,8 +3,15 @@
 RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
-  -> Bryan Wayne Maiden, FNB 63143136273 (FIRNZAJJ), via SAMOS RTGS.
+  ABSA Omega777 nostro 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR /
+  PAIR-OMG777-ABSAZA-12345) -> Bryan Wayne Maiden, FNB 63143136273
+  (FIRNZAJJ), as a KoreNet cheque instrument issued on our own rails.
+
+Owner directive 2026-10-10: source moved from Investec nostro 50023258486
+to ABSA; settlement is by KoreNet cheque issuance under Universal
+Settlement — the beneficiary deposits the instrument at their bank and
+credit is recognised on deposit/collection evidence, not a bank wire.
+Destination is the FNB cheque account 63143136273 (role CHEQUE).
 
 Settlement stack: ledger sync (railsync.canonical_payment) -> Universal
 Settlement (USETTLE) -> RTN (Rail Termination Node, bank-fnb-southafricanorth)
@@ -16,8 +23,9 @@ KoreNet transmits NO bank instruction. This handler:
   3. records ONE canonical_payment row (idempotent on the envelope UETR) with
      finality_state=INSTRUCTION_RECORDED and nostro_posted/gl_posted=false,
   4. seals an evidence JSON under deployments/sovereign_evidence/,
-  5. reports bankInstructionSent=false — placement is an authorised human
-     action at Investec; credit is only recognised on pacs.002 evidence.
+  5. reports bankInstructionSent=false — the cheque instrument is issued
+     from the ABSA treasury nostro; credit is only recognised on
+     bank-issued deposit/collection evidence.
 """
 from __future__ import annotations
 
@@ -32,13 +40,13 @@ RUNBOOK = "RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
-    "sourceVaultId": "kcsa_vault",
-    "sourceNostroAccount": "50023258486",
+    "sourceVaultId": "OMEGA777-NOSTRO-ABSAZAJJ-ZAR",
+    "sourceNostroAccount": "4078012345",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "63143136273",
     "beneficiaryBic": "FIRNZAJJ",
-    "rail": "SAMOS_RTGS",
+    "rail": "KORENET_CHEQUE",
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
@@ -91,10 +99,10 @@ def main() -> int:
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-KCSA-INVESTEC-NOSTRO-58486'")
+                " WHERE \"Id\"='PAIR-OMG777-ABSAZA-12345'")
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
-                fail("nostro pairing PAIR-KCSA-INVESTEC-NOSTRO-58486 missing/inactive")
+                fail("nostro pairing PAIR-OMG777-ABSAZA-12345 missing/inactive")
 
             cur.execute(
                 "SELECT id FROM public.linked_bank_accounts"
@@ -127,17 +135,17 @@ def main() -> int:
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
                   (gen_random_uuid(), 'MAIDEN-BRYAN-FNB-63143136273', %(uetr)s,
-                   'outbound', 'IVESZAJJ-FIRNZAJJ-ZA',
+                   'outbound', 'ABSAZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
-                   '50023258486', 'IVESZAJJ',
+                   'SOV-ABSAZAJJ-4078012345', 'ABSA Omega777 Nostro',
+                   '4078012345', 'ABSAZAJJ',
                    'BEN-FNB-63143136273', 'Bryan Wayne Maiden',
                    '63143136273', 'FIRNZAJJ',
-                   '50023258486', '63143136273',
+                   '4078012345', '63143136273',
                    NOW(), CURRENT_DATE,
-                   'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
+                   'CHEQUE_ISSUANCE_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'INVESTEC-NOSTRO-50023258486',
+                   'KORENET_CHEQUE', 'ABSA-NOSTRO-4078012345',
                    false, false, false,
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
@@ -145,11 +153,11 @@ def main() -> int:
                 {"uetr": uetr, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
-                    "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
+                    "pairingId": "PAIR-OMG777-ABSAZA-12345",
                     "beneficiaryKoreId": "MAIDEN-BRYAN",
-                    "sourceVaultId": "kcsa_vault",
+                    "sourceVaultId": "OMEGA777-NOSTRO-ABSAZAJJ-ZAR",
                     "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-investec",
+                    "placementMode": "korenet-cheque-issuance",
                     "evidenceContract": "pacs002-required-before-credit",
                     "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
                     "ackStage": "PRE_ACK",
@@ -172,7 +180,7 @@ def main() -> int:
         "uetr": uetr,
         "canonicalPaymentId": str(payment_id),
         "executionStatus": "INSTRUCTION_RECORDED",
-        "instructionStatus": "AWAITING_OPERATOR_PLACEMENT",
+        "instructionStatus": "AWAITING_CHEQUE_ISSUANCE",
         "ackStage": "PRE_ACK",
         "bankInstructionSent": False,
         "amount": BOUND["amount"],
