@@ -71,9 +71,15 @@ DEFAULT_MANIFEST_PATH = (
     / "treasury"
     / "globalpi-ledger-sync-instructions.yaml"
 )
-BENEFICIARY_DIR = (
-    Path(__file__).resolve().parents[2] / "config" / "beneficiaries"
+# Both beneficiary stores are scanned: config/beneficiaries holds the
+# onboarding/evidence records; config/accounts/beneficiaries holds the
+# approved linked-account records (e.g. the EIB Khadija payout account).
+BENEFICIARY_DIRS: Tuple[Path, ...] = (
+    Path(__file__).resolve().parents[2] / "config" / "beneficiaries",
+    Path(__file__).resolve().parents[2] / "config" / "accounts" / "beneficiaries",
 )
+# Kept for test/fixture compatibility — primary directory.
+BENEFICIARY_DIR = BENEFICIARY_DIRS[0]
 
 _EVENT_SOURCE = "globalpi-ledger-sync"
 _EVENT_TYPE_REGISTERED = "LedgerSyncInstructionRegistered"
@@ -148,40 +154,95 @@ class BeneficiaryRecord:
         return None
 
 
-def _load_beneficiaries(directory: Path) -> Dict[str, BeneficiaryRecord]:
+def _normalise_beneficiary(payload: Mapping[str, Any], path: Path) -> Optional[BeneficiaryRecord]:
+    """Normalise the three beneficiary-file schemas into one record.
+
+    Schema A (config/beneficiaries onboarding files): ``beneficiary:`` block
+        with beneficiaryId/legalName/trustStatus/screeningStatus + top-level
+        ``accounts:`` list.
+    Schema B (flat onboarding files, e.g. mlg-iolta): top-level
+        ``beneficiaryId``/``legalName`` + ``accounts:`` list.
+    Schema C (config/accounts/beneficiaries linked-account files): top-level
+        ``beneficiaryId`` + singular ``account:`` object + ``accountHolder``
+        and ``trustProfile`` blocks.
+    """
+    nested = payload.get("beneficiary")
+    nested = nested if isinstance(nested, Mapping) else {}
+    beneficiary_id = payload.get("beneficiaryId") or nested.get("beneficiaryId")
+    if not beneficiary_id:
+        return None
+
+    accounts: List[Mapping[str, Any]] = []
+    raw_accounts = payload.get("accounts")
+    if isinstance(raw_accounts, list):
+        accounts.extend(a for a in raw_accounts if isinstance(a, Mapping))
+    singular = payload.get("account")
+    if isinstance(singular, Mapping) and singular.get("accountNumber"):
+        accounts.append(singular)
+
+    holder = payload.get("accountHolder")
+    holder = holder if isinstance(holder, Mapping) else {}
+    trust_profile = payload.get("trustProfile")
+    trust_profile = trust_profile if isinstance(trust_profile, Mapping) else {}
+
+    risk_flags = payload.get("riskFlags")
+    # Schema C carries a legal-name caveat on the holder record — surface it
+    # as an open flag rather than dropping it.
+    flags = tuple(
+        str(f.get("id")) for f in risk_flags if isinstance(f, Mapping)
+    ) if isinstance(risk_flags, list) else ()
+    if holder.get("nameNote"):
+        flags = flags + ("NAME_CONFIRMATION_NOTE",)
+
+    trust_status = (
+        nested.get("trustStatus")
+        or payload.get("trustStatus")
+        or ("TRUSTED" if trust_profile.get("trusted") else None)
+        or "UNSPECIFIED"
+    )
+    screening_status = (
+        nested.get("screeningStatus")
+        or payload.get("screeningStatus")
+        or holder.get("sanctionsScreening")
+        or "UNSPECIFIED"
+    )
+    legal_name = (
+        nested.get("legalName")
+        or payload.get("legalName")
+        or holder.get("fullName")
+        or ""
+    )
+    return BeneficiaryRecord(
+        beneficiary_id=str(beneficiary_id),
+        legal_name=str(legal_name),
+        path=path,
+        trust_status=str(trust_status),
+        screening_status=str(screening_status),
+        risk_flags=flags,
+        accounts=tuple(accounts),
+    )
+
+
+def _load_beneficiaries(
+    directories: Tuple[Path, ...] = BENEFICIARY_DIRS,
+) -> Dict[str, BeneficiaryRecord]:
     records: Dict[str, BeneficiaryRecord] = {}
-    if not directory.is_dir():
-        return records
-    for path in sorted(directory.glob("*.yaml")):
-        try:
-            payload = yaml.safe_load(path.read_text(encoding="utf-8"))
-        except (OSError, yaml.YAMLError) as exc:
-            logger.warning("beneficiary file unreadable, skipped | %s: %s", path.name, exc)
+    for directory in directories:
+        if not directory.is_dir():
             continue
-        if not isinstance(payload, Mapping):
-            continue
-        nested = payload.get("beneficiary")
-        nested = nested if isinstance(nested, Mapping) else {}
-        beneficiary_id = payload.get("beneficiaryId") or nested.get("beneficiaryId")
-        if not beneficiary_id:
-            continue
-        accounts = payload.get("accounts")
-        risk_flags = payload.get("riskFlags")
-        records[str(beneficiary_id)] = BeneficiaryRecord(
-            beneficiary_id=str(beneficiary_id),
-            legal_name=str(
-                nested.get("legalName") or payload.get("legalName") or ""
-            ),
-            path=path,
-            trust_status=str(nested.get("trustStatus") or payload.get("trustStatus") or "UNSPECIFIED"),
-            screening_status=str(nested.get("screeningStatus") or payload.get("screeningStatus") or "UNSPECIFIED"),
-            risk_flags=tuple(
-                str(f.get("id")) for f in risk_flags if isinstance(f, Mapping)
-            )
-            if isinstance(risk_flags, list)
-            else (),
-            accounts=tuple(a for a in (accounts or []) if isinstance(a, Mapping)),
-        )
+        for path in sorted(directory.glob("*.yaml")):
+            try:
+                payload = yaml.safe_load(path.read_text(encoding="utf-8"))
+            except (OSError, yaml.YAMLError) as exc:
+                logger.warning(
+                    "beneficiary file unreadable, skipped | %s: %s", path.name, exc
+                )
+                continue
+            if not isinstance(payload, Mapping):
+                continue
+            record = _normalise_beneficiary(payload, path)
+            if record is not None:
+                records[record.beneficiary_id] = record
     return records
 
 
@@ -285,7 +346,7 @@ class InstructionManifest:
 def load_manifest(
     path: Path,
     *,
-    beneficiary_dir: Path = BENEFICIARY_DIR,
+    beneficiary_dirs: Tuple[Path, ...] = BENEFICIARY_DIRS,
 ) -> InstructionManifest:
     """Load + validate the instruction manifest. Fail-closed."""
     try:
@@ -305,7 +366,7 @@ def load_manifest(
     if not isinstance(raw_instructions, list) or not raw_instructions:
         raise InstructionSyncError("manifest requires a non-empty instructions list")
 
-    beneficiaries = _load_beneficiaries(beneficiary_dir)
+    beneficiaries = _load_beneficiaries(beneficiary_dirs)
     instructions: List[LedgerSyncInstruction] = []
     seen: set[str] = set()
     for i, raw in enumerate(raw_instructions):
@@ -503,7 +564,7 @@ def sync_instructions(
     manifest_path: Path = DEFAULT_MANIFEST_PATH,
     *,
     publish: Optional[PublishFn] = None,
-    beneficiary_dir: Path = BENEFICIARY_DIR,
+    beneficiary_dirs: Tuple[Path, ...] = BENEFICIARY_DIRS,
     correlation_id: Optional[str] = None,
     emit: bool = False,
 ) -> SyncSummary:
@@ -520,7 +581,7 @@ def sync_instructions(
         _default_publish,
     )
 
-    manifest = load_manifest(manifest_path, beneficiary_dir=beneficiary_dir)
+    manifest = load_manifest(manifest_path, beneficiary_dirs=beneficiary_dirs)
     correlation_id = correlation_id or str(uuid.uuid4())
     publish_fn = publish or _default_publish
     summary = SyncSummary(

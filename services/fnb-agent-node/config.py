@@ -215,6 +215,10 @@ class FnbNodeConfig:
     rtn_evidence_path: str = "/api/settlement/callback/rtn"
     rtn_callback_enabled: bool = True
     rtn_callback_token: Optional[str] = None
+    # Emits RTN_EARLY_ACK envelopes on accepted-for-settlement statuses so the
+    # escrow oracle can release before posting evidence arrives. Distinct from
+    # CREDIT_EVIDENCE — early ACK is not settlement finality.
+    rtn_early_ack_enabled: bool = True
 
     # ---------------------------------------------------------------- checks
     @property
@@ -441,6 +445,7 @@ def load_config() -> FnbNodeConfig:
         ),
         rtn_callback_enabled=_flag("RTN_CALLBACK_ENABLED", default=True),
         rtn_callback_token=_env("RTN_CALLBACK_TOKEN"),
+        rtn_early_ack_enabled=_flag("RTN_EARLY_ACK_ENABLED", default=True),
         enabled=_flag("FNB_NODE_ENABLED", default=True),
         production_enabled=_flag("FNB_PRODUCTION_ENABLED", default=False),
         vault_permissions=[

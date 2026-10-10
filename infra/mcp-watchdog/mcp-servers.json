@@ -44,7 +44,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/korenet-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KORENET"
     },
@@ -66,7 +66,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/eventbus-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_EVENTBUS"
     },
@@ -88,7 +88,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/graph-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_GRAPH"
     },
@@ -110,7 +110,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/runbook-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_RUNBOOK"
     },
@@ -132,7 +132,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/fabric-proxy-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
     },
@@ -154,7 +154,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/redis-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_REDIS"
     },
@@ -176,7 +176,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/devin-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_DEVIN"
     },
@@ -198,7 +198,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/foundry-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FOUNDRY_TOOLKIT"
     },
@@ -221,7 +221,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/auditor-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }
