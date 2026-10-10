@@ -1,12 +1,12 @@
 # KorePerformance.Monitoring
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T21:43:15.429519+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00390 |
+| Module ID | KORE-MOD-00393 |
 | Kind | module |
 | Category | monitoring-observability |
 | Family | KoreNet |
@@ -26,5 +26,5 @@ Implementation lives at `KorePerformance.Monitoring`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00390` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00393` for the full
 evidence map backing every truth state above.
