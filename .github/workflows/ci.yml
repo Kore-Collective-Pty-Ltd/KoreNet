@@ -227,10 +227,11 @@ jobs:
           # - and a killed run emits fewer FAILED lines, which would otherwise
           # look like an improvement.
           #
-          # 45m: the suite takes 16-32m depending on how many of the three
-          # matrix jobs share a runner.
+          # 75m: the suite takes ~33m on the FX runners and ~54m on the
+          # slowest self-hosted runner; 45m timed out three consecutive
+          # runs at ~83% on Bryan-2 with zero test failures.
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 75m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
