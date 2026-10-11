@@ -1,0 +1,14 @@
+{
+  "event": "vault_oracle_deploy_complete",
+  "chainId": 7777,
+  "rpc": "https://rpc.korenet.cloud",
+  "deployer": "0xf1204FECFf87056c79560a99eA4305D4C1A7A932",
+  "admin": "0xD5568499C3E81BfF4a104A044879766ba0c07e7F",
+  "reporter": "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1",
+  "m1Token": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+  "oracle": "0x574794091cF674317a5b276C499b5Bca9084B370",
+  "deployTxHash": "0x7673ce771929eefa451a2063a75120c1c7fef1985803bda253d3664b3d3debdc",
+  "reporterGrantTxHash": "0xc21529a802b806615d8f73629d9051c27f6425ce112f2375f78b0a52d38fc731",
+  "gasPriceWei": "0",
+  "completedAt": "2026-10-11T21:04:46.661Z"
+}
