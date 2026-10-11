@@ -41,8 +41,10 @@ const RPC = IS_KORECHAIN
   : (process.env.MAINNET_RPC_URL || process.env.ETHEREUM_RPC_URL || "https://ethereum-rpc.publicnode.com");
 const DEFAULTS = IS_KORECHAIN
   ? {
-      m1: "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512",     // KUSDv2 korechain prod
-      ml: "0x0165878A594ca255338adfa4d48449f69242Eb8F",    // MonetaryLayerV2 korechain prod
+      // No monetary contracts deployed on live chain 7777 yet (post-genesis);
+      // old records were hardhat-local. Must be supplied via env after a real deploy.
+      m1: process.env.M1_TOKEN || "",
+      ml: process.env.M1_MONETARY_LAYER || "",
       reserves: process.env.M1_RESERVE_REGISTRY || "",
     }
   : {
@@ -88,6 +90,8 @@ async function main() {
   const provider = new ethers.JsonRpcProvider(RPC);
   const net = await provider.getNetwork();
   if (Number(net.chainId) !== CHAIN_ID) throw new Error(`chainId mismatch: got ${net.chainId}, want ${CHAIN_ID}`);
+  if (!M1 || !ethers.isAddress(M1)) throw new Error("M1_TOKEN required (no KUSDv2 deployed on chain 7777 yet)");
+  if (!ML || !ethers.isAddress(ML)) throw new Error("M1_MONETARY_LAYER required (no MonetaryLayerV2 deployed on chain 7777 yet)");
   const signer = new ethers.Wallet(key.startsWith("0x") ? key : `0x${key}`, provider);
 
   const ml = new ethers.Contract(ML, ML_ABI, signer);
