@@ -50,13 +50,12 @@ KORECHAIN_RPC_URL = os.getenv(
 KUSDV2_ETH_ADDRESS = os.getenv(
     "KUSDV2_ETH_ADDRESS", "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
 )
-KUSDV2_KORECHAIN_ADDRESS = os.getenv(
-    # canonical KUSDv2 on KoreChain prod (korechain-production-20260611 deploy)
-    "KUSDV2_KORECHAIN_ADDRESS", "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512"
-)
-KSOVV2_KORECHAIN_ADDRESS = os.getenv(
-    "KSOVV2_KORECHAIN_ADDRESS", "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707"
-)
+# NOTE: no KUSDv2/KSOVv2 is deployed on live chain 7777 yet (fresh post-genesis).
+# Old deployment records carried hardhat-local addresses and were marked
+# deploymentScope=hardhat-local-simulated. Set these env vars only after a real
+# deployment exists; empty disables KoreChain token measurement.
+KUSDV2_KORECHAIN_ADDRESS = os.getenv("KUSDV2_KORECHAIN_ADDRESS", "")
+KSOVV2_KORECHAIN_ADDRESS = os.getenv("KSOVV2_KORECHAIN_ADDRESS", "")
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
@@ -350,12 +349,14 @@ class VaultOracleReportBuilder:
             )
             out["eth_native_wei"] = _eth_get_balance(ETHEREUM_RPC_URL, eth_addr)
         if kore_addr:
-            out["kusdv2_kore"] = _erc20_balance(
-                KORECHAIN_RPC_URL, KUSDV2_KORECHAIN_ADDRESS, kore_addr
-            )
-            out["ksov_kore"] = _erc20_balance(
-                KORECHAIN_RPC_URL, KSOVV2_KORECHAIN_ADDRESS, kore_addr
-            )
+            if KUSDV2_KORECHAIN_ADDRESS:
+                out["kusdv2_kore"] = _erc20_balance(
+                    KORECHAIN_RPC_URL, KUSDV2_KORECHAIN_ADDRESS, kore_addr
+                )
+            if KSOVV2_KORECHAIN_ADDRESS:
+                out["ksov_kore"] = _erc20_balance(
+                    KORECHAIN_RPC_URL, KSOVV2_KORECHAIN_ADDRESS, kore_addr
+                )
             out["kore_native_wei"] = _eth_get_balance(KORECHAIN_RPC_URL, kore_addr)
         return out
 
