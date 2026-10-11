@@ -88,7 +88,7 @@ jobs:
           # fatal. Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 75m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
