@@ -837,7 +837,11 @@ standardBankCredentials:
   h2hClientSecretKey: STANDARD-BANK-H2H-CLIENT-SECRET
   h2hApiKeyKey: STANDARD-BANK-H2H-API-KEY
   h2hBaseUrlKey: STANDARD-BANK-H2H-API-BASE-URL
-  h2hAuthUrl: ''
+  # PingFederate open-banking surface discovered 2026-10-08 (/.well-known/openid-configuration
+  # returns 200): token endpoint /as/token.oauth2. Cloudflare Access on that endpoint enforces
+  # mTLS with a bank-trusted CA — KoreNet self-signed edge CA is rejected — so H2H transport
+  # stays blocked until Standard Bank issues or admits a client certificate.
+  h2hAuthUrl: 'https://openbanking.standardbank.co.za/as/token.oauth2'
   trustedTopology:
     enabled: true
     reference: ''
