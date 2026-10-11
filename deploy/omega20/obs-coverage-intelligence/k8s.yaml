@@ -224,7 +224,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          image: "${MCP_IMAGE_REF}"
+          image: "korenetsacr.azurecr.io/mcp-obs-coverage-intelligence-server@sha256:c0a4208adceda4c0f84f4d13e07edbd8d4856c1b9ccadf633a47e1d20f06c5a3"
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

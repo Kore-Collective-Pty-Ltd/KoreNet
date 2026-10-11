@@ -107,11 +107,18 @@ stages:
                     scriptType: bash
                     scriptLocation: inlineScript
                     inlineScript: |
+                      set -euo pipefail
+                      obsDigest=$(az acr repository show --name "$(acrName)" --image "$(obsImage):$(imageTag)" --query digest -o tsv)
+                      mcpDigest=$(az acr repository show --name "$(acrName)" --image "$(mcpImage):$(imageTag)" --query digest -o tsv)
+                      if [[ ! "$obsDigest" =~ ^sha256:[a-f0-9]{64}$ || ! "$mcpDigest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+                        printf '{"severity":"HIGH","source":"obs-coverage-intelligence-pipeline","correlationId":"%s","error":{"code":"INVALID_IMAGE_DIGEST"}}\n' "$(Build.BuildId)" >&2
+                        exit 1
+                      fi
                       az aks get-credentials --resource-group $(resourceGroup) --name $(aksCluster) --overwrite-existing
                       kubectl set image deployment/omega20-obs-coverage-intelligence \
-                        obs=$(acrName).azurecr.io/$(obsImage):$(imageTag) -n default
+                        obs="$(acrName).azurecr.io/$(obsImage)@$obsDigest" -n default
                       kubectl set image deployment/mcp-obs-coverage-intelligence \
-                        mcp=$(acrName).azurecr.io/$(mcpImage):$(imageTag) -n default
+                        mcp="$(acrName).azurecr.io/$(mcpImage)@$mcpDigest" -n default
                       kubectl rollout status deployment/omega20-obs-coverage-intelligence -n default --timeout=180s
                       kubectl rollout status deployment/mcp-obs-coverage-intelligence -n default --timeout=180s
                   displayName: kubectl set image + rollout
