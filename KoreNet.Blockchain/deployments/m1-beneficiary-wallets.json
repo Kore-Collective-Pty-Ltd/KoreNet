@@ -4,9 +4,9 @@
   "keyVault": "koreconfigsa",
   "wallets": {
     "LOCKED_SOVEREIGN_RESERVE": {
-      "address": "0x99165fFd8d5CDfDFa48A906949D4316F0AA45E5E",
+      "address": "0x82297A83a23dDD20D7bd39B66F1da4cd6aFEcaAb",
       "addresses": {
-        "EVM": "0x99165fFd8d5CDfDFa48A906949D4316F0AA45E5E",
+        "EVM": "0x82297A83a23dDD20D7bd39B66F1da4cd6aFEcaAb",
         "TRON": "TMqSXyiFbB7eufsGxSqUtBPmMhv6fvZDPh",
         "BTC": "bc1qsrpwazp3qqd5js5xamdmvvvcerkjvhv6xeul8c"
       },
@@ -14,34 +14,34 @@
       "purpose": "2Q locked reserve token-side lock holder (pending KoreTimelock contract bind)"
     },
     "ECONOMY_FLOAT": {
-      "address": "0xCB749c91246DFE9f197AD64c6DC2b9886FDAF598",
+      "address": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
       "addresses": {
-        "EVM": "0xCB749c91246DFE9f197AD64c6DC2b9886FDAF598",
+        "EVM": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
         "TRON": "TLSWP7StySkaXv9p8CEVBwKXhMfrntCYxM",
         "BTC": "bc1qslysstd30c49mthdj09cq9xrx2u8388jges85v"
       },
       "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-economy-float-wallet",
-      "purpose": "0.5Q Big Game float — pair-formation/ops distribution"
+      "purpose": "0.5Q Big Game float \u2014 pair-formation/ops distribution"
     },
     "AFRICA_ALLOCATION": {
-      "address": "0x5a2ADD23d597430F90D14d345cB48738f7a78d60",
+      "address": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
       "addresses": {
-        "EVM": "0x5a2ADD23d597430F90D14d345cB48738f7a78d60",
+        "EVM": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad",
         "TRON": "TQkTUKeFekohuJSY5KRrHPH877Qe3VP2g2",
         "BTC": "bc1q9exe9zxmlx4j4vzc9s240sf5gr26xdll74y4ae"
       },
       "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-africa-allocation-wallet",
-      "purpose": "500T Africa allocation — CSRB initial holder (Kore Society)"
+      "purpose": "500T Africa allocation \u2014 CSRB initial holder (Kore Society)"
     },
     "BANK_VAULT_SEEDING_M1": {
-      "address": "0x80D98Ef3654c8B057660DAa3dA7df4d8f6783e78",
+      "address": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De",
       "addresses": {
-        "EVM": "0x80D98Ef3654c8B057660DAa3dA7df4d8f6783e78",
+        "EVM": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De",
         "TRON": "TYEkfr7igfx9TgMY9G5zYe4T1MWj4veDhD",
         "BTC": "bc1qwnpj05wltcygtl6zynrxl527xzz7aqf5nrdrmd"
       },
       "keyVaultSecret": "https://koreconfigsa.vault.azure.net/secrets/m1-bank-vault-seeding-wallet",
-      "purpose": "2Q bank-vault seeding — m00 liqroot distribution source"
+      "purpose": "2Q bank-vault seeding \u2014 m00 liqroot distribution source"
     }
   }
 }
