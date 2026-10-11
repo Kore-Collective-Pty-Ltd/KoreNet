@@ -41,11 +41,10 @@ const RPC = IS_KORECHAIN
   : (process.env.MAINNET_RPC_URL || process.env.ETHEREUM_RPC_URL || "https://ethereum-rpc.publicnode.com");
 const DEFAULTS = IS_KORECHAIN
   ? {
-      // No monetary contracts deployed on live chain 7777 yet (post-genesis);
-      // old records were hardhat-local. Must be supplied via env after a real deploy.
-      m1: process.env.M1_TOKEN || "",
-      ml: process.env.M1_MONETARY_LAYER || "",
-      reserves: process.env.M1_RESERVE_REGISTRY || "",
+      // Onchain-verified live deployment, chain 7777 (deployments/korechain-live-verified-20261011.json)
+      m1: process.env.M1_TOKEN || "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+      ml: process.env.M1_MONETARY_LAYER || "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79",
+      reserves: process.env.M1_RESERVE_REGISTRY || "0xdD83410759485F0890D5F8b82093ae69700f69CE",
     }
   : {
       m1: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",   // KUSDv2 mainnet
