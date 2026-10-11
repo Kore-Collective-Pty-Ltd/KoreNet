@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using UniversalOnboarding.Module.Data;
@@ -82,9 +83,10 @@ public sealed class CatalogueStartupTests
         }
     }
 
-    private static string RepositoryRoot()
+    private static string RepositoryRoot([CallerFilePath] string sourceFile = "")
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        var sourceDirectory = Path.GetDirectoryName(sourceFile);
+        var directory = new DirectoryInfo(sourceDirectory ?? AppContext.BaseDirectory);
         while (directory is not null)
         {
             if (File.Exists(Path.Combine(directory.FullName, "UniversalOnboarding.Module", "appsettings.json")))

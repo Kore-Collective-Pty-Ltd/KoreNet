@@ -74,16 +74,20 @@ def readiness():
         "ingestAuthenticationConfigured": ledger_health["ingestAuth"] == "VERIFIED_JWT_REQUIRED",
         "eventTransportConfigured": ledger_health["outbox"]["transport"] == "SERVICE_BUS",
         "evidenceDatabaseReachable": False,
+        "evidenceSchemaReadable": False,
     }
-    if all(value for name, value in checks.items() if name != "evidenceDatabaseReachable"):
+    if all(value for name, value in checks.items() if name not in ("evidenceDatabaseReachable", "evidenceSchemaReadable")):
         try:
             connection = source_factory.connect(timeout_s=2)
             try:
                 checks["evidenceDatabaseReachable"] = connection.cursor().execute("SELECT 1").fetchone()[0] == 1
+                if checks["evidenceDatabaseReachable"]:
+                    source_factory.adapter().check_read_schema(connection)
+                    checks["evidenceSchemaReadable"] = True
             finally:
                 connection.close()
         except Exception:
-            checks["evidenceDatabaseReachable"] = False
+            checks["evidenceSchemaReadable"] = False
             ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_READINESS_FAILED", str(uuid4()))
     ready = all(checks.values())
     return JSONResponse(

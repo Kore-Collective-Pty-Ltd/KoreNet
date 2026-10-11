@@ -27,16 +27,17 @@ CFG = os.path.join(
 )
 
 
-def test_registry_loads_and_honest_pending():
+def test_registry_loads_declared_sql_authority_and_remaining_pending():
     reg = ProductionDataAuthorityRegistry.load(CFG)
     d = reg.for_domain("PAYMENT_LIFECYCLE")
-    assert d.current_authority.startswith("POSTGRESQL")
+    assert d.current_authority.startswith("SQL")
     assert d.target_authority.startswith("SQL")
-    assert d.migration_required
+    assert not d.migration_required
     # EVENT_HISTORY deliberately stays on Service Bus (A6)
     assert not reg.for_domain("EVENT_HISTORY").migration_required
     pending = reg.migration_pending()
-    assert "PAYMENT_LIFECYCLE" in pending and "EVENT_HISTORY" not in pending
+    assert "TRANSACTION_TWIN" in pending
+    assert "PAYMENT_LIFECYCLE" not in pending and "EVENT_HISTORY" not in pending
 
 
 def test_inventory_and_dependency_graph():
@@ -131,9 +132,10 @@ def test_production_data_authority_gate_no_go():
     sm = CutoverStateMachine()
     watcher = PostgresDependencyWatcher(sm)
     gate = production_data_authority_gate(reg, sm, watcher)
-    assert gate["result"] == "NO_GO"          # honest — nothing migrated yet
+    assert gate["result"] == "NO_GO"
     assert not gate["genesisFinalisationPermitted"]  # A34
-    assert "PAYMENT_LIFECYCLE" in gate["migrationPending"]
+    assert "TRANSACTION_TWIN" in gate["migrationPending"]
+    assert not gate["conditions"]["sourceTargetReconciliationPass"]
 
 
 def test_a38_observer_exceptions():

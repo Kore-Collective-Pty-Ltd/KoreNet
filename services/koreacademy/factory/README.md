@@ -17,6 +17,12 @@ record. Repository-declared deployment metadata is not proof of a healthy live
 deployment, SQL migration parity, bank connectivity or learner certification.
 QA checks must pass before publishing new artifacts.
 
+After merging a discovery ID-format change, regenerate all six frozen artifacts
+with the factory, then verify `--dry-run` reports zero additions and retirements.
+The current discovery format is `KOREACADEMY-MODULE-*`. Historical IDs remain in
+the registry as retired records; they are not deleted or relabelled as new
+identities. Tests enforce the current format on active records only.
+
 The standalone exam engine's default in-memory attempt store is for isolated
 evaluation. The portal binds its configured MSSQL store for shared exam forms,
 grades, attempts and exposure counters. Importing or testing this library does

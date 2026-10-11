@@ -249,6 +249,26 @@ SELECT TOP 1 * FROM railsync.canonical_payment
 WHERE CONVERT(nvarchar(64), uetr) = ? OR kore_id = ? OR CONVERT(nvarchar(64), id) = ?
 """
 
+READINESS_SQL = (
+    "SELECT TOP (0) id, uetr, kore_id, updated_at, finality_state FROM railsync.canonical_payment",
+    "SELECT TOP (0) payment_id, created_at FROM settlement.bank_ack",
+    "SELECT TOP (0) uetr, captured_at FROM settlement.inward_confirmations",
+    "SELECT TOP (0) payment_id, created_at FROM settlement.settlement_confirmation",
+    "SELECT TOP (0) uetr, narrative, account_servicer_reference, account_owner_reference, account, created_at FROM settlement.inward_statement_entries",
+    "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
+    "SELECT TOP (0) canonical_payment_id, metadata_json FROM railsync.reversal",
+)
+
+
+def check_read_schema(connection) -> None:
+    cursor = connection.cursor()
+    try:
+        for statement in READINESS_SQL:
+            cursor.execute(statement)
+    finally:
+        cursor.close()
+
+
 # Ordered ctx keys per evidence kind (pyodbc '?' positional binds).
 EVIDENCE_SQL = {
     "bank_acks": """

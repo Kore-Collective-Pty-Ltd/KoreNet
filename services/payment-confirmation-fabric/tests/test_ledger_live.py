@@ -434,9 +434,15 @@ def test_readiness_fails_closed_without_production_dependencies(client, monkeypa
     assert http.get("/health").status_code == 200
 
 
-@pytest.mark.parametrize("database_available", [True, False])
-def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, database_available):
+@pytest.mark.parametrize("database_available,schema_available,cleanup_available", [
+    (True, True, True), (False, True, True), (True, False, True), (True, True, False),
+])
+def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, database_available, schema_available, cleanup_available):
     http, api, app_mod = client
+    from pcf import mssql_source
+
+    monkeypatch.delenv("PCF_DB_PROVIDER", raising=False)
+    statements = []
     errors = []
     monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
                         lambda code, correlation_id: errors.append((code, correlation_id)))
@@ -448,14 +454,18 @@ def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, databas
 
     class Database:
         closed = False
+        close_calls = 0
 
         def cursor(self):
             return self
 
         def execute(self, statement):
-            assert statement == "SELECT 1"
+            statements.append(statement)
+            assert statement == "SELECT 1" or statement in mssql_source.READINESS_SQL
             if not database_available:
                 raise RuntimeError("connection contains sensitive credentials")
+            if statement in mssql_source.READINESS_SQL and not schema_available:
+                raise RuntimeError("permission denied on private schema")
             return self
 
         def fetchone(self):
@@ -463,6 +473,9 @@ def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, databas
 
         def close(self):
             self.closed = True
+            self.close_calls += 1
+            if not cleanup_available and self.close_calls == 2:
+                raise RuntimeError("private connection cleanup error")
 
     database = Database()
 
@@ -472,11 +485,16 @@ def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, databas
 
     monkeypatch.setattr(app_mod.source_factory, "connect", connect)
     response = http.get("/readyz")
-    assert response.status_code == (200 if database_available else 503)
+    ready = database_available and schema_available and cleanup_available
+    assert response.status_code == (200 if ready else 503)
     assert response.json()["checks"]["evidenceDatabaseReachable"] is database_available
+    assert response.json()["checks"]["evidenceSchemaReadable"] is ready
     assert database.closed
     assert "sensitive credentials" not in response.text
-    assert len(errors) == (0 if database_available else 1)
+    assert "private schema" not in response.text
+    if ready:
+        assert statements == ["SELECT 1", *mssql_source.READINESS_SQL]
+    assert len(errors) == (0 if ready else 1)
     if errors:
         assert errors[0][0] == "PCF_SQL_READINESS_FAILED"
         assert errors[0][1]
