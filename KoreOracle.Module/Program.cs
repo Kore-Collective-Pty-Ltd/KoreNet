@@ -36,6 +36,10 @@ builder.Services
             ?? throw new InvalidOperationException("Entra:Audience is required");
         options.Authority = $"https://login.microsoftonline.com/{tenantId}/v2.0";
         options.Audience = audience;
+        // Entra v2 emits app roles under the "roles" claim; disabling inbound
+        // claim mapping keeps it from being renamed to the XML role URI, which
+        // would leave RequireRole("KoreOracle.Read") unable to match it.
+        options.MapInboundClaims = false;
         options.RequireHttpsMetadata = true;
         options.TokenValidationParameters = new TokenValidationParameters
         {
