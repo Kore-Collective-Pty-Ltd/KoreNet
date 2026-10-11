@@ -50,12 +50,14 @@ KORECHAIN_RPC_URL = os.getenv(
 KUSDV2_ETH_ADDRESS = os.getenv(
     "KUSDV2_ETH_ADDRESS", "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
 )
-# NOTE: no KUSDv2/KSOVv2 is deployed on live chain 7777 yet (fresh post-genesis).
-# Old deployment records carried hardhat-local addresses and were marked
-# deploymentScope=hardhat-local-simulated. Set these env vars only after a real
-# deployment exists; empty disables KoreChain token measurement.
-KUSDV2_KORECHAIN_ADDRESS = os.getenv("KUSDV2_KORECHAIN_ADDRESS", "")
-KSOVV2_KORECHAIN_ADDRESS = os.getenv("KSOVV2_KORECHAIN_ADDRESS", "")
+# Onchain-verified live deployments on chain 7777
+# (deployments/korechain-live-verified-20261011.json)
+KUSDV2_KORECHAIN_ADDRESS = os.getenv(
+    "KUSDV2_KORECHAIN_ADDRESS", "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb"
+)
+KSOVV2_KORECHAIN_ADDRESS = os.getenv(
+    "KSOVV2_KORECHAIN_ADDRESS", "0x572C02fdA78B51F6659c77A658f79E036171F74F"
+)
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
