@@ -154,7 +154,21 @@ and a go-live-server confirmation does not authorize CRM cutover.
 
 ## Immutable runtime candidate
 
-Source commit: `9456da314b5f45eb4326fe426338599892776643`.
+Current candidate — source commit `a809c387fb` (clean `git archive` context),
+ACR build `df8kk`:
+
+```text
+korenetsacr.azurecr.io/crm-portal@sha256:827702b92f74050ad7a60078645a6efee9364ac44db12154458568c96e875846
+```
+
+ACR smoke run `df8km` passed under UID 1001, read-only root filesystem and no
+network: ODBC Driver 18 present, 422 plans with only `CRM_20744` refused, no
+`dbo.` or `$<digit>` in any plan, mapped plans accepted by the runtime adapter,
+`crm` schema validator binding, and application syntax. It did not start the
+app or connect to a database. It is not deployable until the open decisions in
+`CRM_SQL_MAPPING_REVIEW.md` are resolved.
+
+Superseded candidate — source commit `9456da314b5f45eb4326fe426338599892776643`.
 ACR build `df8kg` produced:
 
 ```text
