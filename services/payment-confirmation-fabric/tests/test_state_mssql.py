@@ -95,6 +95,233 @@ def test_state_history_failure_rolls_back_state():
     assert connection.commits == 0
 
 
+def test_twin_unversioned_change_cannot_replace_persisted_evidence():
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    state = OperationalState()
+    state._store = CaseStore()
+    original = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+    state.save_twin(original, "original-correlation")
+    with pytest.raises(StateConflict, match="evidence.*version"):
+        state.save_twin(TransactionTwin("original-payment"), "stale-correlation")
+    assert state._store.load("TRANSACTION_TWIN", original.payment_key)[1] == original.as_dict()
+
+
+def test_twin_version_captured_before_computation_rejects_late_writer():
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    state = OperationalState()
+    state._store = CaseStore()
+    baseline = state.twin_version("original-payment")
+    winner = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+    state.save_twin(winner, "winner-correlation", expected_version=baseline)
+    with pytest.raises(StateConflict):
+        state.save_twin(TransactionTwin("original-payment"), "loser-correlation", expected_version=baseline)
+    assert state._store.load("TRANSACTION_TWIN", winner.payment_key)[1] == winner.as_dict()
+
+
+def test_twin_service_captures_baseline_before_collecting_evidence():
+    from pcf.service import persist_transaction_twin
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    state = OperationalState()
+    state._store = CaseStore()
+    winner = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+
+    def collect(payment_key):
+        state.save_twin(winner, "winner-correlation", expected_version=0)
+        return {"kore_id": payment_key}, {}
+
+    with pytest.raises(StateConflict):
+        persist_transaction_twin("original-payment", "stale-correlation", collect=collect, state=state)
+    assert state._store.load("TRANSACTION_TWIN", winner.payment_key)[1] == winner.as_dict()
+    assert state._store.errors == [("PCF_TWIN_SNAPSHOT_CONFLICT", "stale-correlation")]
+
+
+@pytest.fixture
+def http_twin(monkeypatch):
+    from fastapi.testclient import TestClient
+    from pcf import app, state_mssql
+    from pcf.state_mssql import OperationalState
+
+    state = OperationalState()
+    state._store = CaseStore()
+    errors = []
+    monkeypatch.setattr(state_mssql, "STATE", state)
+    monkeypatch.setattr(app.ledger_api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    client = TestClient(app.app)
+    yield client, state, errors
+    client.close()
+
+
+def test_http_twin_persists_changed_snapshot_with_baseline_before_collector(monkeypatch, http_twin):
+    from pcf import app
+    from pcf.twin import TransactionTwin
+
+    client, state, errors = http_twin
+    original = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+    state.save_twin(original, "original-correlation", expected_version=0)
+    captured = []
+    twin_version = state.twin_version
+
+    def baseline(payment_key):
+        version = twin_version(payment_key)
+        captured.append(version)
+        return version
+
+    def collect(payment_key):
+        assert captured == [1]
+        return {"kore_id": payment_key}, {}
+
+    monkeypatch.setattr(state, "twin_version", baseline)
+    monkeypatch.setattr(app.source_factory, "collect", collect)
+    response = client.get("/payments/original-payment/twin")
+    assert response.status_code == 200
+    assert response.json() != original.as_dict()
+    assert state._store.load("TRANSACTION_TWIN", original.payment_key) == (2, response.json())
+    assert len(state._store.history) == 2
+    assert state._store.history[-1][-1]
+    assert errors == state._store.errors == []
+
+
+def test_http_twin_rejects_concurrent_stale_computation_without_overwriting(monkeypatch, http_twin):
+    from pcf import app
+    from pcf.twin import TransactionTwin
+
+    client, state, errors = http_twin
+    winner = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+
+    def collect(payment_key):
+        state.save_twin(winner, "winner-correlation", expected_version=0)
+        return {"kore_id": payment_key}, {}
+
+    monkeypatch.setattr(app.source_factory, "collect", collect)
+    response = client.get("/payments/original-payment/twin")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Operational twin persistence unavailable"}
+    assert state._store.load("TRANSACTION_TWIN", winner.payment_key) == (1, winner.as_dict())
+    assert len(state._store.history) == 1
+    assert state._store.errors == [("PCF_TWIN_SNAPSHOT_CONFLICT", errors[0][1])]
+    assert errors == [("PCF_TWIN_PERSISTENCE_UNAVAILABLE", errors[0][1])]
+
+
+def test_http_twin_missing_payment_returns_404_without_persistence(monkeypatch, http_twin):
+    from pcf import app
+
+    client, state, errors = http_twin
+    monkeypatch.setattr(app.source_factory, "collect", lambda payment_key: ({}, {}))
+    response = client.get("/payments/missing-payment/twin")
+    assert response.status_code == 404
+    assert response.json() == {"detail": "payment not found"}
+    assert state._store.history == []
+    assert errors == []
+
+
+@pytest.mark.parametrize("exception_type", [RuntimeError, KeyError])
+def test_http_twin_source_failure_returns_sanitized_503(monkeypatch, http_twin, exception_type):
+    from pcf import app
+
+    client, state, errors = http_twin
+
+    def collect(payment_key):
+        raise exception_type("private source failure detail")
+
+    monkeypatch.setattr(app.source_factory, "collect", collect)
+    response = client.get("/payments/original-payment/twin")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Evidence source unavailable"}
+    assert state._store.history == []
+    assert errors == [("PCF_TWIN_SOURCE_UNAVAILABLE", errors[0][1])]
+
+
+@pytest.mark.parametrize("failure_stage", ["baseline", "save"])
+def test_http_twin_persistence_failure_returns_sanitized_503(monkeypatch, http_twin, failure_stage):
+    from pcf import app
+    from pcf.twin import TransactionTwin
+
+    client, state, errors = http_twin
+    original = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+    state.save_twin(original, "original-correlation", expected_version=0)
+    collected = []
+
+    def collect(payment_key):
+        collected.append(payment_key)
+        return {"kore_id": payment_key}, {}
+
+    def baseline(payment_key):
+        raise RuntimeError("private database failure detail")
+
+    monkeypatch.setattr(app.source_factory, "collect", collect)
+    if failure_stage == "baseline":
+        monkeypatch.setattr(state, "twin_version", baseline)
+    else:
+        state._store.fail = True
+    response = client.get("/payments/original-payment/twin")
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Operational twin persistence unavailable"}
+    assert collected == ([] if failure_stage == "baseline" else [original.payment_key])
+    assert state._store.load("TRANSACTION_TWIN", original.payment_key) == (1, original.as_dict())
+    assert len(state._store.history) == 1
+    assert errors == [("PCF_TWIN_PERSISTENCE_UNAVAILABLE", errors[0][1])]
+
+
+def test_twin_reload_and_versioned_change_do_not_rank_states_or_timestamps():
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    store = CaseStore()
+    state = OperationalState()
+    state._store = store
+    original = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+    assert state.save_twin(original, "original-correlation", expected_version=0) == 1
+    restarted = OperationalState()
+    restarted._store = store
+    assert restarted.twin_version(original.payment_key) == 1
+    assert restarted.save_twin(original, "replay-correlation") == 1
+    changed = TransactionTwin(original.payment_key, observed_state="UNKNOWN")
+    assert restarted.save_twin(changed, "changed-correlation", expected_version=1) == 2
+    assert store.load("TRANSACTION_TWIN", original.payment_key) == (2, changed.as_dict())
+    assert len(store.history) == 2
+
+
+def test_parallel_twin_writers_reject_loser_and_reload_winner():
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, Lock
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    barrier, lock = Barrier(2), Lock()
+
+    class ParallelStore(CaseStore):
+        def save(self, *args, **kwargs):
+            with lock:
+                return super().save(*args, **kwargs)
+
+    store = ParallelStore()
+
+    def write(observed_state):
+        state = OperationalState()
+        state._store = store
+        baseline = state.twin_version("same-payment")
+        barrier.wait(timeout=5)
+        current = TransactionTwin("same-payment", observed_state=observed_state)
+        try:
+            state.save_twin(current, observed_state, expected_version=baseline)
+        except StateConflict:
+            return None
+        return current.as_dict()
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(write, ["UNKNOWN", "DELIVERY_FINAL"]))
+    winners = [result for result in results if result is not None]
+    assert len(winners) == len(store.history) == 1
+    assert store.load("TRANSACTION_TWIN", "same-payment") == (1, winners[0])
+
+
 class CaseStore:
     tenant_id = "test-tenant"
 
@@ -102,6 +329,10 @@ class CaseStore:
         self.rows = {}
         self.history = []
         self.fail = False
+        self.errors = []
+
+    def report_error(self, code, correlation_id):
+        self.errors.append((code, correlation_id))
 
     def load(self, domain, record_id):
         return deepcopy(self.rows.get((domain, record_id)))
@@ -134,6 +365,18 @@ def test_case_restart_restores_original_identity_history_and_escalations():
     assert restarted.get(original_id).as_dict() == case.as_dict()
     assert recovered.history[0]["at"] == "2026-10-12T00:00:00Z"
     assert recovered.escalations[0]["at"] == "2026-10-12T00:01:00Z"
+
+
+def test_assurance_closed_case_reload_never_reopens():
+    store = CaseStore()
+    case = MssqlCaseRegister(store).open("original-payment")
+    assert case.transition("CASE_CLOSED", actor="original-reviewer")
+    closed = deepcopy(case.as_dict())
+    restarted = MssqlCaseRegister(store)
+    recovered = restarted.open("original-payment")
+    assert recovered.as_dict() == closed
+    assert recovered.transition("INVESTIGATING", actor="late-reviewer") is False
+    assert restarted.for_payment("original-payment").as_dict() == closed
 
 
 def test_case_stale_transition_does_not_mutate_the_losing_snapshot():
@@ -367,3 +610,49 @@ def test_sql_concurrent_case_open_returns_one_committed_identifier(isolated_sql_
         cases = [future.result(timeout=20) for future in futures]
     assert cases[0].as_dict() == cases[1].as_dict()
     assert len(store.records("CASE_STATE")) == 1
+
+
+def test_sql_twin_restart_and_concurrent_updates_preserve_winner(isolated_sql_dsn):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    tenant = str(uuid4())
+    initial = OperationalState()
+    initial._store = real_state_store(isolated_sql_dsn, tenant, [])
+    original = TransactionTwin("original-payment")
+    assert initial.save_twin(original, "initial-correlation", expected_version=0) == 1
+    barrier = Barrier(2)
+
+    def update(owner):
+        state = OperationalState()
+        state._store = real_state_store(isolated_sql_dsn, tenant, [])
+        baseline = state.twin_version(original.payment_key)
+        current = TransactionTwin(original.payment_key, current_owner=owner)
+        barrier.wait(timeout=10)
+        try:
+            state.save_twin(current, owner, expected_version=baseline)
+        except StateConflict:
+            return None
+        return current.as_dict()
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        results = list(workers.map(update, ["first-observer", "second-observer"]))
+    winners = [result for result in results if result is not None]
+    assert len(winners) == 1
+    restarted = OperationalState()
+    restarted._store = real_state_store(isolated_sql_dsn, tenant, [])
+    assert restarted._store.load("TRANSACTION_TWIN", original.payment_key) == (2, winners[0])
+    with pytest.raises(StateConflict, match="evidence.*version"):
+        restarted.save_twin(original, "unversioned-correlation")
+
+
+def test_sql_assurance_closed_case_restart_is_terminal(isolated_sql_dsn):
+    tenant = str(uuid4())
+    case = MssqlCaseRegister(real_state_store(isolated_sql_dsn, tenant, [])).open("original-payment")
+    assert case.transition("CASE_CLOSED", actor="original-reviewer")
+    closed = case.as_dict()
+    recovered = MssqlCaseRegister(real_state_store(isolated_sql_dsn, tenant, [])).open("original-payment")
+    assert recovered.as_dict() == closed
+    assert recovered.transition("INVESTIGATING", actor="late-reviewer") is False

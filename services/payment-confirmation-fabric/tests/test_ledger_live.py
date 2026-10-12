@@ -50,6 +50,205 @@ def ev(evidence, etype, source=None, inst=None, reg=REG, **kw):
     )
 
 
+def test_ledger_store_restart_recovers_sql_evidence_without_rewriting_or_emitting():
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED,
+                  source="wi-sbza", inst="SBZAZAJJ", tenant_id="original-tenant")
+    writes = []
+
+    def persisted(**keys):
+        if keys.get("ledger_event_id") == original.ledger_event_id or keys.get("uetr") == UETR:
+            return [original]
+        return []
+
+    restarted = ll.LedgerEventStore(writer=lambda event: writes.append(event), reader=persisted)
+    assert restarted.get(original.ledger_event_id).to_dict() == original.to_dict()
+    assert restarted.related(uetr=UETR)[0].to_dict() == original.to_dict()
+    assert not writes
+    assert len(restarted) == 0
+
+
+def test_ledger_store_sql_failure_does_not_return_cached_evidence():
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED)
+
+    def unavailable(**keys):
+        raise RuntimeError("SQL read unavailable")
+
+    store = ll.LedgerEventStore(writer=lambda event: True, reader=unavailable)
+    store.ingest(original)
+    with pytest.raises(RuntimeError, match="SQL read unavailable"):
+        store.related(uetr=UETR)
+    with pytest.raises(RuntimeError, match="SQL read unavailable"):
+        store.get(original.ledger_event_id)
+
+
+def test_sql_duplicate_after_restart_returns_the_original_persisted_event():
+    from dataclasses import replace
+
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED, amount="1.00")
+    replay = replace(original, audit_id="new-delivery-audit", received_timestamp="2026-10-12T01:00:00Z",
+                     event_timestamp="2026-10-12T01:00:00Z", amount="1.000000")
+    reads = []
+
+    def reader(**keys):
+        reads.append(keys)
+        return [original]
+
+    store = ll.LedgerEventStore(writer=lambda event: False, reader=reader)
+    result = store.ingest(replay)
+    assert result.duplicate and not result.accepted
+    assert result.event is original
+    assert reads == [{"ledger_event_id": original.ledger_event_id}]
+    assert len(store) == 0
+
+
+@pytest.mark.parametrize("field,value", [
+    ("payload_hash", "f" * 64), ("source_system", "different-source"),
+    ("source_authority_level", int(A.RECONCILED_FINAL)), ("tenant_id", "different-tenant"),
+    ("uetr", "different-uetr"), ("currency", "different-currency"), ("amount", "2.00"),
+])
+def test_duplicate_identity_cannot_hide_changed_evidence(field, value):
+    from dataclasses import replace
+
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED, amount="1.00")
+    changed = replace(original, **{field: value})
+    store = ll.LedgerEventStore(writer=lambda event: False, reader=lambda **keys: [original])
+    with pytest.raises(RuntimeError, match="conflicting"):
+        store.ingest(changed)
+    assert len(store) == 0
+
+
+def test_sql_duplicate_failure_cannot_fall_back_to_the_submitted_event():
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED)
+    store = ll.LedgerEventStore(writer=lambda event: False, reader=lambda **keys: [])
+    with pytest.raises(RuntimeError, match="could not be recovered"):
+        store.ingest(original)
+
+
+def test_cached_duplicate_cannot_hide_conflicting_payload_hash():
+    from dataclasses import replace
+
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED)
+    store = ll.LedgerEventStore()
+    assert store.ingest(original).accepted
+    with pytest.raises(RuntimeError, match="conflicting"):
+        store.ingest(replace(original, payload_hash="f" * 64))
+    assert store.get(original.ledger_event_id) is original
+
+
+def test_sql_ledger_reader_binds_tenant_and_preserves_exact_persisted_metadata():
+    from pcf.ledger_store_mssql import MssqlLedgerReader, READ_SQL, _COLUMNS
+
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED,
+                  source="wi-sbza", inst="SBZAZAJJ", tenant_id="original-tenant")
+    values = original.to_dict()
+    values["Amount"] = Decimal("1.000000000000000001")
+
+    class Database:
+        statements = []
+        closed = False
+
+        def cursor(self):
+            return self
+
+        def execute(self, statement, *parameters):
+            self.statements.append((statement, parameters))
+            return self
+
+        def fetchone(self):
+            return ("test-ledger",)
+
+        def fetchall(self):
+            return [tuple(values[column] for column in _COLUMNS)]
+
+        def close(self):
+            self.closed = True
+
+    database = Database()
+    reader = MssqlLedgerReader(lambda: database, "original-tenant", lambda *args: None, "test-ledger")
+    restored = reader(uetr=UETR)[0]
+    assert restored.ledger_event_id == original.ledger_event_id
+    assert restored.source_authority_level == original.source_authority_level
+    assert restored.payload_hash == original.payload_hash
+    assert restored.amount == "1.000000000000000001"
+    assert database.statements[-1] == (READ_SQL, ("original-tenant", None, None, UETR, None, None, None, None))
+    assert UETR not in READ_SQL and "original-tenant" not in READ_SQL
+    assert database.closed
+
+
+@pytest.mark.parametrize("field,value", [("TenantId", "wrong-tenant"), ("Amount", 1.1),
+                                         ("SourceAuthorityLevel", True), ("PayloadHash", "invalid")])
+def test_sql_ledger_reader_rejects_invalid_persisted_records_and_reports_sanitized_failure(field, value):
+    from pcf.ledger_store_mssql import MssqlLedgerReader, _COLUMNS
+
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED,
+                  source="wi-sbza", inst="SBZAZAJJ", tenant_id="original-tenant")
+    values = original.to_dict()
+    values[field] = value
+    errors = []
+
+    class Database:
+        def cursor(self):
+            return self
+
+        def execute(self, statement, *parameters):
+            return self
+
+        def fetchone(self):
+            return ("test-ledger",)
+
+        def fetchall(self):
+            return [tuple(values[column] for column in _COLUMNS)]
+
+        def close(self):
+            pass
+
+    reader = MssqlLedgerReader(Database, "original-tenant", lambda *error: errors.append(error), "test-ledger")
+    with pytest.raises(RuntimeError, match="could not be verified"):
+        reader(uetr=UETR)
+    assert errors[0][0] == "PCF_LEDGER_EVIDENCE_READ_FAILED"
+    assert errors[0][1]
+
+
+def test_sql_ledger_reader_rejects_wrong_database_before_reading_evidence():
+    from pcf.ledger_store_mssql import MssqlLedgerReader
+
+    statements = []
+    errors = []
+
+    class Database:
+        def cursor(self):
+            return self
+
+        def execute(self, statement, *parameters):
+            statements.append(statement)
+            return self
+
+        def fetchone(self):
+            return ("wrong-database",)
+
+        def close(self):
+            pass
+
+    reader = MssqlLedgerReader(Database, "original-tenant", lambda *error: errors.append(error), "test-ledger")
+    with pytest.raises(RuntimeError, match="could not be verified"):
+        reader(uetr=UETR)
+    assert statements == ["SELECT DB_NAME()"]
+    assert errors[0][0] == "PCF_LEDGER_EVIDENCE_READ_FAILED"
+
+
+@pytest.mark.parametrize("tenant", [None, "wrong-tenant"])
+def test_ledger_ingest_cannot_persist_events_outside_its_sql_reader_tenant(tenant):
+    from pcf.ledger_store_mssql import MssqlLedgerReader
+
+    writes = []
+    reader = MssqlLedgerReader(lambda: None, "original-tenant", lambda *args: None)
+    store = ll.LedgerEventStore(writer=lambda event: writes.append(event), reader=reader)
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED, tenant_id=tenant)
+    with pytest.raises(ValueError, match="tenant does not match"):
+        store.ingest(original)
+    assert not writes and len(store) == 0
+
+
 E, T = ll.EvidenceType, ll.LedgerEventType
 
 
@@ -430,6 +629,28 @@ def test_ingest_fails_closed_without_verified_principal(client):
     assert r.status_code in (401, 503)
 
 
+def test_duplicate_persistence_failure_is_sanitized_and_audited_at_the_http_boundary(client, monkeypatch):
+    from fastapi import HTTPException
+
+    _, api, _ = client
+    reported = []
+    original = ev(ll.EvidenceType.CAMT053_STATEMENT, ll.LedgerEventType.ENTRY_POSTED,
+                  correlation_id="original-correlation")
+
+    def failed_reader(**keys):
+        raise RuntimeError("private connection details")
+
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: False, reader=failed_reader))
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: reported.append((code, correlation_id)))
+    with pytest.raises(HTTPException) as failure:
+        api._ingest([original])
+    assert failure.value.status_code == 503
+    assert "private connection" not in str(failure.value.detail)
+    assert failure.value.detail["correlationId"] == "original-correlation"
+    assert reported == [("PCF_LEDGER_INGEST_FAILED", "original-correlation")]
+
+
 def test_startup_rejects_volatile_storage_before_starting_watch(client, monkeypatch):
     _, api, app_mod = client
     errors = []
@@ -448,7 +669,7 @@ def test_startup_rejects_volatile_storage_before_starting_watch(client, monkeypa
 def test_startup_requires_evidence_sql_even_with_a_durable_writer(client, monkeypatch):
     _, api, app_mod = client
     errors = []
-    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []))
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: False)
     monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
                         lambda code, correlation_id: errors.append((code, correlation_id)))
@@ -460,11 +681,24 @@ def test_startup_requires_evidence_sql_even_with_a_durable_writer(client, monkey
 def test_startup_accepts_configured_sql_and_starts_watch(client, monkeypatch):
     _, api, app_mod = client
     started = []
-    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []))
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
     monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
     app_mod._start_watch()
     assert started == [True]
+
+
+def test_startup_rejects_writer_only_storage_without_sql_recovery(client, monkeypatch):
+    _, api, app_mod = client
+    errors = []
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    with pytest.raises(RuntimeError, match="SQL evidence storage"):
+        app_mod._start_watch()
+    assert not api.STORE.durable_reader_configured
+    assert errors[0][0] == "PCF_DURABLE_SQL_REQUIRED"
 
 
 def test_startup_configuration_failure_is_sanitized_and_reported(client, monkeypatch):
@@ -487,7 +721,7 @@ def test_startup_operational_sql_failure_stops_watch_and_is_sanitized(client, mo
     _, api, app_mod = client
     errors = []
     started = []
-    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True, reader=lambda **keys: []))
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
     monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
 
@@ -541,7 +775,7 @@ def test_readiness_checks_sql_and_sanitizes_failure(client, monkeypatch, databas
     monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
                         lambda code, correlation_id: errors.append((code, correlation_id)))
     monkeypatch.setattr(api, "health", lambda: {
-        "store": {"persistence": "MSSQL"}, "sources": {"registered": 1},
+        "store": {"persistence": "MSSQL", "readThrough": True}, "sources": {"registered": 1},
         "ingestAuth": "VERIFIED_JWT_REQUIRED", "outbox": {"transport": "SERVICE_BUS"},
     })
     monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)

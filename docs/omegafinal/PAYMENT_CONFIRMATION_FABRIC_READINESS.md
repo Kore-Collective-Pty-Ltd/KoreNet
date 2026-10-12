@@ -1,5 +1,48 @@
 # Payment Confirmation Fabric — Estate Readiness Matrix
 
+## Ledger Evidence Recovery Candidate - 2026-10-12
+
+Production ledger lookups now read persisted `ledger.LedgerEvents` through the
+read-only SQL collector connection, rather than relying on a process-local
+index after restart. Recovery requires `PCF_STATE_TENANT_ID` and verifies the
+expected SQL database. Subject and event-ID lookups bind tenant and lookup
+values as parameters. Recovered events retain their persisted identifiers,
+authority metadata and payload-hash references; recovery does not ingest,
+rewrite or re-emit them.
+
+The reader rejects duplicate IDs, cross-tenant rows, malformed required
+metadata, invalid authority/evidence types and inexact floats. SQL Decimal
+values are represented as exact strings; SQL date/datetime values use their
+provided ISO representation without inventing a time zone. This is structural
+validation, not independent verification of a bank signature or original raw
+payload. Legacy rows without the configured tenant are not silently reassigned.
+Ingest rejects missing or mismatched tenant scope before writing.
+
+When SQL reports an event-ID duplicate, ingestion reads the persisted event and
+checks payload hash, source/authority metadata, subject identifiers and exact
+financial values before accepting the replay. Missing persisted records or
+conflicting evidence fail closed. Accepted duplicates return the original
+persisted event, preserving its audit identifier and timestamps; new delivery
+audit IDs and default receipt timestamps do not rewrite historical evidence.
+SQL Decimal scale differences compare numerically without rounding, and the
+original persisted representation remains unchanged. The process-cache path
+also rejects conflicting duplicates.
+
+Persistence failures at the ingestion boundary publish a correlated
+`PCF_LEDGER_INGEST_FAILED` infrastructure error and return a sanitized HTTP 503
+requiring reconciliation, not an automatic retry. Candidate validation for this
+continuation: 259 PCF tests passed and eight SQL fixtures skipped because no
+disposable database was configured. The cancelled sandbox launch was not
+retried. Those skips are not live-database verification.
+
+Startup/readiness require configured durable read-through, and the existing
+read-schema probe includes the persisted ledger columns. SQL read failure
+reports a sanitized correlated error and never substitutes cached evidence.
+Health event counts explicitly describe the process cache, not database totals.
+The readonly principal needs reviewed SELECT access to the ledger table;
+production read grants, schema compatibility and rollout remain unverified.
+No live migration, deployment or authority flip was performed.
+
 ## Assurance Case Persistence Candidate - 2026-10-12
 
 The SQL operational-state implementation now supports assurance-case restart

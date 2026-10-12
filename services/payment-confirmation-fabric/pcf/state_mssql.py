@@ -13,6 +13,10 @@ class StateConflict(RuntimeError):
     pass
 
 
+OPS_CASE_PREFIX = "OPS_CASE:"
+OPS_CASE_KIND = "BANK_OPERATIONS"
+
+
 def encode(payload: dict) -> str:
     def exact(value):
         if isinstance(value, Decimal):
@@ -193,6 +197,8 @@ class MssqlCaseRegister:
         )
 
     def for_payment(self, payment_key):
+        if payment_key.startswith(OPS_CASE_PREFIX):
+            raise ValueError("Reserved operations case namespace")
         stored = self.store.load("CASE_STATE", payment_key)
         return self._restore(*stored) if stored else None
 
@@ -220,7 +226,128 @@ class MssqlCaseRegister:
         return self._restore(case._version, case.as_dict())
 
     def all(self):
-        return [self._restore(*row) for row in self.store.records("CASE_STATE")]
+        return [self._restore(*row) for row in self.store.records("CASE_STATE")
+            if row[1].get("recordKind") != OPS_CASE_KIND]
+
+    def get(self, case_id):
+        return next((case for case in self.all() if case.case_id == case_id), None)
+
+
+class MssqlOpsCaseRegister:
+    def __init__(self, store):
+        self.store = store
+
+    def _key(self, problem_key):
+        if not isinstance(problem_key, str) or not problem_key:
+            raise ValueError("Operations problem key is required")
+        return OPS_CASE_PREFIX + hashlib.sha256(problem_key.encode()).hexdigest()
+
+    def _restore(self, version, payload, index):
+        from copy import deepcopy
+        from .opsmessaging import OpsCase
+
+        register = self
+
+        class DurableOpsCase(OpsCase):
+            def record_reply(self, reply_state, *, at, detail=""):
+                candidate = deepcopy(self)
+                result = OpsCase.record_reply(candidate, reply_state, at=at, detail=detail)
+                register._save(candidate)
+                self.__dict__.update(candidate.__dict__)
+                return result
+
+            def close(self, *, verified, actor, at=None):
+                candidate = deepcopy(self)
+                result = OpsCase.close(candidate, verified=verified, actor=actor, at=at)
+                if not result:
+                    return False
+                register._save(candidate)
+                self.__dict__.update(candidate.__dict__)
+                return result
+
+            def mark_sla(self, segment, at, *, first_only=False):
+                candidate = deepcopy(self)
+                OpsCase.mark_sla(candidate, segment, at, first_only=first_only)
+                if candidate.sla_marks != self.sla_marks:
+                    register._save(candidate)
+                    self.__dict__.update(candidate.__dict__)
+
+        if payload.get("recordKind") != OPS_CASE_KIND or not payload.get("cases"):
+            raise RuntimeError("Invalid operations case state")
+        data = payload["cases"][index]
+        if data["problemKey"] != payload["problemKey"]:
+            raise RuntimeError("Operations case problem identity mismatch")
+        case = DurableOpsCase(
+            case_id=data["caseId"], problem_key=data["problemKey"], bank=data["bank"],
+            message_type=data["messageType"], destination=data["destination"],
+            opened_at=data["openedAt"], kore_id=data["koreId"], uetr=data["uetr"],
+            replies=deepcopy(data["replies"]), state=data["state"], sla_marks=deepcopy(data["slaMarks"]),
+        )
+        case._version = version
+        case._payload = deepcopy(payload)
+        case._index = index
+        return case
+
+    def _save(self, case):
+        from copy import deepcopy
+        from uuid import uuid4
+
+        payload = deepcopy(case._payload)
+        payload["cases"][case._index] = case.as_dict()
+        version = self.store.save(
+            "CASE_STATE", self._key(case.problem_key), payload, expected_version=case._version,
+            operation_id=str(uuid4()), correlation_id=payload["correlationId"],
+        )
+        case._version = version
+        case._payload = payload
+
+    def open(self, problem_key, *, bank, message_type, destination, payment):
+        from copy import deepcopy
+        from datetime import datetime, timezone
+        from uuid import uuid4
+        from .opsmessaging import MESSAGE_TYPES, OPS_DESTINATIONS, OpsCase
+
+        record_id = self._key(problem_key)
+        if not bank or message_type not in MESSAGE_TYPES or destination not in OPS_DESTINATIONS:
+            raise ValueError("Invalid operations case contract")
+        stored = self.store.load("CASE_STATE", record_id)
+        if stored:
+            existing = self._restore(*stored, -1)
+            if (existing.bank, existing.kore_id, existing.uetr) != (bank, payment.get("kore_id"), payment.get("uetr")):
+                raise StateConflict("Operations case identity does not match existing state")
+            if existing.state not in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED"):
+                return existing
+            version = stored[0]
+            payload = deepcopy(stored[1])
+        else:
+            version = 0
+            payload = {"recordKind": OPS_CASE_KIND, "problemKey": problem_key,
+                       "correlationId": str(payment.get("correlation_id") or payment.get("uetr") or record_id),
+                       "cases": []}
+        case = OpsCase("BOPS-" + uuid4().hex.upper(), problem_key, bank, message_type,
+                       destination, datetime.now(timezone.utc).isoformat(),
+                       kore_id=payment.get("kore_id"), uetr=payment.get("uetr"))
+        payload["cases"].append(case.as_dict())
+        try:
+            saved_version = self.store.save(
+                "CASE_STATE", record_id, payload, expected_version=version,
+                operation_id=str(uuid4()), correlation_id=payload["correlationId"],
+            )
+        except StateConflict:
+            committed = self.store.load("CASE_STATE", record_id)
+            if committed is None:
+                raise
+            existing = self._restore(*committed, -1)
+            if (existing.bank, existing.kore_id, existing.uetr) != (bank, payment.get("kore_id"), payment.get("uetr")):
+                raise StateConflict("Concurrent operations case identity mismatch") from None
+            return existing
+        return self._restore(saved_version, payload, len(payload["cases"]) - 1)
+
+    def all(self):
+        return [self._restore(version, payload, index)
+                for version, payload in self.store.records("CASE_STATE")
+                if payload.get("recordKind") == OPS_CASE_KIND
+                for index in range(len(payload["cases"]))]
 
     def get(self, case_id):
         return next((case for case in self.all() if case.case_id == case_id), None)
@@ -230,6 +357,12 @@ class OperationalState:
     def __init__(self):
         self._store = None
         self._cases = None
+        self._ops_cases = None
+
+    def ops_cases(self):
+        if self._ops_cases is None:
+            self._ops_cases = MssqlOpsCaseRegister(self.store())
+        return self._ops_cases
 
     def store(self):
         if self._store is None:
@@ -246,14 +379,27 @@ class OperationalState:
                 self._cases = MssqlCaseRegister(self.store())
         return self._cases
 
-    def save_twin(self, twin, correlation_id):
+    def twin_version(self, payment_key: str) -> int:
+        prior = self.store().load("TRANSACTION_TWIN", payment_key)
+        return prior[0] if prior else 0
+
+    def save_twin(self, twin, correlation_id: str, *, expected_version: int | None = None) -> int:
         from uuid import uuid4
         store = self.store()
         prior = store.load("TRANSACTION_TWIN", twin.payment_key)
+        current_version = prior[0] if prior else 0
+        if expected_version is not None and (type(expected_version) is not int or expected_version < 0):
+            raise ValueError("Invalid twin snapshot version")
+        if expected_version is not None and expected_version != current_version:
+            store.report_error("PCF_TWIN_SNAPSHOT_CONFLICT", correlation_id)
+            raise StateConflict("Twin changed since evidence collection began")
         if prior and prior[1] == twin.as_dict():
             return prior[0]
+        if prior and expected_version is None:
+            store.report_error("PCF_TWIN_EVIDENCE_VERSION_REQUIRED", correlation_id)
+            raise StateConflict("Changed twin requires an evidence-collection baseline version; source ordering is unavailable")
         return store.save("TRANSACTION_TWIN", twin.payment_key, twin.as_dict(),
-                          expected_version=prior[0] if prior else 0,
+                          expected_version=expected_version if expected_version is not None else 0,
                           operation_id=str(uuid4()), correlation_id=correlation_id)
 
 

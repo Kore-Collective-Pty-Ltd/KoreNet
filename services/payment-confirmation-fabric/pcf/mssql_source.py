@@ -38,6 +38,8 @@ import os
 import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+from .ledger_store_mssql import READ_SCHEMA_SQL
+
 _CONN_ENV = (
     "KORENET_SQL_CONNECTION_STRING",
     "AZURE_SQL_CONNECTION_STRING",
@@ -257,6 +259,7 @@ READINESS_SQL = (
     "SELECT TOP (0) uetr, narrative, account_servicer_reference, account_owner_reference, account, created_at FROM settlement.inward_statement_entries",
     "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
     "SELECT TOP (0) canonical_payment_id, metadata_json FROM railsync.reversal",
+    READ_SCHEMA_SQL,
 )
 
 

@@ -23,11 +23,7 @@ public static class DependencyInjection
     /// </summary>
     public static IServiceCollection AddKoreNetKsscp(this IServiceCollection services)
     {
-        var connection = Environment.GetEnvironmentVariable("KSSCP_SQL_WRITER_CONNECTION_STRING");
-        var tenant = Environment.GetEnvironmentVariable("KSSCP_SQL_TENANT_ID");
-        if (string.IsNullOrWhiteSpace(connection) || !Guid.TryParse(tenant, out var tenantId) || tenantId == Guid.Empty)
-            throw new InvalidOperationException("KSSCP production requires a dedicated MSSQL registry writer and tenant.");
-        return services.AddKoreNetKsscp(new Persistence.MssqlKsscpRegistryFactory(connection, tenantId));
+        return services.AddKoreNetKsscp(Persistence.KsscpRegistryStoreConfiguration.Create(Environment.GetEnvironmentVariable));
     }
 
     /// <summary>

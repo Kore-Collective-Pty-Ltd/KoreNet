@@ -12,6 +12,51 @@ public interface IKsscpRegistryFactory
     IKsscpRegistry<T> Create<T>(string name, IKsscpEventSink events, string? eventType = null);
 }
 
+public static class KsscpRegistryStoreConfiguration
+{
+    public static IKsscpRegistryFactory Create(Func<string, string?> setting, bool development = false)
+    {
+        ArgumentNullException.ThrowIfNull(setting);
+        string Required(string name)
+        {
+            var value = setting(name);
+            if (string.IsNullOrWhiteSpace(value))
+                throw new InvalidOperationException($"KSSCP registry storage requires {name}.");
+            return value;
+        }
+
+        var provider = (setting("KSSCP_REGISTRY_STORE") ?? "sqlserver").Trim().ToLowerInvariant();
+        switch (provider)
+        {
+            case "sql":
+            case "mssql":
+            case "sqlserver":
+            case "azuresql":
+                var connection = Required("KSSCP_SQL_WRITER_CONNECTION_STRING");
+                if (!Guid.TryParse(Required("KSSCP_SQL_TENANT_ID"), out var tenant) || tenant == Guid.Empty)
+                    throw new InvalidOperationException("KSSCP SQL registry requires a valid tenant identifier.");
+                return new MssqlKsscpRegistryFactory(connection, tenant);
+            case "memory" when development:
+                return new InMemoryKsscpRegistryFactory();
+            case "memory":
+                throw new InvalidOperationException("KSSCP memory registry is restricted to explicitly configured development hosts.");
+            case "jsonfile":
+                var directory = Required("KSSCP_REGISTRY_PATH");
+                if (!Path.IsPathFullyQualified(directory))
+                    throw new InvalidOperationException("KSSCP file registry requires an explicit absolute durable-storage path.");
+                return new JsonFileKsscpRegistryFactory(directory);
+            case "postgres":
+                return new PostgresKsscpRegistryFactory(Required("KSSCP_PG_CONNECTION"));
+            case "cosmos":
+                return new CosmosKsscpRegistryFactory(
+                    new Microsoft.Azure.Cosmos.CosmosClient(Required("KSSCP_COSMOS_CONNECTION")),
+                    Required("KSSCP_COSMOS_DATABASE"), Required("KSSCP_COSMOS_CONTAINER"));
+            default:
+                throw new InvalidOperationException("KSSCP registry storage provider is unsupported; no fallback is permitted.");
+        }
+    }
+}
+
 /// <summary>Default — in-memory registries (tests, dev hosts).</summary>
 public sealed class InMemoryKsscpRegistryFactory : IKsscpRegistryFactory
 {

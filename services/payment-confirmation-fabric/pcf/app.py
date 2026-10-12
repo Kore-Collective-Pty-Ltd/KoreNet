@@ -24,7 +24,6 @@ from fastapi.responses import JSONResponse
 from . import dataestate, engine, ledger_api, nostro, source_factory, watch
 from .convergence import evaluate_convergence
 from .profiles import profile_for_payment
-from .twin import build_twin
 from .state_mssql import STATE as OPERATIONAL_STATE
 
 app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.3.0")
@@ -34,7 +33,8 @@ app.include_router(ledger_api.router)
 @app.on_event("startup")
 def _start_watch():
     try:
-        configured = source_factory.has_dsn() and ledger_api.STORE.persistence == "MSSQL"
+        configured = (source_factory.has_dsn() and ledger_api.STORE.persistence == "MSSQL"
+                  and ledger_api.STORE.durable_reader_configured)
     except Exception:
         ledger_api.OUTBOX.report_infrastructure_error("PCF_DURABLE_SQL_CONFIGURATION_INVALID", str(uuid4()))
         raise RuntimeError("PCF requires valid durable SQL configuration before startup") from None
@@ -90,6 +90,7 @@ def readiness():
     checks = {
         "evidenceDatabaseConfigured": database_configured,
         "durableLedgerStoreConfigured": ledger_health["store"]["persistence"] == "MSSQL",
+        "durableLedgerReaderConfigured": ledger_health["store"].get("readThrough") is True,
         "ledgerSourcesRegistered": ledger_health["sources"]["registered"] > 0,
         "ingestAuthenticationConfigured": ledger_health["ingestAuth"] == "VERIFIED_JWT_REQUIRED",
         "eventTransportConfigured": ledger_health["outbox"]["transport"] == "SERVICE_BUS",
@@ -142,12 +143,29 @@ def convergence(payment_id: str):
 
 @app.get("/payments/{payment_id}/twin")
 def twin(payment_id: str):
-    conv = _convergence(payment_id)
+    from .service import persist_transaction_twin
     from .state_mssql import STATE as operational_state
-    current = build_twin(payment_id, conv)
+
+    correlation_id = str(uuid4())
+
+    def collect(payment_key: str):
+        try:
+            payment, evidence = source_factory.collect(payment_key)
+        except Exception:
+            ledger_api.OUTBOX.report_infrastructure_error("PCF_TWIN_SOURCE_UNAVAILABLE", correlation_id)
+            raise HTTPException(503, "Evidence source unavailable") from None
+        if not payment:
+            raise HTTPException(404, "payment not found")
+        return payment, evidence
+
     try:
-        operational_state.save_twin(current, str(uuid4()))
+        current = persist_transaction_twin(
+            payment_id, correlation_id, collect=collect, state=operational_state
+        )
+    except HTTPException:
+        raise
     except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_TWIN_PERSISTENCE_UNAVAILABLE", correlation_id)
         raise HTTPException(503, "Operational twin persistence unavailable") from None
     return current.as_dict()
 
