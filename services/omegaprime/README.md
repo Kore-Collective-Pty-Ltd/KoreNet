@@ -1,4 +1,4 @@
-# OmegaPrime — Prime Continuity Kernel + Mission Registry (Wave 001)
+# OmegaPrime — Prime Continuity Kernel + Mission Registry + KUAO (Waves 001–002)
 
 The **durable execution foundation** of the KoreNet OmegaPrime program. Two
 components, one store, one deployable unit:
@@ -10,6 +10,12 @@ components, one store, one deployable unit:
   with fencing tokens, append-only checkpoints, bounded retries, dead-letters
   and a recovery sweep. This is what makes approved engineering work survive
   the end of the interactive session that dispatched it.
+* **KUAO — KoreNet Universal Autonomy Orchestrator** (Wave 002) — the
+  orchestration layer on top of the kernel: goal decomposition (`plan`),
+  dynamic task delegation (`delegate` over the §4.2 capability registry),
+  incident/human escalation (`escalate`), outcome verification
+  (`verify_outcome` → `prime.MissionOutcomes`), learning feedback
+  (`feedback`), and agent capability sync (`capability_sync`).
 
 > Doctrine: fail-closed, append-only, event-emitting. The kernel executes
 > **engineering** work only — it never moves money, and FINANCIAL/GOVERNANCE
@@ -22,9 +28,11 @@ components, one store, one deployable unit:
 |---|---|
 | `models.py` | request models + lifecycle/state constants |
 | `store.py` | `MssqlStore` (pyodbc) + `MemoryStore` (dev/test), one surface |
-| `registry.py` | mission lifecycle, approvals, dependency/cycle rules |
+| `registry.py` | mission lifecycle, approvals, dependency/cycle rules, capability/outcome writes |
 | `kernel.py` | enqueue/acquire/heartbeat/checkpoint/complete/fail/sweep |
-| `worker.py` | independent worker loop + built-in handlers |
+| `capabilities.py` | KUAO §4.2 capability matching (agents + workers) |
+| `kuao.py` | KUAO policy gate + goal decomposition (pure functions) |
+| `worker.py` | independent worker loop + built-in + KUAO handlers |
 | `events.py` | canonical KoreNet event envelope (stdout + Service Bus) |
 | `app.py` | REST API |
 | `db.py` | MSSQL connection wiring (env-activated) |
@@ -45,12 +53,17 @@ components, one store, one deployable unit:
 | POST | `/api/v1/kernel/items/{id}/complete` / `/fail` | settle a lease |
 | POST | `/api/v1/kernel/sweep` | recover expired leases |
 | GET | `/api/v1/kernel/dead-letters` | triage exhausted items |
+| GET/POST | `/api/v1/capabilities` | §4.2 agent capability registry (list / upsert, audited) |
+| GET | `/api/v1/capabilities/match` | §4.3 delegation candidates ranked by workType/tags/autonomy ceiling |
+| GET/POST | `/api/v1/missions/{id}/outcomes` | §3 learning feedback (list / record PASS-FAIL-PARTIAL) |
 
 ## Persistence
 
 MSSQL schema: `db/azure-sql/110_omegaprime_mission_registry.sql`
 (schemas `missions`, `prime`; idempotent; seeds the OMEGAPRIME program and
-Waves 001–016 as durable missions).
+Waves 001–016 as durable missions) plus
+`db/azure-sql/111_kuao_capability_registry.sql` (`prime.AgentCapabilities`,
+`prime.MissionOutcomes`; idempotent, append-only outcomes).
 
 Env: `OMEGAPRIME_SQL_SERVER` + `OMEGAPRIME_SQL_DATABASE` (+ optional
 `OMEGAPRIME_SQL_DRIVER` / full `OMEGAPRIME_MSSQL_CONNECTION_STRING` override).
