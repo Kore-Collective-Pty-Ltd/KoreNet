@@ -270,6 +270,9 @@ def sql_rows(connection, table: str) -> tuple[list[dict], set]:
     columns = {row[0] for row in cursor.execute(
         "SELECT c.name FROM sys.columns c WHERE c.object_id = OBJECT_ID(?)", f"{SQL_SCHEMA}.{physical_table(table)}").fetchall()}
     wanted = [c for c in CONTRACT[table] if c in columns]
+    if not wanted:  # table absent (e.g. migration not yet applied): reported, never queried
+        connection.rollback()
+        return [], columns
     cursor.execute(f"SELECT {', '.join('[' + c + ']' for c in wanted)} FROM [{SQL_SCHEMA}].[{physical_table(table)}]")
     rows = [dict(zip(wanted, values)) for values in cursor.fetchall()]
     connection.rollback()
@@ -283,6 +286,9 @@ def pg_rows(connection, table: str) -> tuple[list[dict], set]:
         cursor.execute("SELECT column_name FROM information_schema.columns WHERE table_schema=%s AND table_name=%s", (PG_SCHEMA, table))
         columns = {row[0] for row in cursor.fetchall()}
         wanted = [c for c in CONTRACT[table] if c in columns]
+        if not wanted:
+            connection.rollback()
+            return [], columns
         # jsonb/arrays are read as text so both sides normalize through JSON.
         projection = pgsql.SQL(", ").join(
             pgsql.SQL("{}::text").format(pgsql.Identifier(c)) if CONTRACT[table][c]["json"] else pgsql.Identifier(c) for c in wanted)
@@ -346,6 +352,12 @@ def main(argv=None) -> int:
                 pg_snapshot = snapshot(pg_data, table, columns)
             entry = compare(table, pg_snapshot, snapshot(sql_data, table, columns), pg_columns, sql_columns)
             entry["comparedColumns"] = len(columns)
+            entry["sqlTablePresent"] = bool(sql_columns)
+            if pg_columns is not None:
+                entry["pgTablePresent"] = bool(pg_columns)
+            entry["sqlTablePresent"] = bool(sql_columns)
+            if pg_columns is not None:
+                entry["pgTablePresent"] = bool(pg_columns)
             entry["sqlTable"] = f"{SQL_SCHEMA}.{physical_table(table)}"
             entry["sqlTableSha256"] = hashlib.sha256("".join(sorted(snapshot(sql_data, table, columns)["digests"].values())).encode()).hexdigest()
             report["tables"].append(entry)

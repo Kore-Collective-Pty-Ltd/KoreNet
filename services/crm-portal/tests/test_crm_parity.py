@@ -105,3 +105,17 @@ def test_npgsql_connection_strings_are_translated(conninfo, expected):
 def test_libpq_uri_connection_strings_are_accepted():
     params = crm_parity.pg_params("postgresql://reader@pg.example:5432/korenet_crm?sslmode=require")
     assert params["host"] == "pg.example" and params["dbname"] == "korenet_crm" and params["user"] == "reader"
+
+def test_absent_sql_table_is_reported_without_querying():
+    from unittest.mock import MagicMock
+
+    connection = MagicMock()
+    connection.cursor.return_value.execute.return_value.fetchall.return_value = []
+    rows, columns = crm_parity.sql_rows(connection, "crm_pnr_go_live_state")
+    assert rows == [] and columns == set()
+    assert connection.cursor.return_value.execute.call_count == 1
+    contract = set(crm_parity.CONTRACT["crm_pnr_go_live_state"])
+    pg = crm_parity.snapshot([{"id": 1, "go_live_status": "ARMED"}], "crm_pnr_go_live_state", [])
+    result = crm_parity.compare("crm_pnr_go_live_state", pg, crm_parity.snapshot([], "crm_pnr_go_live_state", []), contract, set())
+    assert result["status"] == "FAIL" and result["delta"]["insertIntoSql"] == 1
+    assert sorted(result["contractColumnsMissingInSql"]) == sorted(contract)
