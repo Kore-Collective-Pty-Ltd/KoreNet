@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-11T22:48:49.978232+00:00",
+ "generated": "2026-10-12T15:00:36.447475+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -18179,7 +18179,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 2999,
-   "sizeBytes": 19358911,
+   "sizeBytes": 19359048,
    "sourceExtCounts": {
     ".yaml": 2549,
     ".exe": 1,
@@ -63608,13 +63608,13 @@
    "path": "Scripts",
    "category": "utility",
    "family": null,
-   "files": 1503,
-   "sizeBytes": 18900492,
+   "files": 1504,
+   "sizeBytes": 18911526,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 247,
     ".md": 17,
-    ".py": 1069,
+    ".py": 1070,
     ".sh": 109,
     ".sql": 12,
     ".csv": 2,
@@ -63662,7 +63662,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".ps1": 247,
-      ".py": 1069,
+      ".py": 1070,
       ".sh": 109,
       ".sql": 12,
       ".js": 7
@@ -63674,7 +63674,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 1069,
+     "compiledFiles": 1070,
      "checker": "python compile() \u2014 syntax verification"
     },
     "DEPLOY_CONFIG_PRESENT": {
@@ -63717,7 +63717,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1441,
+   "realSrc": 1442,
    "contractLib": false,
    "contractFiles": [
     "Scripts/Add-SwaggerDocs.ps1",
@@ -64396,6 +64396,7 @@
     "Scripts/generate_korenation_paypack_and_finality_cert.py",
     "Scripts/generate_korenation_treasury_certificate.py",
     "Scripts/generate_korevault_compliance_digest.sh",
+    "Scripts/generate_liquidity_letters.py",
     "Scripts/generate_lloyds_proof_of_payment.py",
     "Scripts/generate_minister_proposal_korenation_20260928.py",
     "Scripts/generate_missing_payroll_docs_20260930.py",
@@ -85927,17 +85928,17 @@
    "path": "deliverables",
    "category": "platform",
    "family": null,
-   "files": 5508,
-   "sizeBytes": 2133640567,
+   "files": 5647,
+   "sizeBytes": 2133940239,
    "sourceExtCounts": {
-    ".json": 1899,
+    ".json": 1946,
     ".md": 99,
-    ".pdf": 2985,
+    ".pdf": 3031,
     "": 1,
     ".txt": 33,
     ".docx": 34,
     ".py": 17,
-    ".sha256": 252,
+    ".sha256": 298,
     ".aab": 1,
     ".png": 99,
     ".html": 5,
