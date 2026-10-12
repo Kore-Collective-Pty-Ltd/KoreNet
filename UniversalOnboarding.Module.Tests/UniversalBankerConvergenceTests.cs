@@ -92,26 +92,19 @@ public sealed class UniversalBankerConvergenceTests
         Assert.Equal("MATCHED", report.AuditIntegrity);
     }
 
-    [LocalDbFact]
+    [AzureSqlFact]
     public async Task SqlServerRoundTripPreservesSnapshotAndAuditIntegrity()
     {
-        var databaseName = $"KoreNetBankerMonitoringTest_{Guid.NewGuid():N}";
+        await using var sql = await AzureSqlTestDatabase.CreateAsync("KoreNetBankerMonitoringTest");
         using var db = new OnboardingDbContext(new DbContextOptionsBuilder<OnboardingDbContext>()
-            .UseSqlServer($"Server=(localdb)\\MSSQLLocalDB;Database={databaseName};Integrated Security=true;TrustServerCertificate=true").Options);
-        try
-        {
-            await db.Database.EnsureCreatedAsync();
-            var snapshot = await Snapshot(db);
-            db.ChangeTracker.Clear();
-            var report = await new UniversalBankerConvergenceService(db).InspectAsync("tenant", snapshot.EventId, [], Now);
-            Assert.Equal("MATCHED", report.AuditIntegrity);
-            Assert.Equal("UNOBSERVED", report.BrokerDelivery);
-            Assert.All(report.Targets, target => Assert.Equal("UNVERIFIED", target.State));
-            Assert.Equal(snapshot.Hash, (await db.AuditEvents.SingleAsync()).DsmHash);
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
+            .UseSqlServer(sql.ConnectionString).Options);
+        await db.Database.EnsureCreatedAsync();
+        var snapshot = await Snapshot(db);
+        db.ChangeTracker.Clear();
+        var report = await new UniversalBankerConvergenceService(db).InspectAsync("tenant", snapshot.EventId, [], Now);
+        Assert.Equal("MATCHED", report.AuditIntegrity);
+        Assert.Equal("UNOBSERVED", report.BrokerDelivery);
+        Assert.All(report.Targets, target => Assert.Equal("UNVERIFIED", target.State));
+        Assert.Equal(snapshot.Hash, (await db.AuditEvents.SingleAsync()).DsmHash);
     }
 }

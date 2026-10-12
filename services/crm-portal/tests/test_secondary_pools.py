@@ -3,10 +3,8 @@ import asyncio
 from contextlib import asynccontextmanager
 from decimal import Decimal
 import logging
-import os
 from pathlib import Path
 import sys
-import uuid
 
 import pyodbc
 import pytest
@@ -295,43 +293,18 @@ def test_schema_contract_rejects_float_and_missing_case_exact_table():
 
 
 @pytest.fixture
-def localdb():
-    if os.environ.get("CRM_TEST_LOCALDB") != "1":
-        pytest.skip("Opt-in disposable LocalDB check")
-    name = "crm_port_test_" + uuid.uuid4().hex
-    driver = next(
-        (
-            name
-            for name in (
-                "ODBC Driver 18 for SQL Server",
-                "ODBC Driver 17 for SQL Server",
-            )
-            if name in pyodbc.drivers()
-        ),
-        None,
-    )
-    if driver is None:
-        pytest.fail(
-            "A Microsoft SQL Server ODBC driver is required for LocalDB validation"
-        )
-    base = (
-        f"DRIVER={{{driver}}};"
-        + r"SERVER=(localdb)\MSSQLLocalDB;Trusted_Connection=yes;Encrypt=no;"
-    )
-    admin = pyodbc.connect(base + "DATABASE=master;", autocommit=True, timeout=10)
-    admin.execute(f"CREATE DATABASE [{name}] COLLATE Latin1_General_100_CS_AS")
-    raw = None
-    try:
-        raw = pyodbc.connect(base + f"DATABASE={name};", autocommit=False, timeout=10)
-        yield raw, name
-    finally:
-        if raw is not None:
+def azure_sql_db():
+    """Disposable Azure SQL database (name kept for the dependent test)."""
+    from azure_sql_test import disposable_database
+
+    with disposable_database(
+        "KoreNetCrmPortTest", collation="Latin1_General_100_CS_AS"
+    ) as (dsn, connect):
+        raw = connect(dsn, autocommit=False)
+        try:
+            yield raw, dsn.split("DATABASE=")[1].split(";")[0]
+        finally:
             raw.close()
-        admin.execute(
-            f"ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE"
-        )
-        admin.execute(f"DROP DATABASE [{name}]")
-        admin.close()
 
 
 def create_secondary_fixture(raw):
@@ -384,8 +357,8 @@ def create_secondary_fixture(raw):
     raw.commit()
 
 
-def test_localdb_secondary_tsql_precision_idempotency_and_rollback(localdb):
-    raw, name = localdb
+def test_azure_sql_secondary_tsql_precision_idempotency_and_rollback(azure_sql_db):
+    raw, name = azure_sql_db
     create_secondary_fixture(raw)
 
     async def exercise():

@@ -1,19 +1,56 @@
 """Durable SQL Server academy storage; never falls back after a SQL failure."""
 
-from contextlib import closing, contextmanager
 import json
+import re
+import struct
+import threading
+import time
+from contextlib import closing, contextmanager
 from typing import Any, Dict, Optional
 from uuid import uuid4
 
 from korenet_observability import KoreSovereignLogger
 from store import LearnerStore
 
-
 _LOGGER = KoreSovereignLogger("koreacademy-sql-store")
+_EXPECTED_TABLES = 11
+_SQL_SCOPE = "https://database.windows.net/.default"
+_TOKEN_ATTR = 1256  # SQL_COPT_SS_ACCESS_TOKEN
 _LEARNER = (
     "INSERT INTO koreacademy.learners(email) SELECT ? WHERE NOT EXISTS "
     "(SELECT 1 FROM koreacademy.learners WITH (UPDLOCK,HOLDLOCK) WHERE email=?)"
 )
+
+
+def _needs_entra_token(dsn: str) -> bool:
+    """Azure SQL without an explicit auth mode or password -> token auth."""
+    low = dsn.lower()
+    return "database.windows.net" in low and not re.search(
+        r"(?:^|;)\s*(authentication|pwd|password|trusted_connection)\s*=", low
+    )
+
+
+_TOKEN_CACHE: Dict[str, Any] = {"token": None, "expires_on": 0}
+_TOKEN_LOCK = threading.Lock()
+
+
+def _entra_token_attrs() -> Dict[int, bytes]:
+    with _TOKEN_LOCK:
+        # Refresh 5 minutes before expiry; a pooled process otherwise re-authenticates per call.
+        if (
+            _TOKEN_CACHE["token"] is None
+            or time.time() > _TOKEN_CACHE["expires_on"] - 300
+        ):
+            from azure.identity import DefaultAzureCredential
+
+            access = DefaultAzureCredential(
+                exclude_interactive_browser_credential=True
+            ).get_token(_SQL_SCOPE)
+            _TOKEN_CACHE["token"] = access.token
+            _TOKEN_CACHE["expires_on"] = access.expires_on
+        token = _TOKEN_CACHE["token"]
+    exptoken = b"".join(bytes([b, 0]) for b in token.encode())
+    return {_TOKEN_ATTR: struct.pack(f"<i{len(exptoken)}s", len(exptoken), exptoken)}
 
 
 class MssqlLearnerStore(LearnerStore):
@@ -23,6 +60,7 @@ class MssqlLearnerStore(LearnerStore):
         if not connection_string.strip():
             raise ValueError("An ODBC SQL Server connection string is required")
         self._dsn = connection_string
+        self._entra = _needs_entra_token(connection_string)
 
     @contextmanager
     def _operation(self, operation: str, correlation_id: Optional[str] = None):
@@ -30,9 +68,10 @@ class MssqlLearnerStore(LearnerStore):
             import pyodbc
 
             timeout = 2 if operation == "health" else 10
-            with closing(
-                pyodbc.connect(self._dsn, timeout=timeout, autocommit=False)
-            ) as connection:
+            kwargs: Dict[str, Any] = {"timeout": timeout, "autocommit": False}
+            if self._entra:
+                kwargs["attrs_before"] = _entra_token_attrs()
+            with closing(pyodbc.connect(self._dsn, **kwargs)) as connection:
                 connection.timeout = timeout
                 with connection:
                     yield connection.cursor()
@@ -166,11 +205,13 @@ class MssqlLearnerStore(LearnerStore):
             count = cursor.execute(
                 "SELECT COUNT(*) FROM sys.tables WHERE schema_id=SCHEMA_ID(N'koreacademy') "
                 "AND name IN ('learners','enrollments','attempts','credentials',"
-                "'exam_forms','exam_grades','exam_attempts','exam_exposure')"
+                "'exam_forms','exam_grades','exam_attempts','exam_exposure',"
+                "'proctor_sessions','viva_sessions','passport_snapshots')"
             ).fetchone()[0]
         return {
-            "status": "ok" if count == 8 else "schema-missing",
+            "status": "ok" if count == _EXPECTED_TABLES else "schema-missing",
             "backend": self.backend,
+            "tables": count,
         }
 
     def list(self, key):
@@ -284,3 +325,118 @@ class MssqlLearnerStore(LearnerStore):
                 "graded_forms": row[1],
                 "backend": self.backend,
             }
+
+    # -- proctoring / viva / passport (factory.assessments store protocol) -- #
+    def save_proctor_session(self, session):
+        with self._operation("proctor_session_save") as cursor:
+            cursor.execute(
+                "MERGE koreacademy.proctor_sessions WITH (HOLDLOCK) AS target "
+                "USING (SELECT ? AS session_id) AS source ON target.session_id=source.session_id "
+                "WHEN MATCHED THEN UPDATE SET status=?,verdict=?,integrity_score=?,payload_json=?,updated_at=SYSUTCDATETIME() "
+                "WHEN NOT MATCHED THEN INSERT(session_id,form_id,candidate,status,verdict,integrity_score,payload_json) "
+                "VALUES(?,?,?,?,?,?,?);",
+                session["session_id"],
+                session["status"],
+                session.get("verdict"),
+                int(session["integrity_score"]),
+                json.dumps(session),
+                session["session_id"],
+                session["form_id"],
+                session["candidate"],
+                session["status"],
+                session.get("verdict"),
+                int(session["integrity_score"]),
+                json.dumps(session),
+            )
+        return dict(session)
+
+    def get_proctor_session(self, session_id):
+        with self._operation("proctor_session_get") as cursor:
+            row = cursor.execute(
+                "SELECT payload_json FROM koreacademy.proctor_sessions WHERE session_id=?",
+                session_id,
+            ).fetchone()
+            return json.loads(row[0]) if row is not None else None
+
+    def get_proctor_session_for_form(self, form_id):
+        with self._operation("proctor_session_for_form") as cursor:
+            row = cursor.execute(
+                "SELECT payload_json FROM koreacademy.proctor_sessions WHERE form_id=?",
+                form_id,
+            ).fetchone()
+            return json.loads(row[0]) if row is not None else None
+
+    def list_proctor_sessions(self, candidate):
+        with self._operation("proctor_session_list") as cursor:
+            return [
+                json.loads(row[0])
+                for row in cursor.execute(
+                    "SELECT payload_json FROM koreacademy.proctor_sessions WHERE candidate=? ORDER BY updated_at",
+                    candidate,
+                ).fetchall()
+            ]
+
+    def save_viva(self, viva):
+        with self._operation("viva_save") as cursor:
+            cursor.execute(
+                "MERGE koreacademy.viva_sessions WITH (HOLDLOCK) AS target "
+                "USING (SELECT ? AS viva_id) AS source ON target.viva_id=source.viva_id "
+                "WHEN MATCHED THEN UPDATE SET status=?,payload_json=?,updated_at=SYSUTCDATETIME() "
+                "WHEN NOT MATCHED THEN INSERT(viva_id,candidate,target,status,payload_json) VALUES(?,?,?,?,?);",
+                viva["viva_id"],
+                viva["status"],
+                json.dumps(viva),
+                viva["viva_id"],
+                viva["candidate"],
+                viva["target"],
+                viva["status"],
+                json.dumps(viva),
+            )
+        return dict(viva)
+
+    def get_viva(self, viva_id):
+        with self._operation("viva_get") as cursor:
+            row = cursor.execute(
+                "SELECT payload_json FROM koreacademy.viva_sessions WHERE viva_id=?",
+                viva_id,
+            ).fetchone()
+            return json.loads(row[0]) if row is not None else None
+
+    def list_vivas(self, candidate):
+        with self._operation("viva_list") as cursor:
+            return [
+                json.loads(row[0])
+                for row in cursor.execute(
+                    "SELECT payload_json FROM koreacademy.viva_sessions WHERE candidate=? ORDER BY updated_at",
+                    candidate,
+                ).fetchall()
+            ]
+
+    def save_passport_snapshot(self, snapshot):
+        public = snapshot["public"]
+        with self._operation("passport_snapshot_save") as cursor:
+            row = cursor.execute(
+                "SELECT MAX(version_no), MAX(CASE WHEN signature=? THEN 1 ELSE 0 END) "
+                "FROM koreacademy.passport_snapshots WITH (UPDLOCK,HOLDLOCK) WHERE passport_id=?",
+                public["signature"],
+                public["passport_id"],
+            ).fetchone()
+            latest, same = row[0] or 0, bool(row[1])
+            if same:
+                return dict(snapshot)
+            cursor.execute(
+                "INSERT INTO koreacademy.passport_snapshots(passport_id,version_no,signature,payload_json) VALUES (?,?,?,?)",
+                public["passport_id"],
+                latest + 1,
+                public["signature"],
+                json.dumps(snapshot),
+            )
+        return dict(snapshot)
+
+    def get_passport_snapshot(self, passport_id):
+        with self._operation("passport_snapshot_get") as cursor:
+            row = cursor.execute(
+                "SELECT TOP 1 payload_json FROM koreacademy.passport_snapshots WHERE passport_id=? ORDER BY version_no DESC",
+                passport_id,
+            ).fetchone()
+            return json.loads(row[0]) if row is not None else None

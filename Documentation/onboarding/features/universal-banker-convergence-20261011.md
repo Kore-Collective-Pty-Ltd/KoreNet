@@ -107,9 +107,9 @@ Reproduce:
 
 ```powershell
 & 'C:/Program Files/dotnet/dotnet.exe' build UniversalOnboarding.Module.Tests/UniversalOnboarding.Module.Tests.csproj --artifacts-path C:/Temp/korenet-banker-monitor/artifacts '-p:DefaultItemExcludesInProjectFolder=obj/**' --verbosity minimal
-$env:KORENET_RUN_LOCALDB_TESTS = 'true'
+$env:KORENET_RUN_AZURE_SQL_TESTS = 'true'
 & 'C:/Program Files/dotnet/dotnet.exe' vstest C:/Temp/korenet-banker-monitor/artifacts/bin/UniversalOnboarding.Module.Tests/debug/UniversalOnboarding.Module.Tests.dll /TestCaseFilter:FullyQualifiedName~UniversalBanker /Logger:trx /ResultsDirectory:C:/Temp/korenet-banker-monitor/sql-results
-Remove-Item Env:KORENET_RUN_LOCALDB_TESTS
+Remove-Item Env:KORENET_RUN_AZURE_SQL_TESTS
 ```
 
 ## Omega and production disposition

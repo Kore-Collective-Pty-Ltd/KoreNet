@@ -59,7 +59,7 @@ remain separate release requirements; local checks do not certify production.
 ## Candidate validation
 
 The complete academy regression selection passed 72 cases with zero skips when
-the disposable SQL Server LocalDB fixture was enabled. It verifies schema reruns,
+the disposable Azure SQL test database (Entra token auth) was enabled. It verifies schema reruns,
 best-score credential parity, complete JSON preservation, enrollment deduplication,
 cross-instance exam retrieval, candidate isolation and immutable grading replay.
 

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import os
+import threading
+import time
 import uuid
 import struct
 from contextlib import asynccontextmanager
@@ -176,6 +178,26 @@ class Connection:
             self._in_transaction = False
 
 
+_ENTRA_TOKEN: dict[str, Any] = {"token": None, "expires_on": 0.0}
+_ENTRA_LOCK = threading.Lock()
+
+
+def _entra_token_attrs() -> dict[int, bytes]:
+    """SQL_COPT_SS_ACCESS_TOKEN attrs; token cached until 5 min before expiry."""
+    with _ENTRA_LOCK:
+        if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
+            from azure.identity import DefaultAzureCredential
+
+            access = DefaultAzureCredential(
+                exclude_interactive_browser_credential=True
+            ).get_token("https://database.windows.net/.default")
+            _ENTRA_TOKEN["token"] = access.token
+            _ENTRA_TOKEN["expires_on"] = access.expires_on
+        token = _ENTRA_TOKEN["token"]
+    exptoken = b"".join(bytes([b, 0]) for b in token.encode())
+    return {1256: struct.pack(f"<i{len(exptoken)}s", len(exptoken), exptoken)}
+
+
 class Pool:
     def __init__(self, dsn: str, max_size: int = 10, allowed_queries=None):
         if type(max_size) is not int or max_size < 1:
@@ -184,6 +206,18 @@ class Pool:
         self.allowed_queries = allowed_queries
         self._closed = False
         self._slots = asyncio.Semaphore(max_size)
+        # Azure SQL without an explicit auth mode or password -> Entra token auth
+        # (Workload Identity in-cluster, az login locally). Never a password path.
+        low = dsn.lower()
+        self._entra = "database.windows.net" in low and not re.search(
+            r"(?:^|;)\s*(authentication|pwd|password|trusted_connection)\s*=", low
+        )
+
+    def _connect(self):
+        kwargs: dict[str, Any] = {"autocommit": False, "timeout": 10}
+        if self._entra:
+            kwargs["attrs_before"] = _entra_token_attrs()
+        return pyodbc.connect(self.dsn, **kwargs)
 
     @asynccontextmanager
     async def acquire(self):
@@ -192,11 +226,7 @@ class Pool:
         async with self._slots:
             if self._closed:
                 raise RuntimeError("SQL Server pool is closed")
-            opening = asyncio.create_task(
-                asyncio.to_thread(
-                    pyodbc.connect, self.dsn, autocommit=False, timeout=10
-                )
-            )
+            opening = asyncio.create_task(asyncio.to_thread(self._connect))
             try:
                 raw = await asyncio.shield(opening)
             except asyncio.CancelledError:

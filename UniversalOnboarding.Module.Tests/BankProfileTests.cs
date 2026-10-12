@@ -109,7 +109,7 @@ public class BankProfileTests : IDisposable
 
     // ---------- profile persistence ----------
 
-    [LocalDbFact]
+    [AzureSqlFact]
     public async Task UpsertProfile_PersistsAndIsIdempotent()
     {
         var id = await InitiateBankAsync();
@@ -131,7 +131,7 @@ public class BankProfileTests : IDisposable
         (await sql.Db.Set<BankProfileEntity>().CountAsync(p => p.OnboardingId == id)).Should().Be(1);
     }
 
-    [LocalDbFact]
+    [AzureSqlFact]
     public async Task UpsertProfile_RejectsInvalidBic()
     {
         var id = await InitiateBankAsync();
@@ -140,7 +140,7 @@ public class BankProfileTests : IDisposable
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*bic*");
     }
 
-    [LocalDbFact]
+    [AzureSqlFact]
     public async Task UpsertProfile_RejectsMalformedLei()
     {
         var id = await InitiateBankAsync();

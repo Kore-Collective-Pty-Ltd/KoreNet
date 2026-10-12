@@ -36,7 +36,7 @@ All five settings are required by the route. Use the deployment's approved
 identity/secret injection, ODBC Driver 18, encrypted transport, certificate
 validation, and an identity granted SELECT only. Do not put credentials in source
 or test files. Both service Dockerfiles install unixODBC and Microsoft's driver
-on Debian 12. Native-driver tests now exercise disposable LocalDB databases;
+on Debian 12. Native-driver tests now exercise disposable Azure SQL (Basic) databases with Entra token auth;
 that does not verify container startup or production database permissions.
 
 The main setting is `KORENET_CRM_SQL_CONNECTION_STRING`. The separate secondary
@@ -97,12 +97,12 @@ They cover static SELECT catalog completeness, optional-column branches, exact
 Decimal and timestamp values, transaction/cancellation behavior, explicit config,
 sanitized correlated errors, and fail-closed destination access.
 
-The main catalog tests also create a uniquely named disposable LocalDB database
+The main catalog tests also create a uniquely named disposable Azure SQL database
 and compile both static and allowlisted template plans against the authored SQL
 schema. Secondary real-SQL checks are opt-in:
 
 ```powershell
-$env:CRM_TEST_LOCALDB = '1'
+$env:CRM_TEST_AZURE_SQL = '1'
 python -m pytest services\crm-portal\tests services\crm-portal\test_crm_intelligence.py -q
 ```
 
@@ -123,7 +123,8 @@ Datetimeoffset decoding is registered by every `Connection`, including direct
 connections used in relational validation, rather than only by `Pool.acquire`.
 
 The combined suite passed **64 tests, zero failures and zero skips** on
-2026-10-12 with `CRM_TEST_LOCALDB=1`. This includes real SQL compilation of the
+2026-10-12 with `CRM_TEST_LOCALDB=1` (historical; the fixture has since moved to
+disposable Azure SQL databases behind `CRM_TEST_AZURE_SQL=1`). This includes real SQL compilation of the
 main catalog and secondary exact-Decimal upserts, duplicate replay and atomic
 rollback checks. Production equivalence and full-host startup were not tested.
 

@@ -4,10 +4,11 @@ import json
 from pathlib import Path
 import re
 import sys
-import uuid
 
 import pyodbc
 import pytest
+
+from azure_sql_test import disposable_database
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -15,36 +16,28 @@ sys.path.insert(0, str(ROOT))
 
 @pytest.fixture(scope='module')
 def local_database():
-    name = 'crm_main_test_' + uuid.uuid4().hex
-    master_dsn = 'DRIVER={ODBC Driver 17 for SQL Server};SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;Trusted_Connection=yes;'
-    master = pyodbc.connect(master_dsn, autocommit=True, timeout=10)
-    master.execute(f'CREATE DATABASE [{name}]')
-    dsn = master_dsn.replace('DATABASE=master', 'DATABASE=' + name)
-    try:
-        connection = pyodbc.connect(dsn, autocommit=True, timeout=10)
+    with disposable_database('KoreNetCrmMainTest') as (dsn, connect):
+        connection = connect(dsn)
         try:
             connection.execute((ROOT / 'migrations/001_main_sqlserver.sql').read_text(encoding='utf-8'))
         finally:
             connection.close()
         yield dsn
-    finally:
-        master.execute(f'ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE')
-        master.execute(f'DROP DATABASE [{name}]')
-        master.close()
 
 
-def test_main_migration_and_preflight_localdb(local_database):
+def test_main_migration_and_preflight_azure_sql(local_database):
     from main_schema import require_main_schema
     from sqlserver_store import Pool
 
     asyncio.run(require_main_schema(Pool(local_database)))
 
 
-def test_static_catalog_compiles_on_localdb(local_database):
+def test_static_catalog_compiles_on_azure_sql(local_database):
+    from azure_sql_test import connect as sql_connect
     from main_pool_queries import CATALOG, main_query
 
     failures = []
-    connection = pyodbc.connect(local_database, autocommit=False)
+    connection = sql_connect(local_database, autocommit=False)
     try:
         for key, plan in CATALOG.items():
             if plan['holes']:
@@ -91,11 +84,12 @@ def test_catalog_is_tsql_and_complete():
             sqlglot.parse(sql, read='tsql', error_level=ErrorLevel.RAISE)
 
 
-def test_dynamic_catalog_compiles_on_localdb(local_database):
+def test_dynamic_catalog_compiles_on_azure_sql(local_database):
+    from azure_sql_test import connect as sql_connect
     from main_pool_queries import CATALOG, main_query
 
     failures = []
-    connection = pyodbc.connect(local_database, autocommit=False)
+    connection = sql_connect(local_database, autocommit=False)
     try:
         for key, plan in CATALOG.items():
             if not plan['holes']:

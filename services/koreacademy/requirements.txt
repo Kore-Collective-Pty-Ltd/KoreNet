@@ -12,3 +12,5 @@ psycopg[binary]>=3.1
 # estate discovery. Build-time only; the portal reads frozen JSON at runtime.
 PyYAML>=6.0
 pyodbc>=5.1
+# Entra token auth for Azure SQL (Workload Identity in-cluster, az login locally).
+azure-identity>=1.17

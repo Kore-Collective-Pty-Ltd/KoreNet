@@ -10,9 +10,11 @@ public sealed class BankProfileSqlFixture : IAsyncDisposable
 {
     public OnboardingDbContext Db { get; }
     public BankProfileService Service { get; }
+    private readonly AzureSqlTestDatabase _sql;
 
-    private BankProfileSqlFixture(OnboardingDbContext db)
+    private BankProfileSqlFixture(AzureSqlTestDatabase sql, OnboardingDbContext db)
     {
+        _sql = sql;
         Db = db;
         var audit = new AuditFabric(db, new DsmHasher());
         var onboarding = new OnboardingService(db, new OnboardingStateMachine(), new TemplateResolver(),
@@ -22,10 +24,10 @@ public sealed class BankProfileSqlFixture : IAsyncDisposable
 
     public static async Task<BankProfileSqlFixture> CreateAsync(OnboardingApplicationEntity application)
     {
-        var database = $"KoreNetBankProfileTest_{Guid.NewGuid():N}";
+        var sql = await AzureSqlTestDatabase.CreateAsync("KoreNetBankProfileTest");
         var db = new OnboardingDbContext(new DbContextOptionsBuilder<OnboardingDbContext>()
-            .UseSqlServer($"Server=(localdb)\\MSSQLLocalDB;Database={database};Integrated Security=true;Encrypt=true;TrustServerCertificate=true").Options);
-        var fixture = new BankProfileSqlFixture(db);
+            .UseSqlServer(sql.ConnectionString).Options);
+        var fixture = new BankProfileSqlFixture(sql, db);
         try
         {
             await db.Database.EnsureCreatedAsync();
@@ -38,7 +40,7 @@ public sealed class BankProfileSqlFixture : IAsyncDisposable
                     changed_by nvarchar(128) NOT NULL,
                     reason nvarchar(256) NULL);
                 INSERT kore_control.autonomy_latch (id, state, changed_at_utc, changed_by, reason)
-                VALUES (1, 'ARMED', SYSUTCDATETIME(), 'isolated-test-fixture', 'Disposable LocalDB only');
+                VALUES (1, 'ARMED', SYSUTCDATETIME(), 'isolated-test-fixture', 'Disposable Azure SQL test database only');
                 """);
             db.Applications.Add(application);
             await db.SaveChangesAsync();
@@ -53,7 +55,7 @@ public sealed class BankProfileSqlFixture : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        try { await Db.Database.EnsureDeletedAsync(); }
-        finally { await Db.DisposeAsync(); }
+        try { await Db.DisposeAsync(); }
+        finally { await _sql.DisposeAsync(); }
     }
 }
