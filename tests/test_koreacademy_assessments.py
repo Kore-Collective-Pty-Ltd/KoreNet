@@ -409,9 +409,15 @@ def client(monkeypatch_module):
         "KORENET_PG_CONNECTION_STRING",
     ):
         monkeypatch_module.delenv(k, raising=False)
+    # Other suites (e.g. crm-portal) also expose a top-level ``app``; make sure
+    # the academy service dir wins regardless of collection order.
+    if _SERVICE_DIR in sys.path:
+        sys.path.remove(_SERVICE_DIR)
+    sys.path.insert(0, _SERVICE_DIR)
     for mod in ("app", "factory_api", "store"):
         sys.modules.pop(mod, None)
     academy = importlib.import_module("app")
+    assert str(academy.__file__).startswith(_SERVICE_DIR), academy.__file__
     return academy.app.test_client()
 
 
