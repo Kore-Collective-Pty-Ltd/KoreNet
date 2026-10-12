@@ -214,6 +214,18 @@ describe('control-plane readiness', () => {
     expect(JSON.stringify(result)).not.toContain('private-url-secret');
   });
 
+  it.each(['http://api.korenet.svc.cluster.local', 'http://api.korenet.svc.cluster.local:8080'])('accepts cluster-internal http backends: %s', async (url) => {
+    process.env['KORENET_API_BASE_URL'] = url;
+    const statusTool = loadStatusTool();
+    const { response, completion } = invoke('/readyz');
+    await completion;
+    expect(response.status).toHaveBeenCalledWith(200);
+    await statusTool({ correlationId: '11111111-1111-4111-8111-111111111111' });
+    for (const [target] of mockFetch.mock.calls) {
+      expect(target).toBe(url.replace(/\/+$/, '') + '/api/Watchdog/status');
+    }
+  });
+
   it.each(['https://monitoring.invalid/', 'https://monitoring.invalid/prefix/', 'https://monitoring.invalid/prefix', 'https://monitoring.invalid/prefix///'])('preserves base paths without duplicate slashes: %s', async (url) => {
     process.env['KORENET_API_BASE_URL'] = url;
     const statusTool = loadStatusTool();
