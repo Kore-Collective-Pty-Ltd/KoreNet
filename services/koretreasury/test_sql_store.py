@@ -2,7 +2,6 @@ from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
-import os
 from threading import Barrier
 from uuid import uuid4
 
@@ -60,31 +59,12 @@ def test_sql_readiness_failure_is_sanitized(monkeypatch):
 
 @pytest.fixture
 def sql_database(monkeypatch):
-    if os.getenv("KORENET_RUN_LOCALDB_TESTS") != "true":
-        pytest.skip("Enable isolated SQL Server LocalDB tests explicitly")
-    import pyodbc
+    from korenet_infrastructure.testing.azure_sql import disposable_database
 
-    driver = "ODBC Driver 17 for SQL Server"
-    database = "KoreTreasurySqlStoreTest"
-    master_dsn = f"DRIVER={{{driver}}};SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;Trusted_Connection=yes;"
-    created = False
-    with closing(pyodbc.connect(master_dsn, autocommit=True)) as master:
-        if master.execute("SELECT DB_ID(?)", (database,)).fetchone()[0] is not None:
-            pytest.fail("Disposable test database already exists; refusing to reuse it")
-        master.execute("CREATE DATABASE [KoreTreasurySqlStoreTest]")
-        created = True
-        try:
-            dsn = f"DRIVER={{{driver}}};SERVER=(localdb)\\MSSQLLocalDB;DATABASE={database};Trusted_Connection=yes;"
-            migration = (Path(__file__).parent / "sql" / "001_treasury_events.sql").read_text()
-            with closing(pyodbc.connect(dsn, autocommit=True)) as conn:
-                conn.execute(migration)
-                conn.execute(migration)
-            monkeypatch.setenv("KORETREASURY_SQL_CONNECTION_STRING", dsn)
-            yield dsn
-        finally:
-            if created:
-                master.execute("ALTER DATABASE [KoreTreasurySqlStoreTest] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-                master.execute("DROP DATABASE [KoreTreasurySqlStoreTest]")
+    with disposable_database("KoreTreasurySqlStoreTest", monkeypatch) as db:
+        db.execute_file(Path(__file__).parent / "sql" / "001_treasury_events.sql", times=2)
+        monkeypatch.setenv("KORETREASURY_SQL_CONNECTION_STRING", db.dsn)
+        yield db.dsn
 
 
 def test_sql_restart_replay_preserves_money_and_concurrency(sql_database):

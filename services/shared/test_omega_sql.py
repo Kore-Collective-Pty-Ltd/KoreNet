@@ -1,8 +1,6 @@
 import asyncio
 import importlib.util
 from pathlib import Path
-from contextlib import closing
-import os
 from uuid import UUID
 
 import pytest
@@ -48,36 +46,27 @@ def test_acquisition_closes_connection_and_pool_rejects_reuse(monkeypatch):
     assert closed == [True]
 
 
-def test_sql_roundtrip_and_metadata_length_rejection():
-    if os.getenv("KORENET_RUN_LOCALDB_TESTS") != "true":
-        pytest.skip("Enable disposable SQL Server adapter tests explicitly")
+def test_sql_roundtrip_and_metadata_length_rejection(monkeypatch):
     import pyodbc
 
-    master_dsn = "DRIVER={ODBC Driver 17 for SQL Server};SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;Trusted_Connection=yes;"
-    database = "KoreOmegaAdapterTest"
-    with closing(pyodbc.connect(master_dsn, autocommit=True)) as master:
-        assert master.execute("SELECT DB_ID(?)", (database,)).fetchone()[0] is None
-        master.execute("CREATE DATABASE [KoreOmegaAdapterTest]")
-        try:
-            dsn = f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER=(localdb)\\MSSQLLocalDB;DATABASE={database};Trusted_Connection=yes;"
-            with closing(pyodbc.connect(dsn, autocommit=True)) as connection:
-                connection.execute("CREATE TABLE dbo.reports (id int IDENTITY PRIMARY KEY, metadata nvarchar(256), payload nvarchar(max))")
+    from korenet_infrastructure.testing.azure_sql import disposable_database
 
-            async def check():
-                pool = await omega_sql.create_pool(dsn=dsn)
-                try:
-                    async with pool.acquire() as connection:
-                        identity = await connection.fetchval("INSERT dbo.reports (metadata,payload) OUTPUT INSERTED.id VALUES (@p2,@p1)", "{" + "x" * 10000 + "}", "HIGH")
-                        rows = await connection.fetch("SELECT metadata,payload FROM dbo.reports WHERE id=@p1", identity)
-                        assert rows[0]["metadata"] == "HIGH"
-                        assert len(rows[0]["payload"]) == 10002
-                        with pytest.raises(pyodbc.Error):
-                            await connection.execute("INSERT dbo.reports (metadata,payload) VALUES (@p1,@p2)", "x" * 257, "{}")
-                        assert await connection.fetchval("SELECT COUNT(*) FROM dbo.reports") == 1
-                finally:
-                    await pool.close()
+    with disposable_database("KoreOmegaAdapterTest", monkeypatch) as db:
+        dsn = db.dsn
+        db.execute("CREATE TABLE dbo.reports (id int IDENTITY PRIMARY KEY, metadata nvarchar(256), payload nvarchar(max))")
 
-            asyncio.run(check())
-        finally:
-            master.execute("ALTER DATABASE [KoreOmegaAdapterTest] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-            master.execute("DROP DATABASE [KoreOmegaAdapterTest]")
+        async def check():
+            pool = await omega_sql.create_pool(dsn=dsn)
+            try:
+                async with pool.acquire() as connection:
+                    identity = await connection.fetchval("INSERT dbo.reports (metadata,payload) OUTPUT INSERTED.id VALUES (@p2,@p1)", "{" + "x" * 10000 + "}", "HIGH")
+                    rows = await connection.fetch("SELECT metadata,payload FROM dbo.reports WHERE id=@p1", identity)
+                    assert rows[0]["metadata"] == "HIGH"
+                    assert len(rows[0]["payload"]) == 10002
+                    with pytest.raises(pyodbc.Error):
+                        await connection.execute("INSERT dbo.reports (metadata,payload) VALUES (@p1,@p2)", "x" * 257, "{}")
+                    assert await connection.fetchval("SELECT COUNT(*) FROM dbo.reports") == 1
+            finally:
+                await pool.close()
+
+        asyncio.run(check())

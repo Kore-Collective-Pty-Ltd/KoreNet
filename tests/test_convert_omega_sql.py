@@ -1,6 +1,5 @@
 import importlib.util
 import ast
-import os
 from contextlib import closing
 from pathlib import Path
 
@@ -72,39 +71,30 @@ def test_switched_family_has_consistent_sql_configuration_and_packaging():
     assert switched == 41
 
 
-def test_all_supported_report_schemas_execute_twice_on_sql_server():
-    if os.getenv("KORENET_RUN_LOCALDB_TESTS") != "true":
-        pytest.skip("Enable disposable SQL Server validation explicitly")
+def test_all_supported_report_schemas_execute_twice_on_sql_server(monkeypatch):
     import pyodbc
 
+    from korenet_infrastructure.testing.azure_sql import disposable_database
+
     root = Path(__file__).resolve().parents[1]
-    database = "KoreOmegaSchemaConversionTest"
-    master_dsn = "DRIVER={ODBC Driver 17 for SQL Server};SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;Trusted_Connection=yes;"
-    with closing(pyodbc.connect(master_dsn, autocommit=True)) as master:
-        assert master.execute("SELECT DB_ID(?)", (database,)).fetchone()[0] is None
-        master.execute("CREATE DATABASE [KoreOmegaSchemaConversionTest]")
-        try:
-            dsn = f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER=(localdb)\\MSSQLLocalDB;DATABASE={database};Trusted_Connection=yes;"
-            converted = 0
-            with closing(pyodbc.connect(dsn, autocommit=True)) as connection:
-                for path in sorted((root / "services").glob("omega*/**/persistence.py")):
-                    if "asyncpg" not in path.read_text() and "sql_driver" not in path.read_text():
-                        continue
-                    if path.parent.name == "ekg":
-                        continue
-                    if "sql_driver" in path.read_text():
-                        source = path.read_text()
-                        migration = (path.parent.parent / "sql" / "001_report_store.sql").read_text()
-                    else:
-                        source, migration = converter.analyze(path)
-                    try:
-                        connection.execute(migration)
-                        connection.execute(migration)
-                    except pyodbc.Error as error:
-                        pytest.fail(f"Generated SQL schema failed for {path.relative_to(root)}: {error}")
-                    assert "from . import omega_sql" in source
-                    converted += 1
-            assert converted == 41
-        finally:
-            master.execute("ALTER DATABASE [KoreOmegaSchemaConversionTest] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-            master.execute("DROP DATABASE [KoreOmegaSchemaConversionTest]")
+    with disposable_database("KoreOmegaSchemaConversionTest", monkeypatch) as db:
+        converted = 0
+        with closing(db.connect()) as connection:
+            for path in sorted((root / "services").glob("omega*/**/persistence.py")):
+                if "asyncpg" not in path.read_text() and "sql_driver" not in path.read_text():
+                    continue
+                if path.parent.name == "ekg":
+                    continue
+                if "sql_driver" in path.read_text():
+                    source = path.read_text()
+                    migration = (path.parent.parent / "sql" / "001_report_store.sql").read_text()
+                else:
+                    source, migration = converter.analyze(path)
+                try:
+                    connection.execute(migration)
+                    connection.execute(migration)
+                except pyodbc.Error as error:
+                    pytest.fail(f"Generated SQL schema failed for {path.relative_to(root)}: {error}")
+                assert "from . import omega_sql" in source
+                converted += 1
+        assert converted == 41

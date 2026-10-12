@@ -53,10 +53,11 @@ Existing propose-only financial boundaries remain unchanged.
 
 ## Validation
 
-SQL Server tests use a disposable local `KoreTreasurySqlStoreTest` database. The
+SQL Server tests use a disposable Azure SQL (Basic) `KoreTreasurySqlStoreTest_<hex>`
+database on the KoreNet test server, authenticated with an Entra access token. The
 fixture refuses to reuse an existing database and removes only its own database.
 No production credentials, bank instructions or real treasury transactions are
-used. Enable real SQL checks with `KORENET_RUN_LOCALDB_TESTS=true`.
+used. Enable real SQL checks with `KORENET_RUN_AZURE_SQL_TESTS=true` (after `az login`).
 
 Covered checks include startup failure, legacy-setting rejection, stream identity,
 restart replay, exact amounts, stale versions, competing writers, atomic failed
@@ -67,9 +68,9 @@ The final suite result is retained in `C:/Temp/koretreasury-sql-tests.xml`.
 Reproduce from the repository root:
 
 ```powershell
-$env:KORENET_RUN_LOCALDB_TESTS = 'true'
+$env:KORENET_RUN_AZURE_SQL_TESTS = 'true'
 python -m pytest services/koretreasury --noconftest -o addopts='' -q --junitxml=C:/Temp/koretreasury-sql-tests.xml
-Remove-Item Env:KORENET_RUN_LOCALDB_TESTS
+Remove-Item Env:KORENET_RUN_AZURE_SQL_TESTS
 ```
 
 ## Delivery status

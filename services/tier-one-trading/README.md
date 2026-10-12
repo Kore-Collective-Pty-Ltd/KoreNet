@@ -59,12 +59,11 @@ Deletes are soft deletes; audit history and delete replay remain available.
 Run `python -m pytest services/tier-one-trading/test_workspace_store.py -q`.
 These tests use local doubles, never configured database connections.
 
-For actual T-SQL validation on Windows, set `TIER_ONE_TEST_LOCALDB=1` and run
+For actual T-SQL validation, set `KORENET_RUN_AZURE_SQL_TESTS=true` (after `az login`) and run
 `python -m pytest services/tier-one-trading/test_workspace_sqlserver.py -q`.
-The opt-in fixture uses only `(localdb)\\MSSQLLocalDB` and a uniquely named
-`tier_one_test_<uuid>` database, reapplies the migration, and drops it in teardown.
-It ignores production connection-string environment variables. This checks local
-SQL syntax and storage behavior, not Azure identity, production TLS, or deployment.
-If this Windows host only has Driver 17, explicitly set
-`TIER_ONE_TEST_ODBC_DRIVER=ODBC Driver 17 for SQL Server` for LocalDB tests only.
-This does not validate Driver 18 packaging or change the runtime driver requirement.
+The opt-in fixture provisions a uniquely named, Basic-edition `TierOneWorkspaceTest_<hex>`
+database on the KoreNet Azure SQL test server (`KORENET_SQL_TEST_SERVER`, default
+`korenet-sql-san-prod`), authenticates with an Entra access token, reapplies the migration,
+and drops the database in teardown. It ignores production connection-string environment
+variables. This checks T-SQL syntax and storage behavior on real Azure SQL, not deployment.
+ODBC Driver 17 or 18 is accepted; token auth works with both.

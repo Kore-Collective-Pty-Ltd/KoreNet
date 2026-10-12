@@ -1,4 +1,3 @@
-from contextlib import closing
 import os
 from pathlib import Path
 import subprocess
@@ -14,28 +13,22 @@ SERVICES = ["korepay", "tenant-platform", "korebilling", "korechain-settlement",
 
 
 @pytest.mark.parametrize("service", SERVICES)
-def test_actual_domain_sql_restart_and_atomic_failure(service):
-    if os.getenv("KORENET_RUN_LOCALDB_TESTS") != "true":
-        pytest.skip("Enable disposable SQL Server domain replay checks explicitly")
-    import pyodbc
+def test_actual_domain_sql_restart_and_atomic_failure(service, monkeypatch):
+    from korenet_infrastructure.testing.azure_sql import disposable_database
 
     root = Path(__file__).resolve().parents[1]
-    database = "KoreEventReplay_" + service.replace("-", "_")
-    master_dsn = "DRIVER={ODBC Driver 17 for SQL Server};SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;Trusted_Connection=yes;"
-    with closing(pyodbc.connect(master_dsn, autocommit=True)) as master:
-        assert master.execute("SELECT DB_ID(?)", (database,)).fetchone()[0] is None
-        master.execute(f"CREATE DATABASE [{database}]")
-        try:
-            dsn = f"DRIVER={{ODBC Driver 17 for SQL Server}};SERVER=(localdb)\\MSSQLLocalDB;DATABASE={database};Trusted_Connection=yes;"
-            migration = (root / "services" / service / "sql" / "001_events.sql").read_text()
-            with closing(pyodbc.connect(dsn, autocommit=True)) as connection:
-                connection.execute(migration)
-                connection.execute(migration)
-            environment = os.environ.copy()
-            environment["KORENET_SQL_CONNECTION_STRING"] = dsn
-            environment["PYTHONPATH"] = str(root / "services" / "shared")
-            environment.pop("KORENET_PG_CONNECTION_STRING", None)
-            code = """
+    prefix = "KoreEventReplay" + "".join(part.capitalize() for part in service.split("-")) + "Test"
+    with disposable_database(prefix, monkeypatch) as db:
+        dsn = db.dsn
+        db.execute_file(root / "services" / service / "sql" / "001_events.sql", times=2)
+        environment = os.environ.copy()
+        environment["KORENET_SQL_CONNECTION_STRING"] = dsn
+        # The child opens pyodbc itself; the sitecustomize shim injects the Entra token.
+        shim = root / "korenet_infrastructure" / "testing" / "sitecustomize_shim"
+        environment["PYTHONPATH"] = os.pathsep.join([str(shim), str(root), str(root / "services" / "shared")])
+        environment["KORENET_AZURE_SQL_TOKEN_SHIM"] = "1"
+        environment.pop("KORENET_PG_CONNECTION_STRING", None)
+        code = """
 import sys
 from dataclasses import replace
 from store import EventStore, ConcurrencyError
@@ -86,12 +79,9 @@ except StoreError:
     pass
 assert restarted.load('second') == []
 """
-            result = subprocess.run([sys.executable, "-c", code, service], cwd=root / "services" / service,
-                                    env=environment, capture_output=True, text=True, timeout=60)
-            assert result.returncode == 0, result.stderr
-        finally:
-            master.execute(f"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-            master.execute(f"DROP DATABASE [{database}]")
+        result = subprocess.run([sys.executable, "-c", code, service], cwd=root / "services" / service,
+                                env=environment, capture_output=True, text=True, timeout=120)
+        assert result.returncode == 0, result.stderr
 
 
 def test_nonomega_sql_packaging_is_consistent():

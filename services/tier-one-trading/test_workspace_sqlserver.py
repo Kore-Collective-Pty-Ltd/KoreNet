@@ -1,7 +1,5 @@
 from __future__ import annotations
 
-import os
-import uuid
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 from pathlib import Path
@@ -15,29 +13,12 @@ OTHER_TENANT = "00000000-0000-4000-8000-000000000002"
 
 
 @pytest.fixture
-def local_sql():
-    if os.getenv("TIER_ONE_TEST_LOCALDB") != "1":
-        pytest.skip("Opt-in disposable LocalDB test")
-    pyodbc = pytest.importorskip("pyodbc")
-    database = "tier_one_test_" + uuid.uuid4().hex
-    driver = os.getenv("TIER_ONE_TEST_ODBC_DRIVER", "ODBC Driver 18 for SQL Server")
-    if driver not in {"ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server"}:
-        raise ValueError("Only explicit local SQL Server test drivers are allowed")
-    base = "Driver={" + driver + "};Server=(localdb)\\MSSQLLocalDB;Trusted_Connection=yes;Encrypt=no;"
-    with closing(pyodbc.connect(base + "Database=master", autocommit=True)) as master:
-        master.execute(f"CREATE DATABASE [{database}]")
-        try:
-            dsn = base + "Database=" + database
-            migration = (Path(__file__).parent / "migrations/001_workspace_sqlserver.sql").read_text(encoding="utf-8")
-            with closing(pyodbc.connect(dsn, autocommit=True)) as connection:
-                for _ in range(2):
-                    cursor = connection.execute(migration)
-                    while cursor.nextset():
-                        pass
-            yield dsn
-        finally:
-            master.execute(f"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-            master.execute(f"DROP DATABASE [{database}]")
+def local_sql(monkeypatch):
+    from korenet_infrastructure.testing.azure_sql import disposable_database
+
+    with disposable_database("TierOneWorkspaceTest", monkeypatch) as db:
+        db.execute_file(Path(__file__).parent / "migrations/001_workspace_sqlserver.sql", times=2)
+        yield db.dsn
 
 
 def create(store, key="create", title="Original"):

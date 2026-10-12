@@ -3,7 +3,7 @@
 Domain tests run against the in-memory assessment store. API tests drive the
 real Flask app through the test client with auth bypassed for the API
 prefixes. ``test_real_sql_*`` runs only when ``KOREACADEMY_SQL_TEST_CONNECTION``
-points at a disposable LocalDB database (see Scripts/Test-KoreAcademySql.ps1).
+points at a disposable Azure SQL database (see Scripts/Test-KoreAcademySql.ps1).
 """
 
 from __future__ import annotations
@@ -527,11 +527,11 @@ def test_api_viva_requires_admin_and_passport_verifies(client):
 
 
 # --------------------------------------------------------------------------- #
-# Real SQL parity (LocalDB)                                                    #
+# Real SQL parity (Azure SQL)                                                  #
 # --------------------------------------------------------------------------- #
 @pytest.mark.skipif(
     not os.environ.get("KOREACADEMY_SQL_TEST_CONNECTION"),
-    reason="Requires an explicitly provisioned disposable SQL Server LocalDB database",
+    reason="Requires an explicitly provisioned disposable Azure SQL test database",
 )
 def test_real_sql_assessment_store_roundtrip_and_restart(l3_course):
     from mssql_store import MssqlLearnerStore
