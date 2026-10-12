@@ -1,4 +1,5 @@
 import datetime as dt
+import json
 import sys
 import uuid
 from decimal import Decimal
@@ -119,3 +120,11 @@ def test_absent_sql_table_is_reported_without_querying():
     result = crm_parity.compare("crm_pnr_go_live_state", pg, crm_parity.snapshot([], "crm_pnr_go_live_state", []), contract, set())
     assert result["status"] == "FAIL" and result["delta"]["insertIntoSql"] == 1
     assert sorted(result["contractColumnsMissingInSql"]) == sorted(contract)
+
+def test_changed_columns_report_names_and_driver_types_only():
+    result = _compare([_pg_row()], [_sql_row(amount=Decimal("99.00"), payment_ref="PAY-X")])
+    assert result["changedColumns"] == {
+        "amount": {"rows": 1, "types": ["Decimal->Decimal"]},
+        "payment_ref": {"rows": 1, "types": ["str->str"]},
+    }
+    assert "99" not in json.dumps(result) and "PAY-X" not in json.dumps(result)

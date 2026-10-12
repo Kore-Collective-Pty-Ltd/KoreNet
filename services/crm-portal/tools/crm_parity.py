@@ -158,17 +158,40 @@ def row_digest(row: dict, columns: list[str], specs: dict) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+def _cell(value, spec) -> tuple[str, str]:
+    """Per-cell fingerprint plus driver type name; never the value itself."""
+    canonical = json.dumps(normalize(value, spec), ensure_ascii=False)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16], type(value).__name__
+
+
 def snapshot(rows: list[dict], table: str, columns: list[str]) -> dict:
     specs = CONTRACT[table]
     key = key_column(table)
     digests: dict[str, str] = {}
+    cells: dict[str, list[tuple[str, str]]] = {}
     duplicates = 0
     for row in rows:
         k = normalize(row.get(key), specs.get(key))
         if k in digests:
             duplicates += 1
         digests[k] = row_digest(row, columns, specs)
-    return {"count": len(rows), "duplicateKeys": duplicates, "digests": digests}
+        cells[k] = [_cell(row.get(c), specs.get(c)) for c in columns]
+    return {"count": len(rows), "duplicateKeys": duplicates, "digests": digests, "cells": cells, "columns": list(columns)}
+
+
+def column_differences(pg: dict, sql: dict, keys: list[str]) -> dict:
+    """Which compared columns differ across changed rows, with driver type pairs (names only)."""
+    counts: dict[str, int] = {}
+    types: dict[str, set] = {}
+    for key in keys:
+        left, right = pg.get("cells", {}).get(key), sql.get("cells", {}).get(key)
+        if left is None or right is None:
+            continue
+        for column, (lh, lt), (rh, rt) in zip(pg.get("columns", []), left, right):
+            if lh != rh:
+                counts[column] = counts.get(column, 0) + 1
+                types.setdefault(column, set()).add(f"{lt}->{rt}")
+    return {column: {"rows": counts[column], "types": sorted(types[column])} for column in sorted(counts, key=lambda c: -counts[c])}
 
 
 def compare(table: str, pg: dict | None, sql: dict, pg_columns: set | None, sql_columns: set) -> dict:
@@ -192,6 +215,7 @@ def compare(table: str, pg: dict | None, sql: dict, pg_columns: set | None, sql_
         contractColumnsMissingInPg=sorted(contract - pg_columns),
         delta={"insertIntoSql": len(missing), "updateInSql": len(changed), "onlyInSql": len(extra)},
         sample={"insertIntoSql": missing[:SAMPLE], "updateInSql": changed[:SAMPLE], "onlyInSql": extra[:SAMPLE]},
+        changedColumns=column_differences(pg, sql, changed),
     )
     clean = not (missing or extra or changed or pg["duplicateKeys"] or sql["duplicateKeys"] or result["contractColumnsMissingInSql"])
     result["status"] = "PASS" if clean else "FAIL"
