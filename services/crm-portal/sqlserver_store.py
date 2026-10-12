@@ -64,15 +64,32 @@ def connection_string(*, env_name: str = "KORENET_CRM_SQL_CONNECTION_STRING") ->
     return raw
 
 
+def _bind_parameter(value: Any) -> Any:
+    if isinstance(value, uuid.UUID):
+        return str(value)
+    # pyodbc drops tzinfo when binding, which would store the local clock time;
+    # bind the same instant as naive UTC instead (D2: datetime2 columns are UTC).
+    if isinstance(value, datetime) and value.tzinfo is not None:
+        return value.astimezone(timezone.utc).replace(tzinfo=None)
+    return value
+
+
 def compile_query(
     query: str, parameters: tuple[Any, ...]
 ) -> tuple[str, tuple[Any, ...]]:
     """Bind already-authored T-SQL; never translate a SQL dialect at runtime."""
     if re.search(r"\$\d+|::|\bON\s+CONFLICT\b|\bILIKE\b|\bLIMIT\s+\d+", query, re.I):
         raise ValueError("PostgreSQL SQL is not accepted by the SQL Server adapter")
-    return query, tuple(
-        str(value) if isinstance(value, uuid.UUID) else value for value in parameters
-    )
+    return query, tuple(_bind_parameter(value) for value in parameters)
+
+
+def _utc_row(row: dict) -> dict:
+    return {
+        key: value.replace(tzinfo=timezone.utc)
+        if isinstance(value, datetime) and value.tzinfo is None
+        else value
+        for key, value in row.items()
+    }
 
 
 def bind_values(values, order, arrays=()):
@@ -84,10 +101,11 @@ def bind_values(values, order, arrays=()):
 
 
 class Connection:
-    def __init__(self, raw: Any, allowed_queries=None):
+    def __init__(self, raw: Any, allowed_queries=None, naive_datetime_utc: bool = False):
         self.raw = raw
         self.raw.add_output_converter(-155, _datetimeoffset)
         self.allowed_queries = allowed_queries
+        self.naive_datetime_utc = naive_datetime_utc
         self._in_transaction = False
         self._lock = asyncio.Lock()
 
@@ -129,6 +147,8 @@ class Connection:
                         if columns
                         else []
                     )
+                    if self.naive_datetime_utc:
+                        rows = [_utc_row(row) for row in rows]
                     result = rows if mode == "fetch" else (rows[0] if rows else None)
                     for result_index in range(64):
                         if not cursor.nextset():
@@ -199,11 +219,14 @@ def _entra_token_attrs() -> dict[int, bytes]:
 
 
 class Pool:
-    def __init__(self, dsn: str, max_size: int = 10, allowed_queries=None):
+    def __init__(self, dsn: str, max_size: int = 10, allowed_queries=None, naive_datetime_utc: bool = False):
         if type(max_size) is not int or max_size < 1:
             raise ValueError("SQL Server pool max_size must be a positive integer")
         self.dsn = dsn
         self.allowed_queries = allowed_queries
+        # Main CRM pool only: every CRM timestamp is TIMESTAMPTZ in the source, so
+        # naive datetime2 values are UTC instants (owner decision D2).
+        self.naive_datetime_utc = naive_datetime_utc
         self._closed = False
         self._slots = asyncio.Semaphore(max_size)
         # Azure SQL without an explicit auth mode or password -> Entra token auth
@@ -235,7 +258,7 @@ class Pool:
                 raise
             try:
                 raw.timeout = 30
-                yield Connection(raw, self.allowed_queries)
+                yield Connection(raw, self.allowed_queries, self.naive_datetime_utc)
             finally:
                 await _offload(raw.close)
 

@@ -439,7 +439,7 @@ def _parse_required_iso_date_field(body: Dict, field: str, fallback: str) -> dat
 
 
 async def _init_pool() -> SqlServerPool:
-    pool = SqlServerPool(connection_string())
+    pool = SqlServerPool(connection_string(), naive_datetime_utc=True)
     try:
         await require_main_schema(pool)
     except BaseException:

@@ -227,7 +227,7 @@ def main():
         elif isinstance(node, ast.If) and isinstance(node.test, ast.Name) and node.test.id in {'CRM_DSN', 'KORENET_DSN'}:
             replace(node, '', whole=True)
         elif name == '_init_pool':
-            replace(node, 'async def _init_pool() -> SqlServerPool:\n    pool = SqlServerPool(connection_string())\n    try:\n        await require_main_schema(pool)\n    except BaseException:\n        await pool.close()\n        raise\n    return pool\n', whole=True)
+            replace(node, 'async def _init_pool() -> SqlServerPool:\n    pool = SqlServerPool(connection_string(), naive_datetime_utc=True)\n    try:\n        await require_main_schema(pool)\n    except BaseException:\n        await pool.close()\n        raise\n    return pool\n', whole=True)
             removed.update(ast.walk(node))
         elif name == '_ensure_pnr_go_live_table':
             replace(node, 'async def _ensure_pnr_go_live_table(conn) -> None:\n    await conn.fetchval("SELECT TOP (0) id FROM crm.crm_pnr_go_live_state")\n', whole=True)

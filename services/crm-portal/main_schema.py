@@ -24,6 +24,12 @@ async def require_main_schema(pool):
             expected = requirement['sqlType'].split('(')[0].lower()
             expected = {'integer': 'int', 'timestamp': 'datetime2', 'numeric': 'decimal'}.get(expected, expected)
             actual_type = {'numeric': 'decimal'}.get(row['type_name'].lower(), row['type_name'].lower())
+            # D2 (owner-approved 2026-10-12): production stores TIMESTAMPTZ as UTC
+            # datetime2; accepted only with at least microsecond scale.
+            if expected == 'datetimeoffset' and actual_type == 'datetime2':
+                if row['scale'] < 6:
+                    raise RuntimeError(f'CRM SQL Server UTC datetime2 scale below 6 for {SCHEMA}.{table}.{column}')
+                continue
             if actual_type != expected:
                 raise RuntimeError(f'CRM SQL Server type mismatch {SCHEMA}.{table}.{column}: expected {expected}')
             if expected == 'decimal':

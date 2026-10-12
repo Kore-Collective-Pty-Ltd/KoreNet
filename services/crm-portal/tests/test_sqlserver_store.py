@@ -353,3 +353,97 @@ def test_entra_credential_failure_fails_closed_without_connecting(monkeypatch, e
     with pytest.raises(RuntimeError, match="no workload identity"):
         sqlserver_store.Pool("Server=tcp:x.database.windows.net;Database=d;")._connect()
     assert opened == [] and sqlserver_store._ENTRA_TOKEN["token"] is None
+
+def test_aware_datetime_parameters_bind_the_same_instant_as_naive_utc():
+    from datetime import date
+
+    local = datetime(2026, 10, 12, 6, 0, 0, 123456, tzinfo=timezone(timedelta(hours=2)))
+    naive = datetime(2026, 10, 12, 4, 0, 0, 123456)
+    _, values = compile_query("SELECT ?, ?, ?", (local, naive, date(2026, 10, 12)))
+    assert values == (datetime(2026, 10, 12, 4, 0, 0, 123456), naive, date(2026, 10, 12))
+
+
+@pytest.mark.parametrize("utc_pool, expected_tz", [(True, timezone.utc), (False, None)])
+def test_naive_result_timestamps_are_utc_only_for_the_main_pool(utc_pool, expected_tz):
+    from datetime import date
+
+    offset = datetime(2026, 10, 12, 6, 0, tzinfo=timezone(timedelta(hours=2)))
+    raw = Mock()
+    cursor = raw.cursor.return_value
+    cursor.description = [("updated_at",), ("value_date",), ("anchored_at",), ("note",)]
+    cursor.fetchall.return_value = [(datetime(2026, 10, 12, 4, 0, 0, 7), date(2026, 10, 12), offset, "x")]
+    cursor.nextset.return_value = False
+    row = asyncio.run(Connection(raw, naive_datetime_utc=utc_pool).fetchrow("SELECT 1"))
+    assert row["updated_at"].tzinfo is expected_tz
+    assert row["updated_at"].replace(tzinfo=None) == datetime(2026, 10, 12, 4, 0, 0, 7)
+    assert row["value_date"] == date(2026, 10, 12) and type(row["value_date"]) is date
+    assert row["anchored_at"] == offset and row["anchored_at"].utcoffset() == timedelta(hours=2)
+    assert row["note"] == "x"
+
+
+def test_pool_passes_utc_mode_to_connections(monkeypatch):
+    raw = Mock()
+    monkeypatch.setattr(sqlserver_store.pyodbc, "connect", lambda *args, **kwargs: raw)
+
+    async def exercise():
+        pool = sqlserver_store.Pool("test-only", naive_datetime_utc=True)
+        async with pool.acquire() as connection:
+            return connection.naive_datetime_utc
+
+    assert asyncio.run(exercise()) is True
+    assert sqlserver_store.Pool("test-only").naive_datetime_utc is False
+
+
+def _schema_rows(type_name, scale, decimal_type="decimal"):
+    from main_schema import CONTRACT
+
+    rows = []
+    for table, columns in CONTRACT.items():
+        for column, spec in columns.items():
+            base = spec["sqlType"].split("(")[0].lower()
+            name = {"datetimeoffset": type_name, "numeric": decimal_type, "integer": "int"}.get(base, base)
+            precision, scale_value = (0, scale if base == "datetimeoffset" else 0)
+            if base in {"numeric", "decimal"}:
+                precision, scale_value = map(int, spec["sqlType"].split("(")[1].rstrip(")").split(","))
+            rows.append({"schema_name": "crm", "table_name": table, "column_name": column, "type_name": name, "precision": precision, "scale": scale_value})
+    return rows
+
+
+class _SchemaConnection:
+    def __init__(self, rows):
+        self.rows = rows
+
+    async def fetchval(self, query):
+        return "crm-main-sqlserver-v1"
+
+    async def fetch(self, query):
+        return self.rows
+
+
+class _SchemaPool:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def acquire(self):
+        from contextlib import asynccontextmanager
+
+        @asynccontextmanager
+        async def acquire():
+            yield _SchemaConnection(self.rows)
+
+        return acquire()
+
+
+@pytest.mark.parametrize("type_name, scale", [("datetimeoffset", 6), ("datetime2", 6), ("datetime2", 7)])
+def test_main_schema_accepts_reviewed_timestamp_storage(type_name, scale):
+    from main_schema import require_main_schema
+
+    asyncio.run(require_main_schema(_SchemaPool(_schema_rows(type_name, scale, decimal_type="numeric"))))
+
+
+@pytest.mark.parametrize("type_name, scale, message", [("datetime2", 3, "scale below 6"), ("datetime", 3, "type mismatch")])
+def test_main_schema_rejects_lossy_or_unreviewed_timestamp_storage(type_name, scale, message):
+    from main_schema import require_main_schema
+
+    with pytest.raises(RuntimeError, match=message):
+        asyncio.run(require_main_schema(_SchemaPool(_schema_rows(type_name, scale))))
