@@ -325,3 +325,35 @@ def worker_heartbeat(worker_id: str) -> Dict[str, Any]:
 @app.get("/api/v1/kernel/workers")
 def list_workers() -> Dict[str, Any]:
     return {"workers": _call(_kernel.list_workers)}
+
+
+# ------------------------------------------------- agent registry (KUAO)
+
+
+@app.post("/api/v1/agents", status_code=201)
+def register_agent(req: models.AgentRegisterRequest) -> Dict[str, Any]:
+    return _call(_registry.register_agent, req)
+
+
+@app.get("/api/v1/agents")
+def list_agents(status: Optional[str] = None) -> Dict[str, Any]:
+    return {"agents": _call(_registry.list_agents, status)}
+
+
+@app.get("/api/v1/agents/{agent_id}")
+def get_agent(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.get_agent, agent_id)
+
+
+# ----------------------------------------------------- approval inbox
+
+
+@app.get("/api/v1/approvals/inbox")
+def approval_inbox() -> Dict[str, Any]:
+    return {"inbox": _call(_registry.approval_inbox)}
+
+
+@app.post("/api/v1/approvals/{mission_id}/grant")
+def grant_approval(mission_id: str,
+                   req: models.ApprovalGrantRequest) -> Dict[str, Any]:
+    return _call(_registry.grant_approval, mission_id, req)
