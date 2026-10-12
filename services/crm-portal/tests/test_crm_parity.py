@@ -4,6 +4,8 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import crm_parity  # noqa: E402
 
@@ -85,3 +87,21 @@ def test_missing_sql_contract_columns_fail_parity():
     sql = crm_parity.snapshot([_sql_row()], TABLE, COLUMNS)
     result = crm_parity.compare(TABLE, pg, sql, contract, contract - {"uetr"})
     assert result["contractColumnsMissingInSql"] == ["uetr"] and result["status"] == "FAIL"
+
+
+@pytest.mark.parametrize(
+    "conninfo, expected",
+    [
+        ("Host=pg.example.postgres.database.azure.com;Port=5432;Database=korenet_crm;Username=reader;Password=p;Ssl Mode=Require;",
+         {"host": "pg.example.postgres.database.azure.com", "port": "5432", "dbname": "korenet_crm", "user": "reader", "password": "p", "sslmode": "require"}),
+        ("Server=h;Database=d;User Id=u;Ssl Mode=VerifyFull",
+         {"host": "h", "dbname": "d", "user": "u", "sslmode": "verify-full"}),
+    ],
+)
+def test_npgsql_connection_strings_are_translated(conninfo, expected):
+    assert crm_parity.pg_params(conninfo) == expected
+
+
+def test_libpq_uri_connection_strings_are_accepted():
+    params = crm_parity.pg_params("postgresql://reader@pg.example:5432/korenet_crm?sslmode=require")
+    assert params["host"] == "pg.example" and params["dbname"] == "korenet_crm" and params["user"] == "reader"
