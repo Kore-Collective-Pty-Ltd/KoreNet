@@ -248,3 +248,64 @@ class MissionRegistry:
     def audit_trail(self, mission_id: Optional[str] = None,
                     correlation_id: Optional[str] = None) -> List[Dict[str, Any]]:
         return self._s.list_audit(mission_id, correlation_id)
+
+    # ---------------------------------------------------------------- agents
+
+    def register_agent(self, req: "models.AgentRegisterRequest") -> Dict[str, Any]:
+        cid = self._cid(req.correlationId)
+        rec = req.model_dump(exclude={"actor", "correlationId"})
+        rec["maxRisk"] = rec["maxRisk"].upper()
+        if rec["maxRisk"] not in models.RISK_CLASSES:
+            raise RegistryError(
+                f"maxRisk must be one of {models.RISK_CLASSES}")
+        if rec["agentKind"] not in ("fleet", "worker", "external"):
+            raise RegistryError("agentKind must be fleet | worker | external")
+        a = self._s.upsert_agent(rec)
+        self._audit("omegaprime.agent.registered", cid, req.actor, None,
+                    {"agentId": req.agentId, "agentKind": rec["agentKind"],
+                     "maxRisk": rec["maxRisk"]})
+        return a
+
+    def get_agent(self, agent_id: str) -> Dict[str, Any]:
+        a = self._s.get_agent(agent_id)
+        if a is None:
+            raise RegistryError(f"agent {agent_id} not found")
+        return a
+
+    def list_agents(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        return self._s.list_agents(status)
+
+    # --------------------------------------------------------- approval inbox
+
+    def approval_inbox(self) -> List[Dict[str, Any]]:
+        """Missions parked on a human decision, newest-waiting last. Each entry
+        carries the last history row so reviewers see what triggered it."""
+        out = []
+        for m in self._s.list_missions(status="AWAITING_APPROVAL"):
+            history = self._s.list_history(m["missionId"])
+            out.append({
+                "missionId": m["missionId"],
+                "missionName": m["missionName"],
+                "missionType": m["missionType"],
+                "riskClassification": m["riskClassification"],
+                "requestedBy": m["requestedBy"],
+                "accountableOwner": m["accountableOwner"],
+                "waitingSince": m["updatedAt"],
+                "lastTransition": history[-1] if history else None,
+                "approvals": len(self._s.list_approvals(m["missionId"])),
+            })
+        return out
+
+    def grant_approval(self, mission_id: str,
+                       req: "models.ApprovalGrantRequest") -> Dict[str, Any]:
+        """Grant the pending gate: records the approval and performs
+        AWAITING_APPROVAL -> APPROVED in one audited call."""
+        m = self.get(mission_id)
+        if m["executionStatus"] != "AWAITING_APPROVAL":
+            raise TransitionDenied(
+                f"mission {mission_id} is {m['executionStatus']}, "
+                "not awaiting approval")
+        return self.transition(mission_id, models.TransitionRequest(
+            toStatus="APPROVED", actor=req.actor, reason=req.reason,
+            approvalReference=req.approvalReference,
+            approvedBy=req.approvedBy, correlationId=req.correlationId))
