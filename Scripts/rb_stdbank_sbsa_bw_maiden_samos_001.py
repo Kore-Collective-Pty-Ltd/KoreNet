@@ -84,6 +84,7 @@ def main() -> int:
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    kore_id = f"MAIDEN-BRYAN-SBSA-10277185279-{uetr.replace('-', '')}"
 
     conn = psycopg2.connect(conn_str)
     conn.autocommit = False
@@ -128,7 +129,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
-                  (gen_random_uuid(), 'MAIDEN-BRYAN-SBSA-10277185279', %(uetr)s,
+                  (gen_random_uuid(), %(kore_id)s, %(uetr)s,
                    'outbound', 'SBZAZAJJ-SBZAZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
@@ -144,7 +145,7 @@ def main() -> int:
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
                 """,
-                {"uetr": uetr, "meta": json.dumps({
+                {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-OMG777-SB-NOSTRO-001",

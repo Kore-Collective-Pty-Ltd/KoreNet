@@ -31,6 +31,39 @@ isolated ISO/IEC 7816 applets under GlobalPlatform Security Domains:
 
 ## Data model
 
+### SQL Server Persistence
+
+Configure `KORENET_SQL_CONNECTION_STRING` (preferred) or `SQL_CONNECTION_STRING`
+with a SQL Server ODBC string containing an explicit server and database. ODBC
+Driver 18, encryption and certificate validation are enforced. Legacy PostgreSQL
+configuration cannot activate persistence or silently switch a configured store
+to memory. With no database configured, local development uses volatile memory.
+
+Apply [`schema/V001__chip_events.sql`](schema/V001__chip_events.sql) through the
+existing authorized migration process before starting a SQL-backed instance.
+The static migration is rerunnable and does not copy or transform existing data.
+PostgreSQL `chip_events` maps to `dbo.chip_events`: identity/version/event IDs
+remain unchanged; `TIMESTAMPTZ` maps to `datetimeoffset(7)` and the original JSON
+envelope to `nvarchar(max)` with JSON validation. Binary identity collation and
+unique event IDs prevent case-folded identities and duplicate event insertion.
+Writes check the expected stream version under range locks and commit atomically;
+loads read persisted envelopes and preserve original identity and timestamps.
+The runtime performs no DDL and does not swallow configured persistence failures.
+
+Deployment gates (not executed by this lane): provision the SQL secret referenced
+by the manifest, migrate original envelopes without alteration, verify tenant-
+scoped database/principal access, grant only SELECT/INSERT on `dbo.chip_events`,
+and run an isolated SQL concurrency/migration rehearsal. This service has no
+tenant column; deploying one shared database across tenants requires a separately
+reviewed isolation contract. Container build/ODBC installation remain unverified
+until the image is built. Existing event publishing remains best-effort and is
+not a transactional outbox.
+
+Offline lane validation: all 35 chip tests passed (store, domain, API, APDU and
+HSM), with external SQL/event/HSM settings removed and the development signer
+enabled. Manifest YAML parsed successfully. SQL Server migration execution,
+multi-process locking, tenant grants and the container build remain unverified.
+
 - Authoritative, language-neutral contract: [`schema/koreone-chip.schema.json`](schema/koreone-chip.schema.json)
   (JSON Schema 2020-12).
 - Reference implementation (event-sourced): [`chip_domain.py`](chip_domain.py).

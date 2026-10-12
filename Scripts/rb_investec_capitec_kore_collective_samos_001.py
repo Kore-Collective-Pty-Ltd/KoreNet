@@ -91,6 +91,7 @@ def main() -> int:
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    kore_id = f"KORE-COLLECTIVE-CABLZAJJ-1053597150-{uetr.replace('-', '')}"
 
     conn = psycopg2.connect(conn_str)
     conn.autocommit = False
@@ -135,7 +136,7 @@ def main() -> int:
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
                 VALUES
-                  (gen_random_uuid(), 'KORE-COLLECTIVE-CABLZAJJ-1053597150', %(uetr)s,
+                  (gen_random_uuid(), %(kore_id)s, %(uetr)s,
                    'outbound', 'ABSAZAJJ-CABLZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-ABSAZAJJ-4078012345', 'ABSA Omega777 Nostro',
@@ -151,7 +152,7 @@ def main() -> int:
                    'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
                 RETURNING id
                 """,
-                {"uetr": uetr, "meta": json.dumps({
+                {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-OMG777-ABSAZA-12345",

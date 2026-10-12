@@ -11,6 +11,7 @@ public class IntegrationService : IIntegrationService
     private readonly HttpClient _httpClient;
     private readonly ILogger<IntegrationService> _logger;
     private readonly string _apiBase;
+    private readonly string _benjiiBase;
     private readonly IMessageBus _messageBus;
     private static readonly Regex SafePathSegment = new(@"^[a-zA-Z0-9_\-\.]+$", RegexOptions.Compiled);
 
@@ -21,6 +22,7 @@ public class IntegrationService : IIntegrationService
         _logger = logger;
         _messageBus = messageBus;
         _apiBase = configuration["Sentinel:KoreNetApiEndpoint"] ?? "https://api.korenet.cloud";
+        _benjiiBase = (configuration["Benjii:ControlPlaneEndpoint"] ?? "https://benjii-prime.korenet.cloud").TrimEnd('/');
     }
 
     private static string SanitizePathSegment(string input)
@@ -289,17 +291,90 @@ public class IntegrationService : IIntegrationService
 
     public async Task<GeneralBenjiiResult> ExecuteGeneralBenjiiAsync(GeneralBenjiiRequest request)
     {
-        var operationId = $"GENBENJII-{DateTime.UtcNow:yyyyMMddHHmmssffff}";
-        _logger.LogInformation("General Benjii directive {OperationId} level={CommandLevel}", operationId, request.CommandLevel);
+        if (string.IsNullOrWhiteSpace(request.Directive))
+            throw new ArgumentException("A planning objective is required.", nameof(request));
+        if (request.Divisions is null || request.Parameters is null || request.Divisions.Length > 0 || request.Parameters.Count > 0)
+            throw new ArgumentException("Legacy division commands and parameters are not supported by the planning adapter.", nameof(request));
+        if (request.CorrelationId is not null && !Guid.TryParse(request.CorrelationId, out _))
+            throw new ArgumentException("A UUID correlation ID is required.", nameof(request));
+        var correlationId = request.CorrelationId ?? Guid.NewGuid().ToString();
+        using var body = new StringContent(JsonSerializer.Serialize(new
+        {
+            objective = request.Directive,
+            correlation_id = correlationId,
+            steps = Array.Empty<object>()
+        }), Encoding.UTF8, "application/json");
+        var (response, _) = await CallServicePostAsync($"{_benjiiBase}/api/v1/prime/orchestrate", body, correlationId);
+        try
+        {
+            using var document = JsonDocument.Parse(response);
+            var root = document.RootElement;
+            if (root.ValueKind != JsonValueKind.Object ||
+                !root.TryGetProperty("mode", out var mode) || mode.ValueKind != JsonValueKind.String || mode.GetString() != "SHADOW" ||
+                !root.TryGetProperty("planId", out var planId) || planId.ValueKind != JsonValueKind.String || string.IsNullOrWhiteSpace(planId.GetString()) ||
+                !root.TryGetProperty("plan", out var plan) || plan.ValueKind != JsonValueKind.Array ||
+                !root.TryGetProperty("correlationId", out var returnedCorrelation) || returnedCorrelation.ValueKind != JsonValueKind.String || returnedCorrelation.GetString() != correlationId)
+                throw new JsonException("Invalid planning evidence");
+            return new GeneralBenjiiResult
+            {
+                Success = true,
+                OperationId = planId.GetString()!,
+                Status = "planned",
+                CommandStatus = "SHADOW_PLAN_ONLY",
+                StrategicAssessment = request.Directive,
+                OverallReadiness = null,
+                PlanEvidence = root.Clone(),
+                CommandReport = new Dictionary<string, string>
+                {
+                    ["mode"] = "SHADOW",
+                    ["correlationId"] = correlationId,
+                    ["execution"] = "NOT_EXECUTED"
+                },
+                Timestamp = DateTime.UtcNow
+            };
+        }
+        catch (JsonException)
+        {
+            throw await FailureAsync("INVALID_BENJII_PLAN_RESPONSE", "benjii-prime-plan", correlationId);
+        }
+    }
 
-        using var body = new StringContent(JsonSerializer.Serialize(request), Encoding.UTF8, "application/json");
-        var (resp, succeeded) = await CallServicePostAsync($"{_apiBase}/general-benjii/execute", body);
-
-        var result = await DeserializeRequiredAsync<GeneralBenjiiResult>(resp);
-        result.OperationId = operationId;
-        result.Success &= succeeded;
-        result.Timestamp = DateTime.UtcNow;
-        return result;
+    public async Task<BenjiiIntegrationStatusResponse> GetBenjiiIntegrationStatusAsync(string correlationId)
+    {
+        if (!Guid.TryParse(correlationId, out _))
+            throw new ArgumentException("A UUID correlation ID is required.", nameof(correlationId));
+        var sources = new[]
+        {
+            (Name: "prime", Path: "/api/v1/prime/status"),
+            (Name: "vectorMesh", Path: "/api/v1/mesh/stats"),
+            (Name: "awareness", Path: "/api/v1/presence"),
+            (Name: "bindings", Path: "/api/v1/controlplane/bindings")
+        };
+        var observations = await Task.WhenAll(sources.Select(async source =>
+        {
+            var endpoint = $"{_benjiiBase}{source.Path}";
+            try
+            {
+                using var request = new HttpRequestMessage(HttpMethod.Get, endpoint);
+                var json = await SendAsync(request, correlationId);
+                using var document = JsonDocument.Parse(json);
+                if (document.RootElement.ValueKind != JsonValueKind.Object || !document.RootElement.EnumerateObject().Any())
+                    throw new JsonException();
+                return new BenjiiComponentResponse(source.Name, "OBSERVED", document.RootElement.Clone(), endpoint);
+            }
+            catch (JsonException)
+            {
+                await FailureAsync("INVALID_BENJII_STATUS_RESPONSE", source.Name, correlationId);
+                return new BenjiiComponentResponse(source.Name, "UNAVAILABLE", null, endpoint);
+            }
+            catch (InvalidOperationException)
+            {
+                return new BenjiiComponentResponse(source.Name, "UNAVAILABLE", null, endpoint);
+            }
+        }));
+        return new BenjiiIntegrationStatusResponse(correlationId,
+            observations.All(observation => observation.State == "OBSERVED") ? "OBSERVED" : "INCOMPLETE",
+            observations, "NOT_VERIFIED", DateTimeOffset.UtcNow);
     }
 
     public async Task<HachikoResult> ExecuteHachikoAsync(HachikoRequest request)
@@ -323,10 +398,10 @@ public class IntegrationService : IIntegrationService
         return await SendAsync(request);
     }
 
-    private async Task<(string Body, bool Succeeded)> CallServicePostAsync(string url, HttpContent content)
+    private async Task<(string Body, bool Succeeded)> CallServicePostAsync(string url, HttpContent content, string? correlationId = null)
     {
         using var request = new HttpRequestMessage(HttpMethod.Post, url) { Content = content };
-        return (await SendAsync(request), true);
+        return (await SendAsync(request, correlationId), true);
     }
 
     private async Task<string> DeserializeStatusAsync(string json, string serviceName)
@@ -391,9 +466,9 @@ public class IntegrationService : IIntegrationService
         string.Equals(status, "ready", StringComparison.OrdinalIgnoreCase) ||
         string.Equals(status, "ok", StringComparison.OrdinalIgnoreCase);
 
-    private async Task<string> SendAsync(HttpRequestMessage request)
+    private async Task<string> SendAsync(HttpRequestMessage request, string? correlationId = null)
     {
-        var correlationId = Guid.NewGuid().ToString();
+        correlationId ??= Guid.NewGuid().ToString();
         request.Headers.Add("x-correlation-id", correlationId);
         try
         {

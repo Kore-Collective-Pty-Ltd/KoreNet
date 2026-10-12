@@ -508,3 +508,30 @@ def iter_audit(limit: int = 1000) -> list[dict]:
             return [row[0] for row in cur.fetchall()]
     finally:
         conn.close()
+
+
+def _sql_dispatch(function):
+    from functools import wraps
+
+    @wraps(function)
+    def dispatch(*args, **kwargs):
+        if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+            from ncd_sql_store import from_env
+            return getattr(from_env(), function.__name__)(*args, **kwargs)
+        if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+            raise RuntimeError("NCD requires MSSQL persistence; legacy stores are test-only")
+        return function(*args, **kwargs)
+    return dispatch
+
+
+load_registry = _sql_dispatch(load_registry)
+save_registry = _sql_dispatch(save_registry)
+update_instrument = _sql_dispatch(update_instrument)
+insert_instrument = _sql_dispatch(insert_instrument)
+delete_instrument = _sql_dispatch(delete_instrument)
+list_instrument_revisions = _sql_dispatch(list_instrument_revisions)
+get_instrument_revision = _sql_dispatch(get_instrument_revision)
+load_global_isin_registry = _sql_dispatch(load_global_isin_registry)
+save_global_isin_registry = _sql_dispatch(save_global_isin_registry)
+append_audit = _sql_dispatch(append_audit)
+iter_audit = _sql_dispatch(iter_audit)

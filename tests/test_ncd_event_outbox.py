@@ -131,7 +131,7 @@ def test_portal_cannot_enable_outbox_with_file_registry(
         compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"),
         namespace,
     )
-    with pytest.raises(RuntimeError, match="authoritative PostgreSQL"):
+    with pytest.raises(RuntimeError, match="authoritative MSSQL"):
         namespace["_pg_registry_enabled"]()
 
 

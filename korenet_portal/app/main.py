@@ -243,7 +243,7 @@ app.include_router(_vz_routes.init(templates))
 # operator and tenant login audiences on the /signin page.
 from app import m365_auth  # noqa: E402
 
-m365_auth.init(app, tenants=TENANTS)
+m365_auth.init(app, tenants=TENANTS, resolve_tenant=host_to_tenant)
 
 
 def current_tenant(request: Request) -> Optional[Tenant]:

@@ -36,3 +36,20 @@ public sealed class PostgresKsscpRegistryFactory : IKsscpRegistryFactory
     public IKsscpRegistry<T> Create<T>(string name, IKsscpEventSink events, string? eventType = null)
         => new PostgresKsscpRegistry<T>(name, _connectionString, events, eventType);
 }
+
+public sealed class MssqlKsscpRegistryFactory : IKsscpRegistryFactory
+{
+    private readonly string _connectionString;
+    private readonly Guid _tenantId;
+
+    public MssqlKsscpRegistryFactory(string connectionString, Guid tenantId)
+    {
+        if (string.IsNullOrWhiteSpace(connectionString) || tenantId == Guid.Empty)
+            throw new ArgumentException("KSSCP MSSQL configuration and tenant are required.");
+        _connectionString = connectionString;
+        _tenantId = tenantId;
+    }
+
+    public IKsscpRegistry<T> Create<T>(string name, IKsscpEventSink events, string? eventType = null)
+        => new MssqlKsscpRegistry<T>(name, _connectionString, _tenantId, events, eventType);
+}

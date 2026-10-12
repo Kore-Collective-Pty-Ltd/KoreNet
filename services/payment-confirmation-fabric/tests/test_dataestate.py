@@ -40,6 +40,37 @@ def test_registry_loads_declared_sql_authority_and_remaining_pending():
     assert "PAYMENT_LIFECYCLE" not in pending and "EVENT_HISTORY" not in pending
 
 
+def test_storage_readiness_preserves_explicit_exceptions_and_reports_unconverted_domains():
+    report = ProductionDataAuthorityRegistry.load(CFG).storage_readiness()
+    assert not report["declarationsAligned"]
+    assert not report["runtimeVerified"]
+    pending = {entry["domain"] for entry in report["blockers"]}
+    assert {"TRANSACTION_TWIN", "CASE_STATE", "KSSCP_REGISTRY"} <= pending
+    exceptions = {entry["domain"]: entry["targetAuthority"] for entry in report["explicitExceptions"]}
+    assert exceptions["EVENT_HISTORY"] == "SERVICEBUS"
+    assert exceptions["EVIDENCE_VAULT"] == "BLOB_IMMUTABLE"
+    assert exceptions["AUDIT_TRAIL"] == "APPEND_ONLY_AUDIT_STORE"
+
+
+def test_storage_readiness_rejects_empty_unknown_and_duplicate_registry_entries():
+    assert not ProductionDataAuthorityRegistry([], "fixture").storage_readiness()["declarationsAligned"]
+    unknown = dataestate.DataAuthorityEntry("unknown", "OPERATIONAL", "UNKNOWN", "UNKNOWN", False)
+    assert not ProductionDataAuthorityRegistry([unknown], "fixture").storage_readiness()["declarationsAligned"]
+    sql = dataestate.DataAuthorityEntry("sql", "OPERATIONAL", "SQL:korenet-sql", "SQL:korenet-sql", False)
+    assert not ProductionDataAuthorityRegistry([sql, sql], "fixture").storage_readiness()["declarationsAligned"]
+
+
+def test_storage_readiness_accepts_aligned_sql_and_specced_non_sql_without_claiming_runtime_verification():
+    sql = dataestate.DataAuthorityEntry("sql", "OPERATIONAL", "SQL:korenet-sql", "SQL:korenet-sql", False)
+    evidence = dataestate.DataAuthorityEntry("evidence", "EVIDENCE", "BLOB_IMMUTABLE", "BLOB_IMMUTABLE", False)
+    registry = ProductionDataAuthorityRegistry([sql, evidence], "fixture")
+    report = registry.storage_readiness()
+    assert report["declarationsAligned"]
+    assert not report["runtimeVerified"]
+    assert registry.entries == [sql, evidence]
+    assert report["explicitExceptions"] == [{"domain": "evidence", "targetAuthority": "BLOB_IMMUTABLE"}]
+
+
 def test_inventory_and_dependency_graph():
     recs = [
         DataStoreRecord(service="pcf", database="korenetprog",

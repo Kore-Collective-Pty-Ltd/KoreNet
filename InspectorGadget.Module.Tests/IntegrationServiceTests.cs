@@ -16,7 +16,11 @@ public sealed class IntegrationServiceTests
     {
         var client = new HttpClient(new Handler(response));
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(
-            new Dictionary<string, string?> { ["Sentinel:KoreNetApiEndpoint"] = "https://integration.example.invalid" }
+            new Dictionary<string, string?>
+            {
+                ["Sentinel:KoreNetApiEndpoint"] = "https://integration.example.invalid",
+                ["Benjii:ControlPlaneEndpoint"] = "https://benjii.example.invalid"
+            }
         ).Build();
         return new IntegrationService(client, NullLogger<IntegrationService>.Instance, configuration, bus);
     }
@@ -153,6 +157,92 @@ public sealed class IntegrationServiceTests
         {
             OperationMode = "read&extra=value", IncludeAnalytics = false
         })).Success);
+    }
+
+    [Fact]
+    public async Task BenjiiPlanningUsesCanonicalRouteAndMatchingCorrelationWithoutInventedReadiness()
+    {
+        var bus = new TestBus();
+        var requestedCorrelation = Guid.NewGuid().ToString();
+        var service = Create(request =>
+        {
+            Assert.Equal("benjii.example.invalid", request.RequestUri!.Host);
+            Assert.Equal("/api/v1/prime/orchestrate", request.RequestUri.AbsolutePath);
+            Assert.Equal(HttpMethod.Post, request.Method);
+            using var payload = JsonDocument.Parse(request.Content!.ReadAsStringAsync().GetAwaiter().GetResult());
+            var correlation = payload.RootElement.GetProperty("correlation_id").GetString();
+            Assert.Equal(requestedCorrelation, correlation);
+            Assert.Equal(correlation, request.Headers.GetValues("x-correlation-id").Single());
+            Assert.Equal("Inspect memory", payload.RootElement.GetProperty("objective").GetString());
+            Assert.Equal(0, payload.RootElement.GetProperty("steps").GetArrayLength());
+            return Response(JsonSerializer.Serialize(new { mode = "SHADOW", planId = "plan-1", plan = Array.Empty<object>(), correlationId = correlation }));
+        }, bus);
+        var result = await service.ExecuteGeneralBenjiiAsync(new() { Directive = "Inspect memory", CorrelationId = requestedCorrelation });
+        Assert.True(result.Success);
+        Assert.Equal("SHADOW_PLAN_ONLY", result.CommandStatus);
+        Assert.Null(result.OverallReadiness);
+        Assert.Empty(result.Divisions);
+        Assert.Equal("NOT_EXECUTED", result.CommandReport["execution"]);
+        Assert.Equal("SHADOW", result.PlanEvidence!.Value.GetProperty("mode").GetString());
+        Assert.Empty(bus.Events);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("[]")]
+    [InlineData("not-json")]
+    [InlineData("""{"mode":42}""")]
+    [InlineData("""{"mode":"LIVE","planId":"p1","plan":[],"correlationId":"wrong"}""")]
+    [InlineData("""{"mode":"SHADOW","planId":"p1","plan":[],"correlationId":"wrong"}""")]
+    public async Task InvalidCanonicalPlanningEvidenceIsReported(string response)
+    {
+        var bus = new TestBus();
+        var service = Create(_ => Response(response), bus);
+        var error = await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            service.ExecuteGeneralBenjiiAsync(new() { Directive = "Read status" }));
+        Assert.Contains("INVALID_BENJII_PLAN_RESPONSE", error.Message);
+        Assert.Single(bus.Events);
+    }
+
+    [Fact]
+    public async Task UnsupportedLegacyDivisionCommandsAreNotSilentlyDiscarded()
+    {
+        var calls = 0;
+        var service = Create(_ => { calls++; return Response("{}"); }, new TestBus());
+        await Assert.ThrowsAsync<ArgumentException>(() => service.ExecuteGeneralBenjiiAsync(new()
+        {
+            Directive = "Read status", Divisions = ["legacy-division"]
+        }));
+        Assert.Equal(0, calls);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task BenjiiSnapshotReadsCanonicalSourcesAndDoesNotClaimTeamsDelivery(bool unavailable)
+    {
+        var correlation = Guid.NewGuid().ToString();
+        var paths = new List<string>();
+        var bus = new TestBus();
+        var service = Create(request =>
+        {
+            Assert.Equal(HttpMethod.Get, request.Method);
+            Assert.Equal(correlation, request.Headers.GetValues("x-correlation-id").Single());
+            paths.Add(request.RequestUri!.AbsolutePath);
+            return unavailable && request.RequestUri.AbsolutePath == "/api/v1/presence"
+                ? Response("private-content", HttpStatusCode.ServiceUnavailable)
+                : Response("""{"observed":true}""");
+        }, bus);
+        var result = await service.GetBenjiiIntegrationStatusAsync(correlation);
+        Assert.Equal(4, paths.Count);
+        Assert.Contains("/api/v1/prime/status", paths);
+        Assert.Contains("/api/v1/mesh/stats", paths);
+        Assert.Contains("/api/v1/presence", paths);
+        Assert.Contains("/api/v1/controlplane/bindings", paths);
+        Assert.Equal(unavailable ? "INCOMPLETE" : "OBSERVED", result.State);
+        Assert.Equal("NOT_VERIFIED", result.TeamsRoundTripState);
+        Assert.Equal(unavailable ? "UNAVAILABLE" : "OBSERVED", result.Components.Single(item => item.Name == "awareness").State);
+        Assert.Equal(unavailable ? 1 : 0, bus.Events.Count);
     }
 
     private sealed class Handler(Func<HttpRequestMessage, HttpResponseMessage> response) : HttpMessageHandler

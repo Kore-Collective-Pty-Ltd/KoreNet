@@ -409,12 +409,18 @@ def client(monkeypatch):
 
     from pcf import app as app_mod
     from pcf import ledger_api
+    from types import SimpleNamespace
 
     monkeypatch.setattr(ledger_api, "STORE", ll.LedgerEventStore())
     monkeypatch.setattr(ledger_api, "OUTBOX", LedgerOutbox())
     monkeypatch.setattr(ledger_api, "REGISTRY", REG)
     monkeypatch.setattr(ledger_api, "_DECISIONS", {})
     monkeypatch.setattr(app_mod.watch, "start", lambda: None)
+    monkeypatch.setattr(app_mod.OPERATIONAL_STATE, "store", lambda: SimpleNamespace(assert_ready=lambda: None))
+    registry = app_mod.dataestate.ProductionDataAuthorityRegistry([
+        app_mod.dataestate.DataAuthorityEntry("test-domain", "OPERATIONAL", "SQL:test", "SQL:test", False)
+    ], "test-config")
+    monkeypatch.setattr(app_mod.dataestate.ProductionDataAuthorityRegistry, "load", lambda: registry)
     return TestClient(app_mod.app), ledger_api, app_mod
 
 
@@ -422,6 +428,94 @@ def test_ingest_fails_closed_without_verified_principal(client):
     c, _, _ = client
     r = c.post("/ledger/events", json={"kind": "balance", "payload": {}})
     assert r.status_code in (401, 503)
+
+
+def test_startup_rejects_volatile_storage_before_starting_watch(client, monkeypatch):
+    _, api, app_mod = client
+    errors = []
+    started = []
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    with pytest.raises(RuntimeError, match="dedicated SQL ledger writer"):
+        app_mod._start_watch()
+    assert not started
+    assert errors[0][0] == "PCF_DURABLE_SQL_REQUIRED"
+    assert errors[0][1]
+
+
+def test_startup_requires_evidence_sql_even_with_a_durable_writer(client, monkeypatch):
+    _, api, app_mod = client
+    errors = []
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: False)
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    with pytest.raises(RuntimeError, match="SQL evidence storage"):
+        app_mod._start_watch()
+    assert errors[0][0] == "PCF_DURABLE_SQL_REQUIRED"
+
+
+def test_startup_accepts_configured_sql_and_starts_watch(client, monkeypatch):
+    _, api, app_mod = client
+    started = []
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
+    app_mod._start_watch()
+    assert started == [True]
+
+
+def test_startup_configuration_failure_is_sanitized_and_reported(client, monkeypatch):
+    _, api, app_mod = client
+    errors = []
+
+    def broken_config():
+        raise RuntimeError("private connection value")
+
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", broken_config)
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    with pytest.raises(RuntimeError, match="valid durable SQL configuration") as failure:
+        app_mod._start_watch()
+    assert "private connection value" not in str(failure.value)
+    assert errors[0][0] == "PCF_DURABLE_SQL_CONFIGURATION_INVALID"
+
+
+def test_startup_operational_sql_failure_stops_watch_and_is_sanitized(client, monkeypatch):
+    _, api, app_mod = client
+    errors = []
+    started = []
+    monkeypatch.setattr(api, "STORE", ll.LedgerEventStore(writer=lambda event: True))
+    monkeypatch.setattr(app_mod.source_factory, "has_dsn", lambda: True)
+    monkeypatch.setattr(app_mod.watch, "start", lambda: started.append(True))
+
+    def unavailable():
+        raise RuntimeError("private state connection value")
+
+    monkeypatch.setattr(app_mod.OPERATIONAL_STATE, "store", unavailable)
+    monkeypatch.setattr(api.OUTBOX, "report_infrastructure_error",
+                        lambda code, correlation_id: errors.append((code, correlation_id)))
+    with pytest.raises(RuntimeError, match="operational SQL storage") as failure:
+        app_mod._start_watch()
+    assert "private state connection" not in str(failure.value)
+    assert not started
+    assert errors[0][0] == "PCF_STATE_STORAGE_UNAVAILABLE"
+
+
+def test_readiness_surfaces_pending_durable_storage_without_overriding_the_declared_target(client, monkeypatch):
+    http, _, app_mod = client
+    registry = app_mod.dataestate.ProductionDataAuthorityRegistry([
+        app_mod.dataestate.DataAuthorityEntry("CASE_STATE", "OPERATIONAL", "IN_PROCESS:pcf", "SQL:korenet-sql", True)
+    ], "test-config")
+    monkeypatch.setattr(app_mod.dataestate.ProductionDataAuthorityRegistry, "load", lambda: registry)
+    response = http.get("/readyz")
+    assert response.status_code == 503
+    assert not response.json()["checks"]["storageDeclarationsAligned"]
+    assert response.json()["storage"]["blockers"][0]["domain"] == "CASE_STATE"
+    assert not response.json()["storage"]["runtimeVerified"]
+    assert registry.entries[0].current_authority == "IN_PROCESS:pcf"
 
 
 def test_readiness_fails_closed_without_production_dependencies(client, monkeypatch):

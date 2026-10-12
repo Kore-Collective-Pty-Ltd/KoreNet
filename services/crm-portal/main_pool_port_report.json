@@ -603,6 +603,13 @@
       "plan": "CRM_4990"
     },
     {
+      "line": 5021,
+      "owner": "generate_black_screens",
+      "method": "fetchrow",
+      "source": "\"\"\"SELECT instrument_id, name, isin, cusip, currency, face_value,\n                          maturity_date, issue_date, issuer, status, bloomberg_ticker,\n                          euroclear_isin, clearstream_isin, notes, omega777_id\n                   FROM crm_instruments WHERE instrument_id=$1\"\"\"",
+      "plan": "CRM_5021"
+    },
+    {
       "line": 5294,
       "owner": "export_entity",
       "method": "fetch",
@@ -1182,6 +1189,13 @@
       "method": "fetchrow",
       "source": "\"\"\"SELECT *\n                   FROM crm_payroll_runs\n                   WHERE run_ref=$1 AND status <> 'DELETED'\"\"\"",
       "plan": "CRM_8063"
+    },
+    {
+      "line": 8081,
+      "owner": "get_payroll_run_detail",
+      "method": "fetch",
+      "source": "f\"\"\"WITH latest_dispatch AS (\n                       SELECT DISTINCT ON (run_ref, employee_id)\n                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,\n                              api_status, api_response, raw_mt199, narrative,\n                              sovereign_compensated, stubs_emitted, created_at\n                         FROM crm_payroll_mt199_log\n                        WHERE run_ref = $1\n                        ORDER BY run_ref, employee_id, created_at DESC, id DESC\n                   )\n                   SELECT p.payment_ref, p.amount, p.currency, p.status,\n                          p.payment_type, p.value_date, p.settlement_date,\n                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,\n                          p.created_at, p.updated_at,\n                          e.employee_id, e.full_name, e.position, e.department,\n                          e.email, e.bank_name, e.branch_code, e.swift_bic,\n                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,\n                          l.api_status AS dispatch_status, l.api_response,\n                          l.raw_mt199 AS supporting_document,\n                          l.narrative AS audit_narrative,\n                          l.sovereign_compensated, l.stubs_emitted,\n                          l.created_at AS audit_created_at\n                   FROM crm_payments p\n                   LEFT JOIN crm_payroll_employees e\n                     ON e.id = p.payroll_employee_id\n                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)\n                   LEFT JOIN latest_dispatch l\n                     ON l.run_ref = $1\n                    AND l.employee_id = e.employee_id\n                   WHERE p.payroll_run_ref = $1\n                      {legacy_payment_filter}\n                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC\"\"\"",
+      "plan": "CRM_8081"
     },
     {
       "line": 8165,
@@ -2919,11 +2933,25 @@
       "plan": "CRM_20596"
     },
     {
+      "line": 20601,
+      "owner": "api_onekore_entity_summary",
+      "method": "fetch",
+      "source": "\"SELECT id, name, swift_bic, country, tier FROM crm_institutions WHERE name ILIKE $1 OR swift_bic ILIKE $1 LIMIT $2\"",
+      "plan": "CRM_20601"
+    },
+    {
       "line": 20654,
       "owner": "api_onekore_sync_beneficiaries",
       "method": "fetch",
       "source": "\"SELECT * FROM crm_beneficiaries ORDER BY created_at ASC\"",
       "plan": "CRM_20654"
+    },
+    {
+      "line": 20905,
+      "owner": "api_sync_full_registry",
+      "method": "fetch",
+      "source": "\"\"\"SELECT id, instrument_name, bank_name, country_name,\n                                  currency, face_value_usd, maturity_date, isin,\n                                  status, created_at, is_archived\n                             FROM public.ncd_issuances\"\"\"",
+      "plan": "CRM_20905"
     },
     {
       "line": 21004,
@@ -3005,44 +3033,12 @@
   ],
   "refused": [
     {
-      "line": 5021,
-      "owner": "generate_black_screens",
-      "method": "fetchrow",
-      "source": "\"\"\"SELECT instrument_id, name, isin, cusip, currency, face_value,\n                          maturity_date, issue_date, issuer, status, bloomberg_ticker,\n                          euroclear_isin, clearstream_isin, notes, omega777_id\n                   FROM crm_instruments WHERE instrument_id=$1\"\"\"",
-      "reason": "Undeclared CRM schema: crm_instruments.issue_date requires owner-provided type and migration",
-      "plan": "CRM_5021"
-    },
-    {
-      "line": 8081,
-      "owner": "get_payroll_run_detail",
-      "method": "fetch",
-      "source": "f\"\"\"WITH latest_dispatch AS (\n                       SELECT DISTINCT ON (run_ref, employee_id)\n                              run_ref, employee_id, mt199_ref, sender_bic, receiver_bic,\n                              api_status, api_response, raw_mt199, narrative,\n                              sovereign_compensated, stubs_emitted, created_at\n                         FROM crm_payroll_mt199_log\n                        WHERE run_ref = $1\n                        ORDER BY run_ref, employee_id, created_at DESC, id DESC\n                   )\n                   SELECT p.payment_ref, p.amount, p.currency, p.status,\n                          p.payment_type, p.value_date, p.settlement_date,\n                          p.narrative, p.uetr, p.message_type, p.wrap_mt103,\n                          p.created_at, p.updated_at,\n                          e.employee_id, e.full_name, e.position, e.department,\n                          e.email, e.bank_name, e.branch_code, e.swift_bic,\n                          l.mt199_ref AS dispatch_ref, l.sender_bic, l.receiver_bic,\n                          l.api_status AS dispatch_status, l.api_response,\n                          l.raw_mt199 AS supporting_document,\n                          l.narrative AS audit_narrative,\n                          l.sovereign_compensated, l.stubs_emitted,\n                          l.created_at AS audit_created_at\n                   FROM crm_payments p\n                   LEFT JOIN crm_payroll_employees e\n                     ON e.id = p.payroll_employee_id\n                     OR (p.payroll_employee_id IS NULL AND p.payment_ref = $2 || e.employee_id)\n                   LEFT JOIN latest_dispatch l\n                     ON l.run_ref = $1\n                    AND l.employee_id = e.employee_id\n                   WHERE p.payroll_run_ref = $1\n                      {legacy_payment_filter}\n                   ORDER BY e.employee_id NULLS LAST, p.created_at ASC\"\"\"",
-      "reason": "Invalid expression / Unexpected token. Line 1, Col: 29.\n  SELECT 1 WHERE legacy \u001b[4mpayroll\u001b[0m run detail import",
-      "plan": "CRM_8081"
-    },
-    {
-      "line": 20601,
-      "owner": "api_onekore_entity_summary",
-      "method": "fetch",
-      "source": "\"SELECT id, name, swift_bic, country, tier FROM crm_institutions WHERE name ILIKE $1 OR swift_bic ILIKE $1 LIMIT $2\"",
-      "reason": "Undeclared CRM schema: crm_institutions.swift_bic and tier require owner-provided mapping/types",
-      "plan": "CRM_20601"
-    },
-    {
       "line": 20744,
       "owner": "api_onekore_sync_payments",
       "method": "execute",
       "source": "\"\"\"INSERT INTO crm_payments (payment_id, amount, currency, status,\n                           beneficiary_ref, reference, payment_date, notes, created_at)\n                           VALUES ($1,$2,$3,$4,$5,$6,$7,$8,NOW())\n                           ON CONFLICT (payment_id) DO UPDATE SET\n                           status=EXCLUDED.status, amount=EXCLUDED.amount\"\"\"",
-      "reason": "Undeclared legacy CRM payment schema: payment_id, beneficiary_ref, reference, payment_date require owner-provided mapping/types and unique key",
+      "reason": "Owner mapping decisions pending (CRM_SQL_MAPPING_REVIEW.md D5): legacy payment_id identity key, beneficiary_ref resolution, reference/payment_date/notes targets and conflict update policy for crm.crm_payments",
       "plan": "CRM_20744"
-    },
-    {
-      "line": 20905,
-      "owner": "api_sync_full_registry",
-      "method": "fetch",
-      "source": "\"\"\"SELECT id, instrument_name, bank_name, country_name,\n                                  currency, face_value_usd, maturity_date, isin,\n                                  status, created_at, is_archived\n                             FROM public.ncd_issuances\"\"\"",
-      "reason": "External public.ncd_issuances SQL Server database/schema and column contract must be supplied",
-      "plan": "CRM_20905"
     }
   ],
   "archived": [

@@ -191,6 +191,30 @@ class ProductionDataAuthorityRegistry:
             if e.migration_required and e.current_authority != e.target_authority
         ]
 
+    def storage_readiness(self) -> Dict[str, Any]:
+        blockers = []
+        exceptions = []
+        seen = set()
+        if not self.entries:
+            blockers.append({"domain": None, "reason": "STORAGE_REGISTRY_EMPTY"})
+        for entry in self.entries:
+            if not entry.domain or entry.domain in seen:
+                blockers.append({"domain": entry.domain, "reason": "INVALID_OR_DUPLICATE_DOMAIN"})
+            seen.add(entry.domain)
+            if entry.target_authority in ("", "UNKNOWN"):
+                blockers.append({"domain": entry.domain, "reason": "STORAGE_TARGET_UNSPECIFIED"})
+                continue
+            if not entry.target_authority.startswith("SQL:"):
+                exceptions.append({"domain": entry.domain, "targetAuthority": entry.target_authority})
+            if entry.migration_required or entry.current_authority != entry.target_authority:
+                blockers.append({"domain": entry.domain, "reason": "STORAGE_MIGRATION_OUTSTANDING",
+                                 "currentAuthority": entry.current_authority,
+                                 "targetAuthority": entry.target_authority})
+        return {"declarationsAligned": not blockers, "defaultTarget": "AZURE_SQL",
+                "configHash": self.config_hash, "blockers": blockers,
+                "explicitExceptions": exceptions, "runtimeVerified": False,
+                "scope": "DECLARED_AUTHORITY_DOMAINS"}
+
     def as_dict(self) -> Dict[str, Any]:
         return {
             "configHash": self.config_hash,

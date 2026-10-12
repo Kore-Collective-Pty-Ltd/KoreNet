@@ -2,9 +2,11 @@ SET XACT_ABORT ON;
 
 BEGIN TRANSACTION;
 
-IF OBJECT_ID(N'dbo.crm_pnr_go_live_state', N'U') IS NULL
+IF SCHEMA_ID(N'crm') IS NULL EXEC(N'CREATE SCHEMA crm');
+
+IF OBJECT_ID(N'crm.crm_pnr_go_live_state', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_pnr_go_live_state] (
+CREATE TABLE crm.[crm_pnr_go_live_state] (
     id SMALLINT PRIMARY KEY,
     go_live_status NVARCHAR(MAX) NOT NULL,
     correlation_id NVARCHAR(MAX),
@@ -14,9 +16,9 @@ CREATE TABLE dbo.[crm_pnr_go_live_state] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_contacts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_contacts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_contacts] (
+CREATE TABLE crm.[crm_contacts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name NVARCHAR(MAX) NOT NULL,
     email NVARCHAR(MAX),
@@ -31,9 +33,9 @@ CREATE TABLE dbo.[crm_contacts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_beneficiaries', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_beneficiaries', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_beneficiaries] (
+CREATE TABLE crm.[crm_beneficiaries] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     beneficiary_id NVARCHAR(200) UNIQUE NOT NULL,
     contact_id UNIQUEIDENTIFIER,
@@ -89,9 +91,9 @@ CREATE TABLE dbo.[crm_beneficiaries] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_accounts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_accounts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_accounts] (
+CREATE TABLE crm.[crm_accounts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     beneficiary_id UNIQUEIDENTIFIER,
     account_number NVARCHAR(MAX) NOT NULL,
@@ -107,9 +109,9 @@ CREATE TABLE dbo.[crm_accounts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_bank_entities', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_bank_entities', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_bank_entities] (
+CREATE TABLE crm.[crm_bank_entities] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name NVARCHAR(MAX) NOT NULL,
     short_name NVARCHAR(MAX),
@@ -131,9 +133,9 @@ CREATE TABLE dbo.[crm_bank_entities] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_institutions', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_institutions', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_institutions] (
+CREATE TABLE crm.[crm_institutions] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name NVARCHAR(MAX) NOT NULL,
     institution_type NVARCHAR(MAX) DEFAULT 'CENTRAL_BANK',
@@ -147,9 +149,9 @@ CREATE TABLE dbo.[crm_institutions] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_corridor_links', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_corridor_links', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_corridor_links] (
+CREATE TABLE crm.[crm_corridor_links] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     corridor_id NVARCHAR(200) UNIQUE NOT NULL,
     source_region NVARCHAR(MAX) NOT NULL,
@@ -166,9 +168,9 @@ CREATE TABLE dbo.[crm_corridor_links] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_instruments', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_instruments', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_instruments] (
+CREATE TABLE crm.[crm_instruments] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     instrument_id NVARCHAR(200) UNIQUE NOT NULL,
     name NVARCHAR(MAX) NOT NULL,
@@ -226,9 +228,9 @@ CREATE TABLE dbo.[crm_instruments] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_payments', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_payments', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_payments] (
+CREATE TABLE crm.[crm_payments] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     payment_ref NVARCHAR(200) UNIQUE NOT NULL,
     beneficiary_id UNIQUEIDENTIFIER NOT NULL,
@@ -257,9 +259,9 @@ CREATE TABLE dbo.[crm_payments] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_pipeline_stages', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_pipeline_stages', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_pipeline_stages] (
+CREATE TABLE crm.[crm_pipeline_stages] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     name NVARCHAR(MAX) NOT NULL,
     position INTEGER NOT NULL DEFAULT 0,
@@ -269,9 +271,9 @@ CREATE TABLE dbo.[crm_pipeline_stages] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_pipeline_deals', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_pipeline_deals', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_pipeline_deals] (
+CREATE TABLE crm.[crm_pipeline_deals] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     deal_ref NVARCHAR(200) UNIQUE NOT NULL,
     title NVARCHAR(MAX) NOT NULL,
@@ -290,9 +292,9 @@ CREATE TABLE dbo.[crm_pipeline_deals] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_revenue_records', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_revenue_records', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_revenue_records] (
+CREATE TABLE crm.[crm_revenue_records] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     revenue_ref NVARCHAR(200) UNIQUE NOT NULL,
     deal_id UNIQUEIDENTIFIER,
@@ -310,9 +312,9 @@ CREATE TABLE dbo.[crm_revenue_records] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_essl_records', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_essl_records', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_essl_records] (
+CREATE TABLE crm.[crm_essl_records] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     essl_ref NVARCHAR(200) UNIQUE NOT NULL,
     instrument_id UNIQUEIDENTIFIER,
@@ -332,9 +334,9 @@ CREATE TABLE dbo.[crm_essl_records] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_liquidity_positions', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_liquidity_positions', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_liquidity_positions] (
+CREATE TABLE crm.[crm_liquidity_positions] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     position_ref NVARCHAR(200) UNIQUE NOT NULL,
     bank_entity_id UNIQUEIDENTIFIER,
@@ -353,9 +355,9 @@ CREATE TABLE dbo.[crm_liquidity_positions] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_m365_users', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_m365_users', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_m365_users] (
+CREATE TABLE crm.[crm_m365_users] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     m365_user_id NVARCHAR(200) UNIQUE NOT NULL,
     display_name NVARCHAR(MAX),
@@ -369,9 +371,9 @@ CREATE TABLE dbo.[crm_m365_users] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_m365_sync_log', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_m365_sync_log', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_m365_sync_log] (
+CREATE TABLE crm.[crm_m365_sync_log] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     sync_type NVARCHAR(MAX) NOT NULL,
     status NVARCHAR(MAX) DEFAULT 'OK',
@@ -382,9 +384,9 @@ CREATE TABLE dbo.[crm_m365_sync_log] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_payroll_employees', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_payroll_employees', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_payroll_employees] (
+CREATE TABLE crm.[crm_payroll_employees] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     employee_id NVARCHAR(200) UNIQUE NOT NULL,
     full_name NVARCHAR(MAX) NOT NULL,
@@ -416,9 +418,9 @@ CREATE TABLE dbo.[crm_payroll_employees] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_emergency_payroll_cases', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_emergency_payroll_cases', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_emergency_payroll_cases] (
+CREATE TABLE crm.[crm_emergency_payroll_cases] (
     case_id NVARCHAR(200) PRIMARY KEY,
     ticket_id NVARCHAR(200) UNIQUE NOT NULL,
     correlation_id NVARCHAR(MAX),
@@ -429,9 +431,9 @@ CREATE TABLE dbo.[crm_emergency_payroll_cases] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_payroll_runs', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_payroll_runs', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_payroll_runs] (
+CREATE TABLE crm.[crm_payroll_runs] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     run_ref NVARCHAR(200) UNIQUE NOT NULL,
     period_label NVARCHAR(MAX) NOT NULL,
@@ -446,9 +448,9 @@ CREATE TABLE dbo.[crm_payroll_runs] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_benefit_schemes', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_benefit_schemes', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_benefit_schemes] (
+CREATE TABLE crm.[crm_benefit_schemes] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     scheme_code NVARCHAR(200) UNIQUE NOT NULL,
     name NVARCHAR(MAX) NOT NULL,
@@ -465,9 +467,9 @@ CREATE TABLE dbo.[crm_benefit_schemes] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_employee_benefits', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_employee_benefits', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_employee_benefits] (
+CREATE TABLE crm.[crm_employee_benefits] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     employee_id NVARCHAR(200) NOT NULL,
     scheme_code NVARCHAR(200) NOT NULL,
@@ -479,9 +481,9 @@ CREATE TABLE dbo.[crm_employee_benefits] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_card_loads', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_card_loads', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_card_loads] (
+CREATE TABLE crm.[crm_card_loads] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     load_ref NVARCHAR(200) UNIQUE NOT NULL,
     employee_id NVARCHAR(MAX) NOT NULL,
@@ -512,9 +514,9 @@ CREATE TABLE dbo.[crm_card_loads] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_cases', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_cases', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_cases] (
+CREATE TABLE crm.[crm_cases] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     reference NVARCHAR(200) UNIQUE NOT NULL,
     kind NVARCHAR(MAX) NOT NULL DEFAULT 'CASE',
@@ -542,9 +544,9 @@ CREATE TABLE dbo.[crm_cases] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_case_events', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_case_events', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_case_events] (
+CREATE TABLE crm.[crm_case_events] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     case_id UNIQUEIDENTIFIER NOT NULL,
     event_type NVARCHAR(MAX) NOT NULL,
@@ -555,9 +557,9 @@ CREATE TABLE dbo.[crm_case_events] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_cards', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_cards', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_cards] (
+CREATE TABLE crm.[crm_cards] (
     billing_address NVARCHAR(MAX),
     billing_city NVARCHAR(MAX),
     billing_postcode NVARCHAR(MAX),
@@ -593,9 +595,9 @@ CREATE TABLE dbo.[crm_cards] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_card_fund_settlements', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_card_fund_settlements', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_card_fund_settlements] (
+CREATE TABLE crm.[crm_card_fund_settlements] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     uetr NVARCHAR(200) UNIQUE NOT NULL,
     settlement_ref NVARCHAR(200) UNIQUE NOT NULL,
@@ -624,9 +626,9 @@ CREATE TABLE dbo.[crm_card_fund_settlements] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_banking_accounts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_banking_accounts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_banking_accounts] (
+CREATE TABLE crm.[crm_banking_accounts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     account_number NVARCHAR(MAX) NOT NULL,
     iban NVARCHAR(MAX),
@@ -644,9 +646,9 @@ CREATE TABLE dbo.[crm_banking_accounts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_treasuries', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_treasuries', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_treasuries] (
+CREATE TABLE crm.[crm_treasuries] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     treasury_id NVARCHAR(200) UNIQUE DEFAULT 'TREAS-' + CAST(NEWID() AS NVARCHAR(MAX)),
     name NVARCHAR(MAX) NOT NULL,
@@ -663,9 +665,9 @@ CREATE TABLE dbo.[crm_treasuries] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_rails', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_rails', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_rails] (
+CREATE TABLE crm.[crm_rails] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     rail_id NVARCHAR(200) UNIQUE DEFAULT 'RAIL-' + CAST(NEWID() AS NVARCHAR(MAX)),
     name NVARCHAR(MAX) NOT NULL,
@@ -683,9 +685,9 @@ CREATE TABLE dbo.[crm_rails] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_toggles', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_toggles', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_toggles] (
+CREATE TABLE crm.[crm_toggles] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     toggle_key NVARCHAR(200) UNIQUE NOT NULL,
     name NVARCHAR(MAX),
@@ -698,9 +700,9 @@ CREATE TABLE dbo.[crm_toggles] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_vaults', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_vaults', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_vaults] (
+CREATE TABLE crm.[crm_vaults] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     vault_id NVARCHAR(200) UNIQUE DEFAULT 'VLT-' + CAST(NEWID() AS NVARCHAR(MAX)),
     name NVARCHAR(MAX) NOT NULL,
@@ -718,9 +720,9 @@ CREATE TABLE dbo.[crm_vaults] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_wallets', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_wallets', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_wallets] (
+CREATE TABLE crm.[crm_wallets] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     wallet_address NVARCHAR(200) UNIQUE,
     wallet_type NVARCHAR(MAX) DEFAULT 'CRYPTO',
@@ -735,9 +737,9 @@ CREATE TABLE dbo.[crm_wallets] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_overdrafts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_overdrafts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_overdrafts] (
+CREATE TABLE crm.[crm_overdrafts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     overdraft_ref NVARCHAR(200) UNIQUE DEFAULT 'OD-' + CAST(NEWID() AS NVARCHAR(MAX)),
     beneficiary_id NVARCHAR(MAX),
@@ -757,9 +759,9 @@ CREATE TABLE dbo.[crm_overdrafts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_crypto_transactions', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_crypto_transactions', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_crypto_transactions] (
+CREATE TABLE crm.[crm_crypto_transactions] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     tx_hash NVARCHAR(200) UNIQUE,
     tx_type NVARCHAR(MAX) NOT NULL,
@@ -782,9 +784,9 @@ CREATE TABLE dbo.[crm_crypto_transactions] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_nostro_accounts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_nostro_accounts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_nostro_accounts] (
+CREATE TABLE crm.[crm_nostro_accounts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     nostro_ref NVARCHAR(200) UNIQUE NOT NULL,
     account_number NVARCHAR(MAX) NOT NULL,
@@ -805,9 +807,9 @@ CREATE TABLE dbo.[crm_nostro_accounts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_vostro_accounts', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_vostro_accounts', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_vostro_accounts] (
+CREATE TABLE crm.[crm_vostro_accounts] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     vostro_ref NVARCHAR(200) UNIQUE NOT NULL,
     account_number NVARCHAR(MAX) NOT NULL,
@@ -828,9 +830,9 @@ CREATE TABLE dbo.[crm_vostro_accounts] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_institution_branches', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_institution_branches', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_institution_branches] (
+CREATE TABLE crm.[crm_institution_branches] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     institution_id UNIQUEIDENTIFIER NOT NULL,
     branch_name NVARCHAR(MAX) NOT NULL,
@@ -845,9 +847,9 @@ CREATE TABLE dbo.[crm_institution_branches] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_enterprise_sovereign_ncd', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_enterprise_sovereign_ncd', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_enterprise_sovereign_ncd] (
+CREATE TABLE crm.[crm_enterprise_sovereign_ncd] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     instrument_id NVARCHAR(200) UNIQUE NOT NULL,
     instrument_type NVARCHAR(MAX) NOT NULL DEFAULT 'ENTERPRISE_SOVEREIGN_NCD',
@@ -934,9 +936,9 @@ CREATE TABLE dbo.[crm_enterprise_sovereign_ncd] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_payroll_mt199_log', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_payroll_mt199_log', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_payroll_mt199_log] (
+CREATE TABLE crm.[crm_payroll_mt199_log] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     run_ref NVARCHAR(MAX) NOT NULL,
     employee_id NVARCHAR(MAX) NOT NULL,
@@ -957,9 +959,9 @@ CREATE TABLE dbo.[crm_payroll_mt199_log] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_payroll_settings', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_payroll_settings', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_payroll_settings] (
+CREATE TABLE crm.[crm_payroll_settings] (
     id UNIQUEIDENTIFIER PRIMARY KEY DEFAULT NEWID(),
     config_key NVARCHAR(200) UNIQUE NOT NULL,
     config_value NVARCHAR(MAX) NOT NULL,
@@ -968,9 +970,9 @@ CREATE TABLE dbo.[crm_payroll_settings] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_schema_migrations', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_schema_migrations', N'U') IS NULL
 BEGIN
-CREATE TABLE dbo.[crm_schema_migrations] (
+CREATE TABLE crm.[crm_schema_migrations] (
     id BIGINT PRIMARY KEY IDENTITY(1, 1),
     batch NVARCHAR(MAX) NOT NULL,
     stmt_index INTEGER NOT NULL,
@@ -981,8 +983,8 @@ CREATE TABLE dbo.[crm_schema_migrations] (
 );
 END;
 
-IF OBJECT_ID(N'dbo.crm_sql_schema_versions', N'U') IS NULL CREATE TABLE dbo.crm_sql_schema_versions (version nvarchar(128) NOT NULL PRIMARY KEY, applied_at datetimeoffset(6) NOT NULL DEFAULT SYSUTCDATETIME());
+IF OBJECT_ID(N'crm.crm_sql_schema_versions', N'U') IS NULL CREATE TABLE crm.crm_sql_schema_versions (version nvarchar(128) NOT NULL PRIMARY KEY, applied_at datetimeoffset(6) NOT NULL DEFAULT SYSUTCDATETIME());
 
-IF NOT EXISTS (SELECT 1 FROM dbo.crm_sql_schema_versions WHERE version=N'crm-main-sqlserver-v1') INSERT INTO dbo.crm_sql_schema_versions(version) VALUES(N'crm-main-sqlserver-v1');
+IF NOT EXISTS (SELECT 1 FROM crm.crm_sql_schema_versions WHERE version=N'crm-main-sqlserver-v1') INSERT INTO crm.crm_sql_schema_versions(version) VALUES(N'crm-main-sqlserver-v1');
 
 COMMIT TRANSACTION;

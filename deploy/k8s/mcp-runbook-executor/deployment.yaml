@@ -49,7 +49,7 @@ spec:
           # RUNBOOK_EXECUTOR_DEFER_PHASE0 is unset (this manifest) and defers
           # Phase-0 artifact construction only when that env is "true"
           # (deployment.deferred.yaml). Includes the institutional-wallet dispatch.
-          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c1ed569369d284ec4a8af25c9590878784adc5f2a18bd55a1b69a7ef66440f05"
+          image: "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:2be164dc12148bc3e84cf8165f598853d74d9297bcac899e1d79b0b621e34177"
           imagePullPolicy: Always
 
           ports:
@@ -232,11 +232,19 @@ spec:
                   name: runbook-executor-fnb-r1-qa
                   key: auth-code
                   optional: true
+            - name: EXECUTOR_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-sql
+                  key: EXECUTOR_SQL_CONNECTION_STRING
+            - name: EXECUTOR_SQL_DATABASE
+              value: KoreNetProd
             - name: KORENET_PG_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: mcp-postgres-db
                   key: POSTGRES_CONNECTION_STRING
+                  optional: true
             # Required non-secret, versioned Key Vault key URI. Populate the
             # ConfigMap from phase0-runbook-executor.bicep output
             # receiptSigningKeyId. Missing config blocks pod startup.
@@ -373,6 +381,9 @@ spec:
               readOnly: true
             - name: sovereign-evidence
               mountPath: /var/lib/runbook-executor/evidence
+            - name: runbook-executor-sql-kv
+              mountPath: /mnt/runbook-executor-sql
+              readOnly: true
             - name: runbook-executor-kv
               mountPath: /mnt/runbook-executor-kv
               readOnly: true
@@ -414,6 +425,12 @@ spec:
               # STD-BANK-LEDGER-BALANCE-ZAR exists, switch this to the comprehensive
               # korenet-life-ladder SPC to activate the full four-secret sync.
               secretProviderClass: runbook-executor-governance
+        - name: runbook-executor-sql-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-sql
 
       topologySpreadConstraints:
         - maxSkew: 1

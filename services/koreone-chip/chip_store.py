@@ -1,7 +1,7 @@
 """KoreOne chip event store, repository & event publishing.
 
 Same substrate as korecard-issuing and the other sovereign-stack verticals:
-in-memory by default; PostgreSQL ``chip_events`` when KORENET_PG_CONNECTION_STRING
+in-memory by default; SQL Server ``dbo.chip_events`` when KORENET_SQL_CONNECTION_STRING
 is present. Optimistic concurrency on version. Every event is published to Service
 Bus (best-effort, default topic ``korenet-card-events`` so chip events fan into the
 existing card event stream) and always logged as a canonical envelope on stdout
@@ -13,12 +13,15 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
+from contextlib import contextmanager
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional, TypeVar
 
 from chip_domain import ChipError, DomainEvent
+import chip_domain
 
 _log = logging.getLogger("koreone-chip")
 if not _log.handlers:
@@ -27,49 +30,37 @@ if not _log.handlers:
 SERVICE = "koreone-chip"
 T = TypeVar("T")
 
-# .NET/semicolon connection-string key -> libpq conninfo key. The shared
-# korenet-secrets DSN is stored in .NET format (Host=;Database=;Username=;...),
-# which psycopg3 cannot parse. libpq URIs (postgres://) pass through unchanged.
-_NET_TO_LIBPQ = {
-    "host": "host", "server": "host", "data source": "host",
-    "port": "port",
-    "database": "dbname", "initial catalog": "dbname",
-    "username": "user", "user id": "user", "userid": "user", "uid": "user", "user": "user",
-    "password": "password", "pwd": "password",
-    "ssl mode": "sslmode", "sslmode": "sslmode",
-}
-
-
 def normalize_dsn(dsn: str) -> str:
-    """Return a psycopg-compatible conninfo string.
-
-    Passes libpq URIs (postgres://, postgresql://) through unchanged; converts a
-    .NET/semicolon connection string into libpq keyword/value form. Fail-closed:
-    an unrecognised/empty DSN is returned unchanged for psycopg to reject loudly.
-    """
-    s = (dsn or "").strip()
-    if not s or s.lower().startswith(("postgres://", "postgresql://")):
-        return s
-    if ";" not in s and "=" in s and s.split("=", 1)[0].strip().lower() in ("host", "dbname"):
-        return s  # already libpq keyword/value form
-    if ";" not in s:
-        return s  # not a .NET string; let psycopg decide
-    parts: Dict[str, str] = {}
-    for seg in s.split(";"):
-        seg = seg.strip()
-        if not seg or "=" not in seg:
-            continue
-        raw_key, val = seg.split("=", 1)
-        libpq_key = _NET_TO_LIBPQ.get(raw_key.strip().lower())
-        if not libpq_key:
-            continue
-        val = val.strip()
-        if libpq_key == "sslmode":
-            val = val.lower()
-        parts[libpq_key] = val
-    if not parts.get("host") or not parts.get("dbname"):
-        return s  # not enough to build a DSN; return as-is so psycopg errors clearly
-    return " ".join(f"{k}={v}" for k, v in parts.items())
+    """Accept only SQL Server ODBC configuration, preserving braced values."""
+    value = (dsn or "").strip()
+    if not value or value.lower().startswith(("postgres://", "postgresql://")):
+        raise ValueError("A SQL Server ODBC connection string is required")
+    aliases = {"data source": "server", "initial catalog": "database",
+               "user id": "uid", "username": "uid", "password": "pwd"}
+    options = {}
+    pattern = re.compile(r"\s*([^;=]+?)\s*=\s*(\{(?:[^}]|}})*\}|[^;{}]*)(?:;|$)")
+    position = 0
+    while position < len(value):
+        match = pattern.match(value, position)
+        if match is None:
+            raise ValueError("Malformed SQL Server connection string")
+        key = aliases.get(match[1].lower(), match[1].lower())
+        if key in options or key in {"host", "port", "dbname", "sslmode", "ssl mode"}:
+            raise ValueError("Duplicate or PostgreSQL connection option")
+        options[key] = match[2].strip()
+        position = match.end()
+    for key, allowed, default in (
+        ("driver", {"odbc driver 18 for sql server"}, "{ODBC Driver 18 for SQL Server}"),
+        ("encrypt", {"yes", "true", "mandatory", "strict"}, "yes"),
+        ("trustservercertificate", {"no", "false"}, "no"),
+    ):
+        option = options.get(key, default)
+        if option.strip("{}").lower() not in allowed:
+            raise ValueError("Unsafe SQL Server connection option")
+        options[key] = {"true": "yes", "false": "no"}.get(option.strip("{}").lower(), option)
+    if not options.get("server") or not options.get("database"):
+        raise ValueError("Explicit SQL Server and database are required")
+    return ";".join(f"{key}={option}" for key, option in options.items()) + ";"
 
 
 class ConcurrencyError(ChipError):
@@ -80,68 +71,129 @@ class EventStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._streams: Dict[str, List[DomainEvent]] = {}
-        raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
-        self._pg_dsn = normalize_dsn(raw) or None
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
-
-    def _init_pg(self) -> None:
+        raw = (os.getenv("KORENET_SQL_CONNECTION_STRING") or os.getenv("SQL_CONNECTION_STRING") or "").strip()
+        if not raw and os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
+            emit_error("infrastructure", "SQL_CONFIG_REQUIRED", "Legacy database configuration rejected",
+                       correlation_id="startup")
+            raise ChipError("Legacy PostgreSQL configuration must be replaced with SQL Server")
         try:
-            import psycopg  # type: ignore
+            self._sql_dsn = normalize_dsn(raw) if raw else None
+        except ValueError as exc:
+            emit_error("infrastructure", "SQL_CONFIG_INVALID", "SQL Server configuration rejected",
+                       correlation_id="startup")
+            raise ChipError("Invalid SQL Server chip configuration") from exc
+        if self._sql_dsn:
+            with self._connection("startup") as conn:
+                cur = conn.cursor()
+                try:
+                    cur.execute("SELECT TOP (0) aggregate_id, version, event_id, envelope FROM dbo.chip_events")
+                finally:
+                    cur.close()
 
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute(
-                    """CREATE TABLE IF NOT EXISTS chip_events (
-                           aggregate_id TEXT NOT NULL, version INTEGER NOT NULL,
-                           event_id TEXT NOT NULL, event_type TEXT NOT NULL,
-                           correlation_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL,
-                           envelope JSONB NOT NULL,
-                           PRIMARY KEY (aggregate_id, version))""")
-                conn.commit()
-            self._pg_ready = True
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup")
+    @contextmanager
+    def _connection(self, correlation_id: str):
+        conn = None
+        try:
+            import pyodbc
+
+            conn = pyodbc.connect(self._sql_dsn, autocommit=False, timeout=15)
+            conn.timeout = 15
+            yield conn
+        except ConcurrencyError:
+            raise
+        except Exception as exc:
+            emit_error("infrastructure", "SQL_STORE_FAILED", type(exc).__name__,
+                       correlation_id=correlation_id)
+            raise ChipError("SQL Server chip store unavailable") from exc
+        finally:
+            if conn is not None:
+                try:
+                    conn.rollback()
+                finally:
+                    conn.close()
 
     def append(self, aggregate_id: str, expected_version: int,
                events: List[DomainEvent]) -> None:
         if not events:
             return
+        if any(event.aggregate_id != aggregate_id for event in events):
+            raise ChipError("Event aggregate identity mismatch")
         with self._lock:
+            if self._sql_dsn:
+                self._persist_sql(aggregate_id, expected_version, events)
+                return
             stream = self._streams.setdefault(aggregate_id, [])
             if len(stream) != expected_version:
                 raise ConcurrencyError(
                     f"stale version for {aggregate_id}: expected {expected_version}, "
                     f"store has {len(stream)}")
             stream.extend(events)
-            if self._pg_ready:
-                self._persist_pg(aggregate_id, expected_version, events)
 
     def load(self, aggregate_id: str) -> List[DomainEvent]:
         with self._lock:
+            if self._sql_dsn:
+                with self._connection("chip-load") as conn:
+                    cur = conn.cursor()
+                    try:
+                        cur.execute("SELECT version, envelope FROM dbo.chip_events WHERE aggregate_id = ? ORDER BY version", (aggregate_id,))
+                        rows = cur.fetchall()
+                        events = []
+                        for version, envelope in rows:
+                            if version != len(events) + 1:
+                                raise ChipError("Chip event version gap")
+                            event = _decode_event(envelope)
+                            if event.aggregate_id != aggregate_id:
+                                raise ChipError("Stored chip identity mismatch")
+                            events.append(event)
+                        return events
+                    finally:
+                        cur.close()
             return list(self._streams.get(aggregate_id, []))
 
     def all_ids(self) -> List[str]:
         with self._lock:
+            if self._sql_dsn:
+                with self._connection("chip-list") as conn:
+                    cur = conn.cursor()
+                    try:
+                        cur.execute("SELECT DISTINCT aggregate_id FROM dbo.chip_events ORDER BY aggregate_id")
+                        return [row[0] for row in cur.fetchall()]
+                    finally:
+                        cur.close()
             return list(self._streams.keys())
 
-    def _persist_pg(self, aggregate_id: str, base_version: int,
+    def _persist_sql(self, aggregate_id: str, base_version: int,
                     events: List[DomainEvent]) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
+        with self._connection(events[0].correlation_id) as conn:
+            cur = conn.cursor()
+            try:
+                cur.execute("SELECT COALESCE(MAX(version), 0) FROM dbo.chip_events WITH (UPDLOCK, HOLDLOCK) WHERE aggregate_id = ?", (aggregate_id,))
+                if cur.fetchone()[0] != base_version:
+                    raise ConcurrencyError("Stale chip stream version")
                 for i, evt in enumerate(events):
-                    conn.execute(
-                        """INSERT INTO chip_events (aggregate_id, version, event_id,
+                    cur.execute(
+                        """INSERT INTO dbo.chip_events (aggregate_id, version, event_id,
                                event_type, correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
                         (aggregate_id, base_version + i + 1, evt.event_id, evt.event_type,
-                         evt.correlation_id, evt.occurred_at, json.dumps(evt.envelope())))
+                         evt.correlation_id, evt.occurred_at.isoformat(), json.dumps(evt.envelope())))
                 conn.commit()
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_APPEND_FAILED", str(exc),
-                       correlation_id=events[0].correlation_id)
+            finally:
+                cur.close()
+
+
+def _decode_event(raw: str) -> DomainEvent:
+    envelope = json.loads(raw)
+    for name in chip_domain.__all__:
+        event_class = getattr(chip_domain, name)
+        if isinstance(event_class, type) and issubclass(event_class, DomainEvent):
+            if event_class("", "").event_type == envelope["eventType"]:
+                return event_class(
+                    aggregate_id=envelope["aggregateId"], correlation_id=envelope["correlationId"],
+                    event_id=envelope["eventId"], occurred_at=datetime.fromisoformat(envelope["occurredAt"]),
+                    **envelope["payload"],
+                )
+    raise ChipError("Unknown stored chip event type")
 
 
 class Repository:

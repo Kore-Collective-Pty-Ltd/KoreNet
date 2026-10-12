@@ -8,7 +8,9 @@ audiences on that page:
     so per-operator deals scoping is preserved.
   * tenant   — users whose UPN has been explicitly linked to a tenant via
     ``KORENET_PORTAL_M365_TENANT_MAP`` (JSON ``{"upn": "tenant_id"}`` or
-    ``upn=tenant_id`` pairs separated by commas/semicolons).
+    ``upn=tenant_id`` pairs separated by commas/semicolons). Fleet-staff
+    UPNs (operator domains) may also sign in as the tenant resolved from
+    the request Host header — staff can work any tenant subdomain.
 
 Mirrors the hardened flow in ``services/shared/korenet_auth.py``:
 
@@ -225,6 +227,13 @@ def _m365_tenant_map() -> dict[str, str]:
 # ── Identity mapping ─────────────────────────────────────────────────────────
 
 
+def _is_fleet_upn(upn: str) -> bool:
+    from app.portal_operators import FLEET_OPERATOR_DOMAINS, normalize_email
+
+    domain = normalize_email(upn).rsplit("@", 1)[-1]
+    return domain in FLEET_OPERATOR_DOMAINS
+
+
 def _operator_session_for(upn: str, display_name: str) -> Optional[dict]:
     """Map an M365 UPN to a portal-operator session payload.
 
@@ -258,7 +267,26 @@ def _operator_session_for(upn: str, display_name: str) -> Optional[dict]:
 def _tenant_session_for(upn: str, tenants: dict) -> Optional[dict]:
     tenant_id = _m365_tenant_map().get((upn or "").strip().lower())
     if tenant_id and tenant_id in tenants:
-        return {"tenant_id": tenant_id, "auth_method": "m365"}
+        return {"tenant_id": tenant_id, "auth_method": "m365", "m365_upn": upn}
+    return None
+
+
+def _tenant_session_for_request(
+    upn: str, host: Optional[str], tenants: dict, resolve_tenant
+) -> Optional[dict]:
+    """Resolve a tenant-audience M365 sign-in to a tenant session.
+
+    An explicit ``KORENET_PORTAL_M365_TENANT_MAP`` entry wins. Otherwise a
+    fleet-staff UPN signs in as the tenant the request Host resolves to —
+    staff working absa.korenet.cloud land in the absa tenant context.
+    """
+    session = _tenant_session_for(upn, tenants)
+    if session:
+        return session
+    if resolve_tenant and _is_fleet_upn(upn):
+        slug = resolve_tenant(host)
+        if slug in tenants:
+            return {"tenant_id": slug, "auth_method": "m365", "m365_upn": upn}
     return None
 
 
@@ -311,8 +339,12 @@ def _finalize_interstitial(finalize_url: str) -> HTMLResponse:
 # ── Routes ───────────────────────────────────────────────────────────────────
 
 
-def init(app: FastAPI, *, tenants: dict) -> None:
-    """Register the M365 sign-in routes on the portal app."""
+def init(app: FastAPI, *, tenants: dict, resolve_tenant=None) -> None:
+    """Register the M365 sign-in routes on the portal app.
+
+    ``resolve_tenant(host) -> tenant_slug`` lets a fleet-staff M365 UPN take
+    the tenant context of whichever portal host they signed in on.
+    """
 
     @app.get("/signin/m365")
     def m365_signin(request: Request, audience: str = "operator", next: str = ""):
@@ -379,7 +411,10 @@ def init(app: FastAPI, *, tenants: dict) -> None:
         audience = record.get("audience", "operator")
         next_url = _safe_next(record.get("next", ""))
         if audience == "tenant":
-            session_payload = _tenant_session_for(upn, tenants)
+            host = request.headers.get("x-forwarded-host") or request.headers.get("host")
+            session_payload = _tenant_session_for_request(
+                upn, host, tenants, resolve_tenant
+            )
             if not session_payload:
                 log.warning("M365 tenant sign-in rejected — no tenant map for %s", upn)
                 return _signin_error("No tenant is linked to this Microsoft account")

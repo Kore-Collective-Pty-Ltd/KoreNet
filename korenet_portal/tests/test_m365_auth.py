@@ -114,12 +114,56 @@ def test_tenant_session_requires_mapping(monkeypatch):
         "KORENET_PORTAL_M365_TENANT_MAP", '{"ops@absa.example": "absa"}'
     )
     session = m365_auth._tenant_session_for("Ops@Absa.Example", tenants)
-    assert session == {"tenant_id": "absa", "auth_method": "m365"}
+    assert session == {
+        "tenant_id": "absa",
+        "auth_method": "m365",
+        "m365_upn": "Ops@Absa.Example",
+    }
     # Mapped UPN but unknown tenant id still fails closed.
     monkeypatch.setenv(
         "KORENET_PORTAL_M365_TENANT_MAP", '{"ops@absa.example": "ghost"}'
     )
     assert m365_auth._tenant_session_for("ops@absa.example", tenants) is None
+
+
+def test_tenant_session_for_request_fleet_host_resolution(monkeypatch):
+    """Fleet staff take the tenant of the host they signed in on."""
+    tenants = {"absa": object(), "vector-zulu": object()}
+    monkeypatch.delenv("KORENET_PORTAL_M365_TENANT_MAP", raising=False)
+    resolve = lambda host: "absa" if host == "absa.korenet.cloud" else "vector-zulu"
+
+    # Fleet UPN on a tenant host gets that tenant.
+    session = m365_auth._tenant_session_for_request(
+        "bryan@korenet.cloud", "absa.korenet.cloud", tenants, resolve
+    )
+    assert session["tenant_id"] == "absa"
+    assert session["auth_method"] == "m365"
+    assert session["m365_upn"] == "bryan@korenet.cloud"
+
+    # Non-fleet UPN with no map entry still fails closed.
+    assert (
+        m365_auth._tenant_session_for_request(
+            "ops@absa.example", "absa.korenet.cloud", tenants, resolve
+        )
+        is None
+    )
+
+    # No resolver -> fail closed even for fleet UPNs.
+    assert (
+        m365_auth._tenant_session_for_request(
+            "bryan@korenet.cloud", "absa.korenet.cloud", tenants, None
+        )
+        is None
+    )
+
+    # Explicit map entry wins over host resolution.
+    monkeypatch.setenv(
+        "KORENET_PORTAL_M365_TENANT_MAP", '{"bryan@korenet.cloud": "vector-zulu"}'
+    )
+    session = m365_auth._tenant_session_for_request(
+        "bryan@korenet.cloud", "absa.korenet.cloud", tenants, resolve
+    )
+    assert session["tenant_id"] == "vector-zulu"
 
 
 def test_safe_next_rejects_external():

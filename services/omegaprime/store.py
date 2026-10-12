@@ -390,6 +390,7 @@ class MemoryStore:
                     or (w["status"] == "LEASED"
                         and w["leaseExpiresAt"] is not None
                         and datetime.fromisoformat(w["leaseExpiresAt"]) < now))
+                and w["attempts"] < w["maxAttempts"]
                 and (work_types is None or w["workType"] in work_types)
             ]
             if not candidates:
@@ -941,6 +942,7 @@ class MssqlStore:
                 SELECT TOP 1 WorkItemId FROM prime.WorkItems
                 WHERE (Status='QUEUED'
                        OR (Status='LEASED' AND LeaseExpiresAt < SYSUTCDATETIME()))
+                                    AND Attempts < MaxAttempts
                   {type_filter}
                 ORDER BY Priority ASC, CreatedAt ASC)"""
         rows = self._q(sql, worker_id, lease_seconds, *params)

@@ -78,7 +78,9 @@ spec:
                   key: MICROSOFTGRAPH_CLIENT_SECRET
                   optional: true
             # UPN -> tenant_id map for the tenant-audience M365 sign-in
-            # (JSON {"upn": "tenant_id"}). Empty/absent disables tenant M365.
+            # (JSON {"upn": "tenant_id"}). Optional: fleet-domain staff UPNs
+            # always resolve to the tenant of the host they signed in on;
+            # this map covers explicit non-fleet or pinned assignments.
             - name: KORENET_PORTAL_M365_TENANT_MAP
               valueFrom:
                 configMapKeyRef:

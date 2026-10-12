@@ -1,10 +1,16 @@
 # KoreLend Deposits & Lending (propose-only; no value execution).
 #   az acr build --registry korenetsacr --image korelend-platform:TAG \
 #     --file services/korelend-platform/Dockerfile services
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
+ADD https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb /tmp/packages-microsoft-prod.deb
+RUN dpkg -i /tmp/packages-microsoft-prod.deb \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc \
+    && rm -rf /var/lib/apt/lists/* /tmp/packages-microsoft-prod.deb
 WORKDIR /app
 COPY korelend-platform/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+COPY korelend-platform/sql_event_store.py /app/sql_event_store.py
 ARG CACHEBUST=0
 COPY korelend-platform/money.py korelend-platform/interest.py \
      korelend-platform/underwrite.py korelend-platform/domain.py \

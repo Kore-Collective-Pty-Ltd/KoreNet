@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 
 from port_main_pool import ROOT, make_plan, marked_sql
-from main_overrides import override
+from main_overrides import bind_main_schema, override
 
 
 def main():
@@ -17,11 +17,10 @@ def main():
     catalog = {}
     ported = []
     refused = []
+    # CRM_20744 writes crm_payments; its identity key, beneficiary resolution and
+    # field targets are owner decisions in CRM_SQL_MAPPING_REVIEW.md.
     schema_requirements = {
-        'CRM_5021': 'Undeclared CRM schema: crm_instruments.issue_date requires owner-provided type and migration',
-        'CRM_20601': 'Undeclared CRM schema: crm_institutions.swift_bic and tier require owner-provided mapping/types',
-        'CRM_20744': 'Undeclared legacy CRM payment schema: payment_id, beneficiary_ref, reference, payment_date require owner-provided mapping/types and unique key',
-        'CRM_20905': 'External public.ncd_issuances SQL Server database/schema and column contract must be supplied',
+        'CRM_20744': 'Owner mapping decisions pending (CRM_SQL_MAPPING_REVIEW.md D5): legacy payment_id identity key, beneficiary_ref resolution, reference/payment_date/notes targets and conflict update policy for crm.crm_payments',
     }
     for item in sorted(report['ported'] + report['refused'], key=lambda item: item['line']):
         key = item.get('plan', 'CRM_' + str(item['line']))
@@ -40,6 +39,10 @@ def main():
                 plan, holes = {'sql': sql, 'arrays': arrays, 'holes': []}, []
             else:
                 plan, holes = make_plan(query, owner, assignments)
+            plan = {**plan, 'sql': bind_main_schema(plan['sql'])}
+            for mode in plan['holes']:
+                if 'fragments' in mode:
+                    mode['fragments'] = {name: {**fragment, 'sql': bind_main_schema(fragment['sql'])} for name, fragment in sorted(mode['fragments'].items())}
             catalog[key] = plan
             ported.append({**{name: value for name, value in item.items() if name != 'reason'}, 'plan': key})
         except Exception as exc:
@@ -86,7 +89,7 @@ def main():
         first = owner.body[1] if isinstance(owner.body[0], ast.Expr) and isinstance(owner.body[0].value, ast.Constant) and isinstance(owner.body[0].value.value, str) else owner.body[0]
         updated_lines.insert(first.lineno - 1, ' ' * first.col_offset + f'require_main_owner({owner.name!r})\n')
     source = ''.join(updated_lines)
-    source = source.replace('from main_pool_queries import main_query, refuse_main_query', 'from main_pool_queries import main_query, refuse_main_query, require_main_owner')
+    source = source.replace('from main_pool_queries import main_query, refuse_main_query\n', 'from main_pool_queries import main_query, refuse_main_query, require_main_owner\n')
     ast.parse(source)
     (ROOT / 'app.py').write_text(source, encoding='utf-8', newline='')
     (ROOT / 'main_pool_catalog.json').write_text(json.dumps(catalog, indent=2) + '\n')

@@ -20,7 +20,7 @@ data:
   BANK_API_VERSION: "v1"
   BANK_TLS_MODE: "tls1.2+"
   BANK_MTLS_MODE: "optional"
-  BANK_LEDGER_REFERENCE: "korenet_fabric:public.LedgerEntries"
+  BANK_LEDGER_REFERENCE: "korenet_fabric:dbo.LedgerEntries"
   BANK_SHADOW_LEDGER_REFERENCE: "korenet_fabric:railsync.bank_shadow_ledger"
   BANK_INWARD_CONFIRMATION_URL: "http://inward-confirmation-ingestor.default.svc.cluster.local/api/v1/inward/bank-api/statement"
   BANK_TENANT_REFERENCE: "kore-collective"
@@ -125,11 +125,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -231,11 +237,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -337,11 +349,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -443,11 +461,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -549,11 +573,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -655,11 +685,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -761,11 +797,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -867,11 +909,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -973,11 +1021,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -1079,11 +1133,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -1185,11 +1245,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -1291,11 +1357,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:
@@ -1397,11 +1469,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: bank-ledger-sync-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
                   optional: true
             - name: ICI_WEBHOOK_SECRET
               valueFrom:

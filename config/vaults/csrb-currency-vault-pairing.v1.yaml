@@ -11,13 +11,28 @@ sourceRegisters:
   - csrb-allocation-register.v1.3-amendments.json
   - csrb-allocation-register.v1.4-amendments.json
   - csrb-allocation-register.v1.5-amendments.json
-  seals: v1.0 a7f75809ef8b6337ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / v1.1 bdb07d2f0878ca68ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / 1.1.0 03d4bb0789ddÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / 1.2.0 aa7ab4c99308ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / 1.3.0 dd3e9bda73d4ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / 1.4.0 2dff2aea4babÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
-    / 1.5.0 e7a570a1b734ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¦
+  - csrb-allocation-register.v1.6-amendments.json
+  - csrb-allocation-register.v1.7-amendments.json
+  - csrb-allocation-register.v1.8-amendments.json
+  - csrb-allocation-register.v1.9-amendments.json
+  - csrb-allocation-register.v1.10-amendments.json
+  - csrb-allocation-register.v1.11-amendments.json
+  - csrb-allocation-register.v1.12-amendments.json
+  - csrb-allocation-register.v1.13-amendments.json
+  - csrb-allocation-register.v1.14-amendments.json
+  - csrb-allocation-register.v1.15-amendments.json
+  - csrb-allocation-register.v1.16-amendments.json
+  - csrb-allocation-register.v1.17-amendments.json
+  - csrb-allocation-register.v1.18-amendments.json
+  - csrb-allocation-register.v1.19-amendments.json
+  - csrb-allocation-register.v1.20-amendments.json
+  seals: v1.0 a7f75809ef8b6337… / v1.1 bdb07d2f0878ca68… / 1.1.0 03d4bb0789dd… / 1.2.0
+    aa7ab4c99308… / 1.3.0 dd3e9bda73d4… / 1.4.0 2dff2aea4bab… / 1.5.0 e22fb0f8466b…
+    / 1.6.0 d89df5dc52f9… / 1.7.0 ff233fd48c8d… / 1.8.0 4718134acddd… / 1.9.0 373ed9ec0020…
+    / 1.10.0 e3f5e1828161… / 1.11.0 d14edbecd696… / 1.12.0 12ea10fc0cf2… / 1.13.0
+    11fefc97ab26… / 1.14.0 06ab85ce14eb… / 1.15.0 654afb4d3067… / 1.16.0 5f920462c739…
+    / 1.17.0 785abbebb1ab… / 1.18.0 c8d54d6336dc… / 1.19.0 4418736d909c…
+    / 1.20.0 e5a7cddde3d4…
 governance: Pairing + initialisation declaration only. Nothing executes until RB-CSRB-DISBURSEMENT-001
   binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony.
 executionStage: POST-DISBURSEMENT
@@ -31,25 +46,57 @@ currencyRouting:
     bic: IVESZAJJ
     pairingRef: config/vaults/investec-vault-pairing.yaml
     vaultPrefix: INV-ZAR
-    allocationCount: 101
+    allocationCount: 109
   USD:
     bank: JPMorgan Chase Bank N.A.
     bic: CHASUS33
     pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
     vaultPrefix: JPM-USD
-    allocationCount: 62
+    allocationCount: 99
   GBP:
     bank: Barclays Bank PLC
     bic: BARCGB22
     pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
     vaultPrefix: BRC-GBP
-    allocationCount: 6
+    allocationCount: 9
   EUR:
     bank: ABN AMRO Bank N.V.
     bic: ABNANL2A
     pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
     vaultPrefix: ABN-EUR
-    allocationCount: 16
+    allocationCount: 23
+  CAD:
+    bank: Royal Bank of Canada
+    bic: ROYCCAT2
+    pairingRef: config/vaults/rbc-multi-currency-corridors.yaml
+    vaultPrefix: RBC-CAD
+    allocationCount: 2
+  CHF:
+    bank: UBS Switzerland AG
+    bic: UBSWCHZH
+    pairingRef: config/vaults/ubs-treasury-vault-pairing.yaml
+    vaultPrefix: UBS-CHF
+    allocationCount: 2
+  UGX:
+    bank: Bank of Uganda
+    bic: UGBAUGKA
+    pairingRef: config/vaults/bank-of-uganda-corridor-vault-pairing.yaml
+    vaultPrefix: BOU-UGX
+    allocationCount: 1
+  SAR:
+    bank: The Saudi National Bank
+    bic: NCBKSAJE
+    pairingRef: config/vaults/saudi-national-bank-corridor-vault-pairing.yaml
+    vaultPrefix: SNB-SAR
+    allocationCount: 1
+rtnRouting:
+  source: config/edge-routing/regional-edge-routes.json
+  resolution: bic -> RTN edge node; ONCHAIN legs carry rail=ONCHAIN; UNROUTED legs
+    fail closed in RB-CSRB-DISBURSEMENT-001
+  legStates:
+    ROUTED: 243
+    ON-CHAIN: 3
+    UNROUTED: 1
 cryptoRouting:
   USDT:
     wallet: KORESAFE-KC-USDT-VAULT-001
@@ -65,7 +112,7 @@ cryptoRouting:
   KUSDv2:
     escrowVault: '0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85'
     chainId: 7777
-    allocationCount: 0
+    allocationCount: 1
 sync:
   state: INITIALISED
   eventBusTopics:
@@ -74,20 +121,23 @@ sync:
   idempotent: true
   correlationId: CSRB-VAULT-PAIRING-V11-SYNC
   bucketCounts:
-    EUR: 16
-    USD: 62
-    GBP: 6
-    ZAR: 101
+    EUR: 23
+    USD: 99
+    GBP: 9
+    ZAR: 106
     MERGED: 2
     USDT: 2
-    PENDING: 2
-    CAD: 1
-    SPLIT: 1
-  totalLegs: 192
+    UGX: 1
+    CAD: 2
+    PENDING: 1
+    CHF: 2
+    SAR: 1
+    KUSDv2: 1
+  totalLegs: 247
 pairings:
 - allocationId: ALLOC-001
   beneficiary: ACE Global
-  amount: 15% of the portfolio
+  amount: '1024426245830751'
   currency: EUR
   vaultId: CSRB-EUR-ALLOC-001
   bank: ABN AMRO Bank N.V.
@@ -917,7 +967,7 @@ pairings:
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
 - allocationId: ALLOC-049
-  beneficiary: Fred
+  beneficiary: Fred (Frederick Daniel Hawman)
   amount: '1000000000'
   currency: ZAR
   vaultId: CSRB-ZAR-ALLOC-049
@@ -1224,7 +1274,7 @@ pairings:
     endpoint: https://api-southafricanorth.korenet.cloud
 - allocationId: ALLOC-066
   beneficiary: Benjii Platform
-  amount: BENJII-DETERMINED
+  amount: '60000000000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-066
   bank: JPMorgan Chase Bank N.A.
@@ -1551,7 +1601,7 @@ pairings:
     rail: Fedwire
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-083
-  beneficiary: Funding Africa
+  beneficiary: Quei Capital (PTE) Ltd
   amount: '50000000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-083
@@ -1570,7 +1620,7 @@ pairings:
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-084
   beneficiary: Phidile and Kofi Smith
-  amount: '1000000000'
+  amount: SPLIT-INTO-ALLOC-084-R1+ALLOC-084-R2
   currency: ZAR
   vaultId: CSRB-ZAR-ALLOC-084
   bank: Investec Bank Limited
@@ -1632,11 +1682,10 @@ pairings:
   currency: UGX 150T retained as the local-currency PAID leg of ALLOC-086 under the
     USD-declared/local-paid rule
   vaultId: CSRB-UGX-ALLOC-087
-  state: PAIRED-PENDING-CEREMONY
   bank: Bank of Uganda
   bic: UGBAUGKA
   pairingRef: config/vaults/bank-of-uganda-corridor-vault-pairing.yaml
-  notes: UGX leg corridor opened per owner directive 2026-10-05 (Bank of Uganda)
+  state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
     nodeId: edge-bank-of-uganda-southafricanorth
@@ -1788,7 +1837,7 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: REVOKED-SPLIT-OWNER-DIRECTIVE-20261010
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1824,7 +1873,7 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: REVOKED-SPLIT-OWNER-DIRECTIVE-20261010
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2002,11 +2051,10 @@ pairings:
   amount: '400000000'
   currency: CAD
   vaultId: CSRB-CAD-ALLOC-107
-  state: PAIRED-PENDING-CEREMONY
   bank: Royal Bank of Canada
   bic: ROYCCAT2
   pairingRef: config/vaults/rbc-multi-currency-corridors.yaml
-  notes: CAD corridor RBC per owner directive 2026-10-05
+  state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
     nodeId: edge-rbc-canadacentral
@@ -3104,12 +3152,13 @@ pairings:
     region: south_africa
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
-- allocationId: ALLOC-169-LEG1
+- allocationId: ALLOC-169
   beneficiary: Philip Smith
-  amount: '250000000'
+  amount: '500000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-169
   bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
   rtn:
@@ -3121,19 +3170,6 @@ pairings:
     region: usa
     rail: Fedwire
     endpoint: https://api.korenet.cloud
-  bic: CHASUS33
-- allocationId: ALLOC-169-LEG2
-  beneficiary: Philip Smith
-  amount: '250000000'
-  currency: USDT
-  vaultId: CSRB-USDT-ALLOC-169
-  bank: KoreSafe KC USDT Vault
-  pairingRef: config/vaults/koresafe-kore-collective-usdt-vault.yaml
-  state: PAIRED-PENDING-CEREMONY
-  rtn:
-    rtnState: ON-CHAIN
-    rail: ONCHAIN
-    railRef: KoreSafe KC USDT Vault (multi-chain)
 - allocationId: ALLOC-170
   beneficiary: Kore Collective USDT Vault
   amount: '75000000'
@@ -3276,20 +3312,17 @@ pairings:
   beneficiary: Joy Hughes
   amount: '2000000000'
   currency: USD
-  vaultId: CSRB-USD-ALLOC-178-GS
-  bank: Goldman Sachs Bank USA
-  bic: GSLTUS33
-  pairingRef: config/vaults/goldman-sachs-treasury-vault-pairing.yaml
-  custodianEntity: 5066060 Manitoba Ltd.
-  accountName: 5066060 Manitoba Ltd.
-  treatyRef: sovereign/payroll/EMP-406077
+  vaultId: CSRB-USD-ALLOC-178
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
-    nodeId: edge-goldman-sachs-eastus
-    edgeId: edge-goldman-sachs-eastus
-    bankSlug: goldman-sachs
-    bankBic: GSLTUS33
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
     region: usa
     rail: Fedwire
     endpoint: https://api.korenet.cloud
@@ -3563,6 +3596,42 @@ pairings:
     region: south_africa
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-084-R1
+  beneficiary: Phidile Smith
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-084-R1
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-084-R2
+  beneficiary: Kofi Smith
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-084-R2
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
 - allocationId: ALLOC-016-R1
   beneficiary: Kingdom of Oman
   amount: '50000000000'
@@ -3743,42 +3812,6 @@ pairings:
     region: usa
     rail: Fedwire
     endpoint: https://api.korenet.cloud
-- allocationId: ALLOC-084-R1
-  beneficiary: Phidile Smith
-  amount: '1000000000'
-  currency: ZAR
-  vaultId: CSRB-ZAR-ALLOC-084-R1
-  bank: Investec Bank Limited
-  bic: IVESZAJJ
-  pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
-  rtn:
-    rtnState: ROUTED
-    nodeId: edge-investec-southafricanorth
-    edgeId: edge-investec-southafricanorth
-    bankSlug: investec
-    bankBic: IVESZAJJ
-    region: south_africa
-    rail: SAMOS
-    endpoint: https://api-southafricanorth.korenet.cloud
-- allocationId: ALLOC-084-R2
-  beneficiary: Kofi Smith
-  amount: '1000000000'
-  currency: ZAR
-  vaultId: CSRB-ZAR-ALLOC-084-R2
-  bank: Investec Bank Limited
-  bic: IVESZAJJ
-  pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
-  rtn:
-    rtnState: ROUTED
-    nodeId: edge-investec-southafricanorth
-    edgeId: edge-investec-southafricanorth
-    bankSlug: investec
-    bankBic: IVESZAJJ
-    region: south_africa
-    rail: SAMOS
-    endpoint: https://api-southafricanorth.korenet.cloud
 - allocationId: ALLOC-109-R1
   beneficiary: International Monetary Fund (IMF)
   amount: '500000000000'
@@ -3820,11 +3853,10 @@ pairings:
   amount: '500000000000'
   currency: CHF
   vaultId: CSRB-CHF-ALLOC-109-R3
-  state: PAIRED-PENDING-CEREMONY
-  notes: CHF corridor UBS per owner directive 2026-10-05
   bank: UBS Switzerland AG
   bic: UBSWCHZH
   pairingRef: config/vaults/ubs-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
     nodeId: edge-ubs-switzerlandnorth
@@ -3965,11 +3997,10 @@ pairings:
   amount: '100000000000'
   currency: SAR
   vaultId: CSRB-SAR-ALLOC-109-R11
-  state: PAIRED-PENDING-CEREMONY
-  notes: SAR corridor SNB per owner directive 2026-10-05
   bank: The Saudi National Bank
   bic: NCBKSAJE
   pairingRef: config/vaults/saudi-national-bank-corridor-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
     nodeId: edge-snb-uaenorth
@@ -4182,11 +4213,10 @@ pairings:
   amount: '100000000000'
   currency: CHF
   vaultId: CSRB-CHF-ALLOC-109-R23
-  state: PAIRED-PENDING-CEREMONY
-  notes: CHF corridor UBS per owner directive 2026-10-05
   bank: UBS Switzerland AG
   bic: UBSWCHZH
   pairingRef: config/vaults/ubs-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
   rtn:
     rtnState: ROUTED
     nodeId: edge-ubs-switzerlandnorth
@@ -4304,33 +4334,21 @@ pairings:
     region: usa
     rail: Fedwire
     endpoint: https://api.korenet.cloud
-- allocationId: ALLOC-169
-  beneficiary: Philip Smith
-  amount: '500000000'
-  currency: 'SPLIT: 250,000,000 USD + 250,000,000 USDT'
-  vaultId: CSRB-USDT-ALLOC-169
-  bank: KoreSafe KC USDT Vault
-  pairingRef: config/vaults/koresafe-kore-collective-usdt-vault.yaml
-  state: PAIRED-PENDING-CEREMONY
-  notes: USDT leg to KoreSafe vault; USD leg settles JPMorgan corridor
-  rtn:
-    rtnState: UNROUTED
 - allocationId: ALLOC-108-ZAR
   beneficiary: Payroll roster (CRM) - staff salaries, ZAR leg
-  amount: '2223674608'
+  amount: '2203647508'
   currency: ZAR
-  vaultId: CSRB-PAYROLL-ALLOC-108-ZAR
-  bank: First National Bank
-  bic: FIRNZAJJ
-  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  vaultId: CSRB-ZAR-ALLOC-108-ZAR
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
-  notes: 208 active roster employees; payroll sovereign vault (FNB primary corridor)
   rtn:
     rtnState: ROUTED
-    nodeId: edge-fnb-southafricanorth
-    edgeId: edge-fnb-southafricanorth
-    bankSlug: fnb
-    bankBic: FIRNZAJJ
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
     region: south_africa
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
@@ -4338,37 +4356,35 @@ pairings:
   beneficiary: Payroll roster (CRM) - staff salaries, USD leg
   amount: '54655541'
   currency: USD
-  vaultId: CSRB-PAYROLL-ALLOC-108-USD
-  bank: Payroll sovereign vault (USD corridor)
-  bic: FIRNZAJJ
-  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  vaultId: CSRB-USD-ALLOC-108-USD
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
-  notes: 65 active roster employees
   rtn:
     rtnState: ROUTED
-    nodeId: edge-fnb-southafricanorth
-    edgeId: edge-fnb-southafricanorth
-    bankSlug: fnb
-    bankBic: FIRNZAJJ
-    region: south_africa
-    rail: SAMOS
-    endpoint: https://api-southafricanorth.korenet.cloud
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
+    region: usa
+    rail: Fedwire
+    endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-108-EUR
   beneficiary: Payroll roster (CRM) - staff salaries, EUR leg
   amount: '10383972'
   currency: EUR
-  vaultId: CSRB-PAYROLL-ALLOC-108-EUR
-  bank: Payroll sovereign vault (EUR corridor)
-  bic: INVENL2X
-  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  vaultId: CSRB-EUR-ALLOC-108-EUR
+  bank: ABN AMRO Bank N.V.
+  bic: ABNANL2A
+  pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
-  notes: 16 active roster employees
   rtn:
     rtnState: ROUTED
-    nodeId: edge-investec-nl-westeurope
-    edgeId: edge-investec-nl-westeurope
-    bankSlug: investec-nl
-    bankBic: INVENL2X
+    nodeId: edge-abn-amro-westeurope
+    edgeId: edge-abn-amro-westeurope
+    bankSlug: abn-amro
+    bankBic: ABNANL2A
     region: emea
     rail: TARGET2
     endpoint: https://api-westeurope.korenet.cloud
@@ -4376,18 +4392,17 @@ pairings:
   beneficiary: Payroll roster (CRM) - staff salaries, GBP leg
   amount: '12167976'
   currency: GBP
-  vaultId: CSRB-PAYROLL-ALLOC-108-GBP
-  bank: Payroll sovereign vault (GBP corridor)
-  bic: IVESGB2L
-  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  vaultId: CSRB-GBP-ALLOC-108-GBP
+  bank: Barclays Bank PLC
+  bic: BARCGB22
+  pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
   state: PAIRED-PENDING-CEREMONY
-  notes: 13 active roster employees
   rtn:
     rtnState: ROUTED
-    nodeId: edge-investec-uk-westeurope
-    edgeId: edge-investec-uk-westeurope
-    bankSlug: investec-uk
-    bankBic: IVESGB2L
+    nodeId: edge-barclays-westeurope
+    edgeId: edge-barclays-westeurope
+    bankSlug: barclays
+    bankBic: BARCGB22
     region: emea
     rail: CHAPS
     endpoint: https://api-westeurope.korenet.cloud
@@ -4395,21 +4410,20 @@ pairings:
   beneficiary: Payroll roster (CRM) - staff salaries, CAD leg
   amount: '2597556'
   currency: CAD
-  vaultId: CSRB-PAYROLL-ALLOC-108-CAD
-  bank: Payroll sovereign vault (CAD corridor)
-  bic: FIRNZAJJ
-  pairingRef: config/vaults/emergency-payroll-sovereign-vault-pairing.yaml
+  vaultId: CSRB-CAD-ALLOC-108-CAD
+  bank: Royal Bank of Canada
+  bic: ROYCCAT2
+  pairingRef: config/vaults/rbc-multi-currency-corridors.yaml
   state: PAIRED-PENDING-CEREMONY
-  notes: 4 active roster employees
   rtn:
     rtnState: ROUTED
-    nodeId: edge-fnb-southafricanorth
-    edgeId: edge-fnb-southafricanorth
-    bankSlug: fnb
-    bankBic: FIRNZAJJ
-    region: south_africa
-    rail: SAMOS
-    endpoint: https://api-southafricanorth.korenet.cloud
+    nodeId: edge-rbc-canadacentral
+    edgeId: edge-rbc-canadacentral
+    bankSlug: rbc
+    bankBic: ROYCCAT2
+    region: canada
+    rail: Lynx
+    endpoint: https://api-canadacentral.korenet.cloud
 - allocationId: ALLOC-198
   beneficiary: Quyen Huynh
   amount: '500000000'
@@ -4446,12 +4460,258 @@ pairings:
     region: usa
     rail: Fedwire
     endpoint: https://api.korenet.cloud
-rtnRouting:
-  source: config/edge-routing/regional-edge-routes.json
-  resolution: bic -> RTN edge node (shared-BIC groups disambiguated by declared bank);
-    ONCHAIN legs carry rail=ONCHAIN; UNROUTED legs fail closed in RB-CSRB-DISBURSEMENT-001
-  legStates:
-    ROUTED: 236
-    ON-CHAIN: 3
-    UNROUTED: 2
-  callbackPath: /api/settlement/callback/rtn
+- allocationId: ALLOC-200
+  beneficiary: Superman
+  amount: '10000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-200
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-201
+  beneficiary: Jen
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-201
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-095-RD
+  beneficiary: Robert Duran
+  amount: '500000000'
+  currency: USD
+  vaultId: CSRB-USD-ALLOC-095-RD
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
+    region: usa
+    rail: Fedwire
+    endpoint: https://api.korenet.cloud
+- allocationId: ALLOC-095-MW
+  beneficiary: Melanie Wagner
+  amount: '500000000'
+  currency: USD
+  vaultId: CSRB-USD-ALLOC-095-MW
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
+    region: usa
+    rail: Fedwire
+    endpoint: https://api.korenet.cloud
+- allocationId: ALLOC-097-GV
+  beneficiary: Guy Vandal
+  amount: '1000000000'
+  currency: USD
+  vaultId: CSRB-USD-ALLOC-097-GV
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
+    region: usa
+    rail: Fedwire
+    endpoint: https://api.korenet.cloud
+- allocationId: ALLOC-097-MB
+  beneficiary: Millicent Bozeman
+  amount: '1000000000'
+  currency: USD
+  vaultId: CSRB-USD-ALLOC-097-MB
+  bank: JPMorgan Chase Bank N.A.
+  bic: CHASUS33
+  pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-jpmorgan-eastus
+    edgeId: edge-jpmorgan-eastus
+    bankSlug: jpmorgan
+    bankBic: CHASUS33
+    region: usa
+    rail: Fedwire
+    endpoint: https://api.korenet.cloud
+- allocationId: ALLOC-202
+  beneficiary: Leon Perumal
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-202
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-203
+  beneficiary: Commonwealth Sovereign Reserve Bank (under Kore Society) — remainder
+    consolidation
+  amount: '430000000000000'
+  currency: KUSDv2
+  vaultId: CSRB-REMAINDER-VAULT
+  bank: KoreChain escrowVault 0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85 (chain 7777)
+  pairingRef: config/vaults/vault-ecosystem-registry.yaml#korechain
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ON-CHAIN
+    rail: ONCHAIN
+    railRef: KoreChain escrowVault (chain 7777)
+
+- allocationId: ALLOC-204
+  beneficiary: Johannes Petrus Steyn
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-204
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/johannes-petrus-steyn-absa.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-205
+  beneficiary: Thando
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-205
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-KYC
+  kycGap: full legal name, SA ID and bank coordinates outstanding
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-206
+  beneficiary: Pastor Artie
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-206
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  state: PAIRED-PENDING-KYC
+  kycGap: full legal name, SA ID and bank coordinates outstanding
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: SALARY-STEYN-001
+  beneficiary: Johannes Petrus Steyn
+  amount: '9720000'
+  currency: ZAR
+  legType: payroll-12x-810000
+  vaultId: CSRB-ZAR-SALARY-STEYN-001
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/johannes-petrus-steyn-absa.yaml
+  state: PAIRED-PENDING-CEREMONY
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+
+# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
+# Every vault leg resolves prices/attestations through the koreoracle control
+# plane; a stale or unreachable feed fails closed, never values stale.
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true
+
+onChainVerification:
+  providers:
+  - ethplorer/ethereum-mainnet
+  - korechain-rpc/chainId-7777
+  failClosedOnUnverifiable: true
+  declaredValueIsNotEvidence: true
+  lastAttestedAt: '2026-10-11T17:22:45Z'
+  attestedBy: devin-cli direct chain query
+  addresses:
+    '0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85':
+      korechain-mainnet-7777:
+        deployed: true
+        native: 0
+        note: escrowVault contract deployed, empty
+      ethereum-mainnet:
+        nativeEth: 0
+        tokenCount: 0
+        tokens: []
+        state: EMPTY

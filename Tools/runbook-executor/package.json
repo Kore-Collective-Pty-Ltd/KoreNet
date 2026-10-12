@@ -1,7 +1,7 @@
 {
   "name": "runbook-executor",
   "version": "103.1.0",
-  "description": "KoreNet Runbook Executor \u2014 gated, audited state-changing runbook API",
+  "description": "KoreNet Runbook Executor — gated, audited state-changing runbook API",
   "main": "dist/index.js",
   "scripts": {
     "build": "tsc",
@@ -22,9 +22,11 @@
     "@azure/keyvault-secrets": "^4.11.2",
     "@azure/service-bus": "^7.9.5",
     "@modelcontextprotocol/sdk": "^1.10.2",
-    "ethers": "6.16.0",
+    "@types/mssql": "^12.3.0",
+    "ethers": "6.17.0",
     "express": "^4.19.2",
     "fast-xml-parser": "^5.10.1",
+    "mssql": "^11.0.1",
     "pg": "^8.23.0",
     "tar-stream": "^3.2.1",
     "uuid": "^11.1.1",

@@ -186,6 +186,8 @@ class Worker:
              "workTypes": self.work_types or "ANY"}))
 
         while not self._stop.is_set():
+            self.kernel.sweep(actor=self.worker_id)
+            self.kernel.worker_heartbeat(self.worker_id)
             item = self.kernel.acquire(self.worker_id, self.work_types,
                                        self.lease_seconds)
             if item is None:

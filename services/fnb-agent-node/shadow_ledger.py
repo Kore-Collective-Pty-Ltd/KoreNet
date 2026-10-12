@@ -30,6 +30,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import schemas
+import sqlserver
 
 SCHEMA_VERSION = schemas.SCHEMA_VERSION
 
@@ -101,12 +102,12 @@ def _normalise_amount(value: Any) -> str:
     idempotency key, and so no float rounding ever enters an identifier. The
     amount is never silently rounded — more than 6dp raises.
     """
-    amount = _decimal(value, "amount")
-    quantised = amount.quantize(Decimal("0.000001"))
-    if quantised != amount:
+    try:
+        quantised = sqlserver.exact_amount(value)
+    except ValueError as exc:
         raise CanonicalisationError(
-            f"amount {amount} exceeds 6 decimal places; refusing to round a monetary value"
-        )
+            "amount exceeds decimal(38,6); refusing to round a monetary value"
+        ) from exc
     return f"{quantised:.6f}"
 
 
@@ -363,7 +364,7 @@ def reconcile(
 # Persistence
 # ---------------------------------------------------------------------------
 class LedgerStore:
-    """PostgreSQL-backed store for railsync.* tables.
+    """SQL Server-backed evidence store for railsync.* tables.
 
     Connection material comes from the environment (Key Vault projected). When
     unset the store reports itself unconfigured and every readiness check that
@@ -379,28 +380,27 @@ class LedgerStore:
     BINDING_TABLE = "railsync.bank_vault_binding"
 
     def __init__(self, connection_string: str = "") -> None:
-        self._conn_string = (
-            connection_string
-            or os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-        )
+        self._conn_string = sqlserver.connection_string(connection_string)
 
     def configured(self) -> bool:
         return bool(self._conn_string)
 
-    def _connect(self):  # pragma: no cover - requires live Postgres
-        import psycopg2
+    def _connect(self):
+        return sqlserver.connect(self._conn_string)
 
-        return psycopg2.connect(self._conn_string, connect_timeout=10)
+    def _read_connect(self):
+        return sqlserver.connect(
+            sqlserver.connection_string(read_only=True), read_only=True
+        )
 
     # ------------------------------------------------------------ verification
     def highest_sequence(self, stream_id: str) -> Optional[int]:
         if not self.configured():
             raise RuntimeError("shadow ledger not configured")
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
+        with self._read_connect() as conn, conn.cursor() as cur:
             cur.execute(
                 "SELECT max(sequence_number) FROM railsync.bank_shadow_ledger "
-                "WHERE stream_id = %s",
+                "WHERE stream_id = ?",
                 (stream_id,),
             )
             row = cur.fetchone()
@@ -409,10 +409,11 @@ class LedgerStore:
     def _table_exists(
         self, qualified: str
     ) -> Tuple[bool, str]:  # pragma: no cover - live DB
-        schema, table = qualified.split(".", 1)
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
-            cur.execute("SELECT to_regclass(%s) IS NOT NULL", (f"{schema}.{table}",))
+        with self._read_connect() as conn, conn.cursor() as cur:
+            cur.execute(
+                "SELECT CASE WHEN OBJECT_ID(?, 'U') IS NOT NULL THEN 1 ELSE 0 END",
+                (qualified,),
+            )
             exists = bool(cur.fetchone()[0])
         return exists, f"{qualified} {'present' if exists else 'MISSING'}"
 
@@ -421,7 +422,7 @@ class LedgerStore:
             return False, "ledger datastore not configured"
         from sync_worker import PrimaryLedgerReader
 
-        return PrimaryLedgerReader(self._conn_string).verify()
+        return PrimaryLedgerReader().verify()
 
     def verify_shadow(self) -> Tuple[bool, str]:
         if not self.configured():
@@ -431,11 +432,21 @@ class LedgerStore:
             if not ok:
                 return (
                     False,
-                    detail + " — apply migration 20260914000001_AddBankRailAgentNode",
+                    detail
+                    + " — apply the reviewed migrations/001_sqlserver.sql offline",
                 )
-            return True, detail + " (append-only, trigger-enforced)"
+            with self._read_connect() as conn, conn.cursor() as cur:
+                cur.execute(
+                    "SELECT COUNT(*) FROM sys.triggers WHERE parent_id = OBJECT_ID('railsync.bank_shadow_ledger') AND name = 'bank_shadow_ledger_immutable' AND is_disabled = 0"
+                )
+                if cur.fetchone()[0] != 1:
+                    return (
+                        False,
+                        "shadow ledger immutable-evidence trigger missing or disabled",
+                    )
+            return True, detail + " (immutable evidence trigger present)"
         except Exception as exc:  # noqa: BLE001
-            return False, f"shadow ledger unreachable: {type(exc).__name__}: {exc}"
+            return False, f"shadow ledger unreachable: {type(exc).__name__}"
 
     def verify_vault(self, vault_id: str) -> Tuple[bool, str]:
         """Resolve a vault id against the canonical store.
@@ -451,11 +462,10 @@ class LedgerStore:
         if not self.configured():
             return False, "ledger datastore not configured"
         try:  # pragma: no cover - live DB
-            with self._connect() as conn, conn.cursor() as cur:
-                cur.execute("SET TRANSACTION READ ONLY")
+            with self._read_connect() as conn, conn.cursor() as cur:
                 cur.execute(
-                    'SELECT "Currency", "IsLocked", "RegulatoryComplianceLevel", "VaultName" '
-                    'FROM "Vaults" WHERE "Id" = %s',
+                    "SELECT [Currency], [IsLocked], [RegulatoryComplianceLevel], [VaultName] "
+                    "FROM dbo.Vaults WHERE [Id] = ?",
                     (vault_id,),
                 )
                 row = cur.fetchone()
@@ -467,7 +477,7 @@ class LedgerStore:
                 currency, is_locked, compliance, name = row
 
                 cur.execute(
-                    'SELECT count(*) FROM "VaultBalances" WHERE "VaultId" = %s',
+                    "SELECT count(*) FROM dbo.VaultBalances WHERE [VaultId] = ?",
                     (vault_id,),
                 )
                 has_balance_row = cur.fetchone()[0] == 1
@@ -484,7 +494,7 @@ class LedgerStore:
                 )
             return True, detail
         except Exception as exc:  # noqa: BLE001
-            return False, f"vault lookup failed: {type(exc).__name__}: {exc}"
+            return False, f"vault lookup failed: {type(exc).__name__}"
 
     def verify_sync_pipeline(self) -> Tuple[bool, str]:
         if not self.configured():
@@ -493,11 +503,11 @@ class LedgerStore:
             ok, detail = self._table_exists(self.SYNC_TABLE)
             if not ok:
                 return False, detail
-            with self._connect() as conn, conn.cursor() as cur:
-                cur.execute("SET TRANSACTION READ ONLY")
+            with self._read_connect() as conn, conn.cursor() as cur:
                 cur.execute(
-                    "SELECT count(*) FROM pg_indexes "
-                    "WHERE schemaname='railsync' AND indexname=%s",
+                    "SELECT count(*) FROM sys.indexes "
+                    "WHERE object_id=OBJECT_ID('railsync.bank_ledger_sync') AND name=? "
+                    "AND is_unique=1 AND is_disabled=0 AND has_filter=1",
                     ("bank_ledger_sync_single_posting_uq",),
                 )
                 guarded = cur.fetchone()[0] == 1
@@ -511,7 +521,7 @@ class LedgerStore:
                 "sync pipeline wired; duplicate-posting guard enforced by the database",
             )
         except Exception as exc:  # noqa: BLE001
-            return False, f"sync pipeline unverifiable: {type(exc).__name__}: {exc}"
+            return False, f"sync pipeline unverifiable: {type(exc).__name__}"
 
     def verify_reconciliation(self) -> Tuple[bool, str]:
         if not self.configured():
@@ -520,7 +530,7 @@ class LedgerStore:
             ok, detail = self._table_exists(self.RECON_TABLE)
             return ok, detail
         except Exception as exc:  # noqa: BLE001
-            return False, f"reconciliation unverifiable: {type(exc).__name__}: {exc}"
+            return False, f"reconciliation unverifiable: {type(exc).__name__}"
 
     # ------------------------------------------------------------- ingestion
     def record_observation(
@@ -534,7 +544,7 @@ class LedgerStore:
     ) -> Dict[str, Any]:  # pragma: no cover - live DB
         """Append a bank observation. Re-observing returns the existing row.
 
-        ON CONFLICT DO NOTHING plus a follow-up SELECT is what makes redelivery
+        A serializable range-locked lookup followed by INSERT makes redelivery
         safe: the second arrival of the same bank event yields ``duplicate=True``
         and the original shadow_id, so no second posting can be scheduled.
         """
@@ -544,73 +554,28 @@ class LedgerStore:
         shadow_id = str(uuid.uuid4())
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                """
-                INSERT INTO railsync.bank_shadow_ledger (
-                    shadow_id, idempotency_key, bank_id, environment,
-                    source_node_id, destination_node_id, bank_transaction_id,
-                    uetr, end_to_end_id, account_id, value_date, amount, currency,
-                    direction, bank_state, event_timestamp, raw_payload_sha256,
-                    canonical_sha256, canonical_payload, ledger_state,
-                    reconciliation_state, correlation_id, causation_id, schema_version
-                ) VALUES (
-                    %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s,
-                    %s, %s, %s, 'CANONICALIZED', 'UNRESOLVED', %s, %s, %s
-                )
-                ON CONFLICT (idempotency_key) DO NOTHING
-                RETURNING shadow_id
-                """,
-                (
-                    shadow_id,
-                    idempotency_key,
-                    canonical["bankId"],
-                    canonical["environment"],
-                    canonical["sourceNodeId"],
-                    canonical["destinationNodeId"],
-                    canonical["bankTransactionId"],
-                    canonical["uetr"],
-                    canonical["endToEndId"],
-                    canonical["accountId"],
-                    canonical["valueDate"] or None,
-                    canonical["amount"],
-                    canonical["currency"],
-                    canonical["direction"],
-                    canonical["bankState"],
-                    canonical["eventTimestamp"],
-                    raw_hash,
-                    canonical_hash(canonical),
-                    schemas.canonical_json(canonical),
-                    correlation_id,
-                    causation_id,
-                    canonical["schemaVersion"],
-                ),
-            )
-            row = cur.fetchone()
-            if row is not None:
-                return {"shadowId": row[0], "duplicate": False, "conflict": False}
-
-            cur.execute(
-                "SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256, "
-                "canonical_payload "
-                "FROM railsync.bank_shadow_ledger WHERE idempotency_key = %s",
+                "SELECT shadow_id, ledger_state, reconciliation_state, canonical_sha256, canonical_payload "
+                "FROM railsync.bank_shadow_ledger WITH (UPDLOCK, HOLDLOCK) WHERE idempotency_key = ?",
                 (idempotency_key,),
             )
             existing = cur.fetchone()
+            if existing is None:
+                self._insert_observation(
+                    cur,
+                    shadow_id,
+                    canonical,
+                    raw_hash,
+                    idempotency_key,
+                    correlation_id,
+                    causation_id,
+                )
+        if existing is None:
+            return {"shadowId": shadow_id, "duplicate": False, "conflict": False}
 
-        # A UETR is authoritative, so the same UETR IS the same payment and
-        # collapsing it is correct. But if the bank re-states that payment with a
-        # DIFFERENT amount, currency or direction, that is a bank-side data
-        # integrity break — not a benign redelivery — and suppressing it silently
-        # would hide the very discrepancy reconciliation exists to find.
         presented_hash = canonical_hash(canonical)
         conflict = existing[3] != presented_hash
         envelope_drift = False
         if conflict:
-            # Transport envelope (correlationId, externalReference,
-            # eventTimestamp) is not bank truth. A redelivery that differs only
-            # in the envelope is the same bank observation re-annotated — a
-            # duplicate, not an integrity conflict. Rows stored before the
-            # envelope became deterministic (pre-7.9.14) hit exactly this path;
-            # the ledger is append-only so they cannot be rewritten.
             stored_canonical = existing[4]
             if isinstance(stored_canonical, str):
                 stored_canonical = json.loads(stored_canonical)
@@ -627,6 +592,56 @@ class LedgerStore:
             "storedCanonicalSha256": existing[3],
             "presentedCanonicalSha256": presented_hash,
         }
+
+    @staticmethod
+    def _insert_observation(
+        cur,
+        shadow_id,
+        canonical,
+        raw_hash,
+        idempotency_key,
+        correlation_id,
+        causation_id,
+    ):
+        cur.execute(
+            """
+                INSERT INTO railsync.bank_shadow_ledger (
+                    shadow_id, idempotency_key, bank_id, environment,
+                    source_node_id, destination_node_id, bank_transaction_id,
+                    uetr, end_to_end_id, account_id, value_date, amount, currency,
+                    direction, bank_state, event_timestamp, raw_payload_sha256,
+                    canonical_sha256, canonical_payload, ledger_state,
+                    reconciliation_state, correlation_id, causation_id, schema_version
+                ) VALUES (
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CONVERT(datetimeoffset(6), ?),
+                    ?, ?, ?, 'CANONICALIZED', 'UNRESOLVED', ?, ?, ?
+                )
+                """,
+            (
+                shadow_id,
+                idempotency_key,
+                canonical["bankId"],
+                canonical["environment"],
+                canonical["sourceNodeId"],
+                canonical["destinationNodeId"],
+                canonical["bankTransactionId"],
+                canonical["uetr"],
+                canonical["endToEndId"],
+                canonical["accountId"],
+                canonical["valueDate"] or None,
+                sqlserver.exact_amount(canonical["amount"]),
+                canonical["currency"],
+                canonical["direction"],
+                canonical["bankState"],
+                sqlserver.timestamp(canonical["eventTimestamp"]),
+                raw_hash,
+                canonical_hash(canonical),
+                schemas.canonical_json(canonical),
+                correlation_id,
+                causation_id,
+                canonical["schemaVersion"],
+            ),
+        )
 
     def record_sync_attempt(
         self,
@@ -655,8 +670,11 @@ class LedgerStore:
                     sync_id, shadow_id, idempotency_key, bank_id, attempt, outcome,
                     primary_ledger_ref, failure_code, failure_detail,
                     correlation_id, causation_id, completed_at
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s, now())
-                RETURNING sync_id
+                ) SELECT ?,?,?,?,?,?,?,?,?,?,?, SYSUTCDATETIME()
+                WHERE NOT EXISTS (
+                    SELECT 1 FROM railsync.bank_ledger_sync WITH (UPDLOCK, HOLDLOCK)
+                    WHERE shadow_id = ? AND attempt = ? AND outcome = ?
+                )
                 """,
                 (
                     sync_id,
@@ -670,11 +688,19 @@ class LedgerStore:
                     failure_detail,
                     correlation_id,
                     causation_id,
+                    shadow_id,
+                    attempt,
+                    outcome,
                 ),
             )
             cur.execute(
-                "UPDATE railsync.bank_shadow_ledger SET ledger_state = %s, processing_attempts = %s "
-                "WHERE shadow_id = %s",
+                "SELECT sync_id FROM railsync.bank_ledger_sync WHERE shadow_id=? AND attempt=? AND outcome=?",
+                (shadow_id, attempt, outcome),
+            )
+            sync_id = str(cur.fetchone()[0])
+            cur.execute(
+                "UPDATE railsync.bank_shadow_ledger SET ledger_state = ?, processing_attempts = ? "
+                "WHERE shadow_id = ?",
                 (
                     {
                         "POSTED": "SYNCED",
@@ -714,7 +740,16 @@ class LedgerStore:
                 INSERT INTO railsync.bank_reconciliation (
                     reconciliation_id, shadow_id, bank_id, environment, verdict,
                     source_side, primary_side, ull_side, difference, correlation_id
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                                ) SELECT ?,?,?,?,?,?,?,?,?,?
+                                WHERE NOT EXISTS (
+                                        SELECT 1 FROM railsync.bank_reconciliation WITH (UPDLOCK, HOLDLOCK)
+                                        WHERE correlation_id = ? AND bank_id = ? AND environment = ?
+                                            AND (shadow_id = ? OR (shadow_id IS NULL AND ? IS NULL))
+                                            AND verdict = ? AND source_side = ?
+                                            AND ISNULL(primary_side, '') = ISNULL(?, '')
+                                            AND ISNULL(ull_side, '') = ISNULL(?, '')
+                                            AND ISNULL(difference, '') = ISNULL(?, '')
+                                )
                 """,
                 (
                     reconciliation_id,
@@ -727,11 +762,37 @@ class LedgerStore:
                     schemas.canonical_json(ull_side) if ull_side else None,
                     schemas.canonical_json(difference) if difference else None,
                     correlation_id,
+                    correlation_id,
+                    bank_id,
+                    environment,
+                    shadow_id,
+                    shadow_id,
+                    verdict,
+                    schemas.canonical_json(source_side),
+                    schemas.canonical_json(primary_side) if primary_side else None,
+                    schemas.canonical_json(ull_side) if ull_side else None,
+                    schemas.canonical_json(difference) if difference else None,
                 ),
             )
+            cur.execute(
+                "SELECT TOP (1) reconciliation_id FROM railsync.bank_reconciliation WHERE correlation_id=? AND bank_id=? AND environment=? AND (shadow_id=? OR (shadow_id IS NULL AND ? IS NULL)) AND verdict=? AND source_side=? AND ISNULL(primary_side, '')=ISNULL(?, '') AND ISNULL(ull_side, '')=ISNULL(?, '') AND ISNULL(difference, '')=ISNULL(?, '') ORDER BY evaluated_at, reconciliation_id",
+                (
+                    correlation_id,
+                    bank_id,
+                    environment,
+                    shadow_id,
+                    shadow_id,
+                    verdict,
+                    schemas.canonical_json(source_side),
+                    schemas.canonical_json(primary_side) if primary_side else None,
+                    schemas.canonical_json(ull_side) if ull_side else None,
+                    schemas.canonical_json(difference) if difference else None,
+                ),
+            )
+            reconciliation_id = str(cur.fetchone()[0])
             if shadow_id:
                 cur.execute(
-                    "UPDATE railsync.bank_shadow_ledger SET reconciliation_state = %s WHERE shadow_id = %s",
+                    "UPDATE railsync.bank_shadow_ledger SET reconciliation_state = ? WHERE shadow_id = ?",
                     (verdict, shadow_id),
                 )
         return {"reconciliationId": reconciliation_id, "verdict": verdict}
@@ -745,22 +806,27 @@ class LedgerStore:
         with self._connect() as conn, conn.cursor() as cur:
             cur.execute(
                 """
+                UPDATE railsync.bank_agent_node WITH (UPDLOCK, HOLDLOCK)
+                SET capabilities=?, schema_versions=?, endpoint_host=?,
+                    credential_reference=?, certificate_reference=?, enabled=?, production_enabled=?
+                WHERE node_id=?;
+                IF @@ROWCOUNT = 0
                 INSERT INTO railsync.bank_agent_node (
                     node_id, bank_id, bank_name, bank_swift, node_side, environment,
                     region, tenant_id, cluster, namespace, protocol, api_version,
                     capabilities, schema_versions, endpoint_host, credential_reference,
                     certificate_reference, enabled, production_enabled
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                ON CONFLICT (node_id) DO UPDATE SET
-                    capabilities = EXCLUDED.capabilities,
-                    schema_versions = EXCLUDED.schema_versions,
-                    endpoint_host = EXCLUDED.endpoint_host,
-                    credential_reference = EXCLUDED.credential_reference,
-                    certificate_reference = EXCLUDED.certificate_reference,
-                    enabled = EXCLUDED.enabled,
-                    production_enabled = EXCLUDED.production_enabled
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
                 """,
                 (
+                    schemas.canonical_json(descriptor.get("capabilities", [])),
+                    schemas.canonical_json(descriptor.get("schemaVersions", [])),
+                    descriptor.get("endpointHost"),
+                    descriptor.get("credentialReference"),
+                    descriptor.get("certificateReference"),
+                    bool(descriptor.get("enabled")),
+                    bool(descriptor.get("productionEnabled")),
+                    descriptor["nodeId"],
                     descriptor["nodeId"],
                     descriptor["bankId"],
                     descriptor["bankName"],
@@ -803,7 +869,7 @@ class LedgerStore:
                 INSERT INTO railsync.bank_node_readiness (
                     readiness_id, node_id, bank_id, environment, state,
                     checks, blocking_gaps, correlation_id
-                ) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
+                ) VALUES (?,?,?,?,?,?,?,?)
                 """,
                 (
                     readiness_id,
@@ -817,7 +883,7 @@ class LedgerStore:
                 ),
             )
             cur.execute(
-                "UPDATE railsync.bank_agent_node SET last_readiness_at = now() WHERE node_id = %s",
+                "UPDATE railsync.bank_agent_node SET last_readiness_at = SYSUTCDATETIME() WHERE node_id = ?",
                 (node_id,),
             )
         return readiness_id
@@ -827,25 +893,26 @@ class LedgerStore:
         if not self.configured():
             return {}
         out: Dict[str, Any] = {}
-        with self._connect() as conn, conn.cursor() as cur:
-            cur.execute("SET TRANSACTION READ ONLY")
+        with self._read_connect() as conn, conn.cursor() as cur:
             cur.execute(
-                "SELECT ledger_state, count(*) FROM railsync.bank_shadow_ledger GROUP BY 1"
+                "SELECT ledger_state, count(*) FROM railsync.bank_shadow_ledger GROUP BY ledger_state"
             )
             out["shadowLedgerEntriesByState"] = {r[0]: r[1] for r in cur.fetchall()}
             cur.execute(
-                "SELECT outcome, count(*) FROM railsync.bank_ledger_sync GROUP BY 1"
+                "SELECT outcome, count(*) FROM railsync.bank_ledger_sync GROUP BY outcome"
             )
             out["ledgerSyncByOutcome"] = {r[0]: r[1] for r in cur.fetchall()}
             cur.execute(
-                "SELECT verdict, count(*) FROM railsync.bank_reconciliation GROUP BY 1"
+                "SELECT verdict, count(*) FROM railsync.bank_reconciliation GROUP BY verdict"
             )
             out["reconciliationByVerdict"] = {r[0]: r[1] for r in cur.fetchall()}
             cur.execute(
-                "SELECT max(completed_at) FROM railsync.bank_ledger_sync WHERE outcome IN ('POSTED','ALREADY_POSTED')"
+                "SELECT CONVERT(nvarchar(40), max(completed_at), 127) FROM railsync.bank_ledger_sync WHERE outcome IN ('POSTED','ALREADY_POSTED')"
             )
             out["lastSuccessfulSync"] = cur.fetchone()[0]
-            cur.execute("SELECT max(evaluated_at) FROM railsync.bank_reconciliation")
+            cur.execute(
+                "SELECT CONVERT(nvarchar(40), max(evaluated_at), 127) FROM railsync.bank_reconciliation"
+            )
             out["lastReconciliation"] = cur.fetchone()[0]
         return out
 

@@ -53,6 +53,8 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
@@ -179,6 +181,7 @@ $scriptFiles = @(
     "Scripts/rb_korevaults_rollout_001.py",
     "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_teams_approvals_messaging_repair_001.py",
+    "Scripts/rb_benjii_sentinel_events_sender_001.py",
     "Scripts/rb_audit_topic_capacity_repair_001.py",
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
@@ -462,6 +465,7 @@ Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"

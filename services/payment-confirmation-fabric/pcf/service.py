@@ -21,10 +21,11 @@ from .flightrecorder import RecorderRegistry
 from .gateway import BankEvidenceGateway, EvidenceVault, resolve_missing
 from .opsmessaging import BankOperationsMessagingGateway
 from .twin import GlobalDuplicateValueGuard, ReturnReversalTracker
+from .state_mssql import STATE as OPERATIONAL_STATE
 
 # Process-level registries — the flight recorder is the forensic spine (§13).
 RECORDERS = RecorderRegistry()
-CASES = CaseRegister()
+CASES = None
 VAULT = EvidenceVault()
 ACCESS_REQUESTS = evidence_access.AccessRequestRegister()
 _ACCESS: Optional[evidence_access.EvidenceAccessRegistry] = None
@@ -310,11 +311,12 @@ def evaluate_assurance(
             rec.record("OBSERVABILITY_FAILURE", zero_silent, actor="pcf.assurance")
 
     # ---- case linkage (§32): unresolved protected exceptions open a case
-    case = CASES.for_payment(key)
+    cases = CASES if CASES is not None else OPERATIONAL_STATE.cases()
+    case = cases.for_payment(key)
     if match and case is None and (
         blocking_state or (conv and conv.violations) or zero_silent
     ):
-        case = CASES.open(
+        case = cases.open(
             key, protected_entity=match.entity.entity_id
         )
         case.transition(

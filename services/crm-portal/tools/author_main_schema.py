@@ -61,7 +61,7 @@ def main():
         except Exception as exc:
             refused.append({'statement': text, 'reason': str(exc)})
     contract = {}
-    ddl = ['SET XACT_ABORT ON;', 'BEGIN TRANSACTION;']
+    ddl = ['SET XACT_ABORT ON;', 'BEGIN TRANSACTION;', "IF SCHEMA_ID(N'crm') IS NULL EXEC(N'CREATE SCHEMA crm');"]
     for table, columns in tables.items():
         rendered = []
         contract[table] = {}
@@ -107,10 +107,10 @@ def main():
             contract[table][name] = {'sourceType': source_type, 'sqlType': column.args['kind'].sql(dialect='tsql'), 'json': json_column, 'nullable': not any(isinstance(item.kind, (exp.NotNullColumnConstraint, exp.PrimaryKeyColumnConstraint)) for item in column.constraints)}
         for constraint in constraints.get(table, []):
             rendered.append(constraint.sql(dialect='tsql', unsupported_level=ErrorLevel.RAISE))
-        ddl.append(f"IF OBJECT_ID(N'dbo.{table}', N'U') IS NULL\nBEGIN\nCREATE TABLE dbo.[{table}] (\n    " + ',\n    '.join(rendered) + '\n);\nEND;')
+        ddl.append(f"IF OBJECT_ID(N'crm.{table}', N'U') IS NULL\nBEGIN\nCREATE TABLE crm.[{table}] (\n    " + ',\n    '.join(rendered) + '\n);\nEND;')
     ddl.extend([
-        "IF OBJECT_ID(N'dbo.crm_sql_schema_versions', N'U') IS NULL CREATE TABLE dbo.crm_sql_schema_versions (version nvarchar(128) NOT NULL PRIMARY KEY, applied_at datetimeoffset(6) NOT NULL DEFAULT SYSUTCDATETIME());",
-        "IF NOT EXISTS (SELECT 1 FROM dbo.crm_sql_schema_versions WHERE version=N'crm-main-sqlserver-v1') INSERT INTO dbo.crm_sql_schema_versions(version) VALUES(N'crm-main-sqlserver-v1');",
+        "IF OBJECT_ID(N'crm.crm_sql_schema_versions', N'U') IS NULL CREATE TABLE crm.crm_sql_schema_versions (version nvarchar(128) NOT NULL PRIMARY KEY, applied_at datetimeoffset(6) NOT NULL DEFAULT SYSUTCDATETIME());",
+        "IF NOT EXISTS (SELECT 1 FROM crm.crm_sql_schema_versions WHERE version=N'crm-main-sqlserver-v1') INSERT INTO crm.crm_sql_schema_versions(version) VALUES(N'crm-main-sqlserver-v1');",
         'COMMIT TRANSACTION;',
     ])
     (ROOT / 'migrations').mkdir(exist_ok=True)

@@ -230,7 +230,7 @@ def main():
             replace(node, 'async def _init_pool() -> SqlServerPool:\n    pool = SqlServerPool(connection_string())\n    try:\n        await require_main_schema(pool)\n    except BaseException:\n        await pool.close()\n        raise\n    return pool\n', whole=True)
             removed.update(ast.walk(node))
         elif name == '_ensure_pnr_go_live_table':
-            replace(node, 'async def _ensure_pnr_go_live_table(conn) -> None:\n    await conn.fetchval("SELECT TOP (0) id FROM dbo.crm_pnr_go_live_state")\n', whole=True)
+            replace(node, 'async def _ensure_pnr_go_live_table(conn) -> None:\n    await conn.fetchval("SELECT TOP (0) id FROM crm.crm_pnr_go_live_state")\n', whole=True)
             removed.update(ast.walk(node))
 
     plans = {}

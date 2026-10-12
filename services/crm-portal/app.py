@@ -3309,14 +3309,13 @@ def unarchive_instrument(instrument_id):
 @app.route("/api/instruments/<instrument_id>/generate-black-screens", methods=["POST"])
 def generate_black_screens(instrument_id):
     """Generate Pre-Transfer + Transfer Confirmation black screens for an instrument via NCD portal."""
-    require_main_owner('generate_black_screens')
     import io as _io
 
     body = request.get_json(force=True) or {}
 
     async def _fetch():
         async with _pool.acquire() as conn:
-            return await refuse_main_query('CRM_5021', (instrument_id,))
+            return await conn.fetchrow(*main_query('CRM_5021', (), (instrument_id,)))
 
     row = run_async(_fetch())
     if not row:
@@ -5177,7 +5176,7 @@ def _default_pnr_go_live_status() -> str:
 
 
 async def _ensure_pnr_go_live_table(conn) -> None:
-    await conn.fetchval("SELECT TOP (0) id FROM dbo.crm_pnr_go_live_state")
+    await conn.fetchval("SELECT TOP (0) id FROM crm.crm_pnr_go_live_state")
 
 
 def _serialize_pnr_state(row, fallback_status: str) -> dict:
@@ -5589,23 +5588,20 @@ def list_payroll_runs():
 @app.route("/api/payroll/runs/<run_ref>", methods=["GET"])
 @require_role("admin", "superadmin", "crm_admin")
 def get_payroll_run_detail(run_ref: str):
-    require_main_owner('get_payroll_run_detail')
     async def _q():
         async with _pool.acquire() as conn:
             run = await conn.fetchrow(*main_query('CRM_8063', (), (run_ref,)))
             if not run:
                 return None
             payment_prefix = f"PAY-PR-{run['period_label']}-"
-            legacy_payment_filter = (
-                "OR (p.payroll_run_ref IS NULL AND p.payment_ref LIKE $3)"
+            legacy_payment_pattern = (
+                f"{payment_prefix}%"
                 if run["notes"]
                 and "legacy payroll run detail import" in str(run["notes"]).lower()
-                else ""
+                else None
             )
-            query_args = [run_ref, payment_prefix]
-            if legacy_payment_filter:
-                query_args.append(f"{payment_prefix}%")
-            payments = await refuse_main_query('CRM_8081', (*query_args,))
+            query_args = [run_ref, payment_prefix, legacy_payment_pattern]
+            payments = await conn.fetch(*main_query('CRM_8081', (), (*query_args,)))
         payment_rows = _rows_to_list(payments)
         supporting_documents = [
             {
@@ -15042,7 +15038,6 @@ def api_crm_onekore_status():
 @app.route("/api/onekore/entity-summary")
 def api_onekore_entity_summary():
     """Universal OneKore entity summary — all CRM entities in one view."""
-    require_main_owner('api_onekore_entity_summary')
     q = request.args.get("q", "")
     limit = int(request.args.get("limit", 10))
 
@@ -15051,7 +15046,7 @@ def api_onekore_entity_summary():
             pattern = f"%{q}%"
             bens = await conn.fetch(*main_query('CRM_20591', (), (pattern, limit,)))
             cons = await conn.fetch(*main_query('CRM_20596', (), (pattern, limit,)))
-            insts = await refuse_main_query('CRM_20601', (pattern, limit))
+            insts = await conn.fetch(*main_query('CRM_20601', (), (pattern, limit)))
             return (
                 [dict(r) for r in bens],
                 [dict(r) for r in cons],
@@ -15317,7 +15312,6 @@ def api_sync_full_registry():
     Imports everything: active, expired, matured, cancelled, archived, deleted,
     used, hardcopy-original — nothing is excluded. Status is preserved as-is.
     """
-    require_main_owner('api_sync_full_registry')
     import threading
 
     def _run_full_sync():
@@ -15337,7 +15331,7 @@ def api_sync_full_registry():
 
             async def _fabric_fetch():
                 async with _pool.acquire() as conn:
-                    rows = await refuse_main_query('CRM_20905', ())
+                    rows = await conn.fetch(*main_query('CRM_20905', (), ()))
                     return [dict(r) for r in rows]
 
             fabric_items = run_async(_fabric_fetch(), timeout=120.0)

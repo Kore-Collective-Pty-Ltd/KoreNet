@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
-import { Pool, type PoolConfig } from 'pg';
+import type { Pool, PoolConfig } from 'pg';
 import { z } from 'zod';
 import { migrateExecutorSchema } from './executorSchemaMigration';
+import { createSqlExecutorPersistence } from './executorPersistenceSql';
 
 const uuid = z.string().uuid();
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
@@ -18,9 +19,10 @@ export type ExecutionClaim = {
 };
 
 export class ExecutorPersistence {
+  readonly kind = 'postgres' as const;
   constructor(private readonly pool: Pool, readonly database: string) {}
 
-  async migrate(schema: string): Promise<ReturnType<typeof migrateExecutorSchema>> {
+  async migrate(schema: string): Promise<Awaited<ReturnType<typeof migrateExecutorSchema>>> {
     return migrateExecutorSchema(this.pool, this.database, schema);
   }
 
@@ -184,9 +186,16 @@ export function executorPoolConfig(env: NodeJS.ProcessEnv): PoolConfig {
   };
 }
 
-export function createExecutorPersistence(env: NodeJS.ProcessEnv, onIdleError: () => void): ExecutorPersistence {
-  const config = executorPoolConfig(env);
-  const pool = new Pool(config);
-  pool.on('error', onIdleError);
-  return new ExecutorPersistence(pool, config.database!);
+export type ExecutorStore =
+  Omit<Pick<ExecutorPersistence, 'assertReady' | 'claim' | 'finish'
+    | 'claimOperation' | 'getRun' | 'unresolved' | 'putArtifact' | 'getArtifact'>, never>
+  & {
+    readonly kind: 'postgres' | 'mssql';
+    migrate(schema: string): Promise<{
+      database: string; migrationId: string; sha256: string; applied: boolean; verified: boolean;
+    }>;
+  };
+
+export function createExecutorPersistence(env: NodeJS.ProcessEnv, onIdleError: () => void): ExecutorStore {
+  return createSqlExecutorPersistence(env, onIdleError);
 }

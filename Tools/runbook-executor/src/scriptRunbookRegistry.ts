@@ -75,6 +75,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1': 'runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py',
   'RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001': 'Scripts/rb_infrastructure_events_capacity_repair_001.py',
   'RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001': 'MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py',
+  'RB-INSPECTORGADGET-ROLLOUT-001': 'Scripts/rb_inspectorgadget_rollout_001.py',
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001': 'Scripts/rb_inotrah_trusted_beneficiary_onboard_001.py',
   'RB-INVESTEC-BCEY-DELTA-RESORTS-SWIFT-001': 'Scripts/rb_investec_bcey_delta_resorts_swift_001.py',
   'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-SAMOS-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',

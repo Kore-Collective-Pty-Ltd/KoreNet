@@ -1,6 +1,6 @@
 """Persistence for SIE intelligence outputs.
 
-Primary backend is PostgreSQL via asyncpg (Workload Identity connection string
+Primary backend is SQL Server via asyncpg (Workload Identity connection string
 in production). When no connection string is configured the repository falls
 back to a bounded in-memory store so the service is fully runnable in dev
 (matching the KoreNet FastAPI convention). All writes are SIE's OWN
@@ -18,39 +18,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import IntelligenceReport
 
-_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS sie;
-
-CREATE TABLE IF NOT EXISTS sie.intelligence_report (
-    id              BIGSERIAL PRIMARY KEY,
-    correlation_id  UUID NOT NULL,
-    window          TEXT NOT NULL,
-    generated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    mean_certainty  DOUBLE PRECISION,
-    at_risk_value   NUMERIC(38, 2),
-    forecast_compliance_rate DOUBLE PRECISION,
-    forecast_breaches INTEGER,
-    total_at_risk   NUMERIC(38, 2),
-    report          JSONB NOT NULL,
-    lick_signature  JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_report_window ON sie.intelligence_report (window, generated_at DESC);
-CREATE INDEX IF NOT EXISTS ix_report_corr ON sie.intelligence_report (correlation_id);
-
-CREATE TABLE IF NOT EXISTS sie.certainty_score (
-    id              BIGSERIAL PRIMARY KEY,
-    report_id       BIGINT REFERENCES sie.intelligence_report(id) ON DELETE CASCADE,
-    settlement_id   TEXT NOT NULL,
-    corridor        TEXT,
-    certainty       DOUBLE PRECISION NOT NULL,
-    band            TEXT,
-    predicted_outcome TEXT,
-    predicted_completion_minutes DOUBLE PRECISION,
-    requires_attention BOOLEAN,
-    generated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_score_settlement ON sie.certainty_score (settlement_id, generated_at DESC);
-"""
+_SCHEMA = 'SELECT TOP (0) * FROM dbo.[sie_intelligence_report];\nSELECT TOP (0) * FROM dbo.[sie_certainty_score];'
 
 
 class Repository:
@@ -62,18 +30,18 @@ class Repository:
 
     @property
     def backend(self) -> str:
-        return "postgres" if self._pool is not None else "in-memory"
+        return "sqlserver" if self._pool is not None else "in-memory"
 
     async def start(self) -> None:
         if not self._settings.persistence_enabled:
             return
         try:
-            import asyncpg  # type: ignore
+            from . import omega_sql as sql_driver  # type: ignore
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_SCHEMA)
@@ -81,14 +49,17 @@ class Repository:
             # Persistence is best-effort observability storage; a DB outage
             # must not take down the read-only intelligence API. Fall back to
             # the in-memory store and route the error.
+            if self._pool is not None:
+                await self._pool.close()
             self._events.route_error(
                 correlation_id="00000000-0000-0000-0000-000000000000",
-                error_code="SIE_PG_INIT_FAILED",
-                message=f"PostgreSQL init failed, using in-memory store: {exc}",
+                error_code="SIE_SQL_INIT_FAILED",
+                message=f"SQL Server init failed, using in-memory store: {exc}",
                 severity="MEDIUM",
                 context={"backend": "in-memory"},
             )
             self._pool = None
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -111,14 +82,7 @@ class Repository:
             liq = report.liquidity_at_risk
             async with self._pool.acquire() as conn:
                 report_id = await conn.fetchval(
-                    """
-                    INSERT INTO sie.intelligence_report
-                        (correlation_id, window, generated_at, mean_certainty,
-                         at_risk_value, forecast_compliance_rate, forecast_breaches,
-                         total_at_risk, report, lick_signature)
-                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
-                    RETURNING id
-                    """,
+                    'INSERT INTO dbo.sie_intelligence_report (correlation_id, window, generated_at, mean_certainty, at_risk_value, forecast_compliance_rate, forecast_breaches, total_at_risk, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)',
                     report.correlation_id,
                     report.window,
                     report.generated_at,
@@ -136,13 +100,7 @@ class Repository:
                 )
                 if outcome and outcome.scores:
                     await conn.executemany(
-                        """
-                        INSERT INTO sie.certainty_score
-                            (report_id, settlement_id, corridor, certainty, band,
-                             predicted_outcome, predicted_completion_minutes,
-                             requires_attention)
-                        VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-                        """,
+                        'INSERT INTO dbo.sie_certainty_score (report_id, settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)',
                         [
                             (
                                 report_id,
@@ -166,6 +124,7 @@ class Repository:
                 severity="MEDIUM",
             )
             return None
+            raise
 
     async def recent_reports(
         self, window: Optional[str], limit: int = 20
@@ -179,19 +138,13 @@ class Repository:
             async with self._pool.acquire() as conn:
                 if window:
                     rows = await conn.fetch(
-                        """
-                        SELECT report FROM sie.intelligence_report
-                        WHERE window = $1 ORDER BY generated_at DESC LIMIT $2
-                        """,
+                        'SELECT TOP (@p2) report FROM dbo.sie_intelligence_report WHERE window = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
                         window,
                         limit,
                     )
                 else:
                     rows = await conn.fetch(
-                        """
-                        SELECT report FROM sie.intelligence_report
-                        ORDER BY generated_at DESC LIMIT $1
-                        """,
+                        'SELECT TOP (@p1) report FROM dbo.sie_intelligence_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
                         limit,
                     )
             return [json.loads(r["report"]) for r in rows]
@@ -203,6 +156,7 @@ class Repository:
                 severity="MEDIUM",
             )
             return []
+            raise
 
     async def settlement_history(
         self, settlement_id: str, limit: int = 50
@@ -217,12 +171,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    """
-                    SELECT settlement_id, corridor, certainty, band, predicted_outcome,
-                           predicted_completion_minutes, requires_attention, generated_at
-                    FROM sie.certainty_score
-                    WHERE settlement_id = $1 ORDER BY generated_at DESC LIMIT $2
-                    """,
+                    'SELECT TOP (@p2) settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention, generated_at FROM dbo.sie_certainty_score WHERE settlement_id = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
                     settlement_id,
                     limit,
                 )
@@ -235,3 +184,4 @@ class Repository:
                 severity="MEDIUM",
             )
             return []
+            raise
