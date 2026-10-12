@@ -510,6 +510,7 @@ const CAPACITY_BOOTSTRAP_RUNBOOK_IDS = new Set([
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
+const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
 const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
@@ -8008,6 +8009,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
+    runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
+    title: 'Azure SQL CRM Schema Alignment (Migrations 002 + 004)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_SCHEMA_ALIGN', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'expectedDatabase', 'expectedServer'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Read-only preflight of the KoreNetProd crm schema, then exact-hash application of additive CRM migrations 002 (67 NULLable columns, schema versions) and 004 (CRM-owned PNR go-live anchor, version stamp) with Entra-token auth; never touches legacy crm_pnr_go_live_state and rolls back only objects it created.',
+  },
+  {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
     title: 'Admin Ingress Duplicate Cleanup',
     registered: true,
@@ -10781,6 +10802,24 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
+            },
+            {
+              runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
+              title: 'Azure SQL CRM Schema Alignment (Migrations 002 + 004)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_crm_sql_schema_align_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001',
+              requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+              optionalParams: ['execute', 'expectedDatabase', 'expectedServer'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Exact-hash additive CRM migrations 002 then 004 on KoreNetProd with target, legacy-table, row-count and anchor-shape verification and created-objects-only rollback.',
             },
             {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -14547,6 +14586,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
+      }
+    } else if (runbookId === CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_crm_sql_schema_align_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM target, preflight, migration, verification, and rollback diagnostics.`);
       }
     } else if (runbookId === ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

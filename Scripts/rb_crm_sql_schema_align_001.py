@@ -1,0 +1,779 @@
+#!/usr/bin/env python3
+"""Governed additive CRM schema alignment for production Azure SQL (KoreNetProd).
+
+Applies the two prepared, reviewed and idempotent CRM migrations, in order:
+
+1. ``services/crm-portal/migrations/002_crm_prod_alignment.sql`` (D3) - adds the
+   67 NULLable contract columns and creates ``crm.crm_sql_schema_versions``.
+2. ``services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql`` (D4) -
+   creates the CRM-owned ``crm.crm_pnr_go_live_anchor`` mirror table and stamps
+   ``crm-main-sqlserver-v1``.
+
+Connects with an Entra access token (no password) on the connection bound by
+KORENET_CRM_SQL_CONNECTION_STRING. Dry-run by default: the read-only preflight
+always runs; DDL runs only when ``execute`` is true. The legacy
+``crm.crm_pnr_go_live_state`` table is never referenced, altered or dropped.
+Rollback removes only objects this execution created.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import struct
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any, Callable
+
+RUNBOOK_ID = "RB-CRM-SQL-SCHEMA-ALIGN-001"
+CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
+CONNECTION_BINDING = "KORENET_CRM_SQL_CONNECTION_STRING"
+MIGRATION_002_PATH = Path("services/crm-portal/migrations/002_crm_prod_alignment.sql")
+MIGRATION_004_PATH = Path(
+    "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
+)
+DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
+DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
+TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256
+ERROR_TOPIC = "korenet-infrastructure-errors"
+
+SCHEMA = "crm"
+TARGET_TABLES = ("crm_card_fund_settlements", "crm_enterprise_sovereign_ncd")
+ANCHOR_TABLE = "crm_pnr_go_live_anchor"
+VERSIONS_TABLE = "crm_sql_schema_versions"
+LEGACY_TABLE = "crm_pnr_go_live_state"
+SCHEMA_VERSION = "crm-main-sqlserver-v1"
+EXPECTED_COLUMN_COUNT = 67
+# (type signature, nullable) per crm.crm_pnr_go_live_anchor column (004 DDL).
+EXPECTED_ANCHOR_COLUMNS = {
+    "id": ("smallint", False),
+    "go_live_status": ("nvarchar(max)", False),
+    "correlation_id": ("nvarchar(max)", True),
+    "source": ("nvarchar(max)", True),
+    "metadata": ("nvarchar(max)", True),
+    "updated_at": ("datetimeoffset(6)", True),
+}
+ALLOWED_PARAMETERS = {
+    "migration002Sha256",
+    "migration004Sha256",
+    "executionIntentObject",
+    "execute",
+    "expectedDatabase",
+    "expectedServer",
+}
+FORBIDDEN_DSN_KEYS = {"pwd", "password", "authentication", "uid", "user id", "user"}
+FORBIDDEN_MIGRATION_TOKENS = ("DROP ", "DELETE ", "UPDATE ", "TRUNCATE ", "MERGE ")
+_ALTER_RE = re.compile(
+    r"^IF COL_LENGTH\(N'crm\.(?P<t1>\w+)', N'(?P<c1>\w+)'\) IS NULL "
+    r"ALTER TABLE crm\.\[(?P<t2>\w+)\] ADD \[(?P<c2>\w+)\] "
+    r"(?P<type>[A-Za-z0-9]+(?:\([A-Za-z0-9, ]+\))?) NULL;$"
+)
+_GO_RE = re.compile(r"^\s*GO\s*$", re.IGNORECASE | re.MULTILINE)
+_IDENTIFIER_RE = re.compile(r"^\w+$")
+
+
+class ValidationError(ValueError):
+    pass
+
+
+class ExecutionFailed(RuntimeError):
+    def __init__(self, message: str, rollback: dict[str, object]):
+        super().__init__(message)
+        self.rollback = rollback
+
+
+def emit(status: str, correlation_id: str, reason: str, **extra: object) -> dict:
+    event = {
+        "eventType": "crm.sql.schema.alignment",
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        "runbookId": RUNBOOK_ID,
+        "correlationId": correlation_id,
+        "causationId": correlation_id,
+        "status": status,
+        "reason": reason,
+        "movesMoney": False,
+        "submitsBankInstructions": False,
+        "passwordAuthenticationUsed": False,
+        **extra,
+    }
+    if status != "PASS":
+        event.setdefault("severity", "HIGH")
+        event.setdefault("errorTopic", ERROR_TOPIC)
+    print(json.dumps(event, indent=2, default=str))
+    return event
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def migration_hashes(root: Path) -> dict[str, str]:
+    return {
+        "migration002Sha256": _sha256(root / MIGRATION_002_PATH),
+        "migration004Sha256": _sha256(root / MIGRATION_004_PATH),
+    }
+
+
+def _strip_comments(sql: str) -> str:
+    return "\n".join(line.split("--", 1)[0] for line in sql.splitlines())
+
+
+def _read_sql(path: Path) -> str:
+    return path.read_bytes().decode("utf-8").removeprefix("\ufeff")
+
+
+def parse_alignment_columns(sql_002: str) -> list[dict[str, str]]:
+    """Return the 67 (table, column, declared type) entries of migration 002."""
+    code = _strip_comments(sql_002)
+    columns: list[dict[str, str]] = []
+    seen: set[tuple[str, str]] = set()
+    for line in code.splitlines():
+        stripped = line.strip()
+        if not stripped.upper().startswith("IF COL_LENGTH"):
+            continue
+        match = _ALTER_RE.match(stripped)
+        if not match:
+            raise ValidationError(f"unrecognised 002 alignment statement: {stripped[:120]}")
+        table, column = match.group("t1"), match.group("c1")
+        if table != match.group("t2") or column != match.group("c2"):
+            raise ValidationError(f"inconsistent 002 alignment statement for {table}.{column}")
+        if table not in TARGET_TABLES:
+            raise ValidationError(f"002 alters an unreviewed table: crm.{table}")
+        if (table, column) in seen:
+            raise ValidationError(f"002 adds crm.{table}.{column} twice")
+        seen.add((table, column))
+        columns.append(
+            {
+                "table": table,
+                "column": column,
+                "type": _declared_signature(match.group("type")),
+            }
+        )
+    if len(columns) != EXPECTED_COLUMN_COUNT:
+        raise ValidationError(
+            f"002 must add exactly {EXPECTED_COLUMN_COUNT} columns; found {len(columns)}"
+        )
+    if code.upper().count("ALTER TABLE") != EXPECTED_COLUMN_COUNT:
+        raise ValidationError("002 contains ALTER TABLE statements outside the reviewed set")
+    return columns
+
+
+def inspect_migrations(root: Path) -> dict[str, object]:
+    """Static, offline checks of the packaged migrations (no database access)."""
+    sql_002 = _read_sql(root / MIGRATION_002_PATH)
+    sql_004 = _read_sql(root / MIGRATION_004_PATH)
+    for name, sql in (("002", sql_002), ("004", sql_004)):
+        code = _strip_comments(sql)
+        upper = code.upper()
+        if _GO_RE.search(code):
+            raise ValidationError(f"migration {name} contains a GO batch separator")
+        if LEGACY_TABLE in code.lower():
+            raise ValidationError(f"migration {name} references the legacy {LEGACY_TABLE}")
+        for token in FORBIDDEN_MIGRATION_TOKENS:
+            if token in upper:
+                raise ValidationError(f"migration {name} contains forbidden {token.strip()}")
+        if "SET XACT_ABORT ON" not in upper or "COMMIT TRANSACTION" not in upper:
+            raise ValidationError(f"migration {name} must be XACT_ABORT transactional")
+    if "INSERT" in _strip_comments(sql_002).upper():
+        raise ValidationError("migration 002 must not write data")
+    code_004 = _strip_comments(sql_004)
+    if SCHEMA_VERSION not in code_004 or ANCHOR_TABLE not in code_004:
+        raise ValidationError("migration 004 does not create the reviewed anchor and version stamp")
+    if "THROW 50001" not in code_004.upper():
+        raise ValidationError("migration 004 must refuse to run before 002")
+    columns = parse_alignment_columns(sql_002)
+    return {"sql002": sql_002, "sql004": sql_004, "columns": columns}
+
+
+def validate_parameters(params: object, root: Path) -> dict[str, Any]:
+    if not isinstance(params, dict):
+        raise ValidationError("parameters must be a JSON object")
+    unknown = sorted(set(params) - ALLOWED_PARAMETERS)
+    if unknown:
+        raise ValidationError(f"unsupported parameters: {unknown}")
+    intent = params.get("executionIntentObject")
+    if not isinstance(intent, dict):
+        raise ValidationError("executionIntentObject is required")
+    if intent.get("runbookId") != RUNBOOK_ID or intent.get("movesMoney") is not False:
+        raise ValidationError(
+            "executionIntentObject does not match the non-financial runbook"
+        )
+    expected = migration_hashes(root)
+    for key, digest in expected.items():
+        if params.get(key) != digest:
+            raise ValidationError(f"{key} does not match the packaged migration")
+    execute = params.get("execute", False)
+    if not isinstance(execute, bool):
+        raise ValidationError("execute must be a boolean")
+    expected_database = params.get("expectedDatabase", DEFAULT_EXPECTED_DATABASE)
+    expected_server = params.get("expectedServer", DEFAULT_EXPECTED_SERVER)
+    for key, value in (
+        ("expectedDatabase", expected_database),
+        ("expectedServer", expected_server),
+    ):
+        if not isinstance(value, str) or not value.strip():
+            raise ValidationError(f"{key} must be a non-empty string")
+    return {
+        "execute": execute,
+        "expectedDatabase": expected_database.strip(),
+        "expectedServer": expected_server.strip().lower(),
+        "hashes": expected,
+    }
+
+
+def _parse_ado_connection_string(raw: str) -> dict[str, str]:
+    parts: dict[str, str] = {}
+    for segment in raw.split(";"):
+        segment = segment.strip()
+        if not segment or "=" not in segment:
+            continue
+        key, _, value = segment.partition("=")
+        parts[key.strip().lower()] = value.strip()
+    return parts
+
+
+def validate_connection_string(
+    raw: str, expected_server: str, expected_database: str
+) -> tuple[str, str]:
+    if not raw.strip():
+        raise ValidationError(f"{CONNECTION_BINDING} is not configured")
+    parts = _parse_ado_connection_string(raw)
+    forbidden = sorted(FORBIDDEN_DSN_KEYS & set(parts))
+    if forbidden:
+        raise ValidationError(
+            f"{CONNECTION_BINDING} must not carry credentials or an auth mode "
+            f"({', '.join(forbidden)}); Entra token authentication is mandatory"
+        )
+    server = parts.get("server") or parts.get("data source") or parts.get("address")
+    database = parts.get("database") or parts.get("initial catalog")
+    if not server or not database:
+        raise ValidationError(f"{CONNECTION_BINDING} must contain Server and Database")
+    server = server.removeprefix("tcp:").split(",")[0].strip().lower()
+    if "database.windows.net" not in server:
+        raise ValidationError("Azure SQL server FQDN is required")
+    if server != expected_server:
+        raise ValidationError(f"connection server {server} is not the expected {expected_server}")
+    if database != expected_database:
+        raise ValidationError(
+            f"connection database {database} is not the expected {expected_database}"
+        )
+    return server, database
+
+
+def _connect(expected_server: str, expected_database: str):
+    server, database = validate_connection_string(
+        os.environ.get(CONNECTION_BINDING, ""), expected_server, expected_database
+    )
+
+    import pyodbc
+    from azure.identity import DefaultAzureCredential
+
+    kwargs = (
+        {"exclude_environment_credential": True}
+        if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+        else {}
+    )
+    credential = DefaultAzureCredential(
+        exclude_interactive_browser_credential=True, **kwargs
+    )
+    try:
+        token = credential.get_token(TOKEN_SCOPE).token
+        token_raw = token.encode("utf-16-le")
+        attrs = {
+            _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+                f"<I{len(token_raw)}s", len(token_raw), token_raw
+            )
+        }
+        conn_str = (
+            "Driver={ODBC Driver 18 for SQL Server};"
+            f"Server=tcp:{server},1433;Database={database};"
+            "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=15;"
+        )
+        # Autocommit so each migration's own BEGIN/COMMIT TRANSACTION governs it.
+        connection = pyodbc.connect(conn_str, attrs_before=attrs, autocommit=True)
+    except Exception:
+        credential.close()
+        raise
+    return connection, credential
+
+
+def _declared_signature(declared: str) -> str:
+    return re.sub(r"\s+", "", declared).lower()
+
+
+def _actual_signature(type_name: str, max_length: int, precision: int, scale: int) -> str:
+    name = str(type_name).lower()
+    if name in {"nvarchar", "nchar"}:
+        return f"{name}(max)" if max_length == -1 else f"{name}({max_length // 2})"
+    if name in {"varchar", "char", "varbinary", "binary"}:
+        return f"{name}(max)" if max_length == -1 else f"{name}({max_length})"
+    if name in {"datetimeoffset", "datetime2", "time"}:
+        return f"{name}({scale})"
+    if name in {"decimal", "numeric"}:
+        return f"{name}({precision},{scale})"
+    return name
+
+
+def _type_compatible(expected: str, actual: str, preexisting: bool) -> bool:
+    if expected == actual:
+        return True
+    # D2: pre-existing production timestamps are datetime2(>=6) holding UTC.
+    expected_dto = re.fullmatch(r"datetimeoffset\((\d+)\)", expected)
+    actual_dt2 = re.fullmatch(r"datetime2\((\d+)\)", actual)
+    return bool(
+        preexisting
+        and expected_dto
+        and actual_dt2
+        and int(actual_dt2.group(1)) >= int(expected_dto.group(1))
+    )
+
+
+def _scalar(connection: Any, sql: str, params: tuple = ()) -> Any:
+    cursor = connection.cursor()
+    cursor.execute(sql, params)
+    row = cursor.fetchone()
+    return None if row is None else row[0]
+
+
+def _table_exists(connection: Any, table: str) -> bool:
+    return bool(
+        _scalar(
+            connection,
+            "SELECT CASE WHEN OBJECT_ID(?, N'U') IS NULL THEN 0 ELSE 1 END",
+            (f"{SCHEMA}.{table}",),
+        )
+    )
+
+
+def _columns(connection: Any, table: str) -> dict[str, dict[str, object]]:
+    cursor = connection.cursor()
+    cursor.execute(
+        """SELECT c.name, t.name, c.max_length, c.precision, c.scale, c.is_nullable
+           FROM sys.columns AS c
+           JOIN sys.types AS t ON t.user_type_id = c.user_type_id
+           WHERE c.object_id = OBJECT_ID(?, N'U')""",
+        (f"{SCHEMA}.{table}",),
+    )
+    return {
+        str(row[0]): {
+            "type": _actual_signature(row[1], int(row[2]), int(row[3]), int(row[4])),
+            "nullable": bool(row[5]),
+        }
+        for row in cursor.fetchall()
+    }
+
+
+def _row_count(connection: Any, table: str) -> int:
+    _require_identifier(table)
+    return int(_scalar(connection, f"SELECT COUNT_BIG(*) FROM {SCHEMA}.[{table}]"))
+
+
+def _require_identifier(name: str) -> None:
+    if not _IDENTIFIER_RE.match(name):
+        raise ValidationError(f"unsafe SQL identifier: {name!r}")
+
+
+def _legacy_evidence(connection: Any) -> dict[str, object]:
+    if not _table_exists(connection, LEGACY_TABLE):
+        return {"exists": False}
+    cursor = connection.cursor()
+    cursor.execute(
+        f"SELECT COUNT_BIG(*), CHECKSUM_AGG(BINARY_CHECKSUM(*)) FROM {SCHEMA}.[{LEGACY_TABLE}]"
+    )
+    row = cursor.fetchone()
+    return {
+        "exists": True,
+        "rowCount": int(row[0]),
+        "checksum": None if row[1] is None else int(row[1]),
+    }
+
+
+def _version_present(connection: Any) -> bool:
+    if not _table_exists(connection, VERSIONS_TABLE):
+        return False
+    return bool(
+        _scalar(
+            connection,
+            f"SELECT COUNT_BIG(*) FROM {SCHEMA}.[{VERSIONS_TABLE}] WHERE version = ?",
+            (SCHEMA_VERSION,),
+        )
+    )
+
+
+def verify_target(
+    connection: Any, expected_server: str, expected_database: str
+) -> dict[str, object]:
+    cursor = connection.cursor()
+    cursor.execute("SELECT @@SERVERNAME, DB_NAME()")
+    server_name, database = cursor.fetchone()
+    server_name = str(server_name or "")
+    if database != expected_database:
+        raise ValidationError(
+            f"connected database {database} is not the expected {expected_database}"
+        )
+    expected_label = expected_server.split(".", 1)[0].lower()
+    if server_name.lower() != expected_label:
+        raise ValidationError(
+            f"connected server {server_name} is not the expected {expected_server}"
+        )
+    return {"server": server_name, "database": database}
+
+
+def snapshot(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
+    """Read-only evidence of the CRM schema state."""
+    schema_exists = bool(
+        _scalar(
+            connection,
+            "SELECT CASE WHEN EXISTS (SELECT 1 FROM sys.schemas WHERE name = ?) "
+            "THEN 1 ELSE 0 END",
+            (SCHEMA,),
+        )
+    )
+    tables: dict[str, Any] = {}
+    for table in TARGET_TABLES:
+        exists = schema_exists and _table_exists(connection, table)
+        tables[table] = {
+            "exists": exists,
+            "rowCount": _row_count(connection, table) if exists else None,
+            "columns": _columns(connection, table) if exists else {},
+        }
+    present: list[str] = []
+    missing: list[str] = []
+    for spec in columns:
+        name = f"{spec['table']}.{spec['column']}"
+        (present if spec["column"] in tables[spec["table"]]["columns"] else missing).append(
+            name
+        )
+    anchor_exists = schema_exists and _table_exists(connection, ANCHOR_TABLE)
+    versions_exists = schema_exists and _table_exists(connection, VERSIONS_TABLE)
+    return {
+        "schemaExists": schema_exists,
+        "tables": tables,
+        "alignmentColumnsPresent": present,
+        "alignmentColumnsMissing": missing,
+        "anchorTableExists": anchor_exists,
+        "anchorColumns": _columns(connection, ANCHOR_TABLE) if anchor_exists else {},
+        "anchorRowCount": _row_count(connection, ANCHOR_TABLE) if anchor_exists else None,
+        "versionsTableExists": versions_exists,
+        "versionStamped": schema_exists and _version_present(connection),
+        "legacy": _legacy_evidence(connection) if schema_exists else {"exists": False},
+    }
+
+
+def preflight(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
+    state = snapshot(connection, columns)
+    if not state["schemaExists"]:
+        raise ValidationError("schema crm does not exist")
+    for table in TARGET_TABLES:
+        if not state["tables"][table]["exists"]:
+            raise ValidationError(f"crm.{table} does not exist")
+    mismatches = []
+    for spec in columns:
+        actual = state["tables"][spec["table"]]["columns"].get(spec["column"])
+        if actual and not _type_compatible(spec["type"], str(actual["type"]), True):
+            mismatches.append(
+                f"crm.{spec['table']}.{spec['column']}: {actual['type']} != {spec['type']}"
+            )
+    if mismatches:
+        raise ValidationError(f"pre-existing columns have unreviewed types: {mismatches}")
+    return state
+
+
+def _summary(state: dict[str, Any]) -> dict[str, object]:
+    return {
+        "schemaExists": state["schemaExists"],
+        "tableRowCounts": {t: v["rowCount"] for t, v in state["tables"].items()},
+        "alignmentColumnsPresentCount": len(state["alignmentColumnsPresent"]),
+        "alignmentColumnsMissing": state["alignmentColumnsMissing"],
+        "anchorTableExists": state["anchorTableExists"],
+        "versionsTableExists": state["versionsTableExists"],
+        "versionStamped": state["versionStamped"],
+        "legacy": state["legacy"],
+    }
+
+
+def verify(
+    connection: Any, before: dict[str, Any], columns: list[dict[str, str]]
+) -> dict[str, Any]:
+    after = snapshot(connection, columns)
+    problems: list[str] = []
+    before_missing = set(before["alignmentColumnsMissing"])
+    for spec in columns:
+        name = f"{spec['table']}.{spec['column']}"
+        actual = after["tables"][spec["table"]]["columns"].get(spec["column"])
+        if actual is None:
+            problems.append(f"column missing: crm.{name}")
+            continue
+        added = name in before_missing
+        if not _type_compatible(spec["type"], str(actual["type"]), not added):
+            problems.append(f"column type crm.{name}: {actual['type']} != {spec['type']}")
+        if added and not actual["nullable"]:
+            problems.append(f"column crm.{name} is not NULLable")
+    if not after["anchorTableExists"]:
+        problems.append("crm.crm_pnr_go_live_anchor is missing")
+    else:
+        for column, (signature, nullable) in EXPECTED_ANCHOR_COLUMNS.items():
+            actual = after["anchorColumns"].get(column)
+            if actual is None:
+                problems.append(f"anchor column missing: {column}")
+            elif actual["type"] != signature or actual["nullable"] != nullable:
+                problems.append(
+                    f"anchor column {column}: {actual['type']} nullable={actual['nullable']}"
+                )
+        primary_key = [
+            str(row[0])
+            for row in connection.cursor()
+            .execute(
+                """SELECT c.name FROM sys.indexes AS i
+                   JOIN sys.index_columns AS ic
+                     ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+                   JOIN sys.columns AS c
+                     ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+                   WHERE i.object_id = OBJECT_ID(?, N'U') AND i.is_primary_key = 1""",
+                (f"{SCHEMA}.{ANCHOR_TABLE}",),
+            )
+            .fetchall()
+        ]
+        if primary_key != ["id"]:
+            problems.append(f"anchor primary key is {primary_key}, expected ['id']")
+    if not after["versionsTableExists"] or not after["versionStamped"]:
+        problems.append(f"schema version {SCHEMA_VERSION} is not stamped")
+    if after["legacy"] != before["legacy"]:
+        problems.append("legacy crm.crm_pnr_go_live_state changed")
+    for table in TARGET_TABLES:
+        if after["tables"][table]["rowCount"] != before["tables"][table]["rowCount"]:
+            problems.append(f"row count changed for crm.{table}")
+    if problems:
+        raise RuntimeError(f"post-migration verification failed: {problems}")
+    return {
+        "after": _summary(after),
+        "changes": {
+            "addedColumns": sorted(
+                before_missing - set(after["alignmentColumnsMissing"])
+            ),
+            "anchorTableCreated": not before["anchorTableExists"],
+            "versionsTableCreated": not before["versionsTableExists"],
+            "versionStamped": not before["versionStamped"],
+        },
+        "legacyUnchanged": True,
+        "rowCountsUnchanged": True,
+    }
+
+
+def _run_batch(connection: Any, sql: str) -> None:
+    cursor = connection.cursor()
+    try:
+        cursor.execute(sql)
+        # Errors in later statements of a multi-statement batch surface here.
+        while cursor.nextset():
+            pass
+    finally:
+        try:
+            if _scalar(connection, "SELECT @@TRANCOUNT"):
+                connection.cursor().execute(
+                    "IF @@TRANCOUNT > 0 ROLLBACK TRANSACTION"
+                )
+        except Exception:
+            pass
+
+
+def rollback(
+    connection: Any, before: dict[str, Any], columns: list[dict[str, str]]
+) -> dict[str, object]:
+    """Remove only objects this execution created; never touch pre-existing ones."""
+    actions: list[str] = []
+    retained: list[str] = []
+    try:
+        current = snapshot(connection, columns)
+    except Exception as exc:
+        return {"attempted": False, "error": str(exc)[:500]}
+    connection.autocommit = False
+    try:
+        cursor = connection.cursor()
+        if not before["anchorTableExists"] and current["anchorTableExists"]:
+            if current["anchorRowCount"] == 0:
+                cursor.execute(f"DROP TABLE {SCHEMA}.[{ANCHOR_TABLE}]")
+                actions.append(f"dropped crm.{ANCHOR_TABLE}")
+            else:
+                retained.append(f"crm.{ANCHOR_TABLE} (not empty)")
+        if not before["versionStamped"] and current["versionStamped"]:
+            cursor.execute(
+                f"DELETE FROM {SCHEMA}.[{VERSIONS_TABLE}] WHERE version = ?",
+                (SCHEMA_VERSION,),
+            )
+            actions.append(f"removed version stamp {SCHEMA_VERSION}")
+        if not before["versionsTableExists"] and current["versionsTableExists"]:
+            if _row_count(connection, VERSIONS_TABLE) == 0:
+                cursor.execute(f"DROP TABLE {SCHEMA}.[{VERSIONS_TABLE}]")
+                actions.append(f"dropped crm.{VERSIONS_TABLE}")
+            else:
+                retained.append(f"crm.{VERSIONS_TABLE} (not empty)")
+        created = set(before["alignmentColumnsMissing"]) - set(
+            current["alignmentColumnsMissing"]
+        )
+        for spec in columns:
+            name = f"{spec['table']}.{spec['column']}"
+            if name not in created:
+                continue
+            _require_identifier(spec["table"])
+            _require_identifier(spec["column"])
+            non_null = _scalar(
+                connection,
+                f"SELECT COUNT_BIG(*) FROM {SCHEMA}.[{spec['table']}] "
+                f"WHERE [{spec['column']}] IS NOT NULL",
+            )
+            if int(non_null) == 0:
+                cursor.execute(
+                    f"ALTER TABLE {SCHEMA}.[{spec['table']}] DROP COLUMN [{spec['column']}]"
+                )
+                actions.append(f"dropped column crm.{name}")
+            else:
+                retained.append(f"crm.{name} (holds data)")
+        connection.commit()
+    except Exception as exc:
+        connection.rollback()
+        return {
+            "attempted": True,
+            "committed": False,
+            "error": str(exc)[:500],
+            "plannedActions": actions,
+        }
+    finally:
+        connection.autocommit = True
+    return {
+        "attempted": True,
+        "committed": True,
+        "actions": actions,
+        "retained": retained,
+        "legacyTouched": False,
+    }
+
+
+def execute_migrations(
+    connection: Any, migrations: dict[str, object], before: dict[str, Any]
+) -> dict[str, Any]:
+    columns = migrations["columns"]  # type: ignore[assignment]
+    if _scalar(connection, "SELECT @@TRANCOUNT"):
+        raise RuntimeError("connection has an open transaction; refusing to migrate")
+    try:
+        _run_batch(connection, str(migrations["sql002"]))
+        _run_batch(connection, str(migrations["sql004"]))
+        return verify(connection, before, columns)  # type: ignore[arg-type]
+    except Exception as exc:
+        raise ExecutionFailed(str(exc), rollback(connection, before, columns)) from exc  # type: ignore[arg-type]
+
+
+ConnectFactory = Callable[[str, str], tuple[Any, Any]]
+
+
+def run(
+    params: object,
+    root: Path,
+    correlation_id: str,
+    connect: ConnectFactory | None = None,
+) -> tuple[int, dict]:
+    try:
+        config = validate_parameters(params, root)
+        migrations = inspect_migrations(root)
+    except (OSError, UnicodeDecodeError, ValidationError) as exc:
+        return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED")
+    mode = "EXECUTE" if config["execute"] else "DRY_RUN"
+    columns = migrations["columns"]
+    factory = connect or _connect
+    try:
+        connection, credential = factory(
+            config["expectedServer"], config["expectedDatabase"]
+        )
+    except ValidationError as exc:
+        return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED", mode=mode)
+    except Exception as exc:
+        return 5, emit(
+            "FAIL",
+            correlation_id,
+            "CRM Azure SQL connection failed",
+            result="FAILED",
+            mode=mode,
+            error=str(exc)[:2000],
+        )
+    try:
+        try:
+            target = verify_target(
+                connection, config["expectedServer"], config["expectedDatabase"]
+            )
+            before = preflight(connection, columns)  # type: ignore[arg-type]
+        except ValidationError as exc:
+            return 4, emit(
+                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode
+            )
+        common = {
+            "mode": mode,
+            "target": target,
+            "migrationHashes": config["hashes"],
+            "before": _summary(before),
+        }
+        if not config["execute"]:
+            return 0, emit(
+                "PASS",
+                correlation_id,
+                "CRM schema alignment dry-run preflight completed; no changes made",
+                result="COMPLETED",
+                **common,
+            )
+        try:
+            verification = execute_migrations(connection, migrations, before)
+        except ExecutionFailed as exc:
+            return 5, emit(
+                "FAIL",
+                correlation_id,
+                "CRM schema alignment failed; rollback of created objects attempted",
+                result="FAILED",
+                error=str(exc)[:2000],
+                rollback=exc.rollback,
+                **common,
+            )
+        return 0, emit(
+            "PASS",
+            correlation_id,
+            "CRM migrations 002 and 004 applied and verified",
+            result="COMPLETED",
+            verification=verification,
+            **common,
+        )
+    except Exception as exc:
+        return 5, emit(
+            "FAIL",
+            correlation_id,
+            "CRM schema alignment preflight failed",
+            result="FAILED",
+            mode=mode,
+            error=str(exc)[:2000],
+        )
+    finally:
+        connection.close()
+        if credential is not None:
+            credential.close()
+
+
+def main() -> int:
+    correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
+    if os.environ.get("KORENET_RUNBOOK_ID") != RUNBOOK_ID:
+        emit("FAIL", correlation_id, "Runbook ID mismatch", result="REJECTED")
+        return 2
+    if os.environ.get("KORENET_CONFIRMATION_PHRASE") != CONFIRMATION:
+        emit("FAIL", correlation_id, "Confirmation phrase mismatch", result="REJECTED")
+        return 3
+    root = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parents[1]))
+    try:
+        params = json.loads(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
+    except json.JSONDecodeError as exc:
+        emit("FAIL", correlation_id, str(exc), result="REJECTED")
+        return 4
+    exit_code, _ = run(params, root, correlation_id)
+    return exit_code
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

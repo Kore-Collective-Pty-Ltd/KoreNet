@@ -210,6 +210,7 @@ $scriptFiles = @(
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
+    "Scripts/rb_crm_sql_schema_align_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -353,6 +354,8 @@ Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
+Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
+Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicep"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicepparam"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.json"
@@ -469,6 +472,7 @@ Copy-RepoPath "config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
