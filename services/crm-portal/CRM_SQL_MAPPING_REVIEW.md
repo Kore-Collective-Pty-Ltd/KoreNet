@@ -60,6 +60,20 @@ cutover order: decisions -> 002 + D4 migration and backfill (runbook) -> identit
 and secret (gated) -> parity evidence -> scoped rollout runbook with confirmation
 phrase, signed approval and fresh PNR preflight.
 
+## Current candidate
+
+Source commit `3e78a3d952` (D2 + D4), ACR build `df8kn`:
+
+```text
+korenetsacr.azurecr.io/crm-portal@sha256:fe0de83f72b6c4771f504a2eb1c65d9131cebc162daeba74d85dd002e26cf708
+```
+
+Smoke `df8kp` passed (UID 1001, read-only root filesystem, no network): 422 plans,
+only `CRM_20744` refused, no `dbo.`/`$<digit>`/legacy PNR table references, anchor
+plans bound to `crm.crm_pnr_go_live_anchor`, UTC parameter binding, main pool UTC
+reads, application syntax. Not started against a database. Rollback image for any
+rollout: `crm-portal@sha256:a1f882f1e6199e0c913406cf6c06d3236f9345030fd99354e5d66b97b833ca6e`.
+
 ## Security finding (2026-10-12)
 
 `default/korenet-secrets` carries a `kubectl.kubernetes.io/last-applied-configuration`
