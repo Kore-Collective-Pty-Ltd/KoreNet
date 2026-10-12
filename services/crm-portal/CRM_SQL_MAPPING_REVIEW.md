@@ -44,7 +44,7 @@ ordering.
 | D5 | `api_onekore_sync_payments` / `CRM_20744` remains refused | Identity: upstream id -> `payment_ref` (needs a unique key; `nvarchar(max)` cannot be indexed) or `uetr`. Beneficiary: resolve `beneficiary_id`/`beneficiary_ref` to `crm_beneficiaries.id`, skip and report unresolved (column is NOT NULL). `reference` -> `narrative` or `uetr`. `payment_date` -> `value_date` or `settlement_date`. `notes` has no column. Amount must be exact `Decimal` (route currently uses `float`). Conflict policy: status only, or status and amount | Do not enable until each target is chosen; recommended conflict policy is status-only with amount mismatches raised as exceptions |
 | D6 | M3 table choice | Keep `crm_institutions` (implemented, 16 rows) or use `crm_bank_entities`, which has real `swift_bic` and `tier` (119 rows) | Confirm which registry the OneKore summary should show |
 | D7 | M1 / M4 unknowns | Keep `NULL`, or derive `is_archived` from `status` with an approved status list | Keep `NULL` unless you supply the rule |
-| D8 | Data parity and freshness | Production `crm` is a 2026-10-03 snapshot while live CRM still writes PostgreSQL. `tools/crm_parity.py` (read-only both sides) compares counts, key sets and normalized per-row SHA-256 and emits a delta plan; SQL baseline 2026-10-12: 41 tables, 71,690 rows, no duplicate keys | **Blocked on source access**: `korenetprog` accepts passwords only. Choose: (a) enable Entra auth on `korenetprog` and grant a read-only Entra principal on `korenet_crm` (passwordless; tool supports it), or (b) run the tool in-cluster as a one-off job using the existing secret. Final delta re-sync must run under a CRM write freeze via a runbook |
+| D8 | **Measured 2026-10-12 09:10 UTC (option b: one-off read-only in-cluster job).** PostgreSQL `korenet_crm.public` vs SQL `KoreNetProd.crm`, all 41 contract tables, 71,770 vs 71,689 rows | 32 tables identical. Delta: 81 rows only in PostgreSQL (`crm_employee_benefits` 52, `crm_emergency_payroll_cases` 16, `crm_beneficiaries` 8, `crm_card_loads` 2, `crm_schema_migrations` 2); timestamp-only differences in `crm_instruments.updated_at` (3,167 rows: PostgreSQL bulk-touched ~4.1 h after the snapshot; 3 rows SQL-newer, data identical) and `crm_schema_migrations.applied_at` (161 rows re-stamped 7-8.5 days later); 0 rows only in SQL; no duplicate keys. The 67 columns missing in SQL are also absent in PostgreSQL (no backfill). PostgreSQL `crm_pnr_go_live_state` is the legacy shape too, so the D4 anchor starts empty | Final re-sync via `RB-CRM-SQL-CUTOVER-RESYNC-001` (delta plan hash pinned at dry run, single SQL transaction, re-verified) under a CRM write freeze. Evidence: job image `crm-parity@sha256:825c14bf...`, report kept with the session evidence |
 | D10 | Adapter authentication for D9 | `sqlserver_store.Pool` uses an Entra access token only for `*.database.windows.net` DSNs with no `PWD`/`Password`/`Authentication`/`Trusted_Connection`; token from `DefaultAzureCredential` (interactive browser excluded), cached until 5 minutes before expiry; credential failure raises before any connection is opened. Unit-tested in `tests/test_sqlserver_store.py` | Confirm the production DSN carries no password or `Authentication=` key so Workload Identity is used; live token acquisition in-cluster is still unverified until D9 is provisioned |
 | D9 | **Applied 2026-10-12.** Connection binding | `KORENET_CRM_SQL_CONNECTION_STRING` added to `default/korenet-secrets` (server and database only, no credential; ODBC 18, encrypted). No grant needed: CRM service account `korenet-deploy` maps to `korenet-fleet-wi-04`, already a `KoreNetProd` user with `db_datareader`/`db_datawriter`/`db_ddladmin`. Server is Entra-only; AKS egress IPs are allowed | Inert until rollout (live image predates the key; no reloader). Least-privilege follow-up: that identity is shared and has database-wide DDL; consider a dedicated CRM identity scoped to `crm` |
 
@@ -74,6 +74,14 @@ plans bound to `crm.crm_pnr_go_live_anchor`, UTC parameter binding, main pool UT
 reads, application syntax. Not started against a database. Rollback image for any
 rollout: `crm-portal@sha256:a1f882f1e6199e0c913406cf6c06d3236f9345030fd99354e5d66b97b833ca6e`.
 
+## Cutover prerequisites prepared (2026-10-12)
+
+| Item | Artifact | State |
+|---|---|---|
+| Schema migrations 002 + 004 | `RB-CRM-SQL-SCHEMA-ALIGN-001` (script, spec, executor registration, LocalDB tests) | Committed; needs executor image rollout |
+| PostgreSQL -> SQL delta re-sync | `RB-CRM-SQL-CUTOVER-RESYNC-001` | In progress |
+| Executor database rights | `migrations/grants/crm_executor_grants.sql` / `..._revoke.sql` for `uami-mcp-eventbus-korenet-prod` (currently a user with no roles): SELECT/INSERT/UPDATE + ALTER on `crm` + CREATE TABLE; no DELETE, nothing outside `crm` (verified on LocalDB) | **Owner approval required (RBAC scope)**; revoke after cutover |
+| Executor rollout | `.github/workflows/runbook-executor-bootstrap-rollout.yml` with phrase for `RB-PHASE0-EXECUTOR-BRINGUP-001` | Gated; new image required for the two runbooks |
 ## Security finding (2026-10-12)
 
 `default/korenet-secrets` carries a `kubectl.kubernetes.io/last-applied-configuration`
@@ -81,3 +89,13 @@ annotation containing the full secret data, including at least one PostgreSQL
 password, readable by anyone allowed to read Secret metadata. Recommended:
 rotate the affected credentials, remove the annotation, and move these values to
 Key Vault with the CSI driver. No value is recorded here.
+
+Update 2026-10-12: the annotation was removed from `default/korenet-secrets`
+(all 252 values byte-identical). A dry-run sweep (`Scripts/secret_last_applied_sweep.py`)
+finds the same exposure on 401 more Secrets (50 in system namespaces, 87 Helm-labelled,
+5 Argo-tracked; 346 sweepable). Sweeping them needs owner approval per namespace.
+Rotation plan for the exposed PostgreSQL admin credential: (1) inventory consumers by
+key name; (2) move consumers to Entra (passwordless) or a per-service role; (3) rotate the
+admin password via Key Vault; (4) resync aliases with `RB-KORENET-MANAGED-DB-SECRET-SYNC-001`
+and restart consumers in waves; (5) verify, then revoke the old credential. Gated: affects
+every service on `korenetprog` including the live CRM.
