@@ -128,3 +128,10 @@ def test_changed_columns_report_names_and_driver_types_only():
         "payment_ref": {"rows": 1, "types": ["str->str"]},
     }
     assert "99" not in json.dumps(result) and "PAY-X" not in json.dumps(result)
+
+def test_timestamp_differences_report_offset_distribution():
+    two_hours = dt.timedelta(hours=2)
+    result = _compare([_pg_row()], [_sql_row(created_at=dt.datetime(2026, 10, 3, 18, 10, 0, 123456) - two_hours)])
+    created = result["changedColumns"]["created_at"]
+    assert created["rows"] == 1 and created["pgMinusSqlSeconds"]["top"] == [(7200.0, 1)]
+    assert created["pgMinusSqlSeconds"]["distinct"] == 1

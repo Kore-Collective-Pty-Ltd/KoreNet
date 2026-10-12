@@ -158,10 +158,13 @@ def row_digest(row: dict, columns: list[str], specs: dict) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def _cell(value, spec) -> tuple[str, str]:
-    """Per-cell fingerprint plus driver type name; never the value itself."""
+def _cell(value, spec) -> tuple[str, str, float | None]:
+    """Per-cell fingerprint, driver type name and UTC epoch for timestamps; never the value."""
     canonical = json.dumps(normalize(value, spec), ensure_ascii=False)
-    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16], type(value).__name__
+    epoch = None
+    if isinstance(value, dt.datetime):
+        epoch = (value if value.tzinfo else value.replace(tzinfo=dt.timezone.utc)).timestamp()
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:16], type(value).__name__, epoch
 
 
 def snapshot(rows: list[dict], table: str, columns: list[str]) -> dict:
@@ -183,15 +186,30 @@ def column_differences(pg: dict, sql: dict, keys: list[str]) -> dict:
     """Which compared columns differ across changed rows, with driver type pairs (names only)."""
     counts: dict[str, int] = {}
     types: dict[str, set] = {}
+    deltas: dict[str, list[float]] = {}
     for key in keys:
         left, right = pg.get("cells", {}).get(key), sql.get("cells", {}).get(key)
         if left is None or right is None:
             continue
-        for column, (lh, lt), (rh, rt) in zip(pg.get("columns", []), left, right):
+        for column, (lh, lt, le), (rh, rt, re_) in zip(pg.get("columns", []), left, right):
             if lh != rh:
                 counts[column] = counts.get(column, 0) + 1
                 types.setdefault(column, set()).add(f"{lt}->{rt}")
-    return {column: {"rows": counts[column], "types": sorted(types[column])} for column in sorted(counts, key=lambda c: -counts[c])}
+                if le is not None and re_ is not None:
+                    deltas.setdefault(column, []).append(round(le - re_, 6))
+    result = {}
+    for column in sorted(counts, key=lambda c: -counts[c]):
+        entry = {"rows": counts[column], "types": sorted(types[column])}
+        if column in deltas:
+            values = deltas[column]
+            distinct: dict[float, int] = {}
+            for value in values:
+                distinct[value] = distinct.get(value, 0) + 1
+            # PostgreSQL minus SQL Server, seconds: a single constant suggests a zone offset.
+            entry["pgMinusSqlSeconds"] = {"min": min(values), "max": max(values), "distinct": len(distinct),
+                                         "top": sorted(distinct.items(), key=lambda item: -item[1])[:5]}
+        result[column] = entry
+    return result
 
 
 def compare(table: str, pg: dict | None, sql: dict, pg_columns: set | None, sql_columns: set) -> dict:
@@ -313,9 +331,12 @@ def pg_rows(connection, table: str) -> tuple[list[dict], set]:
         if not wanted:
             connection.rollback()
             return [], columns
-        # jsonb/arrays are read as text so both sides normalize through JSON.
+        # jsonb and arrays are read as JSON text so both sides normalize through JSON
+        # (PostgreSQL array text "{a,b}" is not JSON; SQL Server stores ["a","b"]).
         projection = pgsql.SQL(", ").join(
-            pgsql.SQL("{}::text").format(pgsql.Identifier(c)) if CONTRACT[table][c]["json"] else pgsql.Identifier(c) for c in wanted)
+            pgsql.SQL("to_jsonb({})::text").format(pgsql.Identifier(c))
+            if CONTRACT[table][c]["json"] or CONTRACT[table][c]["sourceType"] == "TEXT[]"
+            else pgsql.Identifier(c) for c in wanted)
         cursor.execute(pgsql.SQL("SELECT {} FROM {}.{}").format(projection, pgsql.Identifier(PG_SCHEMA), pgsql.Identifier(table)))
         rows = [dict(zip(wanted, values)) for values in cursor.fetchall()]
     connection.rollback()
