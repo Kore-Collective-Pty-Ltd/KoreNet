@@ -179,3 +179,35 @@ class DispatchRequest(BaseModel):
     idempotencyKey: Optional[str] = None
     priority: int = Field(default=50, ge=0, le=1000)
     maxAttempts: int = Field(default=5, ge=1, le=100)
+
+
+# ---------------------------------------------------------------- KUAO models
+#
+# Agent capability registry (directive §4.2) — a versioned, permission-scoped
+# inventory of what each fleet agent/worker can execute, used by KUAO for
+# capability matching and dynamic task delegation.
+
+AUTONOMY_LEVELS = ("A0", "A1", "A2", "A3", "A4", "A5")
+
+
+class CapabilityUpsertRequest(BaseModel):
+    agentId: str = Field(min_length=1, max_length=128)
+    displayName: Optional[str] = None
+    agentKind: str = "fleet-agent"  # fleet-agent | worker | fleet | human
+    skills: List[str] = Field(default_factory=list)
+    workTypes: List[str] = Field(default_factory=list)
+    maxAutonomy: str = "A2"          # AUTONOMY_LEVELS — policy ceiling, not a grant
+    jurisdiction: Optional[str] = None
+    permissions: Optional[Dict[str, Any]] = None
+    status: str = "ACTIVE"           # ACTIVE | SUSPENDED | RETIRED
+    actor: str = Field(min_length=1)
+    correlationId: Optional[str] = None
+
+
+class OutcomeRecordRequest(BaseModel):
+    outcome: str = Field(min_length=1)   # PASS | FAIL | PARTIAL
+    score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
+    metrics: Optional[Dict[str, Any]] = None
+    agentId: Optional[str] = None
+    recordedBy: str = Field(min_length=1)
+    correlationId: Optional[str] = None

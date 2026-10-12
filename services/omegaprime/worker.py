@@ -8,15 +8,34 @@ sweep design requeues orphaned items and checkpoints resume mid-task.
     python worker.py --lease-seconds 120 --poll-seconds 5
 
 Work-type handlers (workType -> callable(ctx) -> result dict):
-  * diagnostics  — service/store health snapshot
-  * verify       — records a verification pass on the mission
-  * artifact     — attaches an artifact reference to the mission
-  * sleep        — step-wise sleep with checkpoints; resumes mid-way after
-                   restart (the continuity proof handler)
-  * echo         — returns the payload verbatim (smoke test)
+  * diagnostics     — service/store health snapshot
+  * verify          — records a verification pass on the mission
+  * artifact        — attaches an artifact reference to the mission
+  * sleep           — step-wise sleep with checkpoints; resumes mid-way after
+                      restart (the continuity proof handler)
+  * echo            — returns the payload verbatim (smoke test)
+
+KUAO wave-002 handlers (orchestration, §3/§4):
+  * capability_sync — upsert fleet-agent capability records (§4.1/§4.2)
+  * plan            — goal decomposition: mission.ExecutionPlan.steps (or an
+                      explicit payload.steps) become idempotent child work
+                      items (§3 goal decomposition / task discovery)
+  * delegate        — capability matching: pick the best registered agent or
+                      worker for a task, assign the mission and enqueue the
+                      delegated work (§4.3 dynamic task delegation)
+  * escalate        — incident creation: INCIDENT reference + audit trail,
+                      optionally parks the mission BLOCKED (§3 incident/human
+                      escalation)
+  * verify_outcome  — outcome verification: checks a mission's work items
+                      against required workTypes and records a MissionOutcome
+                      (§3 outcome verification / learning feedback)
+  * feedback        — append a MissionOutcome learning record (§3 learning
+                      feedback / continuous optimization)
 
 Handlers are registered in HANDLERS; fleets extend by adding entries — the
-kernel only requires the (ctx) -> dict signature.
+kernel only requires the (ctx) -> dict signature. KUAO handlers never move
+money and never dispatch FINANCIAL/GOVERNANCE work — kuao.policy_gate
+fails closed and escalates instead.
 """
 
 from __future__ import annotations
@@ -33,7 +52,9 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional
 
+import capabilities as capmod
 import db as dbmod
+import kuao as kuaomod
 import models
 import store as storemod
 from events import EventPublisher
@@ -41,7 +62,7 @@ from kernel import LeaseLost, PrimeKernel
 from registry import MissionRegistry
 
 SERVICE = "omegaprime-worker"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
                     format="%(message)s")
@@ -139,12 +160,174 @@ def h_echo(ctx: WorkContext) -> Dict[str, Any]:
     return {"echo": ctx.item["payload"]}
 
 
+# ------------------------------------------------------------- KUAO handlers
+
+
+def h_capability_sync(ctx: WorkContext) -> Dict[str, Any]:
+    """Upsert fleet-agent capability records from payload.agents (§4.1/§4.2)."""
+    agents = ctx.item["payload"].get("agents") or []
+    if not agents:
+        raise RuntimeError("capability_sync requires payload.agents[]")
+    synced = []
+    for a in agents:
+        if not a.get("agentId"):
+            raise RuntimeError("capability record missing agentId")
+        ctx.store.upsert_capability(a)
+        synced.append(a["agentId"])
+    ctx.checkpoint({"synced": synced})
+    return {"synced": len(synced), "agentIds": synced}
+
+
+def h_plan(ctx: WorkContext) -> Dict[str, Any]:
+    """Goal decomposition (§3): mission plan -> durable child work items.
+
+    Policy-gated: FINANCIAL/GOVERNANCE missions and pre-approval missions are
+    never decomposed — the handler records an INCIDENT reference and enqueues
+    an escalation instead of executing.
+    """
+    mission = ctx.store.get_mission(ctx.mission_id) or {}
+    gate = kuaomod.policy_gate(mission)
+    if not gate["allowed"]:
+        reason = "; ".join(gate["reasons"])
+        ctx.store.append_reference(
+            ctx.mission_id, "INCIDENT",
+            f"incident://policy-gate/{ctx.work_item_id}", reason,
+            ctx.item["correlationId"])
+        ctx.kernel.dispatch(
+            ctx.mission_id, "escalate",
+            {"severity": "HIGH", "reason": f"plan denied by policy: {reason}",
+             "gate": gate},
+            actor=ctx.worker_id,
+            idempotency_key=f"{ctx.mission_id}:policy-escalate")
+        return {"allowed": False, "gate": gate, "stepsEnqueued": 0}
+
+    steps = kuaomod.decompose_steps(
+        mission, ctx.item["payload"].get("steps"))
+    created_ids = []
+    for s in steps:
+        item, _created = ctx.kernel.dispatch(
+            ctx.mission_id, s["workType"],
+            {**s["payload"], "planStep": s["name"],
+             "requiredTags": s["requiredTags"]},
+            actor=ctx.worker_id, idempotency_key=s["idempotencyKey"],
+            priority=s["priority"])
+        created_ids.append(item["workItemId"])
+        ctx.heartbeat()
+        ctx.checkpoint({"enqueued": len(created_ids), "of": len(steps)})
+    return {"allowed": True, "gate": gate,
+            "stepsEnqueued": len(created_ids), "workItemIds": created_ids}
+
+
+def h_delegate(ctx: WorkContext) -> Dict[str, Any]:
+    """Dynamic task delegation (§4.3): match -> assign -> enqueue."""
+    p = ctx.item["payload"]
+    wt = p.get("workType")
+    if not wt:
+        raise RuntimeError("delegate requires payload.workType")
+    matches = capmod.match_candidates(
+        ctx.store, work_type=wt,
+        required_tags=p.get("requiredTags") or [],
+        min_autonomy=p.get("minAutonomy"), kind=p.get("kind"))
+    if not matches:
+        return {"delegatedTo": None, "reason": "no capable candidate",
+                "workType": wt}
+    best = matches[0]
+    if best["kind"] == "agent":
+        ctx.registry.update_assignment(
+            ctx.mission_id, best["candidateId"], None, ctx.worker_id,
+            ctx.item["correlationId"])
+    child, created = ctx.kernel.dispatch(
+        ctx.mission_id, wt,
+        {**(p.get("payload") or {}), "delegatedTo": best["candidateId"],
+         "candidateKind": best["kind"]},
+        actor=ctx.worker_id,
+        idempotency_key=f"{ctx.mission_id}:delegate:{wt}:{best['candidateId']}",
+        priority=int(p.get("priority", 50)))
+    return {
+        "delegatedTo": best["candidateId"], "kind": best["kind"],
+        "score": best["score"], "childWorkItem": child["workItemId"],
+        "created": created,
+        "candidates": [{"id": c["candidateId"], "kind": c["kind"],
+                        "score": c["score"]} for c in matches[:5]],
+    }
+
+
+def h_escalate(ctx: WorkContext) -> Dict[str, Any]:
+    """Incident creation / human escalation (§3). Never silent."""
+    p = ctx.item["payload"]
+    reason = p.get("reason", "escalation requested")
+    uri = p.get("incidentUri") or f"incident://{ctx.work_item_id}"
+    ctx.store.append_reference(ctx.mission_id, "INCIDENT", uri, reason,
+                               ctx.item["correlationId"])
+    ctx.kernel._audit(  # audit + canonical event envelope
+        "omegaprime.kuao.escalated", ctx.item["correlationId"], ctx.worker_id,
+        ctx.mission_id, ctx.work_item_id,
+        {"severity": p.get("severity", "HIGH"), "reason": reason,
+         "incidentRef": uri})
+    blocked = False
+    if p.get("blockMission"):
+        try:
+            ctx.registry.transition(ctx.mission_id, models.TransitionRequest(
+                toStatus="BLOCKED", actor=ctx.worker_id, reason=reason))
+            blocked = True
+        except Exception:
+            blocked = False  # illegal transition from current state — stays put
+    return {"severity": p.get("severity", "HIGH"), "incidentRef": uri,
+            "blocked": blocked, "reason": reason}
+
+
+def h_verify_outcome(ctx: WorkContext) -> Dict[str, Any]:
+    """Outcome verification (§3): mission's work items vs required workTypes.
+
+    Records a MissionOutcome row — the learning-feedback input for continuous
+    optimization — then returns the verdict.
+    """
+    p = ctx.item["payload"]
+    required = p.get("requiredWorkTypes") or []
+    items = ctx.store.list_work_items(mission_id=ctx.mission_id)
+    completed_types = {i["workType"] for i in items if i["status"] == "COMPLETED"}
+    missing = [wt for wt in required if wt not in completed_types]
+    dead = [i for i in items if i["status"] == "DEAD_LETTERED"]
+    if dead or any(i["status"] == "FAILED" for i in items):
+        verdict = "FAIL"
+    elif missing:
+        verdict = "PENDING"
+    else:
+        verdict = "PASS"
+    metrics = {"requiredWorkTypes": required, "missing": missing,
+               "deadLettered": len(dead), "totalItems": len(items),
+               "completedTypes": sorted(completed_types)}
+    ctx.store.append_outcome(
+        ctx.mission_id, verdict, p.get("score"), metrics,
+        ctx.worker_id, ctx.worker_id, ctx.item["correlationId"])
+    return {"verdict": verdict, **metrics}
+
+
+def h_feedback(ctx: WorkContext) -> Dict[str, Any]:
+    """Learning feedback (§3): append a MissionOutcome record."""
+    p = ctx.item["payload"]
+    outcome = p.get("outcome")
+    if outcome not in ("PASS", "FAIL", "PARTIAL"):
+        raise RuntimeError("feedback requires outcome PASS|FAIL|PARTIAL")
+    ctx.store.append_outcome(
+        ctx.mission_id, outcome, p.get("score"), p.get("metrics"),
+        p.get("agentId"), ctx.worker_id, ctx.item["correlationId"])
+    return {"recorded": True, "outcome": outcome}
+
+
 HANDLERS: Dict[str, Callable[[WorkContext], Dict[str, Any]]] = {
     "diagnostics": h_diagnostics,
     "verify": h_verify,
     "artifact": h_artifact,
     "sleep": h_sleep,
     "echo": h_echo,
+    # KUAO wave-002
+    "capability_sync": h_capability_sync,
+    "plan": h_plan,
+    "delegate": h_delegate,
+    "escalate": h_escalate,
+    "verify_outcome": h_verify_outcome,
+    "feedback": h_feedback,
 }
 
 
