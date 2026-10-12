@@ -12,6 +12,8 @@ kind: ServiceAccount
 metadata:
   name: korenow
   namespace: korenow
+  annotations:
+    azure.workload.identity/client-id: "649bcfc9-cd8a-45ad-a0e2-4904e039a675"
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -161,6 +163,7 @@ spec:
       labels:
         app: korenow
         version: "7.7.7"
+        azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
         prometheus.io/port: "9090"
@@ -178,7 +181,7 @@ spec:
             topologyKey: kubernetes.io/hostname
       containers:
       - name: korenow
-        image: korenetsacr.azurecr.io/korenow:77.7.8-wise-settlement@sha256:4e5d534582ae857d188736359e0a63a9b3a5e1eeb7864bf298a0dd3fc23bd5d3
+        image: korenetsacr.azurecr.io/korenow:77.7.9-sql-cutover@sha256:1acdbb0c98106c07457c1720df4031984cf8e79d9692186827d11d5750a00af8
         imagePullPolicy: Always
         ports:
         - name: http
@@ -231,7 +234,9 @@ spec:
           value: "korechain-validator-0.korenation:26657"
         - name: KOREID_SERVICE_ENDPOINT
           value: "koreid.koreid:50051"
-        - name: POSTGRESQL_CONNECTION_STRING
+        - name: KORENET_DB_PROVIDER
+          value: "sqlserver"
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenow-db-credentials
@@ -362,15 +367,6 @@ spec:
             name: korenow
             port:
               number: 50055
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: korenow-db-credentials
-  namespace: korenow
-type: Opaque
-stringData:
-  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=korenow;Username=korenow;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
