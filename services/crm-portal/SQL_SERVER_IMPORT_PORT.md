@@ -141,6 +141,22 @@ candidate provenance and a correctly scoped confirmed rollout with signed
 approval and fresh PNR preflight. Local compilation is not migration approval,
 and a go-live-server confirmation does not authorize CRM cutover.
 
+## Immutable runtime candidate
+
+Source commit: `9456da314b5f45eb4326fe426338599892776643`.
+ACR build `df8kg` produced:
+
+```text
+korenetsacr.azurecr.io/crm-portal@sha256:e332c245ee196a481f3d94d937c769cd0c9e60907cb4ee9c761409ae669b6a4d
+```
+
+ACR smoke run `df8kh` passed under UID 1001 with a read-only root filesystem.
+It verified ODBC Driver 18, SQL catalog/schema imports, exact Decimal binding,
+the canonical crypto query, retained refusal records and application syntax.
+It did not import/start the full app, connect to a database or submit a financial
+operation. This is a runtime packaging candidate, not a production release or
+evidence of source-data migration. No live deployment image was changed.
+
 `tools/convert_import_sources.py` is the one-time **offline** conversion tool that
 produced the catalog and route rewrite. It scopes itself to exactly five legacy
 source pools, accepts literal SELECTs only, and rejects unexpected dynamic SQL.
