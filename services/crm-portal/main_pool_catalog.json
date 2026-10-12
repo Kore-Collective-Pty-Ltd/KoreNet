@@ -48995,17 +48995,17 @@
     "holes": []
   },
   "CRM_7558": {
-    "sql": "SELECT * FROM crm.crm_pnr_go_live_state WHERE id = 1",
+    "sql": "SELECT * FROM crm.crm_pnr_go_live_anchor WHERE id = 1",
     "arrays": [],
     "holes": []
   },
   "CRM_7591": {
-    "sql": "MERGE crm.crm_pnr_go_live_state WITH (HOLDLOCK) AS crm_target USING (VALUES (1, __crm_parameter_1__, __crm_parameter_2__, __crm_parameter_3__, CAST(__crm_parameter_4__ AS NVARCHAR(MAX)), SYSUTCDATETIME())) AS crm_source (id, go_live_status, correlation_id, source, metadata, updated_at) ON crm_target.id = crm_source.id WHEN MATCHED THEN UPDATE SET go_live_status = crm_source.go_live_status, correlation_id = crm_source.correlation_id, source = crm_source.source, metadata = crm_source.metadata, updated_at = SYSUTCDATETIME() WHEN NOT MATCHED THEN INSERT (id, go_live_status, correlation_id, source, metadata, updated_at) VALUES (crm_source.id, crm_source.go_live_status, crm_source.correlation_id, crm_source.source, crm_source.metadata, crm_source.updated_at);",
+    "sql": "MERGE crm.crm_pnr_go_live_anchor WITH (HOLDLOCK) AS crm_target USING (VALUES (1, __crm_parameter_1__, __crm_parameter_2__, __crm_parameter_3__, CAST(__crm_parameter_4__ AS NVARCHAR(MAX)), SYSUTCDATETIME())) AS crm_source (id, go_live_status, correlation_id, source, metadata, updated_at) ON crm_target.id = crm_source.id WHEN MATCHED THEN UPDATE SET go_live_status = crm_source.go_live_status, correlation_id = crm_source.correlation_id, source = crm_source.source, metadata = crm_source.metadata, updated_at = SYSUTCDATETIME() WHEN NOT MATCHED THEN INSERT (id, go_live_status, correlation_id, source, metadata, updated_at) VALUES (crm_source.id, crm_source.go_live_status, crm_source.correlation_id, crm_source.source, crm_source.metadata, crm_source.updated_at);",
     "arrays": [],
     "holes": []
   },
   "CRM_7607": {
-    "sql": "SELECT * FROM crm.crm_pnr_go_live_state WHERE id = 1",
+    "sql": "SELECT * FROM crm.crm_pnr_go_live_anchor WHERE id = 1",
     "arrays": [],
     "holes": []
   },

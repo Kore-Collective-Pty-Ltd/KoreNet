@@ -5,6 +5,11 @@ Mapping evidence for CRM_5021, CRM_8081, CRM_20601 and CRM_20905 is recorded in
 """
 
 import re
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from main_schema import PHYSICAL_TABLES  # noqa: E402
 
 # KoreNet.Common/Persistence/KoreDb.SchemaMap.g.cs: korenet_crm.public -> crm.
 MAIN_SCHEMA = 'crm'
@@ -12,7 +17,10 @@ _DBO_CRM_TABLE = re.compile(r'\bdbo\.(\[?crm_)')
 
 
 def bind_main_schema(sql):
-    return _DBO_CRM_TABLE.sub(MAIN_SCHEMA + r'.\1', sql)
+    sql = _DBO_CRM_TABLE.sub(MAIN_SCHEMA + r'.\1', sql)
+    for logical, physical in PHYSICAL_TABLES.items():
+        sql = re.sub(rf'\b({MAIN_SCHEMA}\.\[?){logical}\b', rf'\g<1>{physical}', sql)
+    return sql
 
 
 def override(plan_id):

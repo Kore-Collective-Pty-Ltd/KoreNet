@@ -9,6 +9,10 @@ import sqlglot
 from sqlglot import exp
 from sqlglot.errors import ErrorLevel
 
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from main_schema import physical_table  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -107,7 +111,7 @@ def main():
             contract[table][name] = {'sourceType': source_type, 'sqlType': column.args['kind'].sql(dialect='tsql'), 'json': json_column, 'nullable': not any(isinstance(item.kind, (exp.NotNullColumnConstraint, exp.PrimaryKeyColumnConstraint)) for item in column.constraints)}
         for constraint in constraints.get(table, []):
             rendered.append(constraint.sql(dialect='tsql', unsupported_level=ErrorLevel.RAISE))
-        ddl.append(f"IF OBJECT_ID(N'crm.{table}', N'U') IS NULL\nBEGIN\nCREATE TABLE crm.[{table}] (\n    " + ',\n    '.join(rendered) + '\n);\nEND;')
+        ddl.append(f"IF OBJECT_ID(N'crm.{physical_table(table)}', N'U') IS NULL\nBEGIN\nCREATE TABLE crm.[{physical_table(table)}] (\n    " + ',\n    '.join(rendered) + '\n);\nEND;')
     ddl.extend([
         "IF OBJECT_ID(N'crm.crm_sql_schema_versions', N'U') IS NULL CREATE TABLE crm.crm_sql_schema_versions (version nvarchar(128) NOT NULL PRIMARY KEY, applied_at datetimeoffset(6) NOT NULL DEFAULT SYSUTCDATETIME());",
         "IF NOT EXISTS (SELECT 1 FROM crm.crm_sql_schema_versions WHERE version=N'crm-main-sqlserver-v1') INSERT INTO crm.crm_sql_schema_versions(version) VALUES(N'crm-main-sqlserver-v1');",

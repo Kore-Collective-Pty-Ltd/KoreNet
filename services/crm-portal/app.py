@@ -5176,7 +5176,7 @@ def _default_pnr_go_live_status() -> str:
 
 
 async def _ensure_pnr_go_live_table(conn) -> None:
-    await conn.fetchval("SELECT TOP (0) id FROM crm.crm_pnr_go_live_state")
+    await conn.fetchval("SELECT TOP (0) id FROM crm.crm_pnr_go_live_anchor")
 
 
 def _serialize_pnr_state(row, fallback_status: str) -> dict:

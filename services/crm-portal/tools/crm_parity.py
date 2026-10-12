@@ -28,6 +28,9 @@ from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from main_schema import physical_table  # noqa: E402  (D4: logical -> physical table)
+
 CONTRACT = json.loads((ROOT / "main_schema_contract.json").read_text(encoding="utf-8"))
 SQL_SCHEMA = "crm"
 PG_SCHEMA = "public"
@@ -160,9 +163,9 @@ def pg_connection():
 def sql_rows(connection, table: str) -> tuple[list[dict], set]:
     cursor = connection.cursor()
     columns = {row[0] for row in cursor.execute(
-        "SELECT c.name FROM sys.columns c WHERE c.object_id = OBJECT_ID(?)", f"{SQL_SCHEMA}.{table}").fetchall()}
+        "SELECT c.name FROM sys.columns c WHERE c.object_id = OBJECT_ID(?)", f"{SQL_SCHEMA}.{physical_table(table)}").fetchall()}
     wanted = [c for c in CONTRACT[table] if c in columns]
-    cursor.execute(f"SELECT {', '.join('[' + c + ']' for c in wanted)} FROM [{SQL_SCHEMA}].[{table}]")
+    cursor.execute(f"SELECT {', '.join('[' + c + ']' for c in wanted)} FROM [{SQL_SCHEMA}].[{physical_table(table)}]")
     rows = [dict(zip(wanted, values)) for values in cursor.fetchall()]
     connection.rollback()
     return rows, columns
@@ -214,6 +217,7 @@ def main(argv=None) -> int:
                 pg_snapshot = snapshot(pg_data, table, columns)
             entry = compare(table, pg_snapshot, snapshot(sql_data, table, columns), pg_columns, sql_columns)
             entry["comparedColumns"] = len(columns)
+            entry["sqlTable"] = f"{SQL_SCHEMA}.{physical_table(table)}"
             entry["sqlTableSha256"] = hashlib.sha256("".join(sorted(snapshot(sql_data, table, columns)["digests"].values())).encode()).hexdigest()
             report["tables"].append(entry)
     finally:

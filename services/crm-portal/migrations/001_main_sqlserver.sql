@@ -4,9 +4,9 @@ BEGIN TRANSACTION;
 
 IF SCHEMA_ID(N'crm') IS NULL EXEC(N'CREATE SCHEMA crm');
 
-IF OBJECT_ID(N'crm.crm_pnr_go_live_state', N'U') IS NULL
+IF OBJECT_ID(N'crm.crm_pnr_go_live_anchor', N'U') IS NULL
 BEGIN
-CREATE TABLE crm.[crm_pnr_go_live_state] (
+CREATE TABLE crm.[crm_pnr_go_live_anchor] (
     id SMALLINT PRIMARY KEY,
     go_live_status NVARCHAR(MAX) NOT NULL,
     correlation_id NVARCHAR(MAX),

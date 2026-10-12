@@ -395,7 +395,7 @@ def test_pool_passes_utc_mode_to_connections(monkeypatch):
 
 
 def _schema_rows(type_name, scale, decimal_type="decimal"):
-    from main_schema import CONTRACT
+    from main_schema import CONTRACT, physical_table
 
     rows = []
     for table, columns in CONTRACT.items():
@@ -405,7 +405,7 @@ def _schema_rows(type_name, scale, decimal_type="decimal"):
             precision, scale_value = (0, scale if base == "datetimeoffset" else 0)
             if base in {"numeric", "decimal"}:
                 precision, scale_value = map(int, spec["sqlType"].split("(")[1].rstrip(")").split(","))
-            rows.append({"schema_name": "crm", "table_name": table, "column_name": column, "type_name": name, "precision": precision, "scale": scale_value})
+            rows.append({"schema_name": "crm", "table_name": physical_table(table), "column_name": column, "type_name": name, "precision": precision, "scale": scale_value})
     return rows
 
 
