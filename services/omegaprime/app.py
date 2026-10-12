@@ -37,6 +37,7 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
+import capabilities as capmod
 import db as dbmod
 import models
 import store as storemod
@@ -45,7 +46,7 @@ from kernel import KernelError, LeaseLost, PrimeKernel
 from registry import (ApprovalRequired, CycleError, DependencyViolation,
                       MissionRegistry, RegistryError, TransitionDenied)
 
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SERVICE = "omegaprime"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
@@ -235,6 +236,46 @@ def status_view(view: str) -> Dict[str, Any]:
 def audit(missionId: Optional[str] = None,
           correlationId: Optional[str] = None) -> Dict[str, Any]:
     return {"audit": _call(_registry.audit_trail, missionId, correlationId)}
+
+
+# ---------------------------------------------------- KUAO capability surface
+#
+# §4.2 agent capability registry + §4.3 matching + §3 learning feedback.
+# Writes are audited; a capability row describes eligibility, not authority.
+
+
+@app.get("/api/v1/capabilities")
+def list_capabilities(status: Optional[str] = None,
+                      workType: Optional[str] = None) -> Dict[str, Any]:
+    return {"capabilities": _call(_store.list_capabilities, status, workType)}
+
+
+@app.post("/api/v1/capabilities", status_code=201)
+def upsert_capability(req: models.CapabilityUpsertRequest) -> Dict[str, Any]:
+    return {"capability": _call(_registry.upsert_capability, req)}
+
+
+@app.get("/api/v1/capabilities/match")
+def match_capabilities(workType: Optional[str] = None,
+                       tags: Optional[str] = None,
+                       kind: Optional[str] = None,
+                       minAutonomy: Optional[str] = None) -> Dict[str, Any]:
+    tag_list = [t for t in (tags or "").split(",") if t]
+    return {"candidates": _call(capmod.match_candidates, _store, workType,
+                                tag_list, minAutonomy, kind)}
+
+
+@app.get("/api/v1/missions/{mission_id}/outcomes")
+def list_outcomes(mission_id: str,
+                  agentId: Optional[str] = None) -> Dict[str, Any]:
+    _call(_registry.get, mission_id)
+    return {"outcomes": _call(_store.list_outcomes, mission_id, agentId)}
+
+
+@app.post("/api/v1/missions/{mission_id}/outcomes", status_code=201)
+def record_outcome(mission_id: str,
+                   req: models.OutcomeRecordRequest) -> Dict[str, Any]:
+    return {"outcomes": _call(_registry.record_outcome, mission_id, req)}
 
 
 # --------------------------------------------------------------------- kernel
