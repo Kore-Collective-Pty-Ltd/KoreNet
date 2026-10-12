@@ -153,6 +153,37 @@ means record parity only: it does not attest writer quiescence, backup recovery,
 rollback readiness, approval or PNR. This module neither copies records nor
 patches a deployment, and is not yet registered as an executable live cutover.
 
+### Fixed-Domain Migration Candidate
+
+`RB-PG-TO-SQL-MIGRATION-001` is bound in the source catalog and dispatcher.
+Execution remains disabled unless the reviewed
+`RUNBOOK_DISABLE_PG_TO_SQL_MIGRATION_001` setting is the literal `false`;
+loading a new image or seeing the catalog entry is not an approval to enable it.
+Shared signed approval, nonce, exact confirmation, tenant and PNR checks remain
+required. The supported domains are the four existing mapped financial domains;
+`ALL`, generated mappings, arbitrary targets and pending PCF/topology domains
+are rejected.
+
+Dedicated migration configuration requires `KORENET_PG_CONNECTION_STRING` and
+`KORENET_SQL_CONNECTION_STRING` naming the fixed `korenet_fabric` source and
+`KoreNetProd` target. Executor persistence credentials are not automatically
+reused as migration credentials. The handler requires
+`KORENET_SOVEREIGN_EVIDENCE_DIR=/var/lib/runbook-executor/evidence` and maps
+the Python script's `KORENET_EVIDENCE_DIR` to that same approved path. Missing
+or conflicting paths are rejected before subprocess launch; the script must
+not fall back to the read-only image's evidence directory. Actual mounted
+storage, write permissions, recovery and retention still require verification.
+
+The Dockerfile bulk payload includes the fixed script, SQL helper and runbook
+spec. A local staging check verified their SHA-256 values match the repository;
+it did not build or deploy an image. Supplied backup/schema hashes are syntax
+and context checked, not independent verification that the referenced artifacts
+are authentic or complete. Review the immutable evidence before live approval.
+Partial/excluded reconciliation cannot produce completion. An unresolved or
+failed result does not prove a rollback; inspect SQL and evidence before retry.
+No automatic retry, source deletion, authority flip or live migration is
+performed by this candidate-validation step.
+
 ### DC10 orchestration candidate
 
 `src/dc10CutoverCoordinator.ts` sequences validation, rollback staging, writer

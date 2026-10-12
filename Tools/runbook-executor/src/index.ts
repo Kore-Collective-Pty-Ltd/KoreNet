@@ -162,6 +162,9 @@ import {
   FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbKoreCollectiveAccountPairSyncRunbook';
 import {
+  dispatchPgToSqlMigrationRunbook, PG_TO_SQL_MIGRATION_RUNBOOK_ID, PG_TO_SQL_MIGRATION_DISABLE_ENV,
+} from './pgToSqlMigrationRunbook';
+import {
   dispatchFnbBwMaidenChequePairSyncRunbook,
   FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbBwMaidenChequePairSyncRunbook';
@@ -511,10 +514,10 @@ const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
+const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
 const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
-const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
   'RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001';
 const KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID =
   'RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001';
@@ -3727,6 +3730,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Fixed account and vault only. Atomically synchronizes BankAccountPairings and linked_bank_accounts with zero balances, no STP, no auto-approval, and no payment authority.',
+  },
+  {
+    runbookId: PG_TO_SQL_MIGRATION_RUNBOOK_ID,
+    title: 'Fixed-domain PostgreSQL to Azure SQL Data Migration',
+    registered: true,
+    disabledForExecution: process.env[PG_TO_SQL_MIGRATION_DISABLE_ENV] !== 'false',
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'fixed-target-pg-to-sql-migration',
+    requiredParams: ['tenantId', 'domain', 'correlationId', 'idempotencyKey',
+      'backupEvidenceSha256', 'schemaReadinessEvidenceSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'targetServer', 'targetDatabase'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default pending reviewed enablement. Fixed korenet_fabric source and KoreNetProd target; declared mapped domains only, no ALL or generated spec expansion. Backup/schema evidence and dedicated source/target configuration are mandatory. Shared signed approval, nonce, confirmation and PNR gates remain required. Rejects excluded or partially reconciled results, preserves unresolved outcomes, never retries or flips authority.',
   },
   {
     runbookId: FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
@@ -8030,6 +8056,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Read-only preflight of the KoreNetProd crm schema, then exact-hash application of additive CRM migrations 002 (67 NULLable columns, schema versions) and 004 (CRM-owned PNR go-live anchor, version stamp) with Entra-token auth; never touches legacy crm_pnr_go_live_state and rolls back only objects it created.',
   },
   {
+    runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
+    title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_CUTOVER_RESYNC', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
+    optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. One-way CRM PostgreSQL (read-only session) -> KoreNetProd crm delta re-sync under a CRM write freeze using the reviewed crm_parity comparison; inserts missing rows and updates changed rows in one serializable transaction, refuses on SQL-only rows, duplicate keys, populated unmapped columns, maxRows or a plan SHA-256 that differs from the reviewed dry run, never deletes, excludes legacy crm_pnr_go_live_state (D4) and rolls back everything unless post-verification parity is clean.',
+  },
+  {
     runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
     title: 'Admin Ingress Duplicate Cleanup',
     registered: true,
@@ -8055,26 +8101,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   {
     runbookId: VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
     title: 'Verification Portal Ingress Duplicate Cleanup',
-  {
-    runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
-    title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_CUTOVER_RESYNC', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'python-script',
-    requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
-    optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'DRY-RUN by default. One-way CRM PostgreSQL (read-only session) -> KoreNetProd crm delta re-sync under a CRM write freeze using the reviewed crm_parity comparison; inserts missing rows and updates changed rows in one serializable transaction, refuses on SQL-only rows, duplicate keys, populated unmapped columns, maxRows or a plan SHA-256 that differs from the reviewed dry run, never deletes, excludes legacy crm_pnr_go_live_state (D4) and rolls back everything unless post-verification parity is clean.',
-  },
     registered: true,
     disabledForExecution: parseBooleanEnv(
       'RUNBOOK_DISABLE_VERIFY_INGRESS_DUPLICATE_CLEANUP',
@@ -10843,6 +10869,24 @@ function createMcpServer(): McpServer {
               note: 'Exact-hash additive CRM migrations 002 then 004 on KoreNetProd with target, legacy-table, row-count and anchor-shape verification and created-objects-only rollback.',
             },
             {
+              runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
+              title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_crm_sql_cutover_resync_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-CUTOVER-RESYNC-001',
+              requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
+              optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Write-freeze delta re-sync from CRM PostgreSQL to KoreNetProd crm: exact plan-SHA gate, single serializable transaction, permission preflight, post-verification parity and full rollback; never deletes SQL rows.',
+            },
+            {
               runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
               title: 'Benjii Dashboard Isolated Argo-Safe Rollout',
               executable: true,
@@ -10868,24 +10912,6 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               movesMoney: false,
               setsCustomerVisible: true,
-            {
-              runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
-              title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_crm_sql_cutover_resync_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-CUTOVER-RESYNC-001',
-              requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
-              optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              autoRollbackOnFailure: true,
-              risk: 'HIGH',
-              note: 'Write-freeze delta re-sync from CRM PostgreSQL to KoreNetProd crm: exact plan-SHA gate, single serializable transaction, permission preflight, post-verification parity and full rollback; never deletes SQL rows.',
-            },
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Dry-run by default; immutable Inspector Gadget image, baseline UID/image, replica and canonical route verification, guarded rollback.',
@@ -14636,6 +14662,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM target, preflight, migration, verification, and rollback diagnostics.`);
       }
+    } else if (runbookId === CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_crm_sql_cutover_resync_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM write freeze, target, permission, plan SHA, re-sync and post-verification diagnostics.`);
+      }
     } else if (runbookId === ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_admin_ingress_duplicate_cleanup_001.py'), corrId,
@@ -14662,16 +14698,6 @@ function createMcpServer(): McpServer {
         confirmationPhrase, runbookId, parameters
       );
       result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-    } else if (runbookId === CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_crm_sql_cutover_resync_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM write freeze, target, permission, plan SHA, re-sync and post-verification diagnostics.`);
-      }
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review fixed owner set, endpoint health, public probes, and rollback diagnostics.`);
@@ -15404,6 +15430,19 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
+    } else if (runbookId === PG_TO_SQL_MIGRATION_RUNBOOK_ID) {
+      const dispatched = dispatchPgToSqlMigrationRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status === 'FAILED') {
+        throw new Error(`[RUNBOOK] ${runbookId}: migration rejected or unresolved; inspect correlated evidence before retry`);
+      }
     } else if (runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchFnbKoreCollectiveAccountPairSyncRunbook(
         corrId,
