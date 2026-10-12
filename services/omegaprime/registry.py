@@ -248,3 +248,39 @@ class MissionRegistry:
     def audit_trail(self, mission_id: Optional[str] = None,
                     correlation_id: Optional[str] = None) -> List[Dict[str, Any]]:
         return self._s.list_audit(mission_id, correlation_id)
+
+    # --------------------------------------------- KUAO capabilities/outcomes
+
+    def upsert_capability(self, req: "models.CapabilityUpsertRequest"
+                          ) -> Dict[str, Any]:
+        """Agent capability registry write (§4.2). Audited — a capability row
+        describes what an agent MAY be offered; it confers no authority."""
+        if req.maxAutonomy not in models.AUTONOMY_LEVELS:
+            raise RegistryError(
+                f"maxAutonomy must be one of {models.AUTONOMY_LEVELS}")
+        if req.status not in ("ACTIVE", "SUSPENDED", "RETIRED"):
+            raise RegistryError("status must be ACTIVE|SUSPENDED|RETIRED")
+        cid = self._cid(req.correlationId)
+        rec = req.model_dump()
+        rec.pop("actor", None)
+        rec.pop("correlationId", None)
+        c = self._s.upsert_capability(rec)
+        self._audit("omegaprime.kuao.capability.upserted", cid, req.actor,
+                    None, {"agentId": req.agentId,
+                           "maxAutonomy": req.maxAutonomy,
+                           "skills": req.skills, "workTypes": req.workTypes})
+        return c
+
+    def record_outcome(self, mission_id: str,
+                       req: "models.OutcomeRecordRequest") -> List[Dict[str, Any]]:
+        """Learning-feedback write (§3). Append-only."""
+        if req.outcome not in ("PASS", "FAIL", "PARTIAL"):
+            raise RegistryError("outcome must be PASS|FAIL|PARTIAL")
+        self.get(mission_id)
+        cid = self._cid(req.correlationId)
+        self._s.append_outcome(mission_id, req.outcome, req.score,
+                               req.metrics, req.agentId, req.recordedBy, cid)
+        self._audit("omegaprime.kuao.outcome.recorded", cid, req.recordedBy,
+                    mission_id, {"outcome": req.outcome, "score": req.score,
+                                 "agentId": req.agentId})
+        return self._s.list_outcomes(mission_id=mission_id)
