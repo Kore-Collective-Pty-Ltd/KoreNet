@@ -130,11 +130,21 @@ rollback checks. Production equivalence and full-host startup were not tested.
 
 ## Remaining release gates
 
-Five main routes still fail closed pending their source owner's schema/query
-contracts: instrument black-screen issue fields, legacy payroll-run detail,
-institution SWIFT/tier mapping, legacy payment identifiers/unique keys, and the
-external NCD issuance registry. No column type, identity or value is invented.
-The JSON conversion/review reports preserve these gaps.
+The main catalog is bound to the canonical `crm` schema
+(`korenet_crm.public -> crm`), not `dbo`. Four of the five previously refused
+main routes are now mapped from production evidence; `api_onekore_sync_payments`
+(`CRM_20744`) still fails closed pending owner decisions. A porting defect that
+turned `$5` inside a literal into a bind marker (`CRM_6461`, `CRM_7963`) is fixed.
+See `CRM_SQL_MAPPING_REVIEW.md` for every mapping, the production evidence and
+the open decisions (timestamp type, missing columns, PNR state table, payment
+sync, connection identity, data parity). `migrations/002_crm_prod_alignment.sql`
+is a prepared, unapplied additive migration for production. No column type,
+identity or value is invented.
+
+With `CRM_TEST_LOCALDB=1` the suite passed **69 tests, zero skips** on
+2026-10-12, including real-SQL semantics for the new mappings. All 422 plans were
+also executed (rolled back) against a LocalDB clone of the production `crm`
+shape: only the three `crm_pnr_go_live_state` plans fail after migration 002.
 
 Production requires approved schemas, source/data parity, least-privilege
 identities for each actual database, exact-value workflow checks, immutable

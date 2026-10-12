@@ -17,7 +17,8 @@ METHODS = {"fetch", "fetchrow", "fetchval", "execute", "executemany"}
 
 
 def compile_sql(source: str, *, qualify_tables=True) -> tuple[str, tuple[int, ...], tuple[int, ...]]:
-    marked = re.sub(r"\$(\d+)", r"__crm_bind_\1", source)
+    # PostgreSQL never binds $N inside a quoted literal (e.g. 'Initial $5,000,000 ...').
+    marked = re.sub(r"'(?:[^']|'')*'|\$(\d+)", lambda match: f"__crm_bind_{match.group(1)}" if match.group(1) else match.group(0), source)
     trees = sqlglot.parse(marked, read="postgres", error_level=ErrorLevel.RAISE)
     if len(trees) != 1 or trees[0] is None:
         raise ValueError("Exactly one SQL statement is required")
@@ -222,6 +223,9 @@ def compile_sql(source: str, *, qualify_tables=True) -> tuple[str, tuple[int, ..
         return "?"
 
     sql = re.sub(r"\b__crm_bind_(\d+)\b", bind, sql)
+    # Keep literal text exact while never emitting "$<digit>", which the runtime
+    # adapter rejects as PostgreSQL parameter syntax.
+    sql = re.sub(r"'(?:[^']|'')*'", lambda match: re.sub(r"\$(?=\d)", "$' + '", match.group(0)), sql)
     if count_insert:
         sql += '; SELECT @@ROWCOUNT AS inserted_count;'
     if not isinstance(tree, exp.Delete):

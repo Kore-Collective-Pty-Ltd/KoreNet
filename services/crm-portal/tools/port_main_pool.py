@@ -148,7 +148,7 @@ def make_plan(query, owner, assignments):
         elif text in {'table', 'key', 'col'} or 'join(cols)' in text:
             _, identifiers = candidate_strings(owner)
             allowed = sorted(value for value in identifiers if value in contract) if text == 'table' else sorted(identifiers & allowed_columns)
-            skeleton += f'__crm_hole_{index}'
+            skeleton += ('crm.' if text == 'table' else '') + f'__crm_hole_{index}'
             modes.append({'kind': 'columns' if 'join(cols)' in text else 'identifier', 'allowed': allowed})
         else:
             raise ValueError('Unsupported dynamic expression: ' + text)

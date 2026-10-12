@@ -2,10 +2,11 @@
 
 import ast
 import json
+import re
 from pathlib import Path
 
 from port_main_pool import ROOT, make_plan, marked_sql
-from main_overrides import bind_main_schema, override
+from main_overrides import MAIN_SCHEMA, bind_main_schema, override
 
 
 def main():
@@ -14,6 +15,7 @@ def main():
     owners = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
     constants = {node.targets[0].id: node.value.value for node in tree.body if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name) and isinstance(node.value, ast.Constant) and isinstance(node.value.value, str)}
     report = json.loads((ROOT / 'main_pool_port_report.json').read_text())
+    contract_tables = set(json.loads((ROOT / 'main_schema_contract.json').read_text(encoding='utf-8')))
     catalog = {}
     ported = []
     refused = []
@@ -40,6 +42,9 @@ def main():
             else:
                 plan, holes = make_plan(query, owner, assignments)
             plan = {**plan, 'sql': bind_main_schema(plan['sql'])}
+            for index, mode in enumerate(plan['holes']):
+                if mode['kind'] == 'identifier' and mode['allowed'] and all(name in contract_tables for name in mode['allowed']):
+                    plan['sql'] = re.sub(rf'(?<![\w.]){re.escape(f"__crm_hole_{index}__")}', f'{MAIN_SCHEMA}.__crm_hole_{index}__', plan['sql'])
             for mode in plan['holes']:
                 if 'fragments' in mode:
                     mode['fragments'] = {name: {**fragment, 'sql': bind_main_schema(fragment['sql'])} for name, fragment in sorted(mode['fragments'].items())}

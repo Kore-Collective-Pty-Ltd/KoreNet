@@ -33757,7 +33757,7 @@
     "holes": []
   },
   "CRM_5294": {
-    "sql": "SELECT TOP 10000 __crm_hole_0__ FROM __crm_hole_1__ ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END DESC, created_at DESC",
+    "sql": "SELECT TOP 10000 __crm_hole_0__ FROM [crm].__crm_hole_1__ ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END DESC, created_at DESC",
     "arrays": [],
     "holes": [
       {
@@ -48860,7 +48860,7 @@
     "holes": []
   },
   "CRM_6461": {
-    "sql": "MERGE crm.crm_card_loads WITH (HOLDLOCK) AS crm_target USING (VALUES ('LOAD-INIT-' + __crm_parameter_1__, __crm_parameter_1__, 'KOREONE-BLACK', 5000000.00, 'USD', 'CREDIT', 'ACTIVE', 'KoreNet Treasury', 'Initial __crm_parameter_5__,000,000 USD sovereign credit allocation - Black Series Global KoreOne')) AS crm_source (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) ON crm_target.load_ref = crm_source.load_ref WHEN NOT MATCHED THEN INSERT (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) VALUES (crm_source.load_ref, crm_source.employee_id, crm_source.card_scheme, crm_source.amount_usd, crm_source.currency, crm_source.load_type, crm_source.status, crm_source.loaded_by, crm_source.notes);",
+    "sql": "MERGE crm.crm_card_loads WITH (HOLDLOCK) AS crm_target USING (VALUES ('LOAD-INIT-' + __crm_parameter_1__, __crm_parameter_1__, 'KOREONE-BLACK', 5000000.00, 'USD', 'CREDIT', 'ACTIVE', 'KoreNet Treasury', 'Initial $' + '5,000,000 USD sovereign credit allocation - Black Series Global KoreOne')) AS crm_source (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) ON crm_target.load_ref = crm_source.load_ref WHEN NOT MATCHED THEN INSERT (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) VALUES (crm_source.load_ref, crm_source.employee_id, crm_source.card_scheme, crm_source.amount_usd, crm_source.currency, crm_source.load_type, crm_source.status, crm_source.loaded_by, crm_source.notes);",
     "arrays": [],
     "holes": []
   },
@@ -49055,7 +49055,7 @@
     "holes": []
   },
   "CRM_7963": {
-    "sql": "INSERT INTO crm.crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) SELECT 'LOAD-INIT-' + e.employee_id, e.employee_id, 'KOREONE-BLACK', 5000000.00, 'USD', 'CREDIT', 'ACTIVE', 'KoreNet Treasury', 'Initial __crm_parameter_5__,000,000 USD sovereign credit allocation - Black Series Global KoreOne' FROM crm.crm_payroll_employees AS e WHERE e.status = 'ACTIVE' AND NOT EXISTS(SELECT 1 FROM crm.crm_card_loads AS crm_existing WITH (UPDLOCK, HOLDLOCK) WHERE crm_existing.load_ref = 'LOAD-INIT-' + e.employee_id); SELECT @@ROWCOUNT AS inserted_count;",
+    "sql": "INSERT INTO crm.crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes) SELECT 'LOAD-INIT-' + e.employee_id, e.employee_id, 'KOREONE-BLACK', 5000000.00, 'USD', 'CREDIT', 'ACTIVE', 'KoreNet Treasury', 'Initial $' + '5,000,000 USD sovereign credit allocation - Black Series Global KoreOne' FROM crm.crm_payroll_employees AS e WHERE e.status = 'ACTIVE' AND NOT EXISTS(SELECT 1 FROM crm.crm_card_loads AS crm_existing WITH (UPDLOCK, HOLDLOCK) WHERE crm_existing.load_ref = 'LOAD-INIT-' + e.employee_id); SELECT @@ROWCOUNT AS inserted_count;",
     "arrays": [],
     "holes": []
   },
@@ -60937,7 +60937,7 @@
     "holes": []
   },
   "CRM_20288": {
-    "sql": "SELECT TOP 1 * FROM __crm_hole_0__ WHERE CAST(__crm_hole_1__ AS NVARCHAR(MAX)) = __crm_parameter_1__",
+    "sql": "SELECT TOP 1 * FROM [crm].__crm_hole_0__ WHERE CAST(__crm_hole_1__ AS NVARCHAR(MAX)) = __crm_parameter_1__",
     "arrays": [],
     "holes": [
       {
@@ -61082,7 +61082,7 @@
     "holes": []
   },
   "CRM_21217": {
-    "sql": "SELECT * FROM __crm_hole_0__ WHERE id = CAST(__crm_parameter_1__ AS UNIQUEIDENTIFIER)",
+    "sql": "SELECT * FROM [crm].__crm_hole_0__ WHERE id = CAST(__crm_parameter_1__ AS UNIQUEIDENTIFIER)",
     "arrays": [],
     "holes": [
       {
