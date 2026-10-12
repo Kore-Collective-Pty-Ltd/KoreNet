@@ -26,7 +26,8 @@ SET NOCOUNT ON;
 GO
 
 IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'agents')
-    EXEC(N'CREATE SCHEMA [agents] AUTHORIZATION [dbo]');
+    EXEC(N'CREATE SCHEMA [agents]');   -- no AUTHORIZATION clause: the workload
+    -- identity authenticates via AAD group and cannot resolve [dbo] as owner
 GO
 
 -- ----------------------------------------------------------------------------
