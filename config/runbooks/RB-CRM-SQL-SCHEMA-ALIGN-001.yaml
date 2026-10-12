@@ -24,8 +24,8 @@ requiredParameters:
 
 optionalParameters:
   - execute
-  - expectedDatabase
-  - expectedServer
+  - sqlServer   # default korenet-sql-san-prod.database.windows.net; must match ^[a-z0-9-]+\.database\.windows\.net$
+  - database    # default KoreNetProd
 
 target:
   server: korenet-sql-san-prod.database.windows.net
@@ -40,7 +40,13 @@ implementation:
     - services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql
   migrationHashes: SHA-256 of the exact packaged file bytes; any mismatch is refused
   connectionBinding: KORENET_CRM_SQL_CONNECTION_STRING
-  authentication: DefaultAzureCredential Entra token via SQL_COPT_SS_ACCESS_TOKEN; DSNs carrying PWD, Password, UID or Authentication are refused
+  connectionBindingNote: optional and secret-free; when unset the DSN is built from sqlServer and database (Driver={ODBC Driver 18 for SQL Server} with fallback to 17, Encrypt=yes, TrustServerCertificate=no, Connection Timeout=30); when set its server and database must equal the parameters or execution is refused
+  authentication: DefaultAzureCredential Entra token (executor Workload Identity) via SQL_COPT_SS_ACCESS_TOKEN; DSNs carrying PWD, Password, UID or Authentication are refused
+  requiredPermissions:
+    - ALTER ON SCHEMA::crm
+    - CREATE TABLE ON DATABASE
+    - SELECT ON SCHEMA::crm
+  permissionCheck: SUSER_SNAME() and HAS_PERMS_BY_NAME are reported in preflight; any missing grant fails closed with errorCode MISSING_PERMISSION before any DDL
   batching: each migration runs as one batch on an autocommit connection so its own XACT_ABORT transaction governs it; GO separators are refused
   mutationScope:
     - add up to 67 missing NULLable columns to crm.crm_card_fund_settlements (5) and crm.crm_enterprise_sovereign_ncd (62); no defaults, data, type changes or drops
@@ -52,7 +58,8 @@ implementation:
   rollback: remove only objects this execution created when execution or verification fails - the anchor table if absent before and empty, the version stamp and versions table if absent before, and columns added by this execution only while entirely NULL; never drop pre-existing objects
 
 preflight:
-  - connected server and DB_NAME() match the expected target (default KoreNetProd)
+  - connected DB_NAME() equals database and @@SERVERNAME equals the first DNS label of sqlServer (case-insensitive)
+  - executing principal holds ALTER and SELECT on schema crm and CREATE TABLE on the database
   - schema crm, crm.crm_card_fund_settlements and crm.crm_enterprise_sovereign_ncd exist
   - report which of the 67 alignment columns are already present; pre-existing types must match (D2 datetime2(>=6) accepted for datetimeoffset(6))
   - report anchor and versions table presence and the version stamp

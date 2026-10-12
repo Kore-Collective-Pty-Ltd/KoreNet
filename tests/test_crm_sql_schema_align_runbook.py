@@ -113,7 +113,7 @@ def test_password_dsn_refused(monkeypatch, credential_fragment: str) -> None:
     assert "secret" not in json.dumps(event)
 
 
-def test_connection_string_must_target_expected_server_and_database() -> None:
+def test_connection_binding_must_match_parameter_target() -> None:
     module = load_module()
     ok = module.validate_connection_string(
         "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;",
@@ -121,18 +121,185 @@ def test_connection_string_must_target_expected_server_and_database() -> None:
         module.DEFAULT_EXPECTED_DATABASE,
     )
     assert ok == ("korenet-sql-san-prod.database.windows.net", "KoreNetProd")
-    with pytest.raises(module.ValidationError, match="expected"):
+    with pytest.raises(module.ValidationError, match="differs from sqlServer"):
         module.validate_connection_string(
             "Server=tcp:other.database.windows.net;Database=KoreNetProd;",
             module.DEFAULT_EXPECTED_SERVER,
             module.DEFAULT_EXPECTED_DATABASE,
         )
-    with pytest.raises(module.ValidationError, match="expected"):
+    with pytest.raises(module.ValidationError, match="differs from database"):
         module.validate_connection_string(
             "Server=tcp:korenet-sql-san-prod.database.windows.net;Database=korenet_fabric;",
             module.DEFAULT_EXPECTED_SERVER,
             module.DEFAULT_EXPECTED_DATABASE,
         )
+
+
+def test_binding_mismatch_with_parameters_refused_before_connecting(monkeypatch) -> None:
+    module = load_module()
+    monkeypatch.setenv(
+        module.CONNECTION_BINDING,
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;",
+    )
+    code, event = module.run(
+        base_parameters(module, database="KoreNetStaging"), ROOT, "corr-mismatch"
+    )
+    assert code == 4
+    assert event["result"] == "REJECTED"
+    assert "differs from database" in event["reason"]
+
+
+def test_parameter_validation_for_target() -> None:
+    module = load_module()
+    config = module.validate_parameters(base_parameters(module), ROOT)
+    assert config["sqlServer"] == "korenet-sql-san-prod.database.windows.net"
+    assert config["database"] == "KoreNetProd"
+    for bad in (
+        "Korenet-sql-san-prod.database.windows.net",
+        "korenet-sql-san-prod.database.windows.net;Database=x",
+        "evil.example.com",
+        "korenet.sub.database.windows.net",
+    ):
+        with pytest.raises(module.ValidationError, match="sqlServer"):
+            module.validate_parameters(base_parameters(module, sqlServer=bad), ROOT)
+    with pytest.raises(module.ValidationError, match="database"):
+        module.validate_parameters(base_parameters(module, database="Prod;DROP"), ROOT)
+
+
+def test_odbc_driver_prefers_18_then_17() -> None:
+    module = load_module()
+    both = ["ODBC Driver 17 for SQL Server", "ODBC Driver 18 for SQL Server"]
+    assert module.select_odbc_driver(both) == "ODBC Driver 18 for SQL Server"
+    assert module.select_odbc_driver(["ODBC Driver 17 for SQL Server"]) == (
+        "ODBC Driver 17 for SQL Server"
+    )
+    with pytest.raises(module.ValidationError, match="ODBC driver"):
+        module.select_odbc_driver(["SQL Server"])
+
+
+def test_no_env_builds_secret_free_dsn_and_uses_entra_token(monkeypatch) -> None:
+    import sys
+    import types
+
+    module = load_module()
+    monkeypatch.delenv(module.CONNECTION_BINDING, raising=False)
+    calls: dict = {}
+
+    fake_pyodbc = types.ModuleType("pyodbc")
+    fake_pyodbc.drivers = lambda: ["SQL Server", "ODBC Driver 17 for SQL Server"]
+
+    def fake_connect(conn_str, attrs_before=None, autocommit=False):
+        calls.update(conn_str=conn_str, attrs=attrs_before, autocommit=autocommit)
+        return "connection"
+
+    fake_pyodbc.connect = fake_connect
+
+    class FakeCredential:
+        def __init__(self, **kwargs):
+            calls["credential_kwargs"] = kwargs
+
+        def get_token(self, scope):
+            calls["scope"] = scope
+            return types.SimpleNamespace(token="entra-token")
+
+        def close(self):
+            calls["closed"] = True
+
+    fake_azure = types.ModuleType("azure")
+    fake_identity = types.ModuleType("azure.identity")
+    fake_identity.DefaultAzureCredential = FakeCredential
+    fake_azure.identity = fake_identity
+    monkeypatch.setitem(sys.modules, "pyodbc", fake_pyodbc)
+    monkeypatch.setitem(sys.modules, "azure", fake_azure)
+    monkeypatch.setitem(sys.modules, "azure.identity", fake_identity)
+
+    connection, credential = module._connect(
+        module.DEFAULT_EXPECTED_SERVER, module.DEFAULT_EXPECTED_DATABASE
+    )
+    assert connection == "connection" and isinstance(credential, FakeCredential)
+    assert calls["conn_str"] == (
+        "Driver={ODBC Driver 17 for SQL Server};"
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;"
+        "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;"
+    )
+    lowered = calls["conn_str"].lower()
+    assert not any(key in lowered for key in ("pwd=", "password", "uid=", "authentication"))
+    assert calls["autocommit"] is True
+    assert calls["scope"] == module.TOKEN_SCOPE
+    token_raw = "entra-token".encode("utf-16-le")
+    assert calls["attrs"] == {
+        1256: len(token_raw).to_bytes(4, "little") + token_raw
+    }
+    assert module.resolve_target(
+        module.DEFAULT_EXPECTED_SERVER, module.DEFAULT_EXPECTED_DATABASE
+    )["source"] == "parameters"
+
+
+class _FakeCursor:
+    def __init__(self, row):
+        self.row = row
+        self.sql = None
+
+    def execute(self, sql, params=()):
+        self.sql = sql
+        return self
+
+    def fetchone(self):
+        return self.row
+
+
+class _FakeConnection:
+    def __init__(self, row):
+        self.cursor_obj = _FakeCursor(row)
+
+    def cursor(self):
+        return self.cursor_obj
+
+
+def test_verify_target_compares_short_azure_server_name() -> None:
+    module = load_module()
+    connection = _FakeConnection(("KORENET-SQL-SAN-PROD", "KoreNetProd"))
+    assert module.verify_target(
+        connection, module.DEFAULT_EXPECTED_SERVER, "KoreNetProd"
+    ) == {"server": "KORENET-SQL-SAN-PROD", "database": "KoreNetProd"}
+    with pytest.raises(module.ValidationError, match="connected server"):
+        module.verify_target(
+            _FakeConnection(("korenet-sql-san-dev", "KoreNetProd")),
+            module.DEFAULT_EXPECTED_SERVER,
+            "KoreNetProd",
+        )
+    with pytest.raises(module.ValidationError, match="connected database"):
+        module.verify_target(
+            _FakeConnection(("korenet-sql-san-prod", "master")),
+            module.DEFAULT_EXPECTED_SERVER,
+            "KoreNetProd",
+        )
+
+
+def test_permission_check_reports_principal_and_fails_closed() -> None:
+    module = load_module()
+    granted = _FakeConnection(("mi-runbook-executor", 1, 1, 1, 1))
+    evidence = module.check_permissions(granted)
+    assert evidence["principal"] == "mi-runbook-executor"
+    assert evidence["permissions"] == {
+        "crmSchemaAlter": 1,
+        "databaseCreateTable": 1,
+        "crmSchemaSelect": 1,
+    }
+    assert "HAS_PERMS_BY_NAME(N'crm', N'SCHEMA', N'ALTER')" in granted.cursor_obj.sql
+    assert "HAS_PERMS_BY_NAME(NULL, N'DATABASE', N'CREATE TABLE')" in granted.cursor_obj.sql
+    assert "SUSER_SNAME()" in granted.cursor_obj.sql
+    for row, missing in (
+        (("mi-runbook-executor", 1, 0, 1, 1), "crmSchemaAlter"),
+        (("mi-runbook-executor", 1, 1, 0, 1), "databaseCreateTable"),
+        (("mi-runbook-executor", 1, 1, 1, 0), "crmSchemaSelect"),
+        (("mi-runbook-executor", 0, None, 1, None), "crmSchemaAlter"),
+    ):
+        with pytest.raises(module.MissingPermissionError, match="MISSING_PERMISSION") as info:
+            module.check_permissions(_FakeConnection(row))
+        assert missing in str(info.value)
+        assert info.value.error_code == "MISSING_PERMISSION"
+        assert info.value.evidence["principal"] == "mi-runbook-executor"
 
 
 def test_main_rejects_wrong_confirmation_phrase(monkeypatch) -> None:
@@ -269,8 +436,18 @@ def _factory(db):
 
 
 def _params(module, db, execute: bool) -> dict:
+    # LocalDB's @@SERVERNAME is "HOST\\LOCALDB#..."; map it to the short label an
+    # Azure SQL server reports so the real verify_target comparison is exercised.
+    original = module.__dict__.setdefault("_original_server_identity", module._server_identity)
+
+    def server_identity(connection):
+        server_name, database = original(connection)
+        assert server_name == db["server"]
+        return "localdb", database
+
+    module._server_identity = server_identity
     return base_parameters(
-        module, execute=execute, expectedDatabase=db["name"], expectedServer=db["server"]
+        module, execute=execute, database=db["name"], sqlServer="localdb.database.windows.net"
     )
 
 
@@ -309,7 +486,7 @@ def test_localdb_dry_run_makes_no_changes(localdb) -> None:
 def test_localdb_rejects_unexpected_database(localdb) -> None:
     module = load_module()
     params = _params(module, localdb, True)
-    params["expectedDatabase"] = "KoreNetProd"
+    params["database"] = "KoreNetProd"
     code, event = module.run(params, ROOT, "corr-db", _factory(localdb))
     assert code == 4 and event["result"] == "REJECTED"
     probe = localdb["connect"]()
@@ -387,3 +564,45 @@ def test_localdb_failed_verification_rolls_back_only_created_objects(localdb) ->
         "SELECT OBJECT_ID(N'crm.crm_sql_schema_versions', N'U')"
     ).fetchone()[0] is None
     assert _legacy(probe) == legacy_before
+
+def test_localdb_limited_principal_fails_closed_before_ddl(localdb) -> None:
+    module = load_module()
+    setup = localdb["connect"]()
+    setup.cursor().execute("CREATE USER crm_reader WITHOUT LOGIN")
+    setup.cursor().execute("GRANT SELECT ON SCHEMA::crm TO crm_reader")
+    setup.cursor().execute("GRANT VIEW DEFINITION ON SCHEMA::crm TO crm_reader")
+
+    class Impersonated:
+        def __init__(self, connection):
+            self.connection = connection
+            connection.cursor().execute("EXECUTE AS USER = N'crm_reader'")
+
+        def cursor(self):
+            return self.connection.cursor()
+
+        def close(self):
+            # Revert before the pooled session is reset/closed.
+            self.connection.cursor().execute("REVERT")
+            self.connection.close()
+
+    def limited_factory(server, database):
+        return Impersonated(localdb["connect"]()), None
+
+    for execute in (False, True):
+        code, event = module.run(
+            _params(module, localdb, execute), ROOT, "corr-perm", limited_factory
+        )
+        assert code == 4, event
+        assert event["status"] == "FAIL"
+        assert event["errorCode"] == "MISSING_PERMISSION"
+        assert event["access"]["permissions"] == {
+            "crmSchemaAlter": 0,
+            "databaseCreateTable": 0,
+            "crmSchemaSelect": 1,
+        }
+        assert event["access"]["principal"]
+    probe = localdb["connect"]()
+    assert "apo_visible_at" not in _columns(probe, "crm_card_fund_settlements")
+    assert probe.cursor().execute(
+        "SELECT OBJECT_ID(N'crm.crm_sql_schema_versions', N'U')"
+    ).fetchone()[0] is None

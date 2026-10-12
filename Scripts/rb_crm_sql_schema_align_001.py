@@ -9,9 +9,13 @@ Applies the two prepared, reviewed and idempotent CRM migrations, in order:
    creates the CRM-owned ``crm.crm_pnr_go_live_anchor`` mirror table and stamps
    ``crm-main-sqlserver-v1``.
 
-Connects with an Entra access token (no password) on the connection bound by
-KORENET_CRM_SQL_CONNECTION_STRING. Dry-run by default: the read-only preflight
-always runs; DDL runs only when ``execute`` is true. The legacy
+Connects with an Entra access token (no password; DefaultAzureCredential, i.e.
+the executor's Workload Identity in-cluster). The target comes from the
+``sqlServer``/``database`` parameters (defaults: korenet-sql-san-prod /
+KoreNetProd); KORENET_CRM_SQL_CONNECTION_STRING is optional and, when set, must
+name exactly that target. Dry-run by default: the read-only preflight (target,
+principal permissions, schema evidence) always runs; DDL runs only when
+``execute`` is true. The legacy
 ``crm.crm_pnr_go_live_state`` table is never referenced, altered or dropped.
 Rollback removes only objects this execution created.
 """
@@ -36,6 +40,7 @@ MIGRATION_004_PATH = Path(
 )
 DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
 DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
+ODBC_DRIVER_PREFERENCE = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
 TOKEN_SCOPE = "https://database.windows.net/.default"
 _SQL_COPT_SS_ACCESS_TOKEN = 1256
 ERROR_TOPIC = "korenet-infrastructure-errors"
@@ -61,9 +66,17 @@ ALLOWED_PARAMETERS = {
     "migration004Sha256",
     "executionIntentObject",
     "execute",
-    "expectedDatabase",
-    "expectedServer",
+    "sqlServer",
+    "database",
 }
+_SQL_SERVER_RE = re.compile(r"^[a-z0-9-]+\.database\.windows\.net$")
+_DATABASE_RE = re.compile(r"^[A-Za-z0-9_-]{1,128}$")
+# (label, HAS_PERMS_BY_NAME securable, class, permission) required before any DDL.
+REQUIRED_PERMISSIONS = (
+    ("crmSchemaAlter", "crm", "SCHEMA", "ALTER"),
+    ("databaseCreateTable", None, "DATABASE", "CREATE TABLE"),
+    ("crmSchemaSelect", "crm", "SCHEMA", "SELECT"),
+)
 FORBIDDEN_DSN_KEYS = {"pwd", "password", "authentication", "uid", "user id", "user"}
 FORBIDDEN_MIGRATION_TOKENS = ("DROP ", "DELETE ", "UPDATE ", "TRUNCATE ", "MERGE ")
 _ALTER_RE = re.compile(
@@ -76,7 +89,15 @@ _IDENTIFIER_RE = re.compile(r"^\w+$")
 
 
 class ValidationError(ValueError):
-    pass
+    error_code = "VALIDATION_FAILED"
+
+
+class MissingPermissionError(ValidationError):
+    error_code = "MISSING_PERMISSION"
+
+    def __init__(self, message: str, evidence: dict[str, object]):
+        super().__init__(message)
+        self.evidence = evidence
 
 
 class ExecutionFailed(RuntimeError):
@@ -208,18 +229,18 @@ def validate_parameters(params: object, root: Path) -> dict[str, Any]:
     execute = params.get("execute", False)
     if not isinstance(execute, bool):
         raise ValidationError("execute must be a boolean")
-    expected_database = params.get("expectedDatabase", DEFAULT_EXPECTED_DATABASE)
-    expected_server = params.get("expectedServer", DEFAULT_EXPECTED_SERVER)
-    for key, value in (
-        ("expectedDatabase", expected_database),
-        ("expectedServer", expected_server),
-    ):
-        if not isinstance(value, str) or not value.strip():
-            raise ValidationError(f"{key} must be a non-empty string")
+    sql_server = params.get("sqlServer", DEFAULT_EXPECTED_SERVER)
+    database = params.get("database", DEFAULT_EXPECTED_DATABASE)
+    if not isinstance(sql_server, str) or not _SQL_SERVER_RE.match(sql_server):
+        raise ValidationError(
+            r"sqlServer must match ^[a-z0-9-]+\.database\.windows\.net$"
+        )
+    if not isinstance(database, str) or not _DATABASE_RE.match(database):
+        raise ValidationError("database must match ^[A-Za-z0-9_-]{1,128}$")
     return {
         "execute": execute,
-        "expectedDatabase": expected_database.strip(),
-        "expectedServer": expected_server.strip().lower(),
+        "sqlServer": sql_server,
+        "database": database,
         "hashes": expected,
     }
 
@@ -238,8 +259,9 @@ def _parse_ado_connection_string(raw: str) -> dict[str, str]:
 def validate_connection_string(
     raw: str, expected_server: str, expected_database: str
 ) -> tuple[str, str]:
+    """Validate the optional binding; it must name exactly the parameter target."""
     if not raw.strip():
-        raise ValidationError(f"{CONNECTION_BINDING} is not configured")
+        raise ValidationError(f"{CONNECTION_BINDING} is empty")
     parts = _parse_ado_connection_string(raw)
     forbidden = sorted(FORBIDDEN_DSN_KEYS & set(parts))
     if forbidden:
@@ -254,23 +276,52 @@ def validate_connection_string(
     server = server.removeprefix("tcp:").split(",")[0].strip().lower()
     if "database.windows.net" not in server:
         raise ValidationError("Azure SQL server FQDN is required")
-    if server != expected_server:
-        raise ValidationError(f"connection server {server} is not the expected {expected_server}")
+    if server != expected_server.lower():
+        raise ValidationError(
+            f"{CONNECTION_BINDING} server {server} differs from sqlServer {expected_server}"
+        )
     if database != expected_database:
         raise ValidationError(
-            f"connection database {database} is not the expected {expected_database}"
+            f"{CONNECTION_BINDING} database {database} differs from database {expected_database}"
         )
     return server, database
 
 
-def _connect(expected_server: str, expected_database: str):
-    server, database = validate_connection_string(
-        os.environ.get(CONNECTION_BINDING, ""), expected_server, expected_database
+def resolve_target(sql_server: str, database: str) -> dict[str, str]:
+    """Target from parameters; an optional binding may only confirm it, never redirect it."""
+    raw = os.environ.get(CONNECTION_BINDING)
+    if raw is None or not raw.strip():
+        return {"server": sql_server, "database": database, "source": "parameters"}
+    server, db = validate_connection_string(raw, sql_server, database)
+    return {"server": server, "database": db, "source": CONNECTION_BINDING}
+
+
+def select_odbc_driver(installed: list[str]) -> str:
+    for driver in ODBC_DRIVER_PREFERENCE:
+        if driver in installed:
+            return driver
+    raise ValidationError(
+        f"no supported ODBC driver installed (need one of {list(ODBC_DRIVER_PREFERENCE)})"
     )
+
+
+def build_connection_string(driver: str, server: str, database: str) -> str:
+    return (
+        f"Driver={{{driver}}};"
+        f"Server=tcp:{server},1433;Database={database};"
+        "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;"
+    )
+
+
+def _connect(sql_server: str, database: str):
+    target = resolve_target(sql_server, database)
 
     import pyodbc
     from azure.identity import DefaultAzureCredential
 
+    conn_str = build_connection_string(
+        select_odbc_driver(list(pyodbc.drivers())), target["server"], target["database"]
+    )
     kwargs = (
         {"exclude_environment_credential": True}
         if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
@@ -287,11 +338,6 @@ def _connect(expected_server: str, expected_database: str):
                 f"<I{len(token_raw)}s", len(token_raw), token_raw
             )
         }
-        conn_str = (
-            "Driver={ODBC Driver 18 for SQL Server};"
-            f"Server=tcp:{server},1433;Database={database};"
-            "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=15;"
-        )
         # Autocommit so each migration's own BEGIN/COMMIT TRANSACTION governs it.
         connection = pyodbc.connect(conn_str, attrs_before=attrs, autocommit=True)
     except Exception:
@@ -403,23 +449,62 @@ def _version_present(connection: Any) -> bool:
     )
 
 
-def verify_target(
-    connection: Any, expected_server: str, expected_database: str
-) -> dict[str, object]:
+def _server_identity(connection: Any) -> tuple[str, str]:
     cursor = connection.cursor()
     cursor.execute("SELECT @@SERVERNAME, DB_NAME()")
     server_name, database = cursor.fetchone()
-    server_name = str(server_name or "")
+    return str(server_name or ""), str(database or "")
+
+
+def verify_target(
+    connection: Any, sql_server: str, expected_database: str
+) -> dict[str, object]:
+    server_name, database = _server_identity(connection)
     if database != expected_database:
         raise ValidationError(
             f"connected database {database} is not the expected {expected_database}"
         )
-    expected_label = expected_server.split(".", 1)[0].lower()
+    # Azure SQL reports @@SERVERNAME as the short server name (first DNS label).
+    expected_label = sql_server.split(".", 1)[0].lower()
     if server_name.lower() != expected_label:
         raise ValidationError(
-            f"connected server {server_name} is not the expected {expected_server}"
+            f"connected server {server_name} is not the expected {sql_server}"
         )
     return {"server": server_name, "database": database}
+
+
+def check_permissions(connection: Any) -> dict[str, object]:
+    """Report the executing principal and fail closed before DDL if any grant is missing."""
+    cursor = connection.cursor()
+    cursor.execute(
+        "SELECT SUSER_SNAME(), "
+        "CASE WHEN SCHEMA_ID(N'crm') IS NULL THEN 0 ELSE 1 END, "
+        "HAS_PERMS_BY_NAME(N'crm', N'SCHEMA', N'ALTER'), "
+        "HAS_PERMS_BY_NAME(NULL, N'DATABASE', N'CREATE TABLE'), "
+        "HAS_PERMS_BY_NAME(N'crm', N'SCHEMA', N'SELECT')"
+    )
+    row = cursor.fetchone()
+    permissions = {
+        label: (None if value is None else int(value))
+        for (label, *_), value in zip(REQUIRED_PERMISSIONS, row[2:5])
+    }
+    evidence: dict[str, object] = {
+        "principal": None if row[0] is None else str(row[0]),
+        "crmSchemaVisible": bool(row[1]),
+        "permissions": permissions,
+        "required": [
+            f"{permission} ON {cls}{'' if securable is None else '::' + securable}"
+            for _, securable, cls, permission in REQUIRED_PERMISSIONS
+        ],
+    }
+    missing = sorted(label for label, value in permissions.items() if value != 1)
+    if missing:
+        raise MissingPermissionError(
+            f"MISSING_PERMISSION: principal {evidence['principal']} lacks {missing}"
+            + ("" if evidence["crmSchemaVisible"] else " (schema crm absent or not visible)"),
+            evidence,
+        )
+    return evidence
 
 
 def snapshot(connection: Any, columns: list[dict[str, str]]) -> dict[str, Any]:
@@ -679,16 +764,20 @@ def run(
         config = validate_parameters(params, root)
         migrations = inspect_migrations(root)
     except (OSError, UnicodeDecodeError, ValidationError) as exc:
-        return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED")
+        return 4, emit(
+            "FAIL", correlation_id, str(exc), result="REJECTED",
+            errorCode=getattr(exc, "error_code", "VALIDATION_FAILED"),
+        )
     mode = "EXECUTE" if config["execute"] else "DRY_RUN"
     columns = migrations["columns"]
     factory = connect or _connect
     try:
-        connection, credential = factory(
-            config["expectedServer"], config["expectedDatabase"]
-        )
+        connection, credential = factory(config["sqlServer"], config["database"])
     except ValidationError as exc:
-        return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED", mode=mode)
+        return 4, emit(
+            "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
+            errorCode=exc.error_code,
+        )
     except Exception as exc:
         return 5, emit(
             "FAIL",
@@ -696,21 +785,28 @@ def run(
             "CRM Azure SQL connection failed",
             result="FAILED",
             mode=mode,
+            errorCode="CONNECTION_FAILED",
             error=str(exc)[:2000],
         )
     try:
         try:
-            target = verify_target(
-                connection, config["expectedServer"], config["expectedDatabase"]
-            )
+            target = verify_target(connection, config["sqlServer"], config["database"])
+            access = check_permissions(connection)
             before = preflight(connection, columns)  # type: ignore[arg-type]
+        except MissingPermissionError as exc:
+            return 4, emit(
+                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
+                errorCode=exc.error_code, access=exc.evidence,
+            )
         except ValidationError as exc:
             return 4, emit(
-                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode
+                "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
+                errorCode=exc.error_code,
             )
         common = {
             "mode": mode,
             "target": target,
+            "access": access,
             "migrationHashes": config["hashes"],
             "before": _summary(before),
         }
