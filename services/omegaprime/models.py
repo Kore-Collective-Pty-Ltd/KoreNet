@@ -24,6 +24,10 @@ MISSION_STATUSES = (
 TERMINAL_STATUSES = ("COMPLETED", "CANCELLED", "ROLLED_BACK")
 
 RISK_CLASSES = ("LOW", "MEDIUM", "HIGH", "CRITICAL", "FINANCIAL", "GOVERNANCE")
+# Ordering is severity: RISK_RANK[a] < RISK_RANK[b] means a is less risky.
+# An agent's MaxRisk is a ceiling — it may take missions with
+# RISK_RANK[mission risk] <= RISK_RANK[agent maxRisk].
+RISK_RANK = {r: i for i, r in enumerate(RISK_CLASSES)}
 
 MISSION_TYPES = (
     "engineering", "infrastructure", "training", "certification",
@@ -179,3 +183,30 @@ class DispatchRequest(BaseModel):
     idempotencyKey: Optional[str] = None
     priority: int = Field(default=50, ge=0, le=1000)
     maxAttempts: int = Field(default=5, ge=1, le=100)
+
+
+# ------------------------------------------------------------------ agents
+
+
+class AgentRegisterRequest(BaseModel):
+    agentId: str = Field(min_length=1, max_length=64)
+    displayName: str = Field(min_length=1, max_length=256)
+    agentKind: str = "fleet"  # fleet | worker | external
+    capabilityTags: List[str] = Field(default_factory=list)
+    authorityTier: str = "operator"  # observer | operator | orchestrator
+    maxRisk: str = "LOW"
+    endpoint: Optional[str] = None
+    policyVersion: Optional[str] = None
+    actor: str = Field(min_length=1)
+    correlationId: Optional[str] = None
+
+
+# --------------------------------------------------------------- approvals
+
+
+class ApprovalGrantRequest(BaseModel):
+    approvedBy: str = Field(min_length=1)
+    approvalReference: str = Field(min_length=1)
+    actor: str = Field(min_length=1)
+    reason: Optional[str] = None
+    correlationId: Optional[str] = None
