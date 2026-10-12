@@ -45,6 +45,7 @@ ordering.
 | D6 | M3 table choice | Keep `crm_institutions` (implemented, 16 rows) or use `crm_bank_entities`, which has real `swift_bic` and `tier` (119 rows) | Confirm which registry the OneKore summary should show |
 | D7 | M1 / M4 unknowns | Keep `NULL`, or derive `is_archived` from `status` with an approved status list | Keep `NULL` unless you supply the rule |
 | D8 | Data parity and freshness | Production `crm` is a 2026-10-03 snapshot while live CRM still writes PostgreSQL | Delta re-sync plus per-table count and checksum parity before cutover |
+| D10 | Adapter authentication for D9 | `sqlserver_store.Pool` uses an Entra access token only for `*.database.windows.net` DSNs with no `PWD`/`Password`/`Authentication`/`Trusted_Connection`; token from `DefaultAzureCredential` (interactive browser excluded), cached until 5 minutes before expiry; credential failure raises before any connection is opened. Unit-tested in `tests/test_sqlserver_store.py` | Confirm the production DSN carries no password or `Authentication=` key so Workload Identity is used; live token acquisition in-cluster is still unverified until D9 is provisioned |
 | D9 | Connection binding | Add `KORENET_CRM_SQL_CONNECTION_STRING` (Entra/Workload Identity, no password) for `KoreNetProd`; grant the CRM identity least privilege on `crm` plus SELECT on `fabric.ncd_issuances` | Required for any SQL-mode rollout; RBAC change is gated |
 
 ## Release position

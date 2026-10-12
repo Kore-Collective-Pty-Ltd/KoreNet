@@ -277,3 +277,79 @@ def test_repeated_cancellation_closes_connection_after_open_finishes(monkeypatch
 
     asyncio.run(exercise())
     raw.close.assert_called_once()
+
+
+class _FakeCredential:
+    calls = []
+    issued = []
+
+    def __init__(self, **kwargs):
+        self.kwargs = kwargs
+
+    def get_token(self, scope):
+        _FakeCredential.calls.append((scope, self.kwargs))
+        token = f"token-{len(_FakeCredential.calls)}"
+        return type("Access", (), {"token": token, "expires_on": _FakeCredential.issued.pop(0)})()
+
+
+@pytest.fixture
+def entra(monkeypatch):
+    _FakeCredential.calls = []
+    _FakeCredential.issued = []
+    identity = type(sys)("azure.identity")
+    identity.DefaultAzureCredential = _FakeCredential
+    monkeypatch.setitem(sys.modules, "azure.identity", identity)
+    monkeypatch.setitem(sqlserver_store._ENTRA_TOKEN, "token", None)
+    monkeypatch.setitem(sqlserver_store._ENTRA_TOKEN, "expires_on", 0.0)
+    return _FakeCredential
+
+
+@pytest.mark.parametrize(
+    "dsn, expected",
+    [
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net,1433;Database=d;Encrypt=yes;", True),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d;PWD=p;", False),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=tcp:x.database.windows.net;Database=d; Authentication=ActiveDirectoryMsi;", False),
+        ("Driver={ODBC Driver 18 for SQL Server};Server=(localdb)\\MSSQLLocalDB;Trusted_Connection=yes;", False),
+    ],
+)
+def test_entra_token_auth_only_for_azure_sql_without_explicit_credentials(dsn, expected):
+    assert sqlserver_store.Pool(dsn)._entra is expected
+
+
+def test_entra_connect_passes_length_prefixed_utf16_access_token(monkeypatch, entra):
+    entra.issued = [10_000.0]
+    monkeypatch.setattr(sqlserver_store.time, "time", lambda: 1_000.0)
+    seen = {}
+    monkeypatch.setattr(sqlserver_store.pyodbc, "connect", lambda dsn, **kwargs: seen.update(kwargs) or Mock())
+    sqlserver_store.Pool("Server=tcp:x.database.windows.net;Database=d;")._connect()
+    blob = seen["attrs_before"][1256]
+    assert struct.unpack("<i", blob[:4])[0] == len(blob) - 4
+    assert blob[4:].decode("utf-16-le") == "token-1"
+    assert entra.calls == [("https://database.windows.net/.default", {"exclude_interactive_browser_credential": True})]
+    assert seen["autocommit"] is False
+
+
+def test_entra_token_is_cached_until_five_minutes_before_expiry(monkeypatch, entra):
+    entra.issued = [2_000.0, 9_000.0]
+    now = {"value": 1_000.0}
+    monkeypatch.setattr(sqlserver_store.time, "time", lambda: now["value"])
+    first = sqlserver_store._entra_token_attrs()
+    now["value"] = 1_700.0
+    assert sqlserver_store._entra_token_attrs() == first
+    assert len(entra.calls) == 1
+    now["value"] = 1_701.0
+    refreshed = sqlserver_store._entra_token_attrs()[1256][4:].decode("utf-16-le")
+    assert refreshed == "token-2" and len(entra.calls) == 2
+
+
+def test_entra_credential_failure_fails_closed_without_connecting(monkeypatch, entra):
+    def unavailable(self, scope):
+        raise RuntimeError("no workload identity")
+
+    monkeypatch.setattr(entra, "get_token", unavailable)
+    opened = []
+    monkeypatch.setattr(sqlserver_store.pyodbc, "connect", lambda *args, **kwargs: opened.append(args))
+    with pytest.raises(RuntimeError, match="no workload identity"):
+        sqlserver_store.Pool("Server=tcp:x.database.windows.net;Database=d;")._connect()
+    assert opened == [] and sqlserver_store._ENTRA_TOKEN["token"] is None
