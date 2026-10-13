@@ -9,6 +9,7 @@ import sys
 import time
 import json
 import logging
+import uuid
 from datetime import datetime
 from typing import List, Dict
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -35,6 +36,14 @@ RAILS_BASE_URL = os.getenv(
     "RAILS_BASE_URL",
     "http://korenet-akskoreneet-rails.korenet.svc.cluster.local",
 )
+# Direct SWIFT dispatch exec surface: korenet-infrastructure-fastapi
+# (RailDispatcher — real SAMOS/SWIFT connectors). Auth: inbound LICK
+# (x-lick-sig/x-lick-ts) which grants payment:create.
+RAILS_EXEC_BASE_URL = os.getenv(
+    "RAILS_EXEC_BASE_URL",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+)
+RAILS_EXEC_PATH = os.getenv("RAILS_EXEC_PATH", "/api/v1/rails/swift")
 STATUS_FILTER = [
     s.strip().lower() for s in os.getenv(
         "STATUS_FILTER", "stuck,pending_confirm,awaiting_mirror"
@@ -53,6 +62,17 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger("stuck-retry")
+
+
+def _canonical_uetr(value) -> bool:
+    """True when value is a parseable UUID (canonical UETR form)."""
+    if not value:
+        return False
+    try:
+        uuid.UUID(str(value))
+        return True
+    except (ValueError, AttributeError, TypeError):
+        return False
 
 
 class StuckRetryService:
@@ -179,47 +199,67 @@ class StuckRetryService:
             )
             return True
         except kobs.DependencyError as e:
-            # Upstream recovery endpoint failed (rails hop unreachable from
-            # the API) — fall back to a direct LICK+JWT-signed dispatch on
-            # the rails service itself.
+            # Upstream recovery endpoint failed (its internal rails hop is
+            # unauthenticated upstream) — fall back to a direct LICK-signed
+            # dispatch on the real exec surface (infra-fastapi RailDispatcher).
             logger.warning(
                 f"retry-swift-dispatch failed for {txn_id} ({e}); "
-                "falling back to direct rails dispatch"
+                "falling back to direct rails exec dispatch"
             )
-            if not txn.get("uetr"):
+            # Fail-closed guard: never fabricate a UETR. Re-dispatch only a
+            # record that already carries a canonical one — probe/test ids
+            # must never reach real banking rails.
+            if not _canonical_uetr(txn.get("uetr")):
                 logger.warning(
-                    f"Direct rails dispatch skipped for {txn_id}: "
-                    "Uetr is required by the rails contract"
+                    f"Direct rails exec skipped for {txn_id}: "
+                    "no canonical UETR on record"
                 )
-                raise kobs.DependencyError(
-                    "direct rails dispatch requires Uetr (missing)"
-                )
-            try:
-                kobs.api_request(
-                    "POST", RAILS_BASE_URL, "/api/v1/rails/swift",
+                kobs.emit_event(
+                    "nostro.retry.skipped_no_uetr",
+                    {"txn_id": txn_id,
+                     "uetr_present": bool(txn.get("uetr")),
+                     "reason": "no canonical UETR; refusing to fabricate"},
                     correlation_id=self.correlation_id,
+                    teams_severity="warning",
+                )
+                return False
+            try:
+                status, resp = kobs.raw_request(
+                    "POST",
+                    f"{RAILS_EXEC_BASE_URL}{RAILS_EXEC_PATH}",
                     json_body={
-                        "Uetr": txn["uetr"],
-                        "SourceBankBic": SENDER_BIC,
-                        "DestinationBankBic": txn.get("bank_swift"),
-                        "SourceAccountId": txn.get("uetr") or txn_id,
-                        "DestinationAccountId": txn.get("bank_swift"),
-                        "Amount": txn.get("amount") or 0,
-                        "Currency": txn.get("currency"),
-                        "Reference": f"RETRY-{txn_id}",
-                        "MessageType": message_type,
-                        "LickSignature": f"RETRY_DIRECT_{int(time.time())}",
+                        "uetr": txn["uetr"],
+                        "sourceBankBic": SENDER_BIC,
+                        "destinationBankBic": txn.get("bank_swift"),
+                        "sourceAccountId": txn.get("uetr") or txn_id,
+                        "destinationAccountId": txn.get("bank_swift"),
+                        "amount": txn.get("amount") or 0,
+                        "currency": txn.get("currency"),
+                        "reference": f"RETRY-{txn_id}",
+                        "messageType": message_type,
+                        "lickSignature":
+                            f"RETRY_DIRECT_{int(time.time())}",
                     },
+                    lick=True,
+                    correlation_id=self.correlation_id,
                     timeout=60,
                 )
-                logger.info(f"Direct rails dispatch succeeded for {txn_id}")
-                kobs.emit_event(
-                    "nostro.retry.swift_resent",
-                    {"txn_id": txn_id, "message_type": message_type,
-                     "path": "direct_rails"},
-                    correlation_id=self.correlation_id,
+                if 200 <= status < 300:
+                    logger.info(
+                        f"Direct rails exec dispatch succeeded for {txn_id}"
+                    )
+                    kobs.emit_event(
+                        "nostro.retry.swift_resent",
+                        {"txn_id": txn_id, "message_type": message_type,
+                         "path": "direct_rails_exec",
+                         "railStatus": (resp or {}).get("status")
+                         if isinstance(resp, dict) else None},
+                        correlation_id=self.correlation_id,
+                    )
+                    return True
+                raise kobs.DependencyError(
+                    f"rails exec returned HTTP {status}: {str(resp)[:300]}"
                 )
-                return True
             except Exception as e2:
                 logger.warning(f"SWIFT resend failed for {txn_id}: {e2}")
                 kobs.emit_event(

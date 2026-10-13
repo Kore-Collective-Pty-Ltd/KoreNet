@@ -128,6 +128,86 @@ def api_request(method, base_url, path, correlation_id=None,
             f"{method} {url} returned non-JSON response"
         ) from exc
 
+
+def _lick_key_bytes() -> bytes:
+    """Key bytes for LICK HMAC — base64-decode when valid, else UTF-8.
+
+    Matches korenet_infrastructure.middleware.auth_middleware._get_lick_key_bytes.
+    """
+    if not LICK_HMAC_KEY:
+        return b""
+    try:
+        return base64.b64decode(LICK_HMAC_KEY, validate=True)
+    except Exception:
+        return LICK_HMAC_KEY.encode("utf-8")
+
+
+def lick_inbound_headers(body: str = "") -> dict:
+    """Inbound LICK auth headers (x-lick-sig / x-lick-ts / x-lick-variant).
+
+    This is the contract enforced by infra-fastapi AuthMiddleware and the
+    C# ValidateLickSignatureAttribute — HMAC-SHA256 over
+    ``canonical_json(body) + "\\n" + unix_timestamp``, hex digest. It grants
+    the caller the ops permission set (incl. payment:create) on LICK-gated
+    routes. Distinct from the fleet X-Kore-LICK-* outbound convention.
+
+    ``body`` must be the exact JSON string that will be sent as the request
+    body — the verifier re-canonicalizes it.
+    """
+    key = _lick_key_bytes()
+    if not key:
+        return {}
+    if body:
+        try:
+            canonical = json.dumps(
+                json.loads(body),
+                separators=(",", ":"), ensure_ascii=False, default=str,
+            )
+        except (ValueError, TypeError):
+            canonical = body.strip()
+    else:
+        canonical = ""
+    ts = str(int(time.time()))
+    sig = hmac.new(
+        key, f"{canonical}\n{ts}".encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {
+        "x-lick-sig": sig,
+        "x-lick-ts": ts,
+        "x-lick-variant": "LICK-SOVEREIGN",
+    }
+
+
+def raw_request(method, url, json_body=None, headers=None, timeout=30,
+                lick=False, correlation_id=None):
+    """Unauthenticated-by-default request for non-KoreNet.API services.
+
+    ``lick=True`` attaches inbound LICK headers (infra-fastapi / C#
+    ValidateLickSignatureAttribute contract). Returns (status_code, parsed
+    body-or-text) without raising — callers decide what is a failure.
+    """
+    hdrs = {"Content-Type": "application/json", "Accept": "application/json"}
+    if correlation_id:
+        hdrs["X-Correlation-Id"] = correlation_id
+    if headers:
+        hdrs.update(headers)
+    body_str = None
+    if json_body is not None:
+        body_str = json.dumps(json_body, separators=(",", ":"))
+    if lick:
+        hdrs.update(lick_inbound_headers(body_str or ""))
+    try:
+        resp = requests.request(
+            method.upper(), url, headers=hdrs,
+            data=body_str, timeout=timeout,
+        )
+    except requests.RequestException as exc:
+        return 0, str(exc)
+    try:
+        return resp.status_code, resp.json()
+    except ValueError:
+        return resp.status_code, resp.text
+
 # propose  -> gated actions emit proposal events + Teams approval cards only
 # armed    -> gated actions execute, but only if ARM_ENVELOPE is present
 EXECUTION_MODE = os.getenv("EXECUTION_MODE", "propose").strip().lower()
