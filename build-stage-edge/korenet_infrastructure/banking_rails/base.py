@@ -548,6 +548,39 @@ class BankingRailConnector(ABC):
             )
         return {"http": url, "https": url}
 
+    def _resolve_tls_verify(self) -> bool:
+        """Resolve whether TLS certificate verification is enforced for this
+        bank's outbound HTTPS. Default is True — bank endpoints carry public
+        CA certs and disabling verification on a financial channel is a MITM
+        surface. An escape hatch exists for a bank whose endpoint has a broken
+        chain during remediation:
+
+          {BIC8}_TLS_VERIFY=false / {BANKNAME}_TLS_VERIFY=false /
+          KORENET_BANK_TLS_VERIFY=false / BANK_TLS_VERIFY=false
+
+        Any other value (or unset) means verify. A disabled state is logged
+        once per connector at WARNING — it must never be silent.
+        """
+        bic_env = "".join(c for c in self._bic.upper() if c.isalnum())[:8]
+        bank_env = "".join(
+            c if c.isalnum() else "_" for c in self._bank_name.upper()
+        ).strip("_")
+        raw = (
+            os.environ.get(f"{bic_env}_TLS_VERIFY")
+            or os.environ.get(f"{bank_env}_TLS_VERIFY")
+            or os.environ.get("KORENET_BANK_TLS_VERIFY")
+            or os.environ.get("BANK_TLS_VERIFY")
+        )
+        verify = (raw or "").strip().lower() not in ("false", "0", "off", "no")
+        if not verify and not getattr(self, "_tls_verify_logged", False):
+            self._tls_verify_logged = True
+            logger.warning(
+                "TLS-VERIFY-OFF [%s]: bank HTTPS certificate verification "
+                "DISABLED via env — restore once the endpoint chain is fixed",
+                self._bank_name,
+            )
+        return verify
+
     @staticmethod
     def _urllib_opener(proxies: Optional[Dict[str, str]], ssl_context) -> Any:
         """Build a urllib opener honouring the resolved egress proxy.
@@ -691,7 +724,7 @@ class BankingRailConnector(ABC):
                 "json": payload,
                 "headers": headers,
                 "timeout": timeout,
-                "verify": False,
+                "verify": self._resolve_tls_verify(),
             }
             if _proxies:
                 _kwargs["proxies"] = _proxies
@@ -721,8 +754,9 @@ class BankingRailConnector(ABC):
             data = _json.dumps(payload).encode()
             req = _ur.Request(url, data=data, headers=headers, method="POST")
             _ctx = _ssl.create_default_context()
-            _ctx.check_hostname = False
-            _ctx.verify_mode = _ssl.CERT_NONE
+            if not self._resolve_tls_verify():
+                _ctx.check_hostname = False
+                _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
@@ -779,7 +813,7 @@ class BankingRailConnector(ABC):
             _kwargs: Dict[str, Any] = {
                 "headers": headers,
                 "timeout": timeout,
-                "verify": False,
+                "verify": self._resolve_tls_verify(),
             }
             if _proxies:
                 _kwargs["proxies"] = _proxies
@@ -798,8 +832,9 @@ class BankingRailConnector(ABC):
 
             req = _ur.Request(url, headers=headers, method="GET")
             _ctx = _ssl.create_default_context()
-            _ctx.check_hostname = False
-            _ctx.verify_mode = _ssl.CERT_NONE
+            if not self._resolve_tls_verify():
+                _ctx.check_hostname = False
+                _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
@@ -871,7 +906,7 @@ class BankingRailConnector(ABC):
                 "data": form_data,
                 "headers": headers,
                 "timeout": timeout,
-                "verify": False,
+                "verify": self._resolve_tls_verify(),
             }
             if _proxies:
                 kwargs["proxies"] = _proxies
@@ -890,8 +925,9 @@ class BankingRailConnector(ABC):
 
             req = _ur.Request(url, data=encoded, headers=headers, method="POST")
             _ctx = _ssl.create_default_context()
-            _ctx.check_hostname = False
-            _ctx.verify_mode = _ssl.CERT_NONE
+            if not self._resolve_tls_verify():
+                _ctx.check_hostname = False
+                _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
             with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
