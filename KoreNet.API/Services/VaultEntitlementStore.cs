@@ -23,10 +23,10 @@ public interface IVaultEntitlementStore
 }
 
 /// <summary>
-/// PostgreSQL-backed entitlements. Reads are parameterized and read-only; infrastructure
+/// Azure SQL-backed entitlements. Reads are parameterized and read-only; infrastructure
 /// failures propagate rather than being reported as a clean denial.
 /// </summary>
-public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
+public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
 {
     // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
     private const string SourceDb = "korenet_fabric";
@@ -57,9 +57,9 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         """;
 
     private readonly string _connectionString;
-    private readonly ILogger<PostgresVaultEntitlementStore> _logger;
+    private readonly ILogger<SqlVaultEntitlementStore> _logger;
 
-    public PostgresVaultEntitlementStore(string connectionString, ILogger<PostgresVaultEntitlementStore> logger)
+    public SqlVaultEntitlementStore(string connectionString, ILogger<SqlVaultEntitlementStore> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));

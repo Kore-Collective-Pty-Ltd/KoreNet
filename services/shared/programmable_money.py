@@ -16,6 +16,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
+import json
+import math
 from typing import Any, Callable, Dict, List, Mapping, Optional
 
 try:
@@ -27,6 +29,7 @@ except ImportError:  # pragma: no cover - package-style import fallback
 
 __all__ = [
     "ProgrammableMoneyError",
+    "ContextEquals",
     "ConditionalPayment",
     "ConditionalPaymentEngine",
 ]
@@ -45,6 +48,44 @@ class ProgrammableMoneyError(Exception):
 # A condition receives a context mapping and returns True when the payment may
 # release. Anything else (False / raise) keeps the funds locked (fail-closed).
 Condition = Callable[[Mapping[str, Any]], bool]
+
+
+@dataclass(frozen=True, init=False)
+class ContextEquals:
+    """Data-only equivalent of the LIFE HTTP context.get(key) == expected rule."""
+
+    key: str
+    expected_json: str
+
+    def __init__(self, key: str, expected: Any) -> None:
+        if type(key) is not str:
+            raise ProgrammableMoneyError("condition key must be a string")
+
+        def validate(value: Any) -> None:
+            if value is None or type(value) in (str, int, bool):
+                return
+            if type(value) is float and math.isfinite(value):
+                return
+            if type(value) is list:
+                for item in value:
+                    validate(item)
+                return
+            if type(value) is dict and all(type(name) is str for name in value):
+                for item in value.values():
+                    validate(item)
+                return
+            raise ProgrammableMoneyError("condition expected value must be finite JSON data")
+
+        try:
+            validate(expected)
+            encoded = json.dumps(expected, sort_keys=True, separators=(",", ":"), allow_nan=False)
+        except (ValueError, TypeError, RecursionError) as exc:
+            raise ProgrammableMoneyError("condition expected value must be finite JSON data") from exc
+        object.__setattr__(self, "key", key)
+        object.__setattr__(self, "expected_json", encoded)
+
+    def evaluate(self, context: Mapping[str, Any]) -> bool:
+        return context.get(self.key) == json.loads(self.expected_json)
 
 
 @dataclass
@@ -89,7 +130,7 @@ class ConditionalPaymentEngine:
         self._clock = clock or _utcnow
         self._sink = event_sink
         self._payments: Dict[str, ConditionalPayment] = {}
-        self._conditions: Dict[str, Condition] = {}
+        self._conditions: Dict[str, Condition | ContextEquals] = {}
 
     def _emit(self, subject: str, body: Mapping[str, Any]) -> None:
         if self._sink is not None:
@@ -100,7 +141,7 @@ class ConditionalPaymentEngine:
         payer: str,
         payee: str,
         amount: Any,
-        condition: Condition,
+        condition: Condition | ContextEquals,
         correlation_id: str,
         *,
         ttl: timedelta = timedelta(days=30),
@@ -110,8 +151,8 @@ class ConditionalPaymentEngine:
         koreid.validate(payee)
         if payer == payee:
             raise ProgrammableMoneyError("payer and payee must differ")
-        if not callable(condition):
-            raise ProgrammableMoneyError("condition must be callable")
+        if type(condition) is not ContextEquals and not callable(condition):
+            raise ProgrammableMoneyError("condition must be callable or ContextEquals")
         value = Decimal(str(amount))
         if value <= 0:
             raise ProgrammableMoneyError("amount must be positive")
@@ -167,7 +208,8 @@ class ConditionalPaymentEngine:
         payment = self._require_locked(payment_id)
         condition = self._conditions[payment_id]
         try:
-            ok = bool(condition(dict(context or {})))
+            supplied = dict(context or {})
+            ok = condition.evaluate(supplied) if type(condition) is ContextEquals else bool(condition(supplied))
         except Exception as exc:  # a failing condition keeps funds locked
             self._emit(
                 "conditional.condition_error", {"id": payment_id, "error": str(exc)}

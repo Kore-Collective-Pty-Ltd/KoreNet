@@ -149,7 +149,19 @@ register_flask_control_center(
 # ─────────────── CRM Modernisation intelligence layer ──────────────────────
 from crm_intelligence import register_crm_intelligence  # noqa: E402
 
-register_crm_intelligence(app)
+def _report_crm_intelligence_error(event):
+    delivery = _publish_case_eventbus(
+        event, event['eventType'], topic='korenet-infrastructure-errors', identity_only=True,
+    )
+    log.error(json.dumps({**event, 'eventBus': delivery}))
+
+
+register_crm_intelligence(
+    app,
+    execute_async=lambda task: run_async(task),
+    report_error=_report_crm_intelligence_error,
+    pool_provider=lambda: _pool,
+)
 
 # ─────────────── Unified operator control panel ────────────────────────────
 # Step status is resolved from app.url_map at request time, so registration
@@ -246,7 +258,7 @@ from payroll_sovereign_policy import CRM_PAYROLL_EMPLOYEE_HARD_CAP, payroll_empl
 
 PAYROLL_MAX_EMPLOYEES = payroll_employee_cap()
 
-# ─────────────────────────── Asyncio / asyncpg pool ─────────────────────────
+# ─────────────────────────── Asyncio / Azure SQL pool ───────────────────────
 #
 # Architecture: one long-lived event loop running in a dedicated daemon thread
 # (_loop_thread).  All async work is submitted via run_coroutine_threadsafe()

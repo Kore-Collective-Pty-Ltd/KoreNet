@@ -501,6 +501,59 @@ def test_production_manifest_requires_distinct_sql_writers_and_state_tenant():
     assert all(set(item) <= {"name", "value", "valueFrom"} for item in environment)
 
 
+def _sql_test_database(dsn):
+    parts = {}
+    for item in dsn.split(";"):
+        if not item.strip():
+            continue
+        key, separator, value = item.partition("=")
+        key = key.strip().lower()
+        if not separator or key in parts:
+            raise RuntimeError("Ambiguous state integration SQL configuration")
+        parts[key] = value.strip()
+    server = parts.get("server", "")
+    database = parts.get("database", "")
+    if server.lower().startswith("(localdb)\\"):
+        allowed = {"driver", "server", "database", "trusted_connection", "encrypt", "trustservercertificate"}
+        if (os.name != "nt" or set(parts) - allowed
+                or not re.fullmatch(r"\(localdb\)\\[A-Za-z0-9_-]+", server, re.IGNORECASE)
+                or parts.get("trusted_connection", "").lower() != "yes"
+                or not re.fullmatch(r"pcf_state_test_[a-f0-9]{32}", database)):
+            raise RuntimeError("LocalDB state tests require a disposable database and Windows integrated authentication")
+    else:
+        port = re.fullmatch(r"127\.0\.0\.1,(\d+)", server)
+        allowed = {"driver", "server", "database", "uid", "pwd", "encrypt", "trustservercertificate"}
+        if set(parts) - allowed or not port or not 0 < int(port.group(1)) <= 65535 or int(port.group(1)) == 1433:
+            raise RuntimeError("State integration SQL must use a disposable loopback port")
+        if database != "pcf_state_test":
+            raise RuntimeError("State integration SQL requires the disposable pcf_state_test database")
+    return database
+
+
+@pytest.mark.parametrize("suffix", [
+    ";UID=operator", ";PWD=not-a-credential", ";Data Source=remote",
+    ";Server=remote", ";Database=KoreNetProd", ";AttachDBFileName=C:\\existing.mdf",
+    ";DSN=another-server", ";Trusted_Connection=no",
+])
+def test_localdb_fixture_rejects_authentication_and_target_overrides(suffix):
+    dsn = (r"Driver={ODBC Driver 17 for SQL Server};Server=(localdb)\MSSQLLocalDB;"
+           f"Database=pcf_state_test_{uuid4().hex};Trusted_Connection=yes")
+    with pytest.raises(RuntimeError):
+        _sql_test_database(dsn + suffix)
+
+
+@pytest.mark.parametrize("database", ["master", "KoreNetProd", "pcf_state_test", "pcf_state_test_other"])
+def test_localdb_fixture_rejects_non_disposable_database(database):
+    with pytest.raises(RuntimeError, match="disposable"):
+        _sql_test_database(fr"Server=(localdb)\MSSQLLocalDB;Database={database};Trusted_Connection=yes;")
+
+
+@pytest.mark.skipif(os.name != "nt", reason="LocalDB requires Windows")
+def test_localdb_fixture_accepts_only_unique_database_with_integrated_authentication():
+    database = "pcf_state_test_" + uuid4().hex
+    assert _sql_test_database(fr"Server=(localdb)\MSSQLLocalDB;Database={database};Trusted_Connection=yes;") == database
+
+
 @pytest.fixture(scope="module")
 def isolated_sql_dsn():
     dsn = os.environ.get("PCF_STATE_TEST_SQL_DSN")
@@ -508,19 +561,15 @@ def isolated_sql_dsn():
         pytest.skip("Disposable SQL Server state test configuration is not supplied")
     import pyodbc
 
-    server = re.search(r"(?:^|;)Server=127\.0\.0\.1,(\d+);", dsn, re.IGNORECASE)
-    if not server or int(server.group(1)) == 1433 or dsn.lower().count("server=") != 1:
-        raise RuntimeError("State integration SQL must use a disposable loopback port")
-    if "database=pcf_state_test;" not in dsn.lower() or dsn.lower().count("database=") != 1:
-        raise RuntimeError("State integration SQL requires the disposable pcf_state_test database")
-    master_dsn = re.sub(r"Database=pcf_state_test;", "Database=master;", dsn, flags=re.IGNORECASE)
+    database = _sql_test_database(dsn)
+    master_dsn = re.sub(r"(?i)(^|;)\s*Database\s*=[^;]+", r"\1Database=master", dsn)
     created = False
     with closing(pyodbc.connect(master_dsn, autocommit=True, timeout=3)) as admin:
         admin.timeout = 10
         try:
-            if admin.cursor().execute("SELECT DB_ID(N'pcf_state_test')").fetchone()[0] is not None:
+            if admin.cursor().execute("SELECT DB_ID(?)", database).fetchone()[0] is not None:
                 raise RuntimeError("Refusing to replace an existing SQL state integration database")
-            admin.cursor().execute("CREATE DATABASE pcf_state_test")
+            admin.cursor().execute(f"CREATE DATABASE [{database}]")
             created = True
             migration = Path(__file__).parents[1] / "pcf" / "migrations" / "20261012_operational_state_v1.sql"
             with closing(pyodbc.connect(dsn, autocommit=True, timeout=3)) as connection:
@@ -528,15 +577,15 @@ def isolated_sql_dsn():
             yield dsn
         finally:
             if created:
-                admin.cursor().execute("ALTER DATABASE pcf_state_test SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-                admin.cursor().execute("DROP DATABASE pcf_state_test")
+                admin.cursor().execute(f"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
+                admin.cursor().execute(f"DROP DATABASE [{database}]")
 
 
 def real_state_store(dsn, tenant, errors):
     import pyodbc
 
     return MssqlStateStore(lambda: pyodbc.connect(dsn, autocommit=False, timeout=3), tenant,
-                           lambda *error: errors.append(error), expected_database="pcf_state_test")
+                           lambda *error: errors.append(error), expected_database=_sql_test_database(dsn))
 
 
 def test_sql_case_restart_recovers_payload_and_atomic_history(isolated_sql_dsn):
@@ -603,7 +652,7 @@ def test_sql_concurrent_case_open_returns_one_committed_identifier(isolated_sql_
                 barrier.wait(timeout=10)
             return result
 
-    store = ConcurrentSqlStore(base.connect, base.tenant_id, base.report_error, expected_database="pcf_state_test")
+    store = ConcurrentSqlStore(base.connect, base.tenant_id, base.report_error, expected_database=base.expected_database)
     with ThreadPoolExecutor(max_workers=2) as workers:
         futures = [workers.submit(lambda: MssqlCaseRegister(store).open("same-payment", protected_entity="same-entity"))
                    for _ in range(2)]
@@ -656,3 +705,118 @@ def test_sql_assurance_closed_case_restart_is_terminal(isolated_sql_dsn):
     recovered = MssqlCaseRegister(real_state_store(isolated_sql_dsn, tenant, [])).open("original-payment")
     assert recovered.as_dict() == closed
     assert recovered.transition("INVESTIGATING", actor="late-reviewer") is False
+
+
+def test_sql_readiness_checks_identity_missing_schema_and_repeatable_migration(isolated_sql_dsn):
+    import pyodbc
+
+    store = real_state_store(isolated_sql_dsn, str(uuid4()), [])
+    store.assert_ready()
+    store.expected_database = "different-disposable-database"
+    with pytest.raises(RuntimeError, match="identity mismatch"):
+        store.assert_ready()
+    master_dsn = re.sub(r"(?i)(^|;)\s*Database\s*=[^;]+", r"\1Database=master", isolated_sql_dsn)
+    missing = MssqlStateStore(lambda: pyodbc.connect(master_dsn, autocommit=False, timeout=3),
+                             store.tenant_id, lambda *error: None, expected_database="master")
+    with pytest.raises(pyodbc.Error, match="StateRecords"):
+        missing.assert_ready()
+    migration = Path(__file__).parents[1] / "pcf" / "migrations" / "20261012_operational_state_v1.sql"
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as connection:
+        connection.cursor().execute(migration.read_text(encoding="utf-8"))
+    real_state_store(isolated_sql_dsn, store.tenant_id, []).assert_ready()
+
+
+def test_sql_history_failure_rolls_back_update_and_insert(isolated_sql_dsn):
+    import pyodbc
+
+    errors = []
+    store = real_state_store(isolated_sql_dsn, str(uuid4()), errors)
+    options = dict(expected_version=0, operation_id="initial", correlation_id="6b3430c7-14bf-413e-a1b6-d13a148d2a9a")
+    store.save("TRANSACTION_TWIN", "existing", {"evidence": "original"}, **options)
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as connection:
+        connection.cursor().execute(
+            "CREATE TRIGGER pcf.RejectTestHistory ON pcf.StateHistory AFTER INSERT AS "
+            "BEGIN; THROW 51000, 'Injected test history failure', 1; END;"
+        )
+        try:
+            for record_id, expected_version in [("existing", 1), ("new", 0)]:
+                with pytest.raises(pyodbc.Error, match="Injected test history failure"):
+                    store.save("TRANSACTION_TWIN", record_id, {"evidence": "changed"},
+                               **{**options, "expected_version": expected_version, "operation_id": record_id})
+                assert store.load("TRANSACTION_TWIN", "existing") == (1, {"evidence": "original"})
+                assert store.load("TRANSACTION_TWIN", "new") is None
+                assert connection.cursor().execute(
+                    "SELECT COUNT(*) FROM pcf.StateHistory WHERE TenantId=?", store.tenant_id
+                ).fetchone()[0] == 1
+        finally:
+            connection.cursor().execute("DROP TRIGGER pcf.RejectTestHistory")
+    assert errors == [("PCF_STATE_WRITE_FAILED", options["correlation_id"])] * 2
+
+
+def test_sql_history_integrity_and_tenant_case_boundaries(isolated_sql_dsn):
+    import pyodbc
+
+    tenant = "Tenant-" + uuid4().hex
+    errors = []
+    store = real_state_store(isolated_sql_dsn, tenant, errors)
+    other = real_state_store(isolated_sql_dsn, tenant.lower(), [])
+    payload = {"evidence": "original", "exact": "1.000000000000000001"}
+    options = dict(expected_version=0, operation_id="replay", correlation_id="6b3430c7-14bf-413e-a1b6-d13a148d2a9a")
+    store.save("TRANSACTION_TWIN", "same-id", payload, **options)
+    other.save("TRANSACTION_TWIN", "same-id", {"evidence": "other-tenant"}, **options)
+    assert store.save("TRANSACTION_TWIN", "same-id", payload, **options) == 1
+    with pytest.raises(StateConflict, match="Operation ID"):
+        store.save("TRANSACTION_TWIN", "same-id", {"evidence": "altered"}, **options)
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as connection:
+        original_hash = connection.cursor().execute(
+            "SELECT PayloadHash FROM pcf.StateHistory WHERE TenantId=?", tenant
+        ).fetchone()[0]
+        connection.cursor().execute("UPDATE pcf.StateHistory SET PayloadHash=? WHERE TenantId=?", "0" * 64, tenant)
+        try:
+            with pytest.raises(RuntimeError, match="integrity mismatch"):
+                store.load("TRANSACTION_TWIN", "same-id")
+            with pytest.raises(RuntimeError, match="integrity mismatch"):
+                store.records("TRANSACTION_TWIN")
+            assert other.load("TRANSACTION_TWIN", "same-id") == (1, {"evidence": "other-tenant"})
+        finally:
+            connection.cursor().execute("UPDATE pcf.StateHistory SET PayloadHash=? WHERE TenantId=?", original_hash, tenant)
+        assert connection.cursor().execute(
+            "SELECT COUNT(*) FROM pcf.StateHistory WHERE TenantId=?", tenant
+        ).fetchone()[0] == 1
+    assert store.load("TRANSACTION_TWIN", "same-id") == (1, payload)
+    assert [error[0] for error in errors] == ["PCF_STATE_WRITE_FAILED", "PCF_STATE_READ_FAILED", "PCF_STATE_READ_FAILED"]
+
+
+def test_sql_http_twin_rejects_stale_collection_and_persists_versioned_change(isolated_sql_dsn, monkeypatch):
+    from fastapi.testclient import TestClient
+    from pcf import app, state_mssql
+    from pcf.state_mssql import OperationalState
+    from pcf.twin import TransactionTwin
+
+    tenant = str(uuid4())
+    errors = []
+    state = OperationalState()
+    state._store = real_state_store(isolated_sql_dsn, tenant, errors)
+    monkeypatch.setattr(state_mssql, "STATE", state)
+    route_errors = []
+    monkeypatch.setattr(app.ledger_api.OUTBOX, "report_infrastructure_error", lambda *error: route_errors.append(error))
+    winner = TransactionTwin("original-payment", observed_state="DELIVERY_FINAL")
+
+    def collect(payment_key):
+        state.save_twin(winner, "winner-correlation", expected_version=0)
+        return {"kore_id": payment_key}, {}
+
+    monkeypatch.setattr(app.source_factory, "collect", collect)
+    with closing(TestClient(app.app)) as client:
+        stale = client.get("/payments/original-payment/twin")
+        assert stale.status_code == 503
+        assert stale.json() == {"detail": "Operational twin persistence unavailable"}
+        assert state.store().load("TRANSACTION_TWIN", winner.payment_key) == (1, winner.as_dict())
+        monkeypatch.setattr(app.source_factory, "collect", lambda key: ({"kore_id": key}, {}))
+        changed = client.get("/payments/original-payment/twin")
+        assert changed.status_code == 200
+        assert changed.json() != winner.as_dict()
+    restarted = real_state_store(isolated_sql_dsn, tenant, [])
+    assert restarted.load("TRANSACTION_TWIN", winner.payment_key) == (2, changed.json())
+    assert errors == [("PCF_TWIN_SNAPSHOT_CONFLICT", route_errors[0][1])]
+    assert route_errors == [("PCF_TWIN_PERSISTENCE_UNAVAILABLE", route_errors[0][1])]

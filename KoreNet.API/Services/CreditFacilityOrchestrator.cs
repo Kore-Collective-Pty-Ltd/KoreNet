@@ -172,7 +172,7 @@ namespace KoreNet.API.Services
                 SwiftCode = request.IoltaAccount?.SwiftCode ?? "",
                 BankName = request.IoltaAccount?.Bank ?? "",
                 CreditLine = creditLine,
-                Status = "ACTIVE",
+                Status = "RECORDED",
                 SovereignCertificateId = $"CERT-{accountKoreId}",
                 UllBroadcastId = ullBroadcast.BroadcastId
             };
@@ -384,18 +384,15 @@ namespace KoreNet.API.Services
             string targetAccountId)
         {
             var transferKoreId = _koreIdService.GenerateEntityKoreId();
-            
-            // PRODUCTION: Generate cryptographically secure transfer ID and UETR
+
+            // No payment rail is invoked here - this records an internal transfer
+            // instruction only. It must not claim settlement, a UETR, or SWIFT
+            // message artifacts that do not exist.
             var transferBytes = new byte[16];
             System.Security.Cryptography.RandomNumberGenerator.Fill(transferBytes);
             var transferId = $"TRF-{Convert.ToHexString(transferBytes).ToLowerInvariant()}";
-            
-            var uetrBytes = new byte[16];
-            System.Security.Cryptography.RandomNumberGenerator.Fill(uetrBytes);
-            var uetrGuid = new Guid(uetrBytes);
-            var uetr = uetrGuid.ToString();
 
-            await _auditTrail.LogAsync("FundMovementInitiated", new
+            await _auditTrail.LogAsync("FundMovementRecordedPendingSettlement", new
             {
                 transferId,
                 transferKoreId,
@@ -403,10 +400,8 @@ namespace KoreNet.API.Services
                 currency = request.FundingCurrency,
                 targetAccountId,
                 sourceVaultId = request.FundingSourceVaultId ?? "INVESTEC-NOSTRO-MARJORIE-20B",
-                uetr
+                settled = false
             });
-
-            // PRODUCTION: Real credit facility operation via service
 
             return new FundingResult
             {
@@ -414,10 +409,10 @@ namespace KoreNet.API.Services
                 KoreId = transferKoreId,
                 Amount = request.FundingAmount,
                 Currency = request.FundingCurrency,
-                Status = "COMPLETED",
-                Uetr = uetr,
-                SwiftMt103Path = $"/documents/mt103_{transferId}.pdf",
-                Pacs008Path = $"/documents/pacs008_{transferId}.xml",
+                Status = "RECORDED_PENDING_SETTLEMENT",
+                Uetr = string.Empty,
+                SwiftMt103Path = string.Empty,
+                Pacs008Path = string.Empty,
                 ExecutedAt = DateTime.UtcNow
             };
         }

@@ -50,7 +50,7 @@ Required env vars
   KORE_LICK_HMAC_KEY              — LICK HMAC secret (koreconfigsa)
   KORENET_API_URL                 — CoreLedger base URL (default: api.korenet.cloud)
   KORENET_OPENBANKING_URL         — openbanking proxy base URL
-  KORENET_PG_CONNECTION_STRING    — Azure managed PostgreSQL connection
+  KORENET_SQL_CONNECTION_STRING    — Azure managed PostgreSQL connection
   KORENET_SETTLEMENT_IDENTITY     — settlement actor email (default: bryan@korenet.cloud)
 
 Invocation

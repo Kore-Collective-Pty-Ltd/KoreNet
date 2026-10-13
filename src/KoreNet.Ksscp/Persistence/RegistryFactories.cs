@@ -46,7 +46,8 @@ public static class KsscpRegistryStoreConfiguration
                     throw new InvalidOperationException("KSSCP file registry requires an explicit absolute durable-storage path.");
                 return new JsonFileKsscpRegistryFactory(directory);
             case "postgres":
-                return new PostgresKsscpRegistryFactory(Required("KSSCP_PG_CONNECTION"));
+            case "postgresql":
+                throw new InvalidOperationException("KSSCP PostgreSQL registry is no longer supported; configure sqlserver/mssql/azuresql.");
             case "cosmos":
                 return new CosmosKsscpRegistryFactory(
                     new Microsoft.Azure.Cosmos.CosmosClient(Required("KSSCP_COSMOS_CONNECTION")),
@@ -71,15 +72,6 @@ public sealed class JsonFileKsscpRegistryFactory : IKsscpRegistryFactory
     public JsonFileKsscpRegistryFactory(string directory) => _directory = directory;
     public IKsscpRegistry<T> Create<T>(string name, IKsscpEventSink events, string? eventType = null)
         => new JsonFileKsscpRegistry<T>(name, _directory, events, eventType);
-}
-
-/// <summary>Fleet persistence — shared Postgres registry table.</summary>
-public sealed class PostgresKsscpRegistryFactory : IKsscpRegistryFactory
-{
-    private readonly string _connectionString;
-    public PostgresKsscpRegistryFactory(string connectionString) => _connectionString = connectionString;
-    public IKsscpRegistry<T> Create<T>(string name, IKsscpEventSink events, string? eventType = null)
-        => new PostgresKsscpRegistry<T>(name, _connectionString, events, eventType);
 }
 
 public sealed class MssqlKsscpRegistryFactory : IKsscpRegistryFactory

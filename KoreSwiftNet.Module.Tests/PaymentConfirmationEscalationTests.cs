@@ -133,11 +133,11 @@ public sealed class PaymentConfirmationEscalationTests
     }
 
     [Fact]
-    public async Task Postgres_source_returns_empty_when_canonical_persistence_is_not_configured()
+    public async Task Sql_source_returns_empty_when_canonical_persistence_is_not_configured()
     {
-        var reader = new PostgresCanonicalUnconfirmedPaymentReader(
+        var reader = new SqlCanonicalUnconfirmedPaymentReader(
             BuildConfiguration(new Dictionary<string, string?>()),
-            NullLogger<PostgresCanonicalUnconfirmedPaymentReader>.Instance);
+            NullLogger<SqlCanonicalUnconfirmedPaymentReader>.Instance);
 
         var result = await reader.ReadAsync(10, CancellationToken.None);
 
@@ -164,7 +164,7 @@ public sealed class PaymentConfirmationEscalationTests
         {
             ["SwiftConfirmationEscalation:Enabled"] = "true",
             ["SwiftConfirmationEscalation:MessageType"] = "pacs.028.001.03",
-            ["KORENET_PG_CONNECTION_STRING"] = "Host=localhost;Database=korenet_persistence",
+            ["KORENET_SQL_CONNECTION_STRING"] = "Host=localhost;Database=korenet_persistence",
             ["LICK:HmacKey"] = "test-key",
             ["SwiftNet:StatusRequestOutbound"] = "false",
         }));

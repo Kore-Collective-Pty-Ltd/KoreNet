@@ -740,10 +740,30 @@ class SovereignStackUnifiedOrchestrator:
 
             stats = await asyncio.to_thread(_init_and_repair)
             result.items_processed = stats.get("repaired", 0)
-            if stats.get("failed"):
+            failed = stats.get("failed") or []
+            # SOVEREIGN_RAILS_EXPECTED_DOWN declares BIC-8 prefixes whose
+            # disconnection is a known bank-side blocker (e.g. SBZAZAJJ=
+            # Cloudflare Access pending, CITIUS33=creds refused at edge).
+            # They are still attempted every cycle and counted here — they
+            # just don't WARN the domain. An undeclared disconnect still does.
+            expected_down = {
+                b.strip().upper()[:8]
+                for b in os.environ.get(
+                    "SOVEREIGN_RAILS_EXPECTED_DOWN", ""
+                ).split(",")
+                if b.strip()
+            }
+            unexpected = [b for b in failed if b.upper()[:8] not in expected_down]
+            expected = [b for b in failed if b.upper()[:8] in expected_down]
+            if expected:
+                logger.info(
+                    "[rails] %d rails down as declared (bank-side, no page): %s",
+                    len(expected), expected,
+                )
+            if unexpected:
                 result.status = "WARN"
                 result.errors.append(
-                    f"disconnected rails: {stats.get('failed')}"
+                    f"disconnected rails: {unexpected}"
                 )
         except Exception as exc:
             result.status = "WARN"

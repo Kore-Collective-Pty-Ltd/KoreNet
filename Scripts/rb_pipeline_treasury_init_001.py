@@ -55,22 +55,22 @@ VAULT_TYPE_SOVEREIGN = 3
 VAULT_TYPE_PERPETUAL = 5
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
+INSERT INTO dbo."Vaults" (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags", "Custodian"
 ) VALUES (
-    %s, %s, 0, %s, 0, FALSE, %s, '{}', %s, %s, %s, %s,
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s, %s
+    ?, ?, 0, ?, 0, FALSE, ?, '{}', ?, ?, ?, ?,
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, TRUE, ?, ?, '{}', '{}', ?, ?
 ) ON CONFLICT ("Id") DO NOTHING
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
+INSERT INTO dbo."VaultBalances"
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
+VALUES (?, ?, 0, 0, SYSUTCDATETIME())
 ON CONFLICT ("VaultId") DO NOTHING
 """
 
@@ -277,23 +277,29 @@ def run() -> None:
     proposal = load_yaml(PROPOSAL_PATH, correlation_id)
     plan, context = build_plan(registry, proposal, parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import psycopg2
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
         fail(correlation_id, "psycopg2 is required", error=str(exc))
 
     vault_ids = [entry["vaultId"] for entry in plan]
 
-    with psycopg2.connect(connection_string) as connection:
+    with _sql_connect(connection_string) as connection:
         connection.set_session(
             isolation_level="SERIALIZABLE", readonly=not should_execute
         )
         with connection.cursor() as cursor:
             cursor.execute(
-                'SELECT "Id" FROM public."Vaults" WHERE "Id" = ANY(%s)', (vault_ids,)
+                'SELECT "Id" FROM dbo."Vaults" WHERE "Id" = ANY(?)', (vault_ids,)
             )
             existing = {row[0] for row in cursor.fetchall()}
             pending = [entry for entry in plan if entry["vaultId"] not in existing]
@@ -363,9 +369,9 @@ def run() -> None:
                 )
 
             cursor.execute(
-                """SELECT count(*) FROM public."Vaults" v
-                    LEFT JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
-                    WHERE v."Id" = ANY(%s)
+                """SELECT count(*) FROM dbo."Vaults" v
+                    LEFT JOIN dbo."VaultBalances" b ON b."VaultId" = v."Id"
+                    WHERE v."Id" = ANY(?)
                       AND (v."Balance" <> 0
                            OR COALESCE(b."AvailableBalance", 0) <> 0
                            OR COALESCE(b."ReservedBalance", 0) <> 0)""",
@@ -374,16 +380,16 @@ def run() -> None:
             nonzero = cursor.fetchone()[0]
 
             cursor.execute(
-                """SELECT count(*) FROM public."Vaults" v
-                    WHERE v."Id" = ANY(%s)
-                      AND NOT EXISTS (SELECT 1 FROM public."VaultBalances" b
+                """SELECT count(*) FROM dbo."Vaults" v
+                    WHERE v."Id" = ANY(?)
+                      AND NOT EXISTS (SELECT 1 FROM dbo."VaultBalances" b
                                       WHERE b."VaultId" = v."Id")""",
                 (vault_ids,),
             )
             missing_balance_rows = cursor.fetchone()[0]
 
             cursor.execute(
-                'SELECT count(*) FROM public."Vaults" WHERE "Id" = ANY(%s)',
+                'SELECT count(*) FROM dbo."Vaults" WHERE "Id" = ANY(?)',
                 (vault_ids,),
             )
             registered = cursor.fetchone()[0]

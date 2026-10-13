@@ -326,3 +326,51 @@ def test_sql_ops_case_restart_closed_replay_and_stale_reply(isolated_sql_dsn, ve
     assert final.replies == [{"state": "RESOLVED", "at": "late", "detail": ""}]
     assert [case.case_id for case in restarted.open_cases()] == [reopened.case_id]
     assert errors == [("PCF_STATE_WRITE_FAILED", "original-correlation")]
+
+
+def test_sql_concurrent_reopen_preserves_history_and_tenant_bounds(isolated_sql_dsn):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier, local
+    from uuid import uuid4
+    import pyodbc
+    from contextlib import closing
+
+    base = real_state_store(isolated_sql_dsn, str(uuid4()), [])
+    ops = gateway(base)
+    case_id = send(ops)[1].case_id
+    ops.receive_reply(case_id, "ACKNOWLEDGED", at="2026-10-12T00:01:00Z")
+    ops.verify_case_closure(case_id, verified=True, actor="original-reviewer")
+    closed = ops.case(case_id).as_dict()
+    barrier, thread_state = Barrier(2), local()
+
+    class ConcurrentSqlStore(MssqlStateStore):
+        def load(self, domain, record_id):
+            result = super().load(domain, record_id)
+            if not getattr(thread_state, "initial_read_complete", False):
+                thread_state.initial_read_complete = True
+                barrier.wait(timeout=10)
+            return result
+
+    store = ConcurrentSqlStore(base.connect, base.tenant_id, base.report_error,
+                               expected_database=base.expected_database)
+
+    def reopen():
+        return MssqlOpsCaseRegister(store).open("original-problem", bank="original-bank",
+            message_type="GL_POSTING_EXCEPTION", destination="PAYMENTS_OPERATIONS", payment=PAYMENT).as_dict()
+
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        futures = [workers.submit(reopen) for _ in range(2)]
+        cases = [future.result(timeout=20) for future in futures]
+    assert cases[0] == cases[1]
+    assert cases[0]["caseId"] != case_id
+    restarted = gateway(real_state_store(isolated_sql_dsn, base.tenant_id, []))
+    assert restarted.case(case_id).as_dict() == closed
+    assert [case.case_id for case in restarted.open_cases()] == [cases[0]["caseId"]]
+    other = gateway(real_state_store(isolated_sql_dsn, str(uuid4()), []))
+    assert other.case(case_id) is None
+    assert other.digest()["cases"] == []
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as connection:
+        versions = connection.cursor().execute(
+            "SELECT Version FROM pcf.StateHistory WHERE TenantId=? ORDER BY Version", base.tenant_id
+        ).fetchall()
+    assert [row[0] for row in versions] == [1, 2, 3, 4, 5]

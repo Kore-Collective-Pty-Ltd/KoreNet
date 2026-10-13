@@ -67,7 +67,7 @@ Before a governed rollout, verify Workload Identity access, the object, CSI
 availability and secret hydration in `korenet-copilot`. These candidate
 manifests do not provision the object, change RBAC, migrate historical runs or
 prove the database schema is ready. Missing SQL configuration blocks startup;
-it never enables PostgreSQL or memory fallback. The optional PostgreSQL source
+it never enables a legacy-database or memory fallback. The optional durable source
 reference serves only separately specified migration/legacy runbooks.
 Azure Files evidence retention remains the existing explicitly specified
 storage requirement; `/tmp` remains non-authoritative scratch space.

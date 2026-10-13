@@ -19,7 +19,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 import korenet_cluster_keys as keys
-import psycopg
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 from korenet_infrastructure.gates.autonomy_latch import (
     LatchState,
@@ -33,7 +39,7 @@ def connect():
         if "=" in part:
             k, v = part.split("=", 1)
             kv[k.strip().lower()] = v.strip()
-    return psycopg.connect(
+    return _sql_connect(
         host=kv.get("host"),
         dbname=kv.get("database", "korenet_fabric"),
         user=kv.get("user id") or kv.get("username"),
@@ -58,7 +64,7 @@ def main() -> int:
         nxt = latch.transition_to(target, changed_by=args.by, reason=args.reason)
         cur.execute(
             """UPDATE kore_control.autonomy_latch
-               SET state = %s, changed_at_utc = %s, changed_by = %s, reason = %s
+               SET state = ?, changed_at_utc = ?, changed_by = ?, reason = ?
                WHERE id = 1""",
             (nxt.state.value, nxt.changed_at_utc, nxt.changed_by, nxt.reason),
         )

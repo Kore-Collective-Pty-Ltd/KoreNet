@@ -53,12 +53,17 @@ spec:
             {{- end }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
-            # replaces the shared env list.
-            - name: BotAgents__13__Name
+            # replaces the shared env list. Slot 100 is deliberately outside
+            # every observed BotAgents indexing (module appsettings uses 0-52,
+            # the live deployment uses 80-87/90-99): index 13 previously
+            # collided with EmperorSatoshi in the module array and with
+            # GeneralBenjii in the fleet-registry reconcile patch, silently
+            # removing those bots' registrations.
+            - name: BotAgents__100__Name
               value: BobTheBuilder
-            - name: BotAgents__13__AppId
+            - name: BotAgents__100__AppId
               value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-            - name: BotAgents__13__AppPassword
+            - name: BotAgents__100__AppPassword
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets

@@ -222,7 +222,7 @@ def require_postgres() -> KoreNetPGDatabase:
             "PostgreSQL persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
+                "required": "Azure PostgreSQL via KORENET_SQL_CONNECTION_STRING",
             },
         )
     return db

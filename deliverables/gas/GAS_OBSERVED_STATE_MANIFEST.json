@@ -1,0 +1,30 @@
+{
+  "auditEvents": 0,
+  "eventing": {
+    "configured": false,
+    "dispatcherRunning": false,
+    "lastDispatchAt": null,
+    "lastError": null,
+    "pendingOutbox": 0
+  },
+  "genesis": "GENESIS_DISCOVERY",
+  "integrations": {
+    "evidenceDirConfigured": false,
+    "korechainRpc": false
+  },
+  "manifestId": "GAS_OBSERVED_STATE_MANIFEST",
+  "observedAtUtc": "2026-10-13T22:40:18.779856+00:00",
+  "persistence": {
+    "backend": "volatile",
+    "configured": false,
+    "durable": false,
+    "reachable": true
+  },
+  "security": {
+    "authEnforced": false,
+    "certSigningKey": true,
+    "jwtKeyProvisioned": false,
+    "receiptSigningKey": true
+  },
+  "sha256": "853c66672100582b9f475bd300ccef8649d334dbb2f5e6e72f9945f736c14056"
+}

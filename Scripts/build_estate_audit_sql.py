@@ -231,9 +231,9 @@ CREATE TABLE IF NOT EXISTS estate_module (
   contract_lib SMALLINT,
   completion_pct REAL,
   omega_final_mechanism TEXT,
-  source_ext_counts JSONB,
-  contract_files JSONB,
-  extra JSONB
+  source_ext_counts NVARCHAR(MAX),
+  contract_files NVARCHAR(MAX),
+  extra NVARCHAR(MAX)
 );
 CREATE TABLE IF NOT EXISTS estate_module_state (
   module_id TEXT NOT NULL REFERENCES estate_module(module_id),
@@ -248,7 +248,7 @@ CREATE TABLE IF NOT EXISTS estate_module_signal (
 CREATE TABLE IF NOT EXISTS estate_module_evidence (
   module_id TEXT NOT NULL,
   state TEXT NOT NULL,
-  evidence JSONB NOT NULL,
+  evidence NVARCHAR(MAX) NOT NULL,
   PRIMARY KEY (module_id, state)
 );
 CREATE TABLE IF NOT EXISTS estate_module_academy_family (
@@ -260,7 +260,7 @@ CREATE TABLE IF NOT EXISTS estate_edge (
   src TEXT NOT NULL,
   dst TEXT NOT NULL,
   rel TEXT NOT NULL,
-  evidence JSONB
+  evidence NVARCHAR(MAX)
 );
 CREATE TABLE IF NOT EXISTS estate_matrix (
   module_id TEXT PRIMARY KEY,
@@ -273,7 +273,7 @@ CREATE TABLE IF NOT EXISTS estate_matrix (
 );
 CREATE TABLE IF NOT EXISTS estate_gap (
   module_id TEXT, name TEXT, kind TEXT, gap TEXT, severity TEXT,
-  path TEXT, detail JSONB
+  path TEXT, detail NVARCHAR(MAX)
 );
 CREATE TABLE IF NOT EXISTS academy_course (
   course_id TEXT PRIMARY KEY, family TEXT, level TEXT, level_num INTEGER,
@@ -300,7 +300,7 @@ CREATE TABLE IF NOT EXISTS academy_question (
   course_id TEXT NOT NULL REFERENCES academy_course(course_id),
   family TEXT, level TEXT, level_num INTEGER,
   type TEXT, difficulty INTEGER, competency TEXT, objective TEXT,
-  module_refs JSONB, stem TEXT, options JSONB, answer TEXT,
+  module_refs NVARCHAR(MAX), stem TEXT, options NVARCHAR(MAX), answer TEXT,
   explanation TEXT, fingerprint TEXT, signature TEXT,
   curation_state TEXT, version TEXT
 );
@@ -314,7 +314,7 @@ CREATE TABLE IF NOT EXISTS academy_mock_form (
     REFERENCES academy_certification(certification_id),
   family TEXT, type TEXT, question_count INTEGER, time_limit_min INTEGER,
   pass_mark_pct INTEGER, max_attempts INTEGER, cooldown_hours INTEGER,
-  pool_families JSONB, pool_max_level INTEGER, pool_size INTEGER,
+  pool_families NVARCHAR(MAX), pool_max_level INTEGER, pool_size INTEGER,
   pool_utilization_pct REAL, seed BIGINT, curation_state TEXT
 );
 CREATE TABLE IF NOT EXISTS omega_full_capability (
@@ -1100,10 +1100,18 @@ def emit_report(result: Dict[str, Any], path: Path) -> None:
 def try_postgres_load(dsn: str) -> Dict[str, Any]:
     """Best-effort load into Postgres; reports 'skipped' without a driver."""
     try:
-        import psycopg  # noqa: F401
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError:
         try:
-            import psycopg2 as psycopg  # type: ignore  # noqa: F401
+            from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                                  try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                                  sql_errors as _sql_errors)  # noqa: E402
         except ImportError:
             return {"status": "skipped", "reason": "no psycopg driver installed"}
     return {"status": "skipped",

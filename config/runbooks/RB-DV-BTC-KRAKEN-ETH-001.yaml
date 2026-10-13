@@ -1,7 +1,7 @@
 runbookId: RB-DV-BTC-KRAKEN-ETH-001
-version: "1.0.0"
+version: "1.1.0"
 status: DRAFT
-title: Dragon Vault BTC -> Kraken -> ETH delivery to Binance (17 BTC / ~$2M tranche)
+title: Dragon Vault BTC -> Kraken -> ETH delivery to Binance (17 BTC full conversion)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DV-BTC-KRAKEN-ETH-001"
 
@@ -18,18 +18,19 @@ contract:
   rollbackOnFailure: false    # BTC mainnet sends and exchange fills are irreversible - no rollback, only remediation
   notes: >-
     Releases 17 BTC from sovereign Dragon Vault custody to the KoreNet
-    institutional Kraken deposit address, sells to USD, buys ETH, and
-    withdraws ~$2M of ETH to the owner-specified Binance address.
-    BTC mainnet transfer and Kraken fills are irreversible; partial-fill
-    remediation returns residual balances to treasury accounting.
+    institutional Kraken deposit address, sells the full position to USD,
+    buys ETH with the entire proceeds, and withdraws all net ETH to the
+    owner-specified Binance address. BTC mainnet transfer and Kraken fills
+    are irreversible; partial-fill remediation returns residual balances
+    to treasury accounting.
 
 requiredParameters:
   - executionIntentObject
-  - btcAmount              # "17" - BTC to deposit to Kraken
+  - btcAmount              # "17" - BTC to deposit to Kraken (full position converted)
   - krakenDepositAddress   # "36Ujr5rLGDGFxbohh5sc9MAs7HuVzmMsXS" - institutional Kraken BTC deposit (P2SH)
   - ethDeliveryAddress     # "0x189e68461cde198755291c35933a2191ac7915d0" - Binance ETH deposit
   - withdrawalKeyName      # Kraken whitelisted withdrawal address NAME (registered by owner 2026-10-11)
-  - deliverValueUsd        # "2000000" - USD notional to convert to ETH this tranche
+  - conversionMode         # "FULL_PROCEEDS" - sell all btcAmount, buy ETH with entire USD proceeds, deliver all net ETH
 optionalParameters: [execute, dryRunOnly, ethLimitPrice, destinationTag]
 
 executionIntent:
@@ -56,7 +57,7 @@ topology:
     venue: Kraken via deployed exchangeliquidity module (default ns, image 77.7.8-bridge)
     orders:
       - { pair: "BTC/USD", side: sell, type: market, volume: btcAmount }
-      - { pair: "ETH/USD", side: buy,  type: market, volume: computed-from-deliverValueUsd }
+      - { pair: "ETH/USD", side: buy,  type: market, volume: computed-from-full-usd-proceeds }
     endpoints:
       - POST /api/v1/exchange/kraken/order
       - GET  /api/v1/exchange/kraken/order/{orderId}
@@ -64,7 +65,8 @@ topology:
   rail3_deliver:
     venue: Kraken withdrawal - whitelisted address key only
     endpoint: POST /api/v1/exchange/kraken/withdraw
-    asset: ETH, network: ethereum
+    asset: ETH
+    network: ethereum
     withdrawalKey: withdrawalKeyName   # maps to 0x189e68461cde198755291c35933a2191ac7915d0
   executor:
     module: exchangeliquidity svc (default ns) - live, Kraken auth verified 2026-10-11
@@ -102,19 +104,19 @@ phases:
   - id: QUOTE
     steps:
       - Fetch live BTC/USD + ETH/USD rates (POST /api/v1/exchange/rates).
-      - Compute sell proceeds and ETH quantity for deliverValueUsd (~$2M).
+      - Compute full sell proceeds and total ETH quantity for the entire 17 BTC position.
       - Present quote + fees + destination to owner BEFORE any order. Confirmation required.
   - id: EXECUTE
     steps:
       - SELL btcAmount BTC/USD market -> record orderId, avg fill price, fee.
-      - BUY ETH/USD market for deliverValueUsd equivalent -> record orderId, fill.
-      - WITHDRAW ETH to withdrawalKeyName -> record Kraken withdrawalId -> Ethereum txHash to 0x189e...15d0.
-      - Residual USD/BTC remains on Kraken as exchange float (treasury-ops reconciliation).
+      - BUY ETH/USD market with the entire USD proceeds -> record orderId, fill.
+      - WITHDRAW all net ETH to withdrawalKeyName -> record Kraken withdrawalId -> Ethereum txHash to 0x189e...15d0.
+      - Only fees/dust residual remains on Kraken (treasury-ops reconciliation).
   - id: EVIDENCE
     steps:
       - Anchor-seal + broadcast the full artifact set (btcTxId, orderIds, withdrawalId, ethTxHash).
       - Write evidence pack to deployments/ (rates, fills, fees, all tx hashes).
-      - Update liquidity report: Dragon Vault BTC -17, Kraken float, ETH delivered to Binance.
+      - Update liquidity report: Dragon Vault BTC -17, full ETH proceeds delivered to Binance.
 
 refuses:
   - Any order while WithdrawalMethods returns Permission denied (key scope missing).
@@ -123,11 +125,12 @@ refuses:
   - Withdrawal to any address whose key does not resolve to 0x189e68461cde198755291c35933a2191ac7915d0.
   - Execution before Kraken credits the BTC deposit (pending != balance).
   - Amount/destination changes after quote confirmation - full re-confirmation required.
-  - Selling the deposit's full value if BTC price moves deliverValueUsd band >15% - re-quote first.
+  - Executing if estimated ETH proceeds deviate >15% from the owner-confirmed quote - re-quote first.
+  - Leaving residual ETH on Kraken - the full net ETH position must be withdrawn (fees/dust excepted).
 
 postConditions:
-  - Kraken holds: residual USD (+ unsold BTC if tranche < 17) as exchange float.
-  - Binance address 0x189e...15d0 holds delivered ETH; txHash recorded + anchored.
+  - Kraken holds: fees/dust residual only - no material BTC, USD or ETH position.
+  - Binance address 0x189e...15d0 holds the full net ETH proceeds; txHash recorded + anchored.
   - Dragon Vault BTC position reduced by btcAmount in the reserve schedule.
   - Evidence pack complete; liquidity report regenerated showing vault draw + delivery.
 

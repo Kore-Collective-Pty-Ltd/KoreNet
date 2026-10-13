@@ -5,9 +5,6 @@ gunicorn>=21.2
 msal>=1.29
 PyJWT[crypto]>=2.8.0
 cryptography>=41.0
-# Retained for historical PostgreSQL migration tooling, never selected by the
-# production store factory. Retirement requires verified source-data parity.
-psycopg[binary]>=3.1
 # Curriculum Factory (services/koreacademy/factory) parses fleet YAML during
 # estate discovery. Build-time only; the portal reads frozen JSON at runtime.
 PyYAML>=6.0

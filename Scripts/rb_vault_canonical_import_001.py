@@ -18,17 +18,17 @@ WITH refs AS (
            NULLIF(l.kore_id, '') owner_ref,
            COALESCE(NULLIF(l.account_name, ''), NULLIF(l.bank_name, '')) display_name,
            'UNIFIED_LINK' source_kind
-      FROM public.linked_bank_accounts l WHERE l.vault_id IS NOT NULL
+      FROM dbo.linked_bank_accounts l WHERE l.vault_id IS NOT NULL
     UNION ALL
     SELECT p."VaultId", NULL, NULL, NULLIF(p."BankName", ''), 'BANK_PAIRING'
-      FROM public."BankAccountPairings" p WHERE p."VaultId" IS NOT NULL
+      FROM dbo."BankAccountPairings" p WHERE p."VaultId" IS NOT NULL
     UNION ALL
     SELECT n.vault_id, NULLIF(n.currency, ''), NULL,
            COALESCE(NULLIF(n.account_role, ''), NULLIF(n.bank_name, '')), 'NOSTRO'
-      FROM public.nostro_accounts n WHERE n.vault_id IS NOT NULL
+      FROM dbo.nostro_accounts n WHERE n.vault_id IS NOT NULL
 ), missing AS (
     SELECT r.* FROM refs r
-     WHERE NOT EXISTS (SELECT 1 FROM public."Vaults" v WHERE v."Id" = r.vault_id)
+     WHERE NOT EXISTS (SELECT 1 FROM dbo."Vaults" v WHERE v."Id" = r.vault_id)
 )
 SELECT vault_id,
        CASE WHEN count(DISTINCT currency) = 1 THEN min(currency) ELSE 'XXX' END currency,
@@ -42,25 +42,25 @@ SELECT vault_id,
 """
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
+INSERT INTO dbo."Vaults" (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
 ) VALUES (
-    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
+    ?, ?, 0, ?, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, TRUE, ?, ?, '{}', '{}', ?
 ) ON CONFLICT ("Id") DO NOTHING
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
+INSERT INTO dbo."VaultBalances"
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-SELECT v."Id", COALESCE(NULLIF(v."Currency", ''), 'XXX'), 0, 0, NOW()
-  FROM public."Vaults" v
+SELECT v."Id", COALESCE(NULLIF(v."Currency", ''), 'XXX'), 0, 0, SYSUTCDATETIME()
+  FROM dbo."Vaults" v
  WHERE NOT EXISTS (
-       SELECT 1 FROM public."VaultBalances" b WHERE b."VaultId" = v."Id")
+       SELECT 1 FROM dbo."VaultBalances" b WHERE b."VaultId" = v."Id")
 ON CONFLICT ("VaultId") DO NOTHING
 """
 
@@ -132,15 +132,21 @@ def run() -> None:
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "missing")
     parameters = parse_parameters(correlation_id)
     should_execute = validate_gate(parameters, correlation_id)
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import psycopg2
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
         fail(correlation_id, "psycopg2 is required", error=str(exc))
 
-    with psycopg2.connect(connection_string) as connection:
+    with _sql_connect(connection_string) as connection:
         connection.set_session(
             isolation_level="SERIALIZABLE", readonly=not should_execute
         )
@@ -148,8 +154,8 @@ def run() -> None:
             cursor.execute(INVENTORY_SQL)
             columns = [column.name for column in cursor.description]
             inventory = [dict(zip(columns, row)) for row in cursor.fetchall()]
-            cursor.execute("""SELECT count(*) FROM public."Vaults" v
-                               WHERE NOT EXISTS (SELECT 1 FROM public."VaultBalances" b
+            cursor.execute("""SELECT count(*) FROM dbo."Vaults" v
+                               WHERE NOT EXISTS (SELECT 1 FROM dbo."VaultBalances" b
                                                  WHERE b."VaultId" = v."Id")""")
             missing_balances_before = cursor.fetchone()[0]
             if not should_execute:
@@ -201,13 +207,13 @@ def run() -> None:
 
             cursor.execute(INSERT_BALANCE_SQL)
             inserted_balances = cursor.rowcount
-            cursor.execute("""SELECT count(*) FROM public."Vaults" v
-                               WHERE NOT EXISTS (SELECT 1 FROM public."VaultBalances" b
+            cursor.execute("""SELECT count(*) FROM dbo."Vaults" v
+                               WHERE NOT EXISTS (SELECT 1 FROM dbo."VaultBalances" b
                                                  WHERE b."VaultId" = v."Id")""")
             missing_balances_after = cursor.fetchone()[0]
             cursor.execute(
-                """SELECT count(*) FROM public."VaultBalances" b
-                                JOIN public."Vaults" v ON v."Id" = b."VaultId"
+                """SELECT count(*) FROM dbo."VaultBalances" b
+                                JOIN dbo."Vaults" v ON v."Id" = b."VaultId"
                                WHERE (b."AvailableBalance" <> 0 OR b."ReservedBalance" <> 0)
                                  AND v."IntegrationTags" @> ARRAY['canonical-import']"""
             )

@@ -15,8 +15,40 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 
+def test_dashboard_database_status_does_not_invent_backend_health():
+    template = (ROOT / 'templates/index.html').read_text(encoding='utf-8')
+    assert "statusRow('Azure SQL', 'Not checked', 'yellow')" in template
+    assert "statusRow('PostgreSQL'" not in template
+
+
+def test_legacy_localdb_flag_cannot_open_a_database(monkeypatch):
+    import azure_sql_test
+
+    monkeypatch.setenv('CRM_TEST_LOCALDB', '1')
+    monkeypatch.delenv('CRM_TEST_AZURE_SQL', raising=False)
+
+    def unexpected_connection(*args, **kwargs):
+        pytest.fail('Legacy LocalDB flag must not open a database connection')
+
+    monkeypatch.setattr(azure_sql_test, 'connect', unexpected_connection)
+    with pytest.raises(pytest.skip.Exception, match='CRM_TEST_AZURE_SQL=1'):
+        with disposable_database('KoreNetCrmMainTest'):
+            pytest.fail('Azure SQL opt-in is required')
+
+
+def test_localdb_connection_is_rejected_before_authentication(monkeypatch):
+    import azure_sql_test
+
+    def unexpected_token():
+        pytest.fail('LocalDB must be rejected before Azure authentication')
+
+    monkeypatch.setattr(azure_sql_test, '_token_attrs', unexpected_token)
+    with pytest.raises(ValueError, match='require Azure SQL'):
+        azure_sql_test.connect('SERVER=(localdb)\\MSSQLLocalDB;DATABASE=master;')
+
+
 @pytest.fixture(scope='module')
-def local_database():
+def azure_database():
     with disposable_database('KoreNetCrmMainTest') as (dsn, connect):
         connection = connect(dsn)
         try:
@@ -37,19 +69,19 @@ def local_database():
         yield dsn
 
 
-def test_main_migration_and_preflight_azure_sql(local_database):
+def test_main_migration_and_preflight_azure_sql(azure_database):
     from main_schema import require_main_schema
     from sqlserver_store import Pool
 
-    asyncio.run(require_main_schema(Pool(local_database)))
+    asyncio.run(require_main_schema(Pool(azure_database)))
 
 
-def test_static_catalog_compiles_on_azure_sql(local_database):
+def test_static_catalog_compiles_on_azure_sql(azure_database):
     from azure_sql_test import connect as sql_connect
     from main_pool_queries import CATALOG, main_query
 
     failures = []
-    connection = sql_connect(local_database, autocommit=False)
+    connection = sql_connect(azure_database, autocommit=False)
     try:
         for key, plan in CATALOG.items():
             if plan['holes']:
@@ -96,12 +128,12 @@ def test_catalog_is_tsql_and_complete():
             sqlglot.parse(sql, read='tsql', error_level=ErrorLevel.RAISE)
 
 
-def test_dynamic_catalog_compiles_on_azure_sql(local_database):
+def test_dynamic_catalog_compiles_on_azure_sql(azure_database):
     from azure_sql_test import connect as sql_connect
     from main_pool_queries import CATALOG, main_query
 
     failures = []
-    connection = sql_connect(local_database, autocommit=False)
+    connection = sql_connect(azure_database, autocommit=False)
     try:
         for key, plan in CATALOG.items():
             if not plan['holes']:
@@ -203,7 +235,7 @@ def test_payroll_run_detail_always_binds_legacy_slot():
         assert values.count(pattern) == 2
 
 
-def test_mapped_plans_return_reviewed_values(local_database):
+def test_mapped_plans_return_reviewed_values(azure_database):
     from decimal import Decimal
 
     from main_pool_queries import main_query
@@ -215,7 +247,7 @@ def test_mapped_plans_return_reviewed_values(local_database):
     beneficiary, first, second = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
 
     async def scenario():
-        pool = Pool(local_database)
+        pool = Pool(azure_database)
         try:
             async with pool.acquire() as conn:
                 await conn.execute("INSERT INTO crm.crm_instruments (instrument_id, name, instrument_type, currency, face_value) VALUES (?, ?, ?, ?, ?)", f'INS-{suffix}', 'Note', 'NCD', 'USD', Decimal('1000.25'))

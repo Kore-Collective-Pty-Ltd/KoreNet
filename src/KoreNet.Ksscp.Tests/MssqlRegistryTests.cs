@@ -1,4 +1,5 @@
 using Microsoft.Data.SqlClient;
+using System.Text.Json;
 using KoreNet.Ksscp.Delegation;
 using KoreNet.Ksscp.Events;
 using KoreNet.Ksscp.Persistence;
@@ -201,7 +202,7 @@ public class MssqlRegistryTests
         public ValueTask EmitAsync(KsscpEvent evt, CancellationToken ct = default) => ValueTask.FromException(failure);
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_revocation_clone_preserves_version_and_survives_restart()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -219,7 +220,7 @@ public class MssqlRegistryTests
         Assert.Equal(2L, await database.VersionAsync(tenant, "certificate", "certificate"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_real_delegation_caller_revokes_clone_and_survives_restart()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -261,7 +262,7 @@ public class MssqlRegistryTests
         Assert.Single(await registries.Revocation.ListAsync());
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_replacement_rejects_untracked_originals_wrong_keys_and_other_scopes()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -291,7 +292,7 @@ public class MssqlRegistryTests
         Assert.Null(await registry.GetAsync("wrong-id"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_replacement_replay_preserves_original_version_and_rejects_changed_content()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -316,7 +317,7 @@ public class MssqlRegistryTests
         Assert.False((await registry.GetAsync("id"))!.Revoked);
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_read_and_list_instances_update_monotonically_and_restart_retrieves_latest()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -340,7 +341,7 @@ public class MssqlRegistryTests
         await Assert.ThrowsAsync<ArgumentException>(() => registry.PutAsync("other-id", read, "wrong-key"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_operation_retry_is_idempotent_and_conflicting_reuse_is_rejected()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -361,7 +362,7 @@ public class MssqlRegistryTests
         Assert.Equal(2L, await database.VersionAsync(tenant, "tenant", "id"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_concurrent_stale_clone_replacements_allow_exactly_one_winner()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -389,7 +390,7 @@ public class MssqlRegistryTests
         Assert.False(secondRead.Revoked);
     }
 
-    [Theory]
+    [AzureSqlTheory]
     [InlineData(false)]
     [InlineData(true)]
     public async Task Sql_concurrent_creation_enforces_record_and_operation_uniqueness(bool shareOperation)
@@ -423,7 +424,7 @@ public class MssqlRegistryTests
         Assert.Equal(1L, await database.CountAsync("ksscp.RegistryHistory"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_history_failure_rolls_back_create_and_update()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -447,7 +448,7 @@ public class MssqlRegistryTests
         Assert.Single(events.Events, evt => evt.EventType != "KRPT.REGISTRY.SQL_WRITE_FAILED");
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_tenant_registry_and_binary_keys_are_isolated_across_restarts()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -469,7 +470,7 @@ public class MssqlRegistryTests
         Assert.Null(await database.Registry<TenantRecord>(tenant, "absent").GetAsync("id"));
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task Sql_readiness_checks_real_schema_and_expected_database()
     {
         await using var database = await LocalRegistryDatabase.CreateAsync();
@@ -490,19 +491,54 @@ public class MssqlRegistryTests
 
     private sealed class LocalRegistryDatabase(string name) : IAsyncDisposable
     {
-        private const string MasterConnection = "Server=(localdb)\\MSSQLLocalDB;Database=master;Integrated Security=true;Encrypt=false;Connect Timeout=15";
-        public string ConnectionString { get; } = new SqlConnectionStringBuilder(MasterConnection) { InitialCatalog = name }.ConnectionString;
+        // Disposable Azure SQL (Basic) database on the KoreNet test server; Entra token auth
+        // (az login locally, Workload Identity in-cluster). Replaces the former LocalDB fixture.
+        private const string ServerVariable = "KORENET_SQL_TEST_SERVER";
+        private const string DefaultServer = "korenet-sql-san-prod.database.windows.net";
+        private static readonly string MasterConnection = Build("master");
+        public string ConnectionString { get; } = Build(name);
+
+        public static bool IsConfigured =>
+            Environment.GetEnvironmentVariable("KORENET_RUN_AZURE_SQL_TESTS") == "true" ||
+            !string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(ServerVariable));
+
+        private static string Build(string database)
+        {
+            var server = Environment.GetEnvironmentVariable(ServerVariable);
+            if (string.IsNullOrWhiteSpace(server)) server = DefaultServer;
+            if (!server.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase))
+                throw new InvalidOperationException($"{ServerVariable} must be an Azure SQL FQDN.");
+            return new SqlConnectionStringBuilder
+            {
+                DataSource = $"tcp:{server},1433",
+                InitialCatalog = database,
+                Authentication = SqlAuthenticationMethod.ActiveDirectoryDefault,
+                Encrypt = SqlConnectionEncryptOption.Mandatory,
+                TrustServerCertificate = false,
+                ConnectTimeout = 30,
+            }.ConnectionString;
+        }
 
         public static async Task<LocalRegistryDatabase> CreateAsync()
         {
+            if (!IsConfigured)
+                throw new InvalidOperationException("Azure SQL registry tests require explicit opt-in before any database connection or creation.");
             var database = new LocalRegistryDatabase("KsscpRegistryTest_" + Guid.NewGuid().ToString("N"));
             await using var master = new SqlConnection(MasterConnection);
             await master.OpenAsync();
             await using var create = master.CreateCommand();
-            create.CommandText = $"CREATE DATABASE [{database.Name}]";
+            create.CommandText = $"CREATE DATABASE [{database.Name}] (EDITION = 'Basic', SERVICE_OBJECTIVE = 'Basic', MAXSIZE = 100 MB)";
+            create.CommandTimeout = 120;
             await create.ExecuteNonQueryAsync();
+            Console.WriteLine(JsonSerializer.Serialize(new
+            {
+                eventType = "KSSCP_TEST_DATABASE_CREATED", resourceName = database.Name,
+                correlationId = database.Name["KsscpRegistryTest_".Length..],
+                timestampUtc = DateTimeOffset.UtcNow
+            }));
             try
             {
+                await database.WaitUntilOnlineAsync();
                 await using var connection = new SqlConnection(database.ConnectionString);
                 await connection.OpenAsync();
                 await using var schema = connection.CreateCommand();
@@ -539,6 +575,25 @@ public class MssqlRegistryTests
         }
 
         public string Name { get; } = name;
+
+        // Azure provisions asynchronously; wait until the database accepts connections.
+        private async Task WaitUntilOnlineAsync()
+        {
+            var deadline = DateTime.UtcNow.AddMinutes(5);
+            while (true)
+            {
+                try
+                {
+                    await using var probe = new SqlConnection(ConnectionString);
+                    await probe.OpenAsync();
+                    return;
+                }
+                catch (SqlException) when (DateTime.UtcNow < deadline)
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(5));
+                }
+            }
+        }
 
         public MssqlKsscpRegistry<TRecord> Registry<TRecord>(Guid tenant, string registry,
             IKsscpEventSink? events = null) => new(registry, ConnectionString, tenant, events ?? new InMemoryKsscpEventSink());
@@ -599,8 +654,44 @@ public class MssqlRegistryTests
             await using var master = new SqlConnection(MasterConnection);
             await master.OpenAsync();
             await using var command = master.CreateCommand();
-            command.CommandText = $"ALTER DATABASE [{Name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [{Name}]";
-            await command.ExecuteNonQueryAsync();
+            command.CommandText = $"DROP DATABASE IF EXISTS [{Name}]";
+            command.CommandTimeout = 120;
+            for (var attempt = 0; ; attempt++)
+            {
+                try
+                {
+                    await command.ExecuteNonQueryAsync();
+                    Console.WriteLine(JsonSerializer.Serialize(new
+                    {
+                        eventType = "KSSCP_TEST_DATABASE_DROP_SUCCEEDED", resourceName = Name,
+                        correlationId = Name["KsscpRegistryTest_".Length..],
+                        timestampUtc = DateTimeOffset.UtcNow
+                    }));
+                    return;
+                }
+                catch (SqlException) when (attempt < 11) { await Task.Delay(TimeSpan.FromSeconds(5)); }
+            }
         }
+    }
+}
+
+/// <summary>Runs only when an Azure SQL test server is configured.</summary>
+public sealed class AzureSqlFactAttribute : FactAttribute
+{
+    public AzureSqlFactAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("KORENET_RUN_AZURE_SQL_TESTS") != "true" &&
+            string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KORENET_SQL_TEST_SERVER")))
+            Skip = "Set KORENET_RUN_AZURE_SQL_TESTS=true (or KORENET_SQL_TEST_SERVER) to run the Azure SQL registry regression.";
+    }
+}
+
+public sealed class AzureSqlTheoryAttribute : TheoryAttribute
+{
+    public AzureSqlTheoryAttribute()
+    {
+        if (Environment.GetEnvironmentVariable("KORENET_RUN_AZURE_SQL_TESTS") != "true" &&
+            string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("KORENET_SQL_TEST_SERVER")))
+            Skip = "Set KORENET_RUN_AZURE_SQL_TESTS=true (or KORENET_SQL_TEST_SERVER) to run the Azure SQL registry regression.";
     }
 }

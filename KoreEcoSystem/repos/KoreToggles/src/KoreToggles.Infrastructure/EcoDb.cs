@@ -1,7 +1,5 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
-using Npgsql;
-
 namespace KoreToggles.Infrastructure;
 
 /// <summary>
@@ -24,16 +22,15 @@ internal static class EcoDb
             return p switch
             {
                 "sqlserver" or "mssql" or "azuresql" => true,
-                "postgres" or "postgresql" or "npgsql" => false,
                 _ => throw new InvalidOperationException(
                     "[EcoDb] Unsupported database provider '" + p + "'. Configure sqlserver, mssql or azuresql; " +
-                    "PostgreSQL requires an explicit legacy/rollback selection.")
+                    "Legacy provider selection is no longer supported; SQL Server is the only provider.")
             };
         }
     }
 
     public static DbConnection Create(string connectionString) =>
-        IsSqlServer ? new SqlConnection(connectionString) : new NpgsqlConnection(connectionString);
+        new SqlConnection(connectionString);
 
     public static DbParameter AddParam(this DbCommand command, string name, object? value)
     {

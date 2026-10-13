@@ -21,7 +21,7 @@ builder.Services.AddHttpClient("KoreOracle.Coinbase", client =>
 });
 builder.Services.AddScoped<IOracleProviderClient, OracleProviderClient>();
 builder.Services.AddScoped<IBlockchainReadClient, BlockchainReadClient>();
-builder.Services.AddScoped<IOracleProvenanceStore, PostgresOracleProvenanceStore>();
+builder.Services.AddScoped<IOracleProvenanceStore, SqlOracleProvenanceStore>();
 builder.Services.AddKoreNetMessaging(builder.Configuration);
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();

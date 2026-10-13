@@ -32,8 +32,8 @@ builder.Services.AddSwaggerGen(c =>
 
 // Add module services
 builder.Services.AddScoped<IKoreIDService, KoreIDService>();
-builder.Services.AddSingleton<PostgresKoreIdEntanglementStore>();
-builder.Services.AddSingleton<IKoreIdEntanglementStore>(services => services.GetRequiredService<PostgresKoreIdEntanglementStore>());
+builder.Services.AddSingleton<SqlKoreIdEntanglementStore>();
+builder.Services.AddSingleton<IKoreIdEntanglementStore>(services => services.GetRequiredService<SqlKoreIdEntanglementStore>());
 builder.Services.AddSingleton<IKoreIdEntanglementService, KoreIdEntanglementService>();
 builder.Services.AddHostedService<KoreIdOutboxPublisher>();
 builder.Services.AddSingleton<IKoreIdEventTransport>(services =>
@@ -112,7 +112,7 @@ app.MapGet("/health/ready", async (HttpContext context, IServiceProvider service
 {
     try
     {
-        var store = services.GetRequiredService<PostgresKoreIdEntanglementStore>();
+        var store = services.GetRequiredService<SqlKoreIdEntanglementStore>();
         _ = services.GetRequiredService<IKoreIdEntanglementService>();
         await store.CheckReadyAsync(context.RequestAborted);
         return Results.Ok(new {

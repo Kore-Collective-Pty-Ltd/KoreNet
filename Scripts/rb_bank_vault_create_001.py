@@ -52,31 +52,31 @@ VAULT_TYPES = {
 }
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO public."Vaults" (
+INSERT INTO dbo."Vaults" (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
 ) VALUES (
-    %s, %s, 0, %s, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    NOW(), NOW(), %s, TRUE, %s, %s, '{}', '{}', %s
+    ?, ?, 0, ?, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, TRUE, ?, ?, '{}', '{}', ?
 ) ON CONFLICT ("Id") DO NOTHING
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO public."VaultBalances"
+INSERT INTO dbo."VaultBalances"
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (%s, %s, 0, 0, NOW())
+VALUES (?, ?, 0, 0, SYSUTCDATETIME())
 ON CONFLICT ("VaultId") DO NOTHING
 """
 
 VERIFY_SQL = r"""
 SELECT v."Balance", v."IsLocked", v."Currency", v."DailyLimit", v."PerTxLimit",
        v."WeeklyLimit", b."AvailableBalance", b."ReservedBalance"
-  FROM public."Vaults" v
-  JOIN public."VaultBalances" b ON b."VaultId" = v."Id"
- WHERE v."Id" = %s
+  FROM dbo."Vaults" v
+  JOIN dbo."VaultBalances" b ON b."VaultId" = v."Id"
+ WHERE v."Id" = ?
 """
 
 
@@ -232,21 +232,27 @@ def run() -> None:
     declaration = load_declaration(parameters, correlation_id)
     plan = resolve_declared_vault(declaration, parameters, correlation_id)
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import psycopg2
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
         fail(correlation_id, "psycopg2 is required", error=str(exc))
 
-    with psycopg2.connect(connection_string) as connection:
+    with _sql_connect(connection_string) as connection:
         connection.set_session(
             isolation_level="SERIALIZABLE", readonly=not should_execute
         )
         with connection.cursor() as cursor:
             cursor.execute(
-                'SELECT 1 FROM public."Vaults" WHERE "Id" = %s', (plan["vaultId"],)
+                'SELECT 1 FROM dbo."Vaults" WHERE "Id" = ?', (plan["vaultId"],)
             )
             already_exists = cursor.fetchone() is not None
 

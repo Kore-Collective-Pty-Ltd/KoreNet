@@ -44,7 +44,13 @@ import sys
 from typing import Dict, List, Tuple
 from urllib.parse import urlsplit
 
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 DATABASE = "korenet_fabric"
 ROLE = "fnb_agent_node"
@@ -92,7 +98,7 @@ def admin_conn_string(db: str = DATABASE) -> str:
             "secret",
             "mcp-postgres-db",
             "-o",
-            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "jsonpath={.data.SQL_CONNECTION_STRING}",
         ],
         capture_output=True,
         text=True,
@@ -119,7 +125,7 @@ def build_role_conn_string(admin: str, password: str) -> str:
 
 
 def inspect(cur) -> Dict[str, object]:
-    cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (ROLE,))
+    cur.execute("SELECT 1 FROM pg_roles WHERE rolname = ?", (ROLE,))
     exists = cur.fetchone() is not None
     out: Dict[str, object] = {"roleExists": exists}
     if not exists:
@@ -129,7 +135,7 @@ def inspect(cur) -> Dict[str, object]:
         """
         SELECT table_schema, table_name, privilege_type
         FROM information_schema.table_privileges
-        WHERE grantee = %s
+        WHERE grantee = ?
         ORDER BY 1, 2, 3
         """,
         (ROLE,),
@@ -140,7 +146,7 @@ def inspect(cur) -> Dict[str, object]:
         """
         SELECT table_schema, table_name, column_name, privilege_type
         FROM information_schema.column_privileges
-        WHERE grantee = %s
+        WHERE grantee = ?
         ORDER BY 1, 2, 3
         """,
         (ROLE,),
@@ -152,7 +158,7 @@ def inspect(cur) -> Dict[str, object]:
 def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
     """Inspect effective privileges without attempting financial or DDL writes."""
     results: Dict[str, str] = {}
-    conn = psycopg2.connect(role_conn)
+    conn = _sql_connect(role_conn)
     conn.autocommit = False
     try:
         cur = conn.cursor()
@@ -272,17 +278,17 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
         for name, relation, column, privilege, expected in checks:
             if column is not None:
                 observed = read_privilege(
-                    "SELECT has_column_privilege(current_user,%s,%s,%s)",
+                    "SELECT has_column_privilege(current_user,?,?,?)",
                     (relation, column, privilege),
                 )
             elif privilege == "INSERT":
                 observed = read_privilege(
-                    "SELECT has_any_column_privilege(current_user,%s,%s)",
+                    "SELECT has_any_column_privilege(current_user,?,?)",
                     (relation, privilege),
                 )
             else:
                 observed = read_privilege(
-                    "SELECT has_table_privilege(current_user,%s,%s)",
+                    "SELECT has_table_privilege(current_user,?,?)",
                     (relation, privilege),
                 )
             if observed == expected:
@@ -296,7 +302,7 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
                     else "ALLOWED - PRIVILEGE TOO BROAD"
                 )
         can_create = read_privilege(
-            "SELECT has_schema_privilege(current_user,%s,'CREATE')", ("railsync",)
+            "SELECT has_schema_privilege(current_user,?,'CREATE')", ("railsync",)
         )
         results["createTable"] = (
             "ALLOWED - PRIVILEGE TOO BROAD"
@@ -304,7 +310,7 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
             else "denied (effective privilege)"
         )
         is_owner = read_privilege(
-            "SELECT pg_has_role(current_user,relowner,'USAGE') FROM pg_class WHERE oid=%s::regclass",
+            "SELECT pg_has_role(current_user,relowner,'USAGE') FROM pg_class WHERE oid=TRY_CONVERT(NVARCHAR(256), ?)",
             ("railsync.bank_shadow_ledger",),
         )
         results["dropTrigger"] = (
@@ -332,7 +338,7 @@ def main() -> int:
 
     admin = admin_conn_string()
 
-    with psycopg2.connect(admin) as c, c.cursor() as cur:
+    with _sql_connect(admin) as c, c.cursor() as cur:
         before = inspect(cur)
     print("BEFORE:", json.dumps(before, indent=2))
     if args.check:
@@ -340,7 +346,7 @@ def main() -> int:
 
     password = generate_password()
 
-    with psycopg2.connect(admin) as conn:
+    with _sql_connect(admin) as conn:
         conn.autocommit = True
         with conn.cursor() as cur:
             if before["roleExists"]:
@@ -354,7 +360,7 @@ def main() -> int:
             # silently shipping an over-privileged credential to Key Vault.
             cur.execute(
                 "SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolcanlogin "
-                "FROM pg_roles WHERE rolname = %s",
+                "FROM pg_roles WHERE rolname = ?",
                 (ROLE,),
             )
             sup, createdb, createrole, bypassrls, canlogin = cur.fetchone()
@@ -374,7 +380,7 @@ def main() -> int:
             for grant in GRANTS:
                 cur.execute(grant)
 
-    with psycopg2.connect(admin) as c, c.cursor() as cur:
+    with _sql_connect(admin) as c, c.cursor() as cur:
         after = inspect(cur)
     print("AFTER:", json.dumps(after, indent=2))
 

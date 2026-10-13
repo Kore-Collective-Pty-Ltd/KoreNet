@@ -13,7 +13,7 @@
  * recorded to economic_brain.policy_violations, a policy-violation event is
  * routed, and only a shadow-mode analysis is returned.
  *
- * Monetary arithmetic is performed in PostgreSQL `numeric` (exact) via
+ * Monetary arithmetic is performed in Azure SQL `numeric` (exact) via
  * parameterized SELECTs — NEVER JavaScript floating point.
  *
  * Auth: Microsoft Entra Workload Identity or an explicit connection string.
@@ -26,8 +26,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import express from 'express';
 import type { Request, Response } from 'express';
-import { Pool } from 'pg';
-import type { PoolClient, PoolConfig, QueryResultRow } from 'pg';
+import sql from 'mssql';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
@@ -42,18 +41,6 @@ const COMPLIANCE_TOPIC = 'korenet-compliance-errors';
 const ECON_EVENT_TOPIC = process.env['ECON_EVENT_TOPIC'];
 const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
 
-const PG_CONNECTION_STRING =
-  process.env['ECON_PG_CONNECTION_STRING'] ??
-  process.env['POSTGRES_CONNECTION_STRING'] ??
-  process.env['PG_CONNECTION_STRING'] ??
-  process.env['DATABASE_URL'];
-const PG_HOST = process.env['PGHOST'];
-const PG_PORT = parseInt(process.env['PGPORT'] ?? '5432', 10);
-const PG_DATABASE = process.env['PGDATABASE'];
-const PG_USER = process.env['PGUSER'];
-const PG_AAD_SCOPE = process.env['POSTGRES_AAD_SCOPE'] ?? 'https://ossrdbms-aad.database.windows.net/.default';
-const STATEMENT_TIMEOUT_MS = parseInt(process.env['ECON_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
-const POOL_MAX = parseInt(process.env['ECON_POOL_MAX'] ?? '5', 10);
 const SCHEMA = process.env['ECON_SCHEMA'] ?? 'economic_brain';
 
 const SIGNAL_TYPES = ['liquidity', 'rate', 'fx', 'volume', 'exposure', 'settlement-latency', 'spread', 'balance'] as const;
@@ -95,23 +82,116 @@ async function publishEconEvent(evt: { eventType: string; correlationId: string;
 }
 
 // ---------------------------------------------------------------------------
-// PostgreSQL connectivity
+// Azure SQL connectivity (mssql + Entra workload identity)
 // ---------------------------------------------------------------------------
 
-let pool: Pool | undefined;
-function poolConfigured(): boolean { return Boolean(PG_CONNECTION_STRING || (PG_HOST && PG_DATABASE && PG_USER)); }
+const SQL_CONNECTION_STRING =
+  process.env['ECON_SQL_CONNECTION_STRING'] ??
+  process.env['KORENET_SQL_CONNECTION_STRING'] ??
+  process.env['SQL_CONNECTION_STRING'];
+const SQL_SERVER = process.env['SQL_SERVER']; // e.g. korenet-sql-san-prod.database.windows.net
+const SQL_PORT = parseInt(process.env['SQL_PORT'] ?? '1433', 10);
+const SQL_DATABASE = process.env['SQL_DATABASE'];
+const SQL_AAD_SCOPE = 'https://database.windows.net/.default';
+const STATEMENT_TIMEOUT_MS = parseInt(process.env['ECON_STATEMENT_TIMEOUT_MS'] ?? '15000', 10);
+const POOL_MAX = parseInt(process.env['ECON_POOL_MAX'] ?? '5', 10);
 
-async function getPool(): Promise<Pool> {
-  if (pool) return pool;
-  if (!poolConfigured()) throw new Error('Economic Brain PostgreSQL is not configured: set ECON_PG_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING), or PGHOST/PGDATABASE/PGUSER');
-  const base: PoolConfig = { max: POOL_MAX, statement_timeout: STATEMENT_TIMEOUT_MS, idle_in_transaction_session_timeout: STATEMENT_TIMEOUT_MS, application_name: SERVICE_NAME };
-  if (PG_CONNECTION_STRING) { pool = new Pool({ ...base, connectionString: PG_CONNECTION_STRING }); }
-  else {
-    pool = new Pool({ ...base, host: PG_HOST, port: PG_PORT, database: PG_DATABASE, user: PG_USER, ssl: { rejectUnauthorized: true },
-      password: async (): Promise<string> => { const token = await credential.getToken(PG_AAD_SCOPE); if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${PG_AAD_SCOPE}`); return token.token; } });
+function poolConfigured(): boolean {
+  return Boolean(SQL_CONNECTION_STRING || (SQL_SERVER && SQL_DATABASE));
+}
+
+function translateSql(text: string): string {
+  // Legacy $n placeholders -> @pn; PG-only session/lock helpers mapped to T-SQL.
+  let t = text;
+  if (/^\s*BEGIN\s*$/.test(t) || /^\s*BEGIN\s+TRANSACTION/i.test(t)) return 'BEGIN_TRANSACTION_SENTINEL';
+  if (/^\s*COMMIT\s*$/i.test(t)) return 'COMMIT_SENTINEL';
+  if (/^\s*ROLLBACK\s*$/i.test(t)) return 'ROLLBACK_SENTINEL';
+  if (/^\s*SELECT\s+set_config\(/i.test(t)) return 'NOOP_SENTINEL';
+  t = t.replace(/\$(\d+)/g, '@p$1');
+  return t;
+}
+
+interface CompatResult<T = Record<string, unknown>> { rows: T[]; rowCount: number }
+
+async function runRequest(
+  request: sql.Request,
+  text: string,
+  values: unknown[] | undefined,
+): Promise<CompatResult> {
+  const translated = translateSql(text);
+  if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
+  values?.forEach((v, i) => {
+    const name = `p${i + 1}`;
+    if (typeof v === 'bigint') request.input(name, sql.BigInt, v.toString());
+    else if (typeof v === 'number' && Number.isInteger(v)) request.input(name, sql.Int, v);
+    else if (typeof v === 'number') request.input(name, sql.Float, v);
+    else if (typeof v === 'boolean') request.input(name, sql.Bit, v);
+    else if (v instanceof Date) request.input(name, sql.DateTime2, v);
+    else if (v === null || v === undefined) request.input(name, sql.NVarChar(sql.MAX), null);
+    else request.input(name, sql.NVarChar(sql.MAX), String(v));
+  });
+  const r = await request.query(translated);
+  return { rows: r.recordset ?? [], rowCount: r.recordset?.length ?? r.rowsAffected?.[0] ?? 0 };
+}
+
+class CompatClient {
+  private tx?: sql.Transaction;
+  constructor(private readonly p: sql.ConnectionPool) {}
+  async query<T = Record<string, unknown>>(arg: string | { text: string; values?: unknown[] }, values?: unknown[]): Promise<CompatResult<T>> {
+    const text = typeof arg === 'string' ? arg : arg.text;
+    const vals = typeof arg === 'string' ? values : arg.values;
+    const translated = translateSql(text);
+    if (translated === 'BEGIN_TRANSACTION_SENTINEL') {
+      this.tx = new sql.Transaction(this.p);
+      await this.tx.begin();
+      return { rows: [], rowCount: 0 };
+    }
+    if (translated === 'COMMIT_SENTINEL') {
+      try { await this.tx?.commit(); } finally { this.tx = undefined; }
+      return { rows: [], rowCount: 0 };
+    }
+    if (translated === 'ROLLBACK_SENTINEL') {
+      try { await this.tx?.rollback(); } finally { this.tx = undefined; }
+      return { rows: [], rowCount: 0 };
+    }
+    if (translated === 'NOOP_SENTINEL') return { rows: [], rowCount: 0 };
+    const request = this.tx ? new sql.Request(this.tx) : new sql.Request(this.p);
+    return runRequest(request, text, vals) as Promise<CompatResult<T>>;
   }
-  pool.on('error', (err: Error) => { void routeError(uuidv4(), 'ECON_POOL_ERROR', `Idle client error: ${err.message}`); });
+  release(): void {
+    if (this.tx) { void this.tx.rollback().catch(() => undefined); this.tx = undefined; }
+  }
+}
+
+let pool: sql.ConnectionPool | undefined;
+
+async function getPool(): Promise<sql.ConnectionPool> {
+  if (pool) return pool;
+  if (!poolConfigured()) {
+    throw new Error('EconomicBrain Azure SQL is not configured: set ECON_SQL_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING), or SQL_SERVER/SQL_DATABASE for Workload Identity');
+  }
+  let config: sql.config;
+  if (SQL_CONNECTION_STRING) {
+    config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
+  } else {
+    const token = await credential.getToken(SQL_AAD_SCOPE);
+    if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
+    config = {
+      server: SQL_SERVER!, port: SQL_PORT, database: SQL_DATABASE!,
+      options: { encrypt: true, trustServerCertificate: false },
+      authentication: { type: 'azure-active-directory-access-token', options: { token: token.token } },
+    };
+  }
+  const p = new sql.ConnectionPool({ ...config, pool: { max: POOL_MAX }, requestTimeout: STATEMENT_TIMEOUT_MS });
+  p.on('error', (err: Error) => { void routeError(uuidv4(), 'ECON_POOL_ERROR', `Pool error: ${err.message}`); });
+  pool = await p.connect();
   return pool;
+}
+
+/** Pool-level parameterized query (pg pool.query(text, values) equivalent). */
+async function poolQuery<T = Record<string, unknown>>(text: string, values?: unknown[]): Promise<CompatResult<T>> {
+  const client = new CompatClient(await getPool());
+  try { return await client.query<T>(text, values) as CompatResult<T>; } finally { client.release(); }
 }
 
 const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/;
@@ -126,15 +206,15 @@ const ANALYSES = `"${S}"."analyses"`;
 const VIOLATIONS = `"${S}"."policy_violations"`;
 
 /** A monetary decimal string: digits with optional single decimal point and sign.
- * Parsed by Postgres numeric, never by JS Number — this guarantees exactness. */
+ * Parsed by Azure SQL numeric, never by JS Number — this guarantees exactness. */
 const DECIMAL = /^-?\d{1,29}(\.\d{1,18})?$/;
 function assertDecimal(kind: string, value: string): string {
   if (!DECIMAL.test(value)) throw new Error(`Invalid ${kind}: '${value}' must be an exact decimal string (max 29 int digits, 18 fractional), no float notation`);
   return value;
 }
 
-async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: PoolClient = await (await getPool()).connect();
+async function runReadOnly<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: CompatClient = new CompatClient(await getPool());
   try {
     await client.query('BEGIN TRANSACTION READ ONLY');
     await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
@@ -143,8 +223,8 @@ async function runReadOnly<T extends QueryResultRow = QueryResultRow>(sql: strin
   } finally { try { await client.query('ROLLBACK'); } catch { /* gone */ } client.release(); }
 }
 
-async function runWrite<T extends QueryResultRow = QueryResultRow>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
-  const client: PoolClient = await (await getPool()).connect();
+async function runWrite<T extends Record<string, unknown> = Record<string, unknown>>(sql: string, params: unknown[]): Promise<{ rows: T[]; rowCount: number }> {
+  const client: CompatClient = new CompatClient(await getPool());
   try {
     await client.query('BEGIN');
     await client.query('SELECT set_config($1, $2, true)', ['statement_timeout', String(STATEMENT_TIMEOUT_MS)]);
@@ -161,7 +241,7 @@ async function runWrite<T extends QueryResultRow = QueryResultRow>(sql: string, 
  */
 async function assertNoExecution(tool: string, correlationId: string, agentId: string, execute: boolean | undefined, detail: Record<string, unknown>): Promise<void> {
   if (!execute) return;
-  await runWrite(`INSERT INTO ${VIOLATIONS} (attempted_tool, reason, detail, agent_id, correlation_id) VALUES ($1, $2, $3::jsonb, $4, $5)`,
+  await runWrite(`INSERT INTO ${VIOLATIONS} (attempted_tool, reason, detail, agent_id, correlation_id) VALUES ($1, $2, $3, $4, $5)`,
     [tool, 'financial execution is forbidden on the Economic Brain (shadow-mode only)', JSON.stringify(detail), agentId, correlationId]).catch(() => undefined);
   await routeError(correlationId, 'ECON_EXECUTION_BLOCKED', `Blocked execution attempt on ${tool} — shadow-mode only`, { tool, agentId, detail }, COMPLIANCE_TOPIC, 'compliance');
   await publishEconEvent({ eventType: 'ECON_POLICY_VIOLATION', correlationId, agentId, detail: { tool, ...detail } });
@@ -230,8 +310,8 @@ function createMcpServer(): McpServer {
         const value = assertDecimal('value', args.value);
         const res = await runWrite(
           `INSERT INTO ${SIGNALS} (signal_type, instrument, value, unit, confidence, source, metadata, correlation_id)
-           VALUES ($1, $2, $3::numeric, $4, $5, $6, $7::jsonb, $8)
-           RETURNING signal_id, signal_type, instrument, value::text AS value, unit, confidence, source, observed_at`,
+           OUTPUT INSERTED.signal_id, INSERTED.signal_type, INSERTED.instrument, CONVERT(nvarchar(64), INSERTED.value) AS value, INSERTED.unit, INSERTED.confidence, INSERTED.source, INSERTED.observed_at
+           VALUES ($1, $2, CAST($3 AS numeric(38,18)), $4, $5, $6, $7, $8)`,
           [args.signalType, args.instrument, value, args.unit, args.confidence, args.source, JSON.stringify(args.metadata), corrId]
         );
         return { correlationId: corrId, recorded: true, signal: res.rows[0] };
@@ -252,8 +332,8 @@ function createMcpServer(): McpServer {
         if (instrument) { params.push(instrument); where.push(`instrument = $${params.length}`); }
         params.push(limit);
         const res = await runReadOnly(
-          `SELECT signal_id, signal_type, instrument, value::text AS value, unit, confidence, source, observed_at
-           FROM ${SIGNALS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY observed_at DESC LIMIT $${params.length}`, params);
+          `SELECT signal_id, signal_type, instrument, CONVERT(nvarchar(64), value) AS value, unit, confidence, source, observed_at
+           FROM ${SIGNALS} ${where.length ? `WHERE ${where.join(' AND ')} ` : ''}ORDER BY observed_at DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`, params);
         return { correlationId: corrId, signals: res.rows, count: res.rowCount };
       }, { signalType, instrument, limit });
     }
@@ -262,7 +342,7 @@ function createMcpServer(): McpServer {
   // -- econ_analyzeLiquidity: exact liquidity forecast (READ + store) --------
   tool(
     'econ_analyzeLiquidity',
-    'Shadow-mode liquidity forecast (#84) for an instrument. Uses the most recent N liquidity signals; computes exact mean/min/max and a naive next-period projection = last + mean_delta, all in Postgres numeric. Stores the analysis. No execution.',
+    'Shadow-mode liquidity forecast (#84) for an instrument. Uses the most recent N liquidity signals; computes exact mean/min/max and a naive next-period projection = last + mean_delta, all in Azure SQL numeric. Stores the analysis. No execution.',
     { instrument: z.string().min(1).max(256), window: z.number().int().min(2).max(HARD_MAX_ROWS).default(30), agentId: z.string().min(1).max(128), execute: z.boolean().optional(), correlationId: z.string().uuid().optional(), causationId: z.string().optional() },
     async (args: { instrument: string; window: number; agentId: string; execute?: boolean; correlationId?: string; causationId?: string }) => {
       const corrId = args.correlationId ?? uuidv4();
@@ -273,14 +353,14 @@ function createMcpServer(): McpServer {
           `WITH recent AS (
              SELECT value, observed_at FROM ${SIGNALS}
              WHERE signal_type = 'liquidity' AND instrument = $1
-             ORDER BY observed_at DESC LIMIT $2
+             ORDER BY observed_at DESC OFFSET 0 ROWS FETCH NEXT $2 ROWS ONLY
            ), ordered AS (SELECT value, observed_at, row_number() OVER (ORDER BY observed_at ASC) AS rn FROM recent)
-           SELECT COUNT(*)::text AS n,
-                  AVG(value)::text AS mean,
-                  MIN(value)::text AS minv,
-                  MAX(value)::text AS maxv,
-                  (SELECT value::text FROM ordered ORDER BY rn ASC LIMIT 1) AS first_v,
-                  (SELECT value::text FROM ordered ORDER BY rn DESC LIMIT 1) AS last_v
+           SELECT CONVERT(nvarchar(32), COUNT(*)) AS n,
+                  CONVERT(nvarchar(64), AVG(value)) AS mean,
+                  CONVERT(nvarchar(64), MIN(value)) AS minv,
+                  CONVERT(nvarchar(64), MAX(value)) AS maxv,
+                  (SELECT CONVERT(nvarchar(64), value) FROM ordered ORDER BY rn ASC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY) AS first_v,
+                  (SELECT CONVERT(nvarchar(64), value) FROM ordered ORDER BY rn DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY) AS last_v
            FROM ordered`,
           [args.instrument, args.window]
         );
@@ -289,15 +369,16 @@ function createMcpServer(): McpServer {
         if (n < 2) throw new Error(`Insufficient liquidity signals for '${args.instrument}': need >= 2, have ${n}`);
         // projection = last + (last - first)/(n-1)   — computed exactly in numeric.
         const proj = await runReadOnly<{ mean_delta: string; projection: string }>(
-          `SELECT (($1::numeric - $2::numeric) / ($3::numeric))::text AS mean_delta,
-                  ($4::numeric + ($1::numeric - $2::numeric) / ($3::numeric))::text AS projection`,
+          `SELECT CONVERT(nvarchar(64), (CAST($1 AS numeric(38,18)) - CAST($2 AS numeric(38,18))) / CAST($3 AS numeric(38,18))) AS mean_delta,
+                  CONVERT(nvarchar(64), CAST($4 AS numeric(38,18)) + (CAST($1 AS numeric(38,18)) - CAST($2 AS numeric(38,18))) / CAST($3 AS numeric(38,18))) AS projection`,
           [row!.last_v, row!.first_v, String(n - 1), row!.last_v]
         );
         const confidence = sampleConfidence(n);
         const result = { instrument: args.instrument, samples: n, mean: row!.mean, min: row!.minv, max: row!.maxv, first: row!.first_v, last: row!.last_v, meanDelta: proj.rows[0]!.mean_delta, nextPeriodProjection: proj.rows[0]!.projection, method: 'mean-delta-extrapolation', shadowMode: true };
         const stored = await runWrite(
           `INSERT INTO ${ANALYSES} (analysis_type, inputs, result, confidence, agent_id, correlation_id, causation_id)
-           VALUES ('liquidity-forecast', $1::jsonb, $2::jsonb, $3, $4, $5, $6) RETURNING analysis_id, created_at`,
+           OUTPUT INSERTED.analysis_id, INSERTED.created_at
+           VALUES ('liquidity-forecast', $1, $2, $3, $4, $5, $6)`,
           [JSON.stringify({ instrument: args.instrument, window: args.window }), JSON.stringify(result), confidence, args.agentId, corrId, args.causationId ?? corrId]
         );
         await publishEconEvent({ eventType: 'ECON_LIQUIDITY_FORECAST', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, detail: { instrument: args.instrument, samples: n } });
@@ -309,7 +390,7 @@ function createMcpServer(): McpServer {
   // -- econ_simulatePolicy: exact interest/policy simulation (compute+store) --
   tool(
     'econ_simulatePolicy',
-    'Shadow-mode monetary policy simulation (#85): given a principal, annual rate %, days and day-count basis, computes exact simple interest and projected balance in Postgres numeric. Simulation only — no execution.',
+    'Shadow-mode monetary policy simulation (#85): given a principal, annual rate %, days and day-count basis, computes exact simple interest and projected balance in Azure SQL numeric. Simulation only — no execution.',
     {
       principal: z.string().min(1).max(64),
       annualRatePct: z.string().min(1).max(32),
@@ -329,14 +410,15 @@ function createMcpServer(): McpServer {
         const basis = DAY_COUNT_BASES[args.dayCountBasis];
         // interest = principal * (rate/100) * (days/basis)  — exact numeric.
         const calc = await runReadOnly<{ interest: string; projected: string }>(
-          `SELECT ($1::numeric * ($2::numeric / 100) * ($3::numeric / $4::numeric))::numeric(38,18)::text AS interest,
-                  ($1::numeric + $1::numeric * ($2::numeric / 100) * ($3::numeric / $4::numeric))::numeric(38,18)::text AS projected`,
+          `SELECT CONVERT(nvarchar(64), CAST(CAST($1 AS numeric(38,18)) * (CAST($2 AS numeric(38,18)) / 100) * (CAST($3 AS numeric(38,18)) / CAST($4 AS numeric(38,18))) AS numeric(38,18))) AS interest,
+                  CONVERT(nvarchar(64), CAST(CAST($1 AS numeric(38,18)) + CAST($1 AS numeric(38,18)) * (CAST($2 AS numeric(38,18)) / 100) * (CAST($3 AS numeric(38,18)) / CAST($4 AS numeric(38,18))) AS numeric(38,18))) AS projected`,
           [principal, rate, String(args.days), String(basis)]
         );
         const result = { principal, annualRatePct: rate, days: args.days, dayCountBasis: args.dayCountBasis, interest: calc.rows[0]!.interest, projectedBalance: calc.rows[0]!.projected, method: 'simple-interest', shadowMode: true };
         const stored = await runWrite(
           `INSERT INTO ${ANALYSES} (analysis_type, inputs, result, confidence, agent_id, correlation_id, causation_id)
-           VALUES ('policy-simulation', $1::jsonb, $2::jsonb, $3, $4, $5, $6) RETURNING analysis_id`,
+           OUTPUT INSERTED.analysis_id
+           VALUES ('policy-simulation', $1, $2, $3, $4, $5, $6)`,
           [JSON.stringify({ days: args.days, dayCountBasis: args.dayCountBasis }), JSON.stringify(result), 0.9, args.agentId, corrId, args.causationId ?? corrId]
         );
         await publishEconEvent({ eventType: 'ECON_POLICY_SIMULATION', correlationId: corrId, causationId: args.causationId, agentId: args.agentId, detail: { days: args.days, basis: args.dayCountBasis } });
@@ -348,7 +430,7 @@ function createMcpServer(): McpServer {
   // -- econ_optimizeCapital: proportional allocation (compute+store, #86) ----
   tool(
     'econ_optimizeCapital',
-    'Shadow-mode capital optimization (#86): allocate a total across weighted buckets proportionally to their weights, exact to the cent using Postgres numeric with a remainder-to-largest-bucket rounding rule. Advisory only — no execution.',
+    'Shadow-mode capital optimization (#86): allocate a total across weighted buckets proportionally to their weights, exact to the cent using Azure SQL numeric with a remainder-to-largest-bucket rounding rule. Advisory only — no execution.',
     {
       total: z.string().min(1).max(64),
       buckets: z.array(z.object({ name: z.string().min(1).max(128), weight: z.string().min(1).max(32) })).min(1).max(256),
@@ -369,26 +451,28 @@ function createMcpServer(): McpServer {
         const weights = args.buckets.map((b) => b.weight);
         const res = await runReadOnly<{ name: string; allocation: string }>(
           `WITH b AS (
-             SELECT UNNEST($1::text[]) AS name, UNNEST($2::numeric[]) AS weight, generate_subscripts($1::text[], 1) AS idx
+             SELECT n.[value] AS name, CAST(w.[value] AS numeric(38,18)) AS weight, CAST(n.[key] AS int) AS idx
+             FROM OPENJSON($1) AS n JOIN OPENJSON($2) AS w ON w.[key] = n.[key]
            ), t AS (SELECT SUM(weight) AS wsum FROM b),
            raw AS (
              SELECT b.name, b.idx, b.weight,
-                    round(($3::numeric * b.weight / NULLIF(t.wsum,0)), $4) AS alloc
+                    ROUND(CAST($3 AS numeric(38,18)) * b.weight / NULLIF(t.wsum, 0), $4) AS alloc
              FROM b CROSS JOIN t
            ), fixed AS (
              SELECT name, idx, weight, alloc,
-                    ($3::numeric - SUM(alloc) OVER ()) AS remainder,
+                    (CAST($3 AS numeric(38,18)) - SUM(alloc) OVER ()) AS remainder,
                     row_number() OVER (ORDER BY weight DESC, idx ASC) AS rk
              FROM raw
            )
-           SELECT name, (CASE WHEN rk = 1 THEN alloc + remainder ELSE alloc END)::text AS allocation
+           SELECT name, CONVERT(nvarchar(64), CASE WHEN rk = 1 THEN alloc + remainder ELSE alloc END) AS allocation
            FROM fixed ORDER BY idx`,
-          [names, weights, total, args.scale]
+          [JSON.stringify(names), JSON.stringify(weights), total, args.scale]
         );
         const result = { total, scale: args.scale, allocations: res.rows, method: 'proportional-remainder-to-largest', shadowMode: true };
         const stored = await runWrite(
           `INSERT INTO ${ANALYSES} (analysis_type, inputs, result, confidence, agent_id, correlation_id)
-           VALUES ('capital-optimization', $1::jsonb, $2::jsonb, $3, $4, $5) RETURNING analysis_id`,
+           OUTPUT INSERTED.analysis_id
+           VALUES ('capital-optimization', $1, $2, $3, $4, $5)`,
           [JSON.stringify({ buckets: args.buckets, scale: args.scale }), JSON.stringify(result), 0.85, args.agentId, corrId]
         );
         return { correlationId: corrId, analysisId: stored.rows[0]?.['analysis_id'], result };
@@ -411,8 +495,8 @@ function createMcpServer(): McpServer {
                     row_number() OVER (PARTITION BY signal_type ORDER BY observed_at DESC) AS rn
              FROM ${SIGNALS} WHERE instrument = $1
            )
-           SELECT signal_type, COUNT(*)::text AS n, AVG(value)::text AS mean,
-                  (ARRAY_AGG(value::text ORDER BY observed_at DESC))[1] AS latest
+           SELECT signal_type, CONVERT(nvarchar(32), COUNT(*)) AS n, CONVERT(nvarchar(64), AVG(value)) AS mean,
+                  MAX(CASE WHEN rn = 1 THEN CONVERT(nvarchar(64), value) END) AS latest
            FROM recent WHERE rn <= $2 GROUP BY signal_type ORDER BY signal_type`,
           [args.instrument, args.window]
         );
@@ -421,7 +505,8 @@ function createMcpServer(): McpServer {
         const result = { instrument: args.instrument, dimensions: res.rows, dimensionCount: res.rowCount, totalSamples, shadowMode: true };
         const stored = await runWrite(
           `INSERT INTO ${ANALYSES} (analysis_type, inputs, result, confidence, agent_id, correlation_id)
-           VALUES ('corridor-reasoning', $1::jsonb, $2::jsonb, $3, $4, $5) RETURNING analysis_id`,
+           OUTPUT INSERTED.analysis_id
+           VALUES ('corridor-reasoning', $1, $2, $3, $4, $5)`,
           [JSON.stringify({ instrument: args.instrument, window: args.window }), JSON.stringify(result), confidence, args.agentId, corrId]
         );
         return { correlationId: corrId, analysisId: stored.rows[0]?.['analysis_id'], confidence, result };
@@ -440,7 +525,7 @@ function createMcpServer(): McpServer {
         const params: unknown[] = []; let where = '';
         if (analysisType) { params.push(analysisType); where = `WHERE analysis_type = $${params.length}`; }
         params.push(limit);
-        const res = await runReadOnly(`SELECT analysis_id, analysis_type, inputs, result, confidence, shadow_mode, agent_id, correlation_id, created_at FROM ${ANALYSES} ${where} ORDER BY created_at DESC LIMIT $${params.length}`, params);
+        const res = await runReadOnly(`SELECT analysis_id, analysis_type, inputs, result, confidence, shadow_mode, agent_id, correlation_id, created_at FROM ${ANALYSES} ${where} ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT $${params.length} ROWS ONLY`, params);
         return { correlationId: corrId, analyses: res.rows, count: res.rowCount };
       }, { analysisType, limit });
     }
@@ -481,12 +566,12 @@ async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, r
 }
 
 const app = express();
-app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, postgresConfigured: poolConfigured(), shadowMode: true, timestamp: new Date().toISOString() }));
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({ status: 'healthy', service: SERVICE_NAME, sqlConfigured: poolConfigured(), shadowMode: true, timestamp: new Date().toISOString() }));
 
 const READYZ_CACHE_MS = parseInt(process.env['READYZ_CACHE_MS'] ?? '5000', 10);
 let readyzCache: { ts: number } | undefined;
 app.get('/readyz', async (_req, res) => {
-  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Economic Brain PostgreSQL connection not configured' });
+  if (!poolConfigured()) return res.status(503).json({ status: 'not ready', reason: 'Economic Brain Azure SQL connection not configured' });
   if (readyzCache && Date.now() - readyzCache.ts < READYZ_CACHE_MS) return res.status(200).json({ status: 'ready', service: SERVICE_NAME, cached: true });
   try { const p = await getPool(); await p.query('SELECT 1'); readyzCache = { ts: Date.now() }; return res.status(200).json({ status: 'ready', service: SERVICE_NAME }); }
   catch (err: unknown) { readyzCache = undefined; return res.status(503).json({ status: 'not ready', reason: err instanceof Error ? err.message : String(err) }); }

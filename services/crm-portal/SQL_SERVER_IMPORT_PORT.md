@@ -13,9 +13,9 @@ through the existing EventBus publisher and configured Teams webhook.
 The current candidate also selects SQL Server for the main CRM pool, the payroll
 Fabric writer and the crypto reconciliation reader. Main startup is a read-only
 schema-contract check; migrations and legacy seeds are not applied automatically.
-The main static T-SQL catalog contains 418 ported call sites. Five routes remain
-explicitly refused because their legacy query/schema contracts are incomplete;
-see `main_pool_port_report.json`. Do not describe this as full functional or
+The main T-SQL catalog and explicit refusal records are maintained in
+`main_pool_catalog.json` and `main_pool_port_report.json`. The payment sync route
+still fails closed pending owner decisions. Do not describe this as full functional or
 production cutover acceptance. Existing destination transformations still require
 independent end-to-end precision review.
 
@@ -43,6 +43,52 @@ The main setting is `KORENET_CRM_SQL_CONNECTION_STRING`. The separate secondary
 settings are `KORENET_CRM_FABRIC_WRITER_SQL_CONNECTION_STRING` and
 `KORENET_CRM_CRYPTO_SQL_CONNECTION_STRING`. No connection is derived by changing
 a database name or falling back to a PostgreSQL variable.
+
+Intelligence collections now use `crm.crm_intelligence_records` through the
+same main SQL setting and an explicit UUID `KORENET_CRM_TENANT_ID`. Every query
+is scoped to that configured tenant; collection names and identifiers are
+validated before SQL. Normal registration has no JSON or LocalDB fallback.
+Injected file stores remain available for tests and reviewed offline tooling.
+The adapter reuses the host's async bridge and SQL pool authentication, preserves
+Decimal values as exact JSON strings, and routes sanitized, correlated errors
+to `korenet-infrastructure-errors` through the existing EventBus publisher.
+
+`migrations/003_crm_intelligence.sql` is additive and operator-applied, never
+executed at startup. Its rollback refuses a populated table. Apply it only in
+the approved migration scope, with reviewed permissions. Existing JSON files
+are **not imported automatically**: inventory and independently validate their
+tenant ownership and data transfer before live cutover. No data transfer or
+production schema change is implied by this implementation.
+
+## Legacy Intelligence Inventory
+
+From `services/crm-portal`, supply an actual frozen snapshot directory and a new
+report path:
+
+```powershell
+python tools/crm_parity.py --intelligence-json $snapshotDirectory --out $newReportPath
+```
+
+This mode opens no database connection and does not import, repair, rename or
+rewrite records. It expects one JSON object per known collection file: customers,
+accounts, contacts, opportunities, communications, contracts and leads. Missing
+files remain `UNKNOWN` with null counts, not zero. Duplicate keys, non-finite
+numbers, invalid identifiers, malformed JSON and record/key mismatches fail.
+Files larger than the documented 32 MiB processing limit also fail rather than
+being partially inspected. Fractional JSON numbers are parsed with Decimal; the
+input bytes, identifiers and timestamps are not normalized or changed.
+
+Reports contain collection names, source hashes, counts and sanitized error
+categories, not record contents or identifiers. Each successfully parsed file
+is re-read to detect source changes. Existing output files and collection-source
+paths cannot be overwritten. A frozen snapshot is still required; this check is
+not a distributed snapshot guarantee.
+
+Source shape may pass while overall migration status remains `UNKNOWN`:
+`tenantOwnershipVerified`, `dataEquivalenceVerified` and `migrationReady` stay
+false. Exit code 1 indicates invalid source evidence; exit code 2 indicates
+unverified migration readiness or rejected CLI arguments. This inventory is not
+authorization to copy data or perform cutover.
 
 ## Schema and Cutover Prerequisites
 
@@ -97,13 +143,15 @@ They cover static SELECT catalog completeness, optional-column branches, exact
 Decimal and timestamp values, transaction/cancellation behavior, explicit config,
 sanitized correlated errors, and fail-closed destination access.
 
-The main catalog tests also create a uniquely named disposable Azure SQL database
-and compile both static and allowlisted template plans against the authored SQL
-schema. Secondary real-SQL checks are opt-in:
+Native main and secondary checks are Azure SQL-only and require explicit opt-in.
+They create and delete uniquely named disposable Azure SQL databases, so execute
+them only within an approved cloud test scope. LocalDB is not supported. Main
+checks compile static and allowlisted template plans against the authored schema.
+From `services/crm-portal`:
 
 ```powershell
 $env:CRM_TEST_AZURE_SQL = '1'
-python -m pytest services\crm-portal\tests services\crm-portal\test_crm_intelligence.py -q
+python -m pytest --confcutdir=. -o addopts='' tests test_crm_intelligence.py -q
 ```
 
 The fixtures remove only the disposable databases they created. They submit no
@@ -122,11 +170,17 @@ acquisition rather than creating a permanently blocked semaphore.
 Datetimeoffset decoding is registered by every `Connection`, including direct
 connections used in relational validation, rather than only by `Pool.acquire`.
 
-The combined suite passed **64 tests, zero failures and zero skips** on
-2026-10-12 with `CRM_TEST_LOCALDB=1` (historical; the fixture has since moved to
-disposable Azure SQL databases behind `CRM_TEST_AZURE_SQL=1`). This includes real SQL compilation of the
-main catalog and secondary exact-Decimal upserts, duplicate replay and atomic
-rollback checks. Production equivalence and full-host startup were not tested.
+Historical LocalDB results are not Azure SQL acceptance evidence. The supported
+native validation path is `CRM_TEST_AZURE_SQL=1`; without that opt-in, database
+integration tests skip rather than use a local database. Production equivalence
+and full-host startup require separate verification.
+
+Intelligence SQL behavior has offline coverage for exact values, parameter
+binding, failure routing, invalid identifiers and configuration, corrupt
+records, and rejected local connections. Its opt-in Azure integration test
+exercises migration reruns, restart reads, tenant isolation, large JSON payloads,
+transaction rollback and guarded schema rollback. A skipped Azure test is not
+native acceptance or evidence that existing JSON data has been migrated.
 
 ## Remaining release gates
 
@@ -141,10 +195,9 @@ sync, connection identity, data parity). `migrations/002_crm_prod_alignment.sql`
 is a prepared, unapplied additive migration for production. No column type,
 identity or value is invented.
 
-With `CRM_TEST_LOCALDB=1` the suite passed **69 tests, zero skips** on
-2026-10-12, including real-SQL semantics for the new mappings. All 422 plans were
-also executed (rolled back) against a LocalDB clone of the production `crm`
-shape: only the three `crm_pnr_go_live_state` plans fail after migration 002.
+Historical production-shape validation and unresolved PNR schema decisions are
+recorded in `CRM_SQL_MAPPING_REVIEW.md`. Those results do not establish a current
+Azure SQL integration pass or authorize applying migration 002.
 
 Production requires approved schemas, source/data parity, least-privilege
 identities for each actual database, exact-value workflow checks, immutable
@@ -154,7 +207,8 @@ and a go-live-server confirmation does not authorize CRM cutover.
 
 ## Immutable runtime candidate
 
-Current candidate — source commit `a809c387fb` (clean `git archive` context),
+Recorded candidate (predates the intelligence SQL adapter; not a build of the
+current worktree) — source commit `a809c387fb` (clean `git archive` context),
 ACR build `df8kk`:
 
 ```text

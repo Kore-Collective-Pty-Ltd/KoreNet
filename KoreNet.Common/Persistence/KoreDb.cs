@@ -19,7 +19,6 @@ namespace KoreNet.Common.Persistence;
 /// </summary>
 public static partial class KoreDb
 {
-    public const string Postgres = "postgres";
     public const string SqlServer = "sqlserver";
 
     /// <summary>True when the provider name selects Microsoft SQL Server / Azure SQL.</summary>
@@ -144,7 +143,6 @@ public static partial class KoreDb
         string? pgConnectionString,
         IConfiguration? cfg = null,
         string? csName = null,
-        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
         Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
     {
         var provider = Provider(cfg);
@@ -164,11 +162,10 @@ public static partial class KoreDb
         string? pgConnectionString,
         IConfiguration? cfg = null,
         string? csName = null,
-        Action<Npgsql.EntityFrameworkCore.PostgreSQL.Infrastructure.NpgsqlDbContextOptionsBuilder>? npgsql = null,
         Action<Microsoft.EntityFrameworkCore.Infrastructure.SqlServerDbContextOptionsBuilder>? sqlserver = null)
         where T : DbContext
     {
-        ((DbContextOptionsBuilder)builder).UseKoreDb(pgConnectionString, cfg, csName, npgsql, sqlserver);
+        ((DbContextOptionsBuilder)builder).UseKoreDb(pgConnectionString, cfg, csName, sqlserver);
         return builder;
     }
 
@@ -252,51 +249,21 @@ public static partial class KoreDb
         return p;
     }
 
-    /// <summary>
-    /// Typed-parameter overload matching Npgsql's 3-arg AddWithValue shape.
-    /// On Npgsql the NpgsqlDbType is applied verbatim; on SqlCommand it is
-    /// mapped to the closest SqlDbType.
-    /// </summary>
-    public static DbParameter AddParam(this DbCommand cmd, string name,
-        NpgsqlTypes.NpgsqlDbType pgType, object? value)
-    {
-        var p = cmd.AddParam(name, value);
-        switch (p)
-        {
-            case Npgsql.NpgsqlParameter np:
-                np.NpgsqlDbType = pgType;
-                break;
-            case Microsoft.Data.SqlClient.SqlParameter sp:
-                sp.SqlDbType = pgType switch
-                {
-                    NpgsqlTypes.NpgsqlDbType.Jsonb or NpgsqlTypes.NpgsqlDbType.Json
-                        or NpgsqlTypes.NpgsqlDbType.Text or NpgsqlTypes.NpgsqlDbType.Varchar
-                        => System.Data.SqlDbType.NVarChar,
-                    NpgsqlTypes.NpgsqlDbType.Uuid => System.Data.SqlDbType.UniqueIdentifier,
-                    NpgsqlTypes.NpgsqlDbType.TimestampTz or NpgsqlTypes.NpgsqlDbType.Timestamp
-                        => System.Data.SqlDbType.DateTimeOffset,
-                    NpgsqlTypes.NpgsqlDbType.Boolean => System.Data.SqlDbType.Bit,
-                    NpgsqlTypes.NpgsqlDbType.Integer => System.Data.SqlDbType.Int,
-                    NpgsqlTypes.NpgsqlDbType.Bigint => System.Data.SqlDbType.BigInt,
-                    NpgsqlTypes.NpgsqlDbType.Numeric => System.Data.SqlDbType.Decimal,
-                    NpgsqlTypes.NpgsqlDbType.Bytea => System.Data.SqlDbType.VarBinary,
-                    NpgsqlTypes.NpgsqlDbType.Date => System.Data.SqlDbType.Date,
-                    _ => System.Data.SqlDbType.NVarChar
-                };
-                break;
-        }
-        return p;
-    }
-
-    /// <summary>Positional parameter matching Npgsql's AddWithValue(value) shape.
+    /// <summary>Positional parameter matching the legacy AddWithValue(value) shape.
     /// Pairs with the $N -> @pN rewrite in <see cref="Sql"/>.</summary>
     public static DbParameter AddParam(this DbCommand cmd, object? value)
         => cmd.AddParam($"p{cmd.Parameters.Count + 1}", value);
 
-    /// <summary>Positional typed parameter matching Npgsql's AddWithValue(NpgsqlDbType, value).</summary>
+    /// <summary>Provider-neutral positional typed parameter. SQL-only consumers
+    /// (e.g. KoreNet.Persistence.SqlServer SDK) must not take an NpgsqlDbType
+    /// dependency — this overload lets them declare intent with DbType.</summary>
     public static DbParameter AddParam(this DbCommand cmd,
-        NpgsqlTypes.NpgsqlDbType pgType, object? value)
-        => cmd.AddParam($"p{cmd.Parameters.Count + 1}", pgType, value);
+        System.Data.DbType dbType, object? value)
+    {
+        var p = cmd.AddParam($"p{cmd.Parameters.Count + 1}", value);
+        p.DbType = dbType;
+        return p;
+    }
 
     /// <summary>
     /// Resolves the consolidated target schema for a source database's public

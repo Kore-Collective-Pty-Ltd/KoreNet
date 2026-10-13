@@ -239,12 +239,6 @@ spec:
                   key: EXECUTOR_SQL_CONNECTION_STRING
             - name: EXECUTOR_SQL_DATABASE
               value: KoreNetProd
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
-                  optional: true
             # Required non-secret, versioned Key Vault key URI. Populate the
             # ConfigMap from phase0-runbook-executor.bicep output
             # receiptSigningKeyId. Missing config blocks pod startup.

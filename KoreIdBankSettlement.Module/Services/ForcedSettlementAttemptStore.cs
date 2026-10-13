@@ -10,8 +10,7 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
 {
     public async Task StartAsync(ForceBankSettlementRequest request, CancellationToken ct)
     {
-        var sql = KoreDb.IsSqlServer(KoreDb.Provider())
-            ? """
+        var sql = """
             INSERT INTO koreid_control.forced_settlement_attempts
                 (correlation_id, idempotency_key, kore_id, requested_by, bank_name,
                  bank_request_reference, settlement_rail, operator_notes, sovereign_override,
@@ -22,17 +21,7 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
             WHERE NOT EXISTS (SELECT 1 FROM koreid_control.forced_settlement_attempts
                               WHERE correlation_id = @correlation_id);
             """
-            : """
-            INSERT INTO koreid_control.forced_settlement_attempts
-                (correlation_id, idempotency_key, kore_id, requested_by, bank_name,
-                 bank_request_reference, settlement_rail, operator_notes, sovereign_override,
-                 status, requested_at_utc, created_at_utc)
-            VALUES
-                (@correlation_id, @idempotency_key, @kore_id, @requested_by, @bank_name,
-                 @bank_request_reference, @settlement_rail, @operator_notes, @sovereign_override,
-                 'STARTED', @requested_at_utc, NOW() AT TIME ZONE 'utc')
-            ON CONFLICT (correlation_id) DO NOTHING;
-            """;
+            ";
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
@@ -53,21 +42,14 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
     public async Task CompleteAsync(
         ForceBankSettlementRequest request, string status, object result, CancellationToken ct)
     {
-        var sql = KoreDb.IsSqlServer(KoreDb.Provider())
-            ? """
+        var sql = """
             UPDATE koreid_control.forced_settlement_attempts
             SET status = @status,
                 result_json = @result_json,
                 completed_at_utc = SYSUTCDATETIME()
             WHERE correlation_id = @correlation_id;
             """
-            : """
-            UPDATE koreid_control.forced_settlement_attempts
-            SET status = @status,
-                result_json = CAST(@result_json AS jsonb),
-                completed_at_utc = NOW() AT TIME ZONE 'utc'
-            WHERE correlation_id = @correlation_id;
-            """;
+            ";
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);

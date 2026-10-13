@@ -427,26 +427,19 @@ namespace KoreNet.API.Services
         /// </summary>
         protected virtual async Task SeedVaultBalanceIfAbsentAsync(string vaultId, CancellationToken ct)
         {
-            var rowsAffected = _context.Database.IsSqlServer()
-                ? await _context.Database.ExecuteSqlInterpolatedAsync(
-                    // SqlServer model schema is `fabric` (FabricDbContext
-                    // HasDefaultSchema) — unqualified names would resolve to dbo.
-                    $@"MERGE [fabric].[VaultBalances] WITH (HOLDLOCK) AS t
-                       USING (SELECT [Id], [Currency],
-                                 CASE WHEN CAST([Balance] AS decimal(18,2)) > 0
-                                      THEN CAST([Balance] AS decimal(18,2)) ELSE 0 END AS Avail
-                              FROM [fabric].[Vaults] WHERE [Id] = {vaultId}) AS s
-                       ON t.[VaultId] = s.[Id]
-                       WHEN NOT MATCHED THEN
-                           INSERT ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
-                           VALUES (s.[Id], s.[Currency], s.Avail, 0, SYSUTCDATETIME());",
-                    ct)
-                : await _context.Database.ExecuteSqlInterpolatedAsync(
-                    $@"INSERT INTO ""VaultBalances"" (""VaultId"", ""Currency"", ""AvailableBalance"", ""ReservedBalance"", ""UpdatedAt"")
-                       SELECT ""Id"", ""Currency"", GREATEST(CAST(""Balance"" AS numeric(18,2)), 0), 0, NOW()
-                       FROM ""Vaults"" WHERE ""Id"" = {vaultId}
-                       ON CONFLICT (""VaultId"") DO NOTHING",
-                    ct);
+            var rowsAffected = await _context.Database.ExecuteSqlInterpolatedAsync(
+                // SqlServer model schema is `fabric` (FabricDbContext
+                // HasDefaultSchema) — unqualified names would resolve to dbo.
+                $@"MERGE [fabric].[VaultBalances] WITH (HOLDLOCK) AS t
+                   USING (SELECT [Id], [Currency],
+                             CASE WHEN CAST([Balance] AS decimal(18,2)) > 0
+                                  THEN CAST([Balance] AS decimal(18,2)) ELSE 0 END AS Avail
+                          FROM [fabric].[Vaults] WHERE [Id] = {vaultId}) AS s
+                   ON t.[VaultId] = s.[Id]
+                   WHEN NOT MATCHED THEN
+                       INSERT ([VaultId], [Currency], [AvailableBalance], [ReservedBalance], [UpdatedAt])
+                       VALUES (s.[Id], s.[Currency], s.Avail, 0, SYSUTCDATETIME());",
+                ct);
 
             if (rowsAffected == 0)
             {
@@ -577,8 +570,7 @@ namespace KoreNet.API.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is Npgsql.PostgresException { SqlState: "23505" }
-               || ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 };
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 };
 
         // ── LEGACY-COMPAT OVERLOADS ───────────────────────────────────────────────
 

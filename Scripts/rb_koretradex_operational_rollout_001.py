@@ -129,7 +129,7 @@ def required_secret_keys_present() -> bool:
     platform = kubectl_json("secret", "korenet-secrets")
     return (
         "KORENET_JWT_SECRET" in portal.get("data", {})
-        and "KORENET_PG_CONNECTION_STRING" in platform.get("data", {})
+        and "KORENET_SQL_CONNECTION_STRING" in platform.get("data", {})
     )
 
 
@@ -196,11 +196,11 @@ def desired_backend_template(
                 }
             }
         },
-        "KORENET_PG_CONNECTION_STRING": {
+        "KORENET_SQL_CONNECTION_STRING": {
             "valueFrom": {
                 "secretKeyRef": {
                     "name": "korenet-secrets",
-                    "key": "KORENET_PG_CONNECTION_STRING",
+                    "key": "KORENET_SQL_CONNECTION_STRING",
                 }
             }
         },

@@ -91,6 +91,29 @@
       "metrics_prefix": "nostro.recon"
     }
   },
+  "event_bus": {
+    "type": "azure_service_bus",
+    "topic": "korenet-events",
+    "connection_secret": "korenet-secrets/azure-servicebus-connection-string",
+    "required_fields": ["correlationId", "causationId", "timestampUtc", "eventType"],
+    "policy": "all_errors_and_decisions_must_emit_events_no_silent_operation",
+    "teams_fallback": "secret/alerts/teams_webhook"
+  },
+  "governance": {
+    "execution_mode_env": "EXECUTION_MODE",
+    "default_mode": "propose",
+    "deployed_mode": "armed",
+    "deployed_suspend": true,
+    "modes": {
+      "propose": "Gated actions emit nostro.gated.proposed events + Teams approval cards; no financial state change.",
+      "armed": "Gated actions execute only when ARM_ENVELOPE (issued by the governed runbook path after confirmation phrase + PNR preflight) is present; fail closed otherwise."
+    },
+    "arm_envelope_env": "ARM_ENVELOPE",
+    "gated_actions": ["force_settle_if_reconciled", "re-send_swift_message", "fx_auto_release"],
+    "ungated_actions": ["detect", "reconcile", "log", "alert", "notify_compliance_if_flagged"],
+    "kill_switch": "owner_supreme",
+    "note": "Money movement, settlement/ledger mutation and bank-side instructions are owner-gated per AGENTS.md. KoreOps grant is non-financial."
+  },
   "jobs": {
     "k8s_cron_reconcile": {
       "type": "kubernetes_cronjob",
@@ -100,6 +123,12 @@
       "env": [
         { "name": "RECON_DB_URI", "from_secret": "secret/nos/recon_db_uri" },
         { "name": "NOSTRO_API_TOKEN", "from_secret": "secret/nos/nostro_api_token" },
+        { "name": "LICK_HMAC_KEY", "from_secret": "secret/nos/lick_hmac_key" },
+        { "name": "SERVICEBUS_CONNECTION_STRING", "from_secret": "korenet-secrets/azure-servicebus-connection-string" },
+        { "name": "TEAMS_WEBHOOK_URL", "from_secret": "secret/alerts/teams_webhook" },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        { "name": "ARM_ENVELOPE", "from_secret": "secret/nos/arm_envelope" },
         { "name": "LOG_LEVEL", "value": "info" }
       ],
       "resources": { "limits": { "cpu": "500m", "memory": "512Mi" }, "requests": { "cpu": "200m", "memory": "256Mi" } }
@@ -110,8 +139,14 @@
       "schedule": "*/2 * * * *",
       "image": "<REGISTRY>/kore-ops/fx-monitor:1.0.0",
       "env": [
-        { "name": "KAFKA_BOOTSTRAP", "from_secret": "secret/kafka/bootstrap" },
-        { "name": "KAFKA_TOPIC", "value": "fx.queue.za" },
+        { "name": "SERVICEBUS_CONNECTION_STRING", "from_secret": "korenet-secrets/azure-servicebus-connection-string" },
+        { "name": "QUEUE_NAME", "value": "fx.queue.za" },
+        { "name": "API_TOKEN", "from_secret": "secret/nos/nostro_api_token" },
+        { "name": "TEAMS_WEBHOOK_URL", "from_secret": "secret/alerts/teams_webhook" },
+        { "name": "LICK_HMAC_KEY", "from_secret": "secret/nos/lick_hmac_key" },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        { "name": "ARM_ENVELOPE", "from_secret": "secret/nos/arm_envelope" },
         { "name": "AUTO_RELEASE_THRESHOLD", "value": "0.01" }
       ]
     },
@@ -122,6 +157,13 @@
       "image": "<REGISTRY>/kore-ops/stuck-retry:1.0.0",
       "env": [
         { "name": "API_GATEWAY", "value": "https://<API_HOST>/v1" },
+        { "name": "API_TOKEN", "from_secret": "secret/nos/nostro_api_token" },
+        { "name": "SERVICEBUS_CONNECTION_STRING", "from_secret": "korenet-secrets/azure-servicebus-connection-string" },
+        { "name": "TEAMS_WEBHOOK_URL", "from_secret": "secret/alerts/teams_webhook" },
+        { "name": "LICK_HMAC_KEY", "from_secret": "secret/nos/lick_hmac_key" },
+        { "name": "EVENTBUS_TOPIC", "value": "korenet-events" },
+        { "name": "EXECUTION_MODE", "value": "armed" },
+        { "name": "ARM_ENVELOPE", "from_secret": "secret/nos/arm_envelope" },
         { "name": "MAX_RETRIES", "value": "5" }
       ],
       "parallelism": 3

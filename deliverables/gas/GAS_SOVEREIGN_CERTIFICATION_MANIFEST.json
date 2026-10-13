@@ -1,0 +1,139 @@
+{
+  "auditFramework": "MASTER_QUANTUM_SOVEREIGN_GLOBAL_AUDIT",
+  "auditFrameworkVersion": "1.0.0",
+  "canonicalSha256": "4a678fcfcf4c9446b5bed53b7041172e5bb359eff5ad3985619f3634f6c5be19",
+  "certificationId": "GAS-CERT-19D1FF64D213",
+  "certifiedAtUtc": "2026-10-13T22:40:18.783343+00:00",
+  "certifyingAuthority": "KoreNet Sovereign Control Plane",
+  "classification": "SOVEREIGN_CERTIFIED_CANDIDATE",
+  "environment": "development",
+  "gates": [
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783028+00:00",
+      "findings": {
+        "capabilities": 14,
+        "implemented": 8,
+        "missing": []
+      },
+      "gateId": "GATE-01-ARCHITECTURE-COMPLETE",
+      "result": "PASS"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783242+00:00",
+      "findings": {
+        "scannedFiles": 14,
+        "stubMarkers": [
+          "gates.py:TODO: implement",
+          "gates.py:raise NotImplementedError",
+          "gates.py:return NotImplemented",
+          "gates.py:FIXME: stub",
+          "gates.py:mock_production"
+        ]
+      },
+      "gateId": "GATE-02-ZERO-PRODUCTION-STUBS",
+      "result": "FAIL"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783250+00:00",
+      "findings": {
+        "genesisState": "GENESIS_DISCOVERY",
+        "requiredAtLeast": "GENESIS_BLOCK07_VERIFICATION"
+      },
+      "gateId": "GATE-03-GENESIS-VERIFIED",
+      "result": "FAIL"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783253+00:00",
+      "findings": {
+        "evaluationsObserved": 0,
+        "failedEvaluations": 0,
+        "note": "failed chains are evidence, not blockers; fabrication would be"
+      },
+      "gateId": "GATE-04-FINANCIAL-INTEGRITY",
+      "result": "PASS"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783256+00:00",
+      "findings": {
+        "configSurface": {
+          "authEnforced": false,
+          "certificateSigningKeyProvisioned": true,
+          "environment": "development",
+          "jwtKeyProvisioned": false,
+          "korechainRpcConfigured": false,
+          "receiptSigningKeyProvisioned": true,
+          "serviceBusConfigured": false,
+          "sqlConfigured": false
+        }
+      },
+      "gateId": "GATE-05-SECURITY-VERIFIED",
+      "result": "PASS"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783264+00:00",
+      "findings": {
+        "executionAuthorizedInvariant": "always false",
+        "failClosed": true
+      },
+      "gateId": "GATE-06-SOVEREIGN-GOVERNANCE",
+      "result": "PASS"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783268+00:00",
+      "findings": {
+        "busConfigured": false,
+        "storeDurable": false,
+        "storeProbe": true
+      },
+      "gateId": "GATE-07-INTEGRATION-VERIFIED",
+      "result": "FAIL"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783271+00:00",
+      "findings": {
+        "dispatcherRunning": false,
+        "durableState": false,
+        "outboxResumable": false
+      },
+      "gateId": "GATE-08-AUTONOMY-VERIFIED",
+      "result": "FAIL"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783273+00:00",
+      "findings": {
+        "atLeastOnceDelivery": true,
+        "dlq": "Service Bus subscription DLQ (namespace-level)",
+        "outboxPattern": true
+      },
+      "gateId": "GATE-09-RESILIENCE-VERIFIED",
+      "result": "FAIL"
+    },
+    {
+      "evaluatedAtUtc": "2026-10-13T22:40:18.783276+00:00",
+      "findings": {
+        "failedEvaluations": 0,
+        "missingCapabilities": [],
+        "stubMarkers": 5
+      },
+      "gateId": "GATE-10-MASTER-AUDIT-PASSED",
+      "result": "FAIL"
+    }
+  ],
+  "gatesPassed": 4,
+  "gatesTotal": 10,
+  "revocationStatus": "NONE",
+  "scope": "KoreNet sovereign stack \u2014 evidence verification, genesis lifecycle, certification",
+  "serviceVersion": "1.0.0",
+  "signature": {
+    "canonicalSha256": "4a678fcfcf4c9446b5bed53b7041172e5bb359eff5ad3985619f3634f6c5be19",
+    "note": "gates not all passing \u2014 an unsigned candidate, by policy",
+    "status": "UNSIGNED_GATES_NOT_PASSED"
+  },
+  "system": "G.A.S. \u2014 Golden Age System",
+  "validityConditions": [
+    "Internal KoreNet technical attestation only",
+    "Not a legally recognized sovereign or regulatory accreditation",
+    "Revoked by any CRITICAL audit finding or evidence revocation"
+  ],
+  "verdict": "NOT_CERTIFIED"
+}

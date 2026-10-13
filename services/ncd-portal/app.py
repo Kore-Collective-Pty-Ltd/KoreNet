@@ -2656,7 +2656,7 @@ def _pg_registry_enabled() -> bool:
 
     configured = bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
     if not configured and os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
-        raise RuntimeError("NCD production registry requires MSSQL persistence")
+        raise RuntimeError("NCD production registry requires authoritative MSSQL persistence")
     if ncd_event_outbox.enabled() and not configured:
         raise RuntimeError("NCD outbox requires the authoritative MSSQL registry")
     return configured
@@ -2742,12 +2742,16 @@ def _load_registry() -> list:
 def _persist_instrument_identifiers(instrument: dict) -> None:
     """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
 
-    Fail-closed: when the PG connection string is configured, any failure to
-    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
-    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
-    so this surfaces quickly instead of hanging the save.
+    Fail-closed: when the Azure SQL connection string is configured, any
+    failure to persist is raised, never silently swallowed (AGENTS.md: "Do not
+    silently suppress errors"). The pyodbc connect timeout bounds the wait so
+    this surfaces quickly instead of hanging the save.
     """
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+    if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+        return
+    if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+        raise RuntimeError("NCD identifier projection requires MSSQL persistence")
+    if not (os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip() or os.environ.get("SQL_CONNECTION_STRING", "").strip()):
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return

@@ -31,26 +31,26 @@ SELECT e.id, e.statement_id, e.credit_debit, e.is_reversal, e.amount, e.currency
        s.account, s.statement_reference, s.source, s.bank_name, s.swift
   FROM settlement.inward_statement_entries e
   JOIN settlement.inward_statements s ON s.id = e.statement_id
- WHERE e.id = %s
+ WHERE e.id = ?
 """
 
 INSERT_ATTRIBUTION_SQL = r"""
 INSERT INTO settlement.vault_attributions (
     vault_id, statement_entry_id, statement_id, amount, currency, account,
     evidence_ref, runbook_id, correlation_id, attributed_by
-) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 ON CONFLICT (statement_entry_id) DO NOTHING
 """
 
 # Recomputed from evidence, never incremented -- an increment would drift silently
 # if a single run were ever retried.
 RECOMPUTE_BALANCE_SQL = r"""
-UPDATE public."VaultBalances" b
+UPDATE dbo."VaultBalances" b
    SET "AvailableBalance" = COALESCE((
            SELECT sum(a.amount) FROM settlement.vault_attributions a
             WHERE a.vault_id = b."VaultId"), 0),
-       "UpdatedAt" = NOW()
- WHERE b."VaultId" = %s
+       "UpdatedAt" = SYSUTCDATETIME()
+ WHERE b."VaultId" = ?
 """
 
 
@@ -131,21 +131,27 @@ def run() -> None:
     entry_id = parameters["statementEntryId"].strip()
     actor = os.environ.get("KORENET_RUNBOOK_ACTOR", "runbook-executor")
 
-    connection_string = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not connection_string:
-        fail(correlation_id, "KORENET_PG_CONNECTION_STRING is required")
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import psycopg2
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
         fail(correlation_id, "psycopg2 is required", error=str(exc))
 
-    with psycopg2.connect(connection_string) as connection:
+    with _sql_connect(connection_string) as connection:
         connection.set_session(
             isolation_level="SERIALIZABLE", readonly=not should_execute
         )
         with connection.cursor() as cursor:
             cursor.execute(
-                'SELECT "Currency", "IsLocked" FROM public."Vaults" WHERE "Id" = %s',
+                'SELECT "Currency", "IsLocked" FROM dbo."Vaults" WHERE "Id" = ?',
                 (vault_id,),
             )
             vault = cursor.fetchone()
@@ -197,7 +203,7 @@ def run() -> None:
                 )
 
             cursor.execute(
-                "SELECT vault_id FROM settlement.vault_attributions WHERE statement_entry_id = %s",
+                "SELECT vault_id FROM settlement.vault_attributions WHERE statement_entry_id = ?",
                 (entry_id,),
             )
             already = cursor.fetchone()
@@ -258,7 +264,7 @@ def run() -> None:
                 """SELECT b."AvailableBalance",
                           COALESCE((SELECT sum(a.amount) FROM settlement.vault_attributions a
                                      WHERE a.vault_id = b."VaultId"), 0)
-                     FROM public."VaultBalances" b WHERE b."VaultId" = %s""",
+                     FROM dbo."VaultBalances" b WHERE b."VaultId" = ?""",
                 (vault_id,),
             )
             balance, evidenced = cursor.fetchone()

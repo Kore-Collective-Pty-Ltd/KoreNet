@@ -11,9 +11,9 @@ public sealed class ApiConnectionSourceTests
     private const string Connection = "Server=localhost;Database=ModelOnly;Integrated Security=true;Encrypt=true";
 
     [Fact]
-    public void LegacyClassNameUsesOnlySqlServerConnections()
+    public void SqlConnectionSourceUsesOnlySqlServerConnections()
     {
-        var source = new NpgsqlConnectionSource(Connection);
+        var source = new SqlConnectionSource(Connection);
         Assert.True(source.IsSqlServer);
         using var connection = source.CreateConnection();
         Assert.IsType<SqlConnection>(connection);
@@ -23,9 +23,9 @@ public sealed class ApiConnectionSourceTests
     }
 
     [Fact]
-    public void LegacyConnectionStringsAreNotSilentlyAccepted()
+    public void NonSqlConnectionStringsAreNotSilentlyAccepted()
     {
-        Assert.Throws<ArgumentException>(() => new NpgsqlConnectionSource("Host=legacy;Database=legacy"));
+        Assert.Throws<ArgumentException>(() => new SqlConnectionSource("Host=legacy;Database=legacy"));
         Assert.Throws<ArgumentException>(() => new SqlConnectionSource(""));
         var source = new SqlConnectionSource(Connection);
         Assert.Throws<ArgumentException>(() => source.CreateConnection("Host=legacy;Database=legacy"));
@@ -35,14 +35,14 @@ public sealed class ApiConnectionSourceTests
     [InlineData("sqlserver")]
     [InlineData("mssql")]
     [InlineData("azuresql")]
-    public void ConfigurationResolutionIgnoresLegacyFallback(string provider)
+    public void ConfigurationResolutionIgnoresHintFallback(string provider)
     {
         var config = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["KoreDb:Provider"] = provider,
             ["ConnectionStrings:FabricSqlDb"] = Connection
         }).Build();
-        var source = KoreDbConnectionSource.Resolve(config, pgConnectionString: "Host=legacy;Database=legacy");
+        var source = KoreDbConnectionSource.Resolve(config, connectionStringHint: "Host=legacy;Database=legacy");
         Assert.True(source.IsSqlServer);
         using var connection = source.CreateConnection();
         Assert.IsType<SqlConnection>(connection);

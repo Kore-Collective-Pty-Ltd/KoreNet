@@ -215,13 +215,14 @@ def main() -> int:
             if leg.get("supersedes") and leg["payment_id"]:
                 cur.execute(
                     """INSERT INTO kore_control.settlement_supersession
-                       (supersession_id, old_canonical_payment_id,
-                        new_canonical_payment_id, reason, created_at)
-                       VALUES (?,?,?,?,?)""",
-                    str(uuid.uuid4()), leg["supersedes"],
+                       (duplicate_id, authoritative_id, uetr, currency, amount,
+                        reason, recorded_at_utc, recorded_by)
+                       VALUES (?,?,?,?,?,?,?,?)""",
+                    leg["supersedes"],
                     leg["payment_id"],
+                    leg["uetr"], "ZAR", 7777777.77,
                     "SOURCE_REBIND_TO_ABSA_OMG777_KORENET_CHEQUE_2026-10-10",
-                    now)
+                    now, "register_trio_usetrtn_backfill")
             inserted.append(leg["runbook"])
         conn.commit()
     except Exception:

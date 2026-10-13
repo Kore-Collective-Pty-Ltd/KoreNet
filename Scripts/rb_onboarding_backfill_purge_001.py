@@ -32,7 +32,7 @@ Safety contract (fail-closed):
     nostro, or treasury state is touched. movesMoney=false.
 
 Database access:
-  MANAGED Postgres only, via KORENET_PG_CONNECTION_STRING (Key Vault / Workload
+  MANAGED Postgres only, via KORENET_SQL_CONNECTION_STRING (Key Vault / Workload
   Identity injected into the executor environment). Fails closed if absent.
 
 Parameters (all optional):
@@ -99,19 +99,25 @@ def _parse_conn(cs: str) -> dict:
 
 def _connect(readonly: bool):
     cs = (
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-        or os.environ.get("POSTGRES_CONNECTION_STRING", "").strip()
+        _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+        or _sql_connstr_opt("SQL_CONNECTION_STRING").strip()
         or os.environ.get("FABRIC_DB_CONNECTION_STRING", "").strip()
     )
     if not cs:
-        raise RuntimeError("no KORENET_PG_CONNECTION_STRING in environment")
-    import psycopg2
+        raise RuntimeError("no KORENET_SQL_CONNECTION_STRING in environment")
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
     params = _parse_conn(cs)
     if "dsn" in params:
-        conn = psycopg2.connect(params["dsn"], connect_timeout=30)
+        conn = _sql_connect(params["dsn"], connect_timeout=30)
     else:
-        conn = psycopg2.connect(sslmode="require", connect_timeout=30, **params)
+        conn = _sql_connect(sslmode="require", connect_timeout=30, **params)
     if readonly:
         conn.set_session(readonly=True, autocommit=True)
     else:
@@ -139,7 +145,7 @@ def _fk_children(cur, table: str):
         JOIN information_schema.constraint_column_usage ccu
           ON ccu.constraint_name = tc.constraint_name AND ccu.table_schema = tc.table_schema
         WHERE tc.constraint_type = 'FOREIGN KEY'
-          AND ccu.table_schema = 'public' AND ccu.table_name = %s
+          AND ccu.table_schema = 'public' AND ccu.table_name = ?
         """,
         (table,),
     )

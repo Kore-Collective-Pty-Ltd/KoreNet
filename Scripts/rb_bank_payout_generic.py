@@ -159,7 +159,7 @@ def resolve_beneficiary(spec_ben: dict) -> dict:
         conn = _pg()
         cur = conn.cursor()
         cur.execute("SELECT beneficiary_name,account_number,iban,swift_code,branch_code,bank_name,vault_id,kyc_status "
-                    "FROM beneficiaries WHERE beneficiary_id=%s", (bid,))
+                    "FROM beneficiaries WHERE beneficiary_id=?", (bid,))
         row = cur.fetchone()
         if not row:
             raise Gate(f"beneficiary {bid} not found in config or PG")
@@ -174,14 +174,20 @@ def resolve_beneficiary(spec_ben: dict) -> dict:
 
 
 def _pg():
-    import psycopg
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
     kv = {}
     cs = keys.cluster_secrets().get("postgres-connection-string", "")
     for part in cs.split(";"):
         if "=" in part:
             k, v = part.split("=", 1)
             kv[k.strip().lower()] = v.strip()
-    return psycopg.connect(host=kv.get("host"), dbname=kv.get("database", "korenet_fabric"),
+    return _sql_connect(host=kv.get("host"), dbname=kv.get("database", "korenet_fabric"),
                            user=kv.get("user id") or kv.get("username"),
                            password=kv.get("password"), sslmode="require",
                            connect_timeout=15)

@@ -1,13 +1,12 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
-using Npgsql;
-
 namespace KoreAudit.Infrastructure;
 
 /// <summary>
-/// Minimal provider selection for the standalone KoreAudit service.
-/// SqlServer is the production default (WO-2026-1005); the PostgreSQL arm is
-/// retained for the transitional window via KORENET_DB_PROVIDER/DB_PROVIDER.
+/// SQL Server connection source for the standalone KoreAudit service.
+/// Azure SQL (KoreNetProd) is the only supported provider (PD-1 MSSQL-only
+/// owner decision); any configured provider value other than
+/// sqlserver/mssql/azuresql fails closed.
 /// </summary>
 internal static class EcoDb
 {
@@ -15,7 +14,6 @@ internal static class EcoDb
     {
         get
         {
-            // Mirrors KoreDb.Provider env precedence; invalid values fail closed.
             var p = (Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
@@ -24,16 +22,14 @@ internal static class EcoDb
             return p switch
             {
                 "sqlserver" or "mssql" or "azuresql" => true,
-                "postgres" or "postgresql" or "npgsql" => false,
                 _ => throw new InvalidOperationException(
-                    "[EcoDb] Unsupported database provider '" + p + "'. Configure sqlserver, mssql or azuresql; " +
-                    "PostgreSQL requires an explicit legacy/rollback selection.")
+                    "[EcoDb] Unsupported database provider '" + p + "'. Only sqlserver, mssql or azuresql are supported.")
             };
         }
     }
 
     public static DbConnection Create(string connectionString) =>
-        IsSqlServer ? new SqlConnection(connectionString) : new NpgsqlConnection(connectionString);
+        new SqlConnection(connectionString);
 
     public static DbParameter AddParam(this DbCommand command, string name, object? value)
     {

@@ -64,7 +64,7 @@ def _normalize_dsn(raw: str) -> str:
 
 
 def main() -> int:
-    dsn = os.environ.get("KORENET_PG_CONNECTION_STRING")
+    dsn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
     if not dsn:
         b64 = subprocess.run(
             [
@@ -77,25 +77,33 @@ def main() -> int:
                 "secret",
                 "korenet-secrets",
                 "-o",
-                "jsonpath={.data.KORENET_PG_CONNECTION_STRING}",
+                "jsonpath={.data.KORENET_SQL_CONNECTION_STRING}",
             ],
             capture_output=True,
             text=True,
             check=True,
         ).stdout
         dsn = base64.b64decode(b64).decode()
-    import psycopg2
-    import psycopg2.extras
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
-    conn = psycopg2.connect(_normalize_dsn(dsn))
+    conn = _sql_connect(_normalize_dsn(dsn))
     now = datetime.now(timezone.utc).isoformat()
     updated = 0
     with conn:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        with conn.dict_cursor() as cur:
             for uetr, (bic, rail_pid) in OUTCOMES.items():
                 cur.execute(
                     "SELECT metadata_json FROM railsync.canonical_payment "
-                    "WHERE uetr=%s",
+                    "WHERE uetr=?",
                     (uetr,),
                 )
                 row = cur.fetchone()
@@ -117,7 +125,7 @@ def main() -> int:
                 }
                 cur.execute(
                     "UPDATE railsync.canonical_payment "
-                    "SET metadata_json=%s::jsonb, updated_at=NOW() WHERE uetr=%s",
+                    "SET metadata_json=?, updated_at=SYSUTCDATETIME() WHERE uetr=?",
                     (json.dumps(meta), uetr),
                 )
                 updated += 1

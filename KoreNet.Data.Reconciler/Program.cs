@@ -28,8 +28,7 @@ public class Program
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
             ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration.GetConnectionString("PostgreSQL")
-            ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
             ?? throw new InvalidOperationException("[RECONCILER] KORENET_SQL_CONNECTION_STRING (or legacy AZURE_POSTGRESQL_CONNECTION_STRING) is required.");
 
         var reportDir = Environment.GetEnvironmentVariable("RECONCILER_REPORT_DIR") ?? "./reports";

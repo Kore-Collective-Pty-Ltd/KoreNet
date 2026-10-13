@@ -150,7 +150,7 @@ namespace Common.Fabric
             // fallback rather than crash on resolve.
             if (!string.IsNullOrWhiteSpace(KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(config, "FabricDb")))
             {
-                services.TryAddSingleton<Audit.IAuditPersistence, Audit.NpgsqlAuditPersistence>();
+                services.TryAddSingleton<Audit.IAuditPersistence, Audit.SqlAuditPersistence>();
             }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();

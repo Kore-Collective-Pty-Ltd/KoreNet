@@ -13,15 +13,11 @@ public class DesignTimeEscrowDbContextFactory : IDesignTimeDbContextFactory<Escr
         var connectionString = Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set ESCROW_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseKoreDb(connectionString, npgsql: npgsqlOptions =>
+                "Set ESCROW_DB_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow");
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow");
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow");
         });
         return new EscrowDbContext(optionsBuilder.Options);
     }

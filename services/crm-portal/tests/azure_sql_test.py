@@ -1,14 +1,10 @@
-"""Disposable SQL Server databases for CRM portal real-SQL tests.
+"""Disposable Azure SQL databases for CRM portal real-SQL tests.
 
 Replaces the former SQL Server LocalDB fixtures. Entra token auth only
 (az login locally, Workload Identity in-cluster). Opt-in: tests skip unless
 ``CRM_TEST_AZURE_SQL=1`` (server defaults to korenet-sql-san-prod; override
 with ``KORENET_SQL_TEST_SERVER``). Only ``KoreNet*Test_<hex>`` databases can be
 created or dropped.
-
-``CRM_TEST_LOCALDB=1`` selects the fixed local MSSQLLocalDB instance instead,
-using Windows integrated authentication and no Azure connections. Each test
-database is uniquely named and only a successfully created database is dropped.
 """
 
 from __future__ import annotations
@@ -65,10 +61,8 @@ def _token_attrs() -> dict:
 
 
 def connect(dsn: str, autocommit: bool = True, timeout: int = 30):
-    if "SERVER=(localdb)\\MSSQLLocalDB;" in dsn:
-        if os.environ.get("CRM_TEST_LOCALDB") != "1":
-            raise RuntimeError("LocalDB test connections require explicit opt-in")
-        return pyodbc.connect(dsn, autocommit=autocommit, timeout=timeout)
+    if "(localdb)" in dsn.lower():
+        raise ValueError("CRM database tests require Azure SQL, not LocalDB")
     return pyodbc.connect(
         dsn, autocommit=autocommit, timeout=timeout, attrs_before=_token_attrs()
     )
@@ -76,34 +70,9 @@ def connect(dsn: str, autocommit: bool = True, timeout: int = 30):
 
 @contextmanager
 def disposable_database(prefix: str, collation: str | None = None):
-    """Yield ``(dsn, connect)`` for a fresh explicitly opted-in test database."""
-    if os.environ.get("CRM_TEST_LOCALDB") == "1":
-        name = f"{prefix}_{uuid.uuid4().hex}"
-        if not _TEST_DB.fullmatch(name):
-            raise ValueError("Invalid disposable SQL test database name")
-        if collation and not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", collation):
-            raise ValueError("Invalid test database collation")
-        local_dsn = (
-            f"DRIVER={{{_driver()}}};SERVER=(localdb)\\MSSQLLocalDB;"
-            "DATABASE=master;Trusted_Connection=yes;Encrypt=no;"
-        )
-        admin = connect(local_dsn)
-        created = False
-        try:
-            collate = f" COLLATE {collation}" if collation else ""
-            admin.execute(f"CREATE DATABASE [{name}]{collate}")
-            created = True
-            yield local_dsn.replace("DATABASE=master;", f"DATABASE={name};"), connect
-        finally:
-            try:
-                if created:
-                    admin.execute(f"ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-                    admin.execute(f"DROP DATABASE [{name}]")
-            finally:
-                admin.close()
-        return
+    """Yield ``(dsn, connect)`` for a fresh Basic-edition Azure test database."""
     if os.environ.get("CRM_TEST_AZURE_SQL") != "1":
-        pytest.skip("Opt-in disposable SQL check (CRM_TEST_LOCALDB=1 or CRM_TEST_AZURE_SQL=1)")
+        pytest.skip("Opt-in disposable Azure SQL check (CRM_TEST_AZURE_SQL=1)")
     name = f"{prefix}_{uuid.uuid4().hex}"
     assert _TEST_DB.match(name), name
     admin = connect(dsn_for("master"))

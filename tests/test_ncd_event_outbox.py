@@ -49,7 +49,7 @@ def test_staging_preserves_source_and_redacts_event_payload():
     message_id, tenant, serialized = parameters
     payload = json.loads(serialized)
     assert record == original
-    assert "VALUES (%s, %s, %s::jsonb)" in statement
+    assert "VALUES (?, ?, ?)" in statement
     assert str(uuid.UUID(message_id)) == payload["messageId"]
     assert tenant == payload["tenantId"] == TENANT
     assert payload["correlationId"] == payload["causationId"] == "test-correlation"
@@ -97,6 +97,7 @@ def test_invalid_staging_cannot_enqueue(record):
 
 
 def test_bulk_replacement_refuses_before_connect(monkeypatch):
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
     monkeypatch.setattr(store, "_connect", lambda: pytest.fail("Unexpected connection"))
     with pytest.raises(RuntimeError, match="Bulk registry replacement"):
         store.save_registry([RECORD])
@@ -111,14 +112,13 @@ def test_portal_image_declares_managed_identity_dependency():
     assert "COPY korenet_infrastructure/ /app/korenet_infrastructure/" in dockerfile
 
 
-@pytest.mark.parametrize("configured, disabled", [(False, False), (True, True)])
+@pytest.mark.parametrize("persistence_test_mode", ["true", "false"])
 def test_portal_cannot_enable_outbox_with_file_registry(
-    monkeypatch, configured, disabled
+    monkeypatch, persistence_test_mode
 ):
-    monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING", "TEST-ONLY" if configured else ""
-    )
-    monkeypatch.setenv("KORENET_NCD_PG_REGISTRY", "0" if disabled else "1")
+    monkeypatch.delenv("NCD_SQL_WRITER_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", persistence_test_mode)
+    monkeypatch.setenv("NCD_EVENT_OUTBOX_ENABLED", "true")
     path = Path(__file__).resolve().parents[1] / "services/ncd-portal/app.py"
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     function = next(

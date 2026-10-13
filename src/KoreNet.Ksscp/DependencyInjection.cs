@@ -29,7 +29,7 @@ public static class DependencyInjection
     /// <summary>
     /// Registers KSSCP with a chosen registry backing store — e.g.
     /// <c>new JsonFileKsscpRegistryFactory(dir)</c> for node-local durability or
-    /// <c>new PostgresKsscpRegistryFactory(connStr)</c> for fleet persistence.
+    /// <c>new MssqlKsscpRegistryFactory(connStr)</c> for fleet persistence.
     /// </summary>
     public static IServiceCollection AddKoreNetKsscp(
         this IServiceCollection services, Persistence.IKsscpRegistryFactory registryFactory)

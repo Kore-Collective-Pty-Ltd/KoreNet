@@ -1,14 +1,14 @@
 # Stage A daily verdict producer for the OMEGAFINAL vault cutover.
 #
 # Runs Scripts/omegafinal_stage_a_daily_verdict.py once per UTC day inside
-# the executor image (python + psycopg2 already present). Appends a dated
+# the executor image (python + pyodbc/msodbcsql18 already present). Appends a dated
 # MATCH/STRUCTURAL_DRIFT entry to
 #   /var/lib/runbook-executor/evidence/omegafinal-stage-a-daily-verdicts.json
 # on the shared executor PVC — the file RB-OMEGAFINAL-VAULT-DEMOTE-001's
 # stage-a-window gate re-verifies (>=7 consecutive MATCH days).
 #
-# Read-only: SELECT on public."Vaults" + whitelisted internal omegafinal
-# read. No writes, no money movement.
+# Read-only: SELECT on fabric.Vaults (KoreNetProd) + whitelisted internal
+# omegafinal read. No writes, no money movement.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -21,8 +21,8 @@ data:
     #!/usr/bin/env python3
     """Stage A daily verdict producer — omegafinal vault shadow scan.
 
-    Runs the full structural compare between public."Vaults" (source) and
-    omegafinal.vault_pair rows where korenetVaultRef='public.Vaults'
+    Runs the full structural compare between fabric.Vaults (source) and
+    omegafinal.vault_pair rows where korenetVaultRef='fabric.Vaults'
     (mirror), then appends a dated verdict entry to
     <KORENET_SOVEREIGN_EVIDENCE_DIR>/omegafinal-stage-a-daily-verdicts.json —
     the evidence file the Stage D demote handler's stage-a-window gate reads
@@ -32,11 +32,12 @@ data:
     the cutover spec (source balance is live; openingBalance is a snapshot).
 
     Read-only against both stores. Mirror reads go through the authorized
-    internal endpoint (no SQL driver needed here); PG is read with psycopg2
-    over KORENET_PG_CONNECTION_STRING (SELECT only).
+    internal endpoint (no SQL driver needed here); the consolidated source is
+    read with pyodbc over KORENET_SQL_CONNECTION_STRING (SELECT only).
 
     Runs as a daily CronJob in korenet-copilot (executor image has python +
-    psycopg2). Same-day re-runs overwrite that day's entry (idempotent).
+    pyodbc/msodbcsql18). Same-day re-runs overwrite that day's entry
+    (idempotent).
     """
 
     from __future__ import annotations
@@ -78,12 +79,16 @@ data:
         correlation_id = f"STAGEA-{uuid.uuid4().hex[:12].upper()}"
         today = datetime.now(timezone.utc).date().isoformat()
 
-        import psycopg2
-        pg = psycopg2.connect(os.environ["KORENET_PG_CONNECTION_STRING"])
-        cur = pg.cursor()
-        cur.execute('SELECT "Id", "Currency" FROM public."Vaults"')
+        import pyodbc
+        conn_str = (os.environ.get("KORENET_SQL_CONNECTION_STRING")
+                    or os.environ.get("SQL_CONNECTION_STRING") or "")
+        if not conn_str.strip():
+            raise RuntimeError("KORENET_SQL_CONNECTION_STRING is required; fail-closed")
+        db = pyodbc.connect(conn_str)
+        cur = db.cursor()
+        cur.execute('SELECT "Id", "Currency" FROM fabric.Vaults')
         source = {str(r[0]): r[1] for r in cur.fetchall()}
-        pg.close()
+        db.close()
 
         rows = omegafinal_read("vault_pair_index",
                                {"korenetVaultRef": '"public"."Vaults"'},
@@ -100,8 +105,8 @@ data:
 
         EVIDENCE_DIR.mkdir(parents=True, exist_ok=True)
         doc = {"schema": "omegafinal.stage-a.daily-verdicts/v1",
-               "source": 'public."Vaults"',
-               "mirror": "omegafinal.vault_pair korenetVaultRef=public.Vaults",
+               "source": "fabric.Vaults",
+               "mirror": "omegafinal.vault_pair korenetVaultRef=fabric.Vaults",
                "dailyVerdicts": []}
         if VERDICTS_FILE.is_file():
             try:
@@ -182,11 +187,6 @@ spec:
               imagePullPolicy: IfNotPresent
               command: ["python3", "/cm/daily_verdict.py"]
               env:
-                - name: KORENET_PG_CONNECTION_STRING
-                  valueFrom:
-                    secretKeyRef:
-                      name: mcp-postgres-db
-                      key: POSTGRES_CONNECTION_STRING
                 - name: KORENET_SOVEREIGN_EVIDENCE_DIR
                   value: /var/lib/runbook-executor/evidence
                 - name: OMEGAFINAL_READ_URL

@@ -478,10 +478,11 @@ namespace KoreNet.API.Controllers
 
             try
             {
+                var uetrForms = UetrMatchForms(uetr);
                 var transaction = await _dbContext.SettlementTransactions
                     .FirstOrDefaultAsync(
                         item => item.PaymentId == koreId ||
-                                (!string.IsNullOrEmpty(uetr) && item.Uetr == uetr),
+                                (uetrForms.Count > 0 && uetrForms.Contains(item.Uetr)),
                         ct);
 
                 if (transaction is null)
@@ -496,7 +497,7 @@ namespace KoreNet.API.Controllers
                 }
 
                 if (!string.IsNullOrWhiteSpace(uetr) &&
-                    !string.Equals(transaction.Uetr, uetr, StringComparison.OrdinalIgnoreCase))
+                    !string.Equals(CanonicalUetrKey(transaction.Uetr), CanonicalUetrKey(uetr), StringComparison.Ordinal))
                 {
                     return Conflict(new
                     {
@@ -918,8 +919,11 @@ namespace KoreNet.API.Controllers
 
             try
             {
+                var uetrForms = UetrMatchForms(uetr);
                 var transaction = await _dbContext.SettlementTransactions
-                    .FirstOrDefaultAsync(item => item.PaymentId == koreId && item.Uetr == uetr, ct);
+                    .Where(item => item.PaymentId == koreId || uetrForms.Contains(item.Uetr))
+                    .OrderByDescending(item => item.PaymentId == koreId)
+                    .FirstOrDefaultAsync(ct);
                 if (transaction is null)
                 {
                     return NotFound(new
@@ -930,7 +934,31 @@ namespace KoreNet.API.Controllers
                         error = "No persisted settlement transaction matches the supplied KoreID and UETR"
                     });
                 }
-                if (!string.Equals(transaction.Status, "SETTLED_CONFIRMED", StringComparison.OrdinalIgnoreCase) ||
+                if (!string.Equals(transaction.PaymentId, koreId, StringComparison.OrdinalIgnoreCase))
+                {
+                    return Conflict(new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "REJECTED",
+                        error = "Supplied KoreID does not match the persisted payment for the given UETR"
+                    });
+                }
+                if (!string.Equals(CanonicalUetrKey(transaction.Uetr), CanonicalUetrKey(uetr), StringComparison.Ordinal))
+                {
+                    return Conflict(new
+                    {
+                        success = false,
+                        correlationId,
+                        status = "REJECTED",
+                        error = "Supplied UETR does not match the persisted payment"
+                    });
+                }
+                // Ledger-persisted settled rows carry status SETTLED; the GFO
+                // pipeline stamps SETTLED_CONFIRMED. Both qualify as verified
+                // settlement evidence when reference + settled_at are present.
+                if (!(string.Equals(transaction.Status, "SETTLED_CONFIRMED", StringComparison.OrdinalIgnoreCase) ||
+                      string.Equals(transaction.Status, "SETTLED", StringComparison.OrdinalIgnoreCase)) ||
                     string.IsNullOrWhiteSpace(transaction.SettlementReference) ||
                     transaction.SettledAt is null)
                 {
@@ -1313,6 +1341,53 @@ namespace KoreNet.API.Controllers
                     return pascalProp.GetDecimal();
             }
             return 0;
+        }
+
+        /// <summary>
+        /// Canonical comparison key for a UETR: strips the urn:uuid: envelope and
+        /// dashes, lowercases. Equivalent representations (dashed UUID, 32-hex,
+        /// urn:uuid:) map to one key. Non-UUID identifiers (e.g. KORE-INT-UETR-*)
+        /// fall through to lowercase-raw matching.
+        /// </summary>
+        private static string? CanonicalUetrKey(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var v = raw.Trim();
+            if (v.StartsWith("urn:uuid:", StringComparison.OrdinalIgnoreCase))
+                v = v[9..].Trim();
+            var hex = v.Replace("-", "");
+            return hex.Length == 32 ? hex.ToLowerInvariant() : v.ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// All persisted spellings a supplied UETR may take in the ledger, for
+        /// SQL-translatable matching (stored Uetr values are dashless hex,
+        /// dashed UUID, or internal identifiers).
+        /// </summary>
+        private static List<string> UetrMatchForms(string? raw)
+        {
+            var forms = new List<string>();
+            if (string.IsNullOrWhiteSpace(raw)) return forms;
+            var v = raw.Trim();
+            forms.Add(v);
+            forms.Add(v.ToLowerInvariant());
+            if (v.StartsWith("urn:uuid:", StringComparison.OrdinalIgnoreCase))
+            {
+                v = v[9..].Trim();
+                forms.Add(v);
+                forms.Add(v.ToLowerInvariant());
+            }
+            var hex = v.Replace("-", "");
+            if (hex.Length == 32)
+            {
+                forms.Add(hex);
+                forms.Add(hex.ToLowerInvariant());
+                forms.Add(hex.ToUpperInvariant());
+                var dashed = $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..]}";
+                forms.Add(dashed);
+                forms.Add(dashed.ToLowerInvariant());
+            }
+            return forms.Distinct().ToList();
         }
     }
 }

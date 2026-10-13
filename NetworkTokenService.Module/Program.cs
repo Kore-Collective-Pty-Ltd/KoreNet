@@ -26,7 +26,7 @@ builder.Services.AddSwaggerGen(c =>
 var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? throw new InvalidOperationException(
         "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / POSTGRES_CONNECTION_STRING).");
 

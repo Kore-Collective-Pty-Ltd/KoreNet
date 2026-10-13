@@ -91,7 +91,7 @@ public sealed class GovernanceDashboardDataService
                 SELECT decision, COUNT(*) as count,
                        AVG(evaluation_duration_ms) as avg_duration
                 FROM governance_audit_records
-                WHERE evaluated_at_utc > NOW() - INTERVAL '24 hours'
+                WHERE evaluated_at_utc > DATEADD(hour, -24, SYSUTCDATETIME())
                 GROUP BY decision
                 """;
 
@@ -134,7 +134,7 @@ public sealed class GovernanceDashboardDataService
             // Check for recent KillSwitch triggers
             const string killSwitchSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 5 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 5 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
             await using var ksCmd = conn.Command(KoreDb.Sql(killSwitchSql, null, null));
             health.RecentKillSwitchCount = (long)(await ksCmd.ExecuteScalarAsync(ct) ?? 0);
@@ -142,7 +142,7 @@ public sealed class GovernanceDashboardDataService
             // Check for recent rejects
             const string rejectSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 3 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 3 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
             await using var rjCmd = conn.Command(KoreDb.Sql(rejectSql, null, null));
             health.RecentRejectCount = (long)(await rjCmd.ExecuteScalarAsync(ct) ?? 0);
@@ -150,7 +150,7 @@ public sealed class GovernanceDashboardDataService
             // Check for recent escalations
             const string escalateSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 4 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 4 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
             await using var esCmd = conn.Command(KoreDb.Sql(escalateSql, null, null));
             health.RecentEscalationCount = (long)(await esCmd.ExecuteScalarAsync(ct) ?? 0);
@@ -158,7 +158,7 @@ public sealed class GovernanceDashboardDataService
             // Average governance latency (last hour)
             const string latencySql = """
                 SELECT AVG(evaluation_duration_ms) FROM governance_audit_records
-                WHERE evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
             await using var latCmd = conn.Command(KoreDb.Sql(latencySql, null, null));
             var latResult = await latCmd.ExecuteScalarAsync(ct);

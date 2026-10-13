@@ -388,15 +388,23 @@ def _objective_verdict(context: dict[str, Any], measured_seconds: float | None) 
 
 def _connect(endpoint_dsn: str):
     try:
-        import psycopg  # type: ignore
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except ImportError:
         try:
-            import psycopg2 as psycopg  # type: ignore
+            from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                                  try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                                  sql_errors as _sql_errors)  # noqa: E402
         except ImportError as exc:
             raise RuntimeError(
                 "neither psycopg nor psycopg2 is installed; the drill cannot connect"
             ) from exc
-    return psycopg.connect(endpoint_dsn)
+    return _sql_connect(endpoint_dsn)
 
 
 def _quote_ident(value: str) -> str:

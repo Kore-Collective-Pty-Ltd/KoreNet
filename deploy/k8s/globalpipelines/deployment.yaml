@@ -23,7 +23,7 @@ spec:
           objectName: TEAMS-WEBHOOK-URL
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: Redis-ConnectionString
@@ -57,8 +57,8 @@ spec:
           key: LICK_HMAC_KEY
         - objectName: TEAMS-WEBHOOK-URL
           key: TEAMS_WEBHOOK_URL
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: Redis-ConnectionString
           key: KORENET_REDIS_URL
         - objectName: STANDARD-BANK-CLIENT-ID
@@ -126,6 +126,14 @@ spec:
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
               value: "60"
+            # BIC-8 prefixes whose rail disconnection is a declared bank-side
+            # blocker (evidence in config/banking/sa-bank-supernode-wiring.v1.yaml):
+            # SBZAZAJJ = Cloudflare Access service-token pending bank issuance;
+            # CITIUS33 = credentials refused at bank edge (504);
+            # MGTCBEBE = rail channel unverified (no issued connector path).
+            # Still attempted every cycle; an undeclared disconnect still WARNs.
+            - name: SOVEREIGN_RAILS_EXPECTED_DOWN
+              value: "SBZAZAJJ,CITIUS33,MGTCBEBE"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: LICK_HMAC_KEY
@@ -138,11 +146,6 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: TEAMS_WEBHOOK_URL
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
             - name: KORENET_REDIS_URL
               valueFrom:
                 secretKeyRef:

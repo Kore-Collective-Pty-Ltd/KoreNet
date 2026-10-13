@@ -1,0 +1,37 @@
+{
+  "activationState": "NOT_ACTIVATED \u2014 honest; transitions proceed only when evidence verifies",
+  "artifact": "GAS_GENESIS_IMPLEMENTATION_MANIFEST",
+  "block07": {
+    "anchorDoc": "docs/Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+    "blocker": "KORECHAIN_RPC_URL not reachable from this environment; chain probe requires cluster egress",
+    "probe": "services/golden-age-system/goldenage/korechain.py",
+    "requiredEvidence": [
+      "eth_chainId == configured chain",
+      "block-07 anchor transaction present",
+      "M1 burn event where configured"
+    ],
+    "verificationState": "BLOCKED"
+  },
+  "commit": "2db75ab19d42b30b305cace1f03d7f7134770e1a",
+  "generatedAtUtc": "2026-10-13T22:40:18.476035+00:00",
+  "lifecycle": {
+    "currentState": "GENESIS_DISCOVERY",
+    "implementation": "services/golden-age-system/goldenage/genesis.py",
+    "states": [
+      "GENESIS_DISCOVERY",
+      "GENESIS_RECONCILIATION",
+      "GENESIS_DEPENDENCY_VALIDATION",
+      "GENESIS_PRE_ACTIVATION_AUDIT",
+      "GENESIS_IMPLEMENTATION",
+      "GENESIS_BLOCK07_VERIFICATION",
+      "GENESIS_MONETARY_LAYER_VALIDATION",
+      "GENESIS_TRUST_ANCHOR_VALIDATION",
+      "GENESIS_GAS_INTEGRATION",
+      "GENESIS_PRODUCTION_READINESS",
+      "GENESIS_FINAL_AUDIT",
+      "GENESIS_SEAL_VERIFICATION",
+      "GENESIS_ACTIVATED"
+    ],
+    "transitionModel": "evidence-gated; BLOCKED transitions carry unmet criteria; no self-remediation on gated surfaces"
+  }
+}

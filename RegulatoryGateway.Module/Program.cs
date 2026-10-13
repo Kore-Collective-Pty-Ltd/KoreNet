@@ -714,7 +714,7 @@ public class RegulatoryDataService
                 ?? _configuration.GetConnectionString("PostgreSQL")
                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-                ?? Environment.GetEnvironmentVariable("POSTGRESQL_CONNECTION_STRING");
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
             if (!string.IsNullOrEmpty(connectionString))
             {

@@ -85,7 +85,7 @@ public sealed class KrptSchemaMigrationAdapterTests
         bool parity = false, string? timestamp = null) => JsonSerializer.Serialize(new
     {
         status, databaseAccessed, dataParityVerified = parity,
-        eventType = "migration.batch.result", source = "korenet-postgres-migrations", severity = "LOW",
+        eventType = "migration.batch.result", source = "korenet-sql-migrations", severity = "LOW",
         correlationId = "29d9d07b-9aec-45d6-906e-54c83b30e922", causationId = "29d9d07b-9aec-45d6-906e-54c83b30e922",
         timestampUtc = timestamp ?? Now.ToString("O"),
         scripts = new[] { new { name = "001_reviewed.sql", sha256 = new string('a', 64) } },
@@ -402,7 +402,7 @@ public sealed class KrptSchemaMigrationAdapterTests
 
     private static string FailureEvidence() => JsonSerializer.Serialize(new
     {
-        status = "FAILED", eventType = "migration.batch.failed", source = "korenet-postgres-migrations",
+        status = "FAILED", eventType = "migration.batch.failed", source = "korenet-sql-migrations",
         severity = "HIGH", dataParityVerified = false, errorType = "ParseError", sqlState = (string?)null,
         correlationId = "29d9d07b-9aec-45d6-906e-54c83b30e922", causationId = "29d9d07b-9aec-45d6-906e-54c83b30e922",
         timestampUtc = Now.ToString("O"),

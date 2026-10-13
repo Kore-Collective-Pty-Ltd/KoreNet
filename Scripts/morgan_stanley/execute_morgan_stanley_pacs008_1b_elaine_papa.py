@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 """
 Fail-gated morgan_stanley PACS.008 T+0 execution workflow.
 
@@ -217,14 +224,14 @@ def build_uetr() -> str:
 
 
 def require_postgres() -> KoreNetPGDatabase:
-    conn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
     db = KoreNetPGDatabase(connection_string=conn, database=DB_PERSISTENCE)
     if not db.is_pg:
         fail_gate(
             "PostgreSQL persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
+                "required": "Azure PostgreSQL via KORENET_SQL_CONNECTION_STRING",
             },
         )
     return db
