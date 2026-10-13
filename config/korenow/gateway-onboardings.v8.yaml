@@ -123,7 +123,7 @@ onboardings:
     enrolledToLiveRails: false
     liveState:
       connector: "CHANNEL_VERIFIED"
-      note: "reverified 2026-10-13: fresh pull STMT-63002389385-b34f64ec entries=5 agentFwd=1; only 63002389385 is bound to the FNB API credential profile — 7 pending registry accounts return 400 (binding is bank-side, on the issued contract); posting leg still requires bank creds + per-bank gate"
+      note: "reverified 2026-10-13 (image 7.9.16-tls-dedupe, TLS verify ON): fresh pull STMT-63002389385-b34f64ec entries=5 agentFwd=5 (dedupe-counted); only 63002389385 is bound to the FNB API credential profile — 7 pending registry accounts return 400 (binding is bank-side, on the issued contract); posting leg still requires bank creds + per-bank gate"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
