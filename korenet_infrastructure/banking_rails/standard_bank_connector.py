@@ -41,16 +41,22 @@ from .sa_rail_connector import SAST, SARailConnector
 logger = logging.getLogger("KoreNet.BankingRails.StandardBank")
 
 # Standard Bank API configuration
-# NOTE: the default hosts below do not resolve in public DNS (verified
-# 2026-09-22 from two networks; see tests/test_no_unreachable_bank_endpoints.py).
-# The real endpoints come from Key Vault (STANDARD-BANK-API-BASE-URL /
-# STANDARD-BANK-H2H-API-BASE-URL) via the STANDARD_BANK_* env wiring; the
-# hardcoded values are fallback defaults only, not working endpoints.
+# Defaults corrected 2026-10-13: api./identity.standardbank.co.za were NXDOMAIN
+# (see tests/test_no_unreachable_bank_endpoints.py). The live host is
+# openbanking.standardbank.co.za — its /.well-known/openid-configuration is
+# served (PingFederate) and advertises token endpoint /as/token.oauth2 and
+# JWKS /pf/JWKS. The token endpoint sits behind Cloudflare Access and requires
+# a service-token header pair (CF-Access-Client-Id / CF-Access-Client-Secret,
+# env-wired via *_CF_ACCESS_* below); without it the edge answers HTTP 403.
+# Key Vault (STANDARD-BANK-API-BASE-URL / STANDARD-BANK-H2H-API-BASE-URL)
+# env wiring still overrides these defaults.
 SB_API_BASE = os.environ.get(
-    "STANDARD_BANK_API_BASE_URL", "https://api.standardbank.co.za/open-banking/v3.1"
+    "STANDARD_BANK_API_BASE_URL",
+    "https://openbanking.standardbank.co.za/open-banking/v3.1",
 )
 SB_AUTH_URL = os.environ.get(
-    "STANDARD_BANK_AUTH_URL", "https://identity.standardbank.co.za/oauth2/token"
+    "STANDARD_BANK_AUTH_URL",
+    "https://openbanking.standardbank.co.za/as/token.oauth2",
 )
 SB_BIC = "SBZAZAJJ"
 SB_BRANCH = "051001"
@@ -105,6 +111,35 @@ class StandardBankConnector(SARailConnector):
         self._fail_gated_no_fallback = False
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
+
+    def _cf_access_headers(self) -> Dict[str, str]:
+        """Cloudflare Access service-token headers for the SB edge.
+
+        ``openbanking.standardbank.co.za`` fronts PingFederate with Cloudflare
+        Access (verified 2026-10-13: /as/* answers 403 Cloudflare Access page
+        without a service token). Returns {} when unset — identical behaviour
+        to before, fail-closed. Secrets are env/KV-wired only; never logged.
+        Resolution order mirrors _resolve_egress_proxy: per-bank BIC8, bank
+        name, then fleet-wide.
+        """
+        cid = (
+            os.environ.get("SBZAZAJJ_CF_ACCESS_CLIENT_ID")
+            or os.environ.get("STANDARD_BANK_CF_ACCESS_CLIENT_ID")
+            or os.environ.get("KORENET_BANK_CF_ACCESS_CLIENT_ID")
+            or ""
+        ).strip()
+        secret = (
+            os.environ.get("SBZAZAJJ_CF_ACCESS_CLIENT_SECRET")
+            or os.environ.get("STANDARD_BANK_CF_ACCESS_CLIENT_SECRET")
+            or os.environ.get("KORENET_BANK_CF_ACCESS_CLIENT_SECRET")
+            or ""
+        ).strip()
+        if not cid or not secret:
+            return {}
+        return {
+            "CF-Access-Client-Id": cid,
+            "CF-Access-Client-Secret": secret,
+        }
 
     @property
     def is_sovereign(self) -> bool:
@@ -280,6 +315,7 @@ class StandardBankConnector(SARailConnector):
             headers["Authorization"] = "Basic " + base64.b64encode(
                 f"{basic_auth[0]}:{basic_auth[1]}".encode()
             ).decode()
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 
@@ -320,6 +356,7 @@ class StandardBankConnector(SARailConnector):
             headers["x-api-key"] = self._api_key
         if extra_headers:
             headers.update(extra_headers)
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 
@@ -358,6 +395,7 @@ class StandardBankConnector(SARailConnector):
             headers["x-api-key"] = self._api_key
         if extra_headers:
             headers.update(extra_headers)
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 

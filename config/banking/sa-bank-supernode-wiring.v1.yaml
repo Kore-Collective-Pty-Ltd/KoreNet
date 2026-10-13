@@ -41,7 +41,7 @@ nodes:
     ownNostroVault: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (175M ZAR, acct 1000112345)
     nodes: [bankface.investec-own, edge.investec-own added]
     bic: IVESZAJJ
-    connector: "investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid. REPAIR 2026-10-13: connector now honours per-bank egress relay env (IVESZAJJ_EGRESS_PROXY via _resolve_egress_proxy); relay deployable at deploy/bank-egress-relay — pending non-Azure relay endpoint or bank-side allowlist of AKS egress IPs)"
+    connector: "investec_connector.py (VERIFIED 2026-10-13 end-to-end with fixed image: SA North egress 102.133.202.254 allowlisted; OAuth token POST returns 200 with mounted creds (scope granted: 'accounts' only). BUT all data endpoints 401 — /za/pb/v1/accounts, /balance, /transactions all reject Bearer+x-api-key, Bearer-only, and x-api-key-only — client profile's API entitlement has lapsed/been revoked bank-side (worked 2026-10-10). Requires Investec to re-enable the API subscription on the issued credentials. East US egress still 403. New image bank-ledger-puller:7.9.15-sbza-egress@sha256:7728e94b carries include_api_key fix + egress resolver + SB CF-Access support — cronjob bump pending go-ahead)"
     subscription: investec-supernode
     ledgerAccounts: [LEDGER-IVESZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
@@ -49,14 +49,14 @@ nodes:
   fnb:
     nodes: [bankface.fnb, edge.fnb added � wait no]
     bic: FIRNZAJJ
-    connector: "fnb_connector.py (statement connector registered; VERIFIED 2026-10-06T16:01Z: OAuth OK + FIRST BANK-ORIGINATED ENTRIES PULLED — retrieveStatement/v1 returned STMT-63002389385-48dafe9f with entries=4 (C1/D3) on 30d window; endpoint is intermittently HTTP 500 bank-side (succeeded 15:53Z + 16:01Z, 500s at 16:08Z+ — retry/flake, connector retries hourly); agent-intake forward fixed via uuid5 correlationId after fnb-agent-node uuid-column reject)"
+    connector: "fnb_connector.py (statement connector registered; VERIFIED 2026-10-06T16:01Z: OAuth OK + FIRST BANK-ORIGINATED ENTRIES PULLED — retrieveStatement/v1 returned STMT-63002389385-48dafe9f with entries=4 (C1/D3) on 30d window; endpoint is intermittently HTTP 500 bank-side; agent-intake forward fixed via uuid5 correlationId. REVERIFIED 2026-10-13: fresh pull ingested STMT-63002389385-b34f64ec entries=5 agentFwd=1. Bound-account probe with mounted creds: ONLY 63002389385 is bound to the FNB API credential profile — all 7 pending registry accounts (4one7 62792142095, Dixon 62959301801, BW 63143136273, Mshindi 63101835734, Mowzer 63028577881, KoreCollective-ops 62808394521, plus korecoll/korechain/sov-treasury candidates) return 400 BAD_REQUEST — account binding is bank-side (FNB must add each account to the issued API contract); 409 agent-forward responses are dedupe-conflict, benign)"
     subscription: fnb-supernode
     ledgerAccounts: [LEDGER-FIRNZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
     vault: OMEGA777-NOSTRO-FIRNZAJJ-ZAR (98.5M ZAR, cross-paired SBZAZAJJ)
   standard_bank:
     bic: SBZAZAJJ
-    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist. REPAIR 2026-10-13: connector now honours SBZAZAJJ_EGRESS_PROXY — relay fixes the WAF leg; IdP hostname still required separately)"
+    connector: "standard_bank_connector.py (REPAIRED 2026-10-13 — three defects found and fixed: (1) KV STANDARD-BANK-API-BASE-URL pointed at NXDOMAIN api.standardbank.co.za — repointed to https://openbanking.standardbank.co.za/open-banking/v3.1; (2) real endpoints discovered via OIDC: issuer openbanking.standardbank.co.za, token /as/token.oauth2, jwks /pf/JWKS (PingFederate) — connector defaults updated; (3) /as/token.oauth2 is behind Cloudflare Access Zero Trust — requires CF-Access-Client-Id/Secret service-token headers; connector now injects them via SBZAZAJJ_CF_ACCESS_CLIENT_ID/SECRET env (or STANDARD_BANK_*/KORENET_BANK_* fallbacks). BLOCKED on bank-side issuance of the CF Access service token — request to SB access admin; until issued, token POST answers 403 Cloudflare Access page. Bank-issued TLS + api-token H2H path via standardbank.edge.korenet.cloud (172.191.98.135) remains the alternate channel)"
     subscription: standardbank-supernode
     ledgerAccounts: [LEDGER-SBZAZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)

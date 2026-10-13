@@ -36,8 +36,8 @@ onboardings:
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
     liveState:
-      connector: "CHANNEL_UNREACHABLE"
-      note: "configured IdP hosts NXDOMAIN; needs real auth URL + allowlist (estate wiring 2026-10-06)"
+      connector: "CHANNEL_PARTIAL"
+      note: "repaired 2026-10-13: KV STANDARD-BANK-API-BASE-URL repointed off NXDOMAIN api.standardbank.co.za to openbanking.standardbank.co.za (PingFederate OIDC-discovered; /as/token.oauth2 + /pf/JWKS live); token endpoint gated by Cloudflare Access — needs CF service-token headers (SBZAZAJJ_CF_ACCESS_CLIENT_ID/SECRET wired in connector, creds pending bank-side issuance); H2H edge standardbank.edge.korenet.cloud is the alternate issued channel"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
@@ -57,8 +57,8 @@ onboardings:
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
     liveState:
-      connector: "CHANNEL_BLOCKED"
-      note: "creds valid; bank WAF 403 from Azure egress — egress-relay path implemented (IVESZAJJ_EGRESS_PROXY, deploy/bank-egress-relay); pending non-Azure relay endpoint or bank IP allowlist (verified 2026-10-06)"
+      connector: "CHANNEL_AUTH_BLOCKED"
+      note: "verified 2026-10-13 with fixed image 7.9.15-sbza-egress: SA North egress allowlisted, OAuth token issues 200 (scope 'accounts'), but ALL data endpoints return 401 — client API entitlement revoked/lapsed bank-side; needs Investec to re-enable the API subscription on issued credentials"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
@@ -123,7 +123,7 @@ onboardings:
     enrolledToLiveRails: false
     liveState:
       connector: "CHANNEL_VERIFIED"
-      note: "statement pull verified 2026-10-06 — first bank-originated entries received; posting leg still requires bank creds + per-bank gate"
+      note: "reverified 2026-10-13: fresh pull STMT-63002389385-b34f64ec entries=5 agentFwd=1; only 63002389385 is bound to the FNB API credential profile — 7 pending registry accounts return 400 (binding is bank-side, on the issued contract); posting leg still requires bank creds + per-bank gate"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
