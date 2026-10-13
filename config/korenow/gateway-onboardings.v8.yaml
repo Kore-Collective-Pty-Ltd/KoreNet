@@ -9,6 +9,11 @@
 #         V8-GATEWAY-ONBOARDING-WAVE-002 (correlationId
 #         297e0e6f-ec42-46af-a58a-6b36f3b81f03) — remaining SA banks plus
 #         named international institutions.
+# PNR: go-live ARMED (verified live 2026-10-13 via golive readiness,
+#      pnrState=1, killSwitch disarmed, correlationId
+#      99c8bbec-3103-41a2-91d6-b7b3bc77f84c). Platform gate open —
+#      liveState below reflects per-bank connector reality from
+#      config/banking/sa-bank-supernode-wiring.v1.yaml.
 version: "8.0.0-omniverse"
 registryId: V8-GATEWAY-ONBOARDINGS-001
 mode: FAIL_CLOSED
@@ -30,6 +35,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CHANNEL_UNREACHABLE"
+      note: "configured IdP hosts NXDOMAIN; needs real auth URL + allowlist (estate wiring 2026-10-06)"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-INVESTEC-001"
     institution: "Investec Bank Limited"
@@ -46,6 +56,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CHANNEL_BLOCKED"
+      note: "creds valid; bank WAF 403 from Azure egress — needs IP allowlist or non-Azure relay (verified 2026-10-06)"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   # --- Wave 002: remaining South African banks (real config/banks/ profiles) ---
 
@@ -64,6 +79,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_PARTIAL"
+      note: "needs PSU consent grant + KV credentials"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-CAPITEC-001"
     institution: "Capitec Bank Limited"
@@ -80,6 +100,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_PARTIAL"
+      note: "pull reports not-implemented"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-FNB-001"
     institution: "First National Bank Limited"
@@ -96,6 +121,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CHANNEL_VERIFIED"
+      note: "statement pull verified 2026-10-06 — first bank-originated entries received; posting leg still requires bank creds + per-bank gate"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-NEDBANK-001"
     institution: "Nedbank Limited"
@@ -112,6 +142,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_MISSING"
+      note: "KV placeholders NEDBANK-* created, PENDING"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-TYME-BANK-001"
     institution: "TymeBank Limited"
@@ -128,6 +163,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_MISSING"
+      note: "KV placeholders TYME-BANK-* created, PENDING"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-BANK-ZERO-001"
     institution: "Bank Zero Mutual Bank"
@@ -144,6 +184,11 @@ onboardings:
       - REAL_TIME
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_MISSING"
+      note: "KV placeholders BANK-ZERO-* created, PENDING"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-AFRICAN-BANK-001"
     institution: "African Bank Limited"
@@ -162,6 +207,11 @@ onboardings:
     status: "PENDING_INTEGRATION"
     note: "Estate wiring records connector MISSING — KV placeholders AFRICAN-BANK-* created, pending. Descriptor only; not claimed live."
     enrolledToLiveRails: false
+    liveState:
+      connector: "CONNECTOR_MISSING"
+      note: "KV placeholders AFRICAN-BANK-* created, PENDING"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   # --- Wave 002: international institutions ---
 
@@ -179,6 +229,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "CREDENTIALS_REFUSED"
+      note: "creds refused at edge, HTTP 504"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-JPMORGAN-001"
     institution: "JPMorgan Chase Bank, N.A."
@@ -194,6 +249,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-WELLS-FARGO-001"
     institution: "Wells Fargo Bank, N.A."
@@ -209,6 +269,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-BANK-OF-AMERICA-001"
     institution: "Bank of America, N.A."
@@ -224,6 +289,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-TRUIST-001"
     institution: "Truist Financial"
@@ -240,6 +310,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-MORGAN-STANLEY-001"
     institution: "Morgan Stanley Bank, N.A."
@@ -255,6 +330,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-GOLDMAN-SACHS-001"
     institution: "Goldman Sachs Group, Inc."
@@ -270,6 +350,11 @@ onboardings:
       - ACH
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-BARCLAYS-001"
     institution: "Barclays Bank PLC"
@@ -285,6 +370,11 @@ onboardings:
       - WIRE
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-EMIRATES-ISLAMIC-001"
     institution: "Emirates Islamic Bank PJSC"
@@ -299,6 +389,11 @@ onboardings:
       - CORRESPONDENT
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-ABN-AMRO-001"
     institution: "ABN AMRO Bank N.V."
@@ -314,6 +409,11 @@ onboardings:
       - WIRE
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-RABOBANK-001"
     institution: "Cooperatieve Rabobank U.A."
@@ -328,6 +428,11 @@ onboardings:
       - TARGET2
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-UBS-001"
     institution: "UBS Group AG"
@@ -343,6 +448,11 @@ onboardings:
       - RTGS
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-DEUTSCHE-BANK-001"
     institution: "Deutsche Bank AG"
@@ -358,6 +468,11 @@ onboardings:
       - RTGS
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
   - gatewayId: "GW-V8-STANBIC-UGANDA-001"
     institution: "Stanbic Bank Uganda Limited"
@@ -374,6 +489,11 @@ onboardings:
       - EFT
     status: "ONBOARDED (declared)"
     enrolledToLiveRails: false
+    liveState:
+      connector: "NO_ESTATE_WIRING"
+      note: "no connector registered in estate wiring map — descriptor-only"
+      pnrArmed: true
+      verifiedAt: "2026-10-13"
 
 governance:
   ceremony: "Live rail enrollment requires the standard gate (confirmation phrase + PNR preflight) and owner signature — these descriptors do not move money."
