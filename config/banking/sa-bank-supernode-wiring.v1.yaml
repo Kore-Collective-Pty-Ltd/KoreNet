@@ -31,7 +31,7 @@ writeGate:
 nodes:
   citibank:
     bic: CITIUS33
-    connector: citi_connector.py (statement+posting defined; creds refused at edge, HTTP 504)
+    connector: "citi_connector.py (statement+posting defined; creds refused at edge, HTTP 504; REPAIR 2026-10-13 — session now honours CITIUS33_EGRESS_PROXY)"
     subscription: citi-supernode
     ledgerAccounts: [LEDGER-CITI-NOSTRO-IVESZAJJ-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
@@ -41,7 +41,7 @@ nodes:
     ownNostroVault: OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (175M ZAR, acct 1000112345)
     nodes: [bankface.investec-own, edge.investec-own added]
     bic: IVESZAJJ
-    connector: "investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid — needs IP allowlist or non-Azure egress relay)"
+    connector: "investec_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: openapi.investec.com answers HTTP 403 empty-body from AKS egress 4.156.232.176 — edge WAF drops datacenter ASN; same request from non-Azure network reaches OAuth (401 on bad creds). Creds confirmed valid. REPAIR 2026-10-13: connector now honours per-bank egress relay env (IVESZAJJ_EGRESS_PROXY via _resolve_egress_proxy); relay deployable at deploy/bank-egress-relay — pending non-Azure relay endpoint or bank-side allowlist of AKS egress IPs)"
     subscription: investec-supernode
     ledgerAccounts: [LEDGER-IVESZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
@@ -56,7 +56,7 @@ nodes:
     vault: OMEGA777-NOSTRO-FIRNZAJJ-ZAR (98.5M ZAR, cross-paired SBZAZAJJ)
   standard_bank:
     bic: SBZAZAJJ
-    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist)"
+    connector: "standard_bank_connector.py (fetch_statement wired, Basic-auth fixed; VERIFIED 2026-10-06: configured hosts identity./api.standardbank.co.za are NXDOMAIN — dead; openbanking.standardbank.co.za resolves but 403s everything from datacenter IPs. Needs real IdP hostname via STANDARD_BANK_AUTH_URL + likely allowlist. REPAIR 2026-10-13: connector now honours SBZAZAJJ_EGRESS_PROXY — relay fixes the WAF leg; IdP hostname still required separately)"
     subscription: standardbank-supernode
     ledgerAccounts: [LEDGER-SBZAZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)

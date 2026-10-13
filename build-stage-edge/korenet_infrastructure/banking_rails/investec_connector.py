@@ -185,13 +185,18 @@ class InvestecConnector(BankingRailConnector):
                 "Basic "
                 + base64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
             )
+        _proxies = self._resolve_egress_proxy()
         try:
             from urllib.parse import urlencode
 
             import requests
 
             resp = requests.post(
-                url, data=urlencode(form_data), headers=headers, timeout=timeout
+                url,
+                data=urlencode(form_data),
+                headers=headers,
+                timeout=timeout,
+                proxies=_proxies,
             )
             try:
                 body = resp.json()
@@ -209,7 +214,7 @@ class InvestecConnector(BankingRailConnector):
 
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -229,10 +234,13 @@ class InvestecConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests
 
-            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            resp = requests.post(
+                url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
+            )
             try:
                 body = resp.json()
             except Exception:
@@ -248,7 +256,7 @@ class InvestecConnector(BankingRailConnector):
 
             data = json.dumps(payload).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -264,10 +272,11 @@ class InvestecConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests
 
-            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp = requests.get(url, headers=headers, timeout=timeout, proxies=_proxies)
             try:
                 body = resp.json()
             except Exception:
@@ -282,7 +291,7 @@ class InvestecConnector(BankingRailConnector):
             import urllib.request
 
             req = urllib.request.Request(url, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:

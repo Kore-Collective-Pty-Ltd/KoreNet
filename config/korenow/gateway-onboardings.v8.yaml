@@ -58,7 +58,7 @@ onboardings:
     enrolledToLiveRails: false
     liveState:
       connector: "CHANNEL_BLOCKED"
-      note: "creds valid; bank WAF 403 from Azure egress — needs IP allowlist or non-Azure relay (verified 2026-10-06)"
+      note: "creds valid; bank WAF 403 from Azure egress — egress-relay path implemented (IVESZAJJ_EGRESS_PROXY, deploy/bank-egress-relay); pending non-Azure relay endpoint or bank IP allowlist (verified 2026-10-06)"
       pnrArmed: true
       verifiedAt: "2026-10-13"
 

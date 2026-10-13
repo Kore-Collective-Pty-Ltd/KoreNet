@@ -289,6 +289,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()
@@ -328,6 +329,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()
@@ -364,6 +366,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()

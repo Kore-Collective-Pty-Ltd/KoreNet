@@ -496,6 +496,75 @@ class BankingRailConnector(ABC):
     # Production HTTP helpers — all subclasses inherit these
     # ------------------------------------------------------------------
 
+    def _resolve_egress_proxy(self) -> Optional[Dict[str, str]]:
+        """Resolve an optional egress-relay proxy for this bank's outbound HTTP.
+
+        Several bank edge/WAF layers drop datacenter-ASN egress (Azure LB
+        ranges) — observed at Investec (openapi.investec.com: 403 empty-body
+        from AKS egress 4.156.232.176) and Standard Bank
+        (openbanking.standardbank.co.za: 403 all paths). When a non-Azure
+        forward proxy/relay is supplied via env, this bank's HTTP is routed
+        through it.
+
+        Resolution order (first wins):
+          {BIC8}_EGRESS_PROXY       e.g. IVESZAJJ_EGRESS_PROXY
+          {BANKNAME}_EGRESS_PROXY   e.g. INVESTEC_BANK_EGRESS_PROXY
+          KORENET_BANK_EGRESS_PROXY
+          BANK_EGRESS_PROXY
+
+        Returns ``{"http": url, "https": url}`` or ``None``. ``None`` means
+        direct egress — behaviour identical to before this existed; an unset
+        relay is not an error. The relay endpoint itself is provisioned
+        out-of-band on non-Azure infrastructure (see
+        config/banking/bank-egress-relay.v1.yaml).
+        """
+        bic_env = "".join(
+            c for c in self._bic.upper() if c.isalnum()
+        )[:8]
+        bank_env = "".join(
+            c if c.isalnum() else "_" for c in self._bank_name.upper()
+        ).strip("_")
+        url = (
+            os.environ.get(f"{bic_env}_EGRESS_PROXY")
+            or os.environ.get(f"{bank_env}_EGRESS_PROXY")
+            or os.environ.get("KORENET_BANK_EGRESS_PROXY")
+            or os.environ.get("BANK_EGRESS_PROXY")
+        )
+        if not url:
+            return None
+        if not getattr(self, "_egress_logged", False):
+            self._egress_logged = True
+            try:
+                from urllib.parse import urlsplit
+
+                _p = urlsplit(url if "://" in url else f"http://{url}")
+                _netloc = f"{_p.hostname}{':' + str(_p.port) if _p.port else ''}"
+            except Exception:
+                _netloc = "configured-relay"
+            logger.info(
+                "EGRESS-RELAY [%s]: bank HTTP routed via %s (env-configured relay)",
+                self._bank_name,
+                _netloc,
+            )
+        return {"http": url, "https": url}
+
+    @staticmethod
+    def _urllib_opener(proxies: Optional[Dict[str, str]], ssl_context) -> Any:
+        """Build a urllib opener honouring the resolved egress proxy.
+
+        Returns an opener equivalent to ``urlopen`` when no proxy is set;
+        installs ``ProxyHandler`` (and ``HTTPSHandler`` for a supplied SSL
+        context) otherwise.
+        """
+        import urllib.request as _ur
+
+        handlers: list = []
+        if proxies:
+            handlers.append(_ur.ProxyHandler(proxies))
+        if ssl_context is not None:
+            handlers.append(_ur.HTTPSHandler(context=ssl_context))
+        return _ur.build_opener(*handlers)
+
     def _lick_sign(
         self, payload: Dict[str, Any], timestamp: Optional[int] = None
     ) -> str:
@@ -614,6 +683,7 @@ class BankingRailConnector(ABC):
             (_sorted_body + "\n" + str(ts)).encode()
         ).hexdigest()
         mtls_cert = self._resolve_mtls_cert()
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests as _req
 
@@ -623,6 +693,8 @@ class BankingRailConnector(ABC):
                 "timeout": timeout,
                 "verify": False,
             }
+            if _proxies:
+                _kwargs["proxies"] = _proxies
             if mtls_cert:
                 _kwargs["cert"] = mtls_cert
             r = _req.post(url, **_kwargs)
@@ -653,7 +725,7 @@ class BankingRailConnector(ABC):
             _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+            with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
                 _status = r.status
                 _body = r.read().decode()
                 if _status == 401:
@@ -700,6 +772,7 @@ class BankingRailConnector(ABC):
         if extra_headers:
             headers.update(extra_headers)
         mtls_cert = self._resolve_mtls_cert()
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests as _req
 
@@ -708,6 +781,8 @@ class BankingRailConnector(ABC):
                 "timeout": timeout,
                 "verify": False,
             }
+            if _proxies:
+                _kwargs["proxies"] = _proxies
             if mtls_cert:
                 _kwargs["cert"] = mtls_cert
             r = _req.get(url, **_kwargs)
@@ -727,7 +802,7 @@ class BankingRailConnector(ABC):
             _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+            with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
                 return {
                     "status_code": r.status,
                     "ok": r.status < 400,
@@ -788,6 +863,7 @@ class BankingRailConnector(ABC):
                 f"{basic_auth[0]}:{basic_auth[1]}".encode()
             ).decode()
         mtls_cert = self._resolve_mtls_cert()
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests as _req
 
@@ -797,6 +873,8 @@ class BankingRailConnector(ABC):
                 "timeout": timeout,
                 "verify": False,
             }
+            if _proxies:
+                kwargs["proxies"] = _proxies
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
             r = _req.post(url, **kwargs)
@@ -816,7 +894,7 @@ class BankingRailConnector(ABC):
             _ctx.verify_mode = _ssl.CERT_NONE
             if mtls_cert:
                 _ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with _ur.urlopen(req, timeout=timeout, context=_ctx) as r:
+            with self._urllib_opener(_proxies, _ctx).open(req, timeout=timeout) as r:
                 return {
                     "status_code": r.status,
                     "ok": r.status < 400,
