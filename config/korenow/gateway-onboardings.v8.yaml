@@ -1,0 +1,47 @@
+# KoreNow v8 Gateway Onboardings — Live Bank Registrations
+# Source: owner instruction (Devin session, 2026-10-13) — "standardbank is
+#         live and so is investec why not onboard them".
+# Status: DECLARED records — descriptor registrations consistent with the
+#         POST /v8/gateway/onboard contract. Live rail enrollment remains a
+#         separate gated ceremony; enrolledToLiveRails stays false until
+#         that ceremony completes with owner signature.
+version: "8.0.0-omniverse"
+registryId: V8-GATEWAY-ONBOARDINGS-001
+mode: FAIL_CLOSED
+executionStage: DECLARATION_ONLY
+
+onboardings:
+  - gatewayId: "GW-V8-STANDARD-BANK-001"
+    institution: "Standard Bank of South Africa Limited"
+    bic: "SBZAZAJJ"
+    bankProfileRef: "config/banks/standard-bank.yaml"
+    jurisdiction:
+      country: "ZA"
+      regulator: "SARB"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+    rails:
+      - SWIFT
+      - RTGS
+      - EFT
+      - REAL_TIME
+    status: "ONBOARDED (declared)"
+    enrolledToLiveRails: false
+
+  - gatewayId: "GW-V8-INVESTEC-001"
+    institution: "Investec Bank Limited"
+    bic: "IVESZAJJ"
+    bankProfileRef: "config/banks/investec.yaml"
+    jurisdiction:
+      country: "ZA"
+      regulator: "SARB"
+      complianceLevel: "TIER_1_INSTITUTIONAL"
+    rails:
+      - SWIFT
+      - RTGS
+      - EFT
+      - REAL_TIME
+    status: "ONBOARDED (declared)"
+    enrolledToLiveRails: false
+
+governance:
+  ceremony: "Live rail enrollment requires the standard gate (confirmation phrase + PNR preflight) and owner signature — these descriptors do not move money."

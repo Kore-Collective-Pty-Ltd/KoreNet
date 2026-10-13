@@ -42,6 +42,14 @@ builder.Services.AddHttpClient("WiseDirect", client =>
 });
 builder.Services.AddScoped<IWiseDirectService, WiseDirectService>();
 
+// v8.0.0-omniverse surface — spec provider (singleton: parses all declared
+// YAML specs at startup, fail-closed), shared LICK auth, and the real-rail
+// wiring services used by the /v8 controllers.
+builder.Services.AddSingleton<IKoreNowSpecProvider, KoreNowSpecProvider>();
+builder.Services.AddScoped<LickRequestAuth>();
+builder.Services.AddScoped<IV8ComplianceService, V8ComplianceService>();
+builder.Services.AddScoped<IV8GatewayRailsService, V8GatewayRailsService>();
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.ListenAnyIP(8080, listenOptions =>
@@ -76,6 +84,12 @@ app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 app.UseAuthorization();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
+// Codex AI Smart Dashboard — service-served page under wwwroot/v8.
+app.MapGet("/v8/dashboard", () => Results.Redirect("/v8/dashboard.html"));
+
 app.MapControllers();
 app.MapGrpcReflectionService();
 app.MapGrpcService<KoreNowGrpcService>();
