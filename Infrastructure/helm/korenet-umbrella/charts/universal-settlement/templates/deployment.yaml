@@ -158,6 +158,14 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            - name: SwiftGpi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: swift-gpi-api-key
+                  optional: true
+            - name: SwiftGpi__ApiUrl
+              value: "https://api.swift.com/swift-apitracker-frontend/v1"
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt
