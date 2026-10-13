@@ -3404,6 +3404,23 @@ def create_app(
         history = rail_dispatcher.get_dispatch_history()
         return {"total": len(history), "history": history}
 
+    # Rail dispatch POSTs (RTGS/PASA/SWIFT) — real bank-side instructions,
+    # so they sit behind the payment:create permission like /api/v1/payments.
+    # GETs in rails_router shadow the inline handlers above (same shape).
+    from korenet_infrastructure.api.rails_router import (
+        rails_router,
+        swift_pacs_router,
+    )
+
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+
     # ── System health ────────────────────────────────────────────
 
     @app.get("/api/v1/health", response_model=HealthResponse, tags=["System"])
