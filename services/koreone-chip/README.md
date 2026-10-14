@@ -142,7 +142,47 @@ Boundary utilities:
 
 ---
 
-## Scoped SQL migration and rollout
+## SQL-only fixed-target deployment
+
+The current deployment path is
+[`RB-KOREONE-CHIP-ROLLOUT-001`](../../config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml),
+implemented by [`rb_koreone_chip_rollout_001.py`](../../Scripts/rb_koreone_chip_rollout_001.py)
+and [`koreone_chip_sql_server.py`](../../Scripts/koreone_chip_sql_server.py).
+It targets only `default/koreone-chip` and the canonical SQL Server `KoreNetProd`
+database. It never imports retired migration code, installs a legacy database
+reader, reads a legacy database, changes KoreNow, or alters identities/secrets.
+
+The executor registration and go-live target mapping use the same fixed runbook ID.
+Both controller images must contain these changes before live proposals can use
+the new path. Repository registration is not proof of live availability.
+The scoped executor candidate adds only the SQL Server helper/handler and their
+artifacts; it no longer installs the added `psycopg` dependency. Its inherited
+shared runtime can contain pre-existing components for unrelated runbooks; this
+change does not claim to migrate the entire shared executor.
+
+The default operation is a read-only preflight. Execution validates exact schema
+artifact hashes and a rollback digest attested by a Ready chip pod. `schemaOnly`
+prepares the additive SQL schema without changing the application image.
+No existing event rows are transformed, deleted or copied. Existing source-history
+migration is a separate prerequisite: an empty SQL store blocks cutover unless
+the operator explicitly includes `allowEmptyStore` in both signed parameters and
+execution intent. It is never enabled implicitly.
+
+Image rollout changes only the container image using compare-and-set, preserves
+the existing identity/environment/replica settings, verifies all rollout replicas,
+and reconciles observed state before rollback. Additive SQL objects are retained
+after application rollback. Deployment health does not prove ledger/mesh consumer
+application or a bank acknowledgement.
+
+Offline validation:
+
+```powershell
+python -m pytest tests\test_koreone_chip_rollout_runbook.py
+npm --prefix Tools\runbook-executor run typecheck
+npm --prefix Tools\mcp-golive-server test
+```
+
+## Historical combined prototype (not the deployment path)
 
 [`RB-KOREONE-CHIP-SQL-SYNC-001`](../../config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml)
 packages the two exact-hash SQL migrations, optional PostgreSQL chip-event import,

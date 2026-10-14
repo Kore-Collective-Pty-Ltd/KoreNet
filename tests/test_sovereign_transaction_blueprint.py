@@ -1,13 +1,19 @@
 import hashlib
+import json
+import secrets
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
 from korenet_infrastructure.sovereign.transaction_blueprint import (
     STAGES,
+    LickEvidenceAudit,
+    LickReceiptVerifier,
     TransactionBlueprintVerifier,
     canonical_receipt,
+    build_lick_blueprint_verifier,
 )
+from korenet_infrastructure.sovereign._evidence import canonical_sha256, lick_sign
 
 
 NOW = datetime(2026, 10, 13, 12, tzinfo=timezone.utc)
@@ -207,3 +213,125 @@ def test_notification_failure_does_not_suppress_bus_event():
     with pytest.raises(RuntimeError, match="NOTIFICATION_DELIVERY_FAILED"):
         evaluate(engine, [])
     assert len(errors) == 1
+
+
+def signed_evidence(key):
+    receipts = evidence()
+    for receipt in receipts:
+        payload = json.loads(canonical_receipt(receipt))
+        receipt["signature"] = lick_sign(key, canonical_sha256(payload), payload)
+    return receipts
+
+
+def test_real_lick_signatures_and_durable_audit_adapter(tmp_path):
+    key = secrets.token_bytes(32)
+    lookups = []
+
+    def resolve(tenant):
+        lookups.append(tenant)
+        return key
+
+    engine, _, errors, notifications = verifier()
+    engine.verify_signature = LickReceiptVerifier(resolve)
+    engine.emit_audit = LickEvidenceAudit(resolve, tmp_path)
+    result = evaluate(engine, signed_evidence(key))
+    assert result["status"] == "PASS" and not errors and not notifications
+    assert lookups == ["fixture-tenant"] * 8
+    packs = list(tmp_path.rglob("*.json"))
+    assert len(packs) == 1
+    pack = json.loads(packs[0].read_text(encoding="utf-8"))
+    payload = pack["evidence"]
+    assert payload["executionAuthorized"] is False
+    assert payload["scopeSha256"] == result["scopeSha256"]
+    assert [item["verifiedEvidenceSha256"] for item in payload["findings"]] == [item["evidenceSha256"] for item in signed_evidence(key)]
+    assert canonical_sha256(payload) == pack["canonical_sha256"]
+    assert lick_sign(key, pack["canonical_sha256"], payload) == pack["lick_signature_hex"]
+    assert key.hex() not in packs[0].read_text(encoding="utf-8")
+
+
+def test_real_lick_wrong_tenant_key_cannot_verify():
+    receipts = signed_evidence(secrets.token_bytes(32))
+    engine, *_ = verifier()
+    engine.verify_signature = LickReceiptVerifier(lambda tenant: secrets.token_bytes(32))
+    result = evaluate(engine, receipts)
+    assert result["status"] == "FAIL"
+    assert "SIGNATURE_NOT_VERIFIED" in result["findings"][0]["reasons"]
+
+
+def test_real_lick_tampering_fails_even_when_digest_is_recomputed():
+    key = secrets.token_bytes(32)
+    receipts = signed_evidence(key)
+    receipts[0]["receiptId"] = "tampered"
+    receipts[0]["evidenceSha256"] = hashlib.sha256(canonical_receipt(receipts[0])).hexdigest()
+    engine, *_ = verifier()
+    engine.verify_signature = LickReceiptVerifier(lambda tenant: key)
+    result = evaluate(engine, receipts)
+    assert result["status"] == "FAIL"
+    assert "SIGNATURE_NOT_VERIFIED" in result["findings"][0]["reasons"]
+
+
+@pytest.mark.parametrize("key", [b"", None, "not-key-bytes", secrets.token_bytes(16)])
+def test_lick_adapter_rejects_missing_or_weak_keys(key):
+    receipt = evidence()[0]
+    adapter = LickReceiptVerifier(lambda tenant: key)
+    with pytest.raises(ValueError, match="tenant-scoped LICK key"):
+        adapter(canonical_receipt(receipt), "0" * 64, "fixture-tenant")
+
+
+def test_lick_adapter_scope_mismatch_never_resolves_another_tenants_key():
+    def forbidden(tenant):
+        pytest.fail("Mismatched tenant must not reach key resolution")
+
+    adapter = LickReceiptVerifier(forbidden)
+    assert adapter(canonical_receipt(evidence()[0]), "0" * 64, "different-tenant") is False
+
+
+def test_evidence_auditor_requires_explicit_directory_and_propagates_write_failure(tmp_path, monkeypatch):
+    from pathlib import Path
+    import korenet_infrastructure.sovereign.transaction_blueprint as blueprint
+
+    with pytest.raises(ValueError):
+        LickEvidenceAudit(lambda tenant: secrets.token_bytes(32), Path("relative"))
+
+    def unavailable(*args):
+        raise OSError("private filesystem information")
+
+    monkeypatch.setattr(blueprint, "seal_phase", unavailable)
+    engine, _, errors, notifications = verifier()
+    engine.emit_audit = LickEvidenceAudit(lambda tenant: secrets.token_bytes(32), tmp_path)
+    result = evaluate(engine, evidence())
+    assert result["status"] == "FAIL" and result["auditStatus"] == "FAILED"
+    assert len(errors) == len(notifications) == 1
+    assert "private filesystem" not in str((result, errors, notifications))
+
+
+def test_composed_verifier_binds_audit_to_transaction_without_exposing_identifier(tmp_path):
+    key = secrets.token_bytes(32)
+    errors, notifications = [], []
+    engine = build_lick_blueprint_verifier(
+        resolve_tenant_key=lambda tenant: key,
+        evidence_root=tmp_path,
+        publish_error=lambda topic, report: errors.append(report),
+        notify=notifications.append,
+        max_age_seconds=60,
+    )
+    first = evaluate(engine, signed_evidence(key))
+    second_receipts = evidence()
+    for receipt in second_receipts:
+        receipt["transactionId"] = "different-fixture-transaction"
+        canonical = canonical_receipt(receipt)
+        receipt["evidenceSha256"] = hashlib.sha256(canonical).hexdigest()
+        payload = json.loads(canonical)
+        receipt["signature"] = lick_sign(key, canonical_sha256(payload), payload)
+    second = evaluate(engine, second_receipts, transaction_id="different-fixture-transaction")
+    assert first["status"] == second["status"] == "PASS"
+    assert first["scopeSha256"] != second["scopeSha256"]
+    assert len(list(tmp_path.rglob("*.json"))) == 2
+    assert "different-fixture-transaction" not in json.dumps(second)
+    assert not errors and not notifications
+
+
+def test_failed_receipt_cannot_be_presented_as_verified_hash():
+    engine, *_ = verifier(signature=lambda *args: False)
+    result = evaluate(engine, evidence())
+    assert all(item["verifiedEvidenceSha256"] is None for item in result["findings"])

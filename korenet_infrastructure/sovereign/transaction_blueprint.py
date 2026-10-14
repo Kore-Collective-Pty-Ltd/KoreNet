@@ -3,11 +3,20 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
 import logging
 import re
 from datetime import datetime, timezone
 from typing import Callable, Mapping, Sequence
+from pathlib import Path
+
+from korenet_infrastructure.sovereign._evidence import (
+    canonical_json,
+    canonical_sha256,
+    lick_sign,
+    seal_phase,
+)
 
 
 STAGES = ("admit", "approve", "screen", "settle", "post", "visible", "attest")
@@ -34,6 +43,55 @@ def canonical_receipt(receipt: Mapping) -> bytes:
         ensure_ascii=True,
         allow_nan=False,
     ).encode("utf-8")
+
+
+class LickReceiptVerifier:
+    """Verify the existing LICK envelope using a host-provided tenant key resolver."""
+
+    def __init__(self, resolve_tenant_key: Callable[[str], bytes]):
+        if not callable(resolve_tenant_key):
+            raise ValueError("A trusted tenant key resolver is required")
+        self.resolve_tenant_key = resolve_tenant_key
+
+    def __call__(self, canonical: bytes, signature: str, tenant_id: str) -> bool:
+        if not isinstance(signature, str) or not re.fullmatch("[0-9a-f]{64}", signature):
+            return False
+        payload = json.loads(canonical)
+        if not isinstance(payload, dict) or set(payload) != set(FIELDS):
+            return False
+        if payload["tenantId"] != tenant_id:
+            return False
+        if canonical_json(payload).encode("utf-8") != canonical:
+            return False
+        key = self.resolve_tenant_key(tenant_id)
+        if not isinstance(key, bytes) or len(key) < 32:
+            raise ValueError("A tenant-scoped LICK key of at least 32 bytes is required")
+        expected = lick_sign(key, canonical_sha256(payload), payload)
+        return hmac.compare_digest(expected, signature)
+
+
+class LickEvidenceAudit:
+    """Seal verifier results into an explicitly configured evidence directory."""
+
+    def __init__(self, resolve_tenant_key: Callable[[str], bytes], evidence_root: Path):
+        if not callable(resolve_tenant_key):
+            raise ValueError("A trusted tenant key resolver is required")
+        if not isinstance(evidence_root, Path) or not evidence_root.is_absolute():
+            raise ValueError("An explicit absolute evidence directory is required")
+        self.resolve_tenant_key = resolve_tenant_key
+        self.evidence_root = evidence_root
+
+    def __call__(self, report: Mapping) -> dict:
+        tenant_id = report["tenantId"]
+        if not isinstance(tenant_id, str) or not tenant_id.strip():
+            raise ValueError("A tenant-scoped audit report is required")
+        key = self.resolve_tenant_key(tenant_id)
+        if not isinstance(key, bytes) or len(key) < 32:
+            raise ValueError("A tenant-scoped LICK key of at least 32 bytes is required")
+        namespace = hashlib.sha256(tenant_id.encode("utf-8")).hexdigest()
+        return seal_phase(
+            key, self.evidence_root / namespace, "transaction-blueprint", dict(report)
+        )
 
 
 class TransactionBlueprintVerifier:
@@ -159,6 +217,7 @@ class TransactionBlueprintVerifier:
                     "stage": stage,
                     "status": "FAIL" if reasons else "PASS",
                     "reasons": reasons,
+                    "verifiedEvidenceSha256": receipt["evidenceSha256"] if not reasons else None,
                 }
             )
         if len(receipts) != len(STAGES):
@@ -168,6 +227,12 @@ class TransactionBlueprintVerifier:
             "correlationId": correlation_id,
             "causationId": causation_id,
             "tenantId": tenant_id,
+            "scopeSha256": canonical_sha256({
+                "tenantId": tenant_id,
+                "transactionId": transaction_id,
+                "correlationId": correlation_id,
+                "causationId": causation_id,
+            }),
             "timestampUtc": now.isoformat(),
             "source": "sovereign-transaction-blueprint",
             "status": "PASS" if chain_valid else "FAIL",
@@ -208,3 +273,17 @@ class TransactionBlueprintVerifier:
                 )
                 raise RuntimeError("; ".join(delivery_errors)) from None
         return report
+
+
+def build_lick_blueprint_verifier(
+    *, resolve_tenant_key: Callable[[str], bytes], evidence_root: Path,
+    publish_error: Callable, notify: Callable, max_age_seconds: int,
+) -> TransactionBlueprintVerifier:
+    """Compose cryptographic adapters; production transports remain host-owned."""
+    return TransactionBlueprintVerifier(
+        verify_signature=LickReceiptVerifier(resolve_tenant_key),
+        emit_audit=LickEvidenceAudit(resolve_tenant_key, evidence_root),
+        publish_error=publish_error,
+        notify=notify,
+        max_age_seconds=max_age_seconds,
+    )

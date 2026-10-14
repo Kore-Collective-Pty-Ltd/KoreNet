@@ -746,7 +746,9 @@ async def _run_with_retry(fn, *, attempts: int = 4):
 
     for attempt in range(attempts):
         try:
-            return fn()
+            # pyodbc is synchronous — run blocking work off the event loop so
+            # health probes keep responding while SQL waits on contention.
+            return await asyncio.to_thread(fn)
         except Exception as exc:
             if attempt == attempts - 1 or not _is_transient(exc):
                 raise
@@ -872,7 +874,9 @@ class _AsyncSqlConn:
         return _AsyncTxn(self)
 
     async def close(self) -> None:
-        self._conn.close()
+        import asyncio
+
+        await asyncio.to_thread(self._conn.close)
 
 
 class _AsyncTxn:
@@ -886,11 +890,13 @@ class _AsyncTxn:
         return self._wrapper
 
     async def __aexit__(self, exc_type, exc, tb):
+        import asyncio
+
         self._wrapper._tx_depth = max(0, self._wrapper._tx_depth - 1)
         if exc_type is None:
-            self._wrapper._conn.commit()
+            await asyncio.to_thread(self._wrapper._conn.commit)
         else:
-            self._wrapper._conn.rollback()
+            await asyncio.to_thread(self._wrapper._conn.rollback)
         return False
 
 

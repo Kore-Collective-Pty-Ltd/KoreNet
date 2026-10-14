@@ -516,6 +516,7 @@ const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
 const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
+const KOREONE_CHIP_ROLLOUT_RUNBOOK_ID = 'RB-KOREONE-CHIP-ROLLOUT-001';
 const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
@@ -8034,6 +8035,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
   },
   {
+    runbookId: KOREONE_CHIP_ROLLOUT_RUNBOOK_ID,
+    title: 'Fixed-target SQL-only KoreOne Chip Schema and Image Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREONE_CHIP_ROLLOUT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['image', 'rollbackImage', 'migrationSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'schemaOnly', 'allowEmptyStore', 'proposedStrategy', 'proposedHealthTimeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Fixed default/koreone-chip target and SQL Server only. Exact-hash additive schema preparation, Ready-pod rollback attestation, image compare-and-set and health-gated rollback. No legacy database driver, retired script import, arbitrary target, role/secret change or financial execution. Empty SQL history requires explicit signed intent before cutover.',
+  },
+  {
     runbookId: KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID,
     title: 'Scoped KoreOne Chip SQL Migration and Ledger Mesh Evidence Rollout',
     registered: true,
@@ -14728,6 +14751,18 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
+      }
+    } else if (runbookId === KOREONE_CHIP_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koreone_chip_rollout_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; inspect SQL schema, source-history readiness and observed image before retry.`);
       }
     } else if (runbookId === KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(

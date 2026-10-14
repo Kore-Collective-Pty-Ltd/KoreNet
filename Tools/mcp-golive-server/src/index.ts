@@ -95,20 +95,7 @@ const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
 // that owns that exact target. The executor rejects any runbookId that is not
 // registered with a dispatcher, so proposals MUST reference an id from this
 // map; unmapped targets produce a non-executable proposal.
-const REGISTERED_ROLLOUT_RUNBOOKS: Record<string, { runbookId: string; requestedAction: string }> = {
-  'default/korenet-korenet-api': {
-    runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
-    requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
-  },
-  'default/korenet-infrastructure-fastapi': {
-    runbookId: 'RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001',
-    requestedAction: 'DEPLOY_DEFAULT_KORENET_INFRASTRUCTURE_FASTAPI',
-  },
-  'korenet/korenet-akskoreneet-korenet-api': {
-    runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
-    requestedAction: 'DEPLOY_KORENET_API',
-  },
-};
+import { REGISTERED_ROLLOUT_RUNBOOKS } from './registeredRolloutRunbooks';
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
@@ -739,10 +726,32 @@ function createMcpServer(): McpServer {
           };
         }
         const runbookId = registered.runbookId;
+        if (registered.maximumHealthTimeoutSeconds && timeout > registered.maximumHealthTimeoutSeconds) {
+          throw new Error('Requested health timeout exceeds the registered target rollback budget');
+        }
+        let rollbackImage =
+          '<required: immutable digest of the currently-running image, attested by a Ready pod imageID>';
+        if (registered.migrationSha256) {
+          const baseline = filterDeploymentsByService(
+            await listDeploymentRecords(
+              `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`, correlationId
+            ), service
+          ).filter((deployment) => deployment.namespace === ns);
+          const imagePattern = /^korenetsacr\.azurecr\.io\/koreone-chip@sha256:[a-f0-9]{64}$/;
+          if (baseline.length !== 1 || !evaluateHealthGate(baseline[0]).healthy
+            || typeof baseline[0].image !== 'string' || !imagePattern.test(baseline[0].image)
+            || !imagePattern.test(image)) {
+            throw new Error('Chip proposal requires exact immutable target and healthy rollback baseline images');
+          }
+          rollbackImage = baseline[0].image;
+        }
         const parameters = {
           image,
-          rollbackImage:
-            '<required: immutable digest of the currently-running image, attested by a Ready pod imageID>',
+          ...(registered.migrationSha256 ? {
+            migrationSha256: [...registered.migrationSha256],
+            allowEmptyStore: false,
+          } : {}),
+          rollbackImage,
           executionIntentObject: {
             runbookId,
             requestedAction: registered.requestedAction,

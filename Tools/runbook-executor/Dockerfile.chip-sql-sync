@@ -10,18 +10,16 @@ COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
 FROM ${EXECUTOR_BASE_IMAGE}
-USER root
 WORKDIR /app
-COPY Tools/runbook-executor/runtime/chip-sql-sync-requirements.txt ./runtime/chip-sql-sync-requirements.txt
-RUN python -m pip install --no-cache-dir --break-system-packages -r ./runtime/chip-sql-sync-requirements.txt
 COPY --from=controller-build /app/dist/ ./dist/
 COPY --from=controller-build /app/node_modules/ ./node_modules/
 COPY --from=controller-build /app/package.json /app/package-lock.json ./
-COPY Scripts/chip_sql_migration.py Scripts/rb_koreone_chip_sql_sync_001.py ./Scripts/
+COPY Scripts/koreone_chip_sql_server.py Scripts/rb_koreone_chip_rollout_001.py ./Scripts/
 COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/
-COPY config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml ./config/runbooks/
-ENV RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC=false
+COPY config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml ./config/runbooks/
+ENV RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC=true
+ENV RUNBOOK_DISABLE_KOREONE_CHIP_ROLLOUT=false
 LABEL korenet.candidate=true \
       korenet.scope="chip-sql-sync-executor-activation" \
-      korenet.enabled-runbook="RB-KOREONE-CHIP-SQL-SYNC-001"
+      korenet.enabled-runbook="RB-KOREONE-CHIP-ROLLOUT-001"
 USER mcpuser
