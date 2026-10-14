@@ -1,0 +1,56 @@
+runbookId: RB-IBUTHO-TAIL-R1B-001
+version: "1.0.0"
+status: ARMED-AWAITING-PHRASE
+title: Ibutho Defence R1B Tail Leg — SAMOS RTGS Instruction
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-TAIL-R1B-001"
+ownerInstruction: "EXECUTE TAIL PENDING OWNER" (2026-10-14)
+script: Scripts/rb_ibutho_tail_r1b_samos_001.py
+parentRunbook: RB-ALLOC193-IBUTHO-SAMOS-001
+relatedEvidence: deployments/sovereign_evidence/IBUTHO-LEG2D-DUPLICATE-EVIDENCE-PACK.md
+
+contract:
+  movesMoney: true             # live SAMOS RTGS submission — R1,000,000,000 ZAR
+  setsCustomerVisible: true
+  idempotent: false            # single-shot; correlationId + bankLegId unique per run
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: false     # RTGS settlement is irrevocable once dispatched
+  sandboxTestExecuted: false
+
+instruction:
+  allocation: ALLOC-193-TAIL
+  directiveContext: "Completes 2xR500B + R100B + R1B = R1.101T (tail leg was never instructed)"
+  bankLegIdPattern: "BANK-LEG-2E-IBUTHO-<utc-timestamp>"
+  koreId: KORE-IBUTHO-DEFENCE-TECH-ZAR-TAIL-2E
+  amount: 1000000000
+  currency: ZAR
+  rail: RTGS_SAMOS
+  endpoint: /api/v1/samos/submit
+  beneficiary: Ibutho Defence Technology Pty Ltd (2025/482395/07)
+  receivingBank: Standard Bank of South Africa Limited
+  receivingBic: SBZAZAJJ
+  receivingAccount: "420929371"
+  receivingBranch: "008105"
+  fundingNostro: INVESTEC-NOSTRO-MARJORIE-20B / 50023258486 (IVESZAJJ)
+  nostroVault: kcsa_vault
+  trustedLink: PAIR-STA-97051892 (owner-attested 2026-09-26)
+
+gates:
+  - confirmation phrase (exact match, supplied by owner)
+  - PNR preflight: state=Armed AND killSwitchArmed=false
+  - trusted link PAIR-STA-97051892 present
+  - operator JWT (KORENET_PROD_TOKEN / JWT_BEARER / SENTINEL_BEARER / KORENET_SIGNING_KEY)
+
+postExecution:
+  - evidence pack sealed to deployments/sovereign_evidence/ibutho-tail-r1b-samos-<corr>.json
+  - RTN POSTING_ACCEPTED / CREDIT_EVIDENCE ACKs project into finality.payment_finality
+    via RtnFinalityProjectionService (deployed 65830a0f84-finality)
+  - resync sweeps pick up the instruction row (payments.payment_instructions sweep)
+
+preconditions:
+  - ACE Global remains held for round 2 — unrelated, untouched
+  - overshoot disposition of the two R500B LEG-2D rows remains OVERSHOOT-PENDING-OWNER
+    (this runbook does NOT touch them)

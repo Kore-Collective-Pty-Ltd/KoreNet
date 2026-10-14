@@ -5,7 +5,10 @@
 			"label": "sentinel-scan-gpgv-cleanup",
 			"type": "process",
 			"command": "C:/Program Files/nodejs/node.exe",
-			"args": ["C:/Users/BryanMaiden/AppData/Local/Temp/scan-sentinel-scriptfix.cjs", "--gpgv-clean"],
+			"args": [
+				"C:/Users/BryanMaiden/AppData/Local/Temp/scan-sentinel-scriptfix.cjs",
+				"--gpgv-clean"
+			],
 			"problemMatcher": []
 		},
 		{
@@ -4470,6 +4473,15 @@
 			"command": "& { $ErrorActionPreference='Stop'; Get-CimInstance Win32_Process | Where-Object { $_.Name -eq 'gh.exe' -and $_.CommandLine -match 'run\\s+watch\\s+35334668218(?:\\s|$)' } | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction Stop }; Write-Output 'Local watcher stopped; remote workflow unchanged' }",
 			"isBackground": false,
 			"problemMatcher": []
+		},
+		{
+			"label": "verify-messaging-gpi-escrow-remediation",
+			"type": "shell",
+			"command": "& 'C:/Program Files/dotnet/dotnet.exe' test KoreNet.API.Tests/KoreNet.API.Tests.csproj --no-restore --filter 'FullyQualifiedName~EscrowEvidenceTests' -m:1 -v:minimal --tl:off --logger 'trx;LogFileName=escrow-gpi-remediation.trx' --results-directory C:/Temp/korenet-messaging-remediation",
+			"isBackground": false,
+			"problemMatcher": [
+				"$msCompile"
+			]
 		}
 	],
 	"inputs": [

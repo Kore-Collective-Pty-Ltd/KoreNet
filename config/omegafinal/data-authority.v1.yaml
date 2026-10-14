@@ -53,9 +53,9 @@ domains:
     owner: OWNER_REQUIRED
   - domain: KSSCP_REGISTRY
     dataClass: CONFIGURATION
-    currentAuthority: "POSTGRESQL:korenetprog"  # ksscp.registryStore=postgres
+    currentAuthority: "SQL:korenet-sql"      # ksscp.registryStore defaults sqlserver; postgres provider rejected at startup (RegistryFactories.cs:50)
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true
+    migrationRequired: true                   # data-parity evidence pending DC9 reproof
     owner: OWNER_REQUIRED
   # Specialist workloads — approved architecture keeps these off SQL (A6)
   - domain: EVIDENCE_VAULT
