@@ -546,23 +546,41 @@ _STORE: Optional[LearnerStore] = None
 
 def _build_store() -> LearnerStore:
     if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
-        raise RuntimeError("legacy PostgreSQL connection configuration is not supported")
-    provider = os.environ.get("KOREACADEMY_DB_PROVIDER",
-                              os.environ.get("KORENET_DB_PROVIDER", "mssql")).strip().lower()
+        raise RuntimeError(
+            "legacy PostgreSQL connection configuration is not supported"
+        )
+    provider = (
+        os.environ.get(
+            "KOREACADEMY_DB_PROVIDER", os.environ.get("KORENET_DB_PROVIDER", "mssql")
+        )
+        .strip()
+        .lower()
+    )
     if provider not in ("mssql", "sqlserver", "azuresql"):
         raise RuntimeError("KoreAcademy production persistence requires MSSQL")
-    connection = next((value for value in (
-        os.environ.get("KOREACADEMY_SQL_CONNECTION_STRING"),
-        os.environ.get("KORENET_SQL_CONNECTION_STRING"),
-    ) if value and value.strip()), None)
+    connection = next(
+        (
+            value
+            for value in (
+                os.environ.get("KOREACADEMY_SQL_CONNECTION_STRING"),
+                os.environ.get("KORENET_SQL_CONNECTION_STRING"),
+            )
+            if value and value.strip()
+        ),
+        None,
+    )
     if connection:
         from mssql_store import MssqlLearnerStore
 
         return MssqlLearnerStore(connection)
-    if (os.environ.get("KUBERNETES_SERVICE_HOST")
-            or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
-            or os.environ.get("KORENET_PG_CONNECTION_STRING")):
-        raise RuntimeError("MSSQL connection not configured; production cannot use volatile or legacy storage")
+    if (
+        os.environ.get("KUBERNETES_SERVICE_HOST")
+        or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
+        or os.environ.get("KORENET_PG_CONNECTION_STRING")
+    ):
+        raise RuntimeError(
+            "MSSQL connection not configured; production cannot use volatile or legacy storage"
+        )
     return LearnerStore()
 
 
