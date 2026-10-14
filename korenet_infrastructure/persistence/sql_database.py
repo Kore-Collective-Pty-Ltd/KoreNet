@@ -303,10 +303,82 @@ class KoreNetSqlDatabase:
         finally:
             conn.close()
 
+    _INDEX_TARGET_RE = re.compile(
+        r"CREATE\s+(?:UNIQUE\s+)?(?:CLUSTERED\s+|NONCLUSTERED\s+)?INDEX\s+\S+\s+ON\s+"
+        r"(?:\{s\}\.)?(?:\w+\.)?\[?(\w+)\]?\s*\(([^)]+)\)",
+        re.IGNORECASE,
+    )
+
+    @classmethod
+    def _index_target_columns(cls, schema_ddl: str) -> set:
+        # (table, column) pairs the schema DDL creates indexes over. Only these
+        # columns can trip error 1919, so drift-shrinking is scoped to them.
+        targets = set()
+        for match in cls._INDEX_TARGET_RE.finditer(schema_ddl):
+            table = match.group(1).lower()
+            for raw_col in match.group(2).split(","):
+                col = raw_col.strip().strip("[]").split()[0] if raw_col.strip() else ""
+                if col:
+                    targets.add((table, col.lower()))
+        return targets
+
+    def _shrink_drifted_max_columns(self, schema_ddl: str) -> None:
+        # Drift compat: pre-existing tables may carry NVARCHAR(MAX) where the
+        # canonical DDL declares NVARCHAR(255) (PG-port artifact). MAX columns
+        # cannot be index keys (error 1919). Scope the pass to the columns the
+        # DDL actually indexes, and run it on its own autocommit connection so
+        # progress survives a later deadlocked DDL retry. Never blocks init.
+        targets = self._index_target_columns(schema_ddl)
+        if not targets:
+            return
+        try:
+            from korenet_infrastructure.persistence.sync_ledger_schema import (
+                pyodbc_connect,
+            )
+
+            conn = pyodbc_connect(self._connection_string)
+            conn.autocommit = True
+            try:
+                cur = conn.cursor()
+                cur.execute("SET DEADLOCK_PRIORITY LOW")
+                cur.execute(
+                    """SELECT t.name, c.name, c.is_nullable
+                       FROM sys.tables t
+                       JOIN sys.columns c ON c.object_id = t.object_id
+                       JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+                       WHERE SCHEMA_NAME(t.schema_id) = ? AND ty.name = 'nvarchar'
+                         AND c.max_length = -1""",
+                    (self._schema,),
+                )
+                for table_name, column_name, nullable in cur.fetchall():
+                    if column_name.lower() in _MAX_COLUMN_ALLOWLIST:
+                        continue
+                    if (table_name.lower(), column_name.lower()) not in targets:
+                        continue
+                    null_clause = "NULL" if nullable else "NOT NULL"
+                    try:
+                        cur.execute(
+                            f"ALTER TABLE {self._schema}.[{table_name}] "
+                            f"ALTER COLUMN [{column_name}] NVARCHAR(255) {null_clause}"
+                        )
+                    except Exception as shrink_error:
+                        logger.warning(
+                            "sql_database: could not shrink %s.%s.%s to NVARCHAR(255): %s",
+                            self._schema, table_name, column_name, shrink_error,
+                        )
+            finally:
+                conn.close()
+        except Exception as compat_error:
+            logger.warning(
+                "sql_database: MAX-column drift pass skipped for %s: %s",
+                self._schema, compat_error,
+            )
+
     def _initialize_sql_schema(self) -> None:
         schema = self._get_schema_for_database()
         if not schema:
             return
+        self._shrink_drifted_max_columns(schema)
         with self._connect() as conn:
             cur = conn.cursor()
             # Single-flight across concurrent replicas / uvicorn workers: an
@@ -314,37 +386,11 @@ class KoreNetSqlDatabase:
             # cannot deadlock on the schema locks CREATE TABLE briefly takes.
             # It is released automatically at transaction end; waiters then run
             # the idempotent guarded CREATE batch as a fast no-op.
+            cur.execute("SET DEADLOCK_PRIORITY LOW")
             cur.execute(
                 "EXEC sp_getapplock @Resource=N'korenet_schema_init', "
                 "@LockMode=N'Exclusive', @LockOwner=N'Transaction', @LockTimeout=60000"
             )
-            # Drift compat: pre-existing tables may carry NVARCHAR(MAX) where the
-            # canonical DDL declares NVARCHAR(255) (PG-port artifact). MAX columns
-            # cannot be index keys (error 1919). Shrink every MAX nvarchar column
-            # in the schema except the columns the DDL intentionally declares MAX.
-            cur.execute(
-                """SELECT t.name, c.name, c.is_nullable
-                   FROM sys.tables t
-                   JOIN sys.columns c ON c.object_id = t.object_id
-                   JOIN sys.types ty ON c.user_type_id = ty.user_type_id
-                   WHERE SCHEMA_NAME(t.schema_id) = ? AND ty.name = 'nvarchar'
-                     AND c.max_length = -1""",
-                (self._schema,),
-            )
-            for table_name, column_name, nullable in cur.fetchall():
-                if column_name.lower() in _MAX_COLUMN_ALLOWLIST:
-                    continue
-                null_clause = "NULL" if nullable else "NOT NULL"
-                try:
-                    cur.execute(
-                        f"ALTER TABLE {self._schema}.[{table_name}] "
-                        f"ALTER COLUMN [{column_name}] NVARCHAR(255) {null_clause}"
-                    )
-                except Exception as shrink_error:
-                    logger.warning(
-                        "sql_database: could not shrink %s.%s.%s to NVARCHAR(255): %s",
-                        self._schema, table_name, column_name, shrink_error,
-                    )
             for stmt in schema.replace("{s}", self._schema).split(";"):
                 stmt = stmt.strip()
                 if stmt:

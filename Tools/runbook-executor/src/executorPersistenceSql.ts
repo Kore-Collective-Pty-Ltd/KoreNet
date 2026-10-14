@@ -277,6 +277,7 @@ export function executorSqlConfig(env: NodeJS.ProcessEnv): sql.config {
   if (user !== undefined || password !== undefined) {
     if (!user || !password) throw new Error('Executor SQL credentials must be complete');
   }
+  const authMode = (entries.get('authentication') ?? '').toLowerCase();
   const config: sql.config = {
     server: hostPort[0],
     port,
@@ -289,7 +290,25 @@ export function executorSqlConfig(env: NodeJS.ProcessEnv): sql.config {
     pool: { max: 4, min: 0, idleTimeoutMillis: 30000 },
     requestTimeout: 15000,
   };
-  if (user && password) {
+  if (authMode.includes('service principal')) {
+    const tenantId = entries.get('tenant id') ?? entries.get('tenantid') ?? env['AZURE_TENANT_ID'];
+    if (!user || !password || !tenantId) throw new Error('Executor SQL service-principal auth requires client id, secret and tenant');
+    config.authentication = {
+      type: 'azure-active-directory-service-principal-secret',
+      options: { clientId: user, clientSecret: password, tenantId },
+    };
+  } else if (authMode.includes('active directory password')) {
+    if (!user || !password) throw new Error('Executor SQL AD password auth requires user id and password');
+    config.authentication = {
+      type: 'azure-active-directory-password',
+      options: {
+        userName: user,
+        password,
+        clientId: entries.get('client id') ?? env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46',
+        tenantId: entries.get('tenant id') ?? env['AZURE_TENANT_ID'] ?? '',
+      },
+    };
+  } else if (user && password && !authMode) {
     config.user = user;
     config.password = password;
     config.authentication = { type: 'default', options: {} };
