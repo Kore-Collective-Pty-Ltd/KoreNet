@@ -177,7 +177,8 @@ def _split_sql_block(block: str) -> List[str]:
 def up() -> List[str]:
     schema = SCHEMA
     statements = _split_sql_block(_SCHEMA.format(schema=schema))
-    statements.append(f"""
+    statements.append(
+        f"""
         IF NOT EXISTS (SELECT 1 FROM {schema}.fabric_schema_migrations
                        WHERE migration_id = '{REVISION}')
         INSERT INTO {schema}.fabric_schema_migrations (migration_id, description)
@@ -185,7 +186,8 @@ def up() -> List[str]:
             '{REVISION}',
             '{DESCRIPTION.replace("'", "''")}'
         )
-        """.strip())
+        """.strip()
+    )
     return statements
 
 

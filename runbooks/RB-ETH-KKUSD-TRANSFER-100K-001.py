@@ -56,6 +56,7 @@ RAIL = "ERC20-MAINNET"
 
 DEFAULT_TREASURY = "0x438372206cE93F3D7A7E7eF9Eb1B635D14B43524"
 
+
 # Key Vault may store hex (64 chars) or base64-wrapped hex
 def _normalize_private_key(raw: str) -> str:
     import base64
@@ -152,7 +153,9 @@ def load_parameters() -> Dict[str, Any]:
     try:
         params = json.loads(raw) if raw.strip() else {}
     except json.JSONDecodeError as exc:
-        raise RunbookGateError(f"Invalid KORENET_RUNBOOK_PARAMETERS JSON: {exc}") from exc
+        raise RunbookGateError(
+            f"Invalid KORENET_RUNBOOK_PARAMETERS JSON: {exc}"
+        ) from exc
     if not isinstance(params, dict):
         raise RunbookGateError("KORENET_RUNBOOK_PARAMETERS must be a JSON object")
     return params
@@ -204,7 +207,9 @@ async def gate_pnr_preflight() -> None:
     import urllib.request
 
     headers = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get("SENTINEL_BEARER", "")
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
@@ -266,7 +271,9 @@ async def gate_balance(amount: Decimal, *, dry_run: bool) -> str:
         raise RunbookGateError("Cannot connect to Ethereum RPC")
 
     account = w3.eth.account.from_key(hot_key)
-    token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
+    token = w3.eth.contract(
+        address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI
+    )
     balance_raw = token.functions.balanceOf(account.address).call()
     balance = Decimal(balance_raw) / Decimal(10**KKUSD_DECIMALS)
     eth_balance = w3.eth.get_balance(account.address)
@@ -347,7 +354,9 @@ async def execute_transfer(
 
     w3 = Web3(Web3.HTTPProvider(ETH_RPC_URL))
     account = w3.eth.account.from_key(hot_key)
-    token = w3.eth.contract(address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI)
+    token = w3.eth.contract(
+        address=Web3.to_checksum_address(KKUSD_CONTRACT), abi=ERC20_ABI
+    )
 
     amount_raw = int(amount * Decimal(10**KKUSD_DECIMALS))
     dest = Web3.to_checksum_address(to_address)
