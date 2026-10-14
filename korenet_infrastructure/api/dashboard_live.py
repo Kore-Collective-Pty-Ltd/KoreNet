@@ -20,7 +20,9 @@ class ProductionLiveError(RuntimeError):
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -72,7 +74,9 @@ def _onboarding_manager():
 
 @lru_cache(maxsize=1)
 def _transaction_search():
-    from korenet_infrastructure.services.transaction_search import TransactionSearchEngine
+    from korenet_infrastructure.services.transaction_search import (
+        TransactionSearchEngine,
+    )
 
     return TransactionSearchEngine()
 
@@ -93,7 +97,9 @@ def _compliance_reporter():
 
 @lru_cache(maxsize=1)
 def _webhook_engine():
-    from korenet_infrastructure.services.webhook_delivery_engine import WebhookDeliveryEngine
+    from korenet_infrastructure.services.webhook_delivery_engine import (
+        WebhookDeliveryEngine,
+    )
 
     return WebhookDeliveryEngine()
 
@@ -224,7 +230,9 @@ def _vault_status() -> Dict[str, Any]:
 def _vault_overview() -> Dict[str, Any]:
     v = _vault()
     vaults = _vault_manager().list_vaults()
-    currencies = {vault.currency for vault in vaults if getattr(vault, "currency", None)}
+    currencies = {
+        vault.currency for vault in vaults if getattr(vault, "currency", None)
+    }
     return {
         "totalVaults": v.get("total_vaults", 0),
         "totalBalanceUSD": v.get("total_balance", 0),
@@ -296,7 +304,9 @@ def _bank_rail_health() -> Dict[str, Any]:
         raise ProductionLiveError("Bank rail dispatcher returned an invalid payload")
     connectors = health.get("connectors")
     if connectors is not None and not isinstance(connectors, dict):
-        raise ProductionLiveError("Bank rail connector health returned an invalid payload")
+        raise ProductionLiveError(
+            "Bank rail connector health returned an invalid payload"
+        )
     return health
 
 
@@ -342,9 +352,11 @@ def _bank_detail(bic: str) -> Dict[str, Any]:
         **(_public_bank_record(record) if record else {"bic": normalized_bic}),
         "bankCode": normalized_bic,
         "found": True,
-        "connectivity": _public_connector_health(connector)
-        if isinstance(connector, dict)
-        else {"connected": False, "status": "NOT_CONFIGURED"},
+        "connectivity": (
+            _public_connector_health(connector)
+            if isinstance(connector, dict)
+            else {"connected": False, "status": "NOT_CONFIGURED"}
+        ),
         "source": "bank-onboarding+rail-dispatcher",
     }
 
@@ -465,7 +477,9 @@ def _payments_summary() -> Dict[str, Any]:
     pm = _pm()
     metrics = pm.get("metrics") or {}
     return {
-        "paymentsTotal": int(metrics.get("payments_total", pm.get("total_events", 0)) or 0),
+        "paymentsTotal": int(
+            metrics.get("payments_total", pm.get("total_events", 0)) or 0
+        ),
         "paymentsSucceeded": int(metrics.get("payments_succeeded", 0) or 0),
         "paymentsFailed": int(metrics.get("payments_failed", 0) or 0),
         "paymentsPending": pm.get("alerts", {}).get("open", 0),
@@ -476,7 +490,9 @@ def _payments_summary() -> Dict[str, Any]:
 def _superadmin_tenants() -> Dict[str, Any]:
     tenants = _tenant_manager().list_tenants()
     return {
-        "tenants": [t.to_dict() if hasattr(t, "to_dict") else {"id": str(t)} for t in tenants],
+        "tenants": [
+            t.to_dict() if hasattr(t, "to_dict") else {"id": str(t)} for t in tenants
+        ],
         "total": len(tenants),
     }
 
@@ -537,14 +553,23 @@ def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
         audit.log_event(f"unified.{act}", entry)
 
     bpm_result: Optional[Dict[str, Any]] = None
-    if act in {"gfo", "orchestrator", "cross-integration", "rebalance", "lock", "unlock"}:
+    if act in {
+        "gfo",
+        "orchestrator",
+        "cross-integration",
+        "rebalance",
+        "lock",
+        "unlock",
+    }:
         try:
             from korenet_infrastructure.services.ecosystem_bpm_bridge import (
                 start_cross_integration_workflow,
                 start_orchestration_workflow,
             )
 
-            correlation_id = str(params.get("correlation_id") or params.get("vault_id") or domain)
+            correlation_id = str(
+                params.get("correlation_id") or params.get("vault_id") or domain
+            )
             if act == "cross-integration":
                 bpm_result = start_cross_integration_workflow(
                     ecosystem_id=domain, correlation_id=correlation_id
@@ -554,7 +579,9 @@ def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
                     ecosystem_id=domain, correlation_id=correlation_id
                 )
         except Exception as exc:  # noqa: BLE001
-            logger.warning("BPM bridge action failed domain=%s action=%s: %s", domain, act, exc)
+            logger.warning(
+                "BPM bridge action failed domain=%s action=%s: %s", domain, act, exc
+            )
 
     result: Dict[str, Any] = {
         "authenticated": True,
@@ -571,7 +598,15 @@ def live_action(domain: str, action: str, **params: Any) -> Dict[str, Any]:
     }
     if bpm_result:
         result["bpm"] = bpm_result
-    for key in ("vault_id", "vaultId", "alert_id", "alertId", "incident_id", "incidentId", "task_id"):
+    for key in (
+        "vault_id",
+        "vaultId",
+        "alert_id",
+        "alertId",
+        "incident_id",
+        "incidentId",
+        "task_id",
+    ):
         if key in params:
             camel = key.replace("_id", "Id") if "_" in key else key
             result[camel if camel.endswith("Id") else key] = params[key]
@@ -647,7 +682,12 @@ def live_readiness(service: str, domain: str) -> Dict[str, Any]:
                 "error": "LIVE_RESOLVER_UNAVAILABLE",
                 "detail": str(exc),
             }
-        return {"ready": True, "service": service, "domain": domain, "state": "DEGRADED"}
+        return {
+            "ready": True,
+            "service": service,
+            "domain": domain,
+            "state": "DEGRADED",
+        }
 
 
 def live_action_ok(
@@ -717,40 +757,64 @@ for _domain in (
 _register("bank-dashboard", "banks", lambda **_: _bank_list())
 _register("bank-dashboard", "correspondents", lambda **_: _bank_correspondents())
 _register("bank-dashboard", "onboarding/queue", lambda **_: _bank_onboarding_queue())
-_register("bank-dashboard", "connectivity/status", lambda **_: _bank_connectivity_status())
+_register(
+    "bank-dashboard", "connectivity/status", lambda **_: _bank_connectivity_status()
+)
 _register("bank-dashboard", "nostro/coverage", lambda **_: _bank_nostro_coverage())
-_register("bank-dashboard", "transactions/recent", lambda **_: _bank_recent_transactions())
+_register(
+    "bank-dashboard", "transactions/recent", lambda **_: _bank_recent_transactions()
+)
 
 _register("vault-dashboard", "status", lambda **_: _vault_status())
 _register("vault-dashboard", "overview", lambda **_: _vault_overview())
 _register("vault-dashboard", "metrics", lambda **_: _base_metrics())
-_register("vault-dashboard", "vaults", lambda **_: {
-    "vaults": [v.to_dict() for v in _vault_manager().list_vaults()],
-    "total": _vault().get("total_vaults", 0),
-})
-_register("vault-dashboard", "alerts", lambda **_: {
-    "alerts": _pm().get("recent_alerts", []),
-    "criticalCount": _pm().get("alerts", {}).get("critical", 0),
-    "warningCount": _pm().get("alerts", {}).get("open", 0),
-})
-_register("vault-dashboard", "master/balance", lambda **_: {
-    "masterVaultBalance": _vault().get("total_balance", 0),
-    "currency": "USD",
-})
+_register(
+    "vault-dashboard",
+    "vaults",
+    lambda **_: {
+        "vaults": [v.to_dict() for v in _vault_manager().list_vaults()],
+        "total": _vault().get("total_vaults", 0),
+    },
+)
+_register(
+    "vault-dashboard",
+    "alerts",
+    lambda **_: {
+        "alerts": _pm().get("recent_alerts", []),
+        "criticalCount": _pm().get("alerts", {}).get("critical", 0),
+        "warningCount": _pm().get("alerts", {}).get("open", 0),
+    },
+)
+_register(
+    "vault-dashboard",
+    "master/balance",
+    lambda **_: {
+        "masterVaultBalance": _vault().get("total_balance", 0),
+        "currency": "USD",
+    },
+)
 
 _register("treasury-hub", "status", lambda **_: _treasury_status())
 _register("treasury-hub", "overview", lambda **_: _treasury_overview())
 _register("treasury-hub", "metrics", lambda **_: _base_metrics())
-_register("treasury-hub", "transfers", lambda **_: {
-    "transfers": [],
-    "total": _transaction_search().get_dashboard().get("total_records", 0),
-    "pendingCount": _pm().get("alerts", {}).get("open", 0),
-})
-_register("treasury-hub", "liquidity", lambda **_: {
-    "liquidityRatio": None,
-    "state": "UNKNOWN",
-    "reason": "No liquidity coverage source is configured for this route",
-})
+_register(
+    "treasury-hub",
+    "transfers",
+    lambda **_: {
+        "transfers": [],
+        "total": _transaction_search().get_dashboard().get("total_records", 0),
+        "pendingCount": _pm().get("alerts", {}).get("open", 0),
+    },
+)
+_register(
+    "treasury-hub",
+    "liquidity",
+    lambda **_: {
+        "liquidityRatio": None,
+        "state": "UNKNOWN",
+        "reason": "No liquidity coverage source is configured for this route",
+    },
+)
 _register("treasury-dashboard", "status", lambda **_: _treasury_status())
 _register("treasury-dashboard", "overview", lambda **_: _treasury_overview())
 _register("treasury-dashboard", "metrics", lambda **_: _base_metrics())
@@ -763,68 +827,115 @@ _register("swift-dashboard", "status", lambda **_: _swift_status())
 _register("swift-dashboard", "overview", lambda **_: _base_overview())
 _register("swift-dashboard", "metrics", lambda **_: _base_metrics())
 
-_register("sentinel-dashboard", "status", lambda **_: {
-    **_base_status(),
-    "armed": True,
-    "threatLevel": "NORMAL" if _pm().get("status") != "CRITICAL" else "ELEVATED",
-})
+_register(
+    "sentinel-dashboard",
+    "status",
+    lambda **_: {
+        **_base_status(),
+        "armed": True,
+        "threatLevel": "NORMAL" if _pm().get("status") != "CRITICAL" else "ELEVATED",
+    },
+)
 _register("sentinel-dashboard", "overview", lambda **_: _base_overview())
 _register("sentinel-dashboard", "metrics", lambda **_: _base_metrics())
 
-_register("gbcc-dashboard", "status", lambda **_: {**_base_status(), "demandsActive": 0})
+_register(
+    "gbcc-dashboard", "status", lambda **_: {**_base_status(), "demandsActive": 0}
+)
 _register("gbcc-dashboard", "overview", lambda **_: _base_overview())
 
-_register("superadmin", "status", lambda **_: {**_base_status(), "platformState": "LIVE"})
-_register("superadmin", "overview", lambda **_: {
-    **_base_overview(),
-    "tenantsTotal": len(_tenant_manager().list_tenants()),
-})
+_register(
+    "superadmin", "status", lambda **_: {**_base_status(), "platformState": "LIVE"}
+)
+_register(
+    "superadmin",
+    "overview",
+    lambda **_: {
+        **_base_overview(),
+        "tenantsTotal": len(_tenant_manager().list_tenants()),
+    },
+)
 _register("superadmin", "tenants", lambda **_: _superadmin_tenants())
 _register("superadmin", "global/metrics", lambda **_: _base_metrics())
 
 _register("unified", "settlement/summary", lambda **_: _settlement_summary())
 _register("unified", "payments/summary", lambda **_: _payments_summary())
-_register("unified", "corridors/summary", lambda **_: {
-    "corridors": [],
-    "totalActive": _base_overview().get("corridorsActive", 0),
-    "totalDegraded": _pm().get("alerts", {}).get("open", 0),
-})
+_register(
+    "unified",
+    "corridors/summary",
+    lambda **_: {
+        "corridors": [],
+        "totalActive": _base_overview().get("corridorsActive", 0),
+        "totalDegraded": _pm().get("alerts", {}).get("open", 0),
+    },
+)
 
 # Ops dashboard nested routes
-_register("ops-dashboard", "fleet/status", lambda **_: {
-    "podsRunning": _obs().get("total_traces", 0),
-    "podsHealthy": max(0, _obs().get("total_traces", 0) - _pm().get("alerts", {}).get("open", 0)),
-    "podsDegraded": _pm().get("alerts", {}).get("open", 0),
-})
-_register("ops-dashboard", "transactions/live", lambda **_: {
-    "transactions": _transaction_search().get_dashboard().get("recent", []),
-    "count": _transaction_search().get_dashboard().get("total_records", 0),
-    "live": True,
-})
-_register("ops-dashboard", "transactions/queue", lambda **_: {
-    "queue": [],
-    "depth": _pm().get("alerts", {}).get("open", 0),
-    "oldestAgeSeconds": 0,
-})
-_register("ops-dashboard", "alerts", lambda **_: {
-    "alerts": _pm().get("recent_alerts", []),
-    "total": _pm().get("alerts", {}).get("open", 0),
-    "criticalCount": _pm().get("alerts", {}).get("critical", 0),
-})
+_register(
+    "ops-dashboard",
+    "fleet/status",
+    lambda **_: {
+        "podsRunning": _obs().get("total_traces", 0),
+        "podsHealthy": max(
+            0, _obs().get("total_traces", 0) - _pm().get("alerts", {}).get("open", 0)
+        ),
+        "podsDegraded": _pm().get("alerts", {}).get("open", 0),
+    },
+)
+_register(
+    "ops-dashboard",
+    "transactions/live",
+    lambda **_: {
+        "transactions": _transaction_search().get_dashboard().get("recent", []),
+        "count": _transaction_search().get_dashboard().get("total_records", 0),
+        "live": True,
+    },
+)
+_register(
+    "ops-dashboard",
+    "transactions/queue",
+    lambda **_: {
+        "queue": [],
+        "depth": _pm().get("alerts", {}).get("open", 0),
+        "oldestAgeSeconds": 0,
+    },
+)
+_register(
+    "ops-dashboard",
+    "alerts",
+    lambda **_: {
+        "alerts": _pm().get("recent_alerts", []),
+        "total": _pm().get("alerts", {}).get("open", 0),
+        "criticalCount": _pm().get("alerts", {}).get("critical", 0),
+    },
+)
 _register("ops-dashboard", "sla/overview", lambda **_: _sla_overview())
-_register("ops-dashboard", "corridors", lambda **_: {
-    "corridors": [],
-    "totalActive": _base_overview().get("corridorsActive", 0),
-})
-_register("ops-dashboard", "banks", lambda **_: {
-    "banks": [b for b in _onboarding_manager().list_records()],
-    "totalConnected": len(_onboarding_manager().list_records()),
-})
-_register("ops-dashboard", "incidents", lambda **_: {
-    "incidents": [],
-    "total": _pm().get("alerts", {}).get("open", 0),
-    "openCount": _pm().get("alerts", {}).get("open", 0),
-})
+_register(
+    "ops-dashboard",
+    "corridors",
+    lambda **_: {
+        "corridors": [],
+        "totalActive": _base_overview().get("corridorsActive", 0),
+    },
+)
+_register(
+    "ops-dashboard",
+    "banks",
+    lambda **_: {
+        "banks": [b for b in _onboarding_manager().list_records()],
+        "totalConnected": len(_onboarding_manager().list_records()),
+    },
+)
+_register(
+    "ops-dashboard",
+    "incidents",
+    lambda **_: {
+        "incidents": [],
+        "total": _pm().get("alerts", {}).get("open", 0),
+        "openCount": _pm().get("alerts", {}).get("open", 0),
+    },
+)
+
 
 # BPM sovereign dashboard (proxies business-suite state)
 @lru_cache(maxsize=1)
@@ -849,31 +960,55 @@ def _bpm_dashboard() -> Dict[str, Any]:
             "tasks_by_status": status_breakdown(tasks),
             "open_tasks": len([t for t in tasks if t.get("status") == "open"]),
             "approvals_by_status": status_breakdown(approvals),
-            "pending_approvals": len([a for a in approvals if a.get("status") == "pending"]),
+            "pending_approvals": len(
+                [a for a in approvals if a.get("status") == "pending"]
+            ),
         }
     except Exception as exc:  # noqa: BLE001
         logger.warning("BPM dashboard aggregation failed: %s", exc)
         if _is_production():
             raise ProductionLiveError(f"BPM dashboard unavailable: {exc}") from exc
-        return {"definitions": 0, "instances_total": 0, "open_tasks": 0, "pending_approvals": 0}
+        return {
+            "definitions": 0,
+            "instances_total": 0,
+            "open_tasks": 0,
+            "pending_approvals": 0,
+        }
 
 
-_register("bpm", "status", lambda **_: {**_base_status(), "engine": "LIVE", "eventSourced": True})
+_register(
+    "bpm",
+    "status",
+    lambda **_: {**_base_status(), "engine": "LIVE", "eventSourced": True},
+)
 _register("bpm", "overview", lambda **_: _bpm_dashboard())
 _register("bpm", "metrics", lambda **_: _base_metrics())
 _register("bpm", "dashboard", lambda **_: _bpm_dashboard())
-_register("bpm", "instances", lambda **_: {
-    "instances": _bpm_dashboard().get("instances_by_status", {}),
-    "total": _bpm_dashboard().get("instances_total", 0),
-})
-_register("bpm", "tasks", lambda **_: {
-    "tasks": _bpm_dashboard().get("tasks_by_status", {}),
-    "open": _bpm_dashboard().get("open_tasks", 0),
-})
-_register("bpm", "approvals", lambda **_: {
-    "approvals": _bpm_dashboard().get("approvals_by_status", {}),
-    "pending": _bpm_dashboard().get("pending_approvals", 0),
-})
+_register(
+    "bpm",
+    "instances",
+    lambda **_: {
+        "instances": _bpm_dashboard().get("instances_by_status", {}),
+        "total": _bpm_dashboard().get("instances_total", 0),
+    },
+)
+_register(
+    "bpm",
+    "tasks",
+    lambda **_: {
+        "tasks": _bpm_dashboard().get("tasks_by_status", {}),
+        "open": _bpm_dashboard().get("open_tasks", 0),
+    },
+)
+_register(
+    "bpm",
+    "approvals",
+    lambda **_: {
+        "approvals": _bpm_dashboard().get("approvals_by_status", {}),
+        "pending": _bpm_dashboard().get("pending_approvals", 0),
+    },
+)
+
 
 # Vault detail routes
 def _vault_detail(**params: Any) -> Dict[str, Any]:
@@ -930,8 +1065,10 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
         root = path.split("/")[0]
         handler = _ROUTE_HANDLERS.get((domain, root))
 
-    if handler is None and domain == "onekore" and (
-        path == "corridors" or path.startswith("corridors/")
+    if (
+        handler is None
+        and domain == "onekore"
+        and (path == "corridors" or path.startswith("corridors/"))
     ):
         raise ProductionLiveError(
             f"No evidence-backed live handler registered for {domain}/{path}"
@@ -960,7 +1097,9 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
         except ProductionLiveError:
             raise
         except Exception as exc:  # noqa: BLE001
-            logger.warning("Live payload failed domain=%s route=%s: %s", domain, path, exc)
+            logger.warning(
+                "Live payload failed domain=%s route=%s: %s", domain, path, exc
+            )
             if _is_production():
                 raise ProductionLiveError(
                     f"Live payload failed for {domain}/{path}: {exc}"

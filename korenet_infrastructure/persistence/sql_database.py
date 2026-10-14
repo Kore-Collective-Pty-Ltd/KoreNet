@@ -252,9 +252,7 @@ class KoreNetSqlDatabase:
 
     @contextmanager
     def _connect(self) -> Generator[Any, None, None]:
-        from korenet_infrastructure.persistence.sync_ledger_schema import (
-            pyodbc_connect,
-        )
+        from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
         conn = None
         for attempt in range(1, _SQL_CONNECT_MAX_ATTEMPTS + 1):
