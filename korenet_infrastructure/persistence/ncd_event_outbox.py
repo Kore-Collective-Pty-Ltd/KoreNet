@@ -16,29 +16,32 @@ TOPIC = "ncd-instruments"
 MAX_ATTEMPTS = 5
 LEASE_SECONDS = 120
 DDL = """
-CREATE TABLE IF NOT EXISTS ncd_event_outbox (
-    message_id UUID PRIMARY KEY,
-    tenant_id UUID NOT NULL,
-    payload JSONB NOT NULL,
-    status TEXT NOT NULL DEFAULT 'PENDING'
+IF OBJECT_ID(N'ncd_event_outbox', N'U') IS NULL
+CREATE TABLE ncd_event_outbox (
+    message_id UNIQUEIDENTIFIER PRIMARY KEY,
+    tenant_id UNIQUEIDENTIFIER NOT NULL,
+    payload NVARCHAR(MAX) NOT NULL CHECK (ISJSON(payload) = 1),
+    status NVARCHAR(16) NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'LEASED', 'DISPATCHED', 'DEAD')),
-    attempts INTEGER NOT NULL DEFAULT 0 CHECK (attempts >= 0),
-    available_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    lease_until TIMESTAMPTZ,
-    lease_token UUID,
-    last_error_type TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    dispatched_at TIMESTAMPTZ
+    attempts INT NOT NULL DEFAULT 0 CHECK (attempts >= 0),
+    available_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME(),
+    lease_until DATETIME2(7),
+    lease_token UNIQUEIDENTIFIER,
+    last_error_type NVARCHAR(256),
+    created_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME(),
+    dispatched_at DATETIME2(7)
 );
-CREATE INDEX IF NOT EXISTS idx_ncd_outbox_pending
-    ON ncd_event_outbox (tenant_id, available_at, created_at)
-    WHERE status IN ('PENDING', 'LEASED');
-CREATE TABLE IF NOT EXISTS ncd_event_inbox (
-    tenant_id UUID NOT NULL,
-    consumer_id TEXT NOT NULL,
-    message_id UUID NOT NULL,
-    payload_sha256 TEXT NOT NULL,
-    received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_ncd_outbox_pending' AND object_id = OBJECT_ID(N'ncd_event_outbox'))
+    CREATE INDEX idx_ncd_outbox_pending
+        ON ncd_event_outbox (tenant_id, available_at, created_at)
+        WHERE status IN ('PENDING', 'LEASED');
+IF OBJECT_ID(N'ncd_event_inbox', N'U') IS NULL
+CREATE TABLE ncd_event_inbox (
+    tenant_id UNIQUEIDENTIFIER NOT NULL,
+    consumer_id NVARCHAR(128) NOT NULL,
+    message_id UNIQUEIDENTIFIER NOT NULL,
+    payload_sha256 CHAR(64) NOT NULL,
+    received_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME(),
     PRIMARY KEY (tenant_id, consumer_id, message_id)
 );
 """
@@ -91,7 +94,7 @@ def stage_change(cursor, operation: str, instrument: dict) -> None:
     }
     cursor.execute(
         "INSERT INTO ncd_event_outbox (message_id, tenant_id, payload) "
-        "VALUES (%s, %s, %s::jsonb)",
+        "VALUES (?, ?, ?)",
         (message_id, tenant, json.dumps(payload, allow_nan=False)),
     )
 
@@ -129,18 +132,28 @@ def consume_once(connect, consumer_id: str, payload: dict, handler) -> bool:
     try:
         with connection, connection.cursor() as cursor:
             cursor.execute(
-                """INSERT INTO ncd_event_inbox
-                       (tenant_id, consumer_id, message_id, payload_sha256)
-                   VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING""",
+                """MERGE ncd_event_inbox WITH (HOLDLOCK) AS target
+                   USING (SELECT ? AS tenant_id, ? AS consumer_id,
+                                 ? AS message_id, ? AS payload_sha256) AS source
+                      ON target.tenant_id = source.tenant_id
+                     AND target.consumer_id = source.consumer_id
+                     AND target.message_id = source.message_id
+                   WHEN NOT MATCHED THEN
+                       INSERT (tenant_id, consumer_id, message_id, payload_sha256)
+                       VALUES (source.tenant_id, source.consumer_id,
+                               source.message_id, source.payload_sha256)
+                   OUTPUT $action;""",
                 (tenant, consumer_id, message_id, digest),
             )
-            if cursor.rowcount == 0:
+            action = cursor.fetchone()
+            if action is None or action[0] != "INSERT":
                 cursor.execute(
                     """SELECT payload_sha256 FROM ncd_event_inbox
-                        WHERE tenant_id = %s AND consumer_id = %s AND message_id = %s""",
+                        WHERE tenant_id = ? AND consumer_id = ? AND message_id = ?""",
                     (tenant, consumer_id, message_id),
                 )
-                if cursor.fetchone() != (digest,):
+                existing = cursor.fetchone()
+                if existing is None or existing[0] != digest:
                     raise ValueError("Duplicate NCD message has different content")
                 return False
             handler(cursor, payload)
@@ -154,11 +167,12 @@ def queue_status(connect) -> dict:
     connection = connect()
     try:
         with connection, connection.cursor() as cursor:
-            cursor.execute("SET TRANSACTION READ ONLY")
             cursor.execute(
                 """SELECT status, COUNT(*), MIN(created_at),
-                          COUNT(*) FILTER (WHERE status = 'LEASED' AND lease_until <= NOW())
-                     FROM ncd_event_outbox WHERE tenant_id = %s GROUP BY status""",
+                          SUM(CASE WHEN status = 'LEASED'
+                                        AND lease_until <= SYSUTCDATETIME()
+                                   THEN 1 ELSE 0 END)
+                     FROM ncd_event_outbox WHERE tenant_id = ? GROUP BY status""",
                 (tenant,),
             )
             rows = cursor.fetchall()
@@ -185,23 +199,23 @@ def _claim(connect, tenant: str):
     try:
         with connection, connection.cursor() as cursor:
             cursor.execute(
-                """WITH candidate AS (
-                    SELECT message_id FROM ncd_event_outbox
-                    WHERE tenant_id = %s AND attempts < %s
-                      AND ((status = 'PENDING' AND available_at <= NOW())
-                        OR (status = 'LEASED' AND lease_until <= NOW()))
-                    ORDER BY created_at, message_id
-                    FOR UPDATE SKIP LOCKED LIMIT 1
+                """;WITH candidate AS (
+                    SELECT TOP (1) *
+                      FROM ncd_event_outbox WITH (UPDLOCK, READPAST, ROWLOCK)
+                     WHERE tenant_id = ? AND attempts < ?
+                       AND ((status = 'PENDING' AND available_at <= SYSUTCDATETIME())
+                         OR (status = 'LEASED' AND lease_until <= SYSUTCDATETIME()))
+                     ORDER BY created_at, message_id
                 )
-                UPDATE ncd_event_outbox AS event
+                UPDATE candidate
                    SET status = 'LEASED', attempts = attempts + 1,
-                       lease_token = %s, lease_until = NOW() + %s * INTERVAL '1 second'
-                  FROM candidate WHERE event.message_id = candidate.message_id
-                RETURNING event.message_id, event.payload, event.attempts""",
+                       lease_token = ?,
+                       lease_until = DATEADD(second, ?, SYSUTCDATETIME())
+                OUTPUT inserted.message_id, inserted.payload, inserted.attempts;""",
                 (tenant, MAX_ATTEMPTS, token, LEASE_SECONDS),
             )
             row = cursor.fetchone()
-            return (*row, token) if row else None
+            return (row[0], json.loads(row[1]), row[2], token) if row else None
     finally:
         connection.close()
 
@@ -217,13 +231,13 @@ def _finish(connect, tenant, message_id, token, attempts, error_type=None):
         with connection, connection.cursor() as cursor:
             cursor.execute(
                 """UPDATE ncd_event_outbox
-                      SET status = %s, last_error_type = %s,
-                          available_at = NOW() + %s * INTERVAL '1 second',
-                          dispatched_at = CASE WHEN %s = 'DISPATCHED' THEN NOW()
+                      SET status = ?, last_error_type = ?,
+                          available_at = DATEADD(second, ?, SYSUTCDATETIME()),
+                          dispatched_at = CASE WHEN ? = 'DISPATCHED' THEN SYSUTCDATETIME()
                                                ELSE dispatched_at END,
                           lease_token = NULL, lease_until = NULL
-                    WHERE message_id = %s AND tenant_id = %s AND lease_token = %s
-                      AND status = 'LEASED' AND lease_until > NOW()""",
+                    WHERE message_id = ? AND tenant_id = ? AND lease_token = ?
+                      AND status = 'LEASED' AND lease_until > SYSUTCDATETIME()""",
                 (
                     status,
                     error_type,
@@ -246,20 +260,20 @@ def _expire_exhausted(connect, tenant):
     try:
         with connection, connection.cursor() as cursor:
             cursor.execute(
-                """WITH expired AS (
-                    SELECT message_id FROM ncd_event_outbox
-                    WHERE tenant_id = %s AND status = 'LEASED'
-                      AND attempts >= %s AND lease_until <= NOW()
-                    ORDER BY created_at FOR UPDATE SKIP LOCKED LIMIT 100
+                """;WITH expired AS (
+                    SELECT TOP (100) *
+                      FROM ncd_event_outbox WITH (UPDLOCK, READPAST, ROWLOCK)
+                     WHERE tenant_id = ? AND status = 'LEASED'
+                       AND attempts >= ? AND lease_until <= SYSUTCDATETIME()
+                     ORDER BY created_at
                 )
-                UPDATE ncd_event_outbox AS event
+                UPDATE expired
                    SET status = 'DEAD', last_error_type = 'LeaseExpired',
                        lease_token = NULL, lease_until = NULL
-                  FROM expired WHERE event.message_id = expired.message_id
-                RETURNING event.payload""",
+                OUTPUT inserted.payload;""",
                 (tenant, MAX_ATTEMPTS),
             )
-            return [row[0] for row in cursor.fetchall()]
+            return [json.loads(row[0]) for row in cursor.fetchall()]
     finally:
         connection.close()
 
@@ -457,11 +471,11 @@ def render_relay_job(
                                             "value": servicebus_namespace,
                                         },
                                         {
-                                            "name": "KORENET_DASHBOARD_DB",
+                                            "name": "KORENET_SQL_DATABASE",
                                             "value": database,
                                         },
                                         {
-                                            "name": "KORENET_PG_CONNECTION_STRING",
+                                            "name": "KORENET_SQL_CONNECTION_STRING",
                                             "valueFrom": {
                                                 "secretKeyRef": {
                                                     "name": database_secret,
@@ -483,7 +497,7 @@ def render_relay_job(
 def main():
     from korenet_infrastructure.persistence.ncd_dashboard_store import (
         _connect,
-        pg_enabled,
+        sql_enabled,
     )
 
     parser = argparse.ArgumentParser(description=__doc__)
@@ -509,14 +523,14 @@ def main():
                 service_account=os.environ["NCD_OUTBOX_SERVICE_ACCOUNT"],
                 database_secret=os.environ["NCD_OUTBOX_DB_SECRET_NAME"],
                 database_secret_key=os.environ["NCD_OUTBOX_DB_SECRET_KEY"],
-                database=os.environ["KORENET_DASHBOARD_DB"],
+                database=os.environ["KORENET_SQL_DATABASE"],
                 tenant=tenant_id(),
                 servicebus_namespace=os.environ["NCD_EVENT_SERVICEBUS_NAMESPACE"],
             )
             print(json.dumps(manifest, indent=2))
             return 0
-        if not pg_enabled():
-            raise RuntimeError("NCD outbox requires the configured PostgreSQL store")
+        if not sql_enabled():
+            raise RuntimeError("NCD outbox requires the configured Azure SQL store")
         if args.status:
             print(
                 json.dumps(

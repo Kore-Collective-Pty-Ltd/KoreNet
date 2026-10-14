@@ -1,4 +1,4 @@
-"""NCD outbox unit tests and opt-in disposable PostgreSQL integration tests."""
+"""NCD outbox unit tests and opt-in disposable Azure SQL integration tests."""
 
 import ast
 import copy
@@ -49,7 +49,7 @@ def test_staging_preserves_source_and_redacts_event_payload():
     message_id, tenant, serialized = parameters
     payload = json.loads(serialized)
     assert record == original
-    assert "VALUES (%s, %s, %s::jsonb)" in statement
+    assert "VALUES (?, ?, ?)" in statement
     assert str(uuid.UUID(message_id)) == payload["messageId"]
     assert tenant == payload["tenantId"] == TENANT
     assert payload["correlationId"] == payload["causationId"] == "test-correlation"
@@ -116,23 +116,23 @@ def test_portal_cannot_enable_outbox_with_file_registry(
     monkeypatch, configured, disabled
 ):
     monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING", "TEST-ONLY" if configured else ""
+        "KORENET_SQL_CONNECTION_STRING", "TEST-ONLY" if configured else ""
     )
-    monkeypatch.setenv("KORENET_NCD_PG_REGISTRY", "0" if disabled else "1")
+    monkeypatch.setenv("KORENET_NCD_SQL_REGISTRY", "0" if disabled else "1")
     path = Path(__file__).resolve().parents[1] / "services/ncd-portal/app.py"
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     function = next(
         node
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_pg_registry_enabled"
+        if isinstance(node, ast.FunctionDef) and node.name == "_sql_registry_enabled"
     )
     namespace = {"os": os}
     exec(
         compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"),
         namespace,
     )
-    with pytest.raises(RuntimeError, match="authoritative PostgreSQL"):
-        namespace["_pg_registry_enabled"]()
+    with pytest.raises(RuntimeError, match="authoritative Azure SQL"):
+        namespace["_sql_registry_enabled"]()
 
 
 @pytest.mark.parametrize("limit", [0, 101, True, 1.5, "20"])
@@ -363,7 +363,17 @@ def database(monkeypatch):
             cursor.execute(statement, parameters or ())
             rows = cursor.fetchall() if cursor.description else []
             connection.commit()
-            return rows
+            return [
+                tuple(
+                    (
+                        json.loads(value)
+                        if isinstance(value, str) and value[:1] in ("{", "[")
+                        else value
+                    )
+                    for value in row
+                )
+                for row in rows
+            ]
         finally:
             connection.close()
 
@@ -480,7 +490,9 @@ def test_sql_expired_lease_can_retry_but_stale_worker_cannot_ack(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     first = outbox._claim(connect, TENANT)
-    query("UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())")
+    query(
+        "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+    )
     second = outbox._claim(connect, TENANT)
     assert first[0] == second[0] and first[3] != second[3]
     with pytest.raises(RuntimeError, match="lease lost"):
@@ -493,7 +505,9 @@ def test_sql_repeated_crash_exhaustion_becomes_visible_dead_letter(database):
     store.insert_instrument(RECORD, position=0)
     for _ in range(outbox.MAX_ATTEMPTS):
         assert outbox._claim(connect, TENANT) is not None
-        query("UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())")
+        query(
+            "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+        )
     alerts = []
     result = outbox.relay_batch(
         connect, lambda _: pytest.fail("Budget exhausted"), alerts.append
@@ -520,7 +534,7 @@ def test_sql_tenant_cannot_claim_another_tenants_event(database, monkeypatch):
 def test_sql_inbox_deduplicates_and_rejects_changed_content(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
-    payload = json.loads(query("SELECT payload FROM ncd_event_outbox")[0][0])
+    payload = query("SELECT payload FROM ncd_event_outbox")[0][0]
     calls = []
     handler = lambda cursor, event: calls.append(event["messageId"])
     assert outbox.consume_once(connect, "test-consumer", payload, handler) is True
@@ -536,7 +550,7 @@ def test_sql_inbox_deduplicates_and_rejects_changed_content(database):
 def test_sql_inbox_rolls_back_dedup_record_and_handler_writes_together(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
-    payload = json.loads(query("SELECT payload FROM ncd_event_outbox")[0][0])
+    payload = query("SELECT payload FROM ncd_event_outbox")[0][0]
     query("CREATE TABLE test_projection (message_id UNIQUEIDENTIFIER PRIMARY KEY)")
 
     def fails_after_write(cursor, event):
