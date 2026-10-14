@@ -213,6 +213,10 @@ import {
   dispatchDefaultKoreNetApiRolloutRunbook,
 } from './defaultKoreNetApiRolloutRunbook';
 import {
+  dispatchInfrastructureFastApiRolloutRunbook,
+  INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
+} from './infrastructureFastApiRolloutRunbook';
+import {
   GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
   dispatchGenesisFinalizationExecuteRunbook,
 } from './genesisFinalizationExecuteRunbook';
@@ -6434,6 +6438,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
+  },
+  {
+    runbookId: INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
+    title: 'Default KoreNet Infrastructure FastAPI Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INFRASTRUCTURE_FASTAPI_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-rollout',
+    requiredParams: ['image', 'rollbackImage', 'rollbackOnFailure', 'executionIntentObject'],
+    optionalParams: ['execute', 'proposedHealthTimeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Restricts mutation to default/korenet-infrastructure-fastapi, requires immutable target and Ready-pod-attested rollback digests, verifies replica convergence and direct service health, and automatically restores the attested rollback image on failure.',
   },
   {
     runbookId: GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
@@ -13698,6 +13721,37 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${DEFAULT_KORENET_API_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
           + 'Review exact-target rollout, service health, public health, and rollback diagnostics.'
+          + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
+        );
+      }
+    } else if (runbookId === INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchInfrastructureFastApiRolloutRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        const verdicts = /verification=(\{.*?\})/.exec(dispatched.stdoutTail ?? '')?.[1];
+        throw new Error(
+          `[RUNBOOK] ${INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+          + 'Review exact-target rollout, service health, and rollback diagnostics.'
           + (verdicts ? ` Gate verdicts: ${verdicts}` : '')
         );
       }

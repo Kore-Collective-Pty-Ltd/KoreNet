@@ -100,6 +100,10 @@ const REGISTERED_ROLLOUT_RUNBOOKS: Record<string, { runbookId: string; requested
     runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
     requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
   },
+  'default/korenet-infrastructure-fastapi': {
+    runbookId: 'RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001',
+    requestedAction: 'DEPLOY_DEFAULT_KORENET_INFRASTRUCTURE_FASTAPI',
+  },
   'korenet/korenet-akskoreneet-korenet-api': {
     runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
     requestedAction: 'DEPLOY_KORENET_API',
