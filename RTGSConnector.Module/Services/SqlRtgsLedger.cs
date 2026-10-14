@@ -15,8 +15,8 @@ public interface IRtgsLedger
 }
 
 /// <summary>
-/// Azure-PostgreSQL-backed settlement ledger. Fail-closed: if
-/// POSTGRES_CONNECTION_STRING is missing or unreachable, all calls throw and
+/// Azure-SQL-backed settlement ledger. Fail-closed: if
+/// the SQL connection string is missing or unreachable, all calls throw and
 /// the readiness probe returns 503. No in-memory fallback is used — that
 /// would violate the "no stubs / no fallbacks" contract.
 /// </summary>

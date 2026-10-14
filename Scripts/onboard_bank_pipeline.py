@@ -326,7 +326,7 @@ def pg_register(spec: dict) -> dict:
                           sql_errors as _sql_errors)  # noqa: E402
 
     kv = {}
-    for part in keys.cluster_secrets().get("postgres-connection-string", "").split(";"):
+    for part in keys.cluster_secrets().get("sql-connection-string", "").split(";"):
         if "=" in part:
             k, v_ = part.split("=", 1)
             kv[k.strip().lower()] = v_.strip()

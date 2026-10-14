@@ -81,7 +81,7 @@ class EntryToEntrySettlement:
                 port=5432,
                 database="korenet_fabric",
                 user="korenetuser",
-                password="p6aX7DbD85",
+                password="<REDACTED>",
             )
             self.db_cursor = self.db_conn.cursor()
 

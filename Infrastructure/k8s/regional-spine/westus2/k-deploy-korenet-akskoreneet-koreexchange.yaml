@@ -347,7 +347,7 @@ spec:
             secretKeyRef:
               key: MicrosoftGraph__ClientSecret
               name: korenet-secrets
-        - name: ConnectionStrings__PostgresConnection
+        - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
               key: sql-connection-string

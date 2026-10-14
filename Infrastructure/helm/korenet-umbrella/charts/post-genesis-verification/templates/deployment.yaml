@@ -126,7 +126,7 @@ spec:
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: ConnectionStrings__PostgresConnection
+                key: sql-connection-string
         envFrom:
         {{- if .Values.secretProvider.enabled }}
           - secretRef:

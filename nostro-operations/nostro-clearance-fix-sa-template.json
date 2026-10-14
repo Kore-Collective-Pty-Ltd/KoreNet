@@ -11,7 +11,7 @@
       "source": {
         "mirror_ledger": {
           "type": "db",
-          "uri": "postgresql://<RECON_USER>:<RECON_PASS>@<RECON_HOST>:5432/recondb",
+          "uri": "Server=tcp:<RECON_HOST>,1433;Initial Catalog=KoreNetProd;User ID=<RECON_USER>;Password=<RECON_PASS>;Encrypt=True",
           "query_last_sync": "SELECT max(processed_at) FROM mirror_nostro_sync WHERE region = 'ZA';"
         },
         "nostro_ledger": {

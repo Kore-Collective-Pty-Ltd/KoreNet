@@ -1,11 +1,11 @@
-# Azure PostgreSQL Kubernetes Configuration
+# Azure SQL Kubernetes Configuration
 
-This directory contains Kubernetes manifests for configuring Azure PostgreSQL Flexible Server connectivity for KoreNet Fabric.Data.
+This directory contains Kubernetes manifests for configuring Azure SQL connectivity for the consolidated KoreNetProd database for KoreNet Fabric.Data.
 
 ## Overview
 
 These manifests configure:
-- Connection strings and credentials for Azure PostgreSQL
+- Connection strings and credentials for Azure SQL
 - External Secrets integration with Azure Key Vault
 - ConfigMaps for application settings
 - Cluster-wide secret store configuration
@@ -14,8 +14,8 @@ These manifests configure:
 
 | File | Description |
 |------|-------------|
-| `configmap.yaml` | Non-sensitive PostgreSQL configuration |
-| `azure-postgresql-secret.yaml` | Secret template (for manual deployment) |
+| `configmap.yaml` | Non-sensitive SQL Server configuration |
+| `azure-sql-secret.yaml` | Secret template (for manual deployment) |
 | `external-secret.yaml` | External Secrets Operator configuration |
 | `cluster-secret-store.yaml` | Azure Key Vault integration |
 | `kustomization.yaml` | Kustomize configuration |
@@ -24,7 +24,7 @@ These manifests configure:
 
 1. **External Secrets Operator** installed in the cluster
 2. **Azure Key Vault** (koreconfigsa) with the following secrets:
-   - `azure-postgresql-admin-password`: PostgreSQL admin password
+   - `azure-sql-admin-password`: SQL Server admin password
 3. **Managed Identity** configured for AKS with access to Azure Key Vault
 
 ## Deployment
@@ -33,34 +33,34 @@ These manifests configure:
 
 ```bash
 # Preview the manifests
-kubectl kustomize Infrastructure/kubernetes/postgresql/
+kubectl kustomize Infrastructure/kubernetes/azuresql/
 
 # Apply to cluster
-kubectl apply -k Infrastructure/kubernetes/postgresql/
+kubectl apply -k Infrastructure/kubernetes/azuresql/
 ```
 
 ### Manual Deployment
 
 ```bash
 # Apply ConfigMap
-kubectl apply -f Infrastructure/kubernetes/postgresql/configmap.yaml
+kubectl apply -f Infrastructure/kubernetes/azuresql/configmap.yaml
 
 # Apply ClusterSecretStore (requires cluster-admin)
-kubectl apply -f Infrastructure/kubernetes/postgresql/cluster-secret-store.yaml
+kubectl apply -f Infrastructure/kubernetes/azuresql/cluster-secret-store.yaml
 
 # Apply ExternalSecret
-kubectl apply -f Infrastructure/kubernetes/postgresql/external-secret.yaml
+kubectl apply -f Infrastructure/kubernetes/azuresql/external-secret.yaml
 ```
 
 ### For Development/Testing (without External Secrets)
 
 ```bash
 # Create secret manually with actual password
-kubectl create secret generic azure-postgresql-credentials \
-  --from-literal=connection-string="Host=psql-korenet-fabric.postgres.database.azure.com;Database=korenet_fabric;Username=korenet_admin;Password=YOUR_PASSWORD;SSL Mode=Require" \
-  --from-literal=host="psql-korenet-fabric.postgres.database.azure.com" \
-  --from-literal=port="5432" \
-  --from-literal=database="korenet_fabric" \
+kubectl create secret generic azure-sql-credentials \
+  --from-literal=connection-string="Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;User Id=korenet_admin;Password=YOUR_PASSWORD;Encrypt=True;TrustServerCertificate=False" \
+  --from-literal=host="korenet-sql-san-prod.database.windows.net" \
+  --from-literal=port="1433" \
+  --from-literal=database="KoreNetProd" \
   --from-literal=username="korenet_admin" \
   --from-literal=password="YOUR_PASSWORD" \
   --namespace=korenet
@@ -73,7 +73,7 @@ kubectl create secret generic azure-postgresql-credentials \
 ```yaml
 envFrom:
   - configMapRef:
-      name: azure-postgresql-config
+      name: azure-sql-config
 ```
 
 ### Connection String from Secret
@@ -83,7 +83,7 @@ env:
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
-        name: azure-postgresql-credentials
+        name: azure-sql-credentials
         key: connection-string
 ```
 
@@ -103,12 +103,12 @@ spec:
           image: korenetsacr.azurecr.io/fabric-data:7.7.7
           envFrom:
             - configMapRef:
-                name: azure-postgresql-config
+                name: azure-sql-config
           env:
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
-                  name: azure-postgresql-credentials
+                  name: azure-sql-credentials
                   key: connection-string
 ```
 
@@ -118,20 +118,20 @@ spec:
 
 ```bash
 # Check if ExternalSecret synced successfully
-kubectl get externalsecret azure-postgresql-external-secret -n korenet
+kubectl get externalsecret azure-sql-external-secret -n korenet
 
 # Check the created secret
-kubectl get secret azure-postgresql-credentials -n korenet -o yaml
+kubectl get secret azure-sql-credentials -n korenet -o yaml
 ```
 
 ### Test Connectivity
 
 ```bash
 # Run a test pod
-kubectl run pg-test --rm -it --restart=Never \
-  --image=postgres:16 \
-  --env="PGPASSWORD=$(kubectl get secret azure-postgresql-credentials -n korenet -o jsonpath='{.data.password}' | base64 -d)" \
-  -- psql -h psql-korenet-fabric.postgres.database.azure.com -U korenet_admin -d korenet_fabric -c "SELECT 1;"
+kubectl run sql-test --rm -it --restart=Never \
+  --image=mcr.microsoft.com/mssql-tools \
+  --env="SQL_PASSWORD=$(kubectl get secret azure-sql-credentials -n korenet -o jsonpath='{.data.password}' | base64 -d)" \
+  -- /opt/mssql-tools18/bin/sqlcmd -S korenet-sql-san-prod.database.windows.net,1433 -U korenet_admin -P "$SQL_PASSWORD" -d KoreNetProd -C -Q "SELECT 1;"
 ```
 
 ## Troubleshooting
@@ -145,18 +145,18 @@ kubectl run pg-test --rm -it --restart=Never \
 
 2. Check ExternalSecret events:
    ```bash
-   kubectl describe externalsecret azure-postgresql-external-secret -n korenet
+   kubectl describe externalsecret azure-sql-external-secret -n korenet
    ```
 
 3. Verify Managed Identity has access to Key Vault:
    ```bash
-   az keyvault secret show --vault-name koreconfigsa --name azure-postgresql-admin-password
+   az keyvault secret show --vault-name koreconfigsa --name azure-sql-admin-password
    ```
 
 ### Connection Failures
 
-1. Verify network connectivity to Azure PostgreSQL
-2. Check firewall rules on Azure PostgreSQL Flexible Server
+1. Verify network connectivity to Azure SQL
+2. Check firewall rules on Azure SQL Flexible Server
 3. Verify SSL certificate trust settings
 4. Check connection string format
 

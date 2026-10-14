@@ -182,7 +182,7 @@ def _pg():
                           try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
                           sql_errors as _sql_errors)  # noqa: E402
     kv = {}
-    cs = keys.cluster_secrets().get("postgres-connection-string", "")
+    cs = keys.cluster_secrets().get("sql-connection-string", "")
     for part in cs.split(";"):
         if "=" in part:
             k, v = part.split("=", 1)

@@ -217,27 +217,29 @@ def _http_json(
 async def _load_emp001_employee() -> Optional[Dict[str, Any]]:
     """EMP-001 KYC/sanctions from the CRM store. Returns None when the store is
     unreachable — callers must treat None as NOT verified, never as a pass."""
-    dsn = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "")
+    try:
+        from _sql_env import connect, try_sql_connection_string
+    except ImportError:
+        return None
+    dsn = try_sql_connection_string("KORENET_CRM_SQL_CONNECTION_STRING")
     if not dsn:
         return None
     try:
-        import asyncpg  # type: ignore
-    except ImportError:
-        return None
-    try:
-        conn = await asyncpg.connect(dsn)
+        conn = connect(dsn, timeout=15)
     except Exception:
         return None
     try:
-        row = await conn.fetchrow(
+        cur = conn.dict_cursor()
+        cur.execute(
             "SELECT employee_id, full_name, account_number, bank_name, swift_bic, "
             "branch_code, currency, kyc_status, sanctions_status, risk_rating "
-            "FROM crm_payroll_employees WHERE employee_id=$1",
+            "FROM crm_payroll_employees WHERE employee_id=?",
             EMP001_EMPLOYEE_ID,
         )
+        row = cur.fetchone()
         return dict(row) if row else None
     finally:
-        await conn.close()
+        conn.close()
 
 
 def _independent_bank_confirmation() -> tuple[bool, str]:

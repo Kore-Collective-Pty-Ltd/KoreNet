@@ -1,5 +1,8 @@
 """Offline AST authoring for the main CRM SQL Server pool."""
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
 from __future__ import annotations
 
 import ast

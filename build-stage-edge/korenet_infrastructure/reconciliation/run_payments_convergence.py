@@ -63,9 +63,9 @@ def _event_bus_publisher():
 
 
 async def _collect(correlation_id: str):
-    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
 
-    conn = await asyncpg_connect(_connection_string())
+    conn = await sql_connect(_connection_string())
     try:
         reader = AsyncpgPaymentStoreReader(conn)
         await reader.load(correlation_id=correlation_id)

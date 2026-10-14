@@ -331,7 +331,7 @@ def verify_public() -> None:
     if (
         ready.get("status") != "ready"
         or ready.get("executionMode") != "operator-workflow"
-        or ready.get("persistence") != {"backend": "postgresql", "durable": True}
+        or ready.get("persistence") != {"backend": "sqlserver", "durable": True}
         or ready.get("eventBus") != {"ready": True}
     ):
         raise RunbookError("Trading readiness did not prove persistence and EventBus")

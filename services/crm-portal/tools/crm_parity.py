@@ -298,9 +298,11 @@ def pg_params(conninfo: str) -> dict:
 
 
 def pg_connection():
-    import psycopg
-
-    conninfo = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+    raise SystemExit(
+        "PostgreSQL source is RETIRED post-cutover — Azure SQL (KoreNetProd) is authoritative. "
+        "Run with --sql-only for a SQL-side census; the parity leg cannot run because the "
+        "PostgreSQL estate no longer exists."
+    )
     if not conninfo:
         raise SystemExit("KORENET_CRM_PG_CONNECTION_STRING is required (or use --sql-only)")
     params = pg_params(conninfo)

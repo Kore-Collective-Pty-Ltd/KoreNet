@@ -172,7 +172,7 @@ class SyncStatus:
 
 async def _sql_connect() -> _AsyncSqlConn:
     """Single pyodbc connection in a worker thread (ADO-safe; no pool)."""
-    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
 
     raw = _sql_connection_string()
     if not raw:
@@ -181,7 +181,7 @@ async def _sql_connect() -> _AsyncSqlConn:
             "KORENET_SQL_CONNECTION_STRING or SQL_CONNECTION_STRING)"
         )
     try:
-        conn = await asyncpg_connect(
+        conn = await sql_connect(
             raw,
             database=_sql_database_name(),
             timeout=60.0,

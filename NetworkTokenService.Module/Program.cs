@@ -28,7 +28,7 @@ var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? throw new InvalidOperationException(
-        "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / POSTGRES_CONNECTION_STRING).");
+        "FAIL-CLOSED: no database connection string configured (DATABASE_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING).");
 
 builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString, builder.Configuration));
 

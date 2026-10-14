@@ -405,15 +405,15 @@ spec:
             secretKeyRef:
               key: sql-connection-string
               name: korenet-secrets
-        - name: ConnectionStrings__PostgresConnection
+        - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
+              key: ConnectionStrings__FabricSqlDb
               name: korenet-korenet-api-db-connstrings
-        - name: AZURE_POSTGRESQL_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: AZURE_POSTGRESQL_CONNECTION_STRING
+              key: sql-connection-string
               name: korenet-secrets
         - name: DATABASE_CONNECTION_STRING
           valueFrom:
@@ -468,21 +468,11 @@ spec:
             secretKeyRef:
               key: AZURE_BLOB_CONNECTION_STRING
               name: korenet-secrets
-        - name: POSTGRES_PASSWORD
+        - name: SQL_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: postgres-password
+              key: sql-password
               name: korenet-secrets
-        - name: POSTGRES_HOST
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_HOST
-              name: koreconfigsa
-        - name: POSTGRES_USER
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_USER
-              name: koreconfigsa
         - name: AzureServiceBus__ConnectionString
           valueFrom:
             secretKeyRef:
@@ -544,11 +534,6 @@ spec:
         - name: Authentication__Banking__InternalToken
         - name: BLOCKCHAIN_MONITOR_BASE_URL
           value: http://blockchainmonitor.korenet.svc.cluster.local
-        - name: POSTGRES_PORT
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_PORT
-              name: koreconfigsa
         - name: DB_HOST
           valueFrom:
             secretKeyRef:
@@ -588,11 +573,6 @@ spec:
           valueFrom:
             secretKeyRef:
               key: DB_PASSWORD
-              name: koreconfigsa
-        - name: POSTGRES_DB
-          valueFrom:
-            secretKeyRef:
-              key: POSTGRES_DB
               name: koreconfigsa
         - name: ETHEREUM_PRIVATE_KEY
           valueFrom:
@@ -889,10 +869,10 @@ spec:
             secretKeyRef:
               key: KORE_LICK_HMAC_KEY
               name: korenet-secrets
-        - name: CONNECTIONSTRINGS__POSTGRESCONNECTION
+        - name: CONNECTIONSTRINGS__FABRICSQLDB
           valueFrom:
             secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
+              key: ConnectionStrings__FabricSqlDb
               name: korenet-secrets
         - name: SOVEREIGN_DB_CONNECTION_STRING
           valueFrom:
@@ -1689,15 +1669,15 @@ spec:
             secretKeyRef:
               key: KORE_LICK_HMAC_KEY
               name: korenet-secrets
-        - name: AZURE_POSTGRESQL_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: AZURE_POSTGRESQL_CONNECTION_STRING
+              key: sql-connection-string
               name: korenet-secrets
-        - name: CONNECTIONSTRINGS__POSTGRESCONNECTION
+        - name: CONNECTIONSTRINGS__FABRICSQLDB
           valueFrom:
             secretKeyRef:
-              key: ConnectionStrings__PostgresConnection
+              key: ConnectionStrings__FabricSqlDb
               name: korenet-secrets
         - name: SOVEREIGN_DB_CONNECTION_STRING
           valueFrom:
@@ -2069,10 +2049,10 @@ spec:
             secretKeyRef:
               key: lick-secret-key
               name: korenet-secrets
-        - name: POSTGRES_PASSWORD
+        - name: SQL_PASSWORD
           valueFrom:
             secretKeyRef:
-              key: postgres-password
+              key: sql-password
               name: korenet-secrets
         - name: COSMOS__CONNECTIONSTRING
           valueFrom:

@@ -73,13 +73,13 @@ def _settlement_db_conninfo() -> Optional[tuple[str, str]]:
 
 def _connect() -> Any:
     """Open a pyodbc connection to the settlement DB (fail-closed)."""
-    from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
     info = _settlement_db_conninfo()
     if info is None:
         raise RuntimeError("Settlement DB connection string not configured")
     raw, fabric_db = info
-    return sql_connect(raw, database=fabric_db)
+    return pyodbc_connect(raw, database=fabric_db)
 
 
 def _run_query(sql: str, params: tuple[Any, ...]) -> list[dict[str, Any]]:

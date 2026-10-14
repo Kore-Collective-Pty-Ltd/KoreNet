@@ -2860,7 +2860,7 @@ Containers:
       ConnectionStrings__FabricDb:            <set to the key 'ConnectionStrings__FabricDb' in secret 'stripehook-db-connstrings'>    Optional: false
       Azure__Storage__ConnectionString:       DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
       ConnectionStrings__AzureBlob:           DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
-      POSTGRES_PASSWORD:                      S!exy!@#12345
+      POSTGRES_PASSWORD:                      REDACTED-CREDENTIAL
       POSTGRES_HOST:                          korenetprog.postgres.database.azure.com
       POSTGRES_USER:                          bryanadmin
       Sentinel__ConfigBasePath:               /config
@@ -3288,7 +3288,7 @@ Containers:
       ConnectionStrings__FabricDb:            <set to the key 'ConnectionStrings__FabricDb' in secret 'stripehook-db-connstrings'>    Optional: false
       Azure__Storage__ConnectionString:       DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
       ConnectionStrings__AzureBlob:           DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
-      POSTGRES_PASSWORD:                      S!exy!@#12345
+      POSTGRES_PASSWORD:                      REDACTED-CREDENTIAL
       POSTGRES_HOST:                          korenetprog.postgres.database.azure.com
       POSTGRES_USER:                          bryanadmin
       Sentinel__ConfigBasePath:               /config
@@ -5739,7 +5739,7 @@ Containers:
       OTEL_SDK_DISABLED:                           true
       ConnectionStrings__SentinelDb:               <set to the key 'ConnectionStrings__SentinelDb' in secret 'koreid-db-connstrings'>  Optional: false
       ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
-      POSTGRES_PASSWORD:                           S!exy!@#12345
+      POSTGRES_PASSWORD:                           REDACTED-CREDENTIAL
       POSTGRES_HOST:                               korenetprog.postgres.database.azure.com
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
@@ -5875,7 +5875,7 @@ Containers:
       OTEL_SDK_DISABLED:                           true
       ConnectionStrings__SentinelDb:               <set to the key 'ConnectionStrings__SentinelDb' in secret 'koreid-db-connstrings'>  Optional: false
       ConnectionStrings__AzureBlob:                DefaultEndpointsProtocol=https;AccountName=korenetsastoage;AccountKey=0cv0SLUse9gT+h3mrKJ61vOSdbVyEYUyZKzrz3ZleS9s7p8Is6n3vCWYHEkqxZ75lcl7ERPXNXG5+ASteDlkiw==;EndpointSuffix=core.windows.net
-      POSTGRES_PASSWORD:                           S!exy!@#12345
+      POSTGRES_PASSWORD:                           REDACTED-CREDENTIAL
       POSTGRES_HOST:                               korenetprog.postgres.database.azure.com
       POSTGRES_USER:                               bryanadmin
       Sentinel__ConfigBasePath:                    /config
@@ -6191,7 +6191,7 @@ Containers:
       ConnectionStrings__SentinelDb:          <set to the key 'ConnectionStrings__SentinelDb' in secret 'korepulse-db-connstrings'>  Optional: false
       Azure__Storage__ConnectionString:       DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
       ConnectionStrings__AzureBlob:           DefaultEndpointsProtocol=https;AccountName=korenetstorage;AccountKey=placeholder;EndpointSuffix=core.windows.net
-      POSTGRES_PASSWORD:                      S!exy!@#12345
+      POSTGRES_PASSWORD:                      REDACTED-CREDENTIAL
       POSTGRES_HOST:                          korenetprog.postgres.database.azure.com
       POSTGRES_USER:                          bryanadmin
       Sentinel__ConfigBasePath:               /config

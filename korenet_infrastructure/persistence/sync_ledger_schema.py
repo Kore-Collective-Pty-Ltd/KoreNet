@@ -633,24 +633,6 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     )
 
 
-def sql_connect(raw: str | None = None, *, database: str | None = None):
-    """Canonical entry point: open a pyodbc connection.
-
-    ``raw`` may be omitted, in which case the connection string is resolved
-    from the environment via :func:`resolve_sql_connection_string`. Missing
-    configuration raises (fail-closed).
-    """
-    resolved = (raw or "").strip() or resolve_sql_connection_string()
-    if not resolved:
-        raise RuntimeError(
-            "no SQL connection string configured (set KORENET_SQL_CONNECTION_STRING, "
-            "SQL_CONNECTION_STRING, ConnectionStrings__SqlConnection, "
-            "ConnectionStrings__FabricSqlDb, ConnectionStrings__KoreNetDb, or "
-            "SQL_SERVER + SQL_DATABASE)"
-        )
-    return pyodbc_connect(resolved, database=database)
-
-
 def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS) -> list[tuple[str, tuple]]:
     """Return (sql, params) pairs to seed green sync state for one service."""
     statements: list[tuple[str, tuple]] = []
@@ -723,6 +705,16 @@ def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFA
     return statements
 
 
+class UndefinedTableError(Exception):
+    """SQLSTATE 42S02 — table/view not found (asyncpg.UndefinedTableError parity)."""
+
+
+def _retranslate_error(exc: Exception):
+    if exc.args and str(exc.args[0]).strip() == "42S02":
+        return UndefinedTableError(str(exc))
+    return exc
+
+
 class _AsyncSqlConn:
     """asyncpg-shaped adapter over a synchronous pyodbc connection.
 
@@ -736,6 +728,7 @@ class _AsyncSqlConn:
 
     def __init__(self, conn):
         self._conn = conn
+        self._tx_depth = 0
 
     @classmethod
     def _tsql(cls, sql: str, params) -> tuple[str, tuple]:
@@ -757,6 +750,8 @@ class _AsyncSqlConn:
         try:
             cur.execute(sql_t, p)
             return self._rows(cur)
+        except Exception as exc:
+            raise _retranslate_error(exc)
         finally:
             cur.close()
 
@@ -767,6 +762,8 @@ class _AsyncSqlConn:
             cur.execute(sql_t, p)
             row = cur.fetchone()
             return row[0] if row else None
+        except Exception as exc:
+            raise _retranslate_error(exc)
         finally:
             cur.close()
 
@@ -779,7 +776,16 @@ class _AsyncSqlConn:
         cur = self._conn.cursor()
         try:
             cur.execute(sql_t, p)
+            # autocommit=False: commit immediately when not inside an
+            # explicit transaction() block, otherwise writes roll back on
+            # close() and never persist.
+            if self._tx_depth == 0:
+                self._conn.commit()
             return f"UPDATE {cur.rowcount}"
+        except Exception as exc:
+            if self._tx_depth == 0:
+                self._conn.rollback()
+            raise _retranslate_error(exc)
         finally:
             cur.close()
 
@@ -788,11 +794,17 @@ class _AsyncSqlConn:
         cur = self._conn.cursor()
         try:
             cur.executemany(sql_t, list(rows))
+            if self._tx_depth == 0:
+                self._conn.commit()
+        except Exception as exc:
+            if self._tx_depth == 0:
+                self._conn.rollback()
+            raise _retranslate_error(exc)
         finally:
             cur.close()
 
     def transaction(self):
-        return _AsyncTxn(self._conn)
+        return _AsyncTxn(self)
 
     async def close(self) -> None:
         self._conn.close()
@@ -801,21 +813,23 @@ class _AsyncSqlConn:
 class _AsyncTxn:
     """Minimal asyncpg ``conn.transaction()`` stand-in over pyodbc."""
 
-    def __init__(self, conn):
-        self._conn = conn
+    def __init__(self, wrapper: _AsyncSqlConn):
+        self._wrapper = wrapper
 
     async def __aenter__(self):
-        return self
+        self._wrapper._tx_depth += 1
+        return self._wrapper
 
     async def __aexit__(self, exc_type, exc, tb):
+        self._wrapper._tx_depth = max(0, self._wrapper._tx_depth - 1)
         if exc_type is None:
-            self._conn.commit()
+            self._wrapper._conn.commit()
         else:
-            self._conn.rollback()
+            self._wrapper._conn.rollback()
         return False
 
 
-async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
+async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
     Returns an :class:`_AsyncSqlConn` — an asyncpg-shaped wrapper with
@@ -826,6 +840,10 @@ async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: flo
 
     conn = await asyncio.to_thread(pyodbc_connect, raw, database=database)
     return _AsyncSqlConn(conn)
+
+
+# Back-compat alias — superseded name kept for any out-of-tree caller.
+asyncpg_connect = sql_connect
 
 
 def seed_service_uetr_sql(

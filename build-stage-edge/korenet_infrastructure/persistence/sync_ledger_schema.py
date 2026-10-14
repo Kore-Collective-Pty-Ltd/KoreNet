@@ -815,7 +815,7 @@ class _AsyncTxn:
         return False
 
 
-async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
+async def sql_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
     Returns an :class:`_AsyncSqlConn` — an asyncpg-shaped wrapper with
@@ -826,6 +826,10 @@ async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: flo
 
     conn = await asyncio.to_thread(pyodbc_connect, raw, database=database)
     return _AsyncSqlConn(conn)
+
+
+# Back-compat alias — superseded name kept for any out-of-tree caller.
+asyncpg_connect = sql_connect
 
 
 def seed_service_uetr_sql(

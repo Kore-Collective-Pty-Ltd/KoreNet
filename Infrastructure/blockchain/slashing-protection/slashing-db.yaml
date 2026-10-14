@@ -1,4 +1,8 @@
 # Slashing-protection store — Tier-1 signer backing service.
+# GOVERNED EXCEPTION (PostgreSQL retirement): EIP-3076 slashing-protection
+# interchange (web3signer/remote signers) is Postgres-wire-protocol only — this
+# is third-party signer software, not a KoreNet persistence path. Retention or
+# replacement is an owner decision; nothing here is applied regardless.
 # RENDER-ONLY artifacts for tier1-gates/04-anti-equivocation.md and
 # 08-slashing-database.md. Nothing here is applied; deployment is gated.
 #

@@ -46,6 +46,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
+    UndefinedTableError,
     asyncpg_connect,
     resolve_sql_connection_string,
 )
@@ -1120,7 +1121,7 @@ class SovereignStackUnifiedOrchestrator:
                     result.status = "WARN"
             finally:
                 await conn.close()
-        except asyncpg.UndefinedTableError:
+        except UndefinedTableError:
             result.status = "SKIPPED"
             result.errors.append("ncd_issuances table does not exist")
         except Exception as exc:

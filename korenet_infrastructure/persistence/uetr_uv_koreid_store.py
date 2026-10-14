@@ -95,7 +95,7 @@ class _AsyncSqlConn:
 
 
 async def _sql_connect() -> _AsyncSqlConn:
-    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+    from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
 
     raw = _sql_connection_string()
     if not raw:
@@ -103,7 +103,7 @@ async def _sql_connect() -> _AsyncSqlConn:
             "no SQL connection string configured (set "
             "KORENET_SQL_CONNECTION_STRING or SQL_CONNECTION_STRING)"
         )
-    conn = await asyncpg_connect(
+    conn = await sql_connect(
         raw,
         database=_sql_database_name(),
         timeout=60.0,

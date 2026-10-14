@@ -100,6 +100,7 @@ const paylockxSiteDeployRunbook_1 = require("./paylockxSiteDeployRunbook");
 const scriptRunbookRegistry_1 = require("./scriptRunbookRegistry");
 const apiDeploymentRolloutRunbook_1 = require("./apiDeploymentRolloutRunbook");
 const defaultKoreNetApiRolloutRunbook_1 = require("./defaultKoreNetApiRolloutRunbook");
+const infrastructureFastApiRolloutRunbook_1 = require("./infrastructureFastApiRolloutRunbook");
 const genesisFinalizationExecuteRunbook_1 = require("./genesisFinalizationExecuteRunbook");
 const apiGraphSecretReferenceRepairRunbook_1 = require("./apiGraphSecretReferenceRepairRunbook");
 const cardManagerGraphRepairRunbook_1 = require("./cardManagerGraphRepairRunbook");
@@ -107,6 +108,7 @@ const korsPrerequisiteRepairRunbook_1 = require("./korsPrerequisiteRepairRunbook
 const korsRoutingRepairRunbook_1 = require("./korsRoutingRepairRunbook");
 const argoReconciliationRunbook_1 = require("./argoReconciliationRunbook");
 const clusterWorkloadRepairRunbook_1 = require("./clusterWorkloadRepairRunbook");
+const ledgerTruthServiceAccountRunbook_1 = require("./ledgerTruthServiceAccountRunbook");
 const fnbWorkerRolloutRunbook_1 = require("./fnbWorkerRolloutRunbook");
 const apiRedisAliasRunbook_1 = require("./apiRedisAliasRunbook");
 const questKorebridgeRepairRunbook_1 = require("./questKorebridgeRepairRunbook");
@@ -124,7 +126,7 @@ const koreopsReadonlyRunbook_1 = require("./koreopsReadonlyRunbook");
 const koreopsCredentialRunbook_1 = require("./koreopsCredentialRunbook");
 const portalDeploymentRolloutRunbook_1 = require("./portalDeploymentRolloutRunbook");
 const inwardIngestorRolloutRunbook_1 = require("./inwardIngestorRolloutRunbook");
-const microsoftFabricPostgresRolloutRunbook_1 = require("./microsoftFabricPostgresRolloutRunbook");
+const microsoftFabricMssqlRolloutRunbook_1 = require("./microsoftFabricMssqlRolloutRunbook");
 const mcpCatalogSyncRunbook_1 = require("./mcpCatalogSyncRunbook");
 const mcpCatalogPortRepairRunbook_1 = require("./mcpCatalogPortRepairRunbook");
 const omegaFinalRolloutRunbook_1 = require("./omegaFinalRolloutRunbook");
@@ -136,6 +138,7 @@ const genesisMasterSequenceRunbook_1 = require("./genesisMasterSequenceRunbook")
 const genesisGapClosureRunbook_1 = require("./genesisGapClosureRunbook");
 const sentinelRecoveryRunbook_1 = require("./sentinelRecoveryRunbook");
 const mlgIoltaWfAchRunbook_1 = require("./mlgIoltaWfAchRunbook");
+const globalPiOutboundRunbook_1 = require("./globalPiOutboundRunbook");
 const REPO_ROOT = process.env['REPO_ROOT'] ?? process.cwd();
 /**
  * Every handler below exists in the repository, so repo-side checks pass. Several are
@@ -209,6 +212,7 @@ const JOURNAL_REPAIR_MASTER_VAULT_RUNBOOK_ID = 'RB-JOURNAL-REPAIR-MASTER-VAULT-0
 const FNB_ENLOPROX_LOCAL_BOOK_TRANSFER_RUNBOOK_ID = 'RB-FNB-ENLOPROX-LOCAL-BOOK-TRANSFER-29900000-20260601';
 const FNB_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID = 'RB-FNB-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID = 'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
+const STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID = 'RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
 const ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID = 'RB-ADMIN-CONTROLCENTRE-DEPLOY-001';
@@ -227,9 +231,10 @@ const UNIFIED_MEMORY_BRAIN_CONVERGENCE_RUNBOOK_ID = 'RB-UNIFIED-MEMORY-BRAIN-CON
 const SA_BANK_EDGE_OBSERVERS_ROLLOUT_RUNBOOK_ID = 'RB-SA-BANK-EDGE-OBSERVERS-ROLLOUT-001';
 const SBS_ESWATINI_EDGE_OBSERVER_ROLLOUT_RUNBOOK_ID = 'RB-SBS-ESWATINI-EDGE-OBSERVER-ROLLOUT-001';
 const SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID = 'RB-SA-BANK-EDGE-IMAGES-BUILD-001';
-const SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID = 'RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001';
-const SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID = 'RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001';
-const SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID = 'RB-SA-BANK-EDGE-POSTGRES-INFRA-001';
+const SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID = 'RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001';
+const CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID = 'RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001';
+const SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID = 'RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001';
+const SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID = 'RB-SA-BANK-EDGE-MSSQL-INFRA-001';
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
 const PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID = 'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001';
 const KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-IMAGES-BUILD-001';
@@ -270,6 +275,7 @@ const MTLS_TRUST_BUNDLE_ROTATE_RUNBOOK_ID = 'RB-MTLS-TRUST-BUNDLE-ROTATE-001';
 const TEAMS_APPROVALS_IMAGE_BUILD_RUNBOOK_ID = 'RB-TEAMS-APPROVALS-IMAGE-BUILD-001';
 const APPROVAL_RESTORE_IMAGE_BUILD_RUNBOOK_ID = 'RB-APPROVAL-RESTORE-IMAGE-BUILD-001';
 const TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID = 'RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001';
+const BENJII_SENTINEL_EVENTS_SENDER_RUNBOOK_ID = 'RB-BENJII-SENTINEL-EVENTS-SENDER-001';
 const AUDIT_TOPIC_CAPACITY_REPAIR_RUNBOOK_ID = 'RB-AUDIT-TOPIC-CAPACITY-REPAIR-001';
 const INFRASTRUCTURE_EVENTS_CAPACITY_REPAIR_RUNBOOK_ID = 'RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001';
 const INFRASTRUCTURE_EVENTS_TEAMS_DISPATCHER_ROLLOUT_RUNBOOK_ID = 'RB-INFRASTRUCTURE-EVENTS-TEAMS-DISPATCHER-ROLLOUT-001';
@@ -279,7 +285,10 @@ const CAPACITY_BOOTSTRAP_RUNBOOK_IDS = new Set([
 ]);
 const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
-const LEDGERGRAPH_POSTGRES_RUNBOOK_ID = 'RB-LEDGERGRAPH-POSTGRES-001';
+const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
+const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
+const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
+const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID = 'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
 const VERIFY_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID = 'RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001';
 const KOREBANK_PAYROLL_INGRESS_CONSOLIDATE_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-INGRESS-CONSOLIDATE-001';
@@ -753,6 +762,31 @@ function dispatchFnbOperationalTreasuryH2HIntracompanyLiquidityRunbook(correlati
 }
 function dispatchStandardBankOperationalTreasuryH2HIntracompanyLiquidityRunbook(correlationId, confirmationPhrase, runbookId, parameters) {
     const scriptPath = node_path_1.default.join(REPO_ROOT, 'Scripts', 'execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py');
+    assertHandlerPresent(scriptPath, runbookId);
+    const proc = (0, node_child_process_1.spawnSync)('python', [scriptPath], {
+        cwd: REPO_ROOT,
+        encoding: 'utf8',
+        timeout: 1_800_000,
+        env: {
+            ...process.env,
+            REPO_ROOT,
+            KORENET_SOVEREIGN_EVIDENCE_DIR: node_path_1.default.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+            KORENET_RUNBOOK_ID: runbookId,
+            KORENET_CORRELATION_ID: correlationId,
+            KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+            KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+            FOURONE7_DISPATCH_CHANNEL: 'STANDARD_BANK_H2H',
+        },
+    });
+    return {
+        status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+        exitCode: proc.status,
+        stdoutTail: (proc.stdout ?? '').slice(-8000),
+        stderrTail: (proc.stderr ?? '').slice(-3000),
+    };
+}
+function dispatchStandardBankIntrabankBwMaidenRunbook(correlationId, confirmationPhrase, runbookId, parameters) {
+    const scriptPath = node_path_1.default.join(REPO_ROOT, 'Scripts', 'execute_standard_bank_intrabank_bw_maiden_zar7777777_001.py');
     assertHandlerPresent(scriptPath, runbookId);
     const proc = (0, node_child_process_1.spawnSync)('python', [scriptPath], {
         cwd: REPO_ROOT,
@@ -1267,6 +1301,9 @@ function dispatchSimplePythonRunbook(scriptRelPath, correlationId, confirmationP
         env: {
             ...process.env,
             REPO_ROOT,
+            // Handlers emit Unicode glyphs (e.g. →) on Windows consoles (cp1252);
+            // PYTHONUTF8 keeps stdio UTF-8 so a print can't crash the gate path.
+            PYTHONUTF8: '1',
             KORENET_RUNBOOK_ID: runbookId,
             KORENET_CORRELATION_ID: correlationId,
             KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
@@ -1288,6 +1325,7 @@ async function dispatchSimplePythonRunbookAsync(scriptRelPath, correlationId, co
         env: {
             ...process.env,
             REPO_ROOT,
+            PYTHONUTF8: '1',
             KORENET_RUNBOOK_ID: runbookId,
             KORENET_CORRELATION_ID: correlationId,
             KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
@@ -2082,10 +2120,10 @@ let sharedExecutorPersistence;
 function executorPersistence() {
     sharedExecutorPersistence ??= (0, executorPersistence_1.createExecutorPersistence)(process.env, () => {
         const correlationId = (0, uuid_1.v4)();
-        log(correlationId, 'CRITICAL', 'Executor PostgreSQL pool connection failed');
+        log(correlationId, 'CRITICAL', 'Executor persistence pool connection failed');
         void publishAuditEvent(correlationId, 'CRITICAL', 'korenet-infrastructure-errors', {
             event: 'EXECUTOR_PERSISTENCE_CONNECTION_FAILED',
-            message: 'PostgreSQL pool connection failed; no local persistence fallback is allowed.',
+            message: 'SQL Server pool connection failed; no persistence fallback is allowed.',
         }).catch(() => log(correlationId, 'CRITICAL', 'Failed to publish persistence connection error'));
     });
     return sharedExecutorPersistence;
@@ -2095,7 +2133,7 @@ function executorPersistence() {
 let executorSchemaApplied;
 function ensureExecutorSchema() {
     executorSchemaApplied ??= (async () => {
-        const schema = await node_fs_1.default.promises.readFile(node_path_1.default.join(REPO_ROOT, 'runtime', 'executor-persistence.sql'), 'utf8');
+        const schema = await node_fs_1.default.promises.readFile(node_path_1.default.join(REPO_ROOT, 'runtime', 'executor-persistence.mssql.sql'), 'utf8');
         const outcome = await executorPersistence().migrate(schema);
         log((0, uuid_1.v4)(), 'HIGH', 'Executor persistence schema verified', outcome);
         return outcome;
@@ -2158,6 +2196,10 @@ function isBofAPrologisH2HResult(result) {
 }
 function isMlgIoltaWfAchResult(result) {
     return result.runbookId === mlgIoltaWfAchRunbook_1.MLG_IOLTA_WF_ACH_RUNBOOK_ID && 'bankInstructionSent' in result;
+}
+function isGlobalPiOutboundResult(result) {
+    return globalPiOutboundRunbook_1.GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === result.runbookId)
+        && 'bankInstructionSent' in result;
 }
 function isFnbFourOne7R10mResult(result) {
     return result.runbookId === fnbFourOne7R10mRunbook_1.FNB_FOURONE7_R10M_RUNBOOK_ID && 'bankInstructionSent' in result;
@@ -2551,6 +2593,45 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         implementationStatus: 'READY',
         note: 'On-us ACH: both accounts are at Wells Fargo. This DOES submit a bank instruction, via api/wells-fargo-ach/vault-to-account, which escrows the amount before calling Wells Fargo and releases the escrow if the bank rejects. settlementSpeed is pinned to STANDARD because that is what the runbook approves; at USD 777,777.77 the amount is under the NACHA same-day cap of USD 1,000,000, so SAME_DAY is eligible but not selected, and the API model default of SAME_DAY is refused. Beneficiary ACH routing is 125008547 (Wells Fargo Direct Deposit and Electronic Payments); 121000248 is its domestic wire routing and is refused on this rail. Every identifier returned is bank-issued; locally-generated WF-PAY-/WF-TRC-/ACH- patterns are rejected, and a success response missing paymentId, traceNumber, escrowId, status or operationKoreId fails closed. A non-2xx is UNKNOWN and is never auto-retried. Submission is not finality: ACH returns can arrive for five business days. Signed approval, exact confirmation, PNR Armed, and kill-switch-clear gates remain mandatory.',
     },
+    // GlobalPI outbound ledger-sync instructions (manifest GLOBALPI-LSI-20261007-001).
+    // One spec-bound entry per corridor; the shared handler validates every
+    // approval-pinned field against the spec, binds execution to the registered
+    // instruction UETR, resolves the sender account only via a Key Vault
+    // reference, and rejects synthetic or fabricated bank responses.
+    ...globalPiOutboundRunbook_1.GLOBALPI_OUTBOUND_SPECS.map((spec) => ({
+        runbookId: spec.runbookId,
+        title: `GlobalPI outbound ${spec.rail} — ${spec.corridor}, ${spec.currency} ${spec.amount}`,
+        registered: true,
+        disabledForExecution: parseBooleanEnv(`RUNBOOK_DISABLE_${spec.runbookId.replace(/^RB-/, '').replace(/-/g, '_')}`, false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        verificationOnly: false,
+        executionPath: 'globalpi-outbound-payment-order',
+        requiredParams: [
+            'instructionId', 'uetr', 'senderTreasuryId', 'senderBic',
+            'senderAccountSecretRef', 'beneficiaryId', 'beneficiaryName',
+            'beneficiaryBic', 'beneficiaryAccountNumber', 'beneficiaryScreeningStatus',
+            'amount', 'currency', 'rail', 'corridor', 'purpose',
+            'clearedFundsAttested', 'complianceCleared', 'executionIntentObject',
+        ],
+        optionalParams: ['riskAttestations'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: `config/runbooks/rb-${spec.runbookId
+            .replace(/^RB-/, '')
+            .toLowerCase()}.yaml`,
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: `Ledger-sync instruction ${spec.instructionId} (UETR ${spec.uetr}). ` +
+            `Submits a JPMorgan treasury payment order via api/jpmorgan-treasury/payment-orders; ` +
+            `sender account resolves from a Key Vault reference, never an inline number. ` +
+            `SUBMITTED is bank acceptance only — creditFinal is always false and settlement ` +
+            `is claimed solely by the reconciler on real bank evidence. ` +
+            `Synthetic-flagged or locally-patterned references fail closed.`,
+    })),
     {
         runbookId: fnbR1EftRunbook_1.FNB_R1_EFT_RUNBOOK_ID,
         title: 'FNB EFT to BW Maiden ZAR 1.00 Trial',
@@ -2661,7 +2742,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive korenet_fabric migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
+        note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive KoreNetProd migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
     },
     {
         runbookId: benjiiSigningCertificateRunbook_1.BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID,
@@ -2811,7 +2892,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'fixed-scope-atomic-postgres',
+        executionPath: 'fixed-scope-atomic-sql',
         requiredParams: ['vaultId', 'accountNumber', 'accountHolder', 'bankName', 'swiftCode', 'currency', 'routingNumber', 'iban', 'executionIntentObject'],
         optionalParams: ['execute'],
         movesMoney: false,
@@ -2831,7 +2912,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'fixed-scope-atomic-postgres',
+        executionPath: 'fixed-scope-atomic-sql',
         requiredParams: ['vaultId', 'accountNumber', 'accountHolder', 'bankName', 'swiftCode', 'currency', 'routingNumber', 'iban', 'executionIntentObject'],
         optionalParams: ['execute'],
         movesMoney: false,
@@ -2851,7 +2932,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'fixed-scope-atomic-postgres',
+        executionPath: 'fixed-scope-atomic-sql',
         requiredParams: ['accountNumber', 'vaultId', 'keepPairingId', 'retirePairingId', 'executionIntentObject'],
         optionalParams: ['execute'],
         movesMoney: false,
@@ -2871,7 +2952,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'create-only-atomic-postgres',
+        executionPath: 'create-only-atomic-sql',
         requiredParams: ['vaultId', 'vaultName', 'ownerId', 'accountNumber', 'accountHolder', 'koreId', 'bankName', 'swiftCode', 'currency', 'jurisdiction', 'role', 'pairingId', 'linkId', 'executionIntentObject'],
         optionalParams: ['execute', 'accountNumberSha256', 'authorizedSigners', 'linkedBy', 'routingNumber', 'iban'],
         movesMoney: false,
@@ -2893,7 +2974,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'fixed-scope-atomic-postgres',
+        executionPath: 'fixed-scope-atomic-sql',
         requiredParams: ['expectedRowCount', 'executionIntentObject'],
         optionalParams: ['execute'],
         movesMoney: false,
@@ -3642,6 +3723,344 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Bound to Scripts/execute_emergency_payroll_dispatch.py. Runs the EMP-001 trial: topology orchestrator + hydration preflight, roster-wide KoreID/passport/biometrics/eSIM and eternal/sovereign/FastPass treaty gate, cards-vault funding with master sync + pairing/mirroring, Payslip_Template.docx pay pack, statutory EMP201/UIF/SDL planning, ISO 20022 lane planning, and close-out payrun record -> audit trail -> CRM resync. Emits executionStatus=NOT_EXECUTED, instructionStatus=NOT_SUBMITTED, bankInstructionSent=false. Still requires PNR armed + confirmation phrase; no disbursement adapter is bound.',
     },
     {
+        runbookId: 'RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001',
+        title: 'EMP-001 January Payroll Standard Bank Treasury',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EMP001_STDBANK_TREASURY', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_emp001_january_payroll_stdbank_treasury.py',
+        requiredParams: ['approvalTicket', 'koreId', 'uetr', 'amount', 'currency', 'payPeriod', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'evidenceTag', 'payeAmount', 'payeApprovalTicket', 'payeRecipientCode', 'payeUetr', 'fromVaultId', 'recipientCode', 'execute'],
+        movesMoney: true,
+        setsCustomerVisible: true,
+        idempotent: true,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_emp001_january_payroll_stdbank_treasury.py. dryRun defaults TRUE — no money moves unless dryRun is explicitly false (or --execute). Execute leg posts to POST /api/v1/bank/transfer, which itself enforces a maker-bound exact-amount approvalRequestId, vault entitlements, beneficiary allowlisting and Idempotency-Key=uetr. Optional statutory PAYE leg requires a separate payeApprovalTicket. Postflight emits the customer-visible decision artifact ONLY on independent Standard Bank credit confirmation (KORENET_STDBANK_CREDIT_CONFIRMATION); KMIRROR/ETH and ASSUMED_FULL_BANK_CREDIT never satisfy it.',
+    },
+    {
+        runbookId: 'RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
+        title: 'Capitec to ABSA 1B SAMOS T0',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CAPITEC_ABSA_SAMOS_1B', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'koreId', 'uetr'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py (real SAMOS RTGS handler — the spec-level Scripts scaffold is superseded). Confirmation accepted from KORENET_CONFIRMATION_PHRASE or argv; interactive prompt retained for manual use. dryRun default applies.',
+    },
+    {
+        runbookId: 'RB-ETH-KKUSD-TRANSFER-100K-001',
+        title: 'ETH KKUSD Transfer 100K',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ETH_KKUSD_100K', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'koreId', 'uetr'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ETH-KKUSD-TRANSFER-100K-001',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to runbooks/RB-ETH-KKUSD-TRANSFER-100K-001.py. LICK-sealed ERC-20 broadcast — on-chain only, never fiat proof. Confirmation from KORENET_CONFIRMATION_PHRASE or argv.',
+    },
+    {
+        runbookId: 'RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1',
+        title: 'Ibutho Defence Standard Bank Trusted Link',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_IBUTHO_TRUSTED_LINK', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1',
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to runbooks/RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1.py. Trusted-link/beneficiary wiring — DRY-RUN by default, live write only on explicit dryRun=false. Confirmation from KORENET_CONFIRMATION_PHRASE or argv.',
+    },
+    {
+        runbookId: 'RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+        title: 'Metrobank CHF 500M Fideliter Global Resync',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_METROBANK_CHF_RESYNC', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'evidenceTag'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to runbooks/RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612.py. T+0 intrabank CHF resync; env-compatible confirmation (KORENET_CONFIRMATION_PHRASE); dry-run aware.',
+    },
+    {
+        runbookId: 'RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001',
+        title: 'SWIFT RMA Wells Fargo and US Bank',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SWIFT_RMA_WELLS_FARGO', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'evidenceTag'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001',
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to runbooks/RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001.py. RMA relationship exchange — no payment submission. --confirm now defaults to KORENET_CONFIRMATION_PHRASE for non-interactive executor dispatch.',
+    },
+    {
+        runbookId: 'RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
+        title: 'FNB to Capitec PayShap 500 ZAR T0',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_CAPITEC_PAYSHAP_500', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'execute', 'correlationId', 'koreId', 'uetr', 'amount', 'beneficiaryName', 'beneficiaryHandle', 'reference'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        idempotent: true,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_fnb_capitec_payshap_500zar_t0_runbook.py. PayShap R500 T+0 — amount hard-capped at the R50,000 PayShap limit; default dry-run; live submission only on explicit execute.',
+    },
+    {
+        runbookId: 'RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1',
+        title: 'Consolidated Crypto and SWIFT Liquidity Delivery Today',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CONSOLIDATED_CRYPTO_SWIFT_LIQ', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script-orchestrator',
+        scriptPath: 'Scripts/execute_consolidated_crypto_swift_liquidity_v1.py',
+        requiredParams: ['lane', 'childPhrases', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'childParameters'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Composite orchestrator bound to Scripts/execute_consolidated_crypto_swift_liquidity_v1.py. Own phrase gates the orchestration; child runbooks (RB-ETH-PRODUCTION-WITHDRAWAL-20260612, RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001) carry their own phrases supplied via parameters.childPhrases — never fabricated. Lane param selects CRYPTO|SWIFT|BOTH; phase0 runs spendable_gates; dryRun default TRUE propagates to children.',
+    },
+    {
+        runbookId: 'RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1',
+        title: 'Consolidated Payroll Account Realisation',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CONSOLIDATED_PAYROLL_REALISE', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script-orchestrator',
+        scriptPath: 'Scripts/execute_consolidated_payroll_realise_v1.py',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'promoteEmergencyPayroll', 'postClientApps', 'refreshPortalConfigMap', 'm1SupplyMode', 'childPhrases', 'childParameters'],
+        movesMoney: false,
+        setsCustomerVisible: true,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Composite orchestrator bound to Scripts/execute_consolidated_payroll_realise_v1.py. Phase 0 refuses unless every employee row in the last-run artifact is SETTLED. M1 supply enforced to M1_LEDGER|M1_PLUS_ULL_ANCHOR — KMIRROR never sources customer-visible supply. Child RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1 requires its own phrase via parameters.childPhrases. Phase 6 spendable check is observed-only.',
+    },
+    {
+        runbookId: 'RB-DISASTER-RECOVERY-RESTORE-001',
+        title: 'Sovereign Stack Disaster Recovery and Point-in-Time Restore',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DISASTER_RECOVERY_RESTORE', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_disaster_recovery_restore_001.py',
+        requiredParams: ['recoveryPlan', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'execute', 'correlationId', 'targetRecoveryPointUtc'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: false,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DISASTER-RECOVERY-RESTORE-001',
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/rb-disaster-recovery-restore-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_disaster_recovery_restore_001.py. INFRASTRUCTURE/DATA-RECOVERY ONLY — restores to NEW resources (PITR server, recovered vault, geo-DR failover, manifest re-apply), never mutates originals, never moves value. INVERTED PNR gate: requires go-live DISARMED + kill-switch ARMED for the whole window (bootstrap-exempt from the armed-preflight; handler enforces the freeze itself). Phase 2 live restore requires dryRun===false AND execute===true; phase 4 (value-plane re-arm) is out of scope — stops at a verified read-only stack.',
+    },
+    {
+        runbookId: 'RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1',
+        title: 'Payroll Statutory Remittance (SARS EMP201 + Dept of Employment and Labour)',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PAYROLL_STATUTORY_REMITTANCE', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_payroll_statutory_remittance_v1.py',
+        requiredParams: ['emp201Prn', 'ceoApprovalRef', 'cfoApprovalRef', 'payPeriod', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId', 'approvalTicket', 'payeAmount', 'uifAmount', 'sdlAmount', 'uifReference', 'sarsUetr', 'labourUetr'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_payroll_statutory_remittance_v1.py. Aggregates PAYE/UIF/SDL totals ONLY from real payroll settlement artifacts or explicit evidenced operator amounts — never estimated. Live SARS EMP201 + Labour EFT dispatch via POST /api/v1/bank/transfer gated on dryRun===false plus emp201Prn + dual CEO/CFO approval refs; dryRun default TRUE emits the dispatch payloads without submitting.',
+    },
+    {
+        runbookId: 'RB-DEUTSCHE-APPROVED-PACK-001',
+        title: 'Deutsche Approved Pack Orchestration',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_DEUTSCHE_APPROVED_PACK', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_deutsche_approved_pack_001.py',
+        requiredParams: ['approvalTicket', 'packReference'],
+        optionalParams: ['dryRun', 'correlationId'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-DEUTSCHE-APPROVED-PACK-001',
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/rb-deutsche-approved-pack-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_deutsche_approved_pack_001.py (handler created — spec declared this path but the file was missing). Preflight: exact phrase + approvalTicket + pnr kill-switch clear. Execute POSTs /api/v1/packs/deutsche/approved/execute with Idempotency-Key=packReference, skipped unless dryRun===false. Emits pack_manifest + settlement_finality_sitrep honestly (DRY_RUN/SUBMITTED, never asserted finality).',
+    },
+    {
+        runbookId: 'RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+        title: 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RMB_FNB_ZAR1_PROVING', true),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_zar1_proving_transaction.py',
+        requiredParams: ['approvalEnvelopeRef', 'treasuryApprovalRef', 'complianceApprovalRef', 'paymentReference', 'uetr', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_zar1_proving_transaction.py (dispatcher implemented — spec previously had NO dispatcher). Runtime evidence gates enforce the spec contract: FNB beneficiary ownership evidence + RMB debit-authority/cleared-balance evidence files required via env (KORENET_FNB_BENEFICIARY_EVIDENCE / KORENET_RMB_DEBIT_AUTHORITY_EVIDENCE); absent evidence fail-closes. Evidence contract honoured: SUBMITTED requires bank-issued reference, ambiguous=UNKNOWN, retries=0, LAST_FOUR_ONLY masking, no customer-visible status. disabledForExecution defaults TRUE — enabling requires the owner to unset the kill flag; bank evidence gates still apply.',
+    },
+    {
+        runbookId: 'RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+        title: 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_FNB_ZAR1_PROVING', true),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/execute_zar1_proving_transaction.py',
+        requiredParams: ['approvalEnvelopeRef', 'treasuryApprovalRef', 'complianceApprovalRef', 'paymentReference', 'uetr', 'executionIntentObject'],
+        optionalParams: ['dryRun', 'correlationId'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001',
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Bound to Scripts/execute_zar1_proving_transaction.py (shared corridor dispatcher keyed on KORENET_RUNBOOK_ID). Same evidence contract as the RMB proving: Standard Bank debit-authority evidence via KORENET_STDBANK_DEBIT_AUTHORITY_EVIDENCE, FNB beneficiary evidence via KORENET_FNB_BENEFICIARY_EVIDENCE, no retries, ambiguous=UNKNOWN. disabledForExecution defaults TRUE.',
+    },
+    {
         runbookId: PAYROLL_SETTLEMENT_DISPATCH_RUNBOOK_ID,
         title: 'Payroll Dispatch via Universal Settlement (escrow-locked, dual sign-off gated)',
         registered: true,
@@ -3722,6 +4141,14 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         title: 'Standard Bank Operational Treasury H2H Intra-company Liquidity 6.06B',
         registered: true,
         disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_BANK_OP_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_6030000000_20260603', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+    },
+    {
+        runbookId: STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID,
+        title: 'Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 7,777,777.77 (live H2H pain.001)',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR7777777_001', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
     },
@@ -4032,10 +4459,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
     },
     {
-        runbookId: microsoftFabricPostgresRolloutRunbook_1.MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID,
-        title: 'Microsoft Fabric Azure PostgreSQL Ledger Rollout',
+        runbookId: microsoftFabricMssqlRolloutRunbook_1.MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
+        title: 'Microsoft Fabric Azure SQL Ledger Rollout',
         registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MICROSOFT_FABRIC_POSTGRES_ROLLOUT_001', false),
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MICROSOFT_FABRIC_MSSQL_ROLLOUT_001', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
@@ -4049,10 +4476,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: true,
         directExecutionSupported: true,
         risk: 'HIGH',
-        specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml',
+        specPath: 'config/runbooks/RB-MICROSOFT-FABRIC-MSSQL-ROLLOUT-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and immutable PostgreSQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the e2efinal digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
+        note: 'Restricts mutation to the exact korenet Microsoft Fabric Deployment and an approval-bound immutable Azure SQL reconciliation digest, verifies live/readiness/ledger endpoints, detects Argo reversion, and restores the supplied rollback digest on failure. PNR, RS256 approval, execution intent, change freeze, EventBus audit, and Teams failure alerting remain mandatory.',
     },
     {
         runbookId: mcpCatalogSyncRunbook_1.MCP_CATALOG_SYNC_RUNBOOK_ID,
@@ -4281,7 +4708,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'python-script-readonly-postgres-export',
+        executionPath: 'python-script-readonly-sql-export',
         requiredParams: ['executionIntentObject'],
         optionalParams: ['execute', 'evidenceDir'],
         movesMoney: false,
@@ -4291,7 +4718,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Read-only Postgres export of every chain-coupled record (contract addresses, chain ids, tx hashes, wallet pairings, anchors) plus integrity digests of vault/ledger tables. Emits a hash-addressed evidence document; never mutates the database. Must run before RB-KORECHAIN-GENESIS-RESET-001.',
+        note: 'Read-only KoreNetProd export of every chain-coupled record (contract addresses, chain ids, tx hashes, wallet pairings, anchors) plus integrity digests of vault/ledger tables. Emits a hash-addressed evidence document; never mutates the database. Must run before RB-KORECHAIN-GENESIS-RESET-001.',
     },
     {
         runbookId: 'RB-KORENET-OMEGAFINAL-MIGRATION-001',
@@ -4301,7 +4728,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
-        executionPath: 'python-script-postgres-to-omegafinal-transform',
+        executionPath: 'python-script-sql-to-omegafinal-transform',
         requiredParams: ['executionIntentObject', 'preserveEvidenceFile', 'preserveEvidenceSha256'],
         optionalParams: ['execute', 'evidenceDir'],
         movesMoney: false,
@@ -4475,7 +4902,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
     },
     {
         runbookId: 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001',
-        title: 'Investec Nostro 50023258486 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS',
+        title: 'Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS',
         registered: true,
         disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_SBSA_BW_MAIDEN_ZAR7777777', false),
         eligibleOnlyAfterArming: true,
@@ -4491,11 +4918,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and BEN-SBZA-10277185279 onboarding. Repeat of the 2026-10-02 instruction (prior UETR 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync -> USETTLE -> RTN (bank-standard-bank-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+        note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-SB-NOSTRO-001 pairing and BEN-SBZA-10277185279 onboarding. Source is Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR) — per 2026-10-09 owner directive this leg is the Standard Bank-sourced payment. Repeat of the 2026-10-02 instruction (prior UETR 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync -> USETTLE -> RTN (bank-standard-bank-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
     },
     {
         runbookId: 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001',
-        title: 'Investec Nostro 50023258486 to Capitec Kore Collective ZAR 7,777,777.77 via SAMOS',
+        title: 'ABSA Omega777 Nostro 4078012345 to Capitec Kore Collective ZAR 7,777,777.77 via KoreNet cheque',
         registered: true,
         disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_CAPITEC_KORE_COLLECTIVE_ZAR7777777', false),
         eligibleOnlyAfterArming: true,
@@ -4511,11 +4938,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and beneficiary onboarding. Destination is the Kore Collective Capitec sovereign treasury account SOV-CABLZAJJ-1560706447 — distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001 (FNB 63193789155). Settlement stack: ledger sync -> USETTLE -> RTN (bank-capitec-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+        note: 'Records the authorised KoreNet cheque disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-ABSAZA-12345 pairing and beneficiary onboarding. Source is ABSA Omega777 nostro 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR) — 2026-10-10 owner directive: send from ABSA; settlement is a KoreNet cheque instrument on our own rails under Universal Settlement, no bank wire. Destination is the onboarded Kore Collective Capitec Business account 1053597150 (BEN-KORE-COLLECTIVE-20251222-001, CABLZAJJ — rebound from internal treasury 1560706447 per 2026-10-10 owner directive) — distinct from RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001 (FNB 63193789155). Settlement stack: ledger sync -> USETTLE -> RTN (bank-capitec-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — the cheque instrument is issued from the ABSA treasury nostro; credit is recognised only on deposit/collection evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
     },
     {
         runbookId: 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001',
-        title: 'Investec Nostro 50023258486 to FNB BW Maiden ZAR 7,777,777.77 via SAMOS',
+        title: 'ABSA Omega777 Nostro 4078012345 to FNB BW Maiden ZAR 7,777,777.77 via KoreNet cheque',
         registered: true,
         disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_BW_MAIDEN_ZAR7777777', false),
         eligibleOnlyAfterArming: true,
@@ -4531,7 +4958,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false) after verifying the nostro pairing and BEN-FNB-63143136273 onboarding. Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth) -> QGM anchor. No bank transmission — an authorised operator places the instruction at Investec; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+        note: 'Records the authorised KoreNet cheque disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-ABSAZA-12345 pairing and BEN-FNB-63143136273 onboarding. Source is ABSA Omega777 nostro 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR) — 2026-10-10 owner directive: send from ABSA; settlement is a KoreNet cheque instrument on our own rails under Universal Settlement, no bank wire. Supersedes the Investec-bound record (UETR 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — the cheque instrument is issued from the ABSA treasury nostro; credit is recognised only on deposit/collection evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+    },
+    {
+        runbookId: 'RB-ZAR-BATCH-RAIL-DISPATCH-001',
+        title: 'ZAR batch rail dispatch — six approved legs via real bank connectors',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script-rail-dispatch',
+        requiredParams: [],
+        optionalParams: ['connectOnly'],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-zar-batch-rail-dispatch-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'TRANSMITS real bank instructions — unlike the sealed-register disbursement runbooks this dispatches the five remaining owner-approved 2026-10-07 batch legs through the BankingRail connectors (Investec/StandardBank/Citibank) once every gate passes. Fail-closed on: missing owner+treasury signoff evidence pack, missing production connector credentials, KORENET_PRODUCTION unset. Idempotent per leg on the sealed UETR (RUNBOOK:UETR idempotency keys). 2026-10-10 owner directive: the BW Maiden FNB leg (UETR 6f382472) is SUPERSEDED and removed — it is now issued as a KoreNet cheque from the ABSA Omega777 nostro under RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001. USETTLE/RTN correlation rows registered by Scripts/register_zar_batch_usetrtn_pipeline.py.',
     },
     {
         runbookId: 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001',
@@ -4575,7 +5022,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
     },
     {
         runbookId: 'RB-BANK-VAULT-SEEDING-001',
-        title: 'Bank Vault Seeding (korenet_fabric Vaults)',
+        title: 'Bank Vault Seeding (KoreNetProd Vaults)',
         registered: true,
         disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BANK_VAULT_SEEDING', false),
         eligibleOnlyAfterArming: true,
@@ -4591,7 +5038,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/RB-BANK-VAULT-SEEDING-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Idempotent upsert of all vault definitions into korenet_fabric Vaults + vaults tables. Receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs resolve through csrb-currency-vault-pairing.v1.yaml. Armed by default per owner directive 2026-09-26.',
+        note: 'Idempotent upsert of all vault definitions into KoreNetProd Vaults + vaults tables. Receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs resolve through csrb-currency-vault-pairing.v1.yaml. Armed by default per owner directive 2026-09-26.',
     },
     {
         runbookId: 'RB-CSRB-INSTRUCTION-POSTING-001',
@@ -5113,6 +5560,25 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'DRY-RUN by default. Restricts mutation to default/korenet-korenet-api and container korenet-korenet-api, requires immutable target and Ready-pod-attested rollback digests, verifies direct service and public health, and restores the attested rollback image on any failure.',
     },
     {
+        runbookId: infrastructureFastApiRolloutRunbook_1.INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID,
+        title: 'Default KoreNet Infrastructure FastAPI Rollout',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INFRASTRUCTURE_FASTAPI_ROLLOUT', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'in-process-exact-target-rollout',
+        requiredParams: ['image', 'rollbackImage', 'rollbackOnFailure', 'executionIntentObject'],
+        optionalParams: ['execute', 'proposedHealthTimeoutSeconds'],
+        movesMoney: false,
+        setsCustomerVisible: true,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. Restricts mutation to default/korenet-infrastructure-fastapi, requires immutable target and Ready-pod-attested rollback digests, verifies replica convergence and direct service health, and automatically restores the attested rollback image on failure.',
+    },
+    {
         runbookId: genesisFinalizationExecuteRunbook_1.GENESIS_FINALIZATION_EXECUTE_RUNBOOK_ID,
         title: 'Genesis Finalization Execute',
         registered: true,
@@ -5251,6 +5717,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
         note: 'Dry-run by default. Fixed South Africa deployments only; existing resource references and immutable images. Resource-version guarded apply and rollback; no payment, replay, scaling, Secret-value read or resource creation.',
+    },
+    {
+        runbookId: ledgerTruthServiceAccountRunbook_1.LEDGER_TRUTH_ACCOUNT_RUNBOOK_ID,
+        title: 'Australia East Ledger Truth Missing ServiceAccount Repair',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_AUSTRALIAEAST_LEDGER_TRUTH_ACCOUNT', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'in-process-fixed-serviceaccount-create',
+        requiredParams: ['expectedUid', 'expectedSpecSha256', 'executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        approvalEnvelopeRequired: true,
+        directExecutionSupported: false,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-AUSTRALIAEAST-LEDGER-TRUTH-SERVICEACCOUNT-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Owner-approved preparation. Fixed Australia East default/ledger-truth ServiceAccount only. Signed deployment UID/spec binding, absence checks, server dry-run, create without overwrite, unchanged deployment and owned-pod readiness. No RBAC, secrets, images, deployments or financial state changed. Failed or ambiguous creation is retained for operator review; never automatically deleted or retried.',
     },
     {
         runbookId: korsRoutingRepairRunbook_1.KORS_ROUTING_REPAIR_RUNBOOK_ID,
@@ -5576,17 +6063,16 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'DRY-RUN by default. Rolls out the SBS Bank Eswatini shadow-only EdgeNode observer, BIC-scoped read-only bank MCP server, and namespace-local mTLS gateway from immutable ACR digests. Verifies all 3 workloads before transactionally publishing the sbs.edge.korenet.cloud A record; DNS and Helm updates roll back on failure.',
     },
     {
-        runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-        title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
+        runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+        title: 'Seven SA Bank Observer Azure SQL Entra Principal Bootstrap',
         registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_BOOTSTRAP', false),
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_BANK_EDGE_MSSQL_BOOTSTRAP', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
         executionPath: 'python-script',
         requiredParams: [
-            'postgresHost',
-            'postgresAdminUsername',
+            'sqlServer',
             'identities',
             'executionIntentObject',
         ],
@@ -5595,23 +6081,22 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: false,
         directExecutionSupported: true,
         risk: 'HIGH',
-        specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
+        specPath: 'config/runbooks/RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps exactly seven managed identities by object ID, creates one append-only observation ledger per database, and never accepts or uses a database password.',
+        note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps exactly seven managed identities by object ID via CREATE USER WITH SID, creates one append-only observation ledger per database with DENY UPDATE/DELETE, and never accepts or uses a database password.',
     },
     {
-        runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-        title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+        runbookId: CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+        title: 'Central Bank of Eswatini Observer Azure SQL Entra Principal Bootstrap',
         registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP', false),
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
         executionPath: 'python-script',
         requiredParams: [
-            'postgresHost',
-            'postgresAdminUsername',
+            'sqlServer',
             'identities',
             'executionIntentObject',
         ],
@@ -5620,16 +6105,40 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: false,
         directExecutionSupported: true,
         risk: 'HIGH',
-        specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001.yaml',
+        specPath: 'config/runbooks/RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure PostgreSQL Entra token scope; maps the SBS Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
+        note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps the CBE Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
     },
     {
-        runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
-        title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
+        runbookId: SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+        title: 'SBS Bank Eswatini Observer Azure SQL Entra Principal Bootstrap',
         registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_BANK_EDGE_POSTGRES_INFRA', false),
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: [
+            'sqlServer',
+            'identities',
+            'executionIntentObject',
+        ],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. Uses DefaultAzureCredential and the Azure SQL Entra token scope; maps the SBS Eswatini managed identity by object ID, creates one append-only observation ledger, and never accepts or uses a database password.',
+    },
+    {
+        runbookId: SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID,
+        title: 'Private Passwordless Azure SQL Infrastructure for Bank Observers',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SA_BANK_EDGE_MSSQL_INFRA', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
@@ -5640,10 +6149,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: false,
         directExecutionSupported: true,
         risk: 'HIGH',
-        specPath: 'config/runbooks/RB-SA-BANK-EDGE-POSTGRES-INFRA-001.yaml',
+        specPath: 'config/runbooks/RB-SA-BANK-EDGE-MSSQL-INFRA-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, MSSQL, and every resource type outside the reviewed identity, private-network, PostgreSQL, and monitoring allowlist. Applies only the reviewed binary plan.',
+        note: 'PLAN-ONLY by default. Uses checksum-pinned Terraform and Entra-authenticated remote state. Rejects deletes, replacements, PostgreSQL, and every resource type outside the reviewed identity, private-network, Azure SQL, and monitoring allowlist. Applies only the reviewed binary plan.',
     },
     {
         runbookId: GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID,
@@ -6418,6 +6927,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'DRY-RUN by default. Builds the exact-current-main dedicated approvals host image, validates a correlation-bound immutable digest receipt, and exposes no migration or deployment API.',
     },
     {
+        runbookId: BENJII_SENTINEL_EVENTS_SENDER_RUNBOOK_ID,
+        title: 'Benjii Sentinel Events Topic Sender Repair',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BENJII_SENTINEL_EVENTS_SENDER', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: ['executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. One fixed shared identity and sentinel-events Data Sender assignment only. Conflicts fail closed; ambiguous outcomes require reconciliation and separately approved revocation. No data-plane success claim, secrets, or financial changes.',
+    },
+    {
         runbookId: TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID,
         title: 'Teams Approvals Service Bus Messaging Repair',
         registered: true,
@@ -6538,10 +7067,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'DRY-RUN by default. Provisions a dedicated AKS Workload Identity, assigns Viewer on the verified KoreNet Fabric workspace, rolls an immutable module image, verifies workspace/capacity/Lakehouse/SQL evidence, and rolls back Kubernetes plus the Fabric role on failure.',
     },
     {
-        runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-        title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+        runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
+        title: 'Azure SQL LedgerGraph Read-Only View Deployment',
         registered: true,
-        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_POSTGRES', false),
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_LEDGERGRAPH_MSSQL', false),
         eligibleOnlyAfterArming: true,
         executionIntentRequired: true,
         executable: true,
@@ -6552,10 +7081,76 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: false,
         directExecutionSupported: true,
         risk: 'HIGH',
-        specPath: 'config/runbooks/RB-LEDGERGRAPH-POSTGRES-001.yaml',
+        specPath: 'config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
+        note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
+    },
+    {
+        runbookId: KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID,
+        title: 'Scoped KoreOne Chip SQL Migration and Ledger Mesh Evidence Rollout',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC', true),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: ['sqlServer', 'database', 'migrationSha256', 'executionIntentObject'],
+        optionalParams: ['stage', 'chipImage', 'chipRollbackImage',
+            'koreNowImage', 'koreNowRollbackImage', 'koreNowNamespace', 'evidenceUrl',
+            'verificationChipId', 'chipAuditUrl', 'ledgerReceiptUrl', 'meshReceiptUrl',
+            'ledgerConsumerId', 'meshConsumerId', 'execute', 'portPostgres', 'sourceHost', 'sourceDatabase',
+            'sourceSnapshotSha256', 'sourceFreezeEvidenceRef', 'maxSourceEvents'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        directExecutionSupported: false,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Disabled pending reviewed deployment. Plan-only by default; exact-hash chip SQL artifacts, optional read-only PostgreSQL chip_events port, immutable two-service rollout, TLS evidence and independent consumer application receipt verification. No global migration, financial state, RBAC, secrets or bank instructions. Existing executor gates remain unchanged.',
+    },
+    {
+        runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
+        title: 'Azure SQL CRM Schema Alignment (Migrations 002 + 004)',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_SCHEMA_ALIGN', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+        optionalParams: ['execute', 'sqlServer', 'database'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. Read-only preflight of the KoreNetProd crm schema, then exact-hash application of additive CRM migrations 002 (67 NULLable columns, schema versions) and 004 (CRM-owned PNR go-live anchor, version stamp) with Entra-token auth; never touches legacy crm_pnr_go_live_state and rolls back only objects it created.',
+    },
+    {
+        runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
+        title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_CRM_SQL_CUTOVER_RESYNC', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
+        optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. One-way CRM PostgreSQL (read-only session) -> KoreNetProd crm delta re-sync under a CRM write freeze using the reviewed crm_parity comparison; inserts missing rows and updates changed rows in one serializable transaction, refuses on SQL-only rows, duplicate keys, populated unmapped columns, maxRows or a plan SHA-256 that differs from the reviewed dry run, never deletes, excludes legacy crm_pnr_go_live_state (D4) and rolls back everything unless post-verification parity is clean.',
     },
     {
         runbookId: ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID,
@@ -6717,6 +7312,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         setsCustomerVisible: true,
         risk: 'HIGH',
         note: 'DRY-RUN by default. Adds one Benjii image-only Argo ignore rule, rolls one immutable image, verifies readiness and anti-reversion, and restores the prior image plus exact Argo arrays on failure.',
+    },
+    {
+        runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
+        title: 'Inspector Gadget canonical Benjii route repair',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INSPECTORGADGET_ROLLOUT', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        scriptPath: 'Scripts/rb_inspectorgadget_rollout_001.py',
+        specPath: 'config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml',
+        requiredParams: ['image', 'expectedCurrentImage', 'expectedDeploymentUid', 'executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: true,
+        pnrPreflightRequired: true,
+        approvalEnvelopeRequired: true,
+        risk: 'HIGH',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Image-only default/inspectorgadget rollout; dry-run by default, exact baseline, immutable digest, canonical OpenAPI route checks, and concurrent-change-safe rollback. Rejects GitOps ownership.',
     },
     {
         runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -6968,30 +7585,74 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
 // reviewed executor dispatcher. Register them for inventory, governance review,
 // and approval planning, but keep execution fail-closed. Adding an entry here
 // never grants execution capability and never changes the Phase 0 allow-list.
-const PENDING_SPEC_RUNBOOKS = [
+// Specifications authored deliberately INERT or registration-only. These are
+// not "pending implementation" — the spec itself prohibits an agent-bound
+// dispatcher (authoredInert / proposeOnly / REGISTRATION_ONLY / DRAFT_UNRATIFIED
+// / Tier-2 "never agent-liftable"). They are registered for inventory and
+// governance visibility only. No executor exists and none may be added by an
+// agent; a future owner directive could amend the spec itself, but that is a
+// governance change, not a code change.
+const AUTHORED_INERT_SPEC_RUNBOOKS = [
     // Authored PROPOSE-ONLY / INERT per docs/runbooks/RB-SENTINEL-ARM-001.yaml
     // (proposeOnly=true, authoredInert=true, agentMayNotSign=true). Arming the
     // Sentinel security control plane is Tier-2 "never agent-liftable" per
-    // docs/governance/agent-authority-tiers.md Invariant 1. No dispatcher is
-    // bound and none will be added by an agent; the fail-closed pending registry
-    // below already forces disabledForExecution/executable/directExecutionSupported.
-    ['RB-SENTINEL-ARM-001', 'Sentinel Security Control Plane Arming', 'CRITICAL', 'docs/runbooks/RB-SENTINEL-ARM-001.yaml'],
-    ['RB-MULTI-VAULT-CURRENCY-ALLOCATION-001', 'Cards, Insurance, and Escrow Multi-Currency Allocation', 'CRITICAL', 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml'],
-    ['RB-APPROVAL-SIGNOFF-001', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml'],
-    ['RB-CAPITEC-ABSA-1B-SAMOS-T0-001', 'Capitec to ABSA 1B SAMOS T0', 'CRITICAL', 'config/runbooks/rb-capitec-absa-1b-samos-t0-001.yaml'],
-    ['RB-CONSOLIDATED-CRYPTO-SWIFT-LIQUIDITY-TODAY-V1', 'Consolidated Crypto SWIFT Liquidity', 'CRITICAL', 'config/runbooks/rb-consolidated-crypto-swift-liquidity-today-v1.yaml'],
-    ['RB-CONSOLIDATED-PAYROLL-REALISE-ACCOUNTS-TODAY-V1', 'Consolidated Payroll Account Realisation', 'CRITICAL', 'config/runbooks/rb-consolidated-payroll-realise-accounts-today-v1.yaml'],
-    ['RB-DEUTSCHE-APPROVED-PACK-001', 'Deutsche Approved Pack', 'HIGH', 'config/runbooks/rb-deutsche-approved-pack-001.yaml'],
-    ['RB-DISASTER-RECOVERY-RESTORE-001', 'Disaster Recovery Restore', 'HIGH', 'config/runbooks/rb-disaster-recovery-restore-001.yaml'],
-    ['RB-EMP001-JAN-PAYROLL-STDBANK-TREASURY-001', 'EMP-001 January Payroll Standard Bank Treasury', 'CRITICAL', 'config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml'],
-    ['RB-ETH-KKUSD-TRANSFER-100K-001', 'ETH KKUSD Transfer 100K', 'CRITICAL', 'config/runbooks/rb-eth-kkusd-transfer-100k-001.yaml'],
-    ['RB-FNB-CAPITEC-PAYSHAP-500ZAR-T0-20260616', 'FNB to Capitec PayShap 500 ZAR T0', 'CRITICAL', 'config/runbooks/rb-fnb-capitec-payshap-500zar-t0-20260616.yaml'],
-    ['RB-IBUTHO-DEFENCE-STDBANK-TRUSTED-LINK-V1', 'Ibutho Defence Standard Bank Trusted Link', 'HIGH', 'config/runbooks/rb-ibutho-defence-stdbank-trusted-link-v1.yaml'],
-    ['RB-METROBANK-CHF-500M-FIDELITER-GLOBAL-RESYNC-20260612', 'Metrobank CHF 500M Fideliter Global Resync', 'CRITICAL', 'config/runbooks/rb-metrobank-chf-500m-fideliter-global-resync-20260612.yaml'],
-    ['RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1', 'Payroll Statutory Remittance', 'CRITICAL', 'config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml'],
-    ['RB-RMB-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'RMB Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-rmb-fnb-bw-maiden-zar1-proving-001.yaml'],
-    ['RB-STANDARD-FNB-BW-MAIDEN-ZAR1-PROVING-001', 'Standard Bank Treasury to FNB BW Maiden ZAR 1.00 Proving Transaction', 'CRITICAL', 'config/runbooks/rb-standard-fnb-bw-maiden-zar1-proving-001.yaml'],
-    ['RB-SWIFT-RMA-WELLS-FARGO-US-BANK-001', 'SWIFT RMA Wells Fargo and US Bank', 'HIGH', 'config/runbooks/rb-swift-rma-wells-fargo-us-bank-001.yaml'],
+    // docs/governance/agent-authority-tiers.md Invariant 1.
+    {
+        runbookId: 'RB-SENTINEL-ARM-001',
+        title: 'Sentinel Security Control Plane Arming',
+        registered: true,
+        disabledForExecution: true,
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: false,
+        directExecutionSupported: false,
+        risk: 'CRITICAL',
+        specPath: 'docs/runbooks/RB-SENTINEL-ARM-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'AUTHORED_INERT',
+        note: 'PROHIBITED FROM AGENT BINDING — authored proposeOnly/inert; arming Sentinel is Tier-2 "never agent-liftable". No dispatcher bound and none will be added by an agent.',
+    },
+    // Spec: mode REGISTRATION_ONLY, status DRAFT_UNRATIFIED, executable:false,
+    // handler:null, agentAuthority COORDINATION_ONLY_NO_MONEY_CONTROL and the
+    // no_agent_or_runbook_file_moves_funds invariant.
+    {
+        runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001',
+        title: 'Cards, Insurance, and Escrow Multi-Currency Allocation',
+        registered: true,
+        disabledForExecution: true,
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: false,
+        directExecutionSupported: false,
+        movesMoney: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-multi-vault-currency-allocation-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'AUTHORED_INERT',
+        note: 'REGISTRATION_ONLY + DRAFT_UNRATIFIED — records the requested ZAR/USD/EUR funding matrix for human/bank/treasury/legal review. Spec invariant: no agent or runbook file moves funds; external bank execution is a separate human-controlled step.',
+    },
+    // Governance spine definition — authoredInert, agentMayNotSign, spec
+    // declares executionPath:none and "no dispatcher is bound and none will be
+    // added by an agent".
+    {
+        runbookId: 'RB-APPROVAL-SIGNOFF-001',
+        title: 'Approval and Sign-off Governance Spine',
+        registered: true,
+        disabledForExecution: true,
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: false,
+        directExecutionSupported: false,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-APPROVAL-SIGNOFF-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'AUTHORED_INERT',
+        note: 'AUTHORED INERT — defines the approval chain dependent Tier-2 runbooks must satisfy. agentMayExecute/agentMayApprove/agentMaySign = false; approval and sign-off remain human-operated per AGENTS.md.',
+    },
+];
+const PENDING_SPEC_RUNBOOKS = [
+    ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
+        'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
 ].map(([runbookId, title, risk, specPath]) => ({
     runbookId,
     title,
@@ -7084,6 +7745,9 @@ function registeredRunbook(runbookId) {
     const pendingSpec = PENDING_SPEC_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
     if (pendingSpec)
         return pendingSpec;
+    const authoredInert = AUTHORED_INERT_SPEC_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
+    if (authoredInert)
+        return authoredInert;
     const pipelineProjectIndex = PIPELINE_PROJECT_INDEX_RUNBOOKS.find((runbook) => runbook.runbookId === runbookId);
     if (pipelineProjectIndex)
         return pipelineProjectIndex;
@@ -7403,6 +8067,30 @@ function runbookResultLogSummary(result) {
             returnWindowDays: result.returnWindowDays,
         };
     }
+    if (isGlobalPiOutboundResult(result)) {
+        return {
+            status: result.status,
+            runbookId: result.runbookId,
+            instructionId: result.instructionId,
+            uetr: result.uetr,
+            correlationId: result.correlationId,
+            executedAt: result.executedAt,
+            verificationOnly: result.verificationOnly,
+            movementExecuted: result.movementExecuted,
+            bankInstructionSent: result.bankInstructionSent,
+            executionStatus: result.executionStatus,
+            rail: result.rail,
+            corridor: result.corridor,
+            paymentId: result.paymentId,
+            bankReference: result.bankReference,
+            bankStatus: result.bankStatus,
+            ackStage: result.ackStage,
+            bankAcknowledgedAt: result.bankAcknowledgedAt,
+            // Submission is never settlement; only the reconciler can claim SETTLED.
+            creditFinal: result.creditFinal,
+            settlementEvidence: result.settlementEvidence,
+        };
+    }
     if (isFnbR1EftResult(result)) {
         return { ...result };
     }
@@ -7661,6 +8349,7 @@ function createMcpServer() {
                             const listedRunbooks = [
                                 ...EMERGENCY_PAYROLL_RUNBOOKS,
                                 ...PENDING_SPEC_RUNBOOKS,
+                                ...AUTHORED_INERT_SPEC_RUNBOOKS,
                                 ...PIPELINE_PROJECT_INDEX_RUNBOOKS,
                                 {
                                     runbookIdPattern: 'RB-EMERGENCY-PAYROLL-MORGAN_US_CA-<yyyyMMddHHmmss>',
@@ -8381,15 +9070,14 @@ function createMcpServer() {
                                     note: 'DRY-RUN by default. Requires the sbs_eswatini binding plus three immutable digests. Live execution verifies server-side dry-run, desired and Ready replicas, EndpointSlice addresses, functional readiness, mTLS gateway LoadBalancer address, and transactional sbs.edge.korenet.cloud A-record publication for all 3 workloads; any partial update is rolled back.',
                                 },
                                 {
-                                    runbookId: SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-                                    title: 'Seven SA Bank Observer PostgreSQL Entra Principal Bootstrap',
+                                    runbookId: SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+                                    title: 'Seven SA Bank Observer Azure SQL Entra Principal Bootstrap',
                                     executable: true,
                                     executionPath: 'python-script',
-                                    scriptPath: 'Scripts/rb_sa_bank_edge_postgres_bootstrap_001.py',
-                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-BOOTSTRAP-001',
+                                    scriptPath: 'Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-BOOTSTRAP-001',
                                     requiredParams: [
-                                        'postgresHost',
-                                        'postgresAdminUsername',
+                                        'sqlServer',
                                         'identities',
                                         'executionIntentObject',
                                     ],
@@ -8403,18 +9091,17 @@ function createMcpServer() {
                                     approvalEnvelopeRequired: true,
                                     exactIdentityObjectIdsRequired: true,
                                     risk: 'HIGH',
-                                    note: 'Creates or verifies exactly seven Azure PostgreSQL Entra roles with pgaadauth_create_principal_with_oid and one append-only observation ledger per database. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+                                    note: 'Creates or verifies exactly seven Azure SQL Entra database users with CREATE USER WITH SID,TYPE=E and one append-only observation ledger per database with DENY UPDATE/DELETE. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
                                 },
                                 {
-                                    runbookId: SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID,
-                                    title: 'SBS Bank Eswatini Observer PostgreSQL Entra Principal Bootstrap',
+                                    runbookId: CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+                                    title: 'Central Bank of Eswatini Observer Azure SQL Entra Principal Bootstrap',
                                     executable: true,
                                     executionPath: 'python-script',
-                                    scriptPath: 'Scripts/rb_sbs_eswatini_edge_postgres_bootstrap_001.py',
-                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001',
+                                    scriptPath: 'Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001',
                                     requiredParams: [
-                                        'postgresHost',
-                                        'postgresAdminUsername',
+                                        'sqlServer',
                                         'identities',
                                         'executionIntentObject',
                                     ],
@@ -8428,15 +9115,39 @@ function createMcpServer() {
                                     approvalEnvelopeRequired: true,
                                     exactIdentityObjectIdsRequired: true,
                                     risk: 'HIGH',
-                                    note: 'Creates or verifies the SBS Bank Eswatini Azure PostgreSQL Entra role with pgaadauth_create_principal_with_oid and one append-only observation ledger in edge_ledger_sbs_eswatini. It uses an Entra access token as the transient PostgreSQL credential and never receives, reads, or logs a database password.',
+                                    note: 'Creates or verifies the CBE Eswatini Azure SQL Entra database user and one append-only observation ledger in edge_ledger_cbe_eswatini. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
                                 },
                                 {
-                                    runbookId: SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID,
-                                    title: 'Private Passwordless PostgreSQL Infrastructure for Seven SA Bank Observers',
+                                    runbookId: SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID,
+                                    title: 'SBS Bank Eswatini Observer Azure SQL Entra Principal Bootstrap',
                                     executable: true,
                                     executionPath: 'python-script',
-                                    scriptPath: 'Scripts/rb_sa_bank_edge_postgres_infra_001.py',
-                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-POSTGRES-INFRA-001',
+                                    scriptPath: 'Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SBS-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001',
+                                    requiredParams: [
+                                        'sqlServer',
+                                        'identities',
+                                        'executionIntentObject',
+                                    ],
+                                    optionalParams: ['execute'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    shadowModeOnly: true,
+                                    passwordAuthenticationAllowed: false,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    exactIdentityObjectIdsRequired: true,
+                                    risk: 'HIGH',
+                                    note: 'Creates or verifies the SBS Bank Eswatini Azure SQL Entra database user and one append-only observation ledger in edge_ledger_sbs_eswatini. It uses an Entra access token as the transient credential and never receives, reads, or logs a database password.',
+                                },
+                                {
+                                    runbookId: SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID,
+                                    title: 'Private Passwordless Azure SQL Infrastructure for Bank Observers',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_sa_bank_edge_mssql_infra_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SA-BANK-EDGE-MSSQL-INFRA-001',
                                     requiredParams: ['terraformVariables', 'executionIntentObject'],
                                     optionalParams: ['execute'],
                                     movesMoney: false,
@@ -8556,6 +9267,23 @@ function createMcpServer() {
                                     deploymentPerformed: false,
                                     risk: 'HIGH',
                                     note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies the immutable approvals-host digest. No migration or deployment API is available.',
+                                },
+                                {
+                                    runbookId: BENJII_SENTINEL_EVENTS_SENDER_RUNBOOK_ID,
+                                    title: 'Benjii Sentinel Events Topic Sender Repair',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_benjii_sentinel_events_sender_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BENJII-SENTINEL-EVENTS-SENDER-001',
+                                    requiredParams: ['executionIntentObject'],
+                                    optionalParams: ['execute'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    risk: 'HIGH',
+                                    note: 'Fixed topic-scoped sender grant only; dry-run default. Shared identity impact explicitly approved. Ambiguous outcomes require reconciliation; no automatic deletion or data-plane attestation.',
                                 },
                                 {
                                     runbookId: TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID,
@@ -9053,12 +9781,12 @@ function createMcpServer() {
                                     note: 'Create-only dedicated RTGS egress, exact Workload Identity federation, vault-scoped secret access, immutable mTLS image, server dry-run, health gate, and bounded rollback.',
                                 },
                                 {
-                                    runbookId: LEDGERGRAPH_POSTGRES_RUNBOOK_ID,
-                                    title: 'PostgreSQL LedgerGraph Read-Only View Deployment',
+                                    runbookId: LEDGERGRAPH_MSSQL_RUNBOOK_ID,
+                                    title: 'Azure SQL LedgerGraph Read-Only View Deployment',
                                     executable: true,
                                     executionPath: 'python-script',
-                                    scriptPath: 'Scripts/rb_ledgergraph_postgres_001.py',
-                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-POSTGRES-001',
+                                    scriptPath: 'Scripts/rb_ledgergraph_mssql_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-LEDGERGRAPH-MSSQL-001',
                                     requiredParams: ['migrationSha256', 'expectSchemaAbsent', 'executionIntentObject'],
                                     optionalParams: ['execute'],
                                     movesMoney: false,
@@ -9068,7 +9796,65 @@ function createMcpServer() {
                                     approvalEnvelopeRequired: true,
                                     autoRollbackOnFailure: true,
                                     risk: 'HIGH',
-                                    note: 'Exact-hash additive PostgreSQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
+                                    note: 'Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
+                                },
+                                {
+                                    runbookId: KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID,
+                                    title: 'Scoped KoreOne Chip SQL Migration and Ledger Mesh Evidence Rollout',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_koreone_chip_sql_sync_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREONE-CHIP-SQL-SYNC-001',
+                                    requiredParams: ['sqlServer', 'database', 'migrationSha256', 'executionIntentObject'],
+                                    optionalParams: ['stage', 'chipImage', 'chipRollbackImage',
+                                        'koreNowImage', 'koreNowRollbackImage', 'koreNowNamespace', 'evidenceUrl',
+                                        'verificationChipId', 'chipAuditUrl', 'ledgerReceiptUrl', 'meshReceiptUrl',
+                                        'ledgerConsumerId', 'meshConsumerId', 'execute', 'portPostgres', 'sourceHost', 'sourceDatabase',
+                                        'sourceSnapshotSha256', 'sourceFreezeEvidenceRef', 'maxSourceEvents'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    autoRollbackOnFailure: true,
+                                    risk: 'HIGH',
+                                    note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
+                                },
+                                {
+                                    runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
+                                    title: 'Azure SQL CRM Schema Alignment (Migrations 002 + 004)',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_crm_sql_schema_align_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-SCHEMA-ALIGN-001',
+                                    requiredParams: ['migration002Sha256', 'migration004Sha256', 'executionIntentObject'],
+                                    optionalParams: ['execute', 'sqlServer', 'database'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    autoRollbackOnFailure: true,
+                                    risk: 'HIGH',
+                                    note: 'Exact-hash additive CRM migrations 002 then 004 on KoreNetProd with target, legacy-table, row-count and anchor-shape verification and created-objects-only rollback.',
+                                },
+                                {
+                                    runbookId: CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID,
+                                    title: 'CRM PostgreSQL -> Azure SQL Cutover Delta Re-sync',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_crm_sql_cutover_resync_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-CRM-SQL-CUTOVER-RESYNC-001',
+                                    requiredParams: ['executionIntentObject', 'writeFreezeEvidence', 'expectedDeltaSha256'],
+                                    optionalParams: ['execute', 'tables', 'maxRows', 'sqlServer', 'database', 'expectedPgDatabase'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    autoRollbackOnFailure: true,
+                                    risk: 'HIGH',
+                                    note: 'Write-freeze delta re-sync from CRM PostgreSQL to KoreNetProd crm: exact plan-SHA gate, single serializable transaction, permission preflight, post-verification parity and full rollback; never deletes SQL rows.',
                                 },
                                 {
                                     runbookId: BENJII_DASHBOARD_ROLLOUT_RUNBOOK_ID,
@@ -9082,6 +9868,23 @@ function createMcpServer() {
                                     setsCustomerVisible: true,
                                     risk: 'HIGH',
                                     note: 'DRY-RUN by default. Exact-resource Argo ownership override, immutable image rollout, health gate, anti-reversion check, and dual rollback.',
+                                },
+                                {
+                                    runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
+                                    title: 'Inspector Gadget canonical Benjii route repair',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_inspectorgadget_rollout_001.py',
+                                    requiredParams: ['image', 'expectedCurrentImage', 'expectedDeploymentUid', 'executionIntentObject'],
+                                    optionalParams: ['execute'],
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-INSPECTORGADGET-ROLLOUT-001',
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    movesMoney: false,
+                                    setsCustomerVisible: true,
+                                    autoRollbackOnFailure: true,
+                                    risk: 'HIGH',
+                                    note: 'Dry-run by default; immutable Inspector Gadget image, baseline UID/image, replica and canonical route verification, guarded rollback.',
                                 },
                                 {
                                     runbookId: ADO_MCP_FLEET_PIPELINE_SETUP_RUNBOOK_ID,
@@ -9403,6 +10206,7 @@ function createMcpServer() {
         let executionClaimed = false;
         let executionRecorded = false;
         livenessSentinel?.markBusy(runbookId, MAX_RUNBOOK_EXECUTION_MS);
+        inFlightExecutions += 1;
         try {
             if (runbookId === investecPbSecretProvisionRunbook_1.INVESTEC_PB_SECRET_PROVISION_RUNBOOK_ID) {
                 const validationError = (0, investecPbSecretProvisionRunbook_1.validateInvestecPbSecretProvisionParameters)(runbookId, parameters);
@@ -9548,7 +10352,12 @@ function createMcpServer() {
                 // READ + PUBLISH-only ONE KORE blueprint validator: same rationale — it
                 // must run BEFORE go-live to emit the one_kore.go / one_kore.no_go verdict.
                 // Deploys nothing, moves no money, arms nothing; phrase gate still applies.
-                runbookId === ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID;
+                runbookId === ONE_KORE_BLUEPRINT_VALIDATE_RUNBOOK_ID ||
+                // Disaster recovery restore: must run while the value plane is DOWN —
+                // the spec inverts the gate (PNR disarmed + kill-switch ARMED is required
+                // for the entire recovery window and is enforced inside the handler).
+                // Moves no money; restores to NEW resources only.
+                runbookId === 'RB-DISASTER-RECOVERY-RESTORE-001';
             if (pnrBootstrapPreflightExempt && !validateConfirmationPhrase(runbookId, confirmationPhrase)) {
                 const rejectionMsg = `Runbook execution REJECTED: confirmation phrase mismatch for runbook "${runbookId}"`;
                 log(corrId, 'CRITICAL', rejectionMsg, { runbookId });
@@ -9756,12 +10565,38 @@ function createMcpServer() {
                     authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
                     acceptanceReceipt: approvalDecision.acceptanceReceipt,
                 });
-                if (!claimed)
-                    throw new Error('Executor correlation already claimed');
+                if (!claimed) {
+                    // Idempotent read-back: a prior request (possibly on another replica)
+                    // already claimed this correlationId. Return the recorded outcome
+                    // instead of an opaque failure so the caller can reconcile state.
+                    const existing = await executionStore.getRun(executionTenant, corrId);
+                    log(corrId, 'LOW', `Duplicate runbook invocation; returning recorded outcome: ${runbookId}`, {
+                        runbookId,
+                        existingPhase: existing?.phase ?? 'DISPATCHING',
+                    });
+                    return {
+                        content: [{
+                                type: 'text',
+                                text: JSON.stringify({
+                                    runbookId,
+                                    correlationId: corrId,
+                                    status: 'DUPLICATE',
+                                    phase: existing?.phase ?? 'DISPATCHING',
+                                    result: existing?.result ?? null,
+                                    runbookIdClaimed: existing?.runbook_id ?? null,
+                                    parametersSha256Claimed: existing?.parameters_sha256 ?? null,
+                                    createdAt: existing?.created_at ?? null,
+                                    recordedAt: existing?.recorded_at ?? null,
+                                    message: 'This correlationId was already claimed by a prior invocation. The recorded phase/result is returned; no second dispatch occurred.',
+                                }),
+                            }],
+                    };
+                }
                 executionClaimed = true;
             }
-            catch {
-                throw new Error('Executor database pre-dispatch persistence failed or invocation already exists; no dispatcher was called.');
+            catch (claimError) {
+                log(corrId, 'HIGH', `Executor pre-dispatch persistence failed: ${String(claimError)}`, { runbookId });
+                throw new Error('Executor database pre-dispatch persistence failed; no dispatcher was called.');
             }
             let result;
             if (runbookId === genesisReconcileBankRunbook_1.GENESIS_RECONCILE_BANK_RUNBOOK_ID) {
@@ -10660,6 +11495,28 @@ function createMcpServer() {
                         `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`);
                 }
             }
+            else if (runbookId === STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID) {
+                const dispatched = dispatchStandardBankIntrabankBwMaidenRunbook(corrId, confirmationPhrase, runbookId, parameters);
+                result = {
+                    status: dispatched.status,
+                    message: buildRunbookExecutionMessage(STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID, dispatched),
+                    runbookId,
+                    correlationId: corrId,
+                    executedAt: new Date().toISOString(),
+                    script: dispatched,
+                };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+                        event: 'RUNBOOK_EXECUTION_FAILED',
+                        runbookId,
+                        severity,
+                        status: dispatched.status,
+                        script: dispatched,
+                    });
+                    throw new Error(`[RUNBOOK] ${STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID} failed ` +
+                        `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`);
+                }
+            }
             else if (runbookId === INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID) {
                 const dispatched = dispatchIngressWave1Parallel30Runbook(corrId, runbookId, parameters);
                 result = {
@@ -11007,8 +11864,8 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed. Review correlated image-only rollout and rollback diagnostics.`);
                 }
             }
-            else if (runbookId === microsoftFabricPostgresRolloutRunbook_1.MICROSOFT_FABRIC_POSTGRES_ROLLOUT_RUNBOOK_ID) {
-                const dispatched = (0, microsoftFabricPostgresRolloutRunbook_1.dispatchMicrosoftFabricPostgresRolloutRunbook)(corrId, runbookId, parameters);
+            else if (runbookId === microsoftFabricMssqlRolloutRunbook_1.MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID) {
+                const dispatched = (0, microsoftFabricMssqlRolloutRunbook_1.dispatchMicrosoftFabricMssqlRolloutRunbook)(corrId, runbookId, parameters);
                 result = {
                     status: dispatched.status,
                     message: buildRunbookExecutionMessage(runbookId, dispatched),
@@ -11130,6 +11987,7 @@ function createMcpServer() {
                 || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
                 || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
                 || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+                || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
                 || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
                 || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
                 || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
@@ -11151,9 +12009,10 @@ function createMcpServer() {
                     'RB-MASTER-VAULT-SYNC-001': 'Scripts/master_vault_hydrate_topology.py',
                     'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'Scripts/execute_payroll_vault_prefund_multi_001_runbook.py',
                     'RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_kore_collective_samos_001.py',
-                    'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_sbsa_bw_maiden_samos_001.py',
+                    'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
                     'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
                     'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+                    'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
                     'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
                     'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
                     'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
@@ -11176,7 +12035,8 @@ function createMcpServer() {
                         || runbookId === 'RB-CSRB-PAIRED-WALLET-FUNDING-001'
                         || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
                         || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
-                        || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001';
+                        || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+                        || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
                     await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
                         event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
                     });
@@ -11366,6 +12226,30 @@ function createMcpServer() {
                         + (verdicts ? ` Gate verdicts: ${verdicts}` : ''));
                 }
             }
+            else if (runbookId === infrastructureFastApiRolloutRunbook_1.INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID) {
+                const dispatched = await (0, infrastructureFastApiRolloutRunbook_1.dispatchInfrastructureFastApiRolloutRunbook)(corrId, confirmationPhrase, runbookId, parameters);
+                result = {
+                    status: dispatched.status,
+                    message: buildRunbookExecutionMessage(infrastructureFastApiRolloutRunbook_1.INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID, dispatched),
+                    runbookId,
+                    correlationId: corrId,
+                    executedAt: new Date().toISOString(),
+                    script: dispatched,
+                };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+                        event: 'RUNBOOK_EXECUTION_FAILED',
+                        runbookId,
+                        severity,
+                        status: dispatched.status,
+                        script: dispatched,
+                    });
+                    const verdicts = /verification=(\{.*?\})/.exec(dispatched.stdoutTail ?? '')?.[1];
+                    throw new Error(`[RUNBOOK] ${infrastructureFastApiRolloutRunbook_1.INFRASTRUCTURE_FASTAPI_ROLLOUT_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). `
+                        + 'Review exact-target rollout, service health, and rollback diagnostics.'
+                        + (verdicts ? ` Gate verdicts: ${verdicts}` : ''));
+                }
+            }
             else if (runbookId === ledgerFreezeIssuerKeyRunbook_1.LEDGER_FREEZE_ISSUER_KEY_ID) {
                 const dispatched = await (0, ledgerFreezeIssuerKeyRunbook_1.dispatchLedgerFreezeIssuerKeyRunbook)(parameters, corrId, {
                     env: process.env,
@@ -11513,6 +12397,17 @@ function createMcpServer() {
                     runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
                 if (dispatched.status !== 'COMPLETED')
                     throw new Error(`[RUNBOOK] ${runbookId}: ${dispatched.stderrTail}`);
+            }
+            else if (runbookId === ledgerTruthServiceAccountRunbook_1.LEDGER_TRUTH_ACCOUNT_RUNBOOK_ID) {
+                const dispatched = await (0, ledgerTruthServiceAccountRunbook_1.dispatchLedgerTruthAccountRunbook)(corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+                    runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+                        event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+                    });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+                }
             }
             else if (runbookId === clusterWorkloadRepairRunbook_1.CLUSTER_WORKLOAD_REPAIR_RUNBOOK_ID) {
                 const dispatched = (0, clusterWorkloadRepairRunbook_1.dispatchClusterWorkloadRepairRunbook)(corrId, confirmationPhrase, runbookId, parameters);
@@ -11803,25 +12698,33 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini edge/bank-server rollout and rollback diagnostics.`);
                 }
             }
-            else if (runbookId === SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
-                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_sa_bank_edge_postgres_bootstrap_001.py'), corrId, confirmationPhrase, runbookId, parameters);
-                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+            else if (runbookId === SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
+                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_sa_bank_edge_mssql_bootstrap_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PostgreSQL Entra principal and schema diagnostics.`);
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Azure SQL Entra principal and schema diagnostics.`);
                 }
             }
-            else if (runbookId === SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID) {
-                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_sbs_eswatini_edge_postgres_bootstrap_001.py'), corrId, confirmationPhrase, runbookId, parameters);
-                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_POSTGRES_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+            else if (runbookId === CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
+                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_cbe_eswatini_edge_mssql_bootstrap_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(CBE_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini PostgreSQL Entra principal and schema diagnostics.`);
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CBE Eswatini Azure SQL Entra principal and schema diagnostics.`);
                 }
             }
-            else if (runbookId === SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID) {
-                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_sa_bank_edge_postgres_infra_001.py'), corrId, confirmationPhrase, runbookId, parameters);
-                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_POSTGRES_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+            else if (runbookId === SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID) {
+                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_sbs_eswatini_edge_mssql_bootstrap_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SBS_ESWATINI_EDGE_MSSQL_BOOTSTRAP_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review SBS Eswatini Azure SQL Entra principal and schema diagnostics.`);
+                }
+            }
+            else if (runbookId === SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_sa_bank_edge_mssql_infra_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Terraform plan/apply diagnostics.`);
@@ -12116,6 +13019,14 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Teams approvals image-build diagnostics.`);
                 }
             }
+            else if (runbookId === BENJII_SENTINEL_EVENTS_SENDER_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_benjii_sentinel_events_sender_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed. Reconcile the fixed role assignment before any retry or approved revocation.`);
+                }
+            }
             else if (runbookId === TEAMS_APPROVALS_MESSAGING_REPAIR_RUNBOOK_ID) {
                 const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_teams_approvals_messaging_repair_001.py'), corrId, confirmationPhrase, runbookId, parameters);
                 result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
@@ -12165,12 +13076,36 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Microsoft Fabric identity, workspace authorization, rollout, and rollback diagnostics.`);
                 }
             }
-            else if (runbookId === LEDGERGRAPH_POSTGRES_RUNBOOK_ID) {
-                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_ledgergraph_postgres_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+            else if (runbookId === LEDGERGRAPH_MSSQL_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_ledgergraph_mssql_001.py'), corrId, confirmationPhrase, runbookId, parameters);
                 result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
+                }
+            }
+            else if (runbookId === KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_koreone_chip_sql_sync_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review scoped source/target identity, migration outcome, rollout ownership and downstream application receipts before retry.`);
+                }
+            }
+            else if (runbookId === CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_crm_sql_schema_align_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM target, preflight, migration, verification, and rollback diagnostics.`);
+                }
+            }
+            else if (runbookId === CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID) {
+                const dispatched = dispatchSimplePythonRunbook(node_path_1.default.join('Scripts', 'rb_crm_sql_cutover_resync_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review CRM write freeze, target, permission, plan SHA, re-sync and post-verification diagnostics.`);
                 }
             }
             else if (runbookId === ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID) {
@@ -12700,6 +13635,17 @@ function createMcpServer() {
             }
             else if (runbookId === mlgIoltaWfAchRunbook_1.MLG_IOLTA_WF_ACH_RUNBOOK_ID) {
                 result = await (0, mlgIoltaWfAchRunbook_1.executeMlgIoltaWfAch)({
+                    parameters,
+                    correlationId: corrId,
+                });
+            }
+            else if (globalPiOutboundRunbook_1.GLOBALPI_OUTBOUND_SPECS.some((spec) => spec.runbookId === runbookId)) {
+                // Tier-2 execution. All signed-approval, nonce, exact-confirmation, PNR,
+                // and kill-switch gates above have passed before the payment order is
+                // submitted. The handler returns SUBMITTED only on bank-issued
+                // identifiers; settlement stays PENDING for the reconciler.
+                result = await (0, globalPiOutboundRunbook_1.executeGlobalPiOutbound)({
+                    runbookId,
                     parameters,
                     correlationId: corrId,
                 });
@@ -13246,6 +14192,8 @@ function createMcpServer() {
         }
         finally {
             livenessSentinel?.markIdle();
+            inFlightExecutions -= 1;
+            exitIfDrained();
         }
     });
     return mcpServer;
@@ -13349,6 +14297,24 @@ const LIVENESS_PORT = parseInt(process.env['LIVENESS_PORT'] ?? '8081', 10);
 // with spawnSync, so the main thread is blocked for that whole window.
 const MAX_RUNBOOK_EXECUTION_MS = 1_800_000;
 let livenessSentinel;
+// Pod deletions (HPA scale-down, rollouts) send SIGTERM to PID 1. Without a
+// handler Node exits immediately and the spawnSync child dies with it, losing
+// the runbook's completion record and evidence. With a handler installed the
+// signal is deferred until the event loop frees, so an in-flight dispatch
+// finishes inside terminationGracePeriodSeconds; an idle pod exits at once.
+let inFlightExecutions = 0;
+let shutdownRequested = false;
+const exitIfDrained = () => {
+    if (shutdownRequested && inFlightExecutions === 0) {
+        log('shutdown', 'HIGH', 'Drained after SIGTERM; exiting');
+        process.exit(0);
+    }
+};
+process.on('SIGTERM', () => {
+    shutdownRequested = true;
+    log('shutdown', 'HIGH', 'SIGTERM received; draining in-flight runbook executions before exit');
+    exitIfDrained();
+});
 app.use('/thorium', express_1.default.static(node_path_1.default.join(REPO_ROOT, 'public', 'thorium'), {
     setHeaders: res => {
         res.setHeader('Cache-Control', 'no-store');
@@ -13380,7 +14346,7 @@ app.get('/readyz', async (_req, res) => {
     }
     catch {
         const correlationId = (0, uuid_1.v4)();
-        log(correlationId, 'HIGH', 'Executor PostgreSQL readiness check failed');
+        log(correlationId, 'HIGH', 'Executor persistence readiness check failed', { kind: sharedExecutorPersistence?.kind });
         await publishAuditEvent(correlationId, 'HIGH', 'korenet-infrastructure-errors', {
             event: 'EXECUTOR_PERSISTENCE_NOT_READY',
             message: 'Executor database configuration, connection or schema is unavailable.',

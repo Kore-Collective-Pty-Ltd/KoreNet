@@ -368,7 +368,7 @@ spec:
             secretKeyRef:
               key: database-connection-string
               name: korenet-secrets
-        - name: ConnectionStrings__PostgresConnection
+        - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
               key: sql-connection-string

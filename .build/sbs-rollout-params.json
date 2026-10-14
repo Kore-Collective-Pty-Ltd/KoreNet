@@ -8,11 +8,11 @@
   "sbs_eswatini": {
    "workloadIdentityClientId": "2ff086d6-e137-4928-9d8f-f11e26ecd329",
    "bankServerWorkloadIdentityClientId": "9deb1d67-f052-44bf-a06a-3d7115cb5071",
-   "postgresHost": "psql-korenet-edge-san-5ebb02ce-c303bad0.postgres.database.azure.com",
-   "postgresUsername": "edge-sbs-eswatini-observer",
    "mtlsClientCaSecret": "sbs-eswatini-client-ca",
    "tlsSecret": "sbs-eswatini-edge-tls",
-   "bankApiTokenSecret": "sbs-eswatini-bank-api-token"
+   "bankApiTokenSecret": "sbs-eswatini-bank-api-token",
+   "sqlHost": "korenet-sql-san-prod.database.windows.net",
+   "sqlUsername": "edge-sbs-eswatini-observer"
   }
  },
  "execute": true,

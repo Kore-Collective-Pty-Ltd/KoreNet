@@ -35,7 +35,7 @@ from korenet_infrastructure.gates.autonomy_latch import (
 
 def connect():
     kv = {}
-    for part in keys.cluster_secrets().get("postgres-connection-string", "").split(";"):
+    for part in keys.cluster_secrets().get("sql-connection-string", "").split(";"):
         if "=" in part:
             k, v = part.split("=", 1)
             kv[k.strip().lower()] = v.strip()

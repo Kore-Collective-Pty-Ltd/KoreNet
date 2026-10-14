@@ -1,3 +1,5 @@
+-- RETIRED (PostgreSQL retirement): superseded by Azure SQL enforcement in
+-- infra/sql/003_create_triggers.sql. KoreNetProd is authoritative; provenance only - do not run.
 BEGIN;
 
 LOCK TABLE ledger."GenesisAnchors", ledger."ForensicEvents" IN SHARE ROW EXCLUSIVE MODE;

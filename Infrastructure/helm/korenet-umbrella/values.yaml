@@ -379,7 +379,7 @@ paymentPolicy:
     syncMode: "REALTIME"
     deduplicationWindowSeconds: 300
     correlationMode: "STRICT"
-    storageBackend: "POSTGRES"
+    storageBackend: "SQLSERVER"
     retentionDays: 365
     crossRegionSyncEnabled: true
     syncIntervalSeconds: 30
@@ -1050,7 +1050,10 @@ ledger-monitor:
 sars-efiling:
   enabled: true
 escrow-mirror-sync:
-  enabled: true
+  # RETIRED (PostgreSQL retirement): this job existed only to maintain the
+  # Postgres escrow mirror. Azure SQL (KoreNetProd) is authoritative; the mirror
+  # no longer exists. Disabled — do not re-enable.
+  enabled: false
 credit-reconciler:
   enabled: true
 credit-settlement:
