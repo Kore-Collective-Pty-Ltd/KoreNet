@@ -84,6 +84,14 @@ DB_SWIFT = os.environ.get("KORENET_SCHEMA_SWIFT", "swift")
 
 _SCHEMA_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 
+# Columns the schema DDL intentionally declares NVARCHAR(MAX) — exempt from the
+# drift-shrink pass that narrows ported MAX columns to NVARCHAR(255).
+_MAX_COLUMN_ALLOWLIST = frozenset({
+    "authorised_signers", "body", "data", "description", "details", "payload",
+    "rails", "regulators", "remaining_issues", "remittance_info",
+    "repaired_issues", "supported_rails",
+})
+
 
 def _parse_connection_string(conn_str: str) -> Dict[str, str]:
     """Parse a legacy key/value connection string for compatibility tests."""
@@ -310,6 +318,33 @@ class KoreNetSqlDatabase:
                 "EXEC sp_getapplock @Resource=N'korenet_schema_init', "
                 "@LockMode=N'Exclusive', @LockOwner=N'Transaction', @LockTimeout=60000"
             )
+            # Drift compat: pre-existing tables may carry NVARCHAR(MAX) where the
+            # canonical DDL declares NVARCHAR(255) (PG-port artifact). MAX columns
+            # cannot be index keys (error 1919). Shrink every MAX nvarchar column
+            # in the schema except the columns the DDL intentionally declares MAX.
+            cur.execute(
+                """SELECT t.name, c.name, c.is_nullable
+                   FROM sys.tables t
+                   JOIN sys.columns c ON c.object_id = t.object_id
+                   JOIN sys.types ty ON c.user_type_id = ty.user_type_id
+                   WHERE SCHEMA_NAME(t.schema_id) = ? AND ty.name = 'nvarchar'
+                     AND c.max_length = -1""",
+                (self._schema,),
+            )
+            for table_name, column_name, nullable in cur.fetchall():
+                if column_name.lower() in _MAX_COLUMN_ALLOWLIST:
+                    continue
+                null_clause = "NULL" if nullable else "NOT NULL"
+                try:
+                    cur.execute(
+                        f"ALTER TABLE {self._schema}.[{table_name}] "
+                        f"ALTER COLUMN [{column_name}] NVARCHAR(255) {null_clause}"
+                    )
+                except Exception as shrink_error:
+                    logger.warning(
+                        "sql_database: could not shrink %s.%s.%s to NVARCHAR(255): %s",
+                        self._schema, table_name, column_name, shrink_error,
+                    )
             for stmt in schema.replace("{s}", self._schema).split(";"):
                 stmt = stmt.strip()
                 if stmt:
@@ -2149,16 +2184,10 @@ IF OBJECT_ID(N'{s}.bic_validations', N'U') IS NULL CREATE TABLE {s}.bic_validati
     reason NVARCHAR(255),
     validated_at NVARCHAR(255) NOT NULL
 );
-IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN status NVARCHAR(255) NOT NULL;
-IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'uetr') = -1 ALTER TABLE {s}.transactions ALTER COLUMN uetr NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'core_status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN core_status NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'kore_status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN kore_status NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_status' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_status ON {s}.transactions (status);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_uetr' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_uetr ON {s}.transactions (uetr);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_core_kore_status' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_core_kore_status ON {s}.transactions (core_status, kore_status);
-IF OBJECT_ID(N'{s}.state_history', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.state_history') AND name = N'kore_id') = -1 ALTER TABLE {s}.state_history ALTER COLUMN kore_id NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_state_kore_id' AND object_id = OBJECT_ID(N'{s}.state_history')) CREATE INDEX idx_state_kore_id ON {s}.state_history (kore_id);
-IF OBJECT_ID(N'{s}.bank_slips', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.bank_slips') AND name = N'kore_id') = -1 ALTER TABLE {s}.bank_slips ALTER COLUMN kore_id NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_slip_kore_id' AND object_id = OBJECT_ID(N'{s}.bank_slips')) CREATE INDEX idx_slip_kore_id ON {s}.bank_slips (kore_id);
 
 IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uetr_sync_ledger (
@@ -2203,11 +2232,6 @@ IF OBJECT_ID(N'{s}.persistence_schema_migrations', N'U') IS NULL CREATE TABLE {s
     applied_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     description NVARCHAR(MAX)
 );
-IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uetr_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.uetr_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uetr_sync_ledger') AND name = N'sync_status') = -1 ALTER TABLE {s}.uetr_sync_ledger ALTER COLUMN sync_status NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.uv_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uv_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.uv_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.rail_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.rail_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
-IF OBJECT_ID(N'{s}.ledger_sync_status', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.ledger_sync_status') AND name = N'service_name') = -1 ALTER TABLE {s}.ledger_sync_status ALTER COLUMN service_name NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uetr_sync_service' AND object_id = OBJECT_ID(N'{s}.uetr_sync_ledger')) CREATE INDEX idx_uetr_sync_service ON {s}.uetr_sync_ledger (service_name);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uetr_sync_service_status' AND object_id = OBJECT_ID(N'{s}.uetr_sync_ledger')) CREATE INDEX idx_uetr_sync_service_status ON {s}.uetr_sync_ledger (service_name, sync_status);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uv_sync_service' AND object_id = OBJECT_ID(N'{s}.uv_sync_ledger')) CREATE INDEX idx_uv_sync_service ON {s}.uv_sync_ledger (service_name);
