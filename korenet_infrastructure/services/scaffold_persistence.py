@@ -112,7 +112,7 @@ class ScaffoldPersistenceRequired(RuntimeError):
 
 
 def _require_persistent_backend(db) -> None:
-    if db.is_pg:
+    if db.is_sql:
         return
     if _volatile_storage_allowed():
         return
@@ -206,13 +206,13 @@ class ScaffoldStore:
             last_exc: Optional[Exception] = None
             for attempt in range(3):
                 try:
-                    from korenet_infrastructure.persistence.pg_database import (
+                    from korenet_infrastructure.persistence.sql_database import (
                         DB_CRM,
-                        KoreNetPGDatabase,
+                        KoreNetSqlDatabase,
                     )
 
-                    db = KoreNetPGDatabase(database=DB_CRM)
-                    if db.is_pg:
+                    db = KoreNetSqlDatabase(database=DB_CRM)
+                    if db.is_sql:
                         with db._connect() as conn:
                             cur = conn.cursor()
                             # Serialize schema DDL across all pods/replicas via
@@ -222,7 +222,7 @@ class ScaffoldStore:
                             # statements are idempotent → no-op). This removes
                             # the concurrent-DDL deadlock that wedged startup.
                             # The lock auto-releases when this transaction
-                            # commits/rolls back (see KoreNetPGDatabase._connect).
+                            # commits/rolls back (see KoreNetSqlDatabase._connect).
                             cur.execute(
                                 """
                                 DECLARE @lock_result INT;
@@ -275,9 +275,9 @@ class ScaffoldStore:
             _schema_ready = True
 
     def _db(self):
-        from korenet_infrastructure.persistence.pg_database import DB_CRM, KoreNetPGDatabase
+        from korenet_infrastructure.persistence.sql_database import DB_CRM, KoreNetSqlDatabase
 
-        return KoreNetPGDatabase(database=DB_CRM)
+        return KoreNetSqlDatabase(database=DB_CRM)
 
     def _mirror_redis(self):
         from korenet_infrastructure.services.scaffold_redis_cache import ScaffoldRedisMirror
@@ -313,7 +313,7 @@ class ScaffoldStore:
     def upsert(self, item_id: str, payload: Dict[str, Any], tenant_id: str = "") -> None:
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
@@ -347,7 +347,7 @@ class ScaffoldStore:
 
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
@@ -372,7 +372,7 @@ class ScaffoldStore:
     def list_all(self) -> List[Dict[str, Any]]:
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
@@ -405,7 +405,7 @@ class ScaffoldStore:
     def delete(self, item_id: str) -> bool:
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
@@ -432,7 +432,7 @@ class ScaffoldStore:
         }
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
@@ -454,7 +454,7 @@ class ScaffoldStore:
     def list_audit(self) -> List[Dict[str, Any]]:
         db = self._db()
         _require_persistent_backend(db)
-        if db.is_pg:
+        if db.is_sql:
             with db._connect() as conn:
                 cur = conn.cursor()
                 cur.execute(
