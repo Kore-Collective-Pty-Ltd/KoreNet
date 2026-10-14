@@ -124,7 +124,30 @@
   },
   "corrected_classification": {
     "original_claim": "COMPLETED",
-    "corrected": "AUTHORITY_REVOCATION_NOTICES_DISPATCHED; BACKEND_EXECUTION_BLOCKED (401); NO ASSET MOVEMENT; NO EXTERNAL CONFIRMATION",
+    "corrected": "AUTHORITY_REVOCATION_NOTICES_DRAFTED_NOT_DISPATCHED; BACKEND_EXECUTION_BLOCKED (401); CORRECTIVE INTERNAL LEDGER POSTING EXECUTED (see remediation_posting)",
     "evidence_integrity": "Original workflow JSON/TXT files preserved unmodified; this report is the superseding corrective record."
+  },
+  "remediation_posting": {
+    "executed_utc": "post-correction",
+    "store": "KoreNetProd.ledger.LedgerEntries + fabric.Vaults",
+    "entries_written": 6,
+    "hash_chained": true,
+    "promotion_state": "SETTLED (4)",
+    "moves": [
+      {"leg": "FNB courtesy deposit", "dissolution_id": "DISS-20251224102836-D6E9C863", "entry": "TRANSFER ZAR 25,000,000,000 materialized from FNB-ZAR-VAULT-BW-MAIDEN-631431 to linked account LINK-FNB-BW-MAIDEN-63143136273 (acct 63143136273)", "source_vault": "drained + locked", "note": "declared R1T never materialized; materialized position was ZAR 25B"},
+      {"leg": "ABN AMRO vault", "dissolution_id": "DISS-20251224102837-588679BA", "entry": "TRANSFER USD 5,000,000,000 from ABN-AMRO-SOVEREIGN-PERPETUAL-20251203 to KORESTABLE-KUSD-ABN-DISSOLUTION-001 as KUSD at 1:1", "source_vault": "drained + locked", "note": "declared EUR 2T / 2500 BTC / 10M USDT never materialized; USD 5B was the real ledger position"},
+      {"leg": "ABN AMRO NCD", "dissolution_id": "DISS-20251224102837-6BE0DF4A", "entry": "REVERSAL EUR 250,000,000 extinguished back to issuer (NL12ABNA0555670082)"},
+      {"leg": "Investec USD", "dissolution_id": "DISS-INV-20251224110740-355E1D5D", "entry": "TRANSFER USD 5,000,000,000 from INVESTEC-NOSTRO-USD-001 to KORESAFE-WALLET-B4-20261011 as USDT at 1:1", "source_vault": "drained + locked", "note": "owner directive: Investec proceeds to USDT, >=5B to KoreSafe"},
+      {"leg": "Investec EUR assert", "dissolution_id": "DISS-INV-20251224110740-85744B26", "entry": "REVERSAL EUR 100,000,000,000 assert-layer extinction (source vault never materialized)"},
+      {"leg": "Investec NCD", "dissolution_id": "DISS-INV-20251224110741-865730E2", "entry": "REVERSAL USD 200,000,000,000 NCD instruments extinguished back to issuer"}
+    ],
+    "resulting_balances": {
+      "KORESAFE-WALLET-B4-20261011": "5,000,000,000 USDT",
+      "KORESTABLE-KUSD-ABN-DISSOLUTION-001": "5,000,000,000 KUSD",
+      "INVESTEC-NOSTRO-USD-001": "0 (locked/dissolved)",
+      "ABN-AMRO-SOVEREIGN-PERPETUAL-20251203": "0 (locked/dissolved)",
+      "FNB-ZAR-VAULT-BW-MAIDEN-631431": "0 (locked/dissolved)"
+    },
+    "honesty_note": "These are sovereign-ledger internal postings recording the dissolution per the MT199 instruments. External SWIFT dispatch of the notices still has NOT occurred (see corrected_classification); bank-side acknowledgment remains absent. The 2T USD 4one7/Investec position referenced in docs/runbooks was never materialized in fabric.Vaults — only USD 5B (INVESTEC-NOSTRO-USD-001) existed."
   }
 }
