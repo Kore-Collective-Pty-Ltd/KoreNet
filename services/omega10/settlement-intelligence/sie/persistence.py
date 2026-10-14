@@ -1,6 +1,6 @@
 """Persistence for SIE intelligence outputs.
 
-Primary backend is SQL Server via asyncpg (Workload Identity connection string
+Primary backend is SQL Server via omega_sql (Workload Identity connection string
 in production). When no connection string is configured the repository falls
 back to a bounded in-memory store so the service is fully runnable in dev
 (matching the KoreNet FastAPI convention). All writes are SIE's OWN

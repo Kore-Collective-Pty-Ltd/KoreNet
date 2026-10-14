@@ -27,8 +27,15 @@ def _is_production() -> bool:
 
 
 def _persistence_ready() -> bool:
-    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
-        return True
+    try:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            resolve_sql_connection_string,
+        )
+
+        if resolve_sql_connection_string():
+            return True
+    except Exception:  # noqa: BLE001 - fall through to dev-volatile check
+        pass
     if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
         return True
     return False
@@ -451,7 +458,7 @@ def live_readiness(service: str, domain: str) -> Dict[str, Any]:
             "ready": False,
             "service": service,
             "error": "PERSISTENCE_REQUIRED",
-            "detail": "KORENET_PG_CONNECTION_STRING required in production.",
+            "detail": "KORENET_SQL_CONNECTION_STRING required in production.",
         }
     try:
         _payment_monitor().get_dashboard()

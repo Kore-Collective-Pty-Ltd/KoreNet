@@ -5,8 +5,17 @@ from __future__ import annotations
 
 import json
 import os
+import sys as _sqle_sys
+import pathlib as _sqle_plib
 from datetime import datetime, timezone
 from typing import Any
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 RUNBOOK_ID = "RB-VAULT-CANONICAL-IMPORT-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -29,29 +38,39 @@ WITH refs AS (
 ), missing AS (
     SELECT r.* FROM refs r
      WHERE NOT EXISTS (SELECT 1 FROM dbo."Vaults" v WHERE v."Id" = r.vault_id)
+), grouped AS (
+    SELECT vault_id,
+           CASE WHEN count(DISTINCT currency) = 1 THEN min(currency) ELSE 'XXX' END currency,
+           CASE WHEN count(DISTINCT owner_ref) = 1 THEN min(owner_ref) ELSE '' END owner_id,
+           COALESCE(min(display_name), vault_id) vault_name,
+           count(*) reference_count,
+           count(DISTINCT currency) currency_count,
+           count(DISTINCT owner_ref) owner_count
+      FROM missing GROUP BY vault_id
+), kinds AS (
+    SELECT DISTINCT vault_id, source_kind FROM missing
 )
-SELECT vault_id,
-       CASE WHEN count(DISTINCT currency) = 1 THEN min(currency) ELSE 'XXX' END currency,
-       CASE WHEN count(DISTINCT owner_ref) = 1 THEN min(owner_ref) ELSE '' END owner_id,
-       COALESCE(min(display_name), vault_id) vault_name,
-       string_agg(DISTINCT source_kind, ',' ORDER BY source_kind) sources,
-       count(*) reference_count,
-       count(DISTINCT currency) currency_count,
-       count(DISTINCT owner_ref) owner_count
-  FROM missing GROUP BY vault_id ORDER BY vault_id
+SELECT g.vault_id, g.currency, g.owner_id, g.vault_name,
+       (SELECT STRING_AGG(k2.source_kind, ',')
+                  WITHIN GROUP (ORDER BY k2.source_kind)
+          FROM kinds k2 WHERE k2.vault_id = g.vault_id) sources,
+       g.reference_count, g.currency_count, g.owner_count
+  FROM grouped g ORDER BY g.vault_id
 """
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO dbo."Vaults" (
+MERGE dbo."Vaults" WITH (HOLDLOCK) AS tgt
+USING (SELECT ? AS "Id") AS src ON tgt."Id" = src."Id"
+WHEN NOT MATCHED THEN INSERT (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
 ) VALUES (
-    ?, ?, 0, ?, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, TRUE, ?, ?, '{}', '{}', ?
-) ON CONFLICT ("Id") DO NOTHING
+    src."Id", ?, 0, ?, 0, 0, 1, '{}', 0, 0, 0, 'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, '{}', '{}', ?
+);
 """
 
 INSERT_BALANCE_SQL = r"""
@@ -60,8 +79,8 @@ INSERT INTO dbo."VaultBalances"
 SELECT v."Id", COALESCE(NULLIF(v."Currency", ''), 'XXX'), 0, 0, SYSUTCDATETIME()
   FROM dbo."Vaults" v
  WHERE NOT EXISTS (
-       SELECT 1 FROM dbo."VaultBalances" b WHERE b."VaultId" = v."Id")
-ON CONFLICT ("VaultId") DO NOTHING
+       SELECT 1 FROM dbo."VaultBalances" b WITH (UPDLOCK, HOLDLOCK)
+        WHERE b."VaultId" = v."Id")
 """
 
 
@@ -136,15 +155,9 @@ def run() -> None:
     if not connection_string:
         fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
+        import pyodbc  # noqa: F401
     except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, "pyodbc is required", error=str(exc))
 
     with _sql_connect(connection_string) as connection:
         connection.set_session(
@@ -152,7 +165,7 @@ def run() -> None:
         )
         with connection.cursor() as cursor:
             cursor.execute(INVENTORY_SQL)
-            columns = [column.name for column in cursor.description]
+            columns = [column[0] for column in cursor.description]
             inventory = [dict(zip(columns, row)) for row in cursor.fetchall()]
             cursor.execute("""SELECT count(*) FROM dbo."Vaults" v
                                WHERE NOT EXISTS (SELECT 1 FROM dbo."VaultBalances" b
@@ -199,7 +212,7 @@ def run() -> None:
                         audit,
                         row["currency"],
                         row["vault_name"],
-                        tags,
+                        json.dumps(tags),
                     ),
                 )
                 if cursor.rowcount == 1:
@@ -215,7 +228,9 @@ def run() -> None:
                 """SELECT count(*) FROM dbo."VaultBalances" b
                                 JOIN dbo."Vaults" v ON v."Id" = b."VaultId"
                                WHERE (b."AvailableBalance" <> 0 OR b."ReservedBalance" <> 0)
-                                 AND v."IntegrationTags" @> ARRAY['canonical-import']"""
+                                 AND ISJSON(v."IntegrationTags") = 1
+                                 AND EXISTS (SELECT 1 FROM OPENJSON(v."IntegrationTags") j
+                                             WHERE j.value = 'canonical-import')"""
             )
             nonzero_imported = cursor.fetchone()[0]
             cursor.execute(INVENTORY_SQL)

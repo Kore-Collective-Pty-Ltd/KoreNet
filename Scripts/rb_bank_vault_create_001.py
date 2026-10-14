@@ -11,8 +11,17 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys as _sqle_sys
+import pathlib as _sqle_plib
 from datetime import datetime, timezone
 from typing import Any
+
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 RUNBOOK_ID = "RB-BANK-VAULT-CREATE-001"
 EXPECTED_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
@@ -52,23 +61,26 @@ VAULT_TYPES = {
 }
 
 INSERT_VAULT_SQL = r"""
-INSERT INTO dbo."Vaults" (
+MERGE dbo."Vaults" WITH (HOLDLOCK) AS tgt
+USING (SELECT ? AS "Id") AS src ON tgt."Id" = src."Id"
+WHEN NOT MATCHED THEN INSERT (
     "Id", "OwnerId", "Balance", "VaultType", "OrganizationType",
     "IsPayLockXVault", "MultiSigThreshold", "AuthorizedSigners",
     "WeeklyLimit", "DailyLimit", "PerTxLimit", "RegulatoryComplianceLevel",
     "CreatedAt", "LastModified", "AuditTrail", "IsLocked", "Currency",
     "VaultName", "PairedWallets", "IssuedCards", "IntegrationTags"
 ) VALUES (
-    ?, ?, 0, ?, 0, FALSE, 1, '{}', 0, 0, 0, 'QUARANTINED',
-    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, TRUE, ?, ?, '{}', '{}', ?
-) ON CONFLICT ("Id") DO NOTHING
+    src."Id", ?, 0, ?, 0, 0, 1, '{}', 0, 0, 0, 'QUARANTINED',
+    SYSUTCDATETIME(), SYSUTCDATETIME(), ?, 1, ?, ?, '{}', '{}', ?
+);
 """
 
 INSERT_BALANCE_SQL = r"""
-INSERT INTO dbo."VaultBalances"
+MERGE dbo."VaultBalances" WITH (HOLDLOCK) AS tgt
+USING (SELECT ? AS "VaultId") AS src ON tgt."VaultId" = src."VaultId"
+WHEN NOT MATCHED THEN INSERT
     ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-VALUES (?, ?, 0, 0, SYSUTCDATETIME())
-ON CONFLICT ("VaultId") DO NOTHING
+VALUES (src."VaultId", ?, 0, 0, SYSUTCDATETIME());
 """
 
 VERIFY_SQL = r"""
@@ -236,15 +248,9 @@ def run() -> None:
     if not connection_string:
         fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
+        import pyodbc  # noqa: F401
     except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, "pyodbc is required", error=str(exc))
 
     with _sql_connect(connection_string) as connection:
         connection.set_session(
@@ -302,7 +308,7 @@ def run() -> None:
                     audit,
                     plan["currency"],
                     plan["vaultName"],
-                    tags,
+                    json.dumps(tags),
                 ),
             )
             if cursor.rowcount != 1:

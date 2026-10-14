@@ -31,31 +31,24 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def parse_connection_string(raw: str) -> dict[str, str]:
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    result = {
-        "host": values.get("host") or values.get("server"),
-        "port": values.get("port", "5432"),
-        "dbname": values.get("database"),
-        "user": values.get("username") or values.get("userid") or values.get("user"),
-        "password": values.get("password"),
-        "sslmode": "require",
-    }
-    parsed = {key: value for key, value in result.items() if value}
-    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
-        fail("Npgsql connection string is missing host, database, or user")
-    return parsed
+def connect_db(raw: str):
+    # _sql_env.connect() accepts ADO/ODBC connstrings (and legacy URIs, which it
+    # translates rather than silently repointing at a retired engine).
+    if "=" not in raw:
+        fail("SQL connection string is not in ADO/ODBC key=value form")
+    return _sql_connect(raw)
 
 
-def connect_postgres(raw: str):
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return _sql_connect(raw)
-    return _sql_connect(**parse_connection_string(raw))
+# Strip the separators banks commonly embed in account numbers; T-SQL has no
+# regexp_replace, so only non-digit formatting characters are normalised.
+_DIGIT_STRIP = (
+    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE("
+    "COALESCE({col}, ''), ' ', ''), '-', ''), '/', ''), '.', ''), '(', ''), ')', '')"
+)
+
+
+def _digits_only(col: str) -> str:
+    return _DIGIT_STRIP.format(col=col)
 
 
 def main() -> None:
@@ -92,34 +85,47 @@ def main() -> None:
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    with connect_postgres(raw_connection) as connection:
+    with connect_db(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute('LOCK TABLE dbo."BankAccountPairings", dbo.linked_bank_accounts IN SHARE ROW EXCLUSIVE MODE')
-            cursor.execute('SELECT "Currency", "IsLocked" FROM dbo."Vaults" WHERE "Id" = ? FOR SHARE', (VAULT_ID,))
+            cursor.execute('SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)')
+            cursor.execute('SELECT TOP (0) * FROM dbo.linked_bank_accounts WITH (TABLOCKX, HOLDLOCK)')
+            cursor.execute('SELECT "Currency", "IsLocked" FROM dbo."Vaults" WITH (UPDLOCK, HOLDLOCK) WHERE "Id" = ?', (VAULT_ID,))
             vault = cursor.fetchone()
             if vault != (CURRENCY, False):
                 fail("target vault is absent, locked, or not ZAR")
 
-            cursor.execute('SELECT "VaultId" FROM dbo."BankAccountPairings" WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = ?', (ACCOUNT_NUMBER,))
+            cursor.execute('SELECT "VaultId" FROM dbo."BankAccountPairings" WHERE ' + _digits_only('"AccountNumber"') + ' = ?', (ACCOUNT_NUMBER,))
             conflicting_pairings = {row[0] for row in cursor.fetchall()} - {VAULT_ID}
-            cursor.execute("SELECT vault_id FROM dbo.linked_bank_accounts WHERE regexp_replace(COALESCE(account_number, ''), '\\D', '', 'g') = ?", (ACCOUNT_NUMBER,))
+            cursor.execute("SELECT vault_id FROM dbo.linked_bank_accounts WHERE " + _digits_only("account_number") + " = ?", (ACCOUNT_NUMBER,))
             conflicting_links = {row[0] for row in cursor.fetchall()} - {VAULT_ID}
             if conflicting_pairings or conflicting_links:
                 fail("account is already paired to a different vault")
 
             cursor.execute(
-                '''INSERT INTO dbo."BankAccountPairings"
+                '''MERGE dbo."BankAccountPairings" WITH (HOLDLOCK) AS tgt
+                   USING (SELECT ? AS "Id", ? AS "VaultId", ? AS "BankName", ? AS "SwiftCode",
+                                 '' AS "RoutingNumber", '' AS "IBAN", ? AS "AccountNumber",
+                                 ? AS "AuthorizedSigners", ? AS "Jurisdiction",
+                                 CAST(1 AS bit) AS "IsActive", ? AS "CreatedAt", ? AS "LastModified") AS src
+                   ON tgt."Id" = src."Id"
+                   WHEN MATCHED THEN UPDATE SET "VaultId"=src."VaultId","BankName"=src."BankName","SwiftCode"=src."SwiftCode","AccountNumber"=src."AccountNumber","AuthorizedSigners"=src."AuthorizedSigners","Jurisdiction"=src."Jurisdiction","IsActive"=1,"LastModified"=src."LastModified","LedgerSyncEnabled"=1,"IsClientFacing"=1
+                   WHEN NOT MATCHED THEN INSERT
                    ("Id","VaultId","BankName","SwiftCode","RoutingNumber","IBAN","AccountNumber","AuthorizedSigners","Jurisdiction","IsActive","CreatedAt","LastModified","IsGlobalCollateralAccount","IsNostroAccount","IsInfinityAccount","CollateralAccountType","NostroAccountReference","EscrowEnabled","LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled","GoldCertificatesEnabled","IsClientFacing")
-                   VALUES (?,?,?,?,'','',?,?,?,true,?,?,false,false,false,'TREASURY_ACCOUNT','KORE-ENT-F6EEC49B-DF09',false,true,false,false,false,true)
-                   ON CONFLICT ("Id") DO UPDATE SET "VaultId"=EXCLUDED."VaultId","BankName"=EXCLUDED."BankName","SwiftCode"=EXCLUDED."SwiftCode","AccountNumber"=EXCLUDED."AccountNumber","AuthorizedSigners"=EXCLUDED."AuthorizedSigners","Jurisdiction"=EXCLUDED."Jurisdiction","IsActive"=true,"LastModified"=EXCLUDED."LastModified","LedgerSyncEnabled"=true,"IsClientFacing"=true''',
+                   VALUES (src."Id",src."VaultId",src."BankName",src."SwiftCode",src."RoutingNumber",src."IBAN",src."AccountNumber",src."AuthorizedSigners",src."Jurisdiction",src."IsActive",src."CreatedAt",src."LastModified",0,0,0,'TREASURY_ACCOUNT','KORE-ENT-F6EEC49B-DF09',0,1,0,0,0,1);''',
                 (PAIRING_ID, VAULT_ID, BANK_NAME, SWIFT_CODE, ACCOUNT_NUMBER, 'bryan@korenet.cloud', JURISDICTION, now.replace(tzinfo=None), now.replace(tzinfo=None)),
             )
             cursor.execute(
-                '''INSERT INTO dbo.linked_bank_accounts
+                '''MERGE dbo.linked_bank_accounts WITH (HOLDLOCK) AS tgt
+                   USING (SELECT ? AS id, ? AS vault_id, ? AS kore_id, 'TREASURY' AS role,
+                                 ? AS account_name, ? AS bank_name, ? AS swift_code,
+                                 ? AS account_number, ? AS currency, ? AS jurisdiction,
+                                 ? AS linked_at, ? AS linked_by) AS src
+                   ON tgt.id = src.id
+                   WHEN MATCHED THEN UPDATE SET vault_id=src.vault_id,kore_id=src.kore_id,role=src.role,account_name=src.account_name,bank_name=src.bank_name,swift_code=src.swift_code,account_number=src.account_number,currency=src.currency,jurisdiction=src.jurisdiction,linked_at=src.linked_at,linked_by=src.linked_by
+                   WHEN NOT MATCHED THEN INSERT
                    (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,currency,jurisdiction,available_balance,pending_balance,is_reconciled,linked_at,linked_by)
-                   VALUES (?,?,?,'TREASURY',?,?,?,?,?,?,0,0,false,?,?)
-                   ON CONFLICT (id) DO UPDATE SET vault_id=EXCLUDED.vault_id,kore_id=EXCLUDED.kore_id,role=EXCLUDED.role,account_name=EXCLUDED.account_name,bank_name=EXCLUDED.bank_name,swift_code=EXCLUDED.swift_code,account_number=EXCLUDED.account_number,currency=EXCLUDED.currency,jurisdiction=EXCLUDED.jurisdiction,linked_at=EXCLUDED.linked_at,linked_by=EXCLUDED.linked_by''',
+                   VALUES (src.id,src.vault_id,src.kore_id,src.role,src.account_name,src.bank_name,src.swift_code,src.account_number,src.currency,src.jurisdiction,0,0,0,src.linked_at,src.linked_by);''',
                 (LINK_ID, VAULT_ID, KORE_ID, ACCOUNT_HOLDER, BANK_NAME, SWIFT_CODE, ACCOUNT_NUMBER, CURRENCY, JURISDICTION, now, 'bryan@korenet.cloud'),
             )
             cursor.execute('SELECT "Id","VaultId","SwiftCode",right("AccountNumber",4),"IsActive","LedgerSyncEnabled" FROM dbo."BankAccountPairings" WHERE "Id"=?', (PAIRING_ID,))

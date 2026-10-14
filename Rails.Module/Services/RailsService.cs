@@ -66,7 +66,7 @@ public class RailsService : IRailsService, IDisposable
         var paymentId = GenerateKoreId("RTGS");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, lickSignature = request.LickSignature };
-        var execResponse = await _httpClient.PostAsJsonAsync($"{_railExecEndpoint}/rails/rtgs", execPayload, ct);
+        var execResponse = await PostRailExecAsync("/rails/rtgs", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
@@ -83,7 +83,7 @@ public class RailsService : IRailsService, IDisposable
         var paymentId = GenerateKoreId("PASA");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, paymentStream = request.PaymentStream, lickSignature = request.LickSignature };
-        var execResponse = await _httpClient.PostAsJsonAsync($"{_railExecEndpoint}/rails/pasa", execPayload, ct);
+        var execResponse = await PostRailExecAsync("/rails/pasa", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
@@ -100,7 +100,7 @@ public class RailsService : IRailsService, IDisposable
         var paymentId = GenerateKoreId("SWF");
         var uetr = UetrContract.RequireCanonical(request.Uetr, nameof(request.Uetr));
         var execPayload = new { uetr, sourceBankBic = request.SourceBankBic, destinationBankBic = request.DestinationBankBic, sourceAccountId = request.SourceAccountId, destinationAccountId = request.DestinationAccountId, amount = request.Amount, currency = request.Currency, reference = request.Reference, messageType = request.MessageType, intermediaryBic = request.IntermediaryBic, lickSignature = request.LickSignature };
-        var execResponse = await _httpClient.PostAsJsonAsync($"{_railExecEndpoint}/rails/swift", execPayload, ct);
+        var execResponse = await PostRailExecAsync("/rails/swift", execPayload, ct);
         execResponse.EnsureSuccessStatusCode();
         var execResult = await execResponse.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         var txHash = (execResult?.GetValueOrDefault("transaction_hash") ?? execResult?.GetValueOrDefault("paymentId") ?? execResult?.GetValueOrDefault("bankAck"))?.ToString();
@@ -218,6 +218,38 @@ public class RailsService : IRailsService, IDisposable
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
+
+    /// <summary>
+    /// POST to the rail-exec surface (korenet-infrastructure-fastapi). That
+    /// service authenticates via inbound LICK HMAC headers
+    /// (x-lick-sig / x-lick-ts over canonical_body + "\n" + unix_ts), which
+    /// grants the ops permission set incl. payment:create.
+    /// </summary>
+    private async Task<HttpResponseMessage> PostRailExecAsync(string path, object payload, CancellationToken ct)
+    {
+        var bodyJson = System.Text.Json.JsonSerializer.Serialize(payload);
+        var request = new HttpRequestMessage(HttpMethod.Post, $"{_railExecEndpoint}{path}")
+        {
+            Content = new StringContent(bodyJson, Encoding.UTF8, "application/json")
+        };
+        var lickKey = Environment.GetEnvironmentVariable("LICK__HmacKey")
+            ?? Environment.GetEnvironmentVariable("UNIVERSAL_LICK_HMAC_KEY")
+            ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+            ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY");
+        if (!string.IsNullOrEmpty(lickKey))
+        {
+            byte[] keyBytes;
+            try { keyBytes = Convert.FromBase64String(lickKey); }
+            catch (FormatException) { keyBytes = Encoding.UTF8.GetBytes(lickKey); }
+            var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
+            var canonical = Common.Fabric.Security.LickHmac.Canonicalize(bodyJson);
+            var sig = Common.Fabric.Security.LickHmac.ComputeHexHmac(canonical, ts, keyBytes);
+            request.Headers.TryAddWithoutValidation("x-lick-sig", sig);
+            request.Headers.TryAddWithoutValidation("x-lick-ts", ts);
+            request.Headers.TryAddWithoutValidation("x-lick-variant", "LICK-SOVEREIGN");
+        }
+        return await _httpClient.SendAsync(request, ct);
+    }
     private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     public void Dispose() => _grpcChannel?.Dispose();
 }

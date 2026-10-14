@@ -27,8 +27,8 @@ from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_con
 
 RUNBOOK_ID = "RB-CRM-PAYROLL-KOREID-BACKFILL-001"
 REQUESTED_ACTION = "BACKFILL_CRM_PAYROLL_KOREID"
-TABLE = "public.crm_payroll_employees"
-EMPTY_KORE_ID = "NULLIF(TRIM(COALESCE(kore_id, '')), '') IS NULL"
+TABLE = "dbo.crm_payroll_employees"
+EMPTY_KORE_ID = "NULLIF(LTRIM(RTRIM(COALESCE(kore_id, ''))), '') IS NULL"
 
 
 def fail(message: str) -> None:
@@ -36,31 +36,10 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def parse_connection_string(raw: str) -> dict[str, str]:
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    result = {
-        "host": values.get("host") or values.get("server"),
-        "port": values.get("port", "5432"),
-        "dbname": values.get("database"),
-        "user": values.get("username") or values.get("userid") or values.get("user"),
-        "password": values.get("password"),
-        "sslmode": "require",
-    }
-    parsed = {key: value for key, value in result.items() if value}
-    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
-        fail("Npgsql connection string is missing host, database, or user")
-    return parsed
-
-
-def connect_postgres(raw: str):
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return _sql_connect(raw)
-    return _sql_connect(**parse_connection_string(raw))
+def connect_db(raw: str):
+    if "=" not in raw:
+        fail("SQL connection string is not in ADO/ODBC key=value form")
+    return _sql_connect(raw)
 
 
 def load_mapping(path: str, expected_sha256: str) -> dict[str, str]:
@@ -122,18 +101,18 @@ def main() -> None:
     mapping = load_mapping(mapping_path, expected_sha256)
     now = datetime.now(timezone.utc).replace(tzinfo=None)
 
-    with connect_postgres(raw_connection) as connection:
+    with connect_db(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute(f"LOCK TABLE {TABLE} IN SHARE ROW EXCLUSIVE MODE")
+            cursor.execute(f"SELECT TOP (0) * FROM {TABLE} WITH (TABLOCKX, HOLDLOCK)")
 
             # Only rows whose address maps to an issued identity and appears once.
             cursor.execute(
                 f"""
-                SELECT lower(btrim(email)) AS email, count(*) AS rows
+                SELECT LOWER(LTRIM(RTRIM(email))) AS email, count(*) AS rows
                 FROM {TABLE}
                 WHERE email IS NOT NULL AND {EMPTY_KORE_ID}
-                GROUP BY 1
+                GROUP BY LOWER(LTRIM(RTRIM(email)))
                 """
             )
             counts = {email: rows for email, rows in cursor.fetchall()}
@@ -183,8 +162,8 @@ def main() -> None:
                 cursor.execute(
                     f"""
                     UPDATE {TABLE}
-                    SET kore_id = %s, updated_at = %s
-                    WHERE lower(btrim(email)) = %s AND {EMPTY_KORE_ID}
+                    SET kore_id = ?, updated_at = ?
+                    WHERE LOWER(LTRIM(RTRIM(email))) = ? AND {EMPTY_KORE_ID}
                     """,
                     (kore_id, now, email),
                 )
@@ -201,9 +180,9 @@ def main() -> None:
             # Every written value must be the mapped identity for that address.
             cursor.execute(
                 f"""
-                SELECT lower(btrim(email)), kore_id
+                SELECT LOWER(LTRIM(RTRIM(email))), kore_id
                 FROM {TABLE}
-                WHERE updated_at = %s AND NOT ({EMPTY_KORE_ID})
+                WHERE updated_at = ? AND NOT ({EMPTY_KORE_ID})
                 """,
                 (now,),
             )

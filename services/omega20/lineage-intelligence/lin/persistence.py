@@ -21,10 +21,10 @@ _LOGGER = logging.getLogger("lin.persistence")
 try:  # pragma: no cover - import guard exercised only when SDK is absent
     from . import omega_sql as sql_driver
 
-    _ASYNCPG_AVAILABLE = True
+    _SQL_DRIVER_AVAILABLE = True
 except Exception:  # pragma: no cover
-    asyncpg = None  # type: ignore[assignment]
-    _ASYNCPG_AVAILABLE = False
+    sql_driver = None  # type: ignore[assignment]
+    _SQL_DRIVER_AVAILABLE = False
 
 _CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[lineage_lineage_report];'
 
@@ -40,12 +40,12 @@ class ReportStore:
 
     @property
     def enabled(self) -> bool:
-        return self._settings.persistence_enabled and _ASYNCPG_AVAILABLE
+        return self._settings.persistence_enabled and _SQL_DRIVER_AVAILABLE
 
     async def start(self) -> None:
         if not self.enabled:
-            if self._settings.persistence_enabled and not _ASYNCPG_AVAILABLE:
-                _LOGGER.warning("asyncpg unavailable; persistence disabled")
+            if self._settings.persistence_enabled and not _SQL_DRIVER_AVAILABLE:
+                _LOGGER.warning("omega_sql unavailable; persistence disabled")
             return
         try:  # pragma: no cover - requires a live database
             self._pool = await sql_driver.create_pool(

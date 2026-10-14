@@ -36,8 +36,6 @@ class SqlEventStore:
         self._streams = {}
         self._slug_index = {}
         self._dsn = os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
-        if not self._dsn and os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
-            raise error_type("SQL Server configuration required; legacy persistence cannot fall back to memory")
         if self._dsn:
             try:
                 with closing(self._connect()) as connection:

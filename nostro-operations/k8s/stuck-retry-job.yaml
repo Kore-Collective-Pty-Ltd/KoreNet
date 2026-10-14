@@ -30,7 +30,7 @@ spec:
             - name: acr-credentials
           containers:
             - name: stuck-retry
-              image: korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.3
+              image: korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.4
               imagePullPolicy: IfNotPresent
               env:
                 - name: API_GATEWAY

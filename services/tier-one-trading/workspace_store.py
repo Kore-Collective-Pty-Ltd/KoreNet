@@ -116,8 +116,6 @@ class WorkspaceStore:
             if dsn is not None
             else os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
         )
-        if dsn is None and not self._dsn and os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
-            raise WorkspaceError("WORKSPACE_SQL_CONFIGURATION_REQUIRED")
         self._tenant_id = tenant_id or os.getenv("TIER_ONE_TENANT_ID", "").strip()
         if self._dsn:
             try:

@@ -12,11 +12,11 @@ Compare is structural only — vault_id + currency. Balance is excluded per
 the cutover spec (source balance is live; openingBalance is a snapshot).
 
 Read-only against both stores. Mirror reads go through the authorized
-internal endpoint (no SQL driver needed here); PG is read with psycopg2
-over KORENET_SQL_CONNECTION_STRING (SELECT only).
+internal endpoint (no SQL driver needed for that leg); the source is read
+with pyodbc over KORENET_SQL_CONNECTION_STRING (SELECT only).
 
 Runs as a daily CronJob in korenet-copilot (executor image has python +
-psycopg2). Same-day re-runs overwrite that day's entry (idempotent).
+pyodbc). Same-day re-runs overwrite that day's entry (idempotent).
 """
 
 from __future__ import annotations

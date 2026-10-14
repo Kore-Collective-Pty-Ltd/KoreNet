@@ -30,31 +30,10 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def parse_connection_string(raw: str) -> dict[str, str]:
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    result = {
-        "host": values.get("host") or values.get("server"),
-        "port": values.get("port", "5432"),
-        "dbname": values.get("database"),
-        "user": values.get("username") or values.get("userid") or values.get("user"),
-        "password": values.get("password"),
-        "sslmode": "require",
-    }
-    parsed = {key: value for key, value in result.items() if value}
-    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
-        fail("Npgsql connection string is missing host, database, or user")
-    return parsed
-
-
-def connect_postgres(raw: str):
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return _sql_connect(raw)
-    return _sql_connect(**parse_connection_string(raw))
+def connect_db(raw: str):
+    if "=" not in raw:
+        fail("SQL connection string is not in ADO/ODBC key=value form")
+    return _sql_connect(raw)
 
 
 def b64url(value: bytes) -> str:
@@ -96,7 +75,7 @@ def count_onboarded_accounts(connection_string: str) -> int:
           AND nullif(trim(kore_id), '') IS NOT NULL
           AND nullif(trim(account_number), '') IS NOT NULL
     """
-    with connect_postgres(connection_string) as connection:
+    with connect_db(connection_string) as connection:
         connection.set_session(readonly=True, autocommit=True)
         with connection.cursor() as cursor:
             cursor.execute(query)

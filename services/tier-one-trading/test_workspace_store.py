@@ -186,12 +186,6 @@ def test_production_mode_requires_sql_configuration():
         WorkspaceStore(dsn="", require_persistence=True)
 
 
-def test_legacy_configuration_cannot_fallback(monkeypatch):
-    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "legacy-configured")
-    with pytest.raises(WorkspaceError, match="WORKSPACE_SQL_CONFIGURATION_REQUIRED"):
-        WorkspaceStore(require_persistence=False)
-
 
 def test_configured_sql_failure_cannot_fallback(monkeypatch):
     def fail_connect(self):

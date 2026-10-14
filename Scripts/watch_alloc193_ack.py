@@ -1,6 +1,6 @@
 """Read-only watcher for bank-side acknowledgement of CSRB instructions.
 
-Runs INSIDE the executor pod (has KORENET_SQL_CONNECTION_STRING + psycopg2):
+Runs INSIDE the executor pod (has KORENET_SQL_CONNECTION_STRING + pyodbc):
 
   kubectl --context akskoreneet -n korenet-copilot exec deploy/mcp-runbook-executor -- \
       python3 /work/watch_alloc193_ack.py          # if copied in
@@ -52,24 +52,24 @@ def main():
     sections = [
         (
             "settlement.bank_ack (by UETR)",
-            "SELECT * FROM settlement.bank_ack WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id) = ANY(?)",
-            [list(TARGETS["uetrs"])],
+            "SELECT * FROM settlement.bank_ack WHERE CONVERT(NVARCHAR(64), payment_id) IN (?, ?)",
+            list(TARGETS["uetrs"]),
         ),
         (
             "settlement.bank_ack (Standard Bank, last 48h)",
-            "SELECT * FROM settlement.bank_ack WHERE created_at > SYSUTCDATETIME() - interval '48 hours' "
-            "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%')",
+            "SELECT * FROM settlement.bank_ack WHERE created_at > DATEADD(HOUR, -48, SYSUTCDATETIME()) "
+            "AND (bank_name LIKE '%standard%' OR swift LIKE 'SBZA%')",
             [],
         ),
         (
             "settlement.inward_confirmations (by UETR)",
-            "SELECT * FROM settlement.inward_confirmations WHERE TRY_CONVERT(NVARCHAR(MAX), uetr) = ANY(?)",
-            [list(TARGETS["uetrs"])],
+            "SELECT * FROM settlement.inward_confirmations WHERE CONVERT(NVARCHAR(64), uetr) IN (?, ?)",
+            list(TARGETS["uetrs"]),
         ),
         (
             "settlement.inward_confirmations (Standard Bank / acct, last 48h)",
-            "SELECT * FROM settlement.inward_confirmations WHERE captured_at > SYSUTCDATETIME() - interval '48 hours' "
-            "AND (bank_name ILIKE '%%standard%%' OR swift ILIKE 'SBZA%%' OR bank_reference ILIKE %s)",
+            "SELECT * FROM settlement.inward_confirmations WHERE captured_at > DATEADD(HOUR, -48, SYSUTCDATETIME()) "
+            "AND (bank_name LIKE '%standard%' OR swift LIKE 'SBZA%' OR bank_reference LIKE %s)",
             ["%420929371%"],
         ),
         (
@@ -89,15 +89,15 @@ def main():
         ),
         (
             "settlement.settlement_confirmation (by payment UETR)",
-            "SELECT * FROM settlement.settlement_confirmation WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id) = ANY(?)",
-            [list(TARGETS["uetrs"])],
+            "SELECT * FROM settlement.settlement_confirmation WHERE CONVERT(NVARCHAR(64), payment_id) IN (?, ?)",
+            list(TARGETS["uetrs"]),
         ),
         (
             "railsync.canonical_payment (current instruction state)",
             "SELECT kore_id, uetr, currency, expected_gross_amount, classification, "
             "finality_state, rail_sync_state, updated_at FROM railsync.canonical_payment "
-            "WHERE TRY_CONVERT(NVARCHAR(MAX), uetr) = ANY(?)",
-            [list(TARGETS["uetrs"])],
+            "WHERE CONVERT(NVARCHAR(64), uetr) IN (?, ?)",
+            list(TARGETS["uetrs"]),
         ),
     ]
 

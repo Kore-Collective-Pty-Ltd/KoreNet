@@ -20,10 +20,10 @@ _LOG = logging.getLogger("omega20.obs.persistence")
 try:  # pragma: no cover - import guard
     from . import omega_sql as sql_driver
 
-    _ASYNCPG_AVAILABLE = True
+    _SQL_DRIVER_AVAILABLE = True
 except ImportError:  # pragma: no cover
-    asyncpg = None  # type: ignore[assignment]
-    _ASYNCPG_AVAILABLE = False
+    sql_driver = None  # type: ignore[assignment]
+    _SQL_DRIVER_AVAILABLE = False
 
 _CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[obscoverage_coverage_report];'
 
@@ -31,7 +31,7 @@ _INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF 
 
 
 class ReportStore:
-    """Manages the asyncpg pool and persists coverage reports."""
+    """Manages the omega_sql pool and persists coverage reports."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -39,18 +39,18 @@ class ReportStore:
 
     @property
     def enabled(self) -> bool:
-        return self._settings.persistence_enabled and _ASYNCPG_AVAILABLE
+        return self._settings.persistence_enabled and _SQL_DRIVER_AVAILABLE
 
     async def start(self) -> None:
         if not self._settings.persistence_enabled:
             _LOG.info(json.dumps({"event": "omega20.obs.persistence.disabled"}))
             return
-        if not _ASYNCPG_AVAILABLE:
+        if not _SQL_DRIVER_AVAILABLE:
             _LOG.warning(
                 json.dumps(
                     {
                         "event": "omega20.obs.persistence.unavailable",
-                        "reason": "asyncpg not installed",
+                        "reason": "omega_sql not installed",
                     }
                 )
             )

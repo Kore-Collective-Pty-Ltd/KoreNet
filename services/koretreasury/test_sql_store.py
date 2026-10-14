@@ -14,14 +14,8 @@ from store import ConcurrencyError, EventStore
 
 @pytest.fixture(autouse=True)
 def isolated_configuration(monkeypatch):
-    for key in ("KORETREASURY_SQL_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "KORENET_PG_CONNECTION_STRING"):
+    for key in ("KORETREASURY_SQL_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING"):
         monkeypatch.delenv(key, raising=False)
-
-
-def test_legacy_configuration_cannot_silently_fall_back_to_memory(monkeypatch):
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "legacy-test-setting")
-    with pytest.raises(TreasuryError, match="SQL Server configuration required"):
-        EventStore()
 
 
 def test_failed_sql_initialization_never_becomes_a_memory_store(monkeypatch):

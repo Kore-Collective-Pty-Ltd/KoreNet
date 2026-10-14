@@ -1,6 +1,6 @@
 """Persistence for ACM compliance reports.
 
-SQL Server via asyncpg (Workload Identity in prod) with a bounded in-memory
+SQL Server via omega_sql (Workload Identity in prod) with a bounded in-memory
 fallback when no connection string is configured. ACM stores only its own
 compliance-intelligence records — never party PII beyond identifiers or the
 signed report it produced.

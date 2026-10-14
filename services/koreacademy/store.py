@@ -706,12 +706,10 @@ def _build_store() -> LearnerStore:
         from mssql_store import MssqlLearnerStore
 
         return MssqlLearnerStore(connection)
-    # Fail-closed guard: a lingering PostgreSQL connstring is never *used* to
-    # connect — its presence only means the deployment is still configured for
-    # the retired backend, so volatile memory must not silently take over.
+    # Fail-closed guard: production and in-cluster deployments must never fall
+    # back to volatile memory when MSSQL persistence is not configured.
     if (os.environ.get("KUBERNETES_SERVICE_HOST")
-            or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"
-            or os.environ.get("KORENET_PG_CONNECTION_STRING")):
+            or os.environ.get("KORENET_ENVIRONMENT", "").lower() == "production"):
         raise RuntimeError("MSSQL connection not configured; production cannot use volatile or legacy storage")
     return LearnerStore()
 

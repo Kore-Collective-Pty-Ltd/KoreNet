@@ -1,6 +1,6 @@
 """Append-only SQL Server persistence for DR readiness reports.
 
-Reports are written to ``drreadiness.readiness_report`` via an asyncpg pool using
+Reports are written to ``drreadiness.readiness_report`` via an omega_sql pool using
 parameterized SQL only. Writes are idempotent per correlation id (ON CONFLICT DO
 NOTHING). Persistence is optional: when no connection string is configured the store is
 a no-op so the service still runs.
@@ -17,13 +17,13 @@ from .models import ReadinessReport
 
 logger = logging.getLogger("dr.persistence")
 
-try:  # pragma: no cover - import guard exercised only when asyncpg is absent
+try:  # pragma: no cover - import guard exercised only when omega_sql is absent
     from . import omega_sql as sql_driver
 
-    _ASYNCPG_AVAILABLE = True
+    _SQL_DRIVER_AVAILABLE = True
 except ImportError:  # pragma: no cover
-    asyncpg = None  # type: ignore[assignment]
-    _ASYNCPG_AVAILABLE = False
+    sql_driver = None  # type: ignore[assignment]
+    _SQL_DRIVER_AVAILABLE = False
 
 _CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[drreadiness_readiness_report];'
 
@@ -31,7 +31,7 @@ _INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF 
 
 
 class ReportStore:
-    """An asyncpg-backed append-only store for readiness reports."""
+    """An omega_sql-backed append-only store for readiness reports."""
 
     def __init__(self, settings: Settings) -> None:
         self._settings = settings
@@ -39,7 +39,7 @@ class ReportStore:
 
     @property
     def enabled(self) -> bool:
-        return _ASYNCPG_AVAILABLE and self._settings.persistence_enabled
+        return _SQL_DRIVER_AVAILABLE and self._settings.persistence_enabled
 
     async def start(self) -> None:
         if not self.enabled or self._pool is not None:

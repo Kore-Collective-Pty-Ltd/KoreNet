@@ -160,6 +160,11 @@ spec:
               value: "true"
             - name: TIER_ONE_REQUIRE_TEAMS
               value: "true"
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: TEAMS_WEBHOOK_URL

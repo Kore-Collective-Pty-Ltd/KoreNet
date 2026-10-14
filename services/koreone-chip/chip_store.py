@@ -72,10 +72,6 @@ class EventStore:
         self._lock = threading.RLock()
         self._streams: Dict[str, List[DomainEvent]] = {}
         raw = (os.getenv("KORENET_SQL_CONNECTION_STRING") or os.getenv("SQL_CONNECTION_STRING") or "").strip()
-        if not raw and os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
-            emit_error("infrastructure", "SQL_CONFIG_REQUIRED", "Legacy database configuration rejected",
-                       correlation_id="startup")
-            raise ChipError("Legacy PostgreSQL configuration must be replaced with SQL Server")
         try:
             self._sql_dsn = normalize_dsn(raw) if raw else None
         except ValueError as exc:

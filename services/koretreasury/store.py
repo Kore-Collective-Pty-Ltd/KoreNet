@@ -76,9 +76,6 @@ class EventStore:
         self._sql_ready = False
         if self._sql_dsn:
             self._init_sql()
-        elif os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
-            emit_error("infrastructure", "SQL_MIGRATION_REQUIRED", "Legacy treasury persistence requires SQL Server migration.", correlation_id="startup")
-            raise TreasuryError("SQL Server configuration required; legacy persistence cannot fall back to memory")
 
     def _connect_sql(self):
         import pyodbc

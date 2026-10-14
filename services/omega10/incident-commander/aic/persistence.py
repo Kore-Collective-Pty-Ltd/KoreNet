@@ -1,7 +1,7 @@
 """Optional append-only persistence for incident reports (SQL Server).
 
 No-op when ``KORENET_SQL_CONNECTION_STRING`` is unset. When enabled, reports are
-written append-only to ``aic.incident_report`` via parameterised asyncpg calls
+written append-only to ``aic.incident_report`` via parameterised omega_sql calls
 (never string-formatted SQL). An in-memory ring buffer of recent reports is
 always maintained so ``GET /api/v1/aic/incidents`` works without Postgres.
 Persistence failures never break the request path.

@@ -33,31 +33,82 @@ def _utcnow() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 
-def _pg_connection_string() -> str:
-    raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
-    if raw:
-        return raw
-    if (os.getenv("KORE_ENVIRONMENT") or "").lower() == "production":
-        return ""
-    return (
-        "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require"
+def _sql_connection_string() -> str:
+    """Resolve the canonical SQL connection string (fail-closed: '' = no DB)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
     )
 
+    return resolve_sql_connection_string()
 
-def _pg_database_name() -> str:
+
+def _sql_database_name() -> str:
     from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
 
     return sync_ledger_database_name()
 
 
-async def _pg_connect():
+class _AsyncSqlConn:
+    """Asyncpg-shaped async facade over a pyodbc connection.
+
+    Methods run in a worker thread via ``asyncio.to_thread``; ``fetch`` and
+    ``fetchrow`` return plain dicts keyed by column name.
+    """
+
+    def __init__(self, conn) -> None:
+        self._conn = conn
+
+    async def execute(self, sql: str, *params):
+        import asyncio
+
+        return await asyncio.to_thread(self._execute_sync, sql, params)
+
+    def _execute_sync(self, sql: str, params):
+        cur = self._conn.cursor()
+        try:
+            cur.execute(sql, *params)
+            self._conn.commit()
+            return cur.rowcount
+        except Exception:
+            self._conn.rollback()
+            raise
+
+    async def fetch(self, sql: str, *params):
+        import asyncio
+
+        return await asyncio.to_thread(self._fetch_sync, sql, params)
+
+    def _fetch_sync(self, sql: str, params):
+        cur = self._conn.cursor()
+        cur.execute(sql, *params)
+        cols = [c[0] for c in cur.description] if cur.description else []
+        return [dict(zip(cols, row)) for row in cur.fetchall()]
+
+    async def fetchrow(self, sql: str, *params):
+        rows = await self.fetch(sql, *params)
+        return rows[0] if rows else None
+
+    async def close(self):
+        import asyncio
+
+        await asyncio.to_thread(self._conn.close)
+
+
+async def _sql_connect() -> _AsyncSqlConn:
     from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
 
-    return await asyncpg_connect(
-        _pg_connection_string(),
-        database=_pg_database_name(),
+    raw = _sql_connection_string()
+    if not raw:
+        raise RuntimeError(
+            "no SQL connection string configured (set "
+            "KORENET_SQL_CONNECTION_STRING or SQL_CONNECTION_STRING)"
+        )
+    conn = await asyncpg_connect(
+        raw,
+        database=_sql_database_name(),
         timeout=60.0,
     )
+    return _AsyncSqlConn(conn)
 
 
 def _failover_path(kind: str, key: str) -> Path:
@@ -145,7 +196,7 @@ async def persist_payment_bundle(
     beneficiary_name: str = "",
     beneficiary_account: str = "",
 ) -> PersistResult:
-    """Persist UETR + UV + KoreID linkage. PG primary, JSON evidence failover."""
+    """Persist UETR + UV + KoreID linkage. SQL primary, JSON evidence failover."""
     try:
         uetr_norm = canonical_uetr(uetr)
     except ValueError as exc:
@@ -161,30 +212,41 @@ async def persist_payment_bundle(
         )
 
     cid = correlation_id or f"UETR-UV-{uuid.uuid4().hex[:12].upper()}"
-    now = _utcnow()
 
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             await conn.execute(
                 """
-                INSERT INTO transactions
+                MERGE transactions WITH (HOLDLOCK) AS target
+                USING (
+                    SELECT ? AS kore_id, ? AS uetr, ? AS status, ? AS core_status,
+                           ? AS kore_status, ? AS beneficiary_name,
+                           ? AS beneficiary_account, ? AS amount, ? AS currency,
+                           ? AS data
+                ) AS source
+                ON target.kore_id = source.kore_id
+                WHEN MATCHED THEN UPDATE SET
+                    uetr = source.uetr,
+                    status = source.status,
+                    core_status = source.core_status,
+                    kore_status = source.kore_status,
+                    beneficiary_name = source.beneficiary_name,
+                    beneficiary_account = source.beneficiary_account,
+                    amount = source.amount,
+                    currency = source.currency,
+                    sync_status = 'SYNCED',
+                    updated_at = SYSUTCDATETIME(),
+                    data = source.data
+                WHEN NOT MATCHED THEN INSERT
                     (kore_id, uetr, status, core_status, kore_status,
                      beneficiary_name, beneficiary_account, amount, currency,
                      sync_status, created_at, updated_at, data)
-                VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'SYNCED', $10, $10, $11)
-                ON CONFLICT (kore_id) DO UPDATE SET
-                    uetr = EXCLUDED.uetr,
-                    status = EXCLUDED.status,
-                    core_status = EXCLUDED.core_status,
-                    kore_status = EXCLUDED.kore_status,
-                    beneficiary_name = EXCLUDED.beneficiary_name,
-                    beneficiary_account = EXCLUDED.beneficiary_account,
-                    amount = EXCLUDED.amount,
-                    currency = EXCLUDED.currency,
-                    sync_status = 'SYNCED',
-                    updated_at = EXCLUDED.updated_at,
-                    data = EXCLUDED.data
+                    VALUES (source.kore_id, source.uetr, source.status,
+                            source.core_status, source.kore_status,
+                            source.beneficiary_name, source.beneficiary_account,
+                            source.amount, source.currency, 'SYNCED',
+                            SYSUTCDATETIME(), SYSUTCDATETIME(), source.data);
                 """,
                 kore_id,
                 uetr_norm,
@@ -195,14 +257,13 @@ async def persist_payment_bundle(
                 beneficiary_account,
                 amount,
                 currency,
-                now,
                 json.dumps({"correlationId": cid, "uvState": uv_state}),
             )
             await conn.execute(
                 """
                 INSERT INTO uetr_sync_ledger
                     (service_name, uetr, sync_status, correlation_id, updated_at)
-                VALUES ($1, $2, 'SYNCED', $3, NOW())
+                VALUES (?, ?, 'SYNCED', ?, SYSUTCDATETIME())
                 """,
                 service_name,
                 uetr_norm,
@@ -212,7 +273,7 @@ async def persist_payment_bundle(
                 """
                 INSERT INTO uv_sync_ledger
                     (service_name, uetr, current_state, updated_at)
-                VALUES ($1, $2, $3, NOW())
+                VALUES (?, ?, ?, SYSUTCDATETIME())
                 """,
                 service_name,
                 uetr_norm,
@@ -222,13 +283,13 @@ async def persist_payment_bundle(
             await conn.close()
         return PersistResult(
             ok=True,
-            tier="postgresql",
+            tier="sql",
             uetr=uetr_norm,
             kore_id=kore_id,
             uv_state=uv_state,
         )
     except Exception as exc:
-        logger.warning("PG persist failed for uetr=%s: %s", uetr_norm, exc)
+        logger.warning("SQL persist failed for uetr=%s: %s", uetr_norm, exc)
         payload = {
             "uetr": uetr_norm,
             "koreId": kore_id,
@@ -241,7 +302,7 @@ async def persist_payment_bundle(
             "currency": currency,
             "beneficiaryName": beneficiary_name,
             "beneficiaryAccount": beneficiary_account,
-            "pgError": str(exc),
+            "sqlError": str(exc),
         }
         path = _write_failover("payments", uetr_norm, payload)
         return PersistResult(
@@ -256,32 +317,33 @@ async def persist_payment_bundle(
 
 
 async def search_uetr_with_failover(uetr: str, source: str = "store") -> SearchResult:
-    """Search UETR across PG, UV service, bank-api, and evidence failover."""
+    """Search UETR across SQL, UV service, bank-api, and evidence failover."""
     try:
         uetr_norm = canonical_uetr(uetr)
     except ValueError as exc:
         return SearchResult(success=False, tier="none", uetr=uetr or "", source=source, additional={"error": str(exc)})
 
-    # Tier 1: PostgreSQL
+    # Tier 1: Azure SQL
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
                 """
-                SELECT t.kore_id, t.core_status, t.kore_status, t.uetr,
+                SELECT TOP 1 t.kore_id, t.core_status, t.kore_status, t.uetr,
                        u.current_state AS uv_state
                 FROM transactions t
                 LEFT JOIN uv_sync_ledger u ON u.uetr = t.uetr
-                WHERE t.uetr IN ($1, 'urn:uuid:' || $1)
-                ORDER BY u.updated_at DESC NULLS LAST
-                LIMIT 1
+                WHERE t.uetr IN (?, 'urn:uuid:' + ?)
+                ORDER BY CASE WHEN u.updated_at IS NULL THEN 1 ELSE 0 END,
+                         u.updated_at DESC
                 """,
+                uetr_norm,
                 uetr_norm,
             )
             if row:
                 return SearchResult(
                     success=True,
-                    tier="postgresql",
+                    tier="sql",
                     uetr=uetr_norm,
                     kore_id=row["kore_id"] or "",
                     uv_state=row["uv_state"] or "",
@@ -292,7 +354,7 @@ async def search_uetr_with_failover(uetr: str, source: str = "store") -> SearchR
         finally:
             await conn.close()
     except Exception as exc:
-        logger.warning("PG UETR search failed: %s", exc)
+        logger.warning("SQL UETR search failed: %s", exc)
 
     # Tier 2: UV service
     uv_base = os.getenv("KORENET_UV_URL", "https://uv.korenet.cloud").rstrip("/")
@@ -362,22 +424,22 @@ async def search_uv_by_uetr(uetr: str, source: str = "store") -> SearchResult:
     # Explicit uv_sync_ledger probe when transaction row lacks UV join
     try:
         uetr_norm = canonical_uetr(uetr)
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
                 """
-                SELECT current_state, service_name, updated_at
+                SELECT TOP 1 current_state, service_name, updated_at
                 FROM uv_sync_ledger
-                WHERE uetr IN ($1, 'urn:uuid:' || $1)
+                WHERE uetr IN (?, 'urn:uuid:' + ?)
                 ORDER BY updated_at DESC
-                LIMIT 1
                 """,
+                uetr_norm,
                 uetr_norm,
             )
             if row:
                 return SearchResult(
                     success=True,
-                    tier="postgresql_uv_ledger",
+                    tier="sql_uv_ledger",
                     uetr=uetr_norm,
                     uv_state=row["current_state"] or "",
                     source=source,
@@ -402,30 +464,30 @@ async def search_koreid_with_failover(kore_id: str, source: str = "store") -> Se
         return SearchResult(success=False, tier="none", kore_id="", source=source, additional={"error": "kore_id required"})
 
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
                 """
-                SELECT t.kore_id, t.uetr, t.core_status, t.kore_status,
+                SELECT TOP 1 t.kore_id, t.uetr, t.core_status, t.kore_status,
                        u.current_state AS uv_state
                 FROM transactions t
                 LEFT JOIN uv_sync_ledger u ON u.uetr = t.uetr
-                WHERE t.kore_id = $1
-                ORDER BY u.updated_at DESC NULLS LAST
-                LIMIT 1
+                WHERE t.kore_id = ?
+                ORDER BY CASE WHEN u.updated_at IS NULL THEN 1 ELSE 0 END,
+                         u.updated_at DESC
                 """,
                 kid,
             )
             if row and row["uetr"]:
                 uetr_result = await search_uv_by_uetr(row["uetr"], source=source)
                 uetr_result.kore_id = kid
-                uetr_result.tier = "postgresql_koreid" if uetr_result.tier == "postgresql" else uetr_result.tier
+                uetr_result.tier = "sql_koreid" if uetr_result.tier == "sql" else uetr_result.tier
                 uetr_result.additional["koreIdSearchable"] = True
                 return uetr_result
             if row:
                 return SearchResult(
                     success=True,
-                    tier="postgresql_koreid",
+                    tier="sql_koreid",
                     kore_id=kid,
                     uetr=row["uetr"] or "",
                     core_status=row["core_status"] or "",
@@ -436,7 +498,7 @@ async def search_koreid_with_failover(kore_id: str, source: str = "store") -> Se
         finally:
             await conn.close()
     except Exception as exc:
-        logger.warning("PG KoreID search failed: %s", exc)
+        logger.warning("SQL KoreID search failed: %s", exc)
 
     # Failover index scan (prefix match)
     index_dir = FAILOVER_ROOT / "payments"
@@ -504,13 +566,13 @@ async def persist_uv_state(
 
     cid = correlation_id or f"UV-{uuid.uuid4().hex[:12].upper()}"
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             await conn.execute(
                 """
                 INSERT INTO uv_sync_ledger
                     (service_name, uetr, current_state, updated_at)
-                VALUES ($1, $2, $3, NOW())
+                VALUES (?, ?, ?, SYSUTCDATETIME())
                 """,
                 service_name,
                 uetr_norm,
@@ -520,20 +582,20 @@ async def persist_uv_state(
             await conn.close()
         return PersistResult(
             ok=True,
-            tier="postgresql_uv_ledger",
+            tier="sql_uv_ledger",
             uetr=uetr_norm,
             kore_id=kore_id,
             uv_state=uv_state,
         )
     except Exception as exc:
-        logger.warning("PG UV persist failed for uetr=%s: %s", uetr_norm, exc)
+        logger.warning("SQL UV persist failed for uetr=%s: %s", uetr_norm, exc)
         payload = {
             "uetr": uetr_norm,
             "koreId": kore_id,
             "serviceName": service_name,
             "uvState": uv_state,
             "correlationId": cid,
-            "pgError": str(exc),
+            "sqlError": str(exc),
         }
         path = _write_failover("uv", uetr_norm, payload)
         return PersistResult(
@@ -650,18 +712,17 @@ async def search_koreid_prefix(prefix: str, *, limit: int = 20) -> List[Dict[str
         return []
     results: List[Dict[str, Any]] = []
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             rows = await conn.fetch(
                 """
-                SELECT kore_id, uetr, core_status, kore_status
+                SELECT TOP (?) kore_id, uetr, core_status, kore_status
                 FROM transactions
-                WHERE kore_id ILIKE $1
+                WHERE kore_id LIKE ?
                 ORDER BY updated_at DESC
-                LIMIT $2
                 """,
-                f"{pfx}%",
                 limit,
+                f"{pfx}%",
             )
             for row in rows:
                 results.append(
@@ -670,7 +731,7 @@ async def search_koreid_prefix(prefix: str, *, limit: int = 20) -> List[Dict[str
                         "uetr": row["uetr"],
                         "coreStatus": row["core_status"],
                         "koreStatus": row["kore_status"],
-                        "tier": "postgresql",
+                        "tier": "sql",
                     }
                 )
         finally:

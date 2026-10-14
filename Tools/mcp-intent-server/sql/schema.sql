@@ -28,7 +28,9 @@ CREATE TABLE intent_mesh.intents (
                          CHECK (status IN ('open', 'fulfilled', 'abandoned', 'superseded')),
     context            NVARCHAR(MAX) NOT NULL DEFAULT N'{}'
                          CHECK (ISJSON(context) = 1),
-    parent_id          UNIQUEIDENTIFIER NULL REFERENCES intent_mesh.intents(intent_id) ON DELETE SET NULL,
+    -- NO ACTION + INSTEAD OF DELETE trigger below: SQL Server rejects ON
+    -- DELETE SET NULL on a self-reference (multiple cascade paths, error 1785).
+    parent_id          UNIQUEIDENTIFIER NULL REFERENCES intent_mesh.intents(intent_id),
     correlation_id     NVARCHAR(256) NOT NULL,
     causation_id       NVARCHAR(256) NULL,
     created_at         DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
@@ -59,6 +61,23 @@ CREATE TABLE intent_mesh.preferences (
     -- clustered key limit; nonclustered keys allow 1700 bytes.
     CONSTRAINT pk_preferences PRIMARY KEY NONCLUSTERED (subject, pref_key)
 );
+GO
+
+-- Emulates ON DELETE SET NULL for the self-referencing parent_id: null out
+-- children, then delete the parents.
+IF OBJECT_ID(N'intent_mesh.trg_intents_delete', N'TR') IS NOT NULL
+    DROP TRIGGER intent_mesh.trg_intents_delete;
+GO
+CREATE TRIGGER intent_mesh.trg_intents_delete ON intent_mesh.intents
+INSTEAD OF DELETE AS
+BEGIN
+    SET NOCOUNT ON;
+    UPDATE c SET parent_id = NULL
+    FROM intent_mesh.intents c
+    INNER JOIN deleted d ON c.parent_id = d.intent_id;
+    DELETE p FROM intent_mesh.intents p
+    INNER JOIN deleted d ON p.intent_id = d.intent_id;
+END;
 GO
 
 -- touch_updated_at: keeps intents.updated_at current on UPDATE

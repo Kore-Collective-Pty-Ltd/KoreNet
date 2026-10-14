@@ -1,7 +1,7 @@
 """Optional append-only persistence for planetary reports (SQL Server).
 
 No-op when `KORENET_SQL_CONNECTION_STRING` is unset. When enabled, reports are
-written append-only to `pom.planetary_report` via parameterised asyncpg calls
+written append-only to `pom.planetary_report` via parameterised omega_sql calls
 (never string-formatted SQL). Persistence failures never break the request path.
 """
 

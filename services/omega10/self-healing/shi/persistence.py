@@ -1,6 +1,6 @@
 """Persistence for SHI health reports.
 
-SQL Server via asyncpg (Workload Identity in prod), with a bounded in-memory
+SQL Server via omega_sql (Workload Identity in prod), with a bounded in-memory
 fallback when no connection string is configured. SHI writes only its own
 health-intelligence records — never cluster or settlement state.
 """

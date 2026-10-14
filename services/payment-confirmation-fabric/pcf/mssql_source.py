@@ -16,8 +16,8 @@ config/omegafinal/payment-confirmation-fabric.v1.yaml evidenceSources):
   railsync.reconciliation_break       open breaks
   railsync.reversal                   post-success reversals/returns
 
-Dialect notes vs pg_source:
-  - pyodbc '?' positional params replace psycopg2 %(name)s binds.
+Dialect notes:
+  - pyodbc '?' positional params.
   - LIMIT n             -> SELECT TOP (n)
   - now() - interval    -> DATEADD(..., SYSUTCDATETIME())  (UTC)
   - ::text              -> CONVERT(nvarchar(...), col)

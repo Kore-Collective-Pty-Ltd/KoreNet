@@ -1,6 +1,6 @@
 """Persistence for TOS treasury reports.
 
-SQL Server via asyncpg (Workload Identity in prod) with a bounded in-memory
+SQL Server via omega_sql (Workload Identity in prod) with a bounded in-memory
 fallback when no connection string is configured. TOS stores only its own
 treasury-intelligence records — never account balances or ledger state beyond
 the signed report snapshot it produced.

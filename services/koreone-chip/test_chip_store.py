@@ -22,7 +22,6 @@ def test_event_roundtrip_preserves_identity_and_time():
 def test_memory_identity_mismatch_and_stale_version(monkeypatch):
     monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
     store = EventStore()
     chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
     with pytest.raises(ChipError):
@@ -90,13 +89,6 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
     assert insert[2] == event.event_id
     assert insert[5] == event.occurred_at.isoformat()
 
-
-def test_legacy_configuration_cannot_fall_back_to_memory(monkeypatch):
-    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://offline/fixture")
-    with pytest.raises(ChipError):
-        EventStore()
 
 
 def test_sql_connection_contract():

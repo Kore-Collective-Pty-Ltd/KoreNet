@@ -30,31 +30,22 @@ def fail(message: str) -> None:
     raise SystemExit(2)
 
 
-def parse_connection_string(raw: str) -> dict[str, str]:
-    values = {}
-    for item in raw.split(";"):
-        if "=" not in item:
-            continue
-        key, value = item.split("=", 1)
-        values[key.strip().lower().replace(" ", "")] = value.strip()
-    result = {
-        "host": values.get("host") or values.get("server"),
-        "port": values.get("port", "5432"),
-        "dbname": values.get("database"),
-        "user": values.get("username") or values.get("userid") or values.get("user"),
-        "password": values.get("password"),
-        "sslmode": "require",
-    }
-    parsed = {key: value for key, value in result.items() if value}
-    if not all(parsed.get(key) for key in ("host", "dbname", "user")):
-        fail("Npgsql connection string is missing host, database, or user")
-    return parsed
+def connect_db(raw: str):
+    if "=" not in raw:
+        fail("SQL connection string is not in ADO/ODBC key=value form")
+    return _sql_connect(raw)
 
 
-def connect_postgres(raw: str):
-    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
-        return _sql_connect(raw)
-    return _sql_connect(**parse_connection_string(raw))
+# T-SQL has no regexp_replace; strip the separators banks commonly embed in
+# account numbers so digit-equivalent values still match.
+_DIGIT_STRIP = (
+    "REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE("
+    "COALESCE({col}, ''), ' ', ''), '-', ''), '/', ''), '.', ''), '(', ''), ')', '')"
+)
+
+
+def _digits_only(col: str) -> str:
+    return _DIGIT_STRIP.format(col=col)
 
 
 def main() -> None:
@@ -87,13 +78,13 @@ def main() -> None:
 
     now = datetime.now(timezone.utc)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
-    with connect_postgres(raw_connection) as connection:
+    with connect_db(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
-            cursor.execute('LOCK TABLE dbo."BankAccountPairings" IN SHARE ROW EXCLUSIVE MODE')
+            cursor.execute('SELECT TOP (0) * FROM dbo."BankAccountPairings" WITH (TABLOCKX, HOLDLOCK)')
             cursor.execute(
                 'SELECT "Id", "VaultId", "IsActive" FROM dbo."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = ? '
+                'WHERE ' + _digits_only('"AccountNumber"') + ' = ? '
                 'ORDER BY "Id"',
                 (ACCOUNT_NUMBER,),
             )
@@ -109,7 +100,7 @@ def main() -> None:
                 fail("both rows must be active before one is retired")
 
             cursor.execute(
-                'UPDATE dbo."BankAccountPairings" SET "IsActive" = false, "LastModified" = ? '
+                'UPDATE dbo."BankAccountPairings" SET "IsActive" = 0, "LastModified" = ? '
                 'WHERE "Id" = ?',
                 (now.replace(tzinfo=None), RETIRE_PAIRING_ID),
             )
@@ -117,8 +108,8 @@ def main() -> None:
                 fail(f"expected to retire exactly 1 row, updated {cursor.rowcount}")
 
             cursor.execute(
-                'SELECT "Id", "IsActive" FROM dbo."BankAccountPairings" WHERE "Id" = ANY(?) ORDER BY "Id"',
-                ([KEEP_PAIRING_ID, RETIRE_PAIRING_ID],),
+                'SELECT "Id", "IsActive" FROM dbo."BankAccountPairings" WHERE "Id" IN (?, ?) ORDER BY "Id"',
+                (KEEP_PAIRING_ID, RETIRE_PAIRING_ID),
             )
             state = dict(cursor.fetchall())
             if state.get(KEEP_PAIRING_ID) is not True:
@@ -128,8 +119,8 @@ def main() -> None:
 
             cursor.execute(
                 'SELECT count(*) FROM dbo."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = ? '
-                'AND "IsActive" = true',
+                'WHERE ' + _digits_only('"AccountNumber"') + ' = ? '
+                'AND "IsActive" = 1',
                 (ACCOUNT_NUMBER,),
             )
             remaining = cursor.fetchone()[0]
