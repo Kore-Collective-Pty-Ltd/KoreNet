@@ -21,8 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
 COPY omegaprime/models.py omegaprime/events.py omegaprime/db.py \
      omegaprime/store.py omegaprime/registry.py omegaprime/kernel.py \
-     omegaprime/capabilities.py omegaprime/kuao.py \
-     omegaprime/app.py omegaprime/worker.py /app/
+     omegaprime/policy.py omegaprime/app.py omegaprime/worker.py /app/
 RUN useradd -m -u 1000 appuser
 USER appuser
 EXPOSE 8080
