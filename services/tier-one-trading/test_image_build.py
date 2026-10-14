@@ -126,7 +126,7 @@ def test_runtime_dependencies_have_unique_fleet_standard_pins():
     assert len(package_names) == len(set(package_names))
     assert "azure-identity==1.19.0" in requirements
     assert "azure-servicebus==7.12.3" in requirements
-    assert "pyodbc==5.2.0" in requirements
+    assert "pyodbc==5.3.0" in requirements
     assert not any(name.startswith("psycopg") for name in package_names)
 
 

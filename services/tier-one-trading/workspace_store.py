@@ -10,7 +10,9 @@ import copy
 import hashlib
 import json
 import os
+import struct
 import threading
+import time
 import uuid
 from contextlib import closing, contextmanager
 from dataclasses import asdict, dataclass
@@ -75,6 +77,85 @@ def _validate_status(status: object) -> str:
     if normalized not in ALLOWED_STATUSES:
         raise WorkspaceError("WORKSPACE_STATUS_INVALID")
     return normalized
+
+
+def _odbc_dsn(dsn: str) -> str:
+    """Normalise an ADO.NET-style connection string for pyodbc.
+
+    Secrets store the canonical SqlClient string (Server=/Database=/User Id=/
+    Authentication=Active Directory Service Principal). The ODBC driver wants
+    DRIVER=, SERVER=tcp:..., UID/PWD, compact Authentication spellings, and
+    yes/no booleans. Already-ODBC strings (DRIVER= present) pass through.
+    """
+    pairs = {}
+    for part in dsn.split(";"):
+        if "=" in part:
+            k, v = part.split("=", 1)
+            pairs[k.strip().lower()] = v.strip()
+    if "driver" in pairs:
+        return dsn
+    pairs["driver"] = "{ODBC Driver 18 for SQL Server}"
+    server = pairs.pop("data source", None) or pairs.get("server")
+    if server:
+        if server.lower().startswith("tcp:"):
+            server = server[4:]
+        if "," not in server:
+            port = pairs.pop("port", None)
+            server = f"{server},{port or '1433'}"
+        pairs["server"] = f"tcp:{server}"
+    pairs.pop("port", None)
+    for src, dst in (("user id", "uid"), ("username", "uid"), ("user", "uid"),
+                     ("password", "pwd"), ("initial catalog", "database")):
+        if src in pairs and dst not in pairs:
+            pairs[dst] = pairs.pop(src)
+    auth = pairs.get("authentication", "").lower().replace(" ", "")
+    if auth in ("activedirectoryserviceprincipal", "activedirectorydefault"):
+        pairs["authentication"] = "ActiveDirectoryServicePrincipal"
+    for key in ("encrypt", "trustservercertificate"):
+        v = pairs.get(key, "").lower()
+        if v in ("true", "mandatory", "strict"):
+            pairs[key] = "yes"
+        elif v in ("false", "optional"):
+            pairs[key] = "no"
+    pairs.setdefault("encrypt", "yes")
+    return ";".join(f"{k}={v}" for k, v in pairs.items())
+
+
+_ENTRA_LOCK = threading.Lock()
+_ENTRA_TOKEN: dict[str, Any] = {"token": None, "expires_on": 0.0}
+_SQL_ACCESS_TOKEN_ATTR = 1256
+
+
+def _entra_token_attrs(uid: str | None, pwd: str | None) -> dict[int, bytes]:
+    """SQL_COPT_SS_ACCESS_TOKEN attrs; token cached until 5 min before expiry.
+
+    ActiveDirectory* ODBC auth modes hang against this server (HYT00). The fleet
+    pattern is to fetch the token via azure-identity and pass it in attrs_before:
+    ClientSecretCredential when SP creds exist in the DSN/env, else
+    DefaultAzureCredential (Workload Identity in-cluster).
+    """
+    with _ENTRA_LOCK:
+        if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
+            if uid and pwd:
+                from azure.identity import ClientSecretCredential
+
+                credential = ClientSecretCredential(
+                    tenant_id=os.environ["AZURE_TENANT_ID"],
+                    client_id=uid,
+                    client_secret=pwd,
+                )
+            else:
+                from azure.identity import DefaultAzureCredential
+
+                credential = DefaultAzureCredential(
+                    exclude_interactive_browser_credential=True
+                )
+            access = credential.get_token("https://database.windows.net/.default")
+            _ENTRA_TOKEN["token"] = access.token
+            _ENTRA_TOKEN["expires_on"] = access.expires_on
+        token = _ENTRA_TOKEN["token"]
+    exptoken = b"".join(bytes([b, 0]) for b in token.encode())
+    return {_SQL_ACCESS_TOKEN_ATTR: struct.pack(f"<i{len(exptoken)}s", len(exptoken), exptoken)}
 
 
 def _validate_payload(payload: object) -> dict[str, Any]:
@@ -455,7 +536,25 @@ class WorkspaceStore:
     def _connect(self):
         import pyodbc
 
-        return pyodbc.connect(self._dsn, timeout=10, autocommit=False)
+        normalized = _odbc_dsn(self._dsn)
+        pairs = {}
+        for part in normalized.split(";"):
+            if "=" in part:
+                k, v = part.split("=", 1)
+                pairs[k.strip().lower()] = v.strip()
+        auth = pairs.get("authentication", "")
+        azure_host = "database.windows.net" in pairs.get("server", "").lower()
+        use_token = bool(auth) or (azure_host and "pwd" not in pairs)
+        if not use_token:
+            return pyodbc.connect(normalized, timeout=10, autocommit=False)
+        pairs.pop("authentication", None)
+        uid = pairs.pop("uid", None)
+        pwd = pairs.pop("pwd", None)
+        dsn = ";".join(f"{k}={v}" for k, v in pairs.items())
+        return pyodbc.connect(
+            dsn, timeout=10, autocommit=False,
+            attrs_before=_entra_token_attrs(uid, pwd),
+        )
 
     @contextmanager
     def _transaction(self):
