@@ -1,0 +1,46 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: korenet-fix-ledger-history
+  namespace: korenet
+spec:
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+      - name: psql
+        image: postgres:15-alpine
+        env:
+        - name: PGPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: postgres-password
+        command:
+        - psql
+        - -h
+        - korenetprog.postgres.database.azure.com
+        - -U
+        - bryanadmin
+        - -d
+        - korenet_fabric
+        - -c
+        - >-
+          SELECT tablename, schemaname FROM pg_tables WHERE schemaname='ledger_finality' ORDER BY tablename;
+          CREATE TABLE IF NOT EXISTS ledger_finality."__EFMigrationsHistory" (
+            "MigrationId" character varying(150) NOT NULL,
+            "ProductVersion" character varying(32) NOT NULL,
+            CONSTRAINT "PK___EFMigrationsHistory_lf" PRIMARY KEY ("MigrationId")
+          );
+          INSERT INTO ledger_finality."__EFMigrationsHistory" ("MigrationId", "ProductVersion") VALUES
+            ('20260116000000_InitialCreate', '9.0.0'),
+            ('20260214203856_SyncAllPendingModelChanges', '9.0.0'),
+            ('20260214214920_EFSyncUpdate', '9.0.0'),
+            ('20260216001954_EnsureSchemaConsistency', '9.0.0'),
+            ('20260217033947_ProductionSync_20260217033715', '9.0.0'),
+            ('20260217034358_AzurePostgreSQLUpdate', '9.0.0'),
+            ('20260217034507_WorldExpertEnhancement', '9.0.0'),
+            ('20260217034646_ProductionSync_20260217', '9.0.0')
+          ON CONFLICT DO NOTHING;
+          SELECT * FROM ledger_finality."__EFMigrationsHistory" ORDER BY "MigrationId";
