@@ -48,18 +48,29 @@ claim_lease() {
   [ "$live" = "$LOCK_HOLDER" ]
 }
 
+wait_for_lease_visibility() {
+  j=0
+  while [ "$j" -lt 40 ]; do
+    j=$((j + 1))
+    live="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
+    if [ "$live" = "$LOCK_HOLDER" ]; then return 0; fi
+    sleep 0.25
+  done
+  return 1
+}
+
 acquire_lease() {
   i=0
   while [ "$i" -lt 12 ]; do
     i=$((i + 1))
     if ! kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o name >/dev/null 2>&1; then
-      if create_lease; then return 0; fi
+      if create_lease && wait_for_lease_visibility; then return 0; fi
       continue
     fi
     holder="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.holderIdentity}' 2>/dev/null || true)"
-    if [ "$holder" = "$LOCK_HOLDER" ]; then return 0; fi
+    if [ "$holder" = "$LOCK_HOLDER" ] && wait_for_lease_visibility; then return 0; fi
     if [ -z "$holder" ]; then
-      if claim_lease; then return 0; fi
+      if claim_lease && wait_for_lease_visibility; then return 0; fi
       continue
     fi
     renew="$(kubectl -n "$TARGET_NAMESPACE" get lease "$DEPLOY_LOCK" -o 'jsonpath={.spec.renewTime}' 2>/dev/null || true)"
@@ -69,7 +80,7 @@ acquire_lease() {
     exp="$(rt_epoch "$renew")"
     if [ "$exp" -gt 0 ] && [ $((exp + dur)) -lt "$(date -u +%s)" ]; then
       printf 'deploy lock held by %s but expired; claiming\n' "$holder"
-      if claim_lease; then return 0; fi
+      if claim_lease && wait_for_lease_visibility; then return 0; fi
       continue
     fi
     printf 'deploy lock held by %s; waiting\n' "$holder"

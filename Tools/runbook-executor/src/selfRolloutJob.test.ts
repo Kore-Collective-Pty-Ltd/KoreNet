@@ -66,6 +66,9 @@ describe('executor self-rollout Job', () => {
     expect(script).toContain('apply_image "$TARGET_IMAGE" || rollout_failed');
     expect(script).toContain('deploy.korenet/lock-holder');
     expect(script).toContain('acquire_lease || { echo "deploy lock not acquired');
+    expect(script).toContain('wait_for_lease_visibility()');
+    expect(script).toContain('create_lease && wait_for_lease_visibility');
+    expect(script).toContain('claim_lease && wait_for_lease_visibility');
     expect(script).toContain('LOCK_HOLDER="self-rollout:$CORRELATION_ID"');
     expect(script).toContain('trap release_lease EXIT');
     expect(script).toContain('apply_image "$PREVIOUS_IMAGE"');
