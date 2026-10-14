@@ -55,6 +55,19 @@ public sealed class V8RegistryController : ControllerBase
     public IActionResult GetOnboarding() =>
         Section("OnboardingSystem", "ONBOARDING-SYSTEM");
 
+    /// <summary>
+    /// Settlement authority matrix — bank legacy-system authority revocations
+    /// and the genesis + universal-settlement finality declaration
+    /// (config/settlement/settlement-authority.v1.yaml).
+    /// </summary>
+    [HttpGet("settlement-authority")]
+    public IActionResult GetSettlementAuthority()
+    {
+        var node = _specs.GetSpec("settlement/settlement-authority.v1");
+        if (node == null) return V8Envelope.SpecUnavailable("settlement/settlement-authority.v1");
+        return Ok(V8Envelope.Ok(node, V8Envelope.SourceDeclared, "SETTLEMENT-AUTHORITY-OMEGAFINAL", Request));
+    }
+
     private IActionResult Section(string name, string specId)
     {
         var node = _specs.GetSection(Spec, $"{Root}.{name}");

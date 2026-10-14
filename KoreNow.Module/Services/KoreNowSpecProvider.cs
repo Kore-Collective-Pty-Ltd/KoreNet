@@ -30,6 +30,7 @@ public sealed class KoreNowSpecProvider : IKoreNowSpecProvider
         "korenow/koreid-test-wallet.v8",
         "korenow/simulation-graphs.v8",
         "korenow/gateway-onboardings.v8",
+        "settlement/settlement-authority.v1",
         "vaults/sovereign-vault-asset-allocation.v1",
         "vaults/sovereign-vault-wallets.v1",
         "koreos/koreos-platform-spec.v1",

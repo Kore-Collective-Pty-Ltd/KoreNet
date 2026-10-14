@@ -30,6 +30,7 @@ public class KoreNowSpecProviderTests : IDisposable
         ("koreos/koreos-platform-spec.v1", "specId: KOREOS-PLATFORM-SPEC-001\n"),
         ("koresphere/project-koresphere-spec.v1", "specId: PROJECT-KORESPHERE-SPEC-001\n"),
         ("korenow/gateway-onboardings.v8", "onboardings:\n  - gatewayId: GW-V8-TEST-001\n"),
+        ("settlement/settlement-authority.v1", "authorityId: SETTLEMENT-AUTHORITY-OMEGAFINAL\nbankLegacySystemAuthority:\n  defaultRule: REVOKED\n"),
     };
 
     public KoreNowSpecProviderTests()
@@ -65,7 +66,7 @@ public class KoreNowSpecProviderTests : IDisposable
         var provider = Provider();
         Assert.True(provider.IsAvailable);
         Assert.Empty(provider.Errors);
-        Assert.Equal(11, provider.LoadedSpecs.Count);
+        Assert.Equal(12, provider.LoadedSpecs.Count);
     }
 
     [Fact]

@@ -21,6 +21,7 @@
        under Specs/config for IKoreNowSpecProvider (declared data only). -->
   <ItemGroup>
     <Content Include="..\config\korenow\*.yaml" Link="Specs\config\korenow\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="..\config\settlement\settlement-authority.v1.yaml" Link="Specs\config\settlement\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\config\vaults\sovereign-vault-asset-allocation.v1.yaml" Link="Specs\config\vaults\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\config\vaults\sovereign-vault-wallets.v1.yaml" Link="Specs\config\vaults\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="..\config\koreos\*.yaml" Link="Specs\config\koreos\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
