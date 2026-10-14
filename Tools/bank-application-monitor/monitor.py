@@ -125,6 +125,18 @@ def _parse_conn(cs: str) -> str:
                      ("password", "pwd")):
         if src in pairs and dst not in pairs:
             pairs[dst] = pairs.pop(src)
+    auth = pairs.get("authentication", "")
+    if auth.lower().replace(" ", "") == "activedirectoryserviceprincipal":
+        pairs["authentication"] = "ActiveDirectoryServicePrincipal"
+    elif auth.lower().replace(" ", "") == "activedirectorydefault":
+        # ODBC has no DefaultAzureCredential chain — use the SP creds if present.
+        pairs["authentication"] = "ActiveDirectoryServicePrincipal"
+    for key in ("encrypt", "trustservercertificate"):
+        v = pairs.get(key, "").lower()
+        if v in ("true", "mandatory", "strict"):
+            pairs[key] = "yes"
+        elif v in ("false", "optional"):
+            pairs[key] = "no"
     pairs.setdefault("encrypt", "yes")
     pairs.setdefault("trustservercertificate", "no")
     pairs.setdefault("applicationintent", "ReadOnly")
