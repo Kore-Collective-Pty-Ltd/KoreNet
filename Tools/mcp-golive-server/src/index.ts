@@ -95,20 +95,7 @@ const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
 // that owns that exact target. The executor rejects any runbookId that is not
 // registered with a dispatcher, so proposals MUST reference an id from this
 // map; unmapped targets produce a non-executable proposal.
-const REGISTERED_ROLLOUT_RUNBOOKS: Record<string, { runbookId: string; requestedAction: string }> = {
-  'default/korenet-korenet-api': {
-    runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
-    requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
-  },
-  'default/korenet-infrastructure-fastapi': {
-    runbookId: 'RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001',
-    requestedAction: 'DEPLOY_DEFAULT_KORENET_INFRASTRUCTURE_FASTAPI',
-  },
-  'korenet/korenet-akskoreneet-korenet-api': {
-    runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
-    requestedAction: 'DEPLOY_KORENET_API',
-  },
-};
+import { REGISTERED_ROLLOUT_RUNBOOKS } from './registeredRolloutRunbooks';
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
@@ -705,15 +692,78 @@ function createMcpServer(): McpServer {
 
         const ns = namespace ?? 'default';
         const timeout = healthTimeoutSeconds ?? 180;
-        const runbookId = `RB-GOLIVE-ROLLOUT-${service.toUpperCase().replace(/[^A-Z0-9]/g, '-')}`;
+        // The executor dispatches only runbookIds registered in its own
+        // registry — a synthesized RB-GOLIVE-* id has no dispatcher and would
+        // fail with "No dispatcher for runbookId". Map the (namespace, service)
+        // to the registered rollout runbook that owns that exact target.
+        const registered = REGISTERED_ROLLOUT_RUNBOOKS[`${ns}/${service}`];
+        if (!registered) {
+          const proposal = {
+            runbookId: null,
+            action: 'deployment.rollout',
+            executable: false,
+            service,
+            namespace: ns,
+            image,
+            confirmationPhrase: null,
+            executor: 'runbook-executor',
+            note:
+              'No registered runbook-executor dispatcher exists for this namespace/deployment. ' +
+              'A confirmation phrase against a synthesized RB-GOLIVE-* id would be rejected with ' +
+              '"No dispatcher for runbookId". Register a fixed-target rollout runbook in the ' +
+              'executor registry for this deployment first, then re-propose.',
+            correlationId,
+          };
+          const lick = lickSign(JSON.stringify(proposal));
+          log(correlationId, 'MEDIUM', 'golive.proposeRolloutRunbook (unregistered target)', { service, namespace: ns });
+          return {
+            content: [
+              {
+                type: 'text',
+                text: JSON.stringify({ ...proposal, lick: { signature: lick.signature, timestamp: lick.timestamp, nonce: lick.nonce } }),
+              },
+            ],
+          };
+        }
+        const runbookId = registered.runbookId;
+        if (registered.maximumHealthTimeoutSeconds && timeout > registered.maximumHealthTimeoutSeconds) {
+          throw new Error('Requested health timeout exceeds the registered target rollback budget');
+        }
+        let rollbackImage =
+          '<required: immutable digest of the currently-running image, attested by a Ready pod imageID>';
+        if (registered.migrationSha256) {
+          const baseline = filterDeploymentsByService(
+            await listDeploymentRecords(
+              `${DEPLOYMENT_STATUS_PATH}?service=${encodeURIComponent(service)}`, correlationId
+            ), service
+          ).filter((deployment) => deployment.namespace === ns);
+          const imagePattern = /^korenetsacr\.azurecr\.io\/koreone-chip@sha256:[a-f0-9]{64}$/;
+          if (baseline.length !== 1 || !evaluateHealthGate(baseline[0]).healthy
+            || typeof baseline[0].image !== 'string' || !imagePattern.test(baseline[0].image)
+            || !imagePattern.test(image)) {
+            throw new Error('Chip proposal requires exact immutable target and healthy rollback baseline images');
+          }
+          rollbackImage = baseline[0].image;
+        }
         const parameters = {
           service,
           namespace: ns,
           image,
-          strategy: 'health-gated-rolling',
-          healthTimeoutSeconds: timeout,
-          autoRollbackOnFailure: true,
-          rollbackTo: 'previous-ready-replicaset',
+          ...(registered.migrationSha256 ? {
+            migrationSha256: [...registered.migrationSha256],
+            allowEmptyStore: false,
+          } : {}),
+          rollbackImage,
+          executionIntentObject: {
+            runbookId,
+            requestedAction: registered.requestedAction,
+            verificationOnly: false,
+            intent:
+              'Health-gated rollout proposed by golive.proposeRolloutRunbook; auto-rollback on failure',
+          },
+          execute: true,
+          proposedStrategy: 'health-gated-rolling',
+          proposedHealthTimeoutSeconds: timeout,
         };
         const proposal = {
           runbookId,
