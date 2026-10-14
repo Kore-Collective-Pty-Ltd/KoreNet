@@ -466,7 +466,7 @@ Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml"
-Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella/charts/korepulse" -Recurse
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/korepulse" -Recurse
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-MANAGED-DB-SECRET-SYNC-001.yaml"
@@ -482,7 +482,7 @@ Copy-RepoPath "korenet_portal/visibility_settlements.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.json"
 Copy-RepoPath "Infrastructure/apim/korenet-api-gateway/generated/main.prod.parameters.json"
 
-Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella/charts/watchdog" -Recurse
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella/charts/watchdog" -Recurse
 Copy-RepoPath "Infrastructure/helm/releases/watchdog.yaml"
 Copy-RepoPath "Infrastructure/k8s/abnamro-credentials-page.yaml"
 Copy-RepoPath "Infrastructure/k8s/abnamro-ingress.yaml"
@@ -528,7 +528,7 @@ Copy-RepoPath "GBCC.PerBankAutomation.Module/k8s.yaml"
 Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
 Copy-RepoPath "SentinelWebApi/k8s.yaml"
 Copy-RepoPath "SentinelWebApp/k8s.yaml"
-Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 
 # The five previously known-not-in-image script handlers are staged via
 # $scriptFiles above. Universal Node Mesh allocation manifests and
