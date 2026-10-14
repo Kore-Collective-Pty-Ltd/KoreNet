@@ -231,6 +231,7 @@ COPY SentinelWebApp/k8s.yaml ./SentinelWebApp/k8s.yaml
 
 FROM scratch AS runtime-payload-3
 COPY config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml /payload/config/runbooks/RB-INWARD-CONFIRMATION-INGESTOR-ROLLOUT-001.yaml
+COPY config/runbooks/RB-OMEGAPRIME-API-ROLLOUT-001.yaml config/runbooks/RB-OMEGAPRIME-WORKER-ROLLOUT-001.yaml /payload/config/runbooks/
 WORKDIR /payload
 COPY config/runbooks/rb-ncd-sidecar-port-repair-001.yaml ./config/runbooks/rb-ncd-sidecar-port-repair-001.yaml
 COPY config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml ./config/runbooks/rb-ncd-portal-statefulset-rollout-001.yaml
