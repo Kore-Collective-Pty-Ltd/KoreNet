@@ -1,0 +1,18 @@
+FROM node:20-alpine AS builder
+WORKDIR /app
+ENV NODE_OPTIONS=--max-old-space-size=4096
+COPY Tools/runbook-executor/package*.json ./
+RUN npm ci --ignore-scripts
+COPY Tools/runbook-executor/tsconfig.json ./
+COPY Tools/runbook-executor/src/ ./src/
+RUN npm run build
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c1f1c556a1b33f487d546878659577226fac7eb9f787bca7a0e370478983b217
+USER root
+COPY --from=builder --chown=mcpuser:mcpgroup /app/dist /app/dist
+COPY --chown=mcpuser:mcpgroup korenet_infrastructure/persistence/sql_database.py /app/korenet_infrastructure/persistence/sql_database.py
+RUN rm -f /app/korenet_infrastructure/persistence/pg_database.py \
+  && test -s /app/dist/infrastructureFastApiRolloutRunbook.js \
+  && test -s /app/korenet_infrastructure/persistence/sql_database.py \
+  && ! test -e /app/korenet_infrastructure/persistence/pg_database.py
+USER mcpuser
