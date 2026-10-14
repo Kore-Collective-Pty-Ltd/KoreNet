@@ -412,6 +412,7 @@ WORKDIR /payload
 COPY Scripts/ ./Scripts/
 COPY runbooks/ ./runbooks/
 COPY config/runbooks/ ./config/runbooks/
+COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/
 
 # Stage 2: Runtime
 FROM node:20-bookworm-slim AS runtime

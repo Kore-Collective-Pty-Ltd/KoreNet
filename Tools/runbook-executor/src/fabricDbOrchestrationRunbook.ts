@@ -4,7 +4,7 @@ import { ledgerFreezePoolConfig } from './ledgerFreezePersistence';
 
 export const FABRIC_DB_ORCHESTRATION_ID = 'RB-FABRICDB-ORCHESTRATION-001';
 const host = 'korenet-sql-san-prod.database.windows.net';
-const database = 'korenet_fabric';
+const database = 'KoreNetProd';
 export const fabricDbOrchestrationSchema = z.object({
   tenantId: z.string().uuid(),
   mode: z.enum(['plan', 'verify']).default('plan'),

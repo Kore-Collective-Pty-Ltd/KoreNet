@@ -3,9 +3,11 @@
 # OMEGA777 vault class and pair each to its own-bank nostro reference.
 #
 # FAIL-CLOSED: no account_ref, balance, or settlement path is asserted for
-# these vaults — the nostro registry carries no bank-confirmed account numbers
-# for these entries, so every vault stays UNVERIFIED_AT_BANK / observe-only
-# until a bank statement or confirmation is captured. Cross-pairing is NOT
+# these vaults — the nostro registry carries no account numbers for these
+# entries, so every vault stays UNVERIFIED_AT_BANK / observe-only: there is
+# no asserted position to verify (UNVERIFIED reflects "nothing asserted",
+# not "awaiting bank proof" — at dissolution-covered banks bank evidence is
+# not a requirement at all). Cross-pairing is NOT
 # extended to wave 2 (the evidenced FNB<->SBSA mirror pair remains the only
 # cross-pairing).
 version: "1.0.0"

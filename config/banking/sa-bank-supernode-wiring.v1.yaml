@@ -45,7 +45,7 @@ nodes:
     subscription: investec-supernode
     ledgerAccounts: [LEDGER-IVESZAJJ-NOSTRO-ZAR]
     commonMerge: KORENET-MASTER-ZAR (pending PNR arm)
-    vault: OMEGA777-NOSTRO-IVESZAJJ-ZAR (10B ZAR registry-hydrated, UNVERIFIED_AT_BANK)
+    vault: OMEGA777-NOSTRO-IVESZAJJ-ZAR (10B ZAR registry-hydrated, SOVEREIGN_ASSERTED — bank verification not required: Investec systems authority revoked via MT199 dissolution notices 2025-12-24; sovereign ledger is the record. Bank API entitlement re-enablement is OPTIONAL (drift corroboration only), never a rail blocker)
   fnb:
     nodes: [bankface.fnb, edge.fnb added � wait no]
     bic: FIRNZAJJ

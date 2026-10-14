@@ -8,7 +8,7 @@ import {
 } from './approvalEnvelope';
 import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
-import { enrollmentSchema, ownershipBindingSchema, validateMappingTransition, type OwnershipBinding } from './ledgerOwnershipMapping';
+import { enrollmentSchema, ownershipBindingSchema, validateMappingTransition, type MappingSnapshot, type OwnershipBinding } from './ledgerOwnershipMapping';
 import { prepareLedgerFreezeProposal } from './ledgerFreezeProposal';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -155,8 +155,8 @@ export class LedgerFreezePersistence {
     return this.transaction(request, request.binding.tenantId, gate, 'enrollment', async (client, authorize) => {
       const result = await client.query(`SELECT CONVERT(nvarchar(20), revision) AS revision, state, binding
         FROM ledger_freeze.mappings WITH (UPDLOCK) WHERE mapping_id=@p1`, [request.mappingId]);
-      const current = result.rows[0] ?? null;
-      if (current) current.binding = json(current.binding);
+      const current = (result.rows[0] ?? null) as MappingSnapshot | null;
+      if (current) current.binding = json(current.binding) as OwnershipBinding;
       validateMappingTransition(request, current, new Date());
       const receipt = await authorize(request.binding);
       validateMappingTransition(request, current, new Date());
@@ -270,7 +270,7 @@ export class LedgerFreezePersistence {
     let client: PoolClient | undefined;
     let discard = false;
     let committing = false;
-    let correlationId = randomUUID();
+    let correlationId: string = randomUUID();
     try {
       client = await this.pool.connect();
       await client.query('BEGIN');
@@ -278,7 +278,7 @@ export class LedgerFreezePersistence {
         WHERE (SELECT count(*) FROM ledger_freeze.outbox_delivery delivery WHERE delivery.event_id=event.event_id)<2
         ORDER BY timestamp_utc,event_id`);
       for (const event of events.rows) {
-        correlationId = event.correlation_id;
+        correlationId = z.string().uuid().parse(event.correlation_id);
         for (const destination of ['EVENTBUS', 'TEAMS'] as const) {
           const delivered = await client.query('SELECT 1 AS seen FROM ledger_freeze.outbox_delivery WHERE event_id=@p1 AND destination=@p2', [event.event_id, destination]);
           if (delivered.rows.length) continue;

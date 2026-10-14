@@ -41,6 +41,14 @@ builder.Services.AddHttpClient("WiseDirect", client =>
     client.Timeout = TimeSpan.FromSeconds(30);
 });
 builder.Services.AddScoped<IWiseDirectService, WiseDirectService>();
+builder.Services.AddHttpClient("KoreNowEvidence", client =>
+{
+    client.Timeout = TimeSpan.FromSeconds(15);
+    var endpoint = Environment.GetEnvironmentVariable("KORENOW_EVIDENCE_URL");
+    if (Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) && uri.Scheme == "https")
+        client.BaseAddress = new Uri(uri.AbsoluteUri.TrimEnd('/') + "/");
+});
+builder.Services.AddScoped<IKoreNowPaymentEvidenceService, KoreNowPaymentEvidenceService>();
 
 // v8.0.0-omniverse surface — spec provider (singleton: parses all declared
 // YAML specs at startup, fail-closed), shared LICK auth, and the real-rail

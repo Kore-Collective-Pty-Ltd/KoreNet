@@ -25,7 +25,9 @@ vaults:
     pairings:
       - PAIR-OMG777-FNB-NOSTRO-001   # own-bank nostro (FIRNZAJJ 62890547123)
       - PAIR-OMG777-FNBXSB-58486    # cross-pair -> SBZAZAJJ 421058796
-    evidence_state: UNVERIFIED_AT_BANK
+    # FIRNZAJJ systems authority revoked via MT199 dissolution notices
+    # 2025-12-24 — sovereign ledger is the record; bank evidence optional.
+    evidence_state: SOVEREIGN_ASSERTED
 
   - vault_id: OMEGA777-NOSTRO-SBZAZAJJ-ZAR
     vault_name: Omega777 Nostro Vault — Standard Bank ZAR

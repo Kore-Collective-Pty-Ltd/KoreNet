@@ -22,6 +22,7 @@ def test_event_roundtrip_preserves_identity_and_time():
 def test_memory_identity_mismatch_and_stale_version(monkeypatch):
     monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
     store = EventStore()
     chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
     with pytest.raises(ChipError):
@@ -29,6 +30,14 @@ def test_memory_identity_mismatch_and_stale_version(monkeypatch):
     store.append(chip.aggregate_id, 0, [event])
     with pytest.raises(ConcurrencyError):
         store.append(chip.aggregate_id, 0, [event])
+
+
+def test_legacy_postgres_requires_explicit_sql_port(monkeypatch):
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://offline/fixture")
+    with pytest.raises(ChipError, match="explicit SQL Server port"):
+        EventStore()
 
 
 def test_sql_append_load_conflict_and_failure(monkeypatch):

@@ -18,7 +18,7 @@ const digest = z.string().regex(/^[a-f0-9]{64}$/);
 
 export const fabricAmountMigrationSchema = z.object({
   host: z.literal('korenet-sql-san-prod.database.windows.net'),
-  database: z.literal('korenet_fabric'),
+  database: z.literal('KoreNetProd'),
   migrationPath: z.literal(artifactPath),
   migrationSha256: digest,
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
@@ -230,7 +230,7 @@ export class FabricAmountMigration {
       if (saved) {
         existingOutcomeUnresolved = true;
         if (saved.parameters_sha256 !== parametersSha256) throw new Error('Existing migration receipt conflicts');
-        if (await fingerprintAmountColumns(client) !== saved.receipt.afterColumnsSha256)
+        if (await fingerprintAmountColumns(client) !== (saved.receipt as { afterColumnsSha256?: string }).afterColumnsSha256)
           throw new Error('Installed columns differ from migration receipt');
         if (request.execute) {
           const authorities = await this.currentAuthorities(approval!.envelope.authorityId);

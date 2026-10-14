@@ -30,8 +30,8 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
 )
 
 
-def _pg_database() -> str:
-    return os.environ.get("KORENET_DB_PERSISTENCE", "").strip() or None  # type: ignore[return-value]
+def _sql_database() -> str:
+    return os.environ.get("KORENET_SQL_DATABASE", "").strip() or None  # type: ignore[return-value]
 
 
 def seed_sync(
@@ -44,7 +44,7 @@ def seed_sync(
     if not conn_str:
         raise RuntimeError("KORENET_SQL_CONNECTION_STRING is required")
 
-    db = _pg_database()
+    db = _sql_database()
     conn = pyodbc_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()

@@ -29,13 +29,13 @@ defaultDryRun: true
 # ---------------------------------------------------------------------------
 
 registration:
-  registered: true
-  localCatalogRegistered: true
+  registered: false
+  localCatalogRegistered: false
   liveRegistrationVerified: false
-  executable: true
-  disabledForExecution: false
+  executable: false
+  disabledForExecution: true
   directExecutionSupported: false
-  implementationStatus: READY_IN_SOURCE
+  implementationStatus: RETIRED_COMPLETED
   preparationApproved: false
   executionApproved: false
   production: true
@@ -69,7 +69,7 @@ source:
   database: korenet_fabric
   provider: PostgreSQL
   access: READ_ONLY
-  postRunState: POSTGRES_AUTHORITATIVE (unchanged until DC10)
+  postRunState: SQL_AUTHORITATIVE (KoreNetProd; source decommissioned)
 
 # Domains declared by config/omegafinal/data-authority.v1.yaml with
 # targetAuthority SQL:korenet-sql. Tables with no EF-owned target or no

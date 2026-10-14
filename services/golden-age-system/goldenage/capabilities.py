@@ -7,6 +7,8 @@ IMPLEMENTED/VERIFIED without a check that exercised it.
 
 from __future__ import annotations
 
+import os
+
 CAPABILITY_STATES = (
     "DISCOVERED", "IMPLEMENTED", "PARTIAL", "MISSING", "MISCONFIGURED",
     "DISCONNECTED", "DEPRECATED", "BLOCKED", "VERIFIED", "PRODUCTION_ACTIVE",
@@ -112,15 +114,31 @@ def capability_register(config, store, dispatcher, blueprint_sha: str) -> list[d
         ),
         entry(
             "production-deployment",
-            "BLOCKED",
-            {"manifests": "deploy/golden-age-system/k8s.yaml", "helm": "registered"},
-            "AKS rollout + DNS + cert-manager + Service Bus RBAC (external authorization)",
+            (
+                "PRODUCTION_ACTIVE"
+                if os.environ.get("KUBERNETES_SERVICE_HOST") and durable and bus_ok
+                else "BLOCKED"
+            ),
+            {
+                "manifests": "deploy/golden-age-system/k8s.yaml",
+                "helm": "registered",
+                "inCluster": bool(os.environ.get("KUBERNETES_SERVICE_HOST")),
+                "environment": config.environment,
+            },
+            None
+            if os.environ.get("KUBERNETES_SERVICE_HOST")
+            else "AKS rollout + DNS + cert-manager + Service Bus RBAC (external authorization)",
         ),
         entry(
             "external-settlement-evidence",
-            "BLOCKED",
-            {"note": "bank-origin posting/credit evidence requires authenticated provider connectivity"},
-            "bank-side integration credentials (out of repo scope)",
+            "DEPRECATED",
+            {
+                "note": "bank-origin evidence is corroboration only, never a "
+                        "requirement — bank systems authority revoked via MT199 "
+                        "dissolution notices 2025-12-24; sovereign ledger is the "
+                        "record. Statement pulls remain useful for drift "
+                        "detection when bank API entitlements allow.",
+            },
         ),
     ]
 

@@ -3,8 +3,8 @@
 Same substrate as korecard-issuing and the other sovereign-stack verticals:
 in-memory by default; SQL Server ``dbo.chip_events`` when KORENET_SQL_CONNECTION_STRING
 is present. Optimistic concurrency on version. Every event is published to Service
-Bus (best-effort, default topic ``korenet-card-events`` so chip events fan into the
-existing card event stream) and always logged as a canonical envelope on stdout
+Bus (retryable fan-out, with durable delivery receipts when SQL is configured)
+and always logged as a canonical envelope on stdout
 (NO_EVENT_NO_ACTION). Errors route to the mapped ``korenet-*-errors`` topics.
 """
 
@@ -71,7 +71,13 @@ class EventStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._streams: Dict[str, List[DomainEvent]] = {}
+        self._deliveries: set[tuple[str, str]] = set()
         raw = (os.getenv("KORENET_SQL_CONNECTION_STRING") or os.getenv("SQL_CONNECTION_STRING") or "").strip()
+        if not raw and os.getenv("KORENET_PG_CONNECTION_STRING", "").strip():
+            emit_error("infrastructure", "LEGACY_PG_REQUIRES_PORT",
+                       "Legacy PostgreSQL chip persistence must be migrated and an SQL Server target configured",
+                       correlation_id="startup")
+            raise ChipError("PostgreSQL chip persistence requires an explicit SQL Server port")
         try:
             self._sql_dsn = normalize_dsn(raw) if raw else None
         except ValueError as exc:
@@ -82,7 +88,9 @@ class EventStore:
             with self._connection("startup") as conn:
                 cur = conn.cursor()
                 try:
-                    cur.execute("SELECT TOP (0) aggregate_id, version, event_id, envelope FROM dbo.chip_events")
+                    cur.execute("""SELECT TOP (0) e.aggregate_id, e.version, e.event_id, e.envelope
+                                   FROM dbo.chip_events e
+                                   LEFT JOIN dbo.chip_event_deliveries d ON d.event_id = e.event_id""")
                 finally:
                     cur.close()
 
@@ -177,6 +185,57 @@ class EventStore:
             finally:
                 cur.close()
 
+    def pending(self, topic: str, aggregate_id: Optional[str] = None,
+                limit: int = 100) -> List[DomainEvent]:
+        with self._lock:
+            if self._sql_dsn:
+                with self._connection("chip-sync") as conn:
+                    cur = conn.cursor()
+                    try:
+                        cur.execute(
+                            """SELECT TOP (?) e.envelope FROM dbo.chip_events e
+                               LEFT JOIN dbo.chip_event_deliveries d
+                                 ON d.event_id = e.event_id AND d.topic = ?
+                               WHERE d.event_id IS NULL AND (? IS NULL OR e.aggregate_id = ?)
+                               ORDER BY e.aggregate_id, e.version""",
+                            (limit, topic, aggregate_id, aggregate_id))
+                        return [_decode_event(row[0]) for row in cur.fetchall()]
+                    finally:
+                        cur.close()
+            return [
+                event for key, stream in sorted(self._streams.items())
+                if aggregate_id is None or key == aggregate_id
+                for event in stream if (event.event_id, topic) not in self._deliveries
+            ][:limit]
+
+    def delivered(self, event: DomainEvent, topic: str) -> None:
+        with self._lock:
+            if self._sql_dsn:
+                with self._connection(event.correlation_id) as conn:
+                    cur = conn.cursor()
+                    try:
+                        cur.execute(
+                            """INSERT INTO dbo.chip_event_deliveries (event_id, topic, published_at)
+                               SELECT ?, ?, ?
+                               WHERE NOT EXISTS (
+                                 SELECT 1 FROM dbo.chip_event_deliveries WITH (UPDLOCK, HOLDLOCK)
+                                 WHERE event_id = ? AND topic = ?)""",
+                            (event.event_id, topic, datetime.now(timezone.utc).isoformat(),
+                             event.event_id, topic))
+                        conn.commit()
+                    finally:
+                        cur.close()
+            else:
+                self._deliveries.add((event.event_id, topic))
+
+    def delivery_status(self, aggregate_id: str, topics: List[str]) -> Dict:
+        events = self.load(aggregate_id)
+        return {
+            topic: {"total": len(events),
+                    "pending": len(self.pending(topic, aggregate_id, len(events) or 1))}
+            for topic in topics
+        }
+
 
 def _decode_event(raw: str) -> DomainEvent:
     envelope = json.loads(raw)
@@ -198,6 +257,7 @@ class Repository:
         self._store = store
         self._publisher = publisher
         self._rehydrate = rehydrate
+        self._delivery_lock = threading.RLock()
 
     def load(self, aggregate_id: str) -> Optional[T]:
         events = self._store.load(aggregate_id)
@@ -213,14 +273,33 @@ class Repository:
 
     def save_new(self, aggregate_id: str, events: List[DomainEvent]) -> None:
         self._store.append(aggregate_id, 0, events)
-        for e in events:
-            self._publisher.publish(e)
+        self.flush(aggregate_id)
 
     def append(self, aggregate_id: str, new_events: List[DomainEvent],
                expected_version: int) -> None:
         self._store.append(aggregate_id, expected_version, new_events)
-        for e in new_events:
-            self._publisher.publish(e)
+        self.flush(aggregate_id)
+
+    def flush(self, aggregate_id: Optional[str] = None) -> None:
+        with self._delivery_lock:
+            for topic in self._publisher.topics:
+                for event in self._store.pending(topic, aggregate_id):
+                    if not self._publisher.publish(event, topic):
+                        break
+                    self._store.delivered(event, topic)
+
+    def sync_status(self, aggregate_id: str) -> Dict:
+        topics = self._store.delivery_status(aggregate_id, self._publisher.topics)
+        return {
+            "transport": "SERVICE_BUS" if self._publisher.configured else "UNCONFIGURED",
+            "persistence": "SQL_SERVER" if self._store._sql_dsn else "VOLATILE_MEMORY",
+            "deliveryState": (
+                "BROKER_ACCEPTED" if self._publisher.configured
+                and all(row["pending"] == 0 for row in topics.values()) else "PENDING"
+            ),
+            "consumerApplicationState": "UNKNOWN",
+            "topics": topics,
+        }
 
     def audit_trail(self, aggregate_id: str) -> List[Dict]:
         return [e.envelope() for e in self._store.load(aggregate_id)]
@@ -230,33 +309,65 @@ class EventPublisher:
     def __init__(self) -> None:
         self._sb_fqdn = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
         self._topic = os.getenv("KORECHIP_EVENT_TOPIC", "korenet-card-events").strip()
-        self._sender = None
-        if self._sb_fqdn:
-            self._init_bus()
+        self.topics = list(dict.fromkeys([
+            self._topic,
+            os.getenv("KORECHIP_LEDGER_TOPIC", "ledger-events").strip(),
+            os.getenv("KORECHIP_MESH_TOPIC", "agent-sync").strip(),
+        ]))
+        if any(not topic for topic in self.topics):
+            emit_error("infrastructure", "SYNC_CONFIG_INVALID", "Chip delivery topics must not be empty",
+                       correlation_id="startup")
+            raise ChipError("Chip delivery topics must not be empty")
+        self._senders = {}
+        self._client = None
 
-    def _init_bus(self) -> None:
+    @property
+    def configured(self) -> bool:
+        return bool(self._sb_fqdn)
+
+    def _init_bus(self) -> bool:
         try:
             from azure.identity import DefaultAzureCredential
             from azure.servicebus import ServiceBusClient
 
-            client = ServiceBusClient(self._sb_fqdn, DefaultAzureCredential())
-            self._sender = client.get_topic_sender(topic_name=self._topic)
+            self._client = ServiceBusClient(self._sb_fqdn, DefaultAzureCredential())
+            self._senders = {
+                topic: self._client.get_topic_sender(topic_name=topic)
+                for topic in self.topics
+            }
         except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "BUS_INIT_FAILED", str(exc), correlation_id="startup")
+            emit_error("infrastructure", "BUS_INIT_FAILED", type(exc).__name__, correlation_id="startup")
+            return False
+        return True
 
-    def publish(self, event: DomainEvent) -> None:
+    def publish(self, event: DomainEvent, topic: Optional[str] = None) -> bool:
+        topic = topic or self._topic
         env = event.envelope()
+        env["causationId"] = event.event_id
+        env["timestampUtc"] = event.occurred_at.isoformat()
         _log.info(json.dumps({"korenet_event": env, "service": SERVICE}))
-        if self._sender is not None:
+        if not self.configured:
+            return False
+        if not self._senders and not self._init_bus():
+            return False
+        sender = self._senders[topic]
+        if sender is not None:
             try:
                 from azure.servicebus import ServiceBusMessage
 
-                self._sender.send_messages(ServiceBusMessage(
+                sender.send_messages(ServiceBusMessage(
                     json.dumps(env), content_type="application/json",
+                    message_id=event.event_id, subject=event.event_type,
                     correlation_id=event.correlation_id))
+                return True
             except Exception as exc:  # pragma: no cover - infra dependent
-                emit_error("infrastructure", "BUS_PUBLISH_FAILED", str(exc),
+                emit_error("infrastructure", "BUS_PUBLISH_FAILED", type(exc).__name__,
                            correlation_id=event.correlation_id)
+        return False
+
+    def close(self) -> None:
+        if self._client is not None:
+            self._client.close()
 
 
 _ERROR_TOPICS = {
@@ -268,8 +379,42 @@ _ERROR_TOPICS = {
 
 def emit_error(category: str, code: str, message: str, *, correlation_id: str,
                severity: str = "HIGH") -> None:
-    _log.error(json.dumps({"korenet_error": {
+    envelope = {
         "correlationId": correlation_id, "severity": severity,
         "topic": _ERROR_TOPICS.get(category, "korenet-infrastructure-errors"),
         "source": SERVICE, "timestamp": datetime.now(timezone.utc).isoformat(),
-        "error": {"code": code, "message": message, "category": category}}}))
+        "causationId": correlation_id, "eventType": "korenet.chip.error.v1",
+        "error": {"code": code, "message": message, "category": category},
+    }
+    envelope["timestampUtc"] = envelope["timestamp"]
+    _log.error(json.dumps({"korenet_error": envelope}))
+    namespace = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
+    if not namespace:
+        _log.error(json.dumps({"correlationId": correlation_id, "severity": "CRITICAL",
+                              "source": SERVICE, "timestamp": envelope["timestamp"],
+                              "error": {"code": "ERROR_ROUTING_UNCONFIGURED"}}))
+        return
+    try:
+        from azure.identity import DefaultAzureCredential
+        from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+        with ServiceBusClient(namespace, DefaultAzureCredential()) as client:
+            for topic in (envelope["topic"], "teams-notifications"):
+                payload = envelope if topic == envelope["topic"] else {
+                    **envelope, "eventType": "TeamsNotification", "priority": "High",
+                    "title": code, "message": message,
+                }
+                try:
+                    with client.get_topic_sender(topic_name=topic) as sender:
+                        sender.send_messages(ServiceBusMessage(json.dumps(payload),
+                                                               content_type="application/json",
+                                                               correlation_id=correlation_id))
+                except Exception as exc:
+                    _log.error(json.dumps({"correlationId": correlation_id, "severity": "CRITICAL",
+                                          "source": SERVICE, "timestamp": envelope["timestamp"],
+                                          "topic": topic, "error": {
+                                              "code": "ERROR_ROUTING_FAILED", "type": type(exc).__name__}}))
+    except Exception as exc:
+        _log.error(json.dumps({"correlationId": correlation_id, "severity": "CRITICAL",
+                              "source": SERVICE, "timestamp": envelope["timestamp"],
+                              "error": {"code": "ERROR_ROUTING_FAILED", "type": type(exc).__name__}}))

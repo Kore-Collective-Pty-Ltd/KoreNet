@@ -12,7 +12,7 @@ SERVICE_ENDPOINT="${SERVICE_ENDPOINT:-https://api.korenet.cloud}"
 # Managed services only — no in-cluster Postgres/Redis/RabbitMQ fallbacks.
 # Defaults reflect the production Azure managed endpoints. Secrets/keys are
 # resolved at runtime from Azure Key Vault `koreconfigsa`.
-DB_ENDPOINT="${DB_ENDPOINT:-Host=korenetprog.postgres.database.azure.com;Port=5432;Database=korenet_fabric;Username=bryanadmin;SslMode=Require}"
+DB_ENDPOINT="${DB_ENDPOINT:-Host=korenet-sql-san-prod.database.windows.net;Port=5432;Database=korenet_fabric;Username=bryanadmin;SslMode=Require}"
 REDIS_ENDPOINT="${REDIS_ENDPOINT:-korenet-redis.redis.cache.windows.net:6380}"
 SERVICEBUS_ENDPOINT="${SERVICEBUS_ENDPOINT:-korenet-servicebus.servicebus.windows.net}"
 # Legacy RabbitMQ endpoint retained only so older callers don't break; the

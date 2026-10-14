@@ -78,7 +78,7 @@ export async function dispatchFnbSyncPrerequisites(
   }
   const config = ledgerFreezePoolConfig({ ...dependencies.env,
     LEDGER_FREEZE_SQL_SERVER: 'korenet-sql-san-prod.database.windows.net',
-    LEDGER_FREEZE_SQL_DATABASE: 'korenet_fabric' });
+    LEDGER_FREEZE_SQL_DATABASE: 'KoreNetProd' });
   const pool = new Pool({ ...config, max: 1, connectionTimeoutMillis: 15000,
     query_timeout: 35000, application_name: 'fnb-sync-prerequisites' });
   let poolFailed = false;
@@ -135,7 +135,7 @@ export async function verifyFnbSyncPrerequisites(client: PoolClient): Promise<vo
     AND cc.name = 'bank_shadow_ledger_sequence_pairing_ck'`);
   const normalize = (text: string) => text.replace(/\s/g, '');
   const check = constraints.rows[0];
-  if (constraints.rows.length !== 1 || check.convalidated !== true || normalize(check.definition) !==
+  if (constraints.rows.length !== 1 || check!.convalidated !== true || normalize(String(check!.definition)) !==
     normalize('((stream_id IS NULL AND sequence_number IS NULL) OR (stream_id IS NOT NULL AND sequence_number IS NOT NULL AND sequence_number > 0))'))
     throw new Error('Sequence constraint differs');
   const indexes = await client.query(`SELECT s.name + N'.' + i.name AS name,
@@ -159,7 +159,7 @@ export async function verifyFnbSyncPrerequisites(client: PoolClient): Promise<vo
   ]) {
     const expected = `CREATE ${unique}INDEX ${name} ON railsync.bank_shadow_ledger (stream_id, sequence_number${descending}) WHERE ([stream_id] IS NOT NULL)`;
     if (!indexes.rows.some(row => row.name === `railsync.${name}` && row.indisvalid === true
-      && normalize(row.definition) === normalize(expected))) throw new Error('Sequence index differs');
+      && normalize(String(row.definition)) === normalize(expected))) throw new Error('Sequence index differs');
   }
   for (const relation of ['dbo.LedgerEntries', 'fabric.linked_bank_accounts']) {
     const result = await client.query(`SELECT
@@ -234,7 +234,7 @@ export class FnbSyncPrerequisites {
       await gate();
       const options = this.pool.options;
       if (options.server !== 'korenet-sql-san-prod.database.windows.net'
-        || options.database !== 'korenet_fabric' || options.connectionString
+        || options.database !== 'KoreNetProd' || options.connectionString
         || options.options?.encrypt !== true || options.options?.trustServerCertificate !== false)
         throw new Error('Explicit target and certificate-validated TLS required');
       client = await this.pool.connect();
@@ -243,7 +243,7 @@ export class FnbSyncPrerequisites {
         CONVERT(nvarchar(256), SERVERPROPERTY('ServerName')) AS server,
         (SELECT CONVERT(bit, CASE WHEN encrypt_option = 'TRUE' THEN 1 ELSE 0 END)
          FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
-      if (identity.rows[0]?.database !== 'korenet_fabric' || identity.rows[0]?.server !== 'korenet-sql-san-prod'
+      if (identity.rows[0]?.database !== 'KoreNetProd' || identity.rows[0]?.server !== 'korenet-sql-san-prod'
         || identity.rows[0]?.tls !== true) throw new Error('Prerequisite target mismatch');
       await client.query('SELECT TOP 0 NULL FROM railsync.bank_shadow_ledger WITH (TABLOCKX)');
       const before = await triggers(client);

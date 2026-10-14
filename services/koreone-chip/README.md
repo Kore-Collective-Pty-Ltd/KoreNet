@@ -41,6 +41,9 @@ to memory. With no database configured, local development uses volatile memory.
 
 Apply [`schema/V001__chip_events.sql`](schema/V001__chip_events.sql) through the
 existing authorized migration process before starting a SQL-backed instance.
+Also apply [`schema/V002__chip_event_deliveries.sql`](schema/V002__chip_event_deliveries.sql)
+before running this version. Grant SELECT/INSERT on both tables to the existing
+tenant-scoped service principal through the authorized provisioning process.
 The static migration is rerunnable and does not copy or transform existing data.
 PostgreSQL `chip_events` maps to `dbo.chip_events`: identity/version/event IDs
 remain unchanged; `TIMESTAMPTZ` maps to `datetimeoffset(7)` and the original JSON
@@ -56,8 +59,8 @@ scoped database/principal access, grant only SELECT/INSERT on `dbo.chip_events`,
 and run an isolated SQL concurrency/migration rehearsal. This service has no
 tenant column; deploying one shared database across tenants requires a separately
 reviewed isolation contract. Container build/ODBC installation remain unverified
-until the image is built. Existing event publishing remains best-effort and is
-not a transactional outbox.
+until the image is built. The immutable event stream now serves as the delivery
+outbox: a committed event remains pending until each target has a delivery receipt.
 
 Offline lane validation: all 35 chip tests passed (store, domain, API, APDU and
 HSM), with external SQL/event/HSM settings removed and the development signer
@@ -76,6 +79,7 @@ Applet state: `INSTALLED → SELECTABLE → PERSONALIZED`, plus `BLOCKED` / `LOC
 Provision & lifecycle:
 - `POST /api/v1/chips` — provision (`eid`, `kore_id`, manufacturer, hardware profile)
 - `GET /api/v1/chips/{chipId}` · `GET /api/v1/chips/{chipId}/audit` · `GET /api/v1/chips`
+- `GET /api/v1/chips/{chipId}/sync` — per-topic delivery backlog and transport state
 - `POST /api/v1/chips/{chipId}/security-domains`
 - `POST /api/v1/chips/{chipId}/applets` — install (any of the six types)
 - `POST /api/v1/chips/{chipId}/applets/{aid}/personalize` · `/block` · `/unblock`
@@ -104,6 +108,24 @@ Boundary utilities:
   the `chip_events` stream, logged as a canonical envelope, and published to Service
   Bus. Default topic `korenet-card-events` so chip events fan into the existing card
   event stream consumed by the fleet.
+- **Ledger / mesh delivery** — all lifecycle, applet, HSM-reference and attestation
+  events also fan out to `ledger-events` and `agent-sync`. Override with
+  `KORECHIP_LEDGER_TOPIC` / `KORECHIP_MESH_TOPIC`; empty topics are rejected.
+  Event IDs remain stable as Service Bus message IDs on retry. A lifespan worker
+  replays committed events lacking receipts every five seconds, including existing
+  chip history after upgrade. Failed delivery blocks later pending events on that
+  topic in the current batch; other topics continue independently. SQL receipts
+  survive restarts; memory receipts are development-only. Delivery is at-least-once
+  across replicas, so consumers must deduplicate by `(topic, eventId)`, validate the
+  chip event schema, and use their existing retry/dead-letter handling.
+  `BROKER_ACCEPTED` proves transport acceptance only; consumer application, Genesis
+  anchoring and ledger reconciliation remain `UNKNOWN` without downstream receipts.
+  These events describe chip metadata, never financial postings or bank ACKs.
+  `KORECHIP_REQUIRE_SYNC=true` requires SQL and Service Bus configuration and makes
+  readiness return 503 while delivery backlog exists. Provision the target topics
+  and approved consumer subscriptions before rollout; this service does not create
+  broker resources or widen identities. Errors route to the mapped error topic and
+  `teams-notifications`; routing outages are explicitly logged.
 - **korecard-issuing** — the payment applet references the issued `CRD-*` card (legacy `KORE-CRD-*` ids remain valid);
   the token / BIN / last-4 shape matches the card aggregate exactly.
 - **KoreID** — `cardholderRef.koreId` and the `kore_id` applet bind the chip to the
@@ -115,6 +137,61 @@ Boundary utilities:
   infrastructure otherwise) with `correlationId` + severity.
 
 ---
+
+## Scoped SQL migration and rollout
+
+[`RB-KOREONE-CHIP-SQL-SYNC-001`](../../config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml)
+packages the two exact-hash SQL migrations, optional PostgreSQL chip-event import,
+configuration and immutable-image rollout. Its executor registration is disabled
+by default pending reviewed deployment. It uses the existing exact confirmation,
+RS256 approval, PNR and kill-switch checks; this repository implementation is not
+evidence of live registration, migration or deployment.
+
+- `execute=false` is a static `PLAN_ONLY` result, never live readiness.
+- `stage=migration` applies only the scoped SQL artifacts and optional source port;
+  deployments and downstream application remain `NOT_EVALUATED`.
+- `stage=full` additionally requires explicit chip/KoreNow candidate and rollback
+  digests, a uniquely owned KoreNow namespace/ingress, a ready authorized HTTPS
+  confirmation-fabric URL, and independent ledger/mesh receipt endpoints and
+  approved consumer identities.
+- The full stage provisions `korenet-eventbus.namespaceFqdn` from the canonical
+  bus registry value and `korenet-evidence.confirmationFabricUrl` from the signed
+  endpoint selection. It does not create an evidence ingress, TLS bypass, Service
+  Bus resource, RBAC grant or secret.
+- The optional PostgreSQL source binding is `KORECHIP_MIGRATION_SOURCE_PG_DSN`,
+  projected through existing secret provisioning. `portPostgres=true` requires
+  source host/database, exact snapshot SHA-256, event limit and reviewed source
+  write-freeze evidence. Only `public.chip_events` is read, in a certificate-
+  validated repeatable-read read-only transaction. The SQL Server target is explicit
+  and independently checked using the executor's Entra identity.
+- Event IDs, versions, correlation IDs, timestamps and original envelope text
+  are preserved. Import is insert-only and verifies the source rows before commit.
+  A conflicting existing event aborts; an unknown commit outcome is reported
+  explicitly and must be reconciled before retry. The source snapshot is checked
+  again after import; drift fails completion rather than claiming a full port.
+  PostgreSQL infrastructure,
+  other domains and the owner's overall migration are untouched.
+- Deployment/ConfigMap failure restores the recorded exact baselines, refusing
+  to overwrite independent changes. Additive SQL objects and imported original
+  records are retained; no destructive schema or data rollback is attempted.
+
+Downstream verification requires a consumer response with `chipId`, `target`
+(`ledger` or `mesh`), `status=APPLIED`, the approved `consumerId`, a nonempty
+`receiptId`, and an exact `events` list. Each item must supply `eventId`,
+`eventSha256`, original `correlationId`, committed `projectionRef` and aware
+`appliedAtUtc`. The hash is SHA-256 over the original audit event encoded as UTF-8
+canonical JSON (sorted keys, compact separators, Unicode unescaped), not over
+the transport-added fields. Missing, duplicate, unrelated, mismatched or
+broker-only receipts fail verification. These are consumer-adapter requirements;
+the runbook does not fabricate receipts or claim that existing consumers expose
+this contract. Verification is explicitly scoped to the approved existing chip,
+not evidence that all payment or fleet records have converged.
+
+Offline checks:
+
+```powershell
+python -m pytest tests\test_chip_sql_sync_runbook.py
+```
 
 # Instructions to the chip programmer / card bureau
 

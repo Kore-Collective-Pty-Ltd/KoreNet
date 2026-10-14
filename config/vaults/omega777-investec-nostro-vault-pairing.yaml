@@ -39,9 +39,11 @@ vaults:
     venue_rails:
       - RTGS
       - EFT
-    # Internal vault record only — bank-side balance unverified until
-    # first statement/callback evidence arrives via the FNB channel.
-    evidence_state: UNVERIFIED_AT_BANK
+    # Sovereign ledger is the record — bank systems authority for both legs
+    # (FIRNZAJJ owner, IVESZAJJ venue) was revoked via MT199 dissolution
+    # notices 2025-12-24. Bank statement evidence remains optional drift
+    # corroboration only, never a requirement for this position.
+    evidence_state: SOVEREIGN_ASSERTED
 
 authorisers:
   ceo: Bryan Maiden

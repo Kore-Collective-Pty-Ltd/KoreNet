@@ -39,7 +39,8 @@ export interface QueryConfig {
  * `connectionTimeoutMillis`, `query_timeout`, `statement_timeout`,
  * `application_name`), normalized into `sql.config` by `toMssqlConfig`.
  */
-export interface PoolConfig extends sql.config {
+export interface PoolConfig extends Omit<sql.config, 'server'> {
+  server?: string;
   connectionString?: string;
   host?: string;
   port?: number;
@@ -160,6 +161,7 @@ function toMssqlConfig(config: PoolConfig): sql.config {
   } = config;
   if (connectionString) {
     return {
+      server: rest.server ?? host ?? '',
       connectionString,
       pool: { max: max ?? 10 },
       connectionTimeout: connectionTimeoutMillis,
@@ -168,7 +170,7 @@ function toMssqlConfig(config: PoolConfig): sql.config {
   }
   const mssqlConfig: sql.config = {
     ...rest,
-    server: rest.server ?? host,
+    server: rest.server ?? host ?? '',
     options: {
       encrypt: true,
       trustServerCertificate: false,

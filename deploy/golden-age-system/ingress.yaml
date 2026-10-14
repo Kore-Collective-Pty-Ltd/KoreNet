@@ -10,7 +10,10 @@ metadata:
     nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
     nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: "letsencrypt-prod"
+    # Sovereign PKI issuer — public ACME HTTP-01 cannot complete on this host
+    # because auth-tls-verify-client rejects the challenge path. mTLS-mandatory
+    # surfaces are issued by the internal CA (precedent: mcp-korevaults-mtls).
+    cert-manager.io/cluster-issuer: "korenet-mtls-ca-g3"
 spec:
   ingressClassName: nginx
   tls:

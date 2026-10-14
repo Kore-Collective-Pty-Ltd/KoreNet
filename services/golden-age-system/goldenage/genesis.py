@@ -185,13 +185,21 @@ class GenesisLifecycle:
         engine_sha = hashlib.sha256(
             Path(blueprint.__file__).read_bytes()
         ).hexdigest()
-        canonical_path = (
-            Path(__file__).resolve().parents[3]
-            / "korenet_infrastructure" / "sovereign" / "transaction_blueprint.py"
-        )
+        # Walk upward for the canonical engine — works in both the repo
+        # layout (services/golden-age-system/goldenage/) and the container
+        # image (/app/goldenage/), where it may simply not exist.
+        canonical_path = None
+        for ancestor in Path(__file__).resolve().parents:
+            candidate = (
+                ancestor
+                / "korenet_infrastructure" / "sovereign" / "transaction_blueprint.py"
+            )
+            if candidate.exists():
+                canonical_path = candidate
+                break
         canonical_sha = (
             hashlib.sha256(canonical_path.read_bytes()).hexdigest()
-            if canonical_path.exists() else None
+            if canonical_path is not None else None
         )
         unmet = []
         if canonical_sha is not None and engine_sha != canonical_sha:

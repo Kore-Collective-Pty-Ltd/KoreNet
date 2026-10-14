@@ -162,9 +162,6 @@ import {
   FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbKoreCollectiveAccountPairSyncRunbook';
 import {
-  dispatchPgToSqlMigrationRunbook, PG_TO_SQL_MIGRATION_RUNBOOK_ID, PG_TO_SQL_MIGRATION_DISABLE_ENV,
-} from './pgToSqlMigrationRunbook';
-import {
   dispatchFnbBwMaidenChequePairSyncRunbook,
   FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
 } from './fnbBwMaidenChequePairSyncRunbook';
@@ -514,6 +511,7 @@ const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
+const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
 const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
 const ADMIN_INGRESS_DUPLICATE_CLEANUP_RUNBOOK_ID =
   'RB-ADMIN-INGRESS-DUPLICATE-CLEANUP-001';
@@ -3569,7 +3567,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-TEAMS-R1-REVIEW-RELEASE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive korenet_fabric migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
+    note: 'Disabled by default and excluded from change-freeze exemption. Rolls the reviewed Teams review service and delegated bot to immutable digests with an additive KoreNetProd migration, requiring matching cluster/deployment UID, resourceVersion and template checksums, protected database URLs and checksum-bound restore evidence no older than 24 hours. Does not activate R1, create identities, routes or secrets, sign approvals or move money; rollback images must stay immutable.',
   },
   {
     runbookId: BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID,
@@ -3730,29 +3728,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Fixed account and vault only. Atomically synchronizes BankAccountPairings and linked_bank_accounts with zero balances, no STP, no auto-approval, and no payment authority.',
-  },
-  {
-    runbookId: PG_TO_SQL_MIGRATION_RUNBOOK_ID,
-    title: 'Fixed-domain PostgreSQL to Azure SQL Data Migration',
-    registered: true,
-    disabledForExecution: process.env[PG_TO_SQL_MIGRATION_DISABLE_ENV] !== 'false',
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'fixed-target-pg-to-sql-migration',
-    requiredParams: ['tenantId', 'domain', 'correlationId', 'idempotencyKey',
-      'backupEvidenceSha256', 'schemaReadinessEvidenceSha256', 'executionIntentObject'],
-    optionalParams: ['execute', 'targetServer', 'targetDatabase'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    pnrPreflightRequired: true,
-    approvalEnvelopeRequired: true,
-    directExecutionSupported: false,
-    risk: 'CRITICAL',
-    specPath: 'config/runbooks/RB-PG-TO-SQL-MIGRATION-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Disabled by default pending reviewed enablement. Fixed korenet_fabric source and KoreNetProd target; declared mapped domains only, no ALL or generated spec expansion. Backup/schema evidence and dedicated source/target configuration are mandatory. Shared signed approval, nonce, confirmation and PNR gates remain required. Rejects excluded or partially reconciled results, preserves unresolved outcomes, never retries or flips authority.',
   },
   {
     runbookId: FNB_BW_MAIDEN_CHEQUE_PAIR_SYNC_RUNBOOK_ID,
@@ -5609,7 +5584,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'python-script-readonly-postgres-export',
+    executionPath: 'python-script-readonly-sql-export',
     requiredParams: ['executionIntentObject'],
     optionalParams: ['execute', 'evidenceDir'],
     movesMoney: false,
@@ -5619,7 +5594,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-KORENET-DATA-PRESERVE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Read-only Postgres export of every chain-coupled record (contract addresses, chain ids, tx hashes, wallet pairings, anchors) plus integrity digests of vault/ledger tables. Emits a hash-addressed evidence document; never mutates the database. Must run before RB-KORECHAIN-GENESIS-RESET-001.',
+    note: 'Read-only KoreNetProd export of every chain-coupled record (contract addresses, chain ids, tx hashes, wallet pairings, anchors) plus integrity digests of vault/ledger tables. Emits a hash-addressed evidence document; never mutates the database. Must run before RB-KORECHAIN-GENESIS-RESET-001.',
   },
   {
     runbookId: 'RB-KORENET-OMEGAFINAL-MIGRATION-001',
@@ -5629,7 +5604,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
-    executionPath: 'python-script-postgres-to-omegafinal-transform',
+    executionPath: 'python-script-sql-to-omegafinal-transform',
     requiredParams: ['executionIntentObject', 'preserveEvidenceFile', 'preserveEvidenceSha256'],
     optionalParams: ['execute', 'evidenceDir'],
     movesMoney: false,
@@ -5923,7 +5898,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     runbookId: 'RB-BANK-VAULT-SEEDING-001',
-    title: 'Bank Vault Seeding (korenet_fabric Vaults)',
+    title: 'Bank Vault Seeding (KoreNetProd Vaults)',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BANK_VAULT_SEEDING', false),
     eligibleOnlyAfterArming: true,
@@ -5939,7 +5914,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-BANK-VAULT-SEEDING-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Idempotent upsert of all vault definitions into korenet_fabric Vaults + vaults tables. Receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs resolve through csrb-currency-vault-pairing.v1.yaml. Armed by default per owner directive 2026-09-26.',
+    note: 'Idempotent upsert of all vault definitions into KoreNetProd Vaults + vaults tables. Receiving side for RB-CSRB-DISBURSEMENT-001 instructions; currency legs resolve through csrb-currency-vault-pairing.v1.yaml. Armed by default per owner directive 2026-09-26.',
   },
   {
     runbookId: 'RB-CSRB-INSTRUCTION-POSTING-001',
@@ -8034,6 +8009,32 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Verifies the measured ledger source contract, creates only deterministic read-only graph views on Azure SQL, excludes sensitive source fields, and removes the new schema if post-commit verification fails.',
+  },
+  {
+    runbookId: KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID,
+    title: 'Scoped KoreOne Chip SQL Migration and Ledger Mesh Evidence Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sqlServer', 'database', 'migrationSha256', 'executionIntentObject'],
+    optionalParams: ['stage', 'chipImage', 'chipRollbackImage',
+      'koreNowImage', 'koreNowRollbackImage', 'koreNowNamespace', 'evidenceUrl',
+      'verificationChipId', 'chipAuditUrl', 'ledgerReceiptUrl', 'meshReceiptUrl',
+      'ledgerConsumerId', 'meshConsumerId', 'execute', 'portPostgres', 'sourceHost', 'sourceDatabase',
+      'sourceSnapshotSha256', 'sourceFreezeEvidenceRef', 'maxSourceEvents'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled pending reviewed deployment. Plan-only by default; exact-hash chip SQL artifacts, optional read-only PostgreSQL chip_events port, immutable two-service rollout, TLS evidence and independent consumer application receipt verification. No global migration, financial state, RBAC, secrets or bank instructions. Existing executor gates remain unchanged.',
   },
   {
     runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
@@ -10849,6 +10850,28 @@ function createMcpServer(): McpServer {
               autoRollbackOnFailure: true,
               risk: 'HIGH',
               note: 'Exact-hash additive Azure SQL schema deployment with source-contract, privacy, queryability, and rollback verification.',
+            },
+            {
+              runbookId: KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID,
+              title: 'Scoped KoreOne Chip SQL Migration and Ledger Mesh Evidence Rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_koreone_chip_sql_sync_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREONE-CHIP-SQL-SYNC-001',
+              requiredParams: ['sqlServer', 'database', 'migrationSha256', 'executionIntentObject'],
+              optionalParams: ['stage', 'chipImage', 'chipRollbackImage',
+                'koreNowImage', 'koreNowRollbackImage', 'koreNowNamespace', 'evidenceUrl',
+                'verificationChipId', 'chipAuditUrl', 'ledgerReceiptUrl', 'meshReceiptUrl',
+                'ledgerConsumerId', 'meshConsumerId', 'execute', 'portPostgres', 'sourceHost', 'sourceDatabase',
+                'sourceSnapshotSha256', 'sourceFreezeEvidenceRef', 'maxSourceEvents'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
             },
             {
               runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
@@ -14652,6 +14675,16 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review LedgerGraph source-contract, migration, verification, and rollback diagnostics.`);
       }
+    } else if (runbookId === KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_koreone_chip_sql_sync_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review scoped source/target identity, migration outcome, rollout ownership and downstream application receipts before retry.`);
+      }
     } else if (runbookId === CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_crm_sql_schema_align_001.py'), corrId,
@@ -15430,19 +15463,6 @@ function createMcpServer(): McpServer {
         parameters,
         correlationId: corrId,
       });
-    } else if (runbookId === PG_TO_SQL_MIGRATION_RUNBOOK_ID) {
-      const dispatched = dispatchPgToSqlMigrationRunbook(corrId, confirmationPhrase, runbookId, parameters);
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status === 'FAILED') {
-        throw new Error(`[RUNBOOK] ${runbookId}: migration rejected or unresolved; inspect correlated evidence before retry`);
-      }
     } else if (runbookId === FNB_KORE_COLLECTIVE_ACCOUNT_PAIR_SYNC_RUNBOOK_ID) {
       const dispatched = dispatchFnbKoreCollectiveAccountPairSyncRunbook(
         corrId,

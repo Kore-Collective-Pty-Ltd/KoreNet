@@ -154,7 +154,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
                   optional: true
             # MSSQL flip — provider flag + Azure SQL system-of-record binding.
             - name: KORENET_DB_PROVIDER
@@ -186,16 +186,16 @@ spec:
             # (owner envelope + all demote gates green). Rollback = false.
             - name: OmegaFinal__VaultAuthoritative
               value: {{ .Values.omegaFinal.vaultAuthoritative | default false | quote }}
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: ConnectionStrings__Default
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: KORENET_SERVICE_SECRET
               valueFrom:
                 secretKeyRef:
@@ -206,26 +206,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SERVICE_SECRET
-            - name: POSTGRES_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgres-connection-string
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: KORENET_PG_CONNECTION_STRING
             - name: ConnectionStrings__GenesisDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: GENESIS_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:

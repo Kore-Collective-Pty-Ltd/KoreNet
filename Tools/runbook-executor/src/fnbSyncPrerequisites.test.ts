@@ -51,7 +51,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   const dependencies = { tenantId, preflight: { pnrPreflightUrl: 'https://pnr.test' },
     currentAuthorities, nonceStore: {} as never, receiptSigner: {} as never, report };
   const handler = (overrides: PoolConfig = {}) => new FnbSyncPrerequisites({ connect, options: {
-    server: 'korenet-sql-san-prod.database.windows.net', database: 'korenet_fabric',
+    server: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     options: { encrypt: true, trustServerCertificate: false }, ...overrides,
   } } as unknown as Pool, dependencies);
   const mutations = () => query.mock.calls.filter(([text]) => /^(IF|ALTER|DO |CREATE|GRANT|COMMIT|EXEC)/.test(text));
@@ -64,7 +64,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     (checkPnrPreflight as jest.Mock).mockResolvedValue({ allowed: true });
     (verifyApprovalEnvelope as jest.Mock).mockResolvedValue({ allowed: true, acceptanceReceipt: { test: true } });
     query.mockImplementation(async (text: string, parameters?: unknown[]) => {
-      if (text.includes('DB_NAME()')) return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+      if (text.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
       if (text.includes('FROM sys.triggers')) return { rows: [
         { tgname: 'bank_shadow_ledger_immutable', tgenabled: 'O', definition: 'unchanged' },
       ] };
@@ -155,7 +155,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
       .mockImplementationOnce(() => undefined)
       .mockImplementation(() => { throw new Error('pool unavailable'); });
     const pool = { connect, options: { server: 'korenet-sql-san-prod.database.windows.net',
-      database: 'korenet_fabric', options: { encrypt: true, trustServerCertificate: false } } } as unknown as Pool;
+      database: 'KoreNetProd', options: { encrypt: true, trustServerCertificate: false } } } as unknown as Pool;
     const candidate = new FnbSyncPrerequisites(pool, { ...dependencies, assertPoolHealthy: health });
     await expect(candidate.run(request(true), approval)).rejects.toThrow('ROLLED_BACK');
     expect(query).not.toHaveBeenCalledWith('COMMIT');
@@ -170,10 +170,10 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     expect(connect).not.toHaveBeenCalled();
   });
   test.each<PoolConfig>([
-    { server: 'other.test' }, { database: 'postgres' },
+    { server: 'other.test' }, { database: 'master' },
     { options: { encrypt: false, trustServerCertificate: false } },
     { options: { encrypt: true, trustServerCertificate: true } },
-    { connectionString: 'Server=tcp:other.test,1433;Database=korenet_fabric;Encrypt=true' },
+    { connectionString: 'Server=tcp:other.test,1433;Database=KoreNetProd;Encrypt=true' },
     { options: { encrypt: true } },
   ])('rejects unsafe target/TLS before connecting %p', async options => {
     await expect(handler(options).run(request(true), approval)).rejects.toThrow('NOT_STARTED');

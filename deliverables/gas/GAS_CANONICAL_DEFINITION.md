@@ -6,8 +6,8 @@
 | Canonical source | `docs/architecture/golden-age-kore-sphere-transaction-blueprint.md` |
 | Verification substrate | `korenet_infrastructure/sovereign/transaction_blueprint.py` |
 | Service implementation | `services/golden-age-system/` |
-| Generated | 2026-10-13T22:40:18.476035+00:00 |
-| Commit | `2db75ab19d42b30b305cace1f03d7f7134770e1a` (`fix/fastapi-redis`) |
+| Generated | 2026-10-14T06:04:48.503465+00:00 |
+| Commit | `65830a0f8414141c314954c63731298fac69985b` (`fix/fastapi-redis`) |
 
 ## Definition
 

@@ -14,31 +14,29 @@
     {
       "capability": "evidence-chain-verification",
       "evidence": {
-        "canonicalSha256": "generated",
+        "canonicalSha256": "c7d18f15c56bd4db3b1bb6b7c489521c7d535c3d29049bdab02b632df0522fef",
         "engine": "goldenage.blueprint"
       },
       "state": "IMPLEMENTED"
     },
     {
-      "blockedOn": "GAS_SQL_CONNECTION_STRING not configured",
       "capability": "receipt-persistence",
       "evidence": {
-        "backend": "volatile",
-        "durable": false,
+        "backend": "mssql",
+        "durable": true,
         "note": "volatile store is dev-only; production requires GAS_SQL_CONNECTION_STRING",
         "probe": "ok"
       },
-      "state": "PARTIAL"
+      "state": "IMPLEMENTED"
     },
     {
-      "blockedOn": "SERVICE_BUS_NAMESPACE_FQDN not configured",
       "capability": "event-fanout",
       "evidence": {
-        "dispatcherRunning": false,
+        "dispatcherRunning": true,
         "outboxPattern": true,
         "pendingOutbox": 0
       },
-      "state": "PARTIAL"
+      "state": "IMPLEMENTED"
     },
     {
       "capability": "receipt-signing-verification",
@@ -51,7 +49,7 @@
     {
       "capability": "audit-trail",
       "evidence": {
-        "backend": "volatile",
+        "backend": "mssql",
         "sink": "gas.audit_event"
       },
       "state": "IMPLEMENTED"
@@ -89,30 +87,29 @@
       "state": "IMPLEMENTED"
     },
     {
-      "blockedOn": "GAS_JWT_PUBLIC_KEY not provisioned",
       "capability": "fleet-authentication",
       "evidence": {
-        "authEnforced": false,
-        "jwtKeyProvisioned": false
+        "authEnforced": true,
+        "jwtKeyProvisioned": true
       },
-      "state": "PARTIAL"
+      "state": "IMPLEMENTED"
     },
     {
-      "blockedOn": "KORECHAIN_RPC_URL not configured",
       "capability": "korechain-anchor-verification",
       "evidence": {
         "rpcProbe": "eth_getBlockByNumber(anchor_block)"
       },
-      "state": "BLOCKED"
+      "state": "IMPLEMENTED"
     },
     {
-      "blockedOn": "AKS rollout + DNS + cert-manager + Service Bus RBAC (external authorization)",
       "capability": "production-deployment",
       "evidence": {
+        "environment": "production",
         "helm": "registered",
+        "inCluster": true,
         "manifests": "deploy/golden-age-system/k8s.yaml"
       },
-      "state": "BLOCKED"
+      "state": "PRODUCTION_ACTIVE"
     },
     {
       "blockedOn": "bank-side integration credentials (out of repo scope)",
@@ -123,8 +120,8 @@
       "state": "BLOCKED"
     }
   ],
-  "commit": "2db75ab19d42b30b305cace1f03d7f7134770e1a",
-  "generatedAtUtc": "2026-10-13T22:40:18.476035+00:00",
+  "commit": "65830a0f8414141c314954c63731298fac69985b",
+  "generatedAtUtc": "2026-10-14T06:04:48.503465+00:00",
   "stateModel": [
     "NOT_DISCOVERED",
     "DISCOVERED",

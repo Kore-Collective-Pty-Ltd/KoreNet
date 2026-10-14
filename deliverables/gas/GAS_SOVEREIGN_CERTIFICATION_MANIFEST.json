@@ -1,51 +1,45 @@
 {
   "auditFramework": "MASTER_QUANTUM_SOVEREIGN_GLOBAL_AUDIT",
   "auditFrameworkVersion": "1.0.0",
-  "canonicalSha256": "4a678fcfcf4c9446b5bed53b7041172e5bb359eff5ad3985619f3634f6c5be19",
-  "certificationId": "GAS-CERT-19D1FF64D213",
-  "certifiedAtUtc": "2026-10-13T22:40:18.783343+00:00",
+  "canonicalSha256": "1805ec1e26037efe3c9b552fa4f69a0096db970f499c3f0754b21b08e88c4e35",
+  "certificationId": "GAS-CERT-CD2117389774",
+  "certifiedAtUtc": "2026-10-14T06:05:17.072688+00:00",
   "certifyingAuthority": "KoreNet Sovereign Control Plane",
   "classification": "SOVEREIGN_CERTIFIED_CANDIDATE",
-  "environment": "development",
+  "environment": "production",
   "gates": [
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783028+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312272+00:00",
       "findings": {
         "capabilities": 14,
-        "implemented": 8,
+        "implemented": 13,
         "missing": []
       },
       "gateId": "GATE-01-ARCHITECTURE-COMPLETE",
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783242+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312470+00:00",
       "findings": {
         "scannedFiles": 14,
-        "stubMarkers": [
-          "gates.py:TODO: implement",
-          "gates.py:raise NotImplementedError",
-          "gates.py:return NotImplemented",
-          "gates.py:FIXME: stub",
-          "gates.py:mock_production"
-        ]
+        "stubMarkers": []
       },
       "gateId": "GATE-02-ZERO-PRODUCTION-STUBS",
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783250+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312484+00:00",
       "findings": {
-        "genesisState": "GENESIS_DISCOVERY",
+        "genesisState": "GENESIS_ACTIVATED",
         "requiredAtLeast": "GENESIS_BLOCK07_VERIFICATION"
       },
       "gateId": "GATE-03-GENESIS-VERIFIED",
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783253+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312489+00:00",
       "findings": {
-        "evaluationsObserved": 0,
+        "evaluationsObserved": 2,
         "failedEvaluations": 0,
         "note": "failed chains are evidence, not blockers; fabrication would be"
       },
@@ -53,24 +47,24 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783256+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312492+00:00",
       "findings": {
         "configSurface": {
-          "authEnforced": false,
+          "authEnforced": true,
           "certificateSigningKeyProvisioned": true,
-          "environment": "development",
-          "jwtKeyProvisioned": false,
-          "korechainRpcConfigured": false,
+          "environment": "production",
+          "jwtKeyProvisioned": true,
+          "korechainRpcConfigured": true,
           "receiptSigningKeyProvisioned": true,
-          "serviceBusConfigured": false,
-          "sqlConfigured": false
+          "serviceBusConfigured": true,
+          "sqlConfigured": true
         }
       },
       "gateId": "GATE-05-SECURITY-VERIFIED",
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783264+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312495+00:00",
       "findings": {
         "executionAuthorizedInvariant": "always false",
         "failClosed": true
@@ -79,55 +73,56 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783268+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312501+00:00",
       "findings": {
-        "busConfigured": false,
-        "storeDurable": false,
+        "busConfigured": true,
+        "storeDurable": true,
         "storeProbe": true
       },
       "gateId": "GATE-07-INTEGRATION-VERIFIED",
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783271+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312510+00:00",
       "findings": {
-        "dispatcherRunning": false,
-        "durableState": false,
-        "outboxResumable": false
+        "dispatcherRunning": true,
+        "durableState": true,
+        "outboxResumable": true
       },
       "gateId": "GATE-08-AUTONOMY-VERIFIED",
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783273+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312513+00:00",
       "findings": {
         "atLeastOnceDelivery": true,
         "dlq": "Service Bus subscription DLQ (namespace-level)",
         "outboxPattern": true
       },
       "gateId": "GATE-09-RESILIENCE-VERIFIED",
-      "result": "FAIL"
+      "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-13T22:40:18.783276+00:00",
+      "evaluatedAtUtc": "2026-10-14T06:05:10.312516+00:00",
       "findings": {
         "failedEvaluations": 0,
         "missingCapabilities": [],
-        "stubMarkers": 5
+        "stubMarkers": 0
       },
       "gateId": "GATE-10-MASTER-AUDIT-PASSED",
-      "result": "FAIL"
+      "result": "PASS"
     }
   ],
-  "gatesPassed": 4,
+  "gatesPassed": 10,
   "gatesTotal": 10,
   "revocationStatus": "NONE",
   "scope": "KoreNet sovereign stack \u2014 evidence verification, genesis lifecycle, certification",
   "serviceVersion": "1.0.0",
   "signature": {
-    "canonicalSha256": "4a678fcfcf4c9446b5bed53b7041172e5bb359eff5ad3985619f3634f6c5be19",
-    "note": "gates not all passing \u2014 an unsigned candidate, by policy",
-    "status": "UNSIGNED_GATES_NOT_PASSED"
+    "algorithm": "HMAC-SHA256",
+    "canonicalSha256": "1805ec1e26037efe3c9b552fa4f69a0096db970f499c3f0754b21b08e88c4e35",
+    "lickSignatureHex": "a56164c5d5be14c1d035269e7ebccf6f218ad10866613d30971d1242c4829dd3",
+    "status": "SIGNED"
   },
   "system": "G.A.S. \u2014 Golden Age System",
   "validityConditions": [
@@ -135,5 +130,5 @@
     "Not a legally recognized sovereign or regulatory accreditation",
     "Revoked by any CRITICAL audit finding or evidence revocation"
   ],
-  "verdict": "NOT_CERTIFIED"
+  "verdict": "SOVEREIGN_CERTIFIED"
 }

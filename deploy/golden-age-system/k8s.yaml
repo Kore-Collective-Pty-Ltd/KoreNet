@@ -48,22 +48,10 @@ data:
   GAS_JWT_AUDIENCE: "korenet-fleet"
   GAS_JWT_ISSUER: "https://auth.korenet.cloud"
   GAS_OUTBOX_DISPATCH_SECONDS: "10"
+  KORECHAIN_RPC_URL: "https://rpc.korenet.cloud"
+  KORECHAIN_ANCHOR_BLOCK: "7"
+  KORENET_SOVEREIGN_EVIDENCE_DIR: "/tmp/gas-evidence"
   HEALTH_PORT: "8080"
----
-apiVersion: v1
-kind: Secret
-metadata:
-  name: golden-age-system-secrets
-  namespace: default
-  labels:
-    app: golden-age-system
-  annotations:
-    # Placeholder references only — material is provisioned through the
-    # secrets-store CSI driver (helm-secret-injection skill). No secret
-    # value is ever committed to this repository.
-    secrets-store.csi.k8s.io/provisioned-by: keyvault
-type: Opaque
-stringData: {}
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -108,7 +96,7 @@ spec:
               app: golden-age-system
       containers:
         - name: goldenage
-          image: korenetsacr.azurecr.io/golden-age-system:77.7.7
+          image: korenetsacr.azurecr.io/golden-age-system:77.7.7@sha256:585a272fce87b9eb81ccf470e45caa2dab81ce59b00488f8963ced99513bbbb1
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -118,7 +106,6 @@ spec:
                 name: golden-age-system-config
             - secretRef:
                 name: golden-age-system-secrets
-                optional: true
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -134,21 +121,32 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
           readinessProbe:
             httpGet:
               path: /readyz
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+            timeoutSeconds: 10
           livenessProbe:
             httpGet:
               path: /healthz
               port: http
             initialDelaySeconds: 10
             periodSeconds: 20
+            timeoutSeconds: 5
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: golden-age-system-spc
 ---
 apiVersion: v1
 kind: Service

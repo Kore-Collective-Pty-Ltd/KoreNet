@@ -45,7 +45,7 @@ describe('FabricDb governed orchestration', () => {
     connect.mockResolvedValue({ query, release });
     (Pool as unknown as jest.Mock).mockImplementation(() => ({ connect, end, on }));
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'korenet_fabric',
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd',
         server: 'korenet-sql-san-prod', isolation_level: 3, tls: true }] };
       if (sql.includes('OBJECT_ID')) return { rows: [{ history: 'history',
         freeze_schema_present: false, freeze_receipt_table_present: false }] };
@@ -84,7 +84,7 @@ describe('FabricDb governed orchestration', () => {
   test('missing history is not readiness', async () => {
     query.mockResolvedValue({ rows: [] });
     query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [] })
-      .mockResolvedValueOnce({ rows: [{ database: 'korenet_fabric',
+      .mockResolvedValueOnce({ rows: [{ database: 'KoreNetProd',
         server: 'korenet-sql-san-prod', isolation_level: 3, tls: true }] })
       .mockResolvedValueOnce({ rows: [{ history: null, freeze_schema_present: false, freeze_receipt_table_present: false }] });
     const result = await dispatchFabricDbOrchestrationRunbook(request('verify'), correlationId, dependencies);
@@ -118,7 +118,7 @@ describe('FabricDb governed orchestration', () => {
     { database: 'other' }, { server: 'other' }, { isolation_level: 2 }, { tls: false },
   ])('rejects observed target/posture mismatch %p', async override => {
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'korenet_fabric',
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd',
         server: 'korenet-sql-san-prod', isolation_level: 3, tls: true, ...override }] };
       return { rows: [] };
     });

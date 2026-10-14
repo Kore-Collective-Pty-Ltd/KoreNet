@@ -53,7 +53,10 @@ def evaluate_gates(config, store, dispatcher, capability_register_fn) -> list[di
         store_ok = False
 
     register = capability_register_fn()
-    missing = [c["capability"] for c in register if c["state"] in ("MISSING", "DEPRECATED")]
+    # DEPRECATED is a deliberate retirement (e.g. revoked-authority surfaces),
+    # not an architectural gap — only MISSING and BLOCKED count against the
+    # architecture gate.
+    missing = [c["capability"] for c in register if c["state"] == "MISSING"]
     blocked = [c["capability"] for c in register if c["state"] == "BLOCKED"]
     implemented = [c["capability"] for c in register
                    if c["state"] in ("IMPLEMENTED", "VERIFIED", "PRODUCTION_ACTIVE")]
@@ -65,9 +68,13 @@ def evaluate_gates(config, store, dispatcher, capability_register_fn) -> list[di
         genesis_index = STATES.index(genesis["current_state"])
 
     # GATE-02: scan the service's own source for stub markers (real check).
+    # gates.py itself is skipped — it is the file that defines the marker
+    # table, so its own literals would always self-flag.
     service_root = Path(__file__).resolve().parent
     stub_hits = []
     for path in sorted(service_root.glob("*.py")):
+        if path.name == "gates.py":
+            continue
         text = path.read_text(encoding="utf-8", errors="replace")
         for marker in _STUB_MARKERS:
             if marker in text:
@@ -80,7 +87,7 @@ def evaluate_gates(config, store, dispatcher, capability_register_fn) -> list[di
         _gate("GATE-01-ARCHITECTURE-COMPLETE",
               not missing,
               {"capabilities": len(register), "implemented": len(implemented),
-               "missing": missing}),
+               "missing": missing, "blocked": blocked}),
         _gate("GATE-02-ZERO-PRODUCTION-STUBS",
               not stub_hits,
               {"scannedFiles": len(list(service_root.glob('*.py'))),

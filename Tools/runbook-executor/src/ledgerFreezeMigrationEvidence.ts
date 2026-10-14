@@ -1,6 +1,6 @@
 import { constants, createHash, createPublicKey, verify } from 'node:crypto';
 import { TextDecoder } from 'node:util';
-import type { PoolClient } from 'pg';
+import type { PoolClient } from './sqlFacade';
 import { z } from 'zod';
 import { hashApprovalParameters, type TrustedAuthority } from './approvalEnvelope';
 import { fingerprintLedgerFreezeSchema } from './ledgerFreezeSchemaFingerprint';
@@ -18,7 +18,7 @@ const fields = {
 const claimSchema = z.object({
   version: z.literal(1), kind: z.enum(kinds), status: z.literal('PASS'),
   tenantId: z.string().uuid(), runbookId: z.literal(LEDGER_FREEZE_MIGRATION_ID),
-  host: z.literal('korenetprog.postgres.database.azure.com'), database: z.literal('korenet_fabric'),
+  host: z.literal('korenet-sql-san-prod.database.windows.net'), database: z.literal('KoreNetProd'),
   migrationSha256: digest, sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
   beforeSchemaSha256: digest, afterSchemaSha256: digest,
   authorityId: z.string().min(1), authorityRole: z.string().min(1), sourceChannel: z.string().min(1),

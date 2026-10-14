@@ -39,7 +39,7 @@ function setup(execute = false, overrides: { receiptRow?: Record<string, unknown
   let converted = overrides.converted ?? false;
   const query = jest.fn(async (sql: string, _values?: unknown[]): Promise<QueryResult> => {
     if (sql.includes('DB_NAME()'))
-      return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+      return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
     if (sql.includes('receipt_table'))
       return { rows: [{ receipt_table: overrides.receiptRow === undefined ? null : 'fabric_migration.receipts' }] };
     if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
@@ -63,7 +63,7 @@ function setup(execute = false, overrides: { receiptRow?: Record<string, unknown
     reportFailure: jest.fn().mockResolvedValue(undefined),
   };
   const request: FabricAmountMigrationRequest = {
-    host: 'korenet-sql-san-prod.database.windows.net', database: 'korenet_fabric',
+    host: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
     migrationPath: artifactPath, migrationSha256: hash(artifact),
     sourceCommit: 'b'.repeat(40), expectedColumnsSha256: beforeColumns,
     correlationId: 'eaa74197-c4ce-4a8c-b911-65d46a48aa4a', idempotencyKey: 'test-amount-migration', execute,
@@ -140,7 +140,7 @@ describe('dependency validation', () => {
 describe('request schema', () => {
   test.each([
     ['host', { host: 'localhost' }],
-    ['database', { database: 'postgres' }],
+    ['database', { database: 'master' }],
     ['migrationPath', { migrationPath: 'Tools/runbook-executor/ledger-freeze.mssql.sql' }],
     ['sourceCommit', { sourceCommit: 'not-a-commit' }],
     ['unknown field', { injected: true }],
@@ -234,7 +234,7 @@ describe('execution gate', () => {
   test('refuses a target that is not the approved Azure database', async () => {
     const { migration, request, approval, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'korenet_fabric', server: 'elsewhere', tls: true }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'elsewhere', tls: true }] };
       return { rows: [] };
     });
     await expect(migration.run(request, approval)).rejects.toThrow();
@@ -243,7 +243,7 @@ describe('execution gate', () => {
   test('refuses an untrusted TLS session', async () => {
     const { migration, request, approval, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
-      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: false }] };
+      if (sql.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: false }] };
       return { rows: [] };
     });
     await expect(migration.run(request, approval)).rejects.toThrow();
@@ -293,7 +293,7 @@ describe('execution', () => {
     // silently ineffective migration rather than a failed one.
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('DB_NAME()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
       if (sql.includes('receipt_table')) return { rows: [{ receipt_table: null }] };
       if (sql.includes('sys.columns')) return { rows: columnRows('float(53)') };
       return { rows: [] };
@@ -307,7 +307,7 @@ describe('execution', () => {
     const { migration, request, approval, dependencies, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('DB_NAME()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
       if (sql.includes('receipt_table')) return { rows: [{ receipt_table: null }] };
       if (sql.includes('sys.columns')) return { rows: columnRows('float(53)') };
       if (sql.includes('Refusing to convert')) {
@@ -329,7 +329,7 @@ describe('idempotency and reconciliation', () => {
     const { hashApprovalParameters } = jest.requireActual('./approvalEnvelope');
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('DB_NAME()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
       if (sql.includes('receipt_table')) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
       if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
         return { rows: [{ parameters_sha256: hashApprovalParameters(request), receipt: { afterColumnsSha256: afterColumns } }] };
@@ -345,7 +345,7 @@ describe('idempotency and reconciliation', () => {
     const { migration, request, approval, dependencies, query } = setup(true);
     query.mockImplementation(async (sql: string) => {
       if (sql.includes('DB_NAME()'))
-        return { rows: [{ database: 'korenet_fabric', server: 'korenet-sql-san-prod', tls: true }] };
+        return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
       if (sql.includes('receipt_table')) return { rows: [{ receipt_table: 'fabric_migration.receipts' }] };
       if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
         return { rows: [{ parameters_sha256: 'd'.repeat(64), receipt: { afterColumnsSha256: afterColumns } }] };

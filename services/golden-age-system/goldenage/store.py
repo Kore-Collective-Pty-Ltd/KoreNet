@@ -17,6 +17,7 @@ migration pipeline, never auto-created at startup.
 from __future__ import annotations
 
 import json
+import os
 import re
 import struct
 import threading
@@ -302,10 +303,36 @@ class SqlServerStore:
             raise ValueError("GAS_SQL_CONNECTION_STRING is required")
         if dsn.lower().startswith(("postgres://", "postgresql://")):
             raise ValueError("PostgreSQL DSN rejected — MSSQL/Azure SQL only")
-        self._dsn = dsn
+        # Normalise ADO.NET-style connection strings for pyodbc:
+        #   - "Authentication=Active Directory Default" is a .NET keyword;
+        #     Entra auth is handled via SQL_COPT_SS_ACCESS_TOKEN instead.
+        #   - A Driver clause is injected when absent (GAS_SQL_ODBC_DRIVER).
+        dsn = re.sub(
+            r"(?:^|;)\s*authentication\s*=\s*active directory default\s*(?=;|$)",
+            ";",
+            dsn,
+            flags=re.I,
+        ).strip("; ")
         low = dsn.lower()
+        if "driver=" not in low and "dsn=" not in low:
+            driver = os.environ.get(
+                "GAS_SQL_ODBC_DRIVER", "ODBC Driver 18 for SQL Server"
+            )
+            dsn = f"Driver={{{driver}}};" + dsn
+            low = dsn.lower()
+        # ADO.NET boolean keywords → ODBC yes/no
+        for key in ("Encrypt", "TrustServerCertificate", "MultipleActiveResultSets"):
+            dsn = re.sub(
+                rf"({key}\s*=\s*)(true|false)",
+                lambda m: m.group(1) + ("yes" if m.group(2).lower() == "true" else "no"),
+                dsn,
+                flags=re.I,
+            )
+        low = dsn.lower()
+        self._dsn = dsn
         self._entra = "database.windows.net" in low and not re.search(
-            r"(?:^|;)\s*(authentication|pwd|password|trusted_connection)\s*=", low
+            r"(?:^|;)\s*(authentication|pwd|password|uid|user id|trusted_connection)\s*=",
+            low,
         )
 
     def _connect(self):

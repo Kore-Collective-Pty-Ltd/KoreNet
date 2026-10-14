@@ -43,7 +43,7 @@ env:
     value: teams-approval-integration
   - name: ApprovalsConsumer__RequireLickSignature
     value: "true"
-  - name: POSTGRES_CONNECTION_STRING
+  - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: teams-approval-integration-secrets

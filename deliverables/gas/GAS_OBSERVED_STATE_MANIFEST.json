@@ -1,30 +1,30 @@
 {
-  "auditEvents": 0,
+  "auditEvents": 38,
   "eventing": {
-    "configured": false,
-    "dispatcherRunning": false,
+    "configured": true,
+    "dispatcherRunning": true,
     "lastDispatchAt": null,
     "lastError": null,
     "pendingOutbox": 0
   },
-  "genesis": "GENESIS_DISCOVERY",
+  "genesis": "GENESIS_ACTIVATED",
   "integrations": {
-    "evidenceDirConfigured": false,
-    "korechainRpc": false
+    "evidenceDirConfigured": true,
+    "korechainRpc": true
   },
   "manifestId": "GAS_OBSERVED_STATE_MANIFEST",
-  "observedAtUtc": "2026-10-13T22:40:18.779856+00:00",
+  "observedAtUtc": "2026-10-14T06:05:04.303936+00:00",
   "persistence": {
-    "backend": "volatile",
-    "configured": false,
-    "durable": false,
+    "backend": "mssql",
+    "configured": true,
+    "durable": true,
     "reachable": true
   },
   "security": {
-    "authEnforced": false,
+    "authEnforced": true,
     "certSigningKey": true,
-    "jwtKeyProvisioned": false,
+    "jwtKeyProvisioned": true,
     "receiptSigningKey": true
   },
-  "sha256": "853c66672100582b9f475bd300ccef8649d334dbb2f5e6e72f9945f736c14056"
+  "sha256": "68ed72db561a8660afd675a87865fb24fb379fc9b985aee52f9fb61a58312896"
 }

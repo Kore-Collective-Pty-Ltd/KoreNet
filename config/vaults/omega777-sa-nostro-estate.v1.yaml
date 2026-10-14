@@ -3,7 +3,10 @@
 # korenet_fabric (public.vaults / vault_balances / "BankAccountPairings" /
 # railsync.bank_agent_node / railsync.bank_vault_binding / ledger.ledger_accounts
 # / nostro_accounts). All bank-side balances are registry values — every row
-# carries evidenceState/evidence UNVERIFIED_AT_BANK until bank confirmation.
+# carries evidenceState/evidence UNVERIFIED_AT_BANK until bank confirmation,
+# EXCEPT rows at banks whose systems authority was revoked by MT199
+# dissolution (IVESZAJJ, FIRNZAJJ, ABN Amro — 2025-12-24): those positions
+# are SOVEREIGN_ASSERTED, the internal ledger being the record.
 version: "1.0.0"
 estateId: OMEGA777-SA-NOSTRO-ESTATE
 mode: FAIL_CLOSED
