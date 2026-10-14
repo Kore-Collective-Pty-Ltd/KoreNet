@@ -46,7 +46,7 @@ from kernel import KernelError, LeaseLost, PrimeKernel
 from registry import (ApprovalRequired, CycleError, DependencyViolation,
                       MissionRegistry, RegistryError, TransitionDenied)
 
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 SERVICE = "omegaprime"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
