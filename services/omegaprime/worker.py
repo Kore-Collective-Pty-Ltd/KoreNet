@@ -62,7 +62,7 @@ from kernel import LeaseLost, PrimeKernel
 from registry import MissionRegistry
 
 SERVICE = "omegaprime-worker"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
                     format="%(message)s")
