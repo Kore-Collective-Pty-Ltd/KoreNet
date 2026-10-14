@@ -845,6 +845,9 @@ class _AsyncSqlConn:
             raise _retranslate_error(exc)
 
     async def executemany(self, sql: str, rows) -> None:
+        rows = list(rows)
+        if not rows:
+            return
         sql_t, _ = self._tsql(sql, ())
 
         def _do():
