@@ -2650,39 +2650,41 @@ os.makedirs(_PACKS_DIR, exist_ok=True)
 os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
-def _pg_registry_enabled() -> bool:
-    """True when the shared Postgres dashboard DB is the registry source of truth.
+def _sql_registry_enabled() -> bool:
+    """True when the shared Azure SQL database is the registry source of truth.
 
-    Enabled whenever ``KORENET_PG_CONNECTION_STRING`` is configured, unless
-    explicitly disabled with ``KORENET_NCD_PG_REGISTRY=0``. When enabled, every
-    NCD pod reads/writes the single shared Postgres DB instead of its per-pod
+    Enabled whenever the standard KoreNet SQL connection is configured, unless
+    explicitly disabled with ``KORENET_NCD_SQL_REGISTRY=0``. When enabled, every
+    NCD pod reads/writes the single shared SQL database instead of its per-pod
     PVC ``ncd_registry.json``.
     """
+    from korenet_infrastructure.persistence import ncd_dashboard_store
     from korenet_infrastructure.persistence import ncd_event_outbox
 
-    configured = os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() != "0" and bool(
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    configured = (
+        os.environ.get("KORENET_NCD_SQL_REGISTRY", "").strip() != "0"
+        and ncd_dashboard_store.sql_enabled()
     )
     if ncd_event_outbox.enabled() and not configured:
-        raise RuntimeError("NCD outbox requires the authoritative PostgreSQL registry")
+        raise RuntimeError("NCD outbox requires the authoritative Azure SQL registry")
     return configured
 
 
 def _load_registry() -> list:
     """Load the instrument registry.
 
-    Postgres (shared dashboard DB) is authoritative when configured; otherwise
-    the legacy PVC file is used. On a Postgres read failure we RAISE rather than
+    Azure SQL (shared dashboard DB) is authoritative when configured; otherwise
+    the legacy PVC file is used. On a SQL read failure we RAISE rather than
     return an empty list — an empty list would look like total data loss and, on
     a subsequent ``_save_registry``, would prune every instrument.
     """
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         try:
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             docs = ncd_dashboard_store.load_registry()
-            # One-time safe cutover: if Postgres is empty but the legacy PVC
-            # file still holds instruments, seed PG from the file so enabling
+            # One-time safe cutover: if Azure SQL is empty but the legacy PVC
+            # file still holds instruments, seed SQL from the file so enabling
             # the shared DB can never present as data loss, regardless of
             # whether the explicit migration was run first. Idempotent: once PG
             # has rows this branch never fires again.
@@ -2695,7 +2697,7 @@ def _load_registry() -> list:
                         logging.info(
                             json.dumps(
                                 {
-                                    "event": "registry_pg_autoseed",
+                                    "event": "registry_sql_autoseed",
                                     "severity": "INFO",
                                     "count": len(file_docs),
                                 }
@@ -2706,7 +2708,7 @@ def _load_registry() -> list:
                     logging.error(
                         json.dumps(
                             {
-                                "event": "registry_pg_autoseed_failed",
+                                "event": "registry_sql_autoseed_failed",
                                 "severity": "MEDIUM",
                                 "error": str(seed_exc),
                             }
@@ -2717,13 +2719,13 @@ def _load_registry() -> list:
             logging.error(
                 json.dumps(
                     {
-                        "event": "registry_load_failed_pg",
+                        "event": "registry_load_failed_sql",
                         "severity": "HIGH",
                         "error": str(exc),
                     }
                 )
             )
-            raise RuntimeError(f"Registry load from Postgres failed: {exc}") from exc
+            raise RuntimeError(f"Registry load from Azure SQL failed: {exc}") from exc
     try:
         if os.path.exists(_REGISTRY_FILE):
             with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
@@ -2746,12 +2748,14 @@ def _load_registry() -> list:
 def _persist_instrument_identifiers(instrument: dict) -> None:
     """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
 
-    Fail-closed: when the PG connection string is configured, any failure to
+    Fail-closed: when the SQL connection string is configured, any failure to
     persist is raised, never silently swallowed (AGENTS.md: "Do not silently
     suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
     so this surfaces quickly instead of hanging the save.
     """
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    if not ncd_dashboard_store.pg_enabled():
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return
@@ -2815,7 +2819,7 @@ def _append_local_revision(revision: dict) -> None:
 
 
 def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         from korenet_infrastructure.persistence import ncd_dashboard_store
 
         return ncd_dashboard_store.list_instrument_revisions(ncd_id, limit=limit)
@@ -2834,7 +2838,7 @@ def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
 
 
 def _get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         from korenet_infrastructure.persistence import ncd_dashboard_store
 
         return ncd_dashboard_store.get_instrument_revision(ncd_id, revision_id)
@@ -2893,7 +2897,7 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
             if candidate is not None:
                 invalidate_stale_evidence_mapping(candidate)
 
-        if _pg_registry_enabled():
+        if _sql_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             if allow_bulk:
@@ -3029,7 +3033,7 @@ def _save_single_instrument_update(
         )
         validation["evidenceMappingInvalidated"] = mapping_invalidated
         revision = _new_revision(target_before, operation, actor)
-        if _pg_registry_enabled():
+        if _sql_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             try:
@@ -6764,7 +6768,7 @@ def _regenerate_pack_for_download(safe_filename):
     """Self-heal for the multi-replica split.
 
     Packs live on the per-pod ReadWriteOnce disk of whichever replica generated
-    them, but the instrument registry is shared (PostgreSQL). When a download
+    them, but the instrument registry is shared (Azure SQL). When a download
     request lands on a replica that does not hold the file locally it would
     otherwise 404 with a JSON body — which the browser surfaces as a "JSON
     error". Instead, look the owning instrument up in the shared registry and
