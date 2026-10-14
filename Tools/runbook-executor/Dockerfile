@@ -87,7 +87,7 @@ COPY Tools/runbook-executor/runtime/python-package/services-init.py ./korenet_in
 COPY korenet_infrastructure/services/scaffold_persistence.py ./korenet_infrastructure/services/scaffold_persistence.py
 COPY korenet_infrastructure/services/scaffold_redis_cache.py ./korenet_infrastructure/services/scaffold_redis_cache.py
 COPY korenet_infrastructure/persistence/__init__.py ./korenet_infrastructure/persistence/__init__.py
-COPY korenet_infrastructure/persistence/pg_database.py ./korenet_infrastructure/persistence/pg_database.py
+COPY korenet_infrastructure/persistence/sql_database.py ./korenet_infrastructure/persistence/sql_database.py
 COPY korenet_infrastructure/persistence/sync_ledger_schema.py ./korenet_infrastructure/persistence/sync_ledger_schema.py
 COPY Tools/runbook-executor/runtime/python-package/middleware-init.py ./korenet_infrastructure/middleware/__init__.py
 COPY korenet_infrastructure/middleware/event_bus_singleton.py ./korenet_infrastructure/middleware/event_bus_singleton.py
