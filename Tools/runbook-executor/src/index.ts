@@ -276,6 +276,8 @@ import {
   dispatchPortalDeploymentRolloutRunbookAsync,
   KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID,
   KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID,
+  OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
+  OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID,
 } from './portalDeploymentRolloutRunbook';
 import {
   dispatchInwardIngestorRolloutRunbook,
@@ -5329,6 +5331,66 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/crm-portal container crm-portal, accepts only immutable ACR digests with separate source-commit evidence, verifies public health, performs an anti-reversion image check, and restores the exact verified live digest after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID,
+    title: 'OmegaPrime API Deployment Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGAPRIME_API_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-omegaprime-api-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/omegaprime container omegaprime, accepts only immutable ACR digests with separate source-commit evidence, verifies the in-cluster health endpoint plus the KUAO capabilities surface, performs an anti-reversion image check, and restores the approved rollback reference after any post-mutation failure. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
+  },
+  {
+    runbookId: OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID,
+    title: 'OmegaPrime Worker Deployment Rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_OMEGAPRIME_WORKER_ROLLOUT_001', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-kubernetes-deployment-rollout',
+    requiredParams: [
+      'namespace',
+      'deployment',
+      'container',
+      'image',
+      'sourceCommit',
+      'rollbackImage',
+      'rollbackOnFailure',
+      'verificationUrls',
+      'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'dry_run'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/rb-omegaprime-worker-rollout-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to src/portalDeploymentRolloutRunbook.ts. Restricts mutation to default/omegaprime-worker container worker, accepts only immutable ACR digests with separate source-commit evidence, attests Ready-pod image digests, waits for rollout completion with anti-reversion verification, and restores the approved rollback reference after any post-mutation failure. The worker exposes no HTTP surface; liveness evidence is MSSQL-leased heartbeats in prime.Workers. PNR Armed, exact confirmation, RS256 authority approval, execution intent, change-freeze, audit EventBus, and HIGH-severity Teams gates remain mandatory.',
   },
   {
     runbookId: MICROSOFT_FABRIC_MSSQL_ROLLOUT_RUNBOOK_ID,
@@ -13314,6 +13376,8 @@ function createMcpServer(): McpServer {
       runbookId === CRM_PORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KCM2_CARDPORTAL_ROLLOUT_RUNBOOK_ID
       || runbookId === KORETRADEX_PLATFORM_ROLLOUT_RUNBOOK_ID
+      || runbookId === OMEGAPRIME_API_ROLLOUT_RUNBOOK_ID
+      || runbookId === OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID
     ) {
       const dispatched = await dispatchPortalDeploymentRolloutRunbookAsync(corrId, runbookId, parameters);
       result = {
