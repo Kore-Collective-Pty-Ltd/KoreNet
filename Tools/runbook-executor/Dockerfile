@@ -38,7 +38,7 @@ COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
 COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
-COPY Tools/runbook-executor/runtime/executor-persistence.sql ./runtime/executor-persistence.sql
+COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
 COPY Tools/runbook-executor/ledger-freeze.sql ./ledger-freeze.sql
 COPY config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml ./config/runbooks/RB-LEDGER-FREEZE-SCHEMA-MIGRATE-001.yaml
 COPY config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml ./config/runbooks/RB-FABRICDB-ORCHESTRATION-001.yaml
