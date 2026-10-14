@@ -37,7 +37,6 @@ from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
 from pydantic import BaseModel, Field
 
-import capabilities as capmod
 import db as dbmod
 import models
 import store as storemod
@@ -46,7 +45,7 @@ from kernel import KernelError, LeaseLost, PrimeKernel
 from registry import (ApprovalRequired, CycleError, DependencyViolation,
                       MissionRegistry, RegistryError, TransitionDenied)
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 SERVICE = "omegaprime"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
@@ -238,46 +237,6 @@ def audit(missionId: Optional[str] = None,
     return {"audit": _call(_registry.audit_trail, missionId, correlationId)}
 
 
-# ---------------------------------------------------- KUAO capability surface
-#
-# §4.2 agent capability registry + §4.3 matching + §3 learning feedback.
-# Writes are audited; a capability row describes eligibility, not authority.
-
-
-@app.get("/api/v1/capabilities")
-def list_capabilities(status: Optional[str] = None,
-                      workType: Optional[str] = None) -> Dict[str, Any]:
-    return {"capabilities": _call(_store.list_capabilities, status, workType)}
-
-
-@app.post("/api/v1/capabilities", status_code=201)
-def upsert_capability(req: models.CapabilityUpsertRequest) -> Dict[str, Any]:
-    return {"capability": _call(_registry.upsert_capability, req)}
-
-
-@app.get("/api/v1/capabilities/match")
-def match_capabilities(workType: Optional[str] = None,
-                       tags: Optional[str] = None,
-                       kind: Optional[str] = None,
-                       minAutonomy: Optional[str] = None) -> Dict[str, Any]:
-    tag_list = [t for t in (tags or "").split(",") if t]
-    return {"candidates": _call(capmod.match_candidates, _store, workType,
-                                tag_list, minAutonomy, kind)}
-
-
-@app.get("/api/v1/missions/{mission_id}/outcomes")
-def list_outcomes(mission_id: str,
-                  agentId: Optional[str] = None) -> Dict[str, Any]:
-    _call(_registry.get, mission_id)
-    return {"outcomes": _call(_store.list_outcomes, mission_id, agentId)}
-
-
-@app.post("/api/v1/missions/{mission_id}/outcomes", status_code=201)
-def record_outcome(mission_id: str,
-                   req: models.OutcomeRecordRequest) -> Dict[str, Any]:
-    return {"outcomes": _call(_registry.record_outcome, mission_id, req)}
-
-
 # --------------------------------------------------------------------- kernel
 
 
@@ -366,3 +325,35 @@ def worker_heartbeat(worker_id: str) -> Dict[str, Any]:
 @app.get("/api/v1/kernel/workers")
 def list_workers() -> Dict[str, Any]:
     return {"workers": _call(_kernel.list_workers)}
+
+
+# ------------------------------------------------- agent registry (KUAO)
+
+
+@app.post("/api/v1/agents", status_code=201)
+def register_agent(req: models.AgentRegisterRequest) -> Dict[str, Any]:
+    return _call(_registry.register_agent, req)
+
+
+@app.get("/api/v1/agents")
+def list_agents(status: Optional[str] = None) -> Dict[str, Any]:
+    return {"agents": _call(_registry.list_agents, status)}
+
+
+@app.get("/api/v1/agents/{agent_id}")
+def get_agent(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.get_agent, agent_id)
+
+
+# ----------------------------------------------------- approval inbox
+
+
+@app.get("/api/v1/approvals/inbox")
+def approval_inbox() -> Dict[str, Any]:
+    return {"inbox": _call(_registry.approval_inbox)}
+
+
+@app.post("/api/v1/approvals/{mission_id}/grant")
+def grant_approval(mission_id: str,
+                   req: models.ApprovalGrantRequest) -> Dict[str, Any]:
+    return _call(_registry.grant_approval, mission_id, req)
