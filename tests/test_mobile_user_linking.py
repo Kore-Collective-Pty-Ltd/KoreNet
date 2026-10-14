@@ -7,7 +7,7 @@ Covers the provisioning contract in korenet_infrastructure/services/auth.py:
 - token claims carry principal_type / linked_sub / tenant_id
 - account expiry is enforced at login and refresh
 - revocation records revoked_at and blocks auth
-- auth user records persist and reload via KoreNetPGDatabase
+- auth user records persist and reload via KoreNetSqlDatabase
 """
 
 import json
@@ -22,7 +22,7 @@ from korenet_infrastructure.services.auth import (
     Permission,
     Role,
 )
-from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
 
 @pytest.fixture()
@@ -193,8 +193,8 @@ def test_user_record_round_trip(engine, system_user):
 
 
 def test_auth_persistence_round_trip(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test")
-    assert not db._pg_available  # volatile store in test env
+    db = KoreNetSqlDatabase(database="korenet_auth_test")
+    assert not db._sql_available  # volatile store in test env
     engine1 = KoreNetAuth(secret_key="s", database=db)
     engine1.create_user(
         username="persist-sys",
@@ -234,7 +234,7 @@ def test_tokens_carry_issuer_and_audience(engine, system_user):
 
 
 def test_refresh_token_survives_restart(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test_rt")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_rt")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="rt-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -253,7 +253,7 @@ def test_refresh_token_survives_restart(system_user):
 
 
 def test_revoked_refresh_stays_revoked_across_replicas(system_user):
-    db = KoreNetPGDatabase(database="korenet_auth_test_rv")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_rv")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="rv-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -304,7 +304,7 @@ def test_logout_revokes_access_and_refresh(engine, system_user):
 
 def test_logout_revocation_converges_across_workers():
     # A revocation on one worker must reach another via persisted auth_tokens.
-    db = KoreNetPGDatabase(database="korenet_auth_test_logout")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_logout")
     engine1 = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine1.create_user(
         username="lo2-sys", password="p", role=Role.OPERATOR, principal_type="system"
@@ -393,7 +393,7 @@ def test_device_enrolment_rejects_inactive_user(engine, system_user):
 
 
 def test_push_registration_dedupes_and_persists():
-    db = KoreNetPGDatabase(database="korenet_auth_test_push")
+    db = KoreNetSqlDatabase(database="korenet_auth_test_push")
     engine = KoreNetAuth(secret_key="s", database=db)
     sys_user = engine.create_user(
         username="push-sys", password="p", role=Role.OPERATOR,
