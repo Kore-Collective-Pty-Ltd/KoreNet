@@ -537,6 +537,7 @@ Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/fleet/universal-validator-regional-allocation.omegafinal.json"
 Copy-RepoPath "config/fleet/universal-core-regional-allocation.omegafinal.json"
 Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "db/azure-sql/030_bridge_arena_ledgerlive.sql"
 Copy-RepoPath "services/continental-bridge/k8s.yaml"
 Copy-RepoPath "services/arena/k8s.yaml"
