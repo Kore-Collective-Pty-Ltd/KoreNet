@@ -42,7 +42,7 @@ const RPC = IS_KORECHAIN
 const DEFAULTS = IS_KORECHAIN
   ? {
       // Onchain-verified live deployment, chain 7777 (deployments/korechain-live-verified-20261011.json)
-      m1: process.env.M1_TOKEN || "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+      m1: "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
       ml: process.env.M1_MONETARY_LAYER || "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79",
       reserves: process.env.M1_RESERVE_REGISTRY || "0xdD83410759485F0890D5F8b82093ae69700f69CE",
     }
