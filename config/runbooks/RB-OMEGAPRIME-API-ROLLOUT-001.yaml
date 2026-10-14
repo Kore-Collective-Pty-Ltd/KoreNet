@@ -46,7 +46,7 @@ parameters:
     required: true
     exact:
       - http://omegaprime.default.svc.cluster.local/health
-      - http://omegaprime.default.svc.cluster.local/api/v1/capabilities
+      - http://omegaprime.default.svc.cluster.local/api/v1/agents
   executionIntentObject:
     required: true
     type: object
@@ -63,10 +63,10 @@ execution:
     - verify the immutable target digest before and after in-cluster checks
   verification:
     health: status=healthy, service=omegaprime, durable=true, mssqlConnected=true
-    capabilities: response is a JSON object containing a capabilities array (proves the KUAO surface shipped in the image)
+    agents: response is a JSON object containing an agents array (proves the KUAO agent-registry surface shipped in the image)
   rollback:
     automatic: true
-    trigger: any rollout, image, health, capabilities, or anti-reversion failure after mutation
+    trigger: any rollout, image, health, agents-surface, or anti-reversion failure after mutation
     action: restore the exact rollbackImage reference without changing environment or identity settings, then verify rollback completion
 
 audit:
