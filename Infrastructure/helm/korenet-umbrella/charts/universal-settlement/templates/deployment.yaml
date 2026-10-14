@@ -166,6 +166,11 @@ spec:
                   optional: true
             - name: SwiftGpi__ApiUrl
               value: "https://api.swift.com/swift-apitracker-frontend/v1"
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: ConnectionStrings__FabricSqlDb
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

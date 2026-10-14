@@ -875,17 +875,21 @@ def _svc_base():
 
 
 def _svc_post(path, body=None):
+    return _svc_req("POST", path, body)
+
+
+def _svc_req(method, path, body=None):
     import urllib.error
     import urllib.request
 
     req = urllib.request.Request(
         f"{_svc_base()}{path}",
-        data=json.dumps(body or {}).encode(),
+        data=json.dumps(body).encode() if body is not None else None,
         headers={
             "Content-Type": "application/json",
             "Authorization": f"Bearer {_dispatch_jwt()}",
         },
-        method="POST",
+        method=method,
     )
     try:
         with urllib.request.urlopen(req, timeout=120) as resp:
@@ -922,16 +926,32 @@ def action_api():
             _save_state(s)
         return jsonify({"ok": True, "result": "flagged for removal", "state": s})
 
-    if act in ("resync", "force_ack", "cancel"):
+    if act in ("resync", "kip_resync", "force_ack", "cancel"):
         uetr = item.get("uetr") or ""
         kore = item.get("koreId") or item.get("kore_id") or uetr or str(item.get("instruction_pk") or "")
         rail = item.get("rail") or "SWIFT"
         if act == "resync":
+            try:
+                res = _svc_req("GET", f"/api/v1/railsync/uetr/{uetr}/tracker")
+            except Exception as e:
+                return jsonify({"ok": False, "stage": act, "result": f"tracker poll failed: {e}"}), 502
+            s = _state()
+            s["dispatches"].append(
+                {
+                    "payee": item.get("payee") or kore,
+                    "runbook": "op:tracker-poll",
+                    "at": datetime.now(timezone.utc).isoformat(),
+                    "exit": res["httpStatus"],
+                }
+            )
+            _save_state(s)
+            return jsonify({"ok": res["httpStatus"] in (200, 201, 202), "exit": res["httpStatus"], "stdout": res["body"]})
+        if act == "kip_resync":
             path, body = "/api/v1/resync/force-resync", {
                 "koreId": kore,
                 "uetr": uetr,
                 "settlementRail": rail,
-                "reason": item.get("reason") or "operator resync via approved-payments dashboard",
+                "reason": item.get("reason") or "operator KIP resync via approved-payments dashboard",
             }
         elif act == "force_ack":
             path, body = "/api/v1/acknowledgment/force-ack", {
@@ -1251,7 +1271,8 @@ function actBtn(r){
     out+=`<button class="btn sm" onclick="event.stopPropagation();act('${pk}',this)">${lbl}</button>`;
   }
   if(r.uetr){
-    out+=`<button class="btn sm ghost" title="re-pull rail/bank state" onclick="event.stopPropagation();actOp('resync','${pk}',this)">resync</button>`
+    out+=`<button class="btn sm ghost" title="re-pull rail/bank tracker state" onclick="event.stopPropagation();actOp('resync','${pk}',this)">resync</button>`
+       +`<button class="btn sm ghost" title="rebuild KIP evidence pack (settled tx only)" onclick="event.stopPropagation();actOp('kip_resync','${pk}',this)">kip&nbsp;resync</button>`
        +`<button class="btn sm ghost" title="force ACK after pre-ack" onclick="event.stopPropagation();actOp('force_ack','${pk}',this)">force&nbsp;ack</button>`;
   }
   out+=`<button class="btn sm danger" title="cancel instruction" onclick="event.stopPropagation();actOp('cancel','${pk}',this)">cancel</button>`;
