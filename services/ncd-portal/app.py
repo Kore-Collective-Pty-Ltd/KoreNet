@@ -2658,8 +2658,7 @@ def _sql_registry_enabled() -> bool:
     NCD pod reads/writes the single shared SQL database instead of its per-pod
     PVC ``ncd_registry.json``.
     """
-    from korenet_infrastructure.persistence import ncd_dashboard_store
-    from korenet_infrastructure.persistence import ncd_event_outbox
+    from korenet_infrastructure.persistence import ncd_dashboard_store, ncd_event_outbox
 
     configured = (
         os.environ.get("KORENET_NCD_SQL_REGISTRY", "").strip() != "0"
