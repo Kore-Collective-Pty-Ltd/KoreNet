@@ -299,6 +299,17 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-korevaults-rollout.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-mtls-trust-bundle-rotate.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-default-korenet-api-rollout.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegaprime-rollout.yaml
+          for target in deployments.apps/omegaprime deployments.apps/omegaprime-worker; do
+            for verb in get watch patch; do
+              test "$(kubectl auth can-i "${verb}" "${target}" \
+                --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+                -n default)" = "yes"
+            done
+          done
+          test "$(kubectl auth can-i list pods \
+            --as=system:serviceaccount:${NAMESPACE}:mcp-runbook-executor-sa \
+            -n default)" = "yes"
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-omegafinal-product-fabric-consumers.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-infrastructure-events-teams-dispatcher.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-koreoracle-repair.yaml
@@ -969,6 +980,16 @@ jobs:
                 wildcardTls.implementationStatus !== 'READY'
               ) {
                 throw new Error('Wildcard TLS refresh runbook contract is invalid');
+              }
+              for (const runbookId of ['RB-OMEGAPRIME-API-ROLLOUT-001', 'RB-OMEGAPRIME-WORKER-ROLLOUT-001']) {
+                const runbook = body.runbooks?.find((entry) => entry.runbookId === runbookId);
+                if (!runbook) throw new Error(`${runbookId} is not registered`);
+                if (runbook.executable !== true || runbook.movesMoney !== false) {
+                  throw new Error(`${runbookId} rollout contract is invalid`);
+                }
+                if (runbook.executionPath !== 'in-process-kubernetes-deployment-rollout') {
+                  throw new Error(`${runbookId} is not bound to the deployment-rollout handler`);
+                }
               }
               const requiredSaBankRunbooks = [
                 'RB-SA-BANK-EDGE-IMAGES-BUILD-001',
