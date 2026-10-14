@@ -53,6 +53,30 @@ def _j(v: Any) -> Optional[str]:
     return json.dumps(v) if v is not None else None
 
 
+def score_agents(agents: List[Dict[str, Any]], tags: List[str],
+                 risk_classification: str) -> List[Dict[str, Any]]:
+    """Rank ACTIVE agents whose MaxRisk ceiling covers the mission risk.
+    Score = capability-tag overlap. When tags are supplied an agent needs at
+    least one overlapping tag to qualify — delegation must never route work
+    to an agent on a zero-capability guess."""
+    mission_rank = models.RISK_RANK.get(risk_classification, 0)
+    wanted = set(tags or [])
+    scored = []
+    for a in agents:
+        if a.get("status") != "ACTIVE":
+            continue
+        ceiling = models.RISK_RANK.get(a.get("maxRisk", "LOW"), 0)
+        if ceiling < mission_rank:
+            continue
+        agent_tags = set(a.get("capabilityTags") or [])
+        score = len(wanted & agent_tags)
+        if wanted and score == 0:
+            continue
+        scored.append((score, a))
+    scored.sort(key=lambda t: (-t[0], t[1].get("lastSeenAt") or ""))
+    return [dict(a) for _, a in scored]
+
+
 # ============================================================================
 # In-memory backend
 # ============================================================================
@@ -75,7 +99,7 @@ class MemoryStore:
         self.checkpoints: Dict[str, List[Dict[str, Any]]] = {}
         self.dead_letters: List[Dict[str, Any]] = []
         self.audit: List[Dict[str, Any]] = []
-        self.capabilities: Dict[str, Dict[str, Any]] = {}
+        self.agents: Dict[str, Dict[str, Any]] = {}
         self.outcomes: List[Dict[str, Any]] = []
         self._seq = 0
 
@@ -569,65 +593,77 @@ class MemoryStore:
                     and (correlation_id is None
                          or a["correlationId"] == correlation_id)]
 
-    # ------------------------------------------------- capabilities (§4.2 KUAO)
+    # ---------------------------------------------------------------- agents
 
-    def upsert_capability(self, rec: Dict[str, Any]) -> Dict[str, Any]:
+    def upsert_agent(self, rec: Dict[str, Any]) -> Dict[str, Any]:
         with self._lock:
+            aid = rec["agentId"]
             now = _iso(_now())
-            c = self.capabilities.get(rec["agentId"], {})
-            c.update({
-                "agentId": rec["agentId"],
-                "displayName": rec.get("displayName") or rec["agentId"],
-                "agentKind": rec.get("agentKind", "fleet-agent"),
-                "skills": rec.get("skills") or [],
-                "workTypes": rec.get("workTypes") or [],
-                "maxAutonomy": rec.get("maxAutonomy", "A2"),
-                "jurisdiction": rec.get("jurisdiction"),
-                "permissions": rec.get("permissions"),
-                "status": rec.get("status", "ACTIVE"),
-                "updatedAt": now,
-            })
-            c.setdefault("registeredAt", now)
-            self.capabilities[rec["agentId"]] = c
-            return dict(c)
+            a = self.agents.get(aid)
+            if a is None:
+                a = {
+                    "agentId": aid, "displayName": rec["displayName"],
+                    "agentKind": rec.get("agentKind", "fleet"),
+                    "capabilityTags": list(rec.get("capabilityTags") or []),
+                    "authorityTier": rec.get("authorityTier", "operator"),
+                    "maxRisk": rec.get("maxRisk", "LOW"),
+                    "endpoint": rec.get("endpoint"),
+                    "policyVersion": rec.get("policyVersion"),
+                    "status": rec.get("status", "ACTIVE"),
+                    "version": 1, "registeredAt": now, "lastSeenAt": now,
+                    "updatedAt": now,
+                }
+                self.agents[aid] = a
+            else:
+                a.update({
+                    "displayName": rec["displayName"],
+                    "agentKind": rec.get("agentKind", a["agentKind"]),
+                    "capabilityTags": list(rec.get("capabilityTags")
+                                           or a["capabilityTags"]),
+                    "authorityTier": rec.get("authorityTier",
+                                             a["authorityTier"]),
+                    "maxRisk": rec.get("maxRisk", a["maxRisk"]),
+                    "endpoint": rec.get("endpoint", a["endpoint"]),
+                    "policyVersion": rec.get("policyVersion",
+                                             a["policyVersion"]),
+                    "status": rec.get("status", a["status"]),
+                    "version": a["version"] + 1, "updatedAt": now,
+                })
+            return dict(a)
 
-    def get_capability(self, agent_id: str) -> Optional[Dict[str, Any]]:
+    def get_agent(self, agent_id: str) -> Optional[Dict[str, Any]]:
         with self._lock:
-            c = self.capabilities.get(agent_id)
-            return dict(c) if c else None
+            a = self.agents.get(agent_id)
+            return dict(a) if a else None
 
-    def list_capabilities(self, status: Optional[str] = None,
-                          work_type: Optional[str] = None
-                          ) -> List[Dict[str, Any]]:
+    def list_agents(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
         with self._lock:
-            return [dict(c) for c in self.capabilities.values()
-                    if (status is None or c["status"] == status)
-                    and (work_type is None or work_type in c["workTypes"]
-                         or work_type in c["skills"])]
+            return [dict(a) for a in self.agents.values()
+                    if status is None or a["status"] == status]
 
-    # ---------------------------------------------- mission outcomes (§3 learn)
+    def match_agents(self, tags: List[str],
+                     risk_classification: str) -> List[Dict[str, Any]]:
+        with self._lock:
+            return score_agents(list(self.agents.values()), tags,
+                                risk_classification)
 
-    def append_outcome(self, mission_id: str, outcome: str,
-                       score: Optional[float], metrics: Optional[Dict[str, Any]],
-                       agent_id: Optional[str], recorded_by: str,
+    # -------------------------------------------------------------- outcomes
+
+    def append_outcome(self, mission_id: str, kind: str,
+                       scores: Dict[str, Any],
                        correlation_id: str) -> None:
         with self._lock:
-            if mission_id not in self.missions:
-                raise MissionNotFoundError(mission_id)
             self.outcomes.append({
                 "outcomeId": self._next(), "missionId": mission_id,
-                "outcome": outcome, "score": score,
-                "metricsJson": metrics, "agentId": agent_id,
-                "recordedBy": recorded_by, "correlationId": correlation_id,
+                "outcomeKind": kind, "scores": scores,
+                "correlationId": correlation_id,
                 "recordedAt": _iso(_now()),
             })
 
-    def list_outcomes(self, mission_id: Optional[str] = None,
-                      agent_id: Optional[str] = None) -> List[Dict[str, Any]]:
+    def list_outcomes(self, mission_id: str) -> List[Dict[str, Any]]:
         with self._lock:
-            return [dict(o) for o in self.outcomes
-                    if (mission_id is None or o["missionId"] == mission_id)
-                    and (agent_id is None or o["agentId"] == agent_id)]
+            return [o for o in self.outcomes
+                    if o["missionId"] == mission_id]
 
 
 # ============================================================================
@@ -646,8 +682,7 @@ class MssqlStore:
     _JSON_COLS = {
         "Payload", "Result", "ExecutionPlan", "AcceptanceCriteria",
         "ApprovalRequirements", "ResourceLimits", "CertificationRequirements",
-        "CapabilityTags", "StateJson", "Checkpoint",
-        "Skills", "WorkTypes", "Permissions", "MetricsJson",
+        "CapabilityTags", "StateJson", "Checkpoint", "Scores",
     }
 
     def __init__(self, conn: Any) -> None:
@@ -1186,81 +1221,67 @@ class MssqlStore:
         sql += " ORDER BY AuditEventId"
         return self._q(sql, *params)
 
-    # ------------------------------------------------- capabilities (§4.2 KUAO)
+    # ---------------------------------------------------------------- agents
 
-    def upsert_capability(self, rec: Dict[str, Any]) -> Dict[str, Any]:
+    def upsert_agent(self, rec: Dict[str, Any]) -> Dict[str, Any]:
         self._x("""
-            MERGE prime.AgentCapabilities AS t
+            MERGE agents.Registry AS t
             USING (SELECT ? AS AgentId) AS s ON t.AgentId = s.AgentId
-            WHEN MATCHED THEN UPDATE SET DisplayName=?, AgentKind=?, Skills=?,
-                WorkTypes=?, MaxAutonomy=?, Jurisdiction=?, Permissions=?,
-                Status=?, UpdatedAt=SYSUTCDATETIME()
+            WHEN MATCHED THEN UPDATE SET DisplayName=?, AgentKind=?,
+                CapabilityTags=?, AuthorityTier=?, MaxRisk=?, Endpoint=?,
+                PolicyVersion=?, Version = t.Version + 1,
+                UpdatedAt=SYSUTCDATETIME()
             WHEN NOT MATCHED THEN INSERT
-                (AgentId, DisplayName, AgentKind, Skills, WorkTypes,
-                 MaxAutonomy, Jurisdiction, Permissions, Status)
-                VALUES (?,?,?,?,?,?,?,?,?);""",
+                (AgentId, DisplayName, AgentKind, CapabilityTags,
+                 AuthorityTier, MaxRisk, Endpoint, PolicyVersion, Status)
+                VALUES (?,?,?,?,?,?,?,?,?, N'ACTIVE');""",
                 rec["agentId"],
-                rec.get("displayName") or rec["agentId"],
-                rec.get("agentKind", "fleet-agent"),
-                _j(rec.get("skills") or []), _j(rec.get("workTypes") or []),
-                rec.get("maxAutonomy", "A2"), rec.get("jurisdiction"),
-                _j(rec.get("permissions")), rec.get("status", "ACTIVE"),
-                rec["agentId"], rec.get("displayName") or rec["agentId"],
-                rec.get("agentKind", "fleet-agent"),
-                _j(rec.get("skills") or []), _j(rec.get("workTypes") or []),
-                rec.get("maxAutonomy", "A2"), rec.get("jurisdiction"),
-                _j(rec.get("permissions")), rec.get("status", "ACTIVE"))
-        rows = self._q("""
-            SELECT * FROM prime.AgentCapabilities WHERE AgentId=?""",
-            rec["agentId"])
+                rec["displayName"], rec.get("agentKind", "fleet"),
+                _j(rec.get("capabilityTags") or []),
+                rec.get("authorityTier", "operator"),
+                rec.get("maxRisk", "LOW"), rec.get("endpoint"),
+                rec.get("policyVersion"),
+                rec["agentId"], rec["displayName"],
+                rec.get("agentKind", "fleet"),
+                _j(rec.get("capabilityTags") or []),
+                rec.get("authorityTier", "operator"),
+                rec.get("maxRisk", "LOW"), rec.get("endpoint"),
+                rec.get("policyVersion"))
+        rows = self._q("SELECT * FROM agents.Registry WHERE AgentId=?",
+                       rec["agentId"])
         return rows[0]
 
-    def get_capability(self, agent_id: str) -> Optional[Dict[str, Any]]:
-        rows = self._q("""
-            SELECT * FROM prime.AgentCapabilities WHERE AgentId=?""", agent_id)
+    def get_agent(self, agent_id: str) -> Optional[Dict[str, Any]]:
+        rows = self._q("SELECT * FROM agents.Registry WHERE AgentId=?",
+                       agent_id)
         return rows[0] if rows else None
 
-    def list_capabilities(self, status: Optional[str] = None,
-                          work_type: Optional[str] = None
-                          ) -> List[Dict[str, Any]]:
-        sql = "SELECT * FROM prime.AgentCapabilities WHERE 1=1"
-        params: List[Any] = []
+    def list_agents(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
         if status:
-            sql += " AND Status=?"; params.append(status)
-        sql += " ORDER BY AgentId"
-        rows = self._q(sql, *params)
-        if work_type:
-            return [c for c in rows
-                    if work_type in (c.get("workTypes") or [])
-                    or work_type in (c.get("skills") or [])]
-        return rows
+            return self._q(
+                "SELECT * FROM agents.Registry WHERE Status=?", status)
+        return self._q("SELECT * FROM agents.Registry")
 
-    # ---------------------------------------------- mission outcomes (§3 learn)
+    def match_agents(self, tags: List[str],
+                     risk_classification: str) -> List[Dict[str, Any]]:
+        return score_agents(self.list_agents(status="ACTIVE"), tags,
+                            risk_classification)
 
-    def append_outcome(self, mission_id: str, outcome: str,
-                       score: Optional[float], metrics: Optional[Dict[str, Any]],
-                       agent_id: Optional[str], recorded_by: str,
+    # -------------------------------------------------------------- outcomes
+
+    def append_outcome(self, mission_id: str, kind: str,
+                       scores: Dict[str, Any],
                        correlation_id: str) -> None:
-        if self.get_mission(mission_id) is None:
-            raise MissionNotFoundError(mission_id)
         self._x("""
-            INSERT INTO prime.MissionOutcomes
-                (MissionId, Outcome, Score, MetricsJson, AgentId, RecordedBy,
-                 CorrelationId)
-            VALUES (?,?,?,?,?,?,?)""",
-                mission_id, outcome, score, _j(metrics), agent_id,
-                recorded_by, correlation_id)
+            INSERT INTO agents.Outcomes
+                (MissionId, OutcomeKind, Scores, CorrelationId)
+            VALUES (?,?,?,?)""",
+                mission_id, kind, _j(scores), correlation_id)
 
-    def list_outcomes(self, mission_id: Optional[str] = None,
-                      agent_id: Optional[str] = None) -> List[Dict[str, Any]]:
-        sql = "SELECT * FROM prime.MissionOutcomes WHERE 1=1"
-        params: List[Any] = []
-        if mission_id:
-            sql += " AND MissionId=?"; params.append(mission_id)
-        if agent_id:
-            sql += " AND AgentId=?"; params.append(agent_id)
-        sql += " ORDER BY OutcomeId"
-        return self._q(sql, *params)
+    def list_outcomes(self, mission_id: str) -> List[Dict[str, Any]]:
+        return self._q("""
+            SELECT * FROM agents.Outcomes
+            WHERE MissionId=? ORDER BY OutcomeId""", mission_id)
 
 
 # ============================================================================

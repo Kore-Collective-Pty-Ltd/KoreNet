@@ -249,38 +249,63 @@ class MissionRegistry:
                     correlation_id: Optional[str] = None) -> List[Dict[str, Any]]:
         return self._s.list_audit(mission_id, correlation_id)
 
-    # --------------------------------------------- KUAO capabilities/outcomes
+    # ---------------------------------------------------------------- agents
 
-    def upsert_capability(self, req: "models.CapabilityUpsertRequest"
-                          ) -> Dict[str, Any]:
-        """Agent capability registry write (§4.2). Audited — a capability row
-        describes what an agent MAY be offered; it confers no authority."""
-        if req.maxAutonomy not in models.AUTONOMY_LEVELS:
+    def register_agent(self, req: "models.AgentRegisterRequest") -> Dict[str, Any]:
+        cid = self._cid(req.correlationId)
+        rec = req.model_dump(exclude={"actor", "correlationId"})
+        rec["maxRisk"] = rec["maxRisk"].upper()
+        if rec["maxRisk"] not in models.RISK_CLASSES:
             raise RegistryError(
-                f"maxAutonomy must be one of {models.AUTONOMY_LEVELS}")
-        if req.status not in ("ACTIVE", "SUSPENDED", "RETIRED"):
-            raise RegistryError("status must be ACTIVE|SUSPENDED|RETIRED")
-        cid = self._cid(req.correlationId)
-        rec = req.model_dump()
-        rec.pop("actor", None)
-        rec.pop("correlationId", None)
-        c = self._s.upsert_capability(rec)
-        self._audit("omegaprime.kuao.capability.upserted", cid, req.actor,
-                    None, {"agentId": req.agentId,
-                           "maxAutonomy": req.maxAutonomy,
-                           "skills": req.skills, "workTypes": req.workTypes})
-        return c
+                f"maxRisk must be one of {models.RISK_CLASSES}")
+        if rec["agentKind"] not in ("fleet", "worker", "external"):
+            raise RegistryError("agentKind must be fleet | worker | external")
+        a = self._s.upsert_agent(rec)
+        self._audit("omegaprime.agent.registered", cid, req.actor, None,
+                    {"agentId": req.agentId, "agentKind": rec["agentKind"],
+                     "maxRisk": rec["maxRisk"]})
+        return a
 
-    def record_outcome(self, mission_id: str,
-                       req: "models.OutcomeRecordRequest") -> List[Dict[str, Any]]:
-        """Learning-feedback write (§3). Append-only."""
-        if req.outcome not in ("PASS", "FAIL", "PARTIAL"):
-            raise RegistryError("outcome must be PASS|FAIL|PARTIAL")
-        self.get(mission_id)
-        cid = self._cid(req.correlationId)
-        self._s.append_outcome(mission_id, req.outcome, req.score,
-                               req.metrics, req.agentId, req.recordedBy, cid)
-        self._audit("omegaprime.kuao.outcome.recorded", cid, req.recordedBy,
-                    mission_id, {"outcome": req.outcome, "score": req.score,
-                                 "agentId": req.agentId})
-        return self._s.list_outcomes(mission_id=mission_id)
+    def get_agent(self, agent_id: str) -> Dict[str, Any]:
+        a = self._s.get_agent(agent_id)
+        if a is None:
+            raise RegistryError(f"agent {agent_id} not found")
+        return a
+
+    def list_agents(self, status: Optional[str] = None) -> List[Dict[str, Any]]:
+        return self._s.list_agents(status)
+
+    # --------------------------------------------------------- approval inbox
+
+    def approval_inbox(self) -> List[Dict[str, Any]]:
+        """Missions parked on a human decision, newest-waiting last. Each entry
+        carries the last history row so reviewers see what triggered it."""
+        out = []
+        for m in self._s.list_missions(status="AWAITING_APPROVAL"):
+            history = self._s.list_history(m["missionId"])
+            out.append({
+                "missionId": m["missionId"],
+                "missionName": m["missionName"],
+                "missionType": m["missionType"],
+                "riskClassification": m["riskClassification"],
+                "requestedBy": m["requestedBy"],
+                "accountableOwner": m["accountableOwner"],
+                "waitingSince": m["updatedAt"],
+                "lastTransition": history[-1] if history else None,
+                "approvals": len(self._s.list_approvals(m["missionId"])),
+            })
+        return out
+
+    def grant_approval(self, mission_id: str,
+                       req: "models.ApprovalGrantRequest") -> Dict[str, Any]:
+        """Grant the pending gate: records the approval and performs
+        AWAITING_APPROVAL -> APPROVED in one audited call."""
+        m = self.get(mission_id)
+        if m["executionStatus"] != "AWAITING_APPROVAL":
+            raise TransitionDenied(
+                f"mission {mission_id} is {m['executionStatus']}, "
+                "not awaiting approval")
+        return self.transition(mission_id, models.TransitionRequest(
+            toStatus="APPROVED", actor=req.actor, reason=req.reason,
+            approvalReference=req.approvalReference,
+            approvedBy=req.approvedBy, correlationId=req.correlationId))
