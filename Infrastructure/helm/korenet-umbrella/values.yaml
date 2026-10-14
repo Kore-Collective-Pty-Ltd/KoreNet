@@ -3780,3 +3780,5 @@ korenet-api:
       - barclays.bank.korenet.cloud
       - eib.bank.korenet.cloud
       - fidelity.bank.korenet.cloud
+native-chain-node:
+  enabled: false
