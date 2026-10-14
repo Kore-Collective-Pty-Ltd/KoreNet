@@ -8,34 +8,15 @@ sweep design requeues orphaned items and checkpoints resume mid-task.
     python worker.py --lease-seconds 120 --poll-seconds 5
 
 Work-type handlers (workType -> callable(ctx) -> result dict):
-  * diagnostics     — service/store health snapshot
-  * verify          — records a verification pass on the mission
-  * artifact        — attaches an artifact reference to the mission
-  * sleep           — step-wise sleep with checkpoints; resumes mid-way after
-                      restart (the continuity proof handler)
-  * echo            — returns the payload verbatim (smoke test)
-
-KUAO wave-002 handlers (orchestration, §3/§4):
-  * capability_sync — upsert fleet-agent capability records (§4.1/§4.2)
-  * plan            — goal decomposition: mission.ExecutionPlan.steps (or an
-                      explicit payload.steps) become idempotent child work
-                      items (§3 goal decomposition / task discovery)
-  * delegate        — capability matching: pick the best registered agent or
-                      worker for a task, assign the mission and enqueue the
-                      delegated work (§4.3 dynamic task delegation)
-  * escalate        — incident creation: INCIDENT reference + audit trail,
-                      optionally parks the mission BLOCKED (§3 incident/human
-                      escalation)
-  * verify_outcome  — outcome verification: checks a mission's work items
-                      against required workTypes and records a MissionOutcome
-                      (§3 outcome verification / learning feedback)
-  * feedback        — append a MissionOutcome learning record (§3 learning
-                      feedback / continuous optimization)
+  * diagnostics  — service/store health snapshot
+  * verify       — records a verification pass on the mission
+  * artifact     — attaches an artifact reference to the mission
+  * sleep        — step-wise sleep with checkpoints; resumes mid-way after
+                   restart (the continuity proof handler)
+  * echo         — returns the payload verbatim (smoke test)
 
 Handlers are registered in HANDLERS; fleets extend by adding entries — the
-kernel only requires the (ctx) -> dict signature. KUAO handlers never move
-money and never dispatch FINANCIAL/GOVERNANCE work — kuao.policy_gate
-fails closed and escalates instead.
+kernel only requires the (ctx) -> dict signature.
 """
 
 from __future__ import annotations
@@ -43,6 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+from datetime import datetime, timezone
 import os
 import signal
 import socket
@@ -52,17 +34,16 @@ import time
 import uuid
 from typing import Any, Callable, Dict, List, Optional
 
-import capabilities as capmod
 import db as dbmod
-import kuao as kuaomod
 import models
+import policy
 import store as storemod
 from events import EventPublisher
 from kernel import LeaseLost, PrimeKernel
-from registry import MissionRegistry
+from registry import MissionRegistry, RegistryError
 
 SERVICE = "omegaprime-worker"
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 
 logging.basicConfig(level=logging.INFO, stream=sys.stdout,
                     format="%(message)s")
@@ -113,6 +94,15 @@ class WorkContext:
             state = json.loads(state)
         return state
 
+    def publish(self, event_type: str, payload: Dict[str, Any],
+                severity: str = "MEDIUM") -> None:
+        pub = getattr(self.kernel, "_pub", None)
+        if pub is not None:
+            pub.emit(event_type, self.item["correlationId"],
+                     {"missionId": self.mission_id,
+                      "workItemId": self.work_item_id, **payload},
+                     severity=severity)
+
 
 # ------------------------------------------------------------------ handlers
 
@@ -160,159 +150,236 @@ def h_echo(ctx: WorkContext) -> Dict[str, Any]:
     return {"echo": ctx.item["payload"]}
 
 
-# ------------------------------------------------------------- KUAO handlers
+# -------------------------------------------------------------- KUAO handlers
+#
+# Directive §3 work types: plan, delegate, verify_external, escalate,
+# discover, reconcile, evaluate. Every gated action passes through the
+# external policy evaluator first — the worker never self-certifies, and a
+# policy failure escalates to AWAITING_APPROVAL rather than proceeding.
 
 
-def h_capability_sync(ctx: WorkContext) -> Dict[str, Any]:
-    """Upsert fleet-agent capability records from payload.agents (§4.1/§4.2)."""
-    agents = ctx.item["payload"].get("agents") or []
-    if not agents:
-        raise RuntimeError("capability_sync requires payload.agents[]")
-    synced = []
-    for a in agents:
-        if not a.get("agentId"):
-            raise RuntimeError("capability record missing agentId")
-        ctx.store.upsert_capability(a)
-        synced.append(a["agentId"])
-    ctx.checkpoint({"synced": synced})
-    return {"synced": len(synced), "agentIds": synced}
+def _asdict(v: Any) -> Dict[str, Any]:
+    if isinstance(v, str):
+        try:
+            return json.loads(v)
+        except Exception:
+            return {}
+    return v if isinstance(v, dict) else {}
+
+
+def _has_approval(ctx: WorkContext) -> bool:
+    return bool(ctx.store.list_approvals(ctx.mission_id))
+
+
+def _escalate(ctx: WorkContext, reason: str) -> None:
+    mission = ctx.store.get_mission(ctx.mission_id) or {}
+    status = mission.get("executionStatus")
+    if status and status not in models.TERMINAL_STATUSES \
+            and status != "AWAITING_APPROVAL":
+        try:
+            ctx.registry.transition(ctx.mission_id, models.TransitionRequest(
+                toStatus="AWAITING_APPROVAL", actor=ctx.worker_id,
+                reason=reason))
+        except RegistryError:
+            pass
+    ctx.publish("omegaprime.approval.requested",
+                {"reason": reason,
+                 "riskClassification": mission.get("riskClassification")},
+                severity="HIGH" if (mission.get("riskClassification")
+                                    in ("HIGH", "CRITICAL", "FINANCIAL",
+                                        "GOVERNANCE")) else "MEDIUM")
 
 
 def h_plan(ctx: WorkContext) -> Dict[str, Any]:
-    """Goal decomposition (§3): mission plan -> durable child work items.
-
-    Policy-gated: FINANCIAL/GOVERNANCE missions and pre-approval missions are
-    never decomposed — the handler records an INCIDENT reference and enqueues
-    an escalation instead of executing.
-    """
+    """Decompose a mission's executionPlan.steps into child missions with a
+    sequential dependency chain. Template decomposition only — the plan shape
+    is data, not freeform generation. Idempotent: deterministic child ids."""
     mission = ctx.store.get_mission(ctx.mission_id) or {}
-    gate = kuaomod.policy_gate(mission)
-    if not gate["allowed"]:
-        reason = "; ".join(gate["reasons"])
-        ctx.store.append_reference(
-            ctx.mission_id, "INCIDENT",
-            f"incident://policy-gate/{ctx.work_item_id}", reason,
-            ctx.item["correlationId"])
-        ctx.kernel.dispatch(
-            ctx.mission_id, "escalate",
-            {"severity": "HIGH", "reason": f"plan denied by policy: {reason}",
-             "gate": gate},
-            actor=ctx.worker_id,
-            idempotency_key=f"{ctx.mission_id}:policy-escalate")
-        return {"allowed": False, "gate": gate, "stepsEnqueued": 0}
-
-    steps = kuaomod.decompose_steps(
-        mission, ctx.item["payload"].get("steps"))
-    created_ids = []
-    for s in steps:
-        item, _created = ctx.kernel.dispatch(
-            ctx.mission_id, s["workType"],
-            {**s["payload"], "planStep": s["name"],
-             "requiredTags": s["requiredTags"]},
-            actor=ctx.worker_id, idempotency_key=s["idempotencyKey"],
-            priority=s["priority"])
-        created_ids.append(item["workItemId"])
-        ctx.heartbeat()
-        ctx.checkpoint({"enqueued": len(created_ids), "of": len(steps)})
-    return {"allowed": True, "gate": gate,
-            "stepsEnqueued": len(created_ids), "workItemIds": created_ids}
+    decision = policy.get_evaluator().evaluate("plan", mission, ctx.worker_id)
+    if decision.requiresApproval and not _has_approval(ctx):
+        _escalate(ctx, decision.reason)
+        return {"planned": 0, "escalated": True,
+                "decision": decision.to_dict()}
+    steps = (ctx.item["payload"].get("steps")
+             or _asdict(mission.get("executionPlan")).get("steps") or [])
+    children: List[str] = []
+    prev: Optional[str] = None
+    for i, step in enumerate(steps, 1):
+        child_id = f"{ctx.mission_id}-S{i:02d}"
+        try:
+            ctx.registry.register(models.MissionRegisterRequest(
+                missionId=child_id, programId=mission["programId"],
+                parentMissionId=ctx.mission_id,
+                missionType=step.get("missionType", mission["missionType"]),
+                missionName=step.get("missionName",
+                                     f"{mission['missionName']} — step {i}"),
+                description=step.get("description"),
+                requestedBy=ctx.worker_id,
+                accountableOwner=mission["accountableOwner"],
+                riskClassification=step.get(
+                    "riskClassification",
+                    mission.get("riskClassification", "LOW")),
+                executionPlan=step.get("executionPlan"),
+                acceptanceCriteria=step.get("acceptanceCriteria"),
+                correlationId=ctx.item["correlationId"]))
+            ctx.registry.transition(child_id, models.TransitionRequest(
+                toStatus="VALIDATED", actor=ctx.worker_id,
+                reason="plan: child mission validated",
+                correlationId=ctx.item["correlationId"]))
+        except Exception:
+            pass  # already planned — idempotent replay
+        if prev is not None:
+            try:
+                ctx.registry.add_dependency(child_id, prev, ctx.worker_id,
+                                            ctx.item["correlationId"])
+            except Exception:
+                pass
+        children.append(child_id)
+        prev = child_id
+        ctx.checkpoint({"planned": len(children), "children": children})
+    return {"planned": len(children), "children": children,
+            "decision": decision.to_dict()}
 
 
 def h_delegate(ctx: WorkContext) -> Dict[str, Any]:
-    """Dynamic task delegation (§4.3): match -> assign -> enqueue."""
-    p = ctx.item["payload"]
-    wt = p.get("workType")
-    if not wt:
-        raise RuntimeError("delegate requires payload.workType")
-    matches = capmod.match_candidates(
-        ctx.store, work_type=wt,
-        required_tags=p.get("requiredTags") or [],
-        min_autonomy=p.get("minAutonomy"), kind=p.get("kind"))
+    """Match the mission to the best ACTIVE agent in the registry, assign it
+    and advance QUEUED -> ASSIGNED (moving APPROVED -> QUEUED first when
+    needed). No capable agent, or a gated risk without a recorded approval,
+    escalates instead of guessing."""
+    mission = ctx.store.get_mission(ctx.mission_id) or {}
+    decision = policy.get_evaluator().evaluate(
+        "delegate", mission, ctx.worker_id)
+    if decision.requiresApproval and not _has_approval(ctx):
+        _escalate(ctx, decision.reason)
+        return {"delegated": False, "escalated": True,
+                "decision": decision.to_dict()}
+    tags = ctx.item["payload"].get("tags") or [mission.get("missionType")]
+    matches = ctx.store.match_agents(
+        tags, mission.get("riskClassification", "LOW"))
     if not matches:
-        return {"delegatedTo": None, "reason": "no capable candidate",
-                "workType": wt}
-    best = matches[0]
-    if best["kind"] == "agent":
-        ctx.registry.update_assignment(
-            ctx.mission_id, best["candidateId"], None, ctx.worker_id,
-            ctx.item["correlationId"])
-    child, created = ctx.kernel.dispatch(
-        ctx.mission_id, wt,
-        {**(p.get("payload") or {}), "delegatedTo": best["candidateId"],
-         "candidateKind": best["kind"]},
-        actor=ctx.worker_id,
-        idempotency_key=f"{ctx.mission_id}:delegate:{wt}:{best['candidateId']}",
-        priority=int(p.get("priority", 50)))
-    return {
-        "delegatedTo": best["candidateId"], "kind": best["kind"],
-        "score": best["score"], "childWorkItem": child["workItemId"],
-        "created": created,
-        "candidates": [{"id": c["candidateId"], "kind": c["kind"],
-                        "score": c["score"]} for c in matches[:5]],
-    }
+        _escalate(ctx, f"no ACTIVE agent matches tags {tags}")
+        return {"delegated": False, "escalated": True,
+                "reason": "no-capable-agent"}
+    agent = matches[0]
+    ctx.store.set_mission_assignee(ctx.mission_id, agent["agentId"],
+                                   mission.get("assignedFleet"))
+    status = mission.get("executionStatus")
+    for to in ((["QUEUED", "ASSIGNED"] if status == "APPROVED"
+                else ["ASSIGNED"] if status == "QUEUED" else [])):
+        ctx.registry.transition(ctx.mission_id, models.TransitionRequest(
+            toStatus=to, actor=ctx.worker_id,
+            reason=f"delegated to {agent['agentId']}",
+            correlationId=ctx.item["correlationId"]))
+    return {"delegated": True, "agentId": agent["agentId"],
+            "scoreTags": tags, "decision": decision.to_dict()}
+
+
+def h_verify_external(ctx: WorkContext) -> Dict[str, Any]:
+    """Independent outcome verification: count durable EVIDENCE refs against
+    acceptanceCriteria.minEvidenceRefs (default 1). Passes TESTING ->
+    VERIFIED or records failure — it never accepts a bare claim."""
+    mission = ctx.store.get_mission(ctx.mission_id) or {}
+    criteria = _asdict(mission.get("acceptanceCriteria"))
+    required = int(criteria.get("minEvidenceRefs", 1))
+    refs = ctx.store.list_references(ctx.mission_id, kind="EVIDENCE")
+    ok = len(refs) >= required
+    outcome = {"evidenceRefs": len(refs), "required": required,
+               "passed": ok}
+    ctx.store.append_outcome(ctx.mission_id, "verification", outcome,
+                             ctx.item["correlationId"])
+    if mission.get("executionStatus") == "TESTING":
+        ctx.registry.transition(ctx.mission_id, models.TransitionRequest(
+            toStatus="VERIFIED" if ok else "FAILED", actor=ctx.worker_id,
+            reason=("external verification passed"
+                    if ok else f"insufficient evidence "
+                               f"({len(refs)}<{required})"),
+            correlationId=ctx.item["correlationId"]))
+        outcome["transitioned"] = "VERIFIED" if ok else "FAILED"
+    return outcome
 
 
 def h_escalate(ctx: WorkContext) -> Dict[str, Any]:
-    """Incident creation / human escalation (§3). Never silent."""
-    p = ctx.item["payload"]
-    reason = p.get("reason", "escalation requested")
-    uri = p.get("incidentUri") or f"incident://{ctx.work_item_id}"
-    ctx.store.append_reference(ctx.mission_id, "INCIDENT", uri, reason,
-                               ctx.item["correlationId"])
-    ctx.kernel._audit(  # audit + canonical event envelope
-        "omegaprime.kuao.escalated", ctx.item["correlationId"], ctx.worker_id,
-        ctx.mission_id, ctx.work_item_id,
-        {"severity": p.get("severity", "HIGH"), "reason": reason,
-         "incidentRef": uri})
-    blocked = False
-    if p.get("blockMission"):
+    _escalate(ctx, ctx.item["payload"].get("reason",
+                                           "explicit escalation"))
+    return {"escalated": True}
+
+
+def h_discover(ctx: WorkContext) -> Dict[str, Any]:
+    """Read-only capability/state snapshot persisted as an EVIDENCE ref so
+    discovery results are durable and auditable, not chat output."""
+    target = ctx.item["payload"].get("target", "registry")
+    missions = ctx.store.list_missions()
+    by_status: Dict[str, int] = {}
+    for m in missions:
+        by_status[m["executionStatus"]] = \
+            by_status.get(m["executionStatus"], 0) + 1
+    snapshot = {
+        "target": target,
+        "missionsByStatus": by_status,
+        "agents": len(ctx.store.list_agents(status="ACTIVE")),
+        "workers": len(ctx.store.list_workers()),
+        "queued": len(ctx.store.list_work_items(status="QUEUED")),
+    }
+    ts = datetime.now(timezone.utc).isoformat()
+    ctx.store.append_reference(
+        ctx.mission_id, "EVIDENCE",
+        f"discovery://{target}/{ts}",
+        json.dumps(snapshot), ctx.item["correlationId"])
+    return snapshot
+
+
+def h_reconcile(ctx: WorkContext) -> Dict[str, Any]:
+    """DSM-style drift check on the mission's currentState vs desiredState.
+    LOW/MEDIUM drift enqueues a remediation child mission; anything higher
+    escalates — the kernel never silently auto-remediates elevated risk."""
+    mission = ctx.store.get_mission(ctx.mission_id) or {}
+    desired = _asdict(mission.get("desiredState"))
+    current = _asdict(mission.get("currentState"))
+    drift = {k: {"current": current.get(k), "desired": v}
+             for k, v in desired.items() if current.get(k) != v}
+    ts = datetime.now(timezone.utc).isoformat()
+    ctx.store.append_reference(
+        ctx.mission_id, "EVIDENCE", f"drift-report://{ctx.mission_id}/{ts}",
+        json.dumps(drift), ctx.item["correlationId"])
+    if not drift:
+        return {"drift": {}, "action": "none"}
+    risk = mission.get("riskClassification", "LOW")
+    if risk in ("LOW", "MEDIUM"):
+        child_id = f"{ctx.mission_id}-REMEDIATE"
         try:
-            ctx.registry.transition(ctx.mission_id, models.TransitionRequest(
-                toStatus="BLOCKED", actor=ctx.worker_id, reason=reason))
-            blocked = True
+            ctx.registry.register(models.MissionRegisterRequest(
+                missionId=child_id, programId=mission["programId"],
+                parentMissionId=ctx.mission_id,
+                missionType=mission["missionType"],
+                missionName=f"Remediate drift — {mission['missionName']}",
+                description=json.dumps(drift),
+                requestedBy=ctx.worker_id,
+                accountableOwner=mission["accountableOwner"],
+                riskClassification=risk,
+                correlationId=ctx.item["correlationId"]))
         except Exception:
-            blocked = False  # illegal transition from current state — stays put
-    return {"severity": p.get("severity", "HIGH"), "incidentRef": uri,
-            "blocked": blocked, "reason": reason}
+            pass
+        return {"drift": drift, "action": "remediation-mission",
+                "childMissionId": child_id}
+    _escalate(ctx, f"drift detected on {risk} mission; human decision required")
+    return {"drift": drift, "action": "escalated"}
 
 
-def h_verify_outcome(ctx: WorkContext) -> Dict[str, Any]:
-    """Outcome verification (§3): mission's work items vs required workTypes.
-
-    Records a MissionOutcome row — the learning-feedback input for continuous
-    optimization — then returns the verdict.
-    """
-    p = ctx.item["payload"]
-    required = p.get("requiredWorkTypes") or []
+def h_evaluate(ctx: WorkContext) -> Dict[str, Any]:
+    """Score the mission's work items and write a durable outcome row —
+    the raw material the §16 learning loop consumes in Wave-010."""
     items = ctx.store.list_work_items(mission_id=ctx.mission_id)
-    completed_types = {i["workType"] for i in items if i["status"] == "COMPLETED"}
-    missing = [wt for wt in required if wt not in completed_types]
-    dead = [i for i in items if i["status"] == "DEAD_LETTERED"]
-    if dead or any(i["status"] == "FAILED" for i in items):
-        verdict = "FAIL"
-    elif missing:
-        verdict = "PENDING"
-    else:
-        verdict = "PASS"
-    metrics = {"requiredWorkTypes": required, "missing": missing,
-               "deadLettered": len(dead), "totalItems": len(items),
-               "completedTypes": sorted(completed_types)}
-    ctx.store.append_outcome(
-        ctx.mission_id, verdict, p.get("score"), metrics,
-        ctx.worker_id, ctx.worker_id, ctx.item["correlationId"])
-    return {"verdict": verdict, **metrics}
-
-
-def h_feedback(ctx: WorkContext) -> Dict[str, Any]:
-    """Learning feedback (§3): append a MissionOutcome record."""
-    p = ctx.item["payload"]
-    outcome = p.get("outcome")
-    if outcome not in ("PASS", "FAIL", "PARTIAL"):
-        raise RuntimeError("feedback requires outcome PASS|FAIL|PARTIAL")
-    ctx.store.append_outcome(
-        ctx.mission_id, outcome, p.get("score"), p.get("metrics"),
-        p.get("agentId"), ctx.worker_id, ctx.item["correlationId"])
-    return {"recorded": True, "outcome": outcome}
+    completed = sum(1 for i in items if i["status"] == "COMPLETED")
+    failed = sum(1 for i in items if i["status"] == "DEAD_LETTERED")
+    scores = {"workItems": len(items), "completed": completed,
+              "deadLettered": failed,
+              "completionRate": round(completed / len(items), 3) if items else 0,
+              "missionStatus":
+                  (ctx.store.get_mission(ctx.mission_id) or {})
+                  .get("executionStatus")}
+    ctx.store.append_outcome(ctx.mission_id, "evaluation", scores,
+                             ctx.item["correlationId"])
+    return scores
 
 
 HANDLERS: Dict[str, Callable[[WorkContext], Dict[str, Any]]] = {
@@ -321,13 +388,13 @@ HANDLERS: Dict[str, Callable[[WorkContext], Dict[str, Any]]] = {
     "artifact": h_artifact,
     "sleep": h_sleep,
     "echo": h_echo,
-    # KUAO wave-002
-    "capability_sync": h_capability_sync,
     "plan": h_plan,
     "delegate": h_delegate,
+    "verify_external": h_verify_external,
     "escalate": h_escalate,
-    "verify_outcome": h_verify_outcome,
-    "feedback": h_feedback,
+    "discover": h_discover,
+    "reconcile": h_reconcile,
+    "evaluate": h_evaluate,
 }
 
 
