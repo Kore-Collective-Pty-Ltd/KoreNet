@@ -204,7 +204,24 @@ async function getPool(): Promise<sql.ConnectionPool> {
   }
   let config: sql.config;
   if (SQL_CONNECTION_STRING) {
-    config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
+    const connEntries: Record<string, string> = Object.fromEntries(SQL_CONNECTION_STRING.split(';').filter((p: string) => p.includes('=')).map((p: string) => { const i = p.indexOf('='); return [p.slice(0, i).trim().toLowerCase(), p.slice(i + 1).trim()]; }));
+    const connAuth = (connEntries['authentication'] ?? '').toLowerCase();
+    if (!connAuth.includes('active directory')) {
+      config = { connectionString: SQL_CONNECTION_STRING } as unknown as sql.config;
+    } else {
+      const sm = /^(?:tcp:)?([^,;]+?)(?:,(\d+))?\s*$/i.exec(connEntries['server'] ?? '');
+      config = {
+        server: sm?.[1] ?? '',
+        port: sm?.[2] ? parseInt(sm[2], 10) : 1433,
+        database: connEntries['database'] ?? '',
+        options: { encrypt: true, trustServerCertificate: false },
+        authentication: connAuth.includes('service principal')
+          ? { type: 'azure-active-directory-service-principal-secret', options: { clientId: connEntries['user id'] ?? '', clientSecret: connEntries['password'] ?? '', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
+          : connAuth.includes('password')
+            ? { type: 'azure-active-directory-password', options: { userName: connEntries['user id'] ?? '', password: connEntries['password'] ?? '', clientId: connEntries['client id'] ?? process.env['AZURE_CLIENT_ID'] ?? '04b07795-8ddb-461a-bbee-02f9e1bf7b46', tenantId: connEntries['tenant id'] ?? process.env['AZURE_TENANT_ID'] ?? '' } }
+            : { type: 'azure-active-directory-default', options: {} },
+      } as sql.config;
+    }
   } else {
     const token = await credential.getToken(SQL_AAD_SCOPE);
     if (!token?.token) throw new Error(`Failed to acquire Entra token for scope ${SQL_AAD_SCOPE}`);
