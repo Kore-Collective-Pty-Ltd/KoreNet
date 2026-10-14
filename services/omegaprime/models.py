@@ -24,6 +24,10 @@ MISSION_STATUSES = (
 TERMINAL_STATUSES = ("COMPLETED", "CANCELLED", "ROLLED_BACK")
 
 RISK_CLASSES = ("LOW", "MEDIUM", "HIGH", "CRITICAL", "FINANCIAL", "GOVERNANCE")
+# Ordering is severity: RISK_RANK[a] < RISK_RANK[b] means a is less risky.
+# An agent's MaxRisk is a ceiling — it may take missions with
+# RISK_RANK[mission risk] <= RISK_RANK[agent maxRisk].
+RISK_RANK = {r: i for i, r in enumerate(RISK_CLASSES)}
 
 MISSION_TYPES = (
     "engineering", "infrastructure", "training", "certification",
@@ -181,33 +185,28 @@ class DispatchRequest(BaseModel):
     maxAttempts: int = Field(default=5, ge=1, le=100)
 
 
-# ---------------------------------------------------------------- KUAO models
-#
-# Agent capability registry (directive §4.2) — a versioned, permission-scoped
-# inventory of what each fleet agent/worker can execute, used by KUAO for
-# capability matching and dynamic task delegation.
-
-AUTONOMY_LEVELS = ("A0", "A1", "A2", "A3", "A4", "A5")
+# ------------------------------------------------------------------ agents
 
 
-class CapabilityUpsertRequest(BaseModel):
-    agentId: str = Field(min_length=1, max_length=128)
-    displayName: Optional[str] = None
-    agentKind: str = "fleet-agent"  # fleet-agent | worker | fleet | human
-    skills: List[str] = Field(default_factory=list)
-    workTypes: List[str] = Field(default_factory=list)
-    maxAutonomy: str = "A2"          # AUTONOMY_LEVELS — policy ceiling, not a grant
-    jurisdiction: Optional[str] = None
-    permissions: Optional[Dict[str, Any]] = None
-    status: str = "ACTIVE"           # ACTIVE | SUSPENDED | RETIRED
+class AgentRegisterRequest(BaseModel):
+    agentId: str = Field(min_length=1, max_length=64)
+    displayName: str = Field(min_length=1, max_length=256)
+    agentKind: str = "fleet"  # fleet | worker | external
+    capabilityTags: List[str] = Field(default_factory=list)
+    authorityTier: str = "operator"  # observer | operator | orchestrator
+    maxRisk: str = "LOW"
+    endpoint: Optional[str] = None
+    policyVersion: Optional[str] = None
     actor: str = Field(min_length=1)
     correlationId: Optional[str] = None
 
 
-class OutcomeRecordRequest(BaseModel):
-    outcome: str = Field(min_length=1)   # PASS | FAIL | PARTIAL
-    score: Optional[float] = Field(default=None, ge=0.0, le=1.0)
-    metrics: Optional[Dict[str, Any]] = None
-    agentId: Optional[str] = None
-    recordedBy: str = Field(min_length=1)
+# --------------------------------------------------------------- approvals
+
+
+class ApprovalGrantRequest(BaseModel):
+    approvedBy: str = Field(min_length=1)
+    approvalReference: str = Field(min_length=1)
+    actor: str = Field(min_length=1)
+    reason: Optional[str] = None
     correlationId: Optional[str] = None
