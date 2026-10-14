@@ -263,17 +263,23 @@ class VolatileStore:
 
 _ENTRA_TOKEN: dict[str, Any] = {"token": None, "expires_on": 0.0}
 _ENTRA_LOCK = threading.Lock()
+_ENTRA_CREDENTIAL = None
 
 
 def _entra_attrs() -> dict[int, bytes]:
     """SQL_COPT_SS_ACCESS_TOKEN; cached until 5 min before expiry."""
+    global _ENTRA_CREDENTIAL
     with _ENTRA_LOCK:
         if _ENTRA_TOKEN["token"] is None or time.time() > _ENTRA_TOKEN["expires_on"] - 300:
             from azure.identity import DefaultAzureCredential
 
-            access = DefaultAzureCredential(
-                exclude_interactive_browser_credential=True
-            ).get_token("https://database.windows.net/.default")
+            if _ENTRA_CREDENTIAL is None:
+                _ENTRA_CREDENTIAL = DefaultAzureCredential(
+                    exclude_interactive_browser_credential=True
+                )
+            access = _ENTRA_CREDENTIAL.get_token(
+                "https://database.windows.net/.default"
+            )
             _ENTRA_TOKEN["token"] = access.token
             _ENTRA_TOKEN["expires_on"] = access.expires_on
         token = _ENTRA_TOKEN["token"]
@@ -392,11 +398,16 @@ class SqlServerStore:
             raw.close()
 
     def ping(self) -> bool:
-        try:
-            rows = self._rows("SELECT 1 AS ok")
-            return bool(rows and rows[0]["ok"] == 1)
-        except Exception:
-            return False
+        # One retry tolerates a single transient ODBC/token fault; a
+        # sustained outage still reports False on the second attempt.
+        for _ in range(2):
+            try:
+                rows = self._rows("SELECT 1 AS ok")
+                if rows and rows[0]["ok"] == 1:
+                    return True
+            except Exception:
+                time.sleep(0.5)
+        return False
 
     # -- receipts -------------------------------------------------------------
     def save_receipt(self, receipt: dict, canonical_sha: str) -> str:

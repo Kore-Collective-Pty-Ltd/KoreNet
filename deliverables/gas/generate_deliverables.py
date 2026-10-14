@@ -104,8 +104,16 @@ LIVE_URL = os.environ.get("GAS_LIVE_URL", "").rstrip("/")
 
 def _live(path: str):
     import urllib.request
+    import time
     req = urllib.request.Request(LIVE_URL + path)
-    return json.loads(urllib.request.urlopen(req, timeout=15).read())
+    last = None
+    for _ in range(3):
+        try:
+            return json.loads(urllib.request.urlopen(req, timeout=60).read())
+        except Exception as exc:  # noqa: BLE001 — retry transient PF drops
+            last = exc
+            time.sleep(2)
+    raise last
 
 
 def _register():

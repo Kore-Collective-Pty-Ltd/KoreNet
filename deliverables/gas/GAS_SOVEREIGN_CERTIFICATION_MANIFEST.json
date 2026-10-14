@@ -1,16 +1,17 @@
 {
   "auditFramework": "MASTER_QUANTUM_SOVEREIGN_GLOBAL_AUDIT",
   "auditFrameworkVersion": "1.0.0",
-  "canonicalSha256": "1805ec1e26037efe3c9b552fa4f69a0096db970f499c3f0754b21b08e88c4e35",
-  "certificationId": "GAS-CERT-CD2117389774",
-  "certifiedAtUtc": "2026-10-14T06:05:17.072688+00:00",
+  "canonicalSha256": "f28680ddc02cd624bcdc254d68eb6bb0ebae401258525a80e41558e6f48f62ce",
+  "certificationId": "GAS-CERT-01831A3116BB",
+  "certifiedAtUtc": "2026-10-14T08:14:08.173097+00:00",
   "certifyingAuthority": "KoreNet Sovereign Control Plane",
   "classification": "SOVEREIGN_CERTIFIED_CANDIDATE",
   "environment": "production",
   "gates": [
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312272+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.551858+00:00",
       "findings": {
+        "blocked": [],
         "capabilities": 14,
         "implemented": 13,
         "missing": []
@@ -19,7 +20,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312470+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552158+00:00",
       "findings": {
         "scannedFiles": 14,
         "stubMarkers": []
@@ -28,7 +29,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312484+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552173+00:00",
       "findings": {
         "genesisState": "GENESIS_ACTIVATED",
         "requiredAtLeast": "GENESIS_BLOCK07_VERIFICATION"
@@ -37,7 +38,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312489+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552181+00:00",
       "findings": {
         "evaluationsObserved": 2,
         "failedEvaluations": 0,
@@ -47,7 +48,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312492+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552188+00:00",
       "findings": {
         "configSurface": {
           "authEnforced": true,
@@ -64,7 +65,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312495+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552194+00:00",
       "findings": {
         "executionAuthorizedInvariant": "always false",
         "failClosed": true
@@ -73,7 +74,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312501+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552204+00:00",
       "findings": {
         "busConfigured": true,
         "storeDurable": true,
@@ -83,7 +84,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312510+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552221+00:00",
       "findings": {
         "dispatcherRunning": true,
         "durableState": true,
@@ -93,7 +94,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312513+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552228+00:00",
       "findings": {
         "atLeastOnceDelivery": true,
         "dlq": "Service Bus subscription DLQ (namespace-level)",
@@ -103,7 +104,7 @@
       "result": "PASS"
     },
     {
-      "evaluatedAtUtc": "2026-10-14T06:05:10.312516+00:00",
+      "evaluatedAtUtc": "2026-10-14T08:14:01.552234+00:00",
       "findings": {
         "failedEvaluations": 0,
         "missingCapabilities": [],
@@ -120,8 +121,8 @@
   "serviceVersion": "1.0.0",
   "signature": {
     "algorithm": "HMAC-SHA256",
-    "canonicalSha256": "1805ec1e26037efe3c9b552fa4f69a0096db970f499c3f0754b21b08e88c4e35",
-    "lickSignatureHex": "a56164c5d5be14c1d035269e7ebccf6f218ad10866613d30971d1242c4829dd3",
+    "canonicalSha256": "f28680ddc02cd624bcdc254d68eb6bb0ebae401258525a80e41558e6f48f62ce",
+    "lickSignatureHex": "f029d776c84c3180377c1b6d413081ea5c634b7dc3bed71afc8cd5e119a00ecb",
     "status": "SIGNED"
   },
   "system": "G.A.S. \u2014 Golden Age System",

@@ -129,15 +129,15 @@ describe('migration catalog registration', () => {
 describe('migration artifact parsing, no SQL execution', () => {
   test('hashes exact bytes before unwrapping the transaction', () => {
     expect(hash(artifact)).toBe(LEDGER_FREEZE_MIGRATION_SHA256);
-    expect(migrationBody).toContain('CREATE SCHEMA ledger_freeze;');
+    expect(migrationBody).toContain('CREATE SCHEMA ledger_freeze');
     const crlf = Buffer.from(artifact.toString().replace(/\n/g, '\r\n'));
     expect(() => ledgerFreezeMigrationBody(crlf, hash(artifact))).toThrow();
     expect(() => ledgerFreezeMigrationBody(crlf, hash(crlf))).toThrow();
   });
   test.each(['COMMIT;', 'ROLLBACK;', 'END;', 'COMMIT AND CHAIN;', 'SET session_replication_role = replica;'])(
     'rejects caller-rehashed transaction escape %s', statement => {
-      const changed = Buffer.from(artifact.toString().replace('CREATE SCHEMA ledger_freeze;',
-        `CREATE SCHEMA ledger_freeze;\n${statement}`));
+      const changed = Buffer.from(artifact.toString().replace('CREATE SCHEMA ledger_freeze',
+        `CREATE SCHEMA ledger_freeze');\n${statement}\nEXEC(N'`));
       expect(() => ledgerFreezeMigrationBody(changed, hash(changed))).toThrow('pinned');
     });
   test.each([
@@ -289,7 +289,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
       const context = setup(true);
       const implementation = context.query.getMockImplementation()!;
       context.query.mockImplementation(async (sql, values) => {
-        if (sql.startsWith('LOCK TABLE')) {
+        if (sql.includes('sp_getapplock')) {
           const loader = jest.mocked(context.dependencies.loadCurrentAuthorities);
           if (failure === 'unavailable') loader.mockRejectedValue(new Error('Registry unavailable'));
           else loader.mockResolvedValue((failure === 'revoked' ? [{ authorityId: 'test-only', enabled: false }]
@@ -300,7 +300,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
       });
       await expect(context.adapter.run(context.request, context.approval)).rejects.toThrow('ROLLED_BACK; approval=NOT_ACCEPTED');
       expect(context.dependencies.loadCurrentAuthorities).toHaveBeenCalledTimes(1);
-      const lockIndex = context.query.mock.calls.findIndex(([sql]) => sql.startsWith('LOCK TABLE'));
+      const lockIndex = context.query.mock.calls.findIndex(([sql]) => sql.includes('sp_getapplock'));
       expect(context.query.mock.invocationCallOrder[lockIndex]).toBeLessThan(
         jest.mocked(context.dependencies.loadCurrentAuthorities).mock.invocationCallOrder[0]!);
       expect(verifyApprovalEnvelope).not.toHaveBeenCalled();
@@ -356,7 +356,7 @@ describe('migration orchestrator with database/evidence/approval doubles', () =>
     expect(ddl).toBeGreaterThan(0);
     const statements = ledgerFreezeMigrationStatements(artifact, hash(artifact));
     expect(commands.slice(ddl, ddl + statements.length)).toEqual(statements);
-    expect(commands.findIndex(sql => sql.startsWith('LOCK TABLE'))).toBeLessThan(ddl);
+    expect(commands.findIndex(sql => sql.includes('sp_getapplock'))).toBeLessThan(ddl);
     expect(commands.findIndex(sql => sql.startsWith('INSERT INTO ledger_freeze.migration_receipts'))).toBeGreaterThan(ddl);
     expect(commands.some(sql => sql.startsWith('INSERT INTO ledger_freeze.outbox'))).toBe(true);
     expect(commands.at(-1)).toBe('COMMIT');

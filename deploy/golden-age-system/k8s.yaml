@@ -96,7 +96,7 @@ spec:
               app: golden-age-system
       containers:
         - name: goldenage
-          image: korenetsacr.azurecr.io/golden-age-system:77.7.7@sha256:585a272fce87b9eb81ccf470e45caa2dab81ce59b00488f8963ced99513bbbb1
+          image: korenetsacr.azurecr.io/golden-age-system:77.7.7@sha256:81b164cda954b81df14e742c6aec35a425e4989b20d163a1170dc3f954ae9b02
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

@@ -1,5 +1,5 @@
 {
-  "auditEvents": 38,
+  "auditEvents": 44,
   "eventing": {
     "configured": true,
     "dispatcherRunning": true,
@@ -13,7 +13,7 @@
     "korechainRpc": true
   },
   "manifestId": "GAS_OBSERVED_STATE_MANIFEST",
-  "observedAtUtc": "2026-10-14T06:05:04.303936+00:00",
+  "observedAtUtc": "2026-10-14T08:13:55.569050+00:00",
   "persistence": {
     "backend": "mssql",
     "configured": true,
@@ -26,5 +26,5 @@
     "jwtKeyProvisioned": true,
     "receiptSigningKey": true
   },
-  "sha256": "68ed72db561a8660afd675a87865fb24fb379fc9b985aee52f9fb61a58312896"
+  "sha256": "7a57c7793aab476c6039b05e50aeb1a8a18095ad7364e27ba4d39c07b66ff86d"
 }

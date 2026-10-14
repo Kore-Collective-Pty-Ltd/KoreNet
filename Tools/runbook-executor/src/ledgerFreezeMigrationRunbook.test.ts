@@ -92,7 +92,7 @@ describe('governed recovery wiring', () => {
       const eventId = 'bc6f580c-649c-4eb4-a5c1-cdb417fe4fba';
       const query = jest.fn(async (sql: string, _values?: unknown[]) => {
         if (sql.includes('DB_NAME()')) return { rows: [{ database: context.request.database, server: 'korenet-sql-san-prod', tls: true }] };
-        if (sql.includes('SELECT event.*')) return { rows: [{ event_id: eventId, tenant_id: outcome === 'wrong-tenant' ? context.correlationId : tenantId,
+        if (sql.includes('FROM ledger_freeze.outbox ')) return { rows: [{ event_id: eventId, tenant_id: outcome === 'wrong-tenant' ? context.correlationId : tenantId,
           correlation_id: context.correlationId, causation_id: context.correlationId, event_type: 'ledger.freeze.schema.migrated',
           timestamp_utc: new Date(), payload: { migrationSha256: context.request.migrationSha256,
             afterSchemaSha256: 'a'.repeat(64), parametersSha256: hashApprovalParameters(context.request) } }] };
@@ -207,7 +207,7 @@ test('real signature verification consumes once under locks and replay never rea
       envelope, context.dependencies)).resolves.toMatchObject({ status: 'APPLIED' });
     expect(consume).toHaveBeenCalledTimes(1);
     const lockIndex = query.mock.calls.findIndex(([sql]) => sql.includes('sp_getapplock'));
-    const ddlIndex = query.mock.calls.findIndex(([sql]) => sql.includes('CREATE SCHEMA ledger_freeze;'));
+    const ddlIndex = query.mock.calls.findIndex(([sql]) => sql.includes('CREATE SCHEMA ledger_freeze'));
     expect(query.mock.invocationCallOrder[lockIndex]).toBeLessThan(consume.mock.invocationCallOrder[0]!);
     expect(consume.mock.invocationCallOrder[0]).toBeLessThan(query.mock.invocationCallOrder[ddlIndex]!);
     expect(prerequisites).toHaveBeenCalledTimes(2);
