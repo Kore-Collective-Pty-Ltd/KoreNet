@@ -8,7 +8,7 @@ reporter over those stores and a **dry-run** CRM projection.
 Design principles (fail-closed, doctrine-compliant):
 - The source stores are read ONLY. This module never writes to any settlement/payment
   store and never moves money.
-- The canonical store is ``public.transactions`` + ``transaction_legs`` (the populated,
+- The canonical store is ``dbo.transactions`` + ``transaction_legs`` (the populated,
   operational pair). Other stores are reconciled against it.
 - Drift is emitted as structured events routed to ``korenet-settlement-errors`` — logged,
   never silenced.
@@ -31,8 +31,8 @@ from typing import Iterable, Mapping, Protocol, Sequence
 class Store(str, Enum):
     """The populated payment/transaction stores reconciled by this module."""
 
-    CORE = "public.transactions"  # canonical
-    SETTLEMENT = "public.settlement_transactions"
+    CORE = "dbo.transactions"  # canonical
+    SETTLEMENT = "dbo.settlement_transactions"
     FINALITY = "ledger_finality.transactions"
     SA = "payments_sa.transactions"
 
@@ -837,13 +837,13 @@ def publish_shadow_projection(
 _STORE_QUERIES: Mapping[Store, str] = {
     Store.CORE: (
         "SELECT uetr, status, amount, currency, payment_id, kore_id, "
-        "settlement_reference, corridor_code FROM public.transactions "
+        "settlement_reference, corridor_code FROM dbo.transactions "
         "WHERE uetr IS NOT NULL AND uetr <> ''"
     ),
     Store.SETTLEMENT: (
         "SELECT uetr, settlement_status AS status, amount, currency, payment_id, "
         "NULL AS kore_id, settlement_reference, NULL AS corridor_code "
-        "FROM public.settlement_transactions WHERE uetr IS NOT NULL AND uetr <> ''"
+        "FROM dbo.settlement_transactions WHERE uetr IS NOT NULL AND uetr <> ''"
     ),
     Store.FINALITY: (
         'SELECT "Uetr" AS uetr, NULL AS status, "AmountMinorUnits" AS amount, '

@@ -605,9 +605,20 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     ``Authentication=Active Directory *`` demands a token), an Entra access
     token is attached via ``SQL_COPT_SS_ACCESS_TOKEN`` (attribute 1256) using
     azure-identity — fail-closed when neither works.
+
+    When a workload-identity token file is projected into the pod
+    (``AZURE_FEDERATED_TOKEN_FILE``), embedded UID/PWD/Authentication are
+    stripped so the managed-identity token path wins — SPN-secret logins
+    are not attempted where a projected identity exists.
     """
     import pyodbc
 
+    if os.environ.get("AZURE_FEDERATED_TOKEN_FILE"):
+        raw = re.sub(
+            r"(?i)\b(UID|User Id|PWD|Password|Authentication)\s*=[^;]*;?",
+            "",
+            raw,
+        ).rstrip(";")
     connstr = format_pyodbc_connstr(raw, database=database)
     try:
         connect_timeout = max(
@@ -715,6 +726,33 @@ def _retranslate_error(exc: Exception):
     return exc
 
 
+# Azure SQL transient faults — worth a bounded retry rather than failing the
+# domain: 10928/10929 resource-governance limits, 40613 database unavailable,
+# 40197/40501 service errors, 40143 connection dropped, HYT00 login timeout.
+_TRANSIENT_SQLSTATES = {"HYT00", "HY000", "08S01"}
+_TRANSIENT_NATIVE = (10928, 10929, 40613, 40197, 40501, 40143, 233)
+
+
+def _is_transient(exc: Exception) -> bool:
+    sqlstate = str(exc.args[0]).strip() if exc.args else ""
+    if sqlstate == "HY000":
+        return any(f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE)
+    return sqlstate in _TRANSIENT_SQLSTATES
+
+
+async def _run_with_retry(fn, *, attempts: int = 4):
+    import asyncio
+    import random
+
+    for attempt in range(attempts):
+        try:
+            return fn()
+        except Exception as exc:
+            if attempt == attempts - 1 or not _is_transient(exc):
+                raise
+            await asyncio.sleep(min(2 ** attempt, 8) + random.random())
+
+
 class _AsyncSqlConn:
     """asyncpg-shaped adapter over a synchronous pyodbc connection.
 
@@ -746,26 +784,36 @@ class _AsyncSqlConn:
 
     async def fetch(self, sql: str, *params) -> list[dict]:
         sql_t, p = self._tsql(sql, params)
-        cur = self._conn.cursor()
+
+        def _do():
+            cur = self._conn.cursor()
+            try:
+                cur.execute(sql_t, p)
+                return self._rows(cur)
+            finally:
+                cur.close()
+
         try:
-            cur.execute(sql_t, p)
-            return self._rows(cur)
+            return await _run_with_retry(_do)
         except Exception as exc:
             raise _retranslate_error(exc)
-        finally:
-            cur.close()
 
     async def fetchval(self, sql: str, *params):
         sql_t, p = self._tsql(sql, params)
-        cur = self._conn.cursor()
+
+        def _do():
+            cur = self._conn.cursor()
+            try:
+                cur.execute(sql_t, p)
+                row = cur.fetchone()
+                return row[0] if row else None
+            finally:
+                cur.close()
+
         try:
-            cur.execute(sql_t, p)
-            row = cur.fetchone()
-            return row[0] if row else None
+            return await _run_with_retry(_do)
         except Exception as exc:
             raise _retranslate_error(exc)
-        finally:
-            cur.close()
 
     async def fetchrow(self, sql: str, *params):
         rows = await self.fetch(sql, *params)
@@ -773,35 +821,49 @@ class _AsyncSqlConn:
 
     async def execute(self, sql: str, *params) -> str:
         sql_t, p = self._tsql(sql, params)
-        cur = self._conn.cursor()
+
+        def _do():
+            cur = self._conn.cursor()
+            try:
+                cur.execute(sql_t, p)
+                # autocommit=False: commit immediately when not inside an
+                # explicit transaction() block, otherwise writes roll back on
+                # close() and never persist.
+                if self._tx_depth == 0:
+                    self._conn.commit()
+                return f"UPDATE {cur.rowcount}"
+            except Exception:
+                if self._tx_depth == 0:
+                    self._conn.rollback()
+                raise
+            finally:
+                cur.close()
+
         try:
-            cur.execute(sql_t, p)
-            # autocommit=False: commit immediately when not inside an
-            # explicit transaction() block, otherwise writes roll back on
-            # close() and never persist.
-            if self._tx_depth == 0:
-                self._conn.commit()
-            return f"UPDATE {cur.rowcount}"
+            return await _run_with_retry(_do)
         except Exception as exc:
-            if self._tx_depth == 0:
-                self._conn.rollback()
             raise _retranslate_error(exc)
-        finally:
-            cur.close()
 
     async def executemany(self, sql: str, rows) -> None:
         sql_t, _ = self._tsql(sql, ())
-        cur = self._conn.cursor()
+
+        def _do():
+            cur = self._conn.cursor()
+            try:
+                cur.executemany(sql_t, list(rows))
+                if self._tx_depth == 0:
+                    self._conn.commit()
+            except Exception:
+                if self._tx_depth == 0:
+                    self._conn.rollback()
+                raise
+            finally:
+                cur.close()
+
         try:
-            cur.executemany(sql_t, list(rows))
-            if self._tx_depth == 0:
-                self._conn.commit()
+            await _run_with_retry(_do)
         except Exception as exc:
-            if self._tx_depth == 0:
-                self._conn.rollback()
             raise _retranslate_error(exc)
-        finally:
-            cur.close()
 
     def transaction(self):
         return _AsyncTxn(self)
@@ -836,9 +898,9 @@ async def sql_connect(raw: str, *, database: str | None = None, timeout: float =
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
     ported callers keep working. ``$n`` params are translated to ``?``.
     """
-    import asyncio
-
-    conn = await asyncio.to_thread(pyodbc_connect, raw, database=database)
+    conn = await _run_with_retry(
+        lambda: pyodbc_connect(raw, database=database)
+    )
     return _AsyncSqlConn(conn)
 
 

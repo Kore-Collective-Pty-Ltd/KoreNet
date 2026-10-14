@@ -404,7 +404,7 @@ class SovereignStackUnifiedOrchestrator:
             max_uetrs = int(os.environ.get("GLOBAL_SYNC_MAX_UETRS", "200") or 200)
 
             # UETR source: explicit file wins; otherwise pull the live set
-            # from public.transactions (fail-closed on missing DSN).
+            # from dbo.transactions (fail-closed on missing DSN).
             uetr_provider = None
             if not uetr_file:
                 if not self._sql_dsn:
@@ -417,7 +417,7 @@ class SovereignStackUnifiedOrchestrator:
                 conn = await asyncpg_connect(self._sql_dsn)
                 try:
                     rows = await conn.fetch(
-                        "SELECT DISTINCT TOP (?) uetr FROM public.transactions "
+                        "SELECT DISTINCT TOP (?) uetr FROM dbo.transactions "
                         "WHERE uetr IS NOT NULL AND uetr <> '' "
                         "ORDER BY uetr",
                         max_uetrs,
@@ -427,7 +427,7 @@ class SovereignStackUnifiedOrchestrator:
                 uetrs = [r["uetr"] for r in rows]
                 if not uetrs:
                     result.status = "SKIPPED"
-                    result.errors.append("no UETRs present in public.transactions")
+                    result.errors.append("no UETRs present in dbo.transactions")
                     result.seal(self._lick_key)
                     return result
                 uetr_provider = lambda: uetrs  # noqa: E731
@@ -496,7 +496,7 @@ class SovereignStackUnifiedOrchestrator:
                         result,
                         await self._shadow_count(
                             conn,
-                            "SELECT COUNT(*) FROM public.transactions "
+                            "SELECT COUNT(*) FROM dbo.transactions "
                             "WHERE uetr IS NULL OR uetr = ''",
                         ),
                     )
@@ -505,14 +505,14 @@ class SovereignStackUnifiedOrchestrator:
                 # id, which would be reported as if it were the repaired-row count.
                 repaired_rows = await conn.fetch("""
                     WITH missing AS (
-                        SELECT TOP 500 id FROM public.transactions
+                        SELECT TOP 500 id FROM dbo.transactions
                         WHERE uetr IS NULL OR uetr = ''
                     )
                     UPDATE t
                     SET uetr = 'urn:uuid:' + CONVERT(NVARCHAR(36), NEWID()),
                         updated_at = SYSUTCDATETIME()
                     OUTPUT inserted.id
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     INNER JOIN missing ON t.id = missing.id
                 """)
                 repaired = len(repaired_rows)
@@ -521,7 +521,7 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE tl
                     SET reconciliation_ref = t.uetr
                     FROM transaction_legs tl
-                    INNER JOIN public.transactions t
+                    INNER JOIN dbo.transactions t
                         ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
                     WHERE (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
                       AND t.uetr IS NOT NULL
@@ -536,7 +536,7 @@ class SovereignStackUnifiedOrchestrator:
                     SELECT uetr, kore_id, status, core_status, kore_status,
                            amount, currency, beneficiary_name,
                            beneficiary_account, beneficiary_bic
-                    FROM public.transactions
+                    FROM dbo.transactions
                     WHERE uetr IS NOT NULL AND uetr <> ''
                 """)
             finally:
@@ -551,7 +551,7 @@ class SovereignStackUnifiedOrchestrator:
                     existing = {
                         r["uetr"]
                         for r in await sconn.fetch(
-                            "SELECT uetr FROM public.transactions "
+                            "SELECT uetr FROM dbo.transactions "
                             "WHERE uetr IS NOT NULL"
                         )
                     }
@@ -618,9 +618,9 @@ class SovereignStackUnifiedOrchestrator:
                     async with sconn.transaction():
                         await sconn.executemany("""
                             IF NOT EXISTS (
-                                SELECT 1 FROM public.transactions WHERE kore_id = $11
+                                SELECT 1 FROM dbo.transactions WHERE kore_id = $11
                             )
-                            INSERT INTO public.transactions
+                            INSERT INTO dbo.transactions
                                 (kore_id, uetr, status, core_status, kore_status,
                                  amount, currency, beneficiary_name,
                                  beneficiary_account, beneficiary_bic,
@@ -779,10 +779,10 @@ class SovereignStackUnifiedOrchestrator:
             conn = await asyncpg_connect(self._sql_dsn)
             try:
                 legacy_accounts = await conn.fetchval(
-                    "SELECT CASE WHEN OBJECT_ID(N'public.Accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                    "SELECT CASE WHEN OBJECT_ID(N'dbo.Accounts') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 canonical_accounts = await conn.fetchval(
-                    "SELECT CASE WHEN OBJECT_ID(N'ledger.ledger_accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                    "SELECT CASE WHEN OBJECT_ID(N'ledger.ledger_accounts') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 if not legacy_accounts and canonical_accounts:
                     duplicate_count = await self._shadow_count(
@@ -816,7 +816,7 @@ class SovereignStackUnifiedOrchestrator:
                 if not legacy_accounts:
                     result.status = "ERROR"
                     result.errors.append(
-                        'neither public."Accounts" nor ledger.ledger_accounts exists'
+                        'neither dbo."Accounts" nor ledger.ledger_accounts exists'
                     )
                     result.seal(self._lick_key)
                     return result
@@ -828,11 +828,11 @@ class SovereignStackUnifiedOrchestrator:
                             """
                             WITH dupes AS (
                                 SELECT MIN(id) AS canonical_id, external_id
-                                FROM public.Accounts
+                                FROM dbo.Accounts
                                 WHERE external_id IS NOT NULL
                                 GROUP BY external_id HAVING COUNT(*) > 1
                             )
-                            SELECT COUNT(*) FROM public.Accounts a
+                            SELECT COUNT(*) FROM dbo.Accounts a
                             JOIN dupes d ON a.external_id = d.external_id
                             WHERE a.id != d.canonical_id
                               AND (a.kore_id IS NULL OR a.kore_id = '')
@@ -845,7 +845,7 @@ class SovereignStackUnifiedOrchestrator:
                 merged_rows = await conn.fetch("""
                     WITH dupes AS (
                         SELECT MIN(id) AS canonical_id, external_id
-                        FROM public.Accounts
+                        FROM dbo.Accounts
                         WHERE external_id IS NOT NULL
                         GROUP BY external_id HAVING COUNT(*) > 1
                     )
@@ -853,7 +853,7 @@ class SovereignStackUnifiedOrchestrator:
                     SET kore_id = CONVERT(NVARCHAR(64), d.canonical_id),
                         updated_at = SYSUTCDATETIME()
                     OUTPUT inserted.id
-                    FROM public.Accounts a
+                    FROM dbo.Accounts a
                     INNER JOIN dupes d ON a.external_id = d.external_id
                     WHERE a.id <> d.canonical_id
                       AND (a.kore_id IS NULL OR a.kore_id = '')
@@ -914,7 +914,7 @@ class SovereignStackUnifiedOrchestrator:
                     SET current_state = 'FINAL_SETTLED',
                         settled_at    = SYSUTCDATETIME(),
                         updated_at    = SYSUTCDATETIME()
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     WHERE t.current_state = 'SETTLED'
                       AND NOT EXISTS (
                           SELECT 1 FROM transaction_legs tl
@@ -976,7 +976,7 @@ class SovereignStackUnifiedOrchestrator:
                     SET settlement_status = 'ORPHANED'
                     FROM transaction_legs tl
                     WHERE NOT EXISTS (
-                        SELECT 1 FROM public.transactions t
+                        SELECT 1 FROM dbo.transactions t
                         WHERE CONVERT(NVARCHAR(36), t.id) = tl.transaction_id
                     )
                     AND tl.settlement_status NOT IN ('ORPHANED','REJECTED')
@@ -1036,7 +1036,7 @@ class SovereignStackUnifiedOrchestrator:
                 # anchor column is provisioned by the settlement migration)
                 anchor_col = await conn.fetchval(
                     "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS "
-                    "WHERE TABLE_SCHEMA = 'public' AND TABLE_NAME = 'transactions' "
+                    "WHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'transactions' "
                     "AND COLUMN_NAME = 'ledger_hash_sha256') THEN 1 ELSE 0 END"
                 )
                 if anchor_col:
@@ -1044,7 +1044,7 @@ class SovereignStackUnifiedOrchestrator:
                         UPDATE t
                         SET ledger_hash_sha256 = tl.ledger_hash,
                             updated_at         = SYSUTCDATETIME()
-                        FROM public.transactions t
+                        FROM dbo.transactions t
                         INNER JOIN (
                             SELECT transaction_id,
                                    STRING_AGG(ledger_hash, '|') WITHIN GROUP (ORDER BY id) AS ledger_hash

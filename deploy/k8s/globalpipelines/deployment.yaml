@@ -52,6 +52,24 @@ spec:
         - |
           objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
           objectType: secret
+        - |
+          objectName: CITIBANK-CLIENT-ID
+          objectType: secret
+        - |
+          objectName: investec-api-key
+          objectType: secret
+        - |
+          objectName: investec-client-id
+          objectType: secret
+        - |
+          objectName: investec-client-secret
+          objectType: secret
+        - |
+          objectName: bryan-korenet-superadmin-mtls-cert
+          objectType: secret
+        - |
+          objectName: bryan-korenet-superadmin-mtls-key
+          objectType: secret
   secretObjects:
     - secretName: globalpipelines-secrets
       type: Opaque
@@ -62,8 +80,6 @@ spec:
           key: TEAMS_WEBHOOK_URL
         - objectName: korenet-sql-connection-string
           key: KORENET_SQL_CONNECTION_STRING
-        - objectName: korenet-pg-connection-string
-          key: sql-connection-string
         - objectName: Redis-ConnectionString
           key: KORENET_REDIS_URL
         - objectName: STANDARD-BANK-CLIENT-ID
@@ -80,6 +96,18 @@ spec:
           key: CITIBANK_CLIENT_SECRET
         - objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
           key: CITIBANK_OPERATOR_APPROVAL_SECRET
+        - objectName: CITIBANK-CLIENT-ID
+          key: CITIBANK_CLIENT_ID
+        - objectName: investec-api-key
+          key: INVESTEC_API_KEY
+        - objectName: investec-client-id
+          key: INVESTEC_CLIENT_ID
+        - objectName: investec-client-secret
+          key: INVESTEC_CLIENT_SECRET
+        - objectName: bryan-korenet-superadmin-mtls-cert
+          key: KORENET_SUPERADMIN_MTLS_CERT
+        - objectName: bryan-korenet-superadmin-mtls-key
+          key: KORENET_SUPERADMIN_MTLS_KEY
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -116,7 +144,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: globalpipelines
-          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:eaca6d11aab75ff334ddfac6be0858fa9c8d02a55f88a6998cce7dbc6b39c1a4
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:06debcaca78073a626252c0bd5613b45d1c836c015f3a27a8abedd367dae1516
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_ENVIRONMENT
@@ -161,11 +189,6 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: KORENET_SQL_CONNECTION_STRING
-            - name: KORENET_SQL_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: globalpipelines-secrets
-                  key: sql-connection-string
             - name: STANDARD_BANK_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -242,15 +265,15 @@ spec:
               path: /readyz
               port: http
             periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 30
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 15
+            failureThreshold: 20
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true

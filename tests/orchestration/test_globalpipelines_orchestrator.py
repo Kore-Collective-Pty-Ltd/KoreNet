@@ -392,13 +392,9 @@ def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
         "name": "globalpipelines-secrets",
         "key": "KORENET_SQL_CONNECTION_STRING",
     }
-    # Compat input retained during the cutover — the SQL formatter rewires
-    # legacy PG hosts to the canonical Azure SQL server.
-    pg_binding = env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]
-    assert pg_binding == {
-        "name": "globalpipelines-secrets",
-        "key": "KORENET_PG_CONNECTION_STRING",
-    }
+    # PostgreSQL is fully out of the deployed path: state store and the
+    # unified orchestrator both resolve Azure SQL only.
+    assert "KORENET_PG_CONNECTION_STRING" not in env
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
     # Live-effect is armed in the deployment per owner directive; money domains
     # still stay propose-only (asserted by test_shadow_service_health_and_status_never_arm).

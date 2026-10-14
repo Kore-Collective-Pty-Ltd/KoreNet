@@ -39,10 +39,26 @@ _COLUMNS: list[tuple[str, str]] = [
 ]
 
 _INDEXES = [
-    ("idx_tx_legs_settlement_status", "transaction_legs(settlement_status)"),
-    ("idx_tx_legs_ledger_truth",      "transaction_legs(ledger_truth)"),
-    ("idx_tx_legs_finality_at",       "transaction_legs(finality_at) WHERE finality_at IS NOT NULL"),
+    ("idx_tx_legs_settlement_status", "(settlement_status)", ""),
+    ("idx_tx_legs_ledger_truth",      "(ledger_truth)", ""),
+    ("idx_tx_legs_finality_at",       "(finality_at)", " WHERE finality_at IS NOT NULL"),
 ]
+
+
+async def _resolve_base(conn, name: str) -> str:
+    """Resolve a synonym to its base object for metadata/DDL use.
+
+    ``COL_LENGTH``/``ALTER TABLE`` cannot target synonyms, so catalog checks
+    and DDL must run against the resolved ``[schema].[table]`` base name.
+    Plain DML keeps working through the synonym; only schema ops need this.
+    """
+    base = await conn.fetchval(
+        "SELECT base_object_name FROM sys.synonyms s "
+        "JOIN sys.schemas sch ON s.schema_id = sch.schema_id "
+        "WHERE sch.name + '.' + s.name = $1 OR s.name = $1",
+        name,
+    )
+    return base or name
 
 
 async def _run(conn_str: str) -> dict:
@@ -50,15 +66,20 @@ async def _run(conn_str: str) -> dict:
     applied: list[str] = []
     skipped: list[str] = []
     try:
+        # Resolve the canonical base objects — ``transaction_legs`` and
+        # ``dbo.transactions`` are synonyms over ``fabric.*`` in KoreNetProd;
+        # catalog checks (OBJECT_ID/COL_LENGTH) and DDL must target the base.
+        tx_legs = await _resolve_base(conn, "transaction_legs")
+        tx_table = await _resolve_base(conn, "dbo.transactions")
         async with conn.transaction():
             # 1. Check table exists
             exists = await conn.fetchval(
-                "SELECT CASE WHEN OBJECT_ID(N'transaction_legs', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                f"SELECT CASE WHEN OBJECT_ID(N'{tx_legs}') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if not exists:
                 logger.warning("transaction_legs table does not exist — creating minimal shell")
-                await conn.execute("""
-                    CREATE TABLE transaction_legs (
+                await conn.execute(f"""
+                    CREATE TABLE {tx_legs} (
                         id               UNIQUEIDENTIFIER NOT NULL CONSTRAINT pk_transaction_legs PRIMARY KEY DEFAULT NEWID(),
                         transaction_id   NVARCHAR(64) NOT NULL,
                         current_state    NVARCHAR(32) NOT NULL CONSTRAINT df_tl_state DEFAULT 'CREATED',
@@ -66,33 +87,33 @@ async def _run(conn_str: str) -> dict:
                         updated_at       DATETIMEOFFSET NOT NULL CONSTRAINT df_tl_updated DEFAULT SYSUTCDATETIME()
                     )
                 """)
-                applied.append("CREATE TABLE transaction_legs (shell)")
+                applied.append(f"CREATE TABLE {tx_legs} (shell)")
 
             # 2. Add missing columns
             for col_name, col_def in _COLUMNS:
                 exists_col = await conn.fetchval(
-                    "SELECT CASE WHEN COL_LENGTH('transaction_legs', $1) IS NOT NULL THEN 1 ELSE 0 END",
+                    f"SELECT CASE WHEN COL_LENGTH('{tx_legs}', $1) IS NOT NULL THEN 1 ELSE 0 END",
                     col_name,
                 )
                 if not exists_col:
                     await conn.execute(
-                        f"ALTER TABLE transaction_legs ADD {col_name} {col_def}"
+                        f"ALTER TABLE {tx_legs} ADD {col_name} {col_def}"
                     )
                     applied.append(f"ADD COLUMN {col_name}")
-                    logger.info("Added column transaction_legs.%s", col_name)
+                    logger.info("Added column %s.%s", tx_legs, col_name)
                 else:
                     skipped.append(f"column {col_name}")
 
             # 3. Backfill settlement_status where NULL / PENDING.
             # Preferred source is the leg's own current_state; where that column
             # does not exist, derive from the parent transaction's status
-            # (transaction_legs.transaction_id is TEXT -> public.transactions.id uuid).
+            # (transaction_legs.transaction_id is TEXT -> dbo.transactions.id uuid).
             has_current_state = await conn.fetchval(
-                "SELECT CASE WHEN COL_LENGTH('transaction_legs', 'current_state') IS NOT NULL THEN 1 ELSE 0 END"
+                f"SELECT CASE WHEN COL_LENGTH('{tx_legs}', 'current_state') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if has_current_state:
-                await conn.execute("""
-                    UPDATE transaction_legs
+                await conn.execute(f"""
+                    UPDATE {tx_legs}
                     SET settlement_status = CASE
                         WHEN current_state IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
                         WHEN current_state IN ('FAILED','REJECTED','CANCELLED')   THEN 'REJECTED'
@@ -103,7 +124,7 @@ async def _run(conn_str: str) -> dict:
                 """)
                 applied.append("BACKFILL settlement_status (current_state)")
             else:
-                await conn.execute("""
+                await conn.execute(f"""
                     UPDATE tl
                     SET settlement_status = CASE
                         WHEN t.status IN ('SETTLED','FINALIZED','COMPLETED','RELEASED') THEN 'SETTLED'
@@ -111,16 +132,16 @@ async def _run(conn_str: str) -> dict:
                         WHEN t.status IN ('PROCESSING','CLEARING')                     THEN 'IN_PROGRESS'
                         ELSE 'PENDING'
                     END
-                    FROM transaction_legs tl
-                    INNER JOIN public.transactions t
+                    FROM {tx_legs} tl
+                    INNER JOIN {tx_table} t
                         ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
                     WHERE tl.settlement_status = 'PENDING' OR tl.settlement_status IS NULL
                 """)
                 applied.append("BACKFILL settlement_status (parent transaction status)")
 
             # 4. Backfill ledger_truth
-            await conn.execute("""
-                UPDATE transaction_legs
+            await conn.execute(f"""
+                UPDATE {tx_legs}
                 SET ledger_truth = CASE
                     WHEN settlement_status = 'SETTLED' AND ledger_hash IS NOT NULL THEN 'VERIFIED'
                     WHEN settlement_status = 'SETTLED'                             THEN 'PENDING_HASH'
@@ -133,34 +154,34 @@ async def _run(conn_str: str) -> dict:
             # 5. Provision the transaction-level ledger anchor column used by the
             # orchestrator's ledger_truth cycle.
             anchor_exists = await conn.fetchval(
-                "SELECT CASE WHEN COL_LENGTH('public.transactions', 'ledger_hash_sha256') IS NOT NULL THEN 1 ELSE 0 END"
+                f"SELECT CASE WHEN COL_LENGTH('{tx_table}', 'ledger_hash_sha256') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if not anchor_exists:
                 await conn.execute(
-                    "ALTER TABLE public.transactions ADD ledger_hash_sha256 NVARCHAR(128) NULL"
+                    f"ALTER TABLE {tx_table} ADD ledger_hash_sha256 NVARCHAR(128) NULL"
                 )
-                applied.append("ADD COLUMN public.transactions.ledger_hash_sha256")
+                applied.append(f"ADD COLUMN {tx_table}.ledger_hash_sha256")
             else:
                 skipped.append("column ledger_hash_sha256")
 
             # 7. Sync-surface backfill. The UETR search/sync surfaces read
-            # public.transactions.core_status / kore_status and the
+            # dbo.transactions.core_status / kore_status and the
             # uv_sync_ledger / uetr_sync_ledger tables, but ingest never
             # populated them — so settled UETRs were invisible to the sync
             # surfaces. Every value written here is derived from columns the
             # settlement pipeline already wrote; nothing is invented.
             sync_cols = {
-                r["COLUMN_NAME"].lower()
+                r["name"].lower()
                 for r in await conn.fetch(
-                    "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
-                    "WHERE TABLE_SCHEMA = 'public' AND TABLE_NAME = 'transactions' "
-                    "AND COLUMN_NAME IN ('core_status','kore_status','reconciled_at',"
+                    "SELECT c.name FROM sys.columns c "
+                    f"WHERE c.object_id = OBJECT_ID(N'{tx_table}') "
+                    "AND c.name IN ('core_status','kore_status','reconciled_at',"
                     "'posted_at','ledger_hash_sha256','kore_id','status')"
                 )
             }
             if {"core_status", "status"} <= sync_cols:
                 await conn.execute("""
-                    UPDATE public.transactions
+                    UPDATE dbo.transactions
                     SET core_status = CASE
                         WHEN status IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
                         WHEN status IN ('RELEASED','POSTED')               THEN 'POSTED'
@@ -169,12 +190,12 @@ async def _run(conn_str: str) -> dict:
                     END
                     WHERE core_status IS NULL
                 """)
-                applied.append("BACKFILL public.transactions.core_status")
+                applied.append("BACKFILL dbo.transactions.core_status")
 
             if {"kore_status", "reconciled_at", "posted_at",
                     "ledger_hash_sha256"} <= sync_cols:
                 await conn.execute("""
-                    UPDATE public.transactions
+                    UPDATE dbo.transactions
                     SET kore_status = CASE
                         WHEN ledger_hash_sha256 IS NOT NULL
                              AND ledger_hash_sha256 <> '' THEN 'ANCHORED'
@@ -184,10 +205,10 @@ async def _run(conn_str: str) -> dict:
                     END
                     WHERE kore_status IS NULL
                 """)
-                applied.append("BACKFILL public.transactions.kore_status")
+                applied.append("BACKFILL dbo.transactions.kore_status")
 
             uv_exists = await conn.fetchval(
-                "SELECT CASE WHEN OBJECT_ID(N'uv_sync_ledger', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                "SELECT CASE WHEN OBJECT_ID(N'uv_sync_ledger') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if uv_exists:
                 await conn.execute("""
@@ -196,7 +217,7 @@ async def _run(conn_str: str) -> dict:
                            CASE WHEN t.status IN
                                 ('SETTLED','FINALIZED','COMPLETED','RELEASED')
                                 THEN 'SETTLED' ELSE 'POSTED' END
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (
                         SELECT 1 FROM uv_sync_ledger u WHERE u.uetr = t.uetr)
@@ -204,13 +225,13 @@ async def _run(conn_str: str) -> dict:
                 applied.append("BACKFILL uv_sync_ledger")
 
             usl_exists = await conn.fetchval(
-                "SELECT CASE WHEN OBJECT_ID(N'uetr_sync_ledger', N'U') IS NOT NULL THEN 1 ELSE 0 END"
+                "SELECT CASE WHEN OBJECT_ID(N'uetr_sync_ledger') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if usl_exists:
                 await conn.execute("""
                     INSERT INTO uetr_sync_ledger (service_name, uetr, sync_status, correlation_id)
                     SELECT 'globalpipelines', t.uetr, 'SYNCED', t.kore_id
-                    FROM public.transactions t
+                    FROM dbo.transactions t
                     WHERE t.uetr IS NOT NULL AND t.uetr <> ''
                       AND NOT EXISTS (
                         SELECT 1 FROM uetr_sync_ledger u WHERE u.uetr = t.uetr)
@@ -219,18 +240,25 @@ async def _run(conn_str: str) -> dict:
 
         # 6. Create indexes — run after the transaction commits so index
         # creation is not coupled to the data backfill batch.
-        for idx_name, idx_expr in _INDEXES:
+        for idx_name, idx_cols, idx_where in _INDEXES:
             idx_exists = await conn.fetchval(
                 "SELECT CASE WHEN EXISTS(SELECT 1 FROM sys.indexes "
-                "WHERE name = $1 AND object_id = OBJECT_ID(N'transaction_legs')) "
+                f"WHERE name = $1 AND object_id = OBJECT_ID(N'{tx_legs}')) "
                 "THEN 1 ELSE 0 END",
                 idx_name,
             )
             if not idx_exists:
-                await conn.execute(
-                    f"CREATE INDEX {idx_name} ON {idx_expr}"
-                )
-                applied.append(f"CREATE INDEX {idx_name}")
+                try:
+                    await conn.execute(
+                        f"CREATE INDEX {idx_name} ON {tx_legs}{idx_cols}{idx_where}"
+                    )
+                    applied.append(f"CREATE INDEX {idx_name}")
+                except Exception as exc:
+                    # Wide columns (NVARCHAR(MAX)) cannot be index keys and the
+                    # runtime identity may lack DDL on the base table — an
+                    # index is an optimisation, not correctness, so degrade.
+                    logger.warning("index %s skipped: %s", idx_name, exc)
+                    skipped.append(f"index {idx_name} ({str(exc)[:80]})")
             else:
                 skipped.append(f"index {idx_name}")
 
