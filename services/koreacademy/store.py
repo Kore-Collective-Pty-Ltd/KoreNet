@@ -545,6 +545,8 @@ _STORE: Optional[LearnerStore] = None
 
 
 def _build_store() -> LearnerStore:
+    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+        raise RuntimeError("legacy PostgreSQL connection configuration is not supported")
     provider = os.environ.get("KOREACADEMY_DB_PROVIDER",
                               os.environ.get("KORENET_DB_PROVIDER", "mssql")).strip().lower()
     if provider not in ("mssql", "sqlserver", "azuresql"):
