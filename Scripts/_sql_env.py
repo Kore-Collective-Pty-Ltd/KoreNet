@@ -178,7 +178,8 @@ def to_pyodbc(connstr: str) -> str:
         if pwd:
             out.append(f"PWD={pwd}")
     elif auth and "active directory" in auth.lower():
-        out.append(f"Authentication={re.sub(r'\\s+', '', auth)}")
+        normalized_auth = re.sub(r"\s+", "", auth)
+        out.append(f"Authentication={normalized_auth}")
         if uid:
             out.append(f"UID={uid}")
         if pwd:
