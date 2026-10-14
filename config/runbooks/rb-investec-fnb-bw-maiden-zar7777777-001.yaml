@@ -1,12 +1,17 @@
-# Runbook — Investec nostro 50023258486 -> FNB BW Maiden 63143136273
+# Runbook — ABSA Omega777 nostro 4078012345 -> FNB BW Maiden 63143136273
 # Owner instruction 2026-10-05. Beneficiary formalised 2026-09-27
 # (BEN-FNB-63143136273, cheque account pair-synced via
 # RB-FNB-BW-MAIDEN-CHEQUE-PAIR-SYNC-001).
+# 2026-10-10 owner directive: source moved to ABSA Omega777 nostro
+# 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR / PAIR-OMG777-ABSAZA-12345);
+# settlement is a KoreNet cheque instrument issued on our own rails
+# under Universal Settlement — supersedes the Investec-bound record
+# (UETR 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED).
 
 runbookId: RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001
 version: "1.0.0"
 status: ACTIVE
-title: Investec Nostro 50023258486 to FNB BW Maiden ZAR 7,777,777.77 via SAMOS
+title: ABSA Omega777 Nostro 4078012345 to FNB BW Maiden ZAR 7,777,777.77 via KoreNet cheque
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001"
 
@@ -22,15 +27,15 @@ contract:
   failClosed: true
 
 scope:
-  # 2026-10-09 owner directive: this leg reverts to the Investec nostro
-  # source (leg 1 RB-INVESTEC-SBSA-BW-MAIDEN stays on Standard Bank
-  # treasury 421058796). Matches the USETTLE/RTN batch registration
-  # (TransferId 6f382472-a59b-4f0a-8f7d-7a51fced4620, kcsa_vault).
-  sourceVaultId: kcsa_vault
-  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
-  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
-  sourceNostroAccount: "50023258486"
-  sourceBankBic: IVESZAJJ
+  # 2026-10-10 owner directive: source moved to the ABSA Omega777 nostro
+  # (OMEGA777-NOSTRO-ABSAZAJJ-ZAR / PAIR-OMG777-ABSAZA-12345,
+  # NOSTRO-ABSA-ZAR-001 — provisioned, active, ledger-sync enabled).
+  # Settlement is a KoreNet cheque instrument on our own rails.
+  sourceVaultId: OMEGA777-NOSTRO-ABSAZAJJ-ZAR
+  sourcePairingId: PAIR-OMG777-ABSAZA-12345
+  sourceTreasuryAccountId: SOV-ABSAZAJJ-4078012345
+  sourceNostroAccount: "4078012345"
+  sourceBankBic: ABSAZAJJ
   beneficiaryId: BEN-FNB-63143136273
   beneficiaryName: Bryan Wayne Maiden
   beneficiaryKoreId: MAIDEN-BRYAN
@@ -59,10 +64,14 @@ limits:
   amountWithinConfiguredSingleLimit: true
 
 rail:
-  selected: SAMOS_RTGS
-  # PayShap is a low-value rail and cannot carry this amount.
+  selected: KORENET_CHEQUE
+  # KoreNet cheque instrument issued on our own rails under Universal
+  # Settlement; the beneficiary deposits it at their bank. No bank wire,
+  # no SAMOS placement, no manual bank action required to transmit.
   excluded:
+    - SAMOS_RTGS
     - PAYSHAP
+    - SWIFT
 
 settlementStack:
   ledgerSync:
@@ -75,7 +84,7 @@ settlementStack:
     finalityOn: credit_evidence
   rtn:
     # Rail Termination Node — built into the destination bank agent; terminates
-    # the SAMOS leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    # the deposit leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
     railTerminationNode: bank-fnb-southafricanorth
     edgeNode: edge-fnb-southafricanorth
     namespace: bank-firnzajj
@@ -91,14 +100,13 @@ settlementStack:
     # bank-stamped event timestamps, 0.2s skew).
     currentState: PRODUCTION_READY
   sarbSettlement:
-    # Owner contingency 2026-10-07: FNB RTN endpoint retry failed; settle the
-    # SAMOS leg into the FNB settlement (nostro) account at SARB for further
-    # credit to the beneficiary account.
-    active: true
+    # Retired 2026-10-10: leg is a KoreNet cheque issuance on our own rails,
+    # not a SAMOS instruction — the SARB contingency no longer applies.
+    active: false
     viaSettlementAccount: OMEGA777-NOSTRO-SARBZAJP-ZAR
     settlementBic: SARBZAJP
     forFurtherCreditTo: "63143136273"
-    externalStatus: SARB_SAMOS_PARTICIPATION_NOT_GRANTED
+    externalStatus: RETIRED_KORENET_CHEQUE_MODEL
   mesh:
     # KoreMesh — service discovery + inter-corridor routing plane between the
     # bank agents; RTN evidence is relayed over the mesh back to the
@@ -125,8 +133,9 @@ ackWorkflow:
 
 implementation:
   # KoreNet transmits nothing; the sealed-register handler records the
-  # instruction and an authorised human places the SAMOS payment at
-  # Investec. Evidence is recorded back through the pacs.002 surface.
+  # instruction and the KoreNet cheque instrument is issued from the
+  # ABSA treasury nostro. Evidence is recorded back through the pacs.002
+  # surface when the instrument presents against the nostro.
   executionPath: python-script-sealed-register-disbursement
   registrationStatus: ACTIVE
   implementationStatus: READY
@@ -136,11 +145,11 @@ manualSettlement:
   permitted: true
   transmitsBankInstruction: false
   requiresDualApproval: true
-  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  recordEndpoint: /api/v1/absa/iso20022/inbound/pacs002
   requiredEvidence:
-    - Investec debit advice or statement line on nostro 50023258486
+    - ABSA debit advice or statement line on nostro 4078012345 (cheque presented)
     - FNB credit advice or statement line on account 63143136273
-    - Bank reference or UETR issued by Investec for the SAMOS instruction
+    - KoreNet cheque serial or UETR issued for the instrument
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true
@@ -154,8 +163,8 @@ acceptance:
   - credit is confirmed by beneficiary-bank evidence before any settlement document
 
 evidenceContract:
-  submittedStatusRequires: Investec receipt with stable reference
-  debitStatusRequires: Investec nostro statement line or debit advice
+  submittedStatusRequires: KoreNet cheque issuance record with serial/UETR
+  debitStatusRequires: ABSA nostro statement line or debit advice (cheque presented)
   creditStatusRequires: FNB credit advice or statement line
   ambiguousStatus: UNKNOWN
   accountMasking: LAST_FOUR_ONLY
