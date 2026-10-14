@@ -335,3 +335,59 @@ def test_failed_receipt_cannot_be_presented_as_verified_hash():
     engine, *_ = verifier(signature=lambda *args: False)
     result = evaluate(engine, evidence())
     assert all(item["verifiedEvidenceSha256"] is None for item in result["findings"])
+
+
+def test_signature_callback_cannot_change_verified_input_hash():
+    receipts = evidence()
+    original_hash = receipts[0]["evidenceSha256"]
+
+    def mutable_adapter(*args):
+        receipts[0]["evidenceSha256"] = "0" * 64
+        return True
+
+    engine, *_ = verifier(signature=mutable_adapter)
+    result = evaluate(engine, receipts)
+    assert result["status"] == "PASS"
+    assert result["findings"][0]["verifiedEvidenceSha256"] == original_hash
+
+
+def test_audit_callback_cannot_grant_authority_or_change_result():
+    def mutable_adapter(report):
+        report["executionAuthorized"] = True
+        report["findings"].clear()
+
+    engine, *_ = verifier(audit=mutable_adapter)
+    result = evaluate(engine, evidence())
+    assert result["status"] == "PASS" and result["executionAuthorized"] is False
+    assert len(result["findings"]) == len(STAGES)
+
+
+def test_eventbus_callback_cannot_change_notification_or_verdict():
+    engine, _, _, notifications = verifier()
+
+    def mutable_adapter(topic, report):
+        report["executionAuthorized"] = True
+        report["status"] = "PASS"
+        report["findings"].clear()
+
+    engine.publish_error = mutable_adapter
+    result = evaluate(engine, [])
+    assert result["status"] == "FAIL" and result["executionAuthorized"] is False
+    assert len(result["findings"]) == len(STAGES)
+    assert notifications[0]["status"] == "FAIL"
+    assert notifications[0]["executionAuthorized"] is False
+
+
+def test_key_provider_failure_is_not_misreported_as_malformed_receipt():
+    key = secrets.token_bytes(32)
+
+    def unavailable(tenant):
+        raise ValueError("private provider configuration")
+
+    engine, _, errors, notifications = verifier()
+    engine.verify_signature = LickReceiptVerifier(unavailable)
+    result = evaluate(engine, signed_evidence(key))
+    reasons = result["findings"][0]["reasons"]
+    assert "VERIFICATION_ADAPTER_FAILED" in reasons
+    assert "MALFORMED_RECEIPT" not in reasons
+    assert "private provider" not in str((result, errors, notifications))

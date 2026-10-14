@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+from copy import deepcopy
 import json
 import logging
 import re
@@ -136,6 +137,7 @@ class TransactionBlueprintVerifier:
             raise ValueError("An explicit timezone is required for verification time")
         if not isinstance(receipts, Sequence) or isinstance(receipts, (str, bytes)):
             raise ValueError("A sequence of receipt records is required")
+        receipts = tuple(dict(receipt) if isinstance(receipt, Mapping) else None for receipt in receipts)
         now = now.astimezone(timezone.utc)
         results = []
         predecessor = None
@@ -195,13 +197,14 @@ class TransactionBlueprintVerifier:
                         or hashlib.sha256(canonical).hexdigest() != digest
                     ):
                         reasons.append("EVIDENCE_HASH_MISMATCH")
-                    if (
-                        self.verify_signature(
-                            canonical, receipt["signature"], tenant_id
-                        )
-                        is not True
-                    ):
-                        reasons.append("SIGNATURE_NOT_VERIFIED")
+                    signature = receipt["signature"]
+                    try:
+                        verified = self.verify_signature(canonical, signature, tenant_id)
+                    except Exception:
+                        reasons.append("VERIFICATION_ADAPTER_FAILED")
+                    else:
+                        if verified is not True:
+                            reasons.append("SIGNATURE_NOT_VERIFIED")
                 except (KeyError, TypeError, ValueError, OverflowError):
                     reasons.append("MALFORMED_RECEIPT")
                 except Exception:
@@ -242,7 +245,7 @@ class TransactionBlueprintVerifier:
             "unexpectedReceiptCount": max(0, len(receipts) - len(STAGES)),
         }
         try:
-            self.emit_audit(report)
+            self.emit_audit(deepcopy(report))
             report["auditStatus"] = "ADAPTER_COMPLETED"
         except Exception:
             report["status"] = "FAIL"
@@ -258,11 +261,11 @@ class TransactionBlueprintVerifier:
             logger.error(json.dumps(failure, sort_keys=True))
             delivery_errors = []
             try:
-                self.publish_error("korenet-infrastructure-errors", failure)
+                self.publish_error("korenet-infrastructure-errors", deepcopy(failure))
             except Exception:
                 delivery_errors.append("EVENTBUS_DELIVERY_FAILED")
             try:
-                self.notify(failure)
+                self.notify(deepcopy(failure))
             except Exception:
                 delivery_errors.append("NOTIFICATION_DELIVERY_FAILED")
             if delivery_errors:

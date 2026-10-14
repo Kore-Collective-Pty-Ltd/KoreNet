@@ -50,8 +50,9 @@ runtime integration is created for S.P.H.E.R.E. in this increment.
 
 Implemented:
 [`transaction_blueprint.py`](../../korenet_infrastructure/sovereign/transaction_blueprint.py).
-This is a read-only computation library, not a submission engine, scheduler,
-or database. It neither creates records nor submits instructions to a rail.
+Transaction evaluation is read-only, not a submission engine, scheduler or
+database. The optional audit adapter writes signed evidence packs to explicitly
+configured storage; it does not create transaction records or submit instructions.
 
 Every stage requires one receipt in the documented order. Signed canonical
 bytes bind stage, tenant, transaction, correlation, causation, receipt identifier,
@@ -66,6 +67,45 @@ The verifier emits an audit callback for every evaluated chain. Failed chains
 invoke EventBus and notification adapters. Notification is attempted even when
 bus delivery fails; delivery errors raise sanitized exceptions. Required adapters
 are explicit and there are no silent fallback implementations.
+
+## LICK and Audit Integration
+
+`LickReceiptVerifier` verifies HMAC-SHA256 signatures using the existing
+[`_evidence.py`](../../korenet_infrastructure/sovereign/_evidence.py) envelope:
+`{canonical_sha256, payload}`. Receipt hash verification alone is not signature
+verification. The tenant in the signed payload must match the expected tenant
+before any key lookup. Missing, non-byte or shorter-than-32-byte keys fail closed.
+Comparison uses the constant-time HMAC comparison function.
+
+`LickEvidenceAudit` uses the existing `seal_phase` implementation, including its
+atomic evidence-pack writer. The host supplies an absolute evidence directory;
+this adapter has no temporary-storage fallback. Tenant directory names are hashed,
+not interpolated from caller identifiers. Packs include the transaction scope hash
+and verified receipt hashes, so observations for different transactions cannot be
+silently conflated even when correlation identifiers and timestamps coincide.
+Raw transaction identifiers, private keys and receipt contents are not copied
+into the result report.
+
+`build_lick_blueprint_verifier` composes these real cryptographic adapters with
+host-owned EventBus and notification callbacks. The host must supply:
+
+- An independently trusted, tenant-scoped key resolver using the approved secret
+   delivery path. The library does not read Key Vault or accept keys in receipts.
+- An authenticated tenant/transaction/correlation context and a trusted clock.
+   Expected scope parameters are not a substitute for authenticating the caller.
+- An explicit durable evidence directory with reviewed storage permissions.
+- Error and Teams notification transports with separately verified delivery.
+- An approved evidence freshness threshold.
+
+No environment-secret fallback, identity grant, service registration or network
+call is introduced by the factory. Receipt inputs are snapshotted, and callbacks
+receive independent report copies; they cannot rewrite verified hashes, findings,
+the returned verdict or `executionAuthorized`. `ADAPTER_COMPLETED` means that
+the audit callback returned, not that remote storage or KoreChain was verified.
+
+The default injected-callback verifier remains available for other independently
+verified signing adapters. This increment does not attest a live key mapping,
+source-receipt adapter, volume mount, EventBus destination or Teams delivery.
 
 A PASS means only complete verified coverage under this local receipt contract.
 `executionAuthorized` is always false. This is not verification of balances,
@@ -101,6 +141,9 @@ Focused checks:
 python -m pytest tests/test_sovereign_transaction_blueprint.py --confcutdir=tests -o addopts='' -q
 ```
 
-These tests use supplied fixture receipts and callback spies; they do not contact
-Azure, Teams, EventBus, a bank or a payment rail. Signature verification and remote
-delivery require their own independently validated integration adapters.
+Tests cover real LICK envelopes with ephemeral random keys, wrong-key and tamper
+rejection, tenant lookup isolation, missing/weak keys, signed audit-pack reads,
+transaction/receipt-hash binding, audit-write failure and callback mutation. Files
+are written only inside test-owned temporary directories. Transport tests use
+callback spies; they do not contact Azure, Teams, EventBus, a bank or a payment
+rail. Production key bindings and remote delivery remain unverified.
