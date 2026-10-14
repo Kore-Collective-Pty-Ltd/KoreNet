@@ -15,7 +15,7 @@ from fastapi import HTTPException
 from korenet_infrastructure.banking_rails.base import PaymentRequest, PaymentStatus
 from korenet_infrastructure.banking_rails.bofa_connector import BOFA_BIC, BofaConnector
 from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
-from korenet_infrastructure.persistence.pg_database import get_database
+from korenet_infrastructure.persistence.sql_database import get_database
 from korenet_infrastructure.sovereign._evidence import (
     SovereignEvidenceError,
     evidence_dir,
