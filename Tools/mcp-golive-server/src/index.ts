@@ -91,6 +91,25 @@ const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
   process.env['GOLIVE_DEPLOYMENT_STATUS_SOURCE']
 );
 
+// (namespace, deployment) -> the registered runbook-executor rollout runbook
+// that owns that exact target. The executor rejects any runbookId that is not
+// registered with a dispatcher, so proposals MUST reference an id from this
+// map; unmapped targets produce a non-executable proposal.
+const REGISTERED_ROLLOUT_RUNBOOKS: Record<string, { runbookId: string; requestedAction: string }> = {
+  'default/korenet-korenet-api': {
+    runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
+    requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
+  },
+  'default/korenet-infrastructure-fastapi': {
+    runbookId: 'RB-DEFAULT-KORENET-INFRASTRUCTURE-FASTAPI-ROLLOUT-001',
+    requestedAction: 'DEPLOY_DEFAULT_KORENET_INFRASTRUCTURE_FASTAPI',
+  },
+  'korenet/korenet-akskoreneet-korenet-api': {
+    runbookId: 'RB-API-DEPLOYMENT-ROLLOUT-KORENET-API-2026-06-03',
+    requestedAction: 'DEPLOY_KORENET_API',
+  },
+};
+
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
   ['KORE_LICK_HMAC_KEY', KORE_LICK_HMAC_KEY],
