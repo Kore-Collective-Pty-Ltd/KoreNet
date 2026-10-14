@@ -23,7 +23,7 @@ data:
   REDIS_HEALTH_CHECK_INTERVAL: "30"
   
   # PostgreSQL Configuration
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_HOST: "korenet-sql-san-prod.database.windows.net"
   POSTGRES_PORT: "5432"
   POSTGRES_DATABASE: "korenet"
   POSTGRES_USER: "korenet_user"
@@ -148,7 +148,7 @@ data:
   REDIS_SSL: "true"
 ---
 # DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL (managed).
-# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Secret: koreconfigsa / FabricDb-ConnectionString
+# Host: korenet-sql-san-prod.database.windows.net:5432 (SSL). Secret: koreconfigsa / FabricDb-ConnectionString
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -158,7 +158,7 @@ metadata:
     app: azure-postgresql
     component: config
 data:
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
+  POSTGRES_HOST: "korenet-sql-san-prod.database.windows.net"
   POSTGRES_PORT: "5432"
   POSTGRES_SSL: "true"
 ---

@@ -4,6 +4,10 @@ Entry-to-Entry Comprehensive Settlement: 100k ZAR Escrow Release to Capitec
 Implements double-entry bookkeeping with 7-phase settlement process, KIP resync, and release workflow
 """
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
+
 import datetime
 import hashlib
 import hmac

@@ -451,7 +451,7 @@ class LedgerStore:
     def verify_vault(self, vault_id: str) -> Tuple[bool, str]:
         """Resolve a vault id against the canonical store.
 
-        Reads `public."Vaults"` only. The lowercase `public.vaults` twin is a
+        Reads `fabric.Vaults` only. Any non-canonical vault mirror is a
         stale abandoned mirror whose balances diverge from canonical by hundreds
         of millions, so resolving against it would validate an id using data
         nobody should read.
@@ -465,7 +465,7 @@ class LedgerStore:
             with self._read_connect() as conn, conn.cursor() as cur:
                 cur.execute(
                     "SELECT [Currency], [IsLocked], [RegulatoryComplianceLevel], [VaultName] "
-                    "FROM dbo.Vaults WHERE [Id] = ?",
+                    "FROM fabric.Vaults WHERE [Id] = ?",
                     (vault_id,),
                 )
                 row = cur.fetchone()
@@ -477,7 +477,7 @@ class LedgerStore:
                 currency, is_locked, compliance, name = row
 
                 cur.execute(
-                    "SELECT count(*) FROM dbo.VaultBalances WHERE [VaultId] = ?",
+                    "SELECT count(*) FROM fabric.VaultBalances WHERE [VaultId] = ?",
                     (vault_id,),
                 )
                 has_balance_row = cur.fetchone()[0] == 1

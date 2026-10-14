@@ -5,12 +5,43 @@ using Common.Fabric.Audit;
 using Common.Fabric.Security;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
+using KoreNet.Messaging.Extensions;
+using KoreNet.Messaging.ServiceBus;
 
 namespace KoreNow.Module.Services;
 
 public interface IKoreNowPaymentEvidenceService
 {
     Task<PaymentStatus> GetStatusAsync(string paymentId, string correlationId, CancellationToken ct = default);
+}
+
+public static class KoreNowPaymentEvidenceServiceRegistration
+{
+    public static IServiceCollection AddKoreNowPaymentEvidence(
+        this IServiceCollection services, IConfiguration configuration)
+    {
+        ServiceBusAuthenticationConfiguration.Resolve(configuration);
+        var key = configuration["Messaging:EncryptionKey"]
+            ?? Environment.GetEnvironmentVariable("MESSAGING_ENCRYPTION_KEY");
+        if (string.IsNullOrWhiteSpace(key) || key.StartsWith("${", StringComparison.Ordinal)
+            || key.StartsWith("#{", StringComparison.Ordinal)
+            || key.StartsWith("@Microsoft.KeyVault(", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+            || key.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("KoreNow evidence messaging requires a projected encryption key");
+
+        services.AddKoreNetServiceBusOnly(configuration);
+        services.AddHttpClient("KoreNowEvidence", client =>
+        {
+            client.Timeout = TimeSpan.FromSeconds(15);
+            var endpoint = configuration["KORENOW_EVIDENCE_URL"]
+                ?? Environment.GetEnvironmentVariable("KORENOW_EVIDENCE_URL");
+            if (Uri.TryCreate(endpoint, UriKind.Absolute, out var uri) && uri.Scheme == "https")
+                client.BaseAddress = new Uri(uri.AbsoluteUri.TrimEnd('/') + "/");
+        }).ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
+        services.AddScoped<IKoreNowPaymentEvidenceService, KoreNowPaymentEvidenceService>();
+        return services;
+    }
 }
 
 public sealed class KoreNowPaymentEvidenceService : IKoreNowPaymentEvidenceService

@@ -623,7 +623,10 @@ def run(
                 "korenow",
                 config["koreNowImage"],
                 config["koreNowRollbackImage"],
-                {"KORENOW_EVIDENCE_URL": config["evidenceUrl"]},
+                {
+                    "KORENOW_EVIDENCE_URL": config["evidenceUrl"],
+                    "SERVICE_BUS_NAMESPACE_FQDN": BUS_FQDN,
+                },
             ),
         ]
         snapshots = []

@@ -35,7 +35,12 @@ Integrity guardrails (non-negotiable):
     of the same UETR returns the API's IDEMPOTENCY_CONFLICT, which is reported,
     not retried blind.
 """
+
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+
+
 from __future__ import annotations
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import argparse
 import asyncio

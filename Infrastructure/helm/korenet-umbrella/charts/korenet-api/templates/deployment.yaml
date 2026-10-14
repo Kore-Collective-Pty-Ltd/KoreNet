@@ -135,10 +135,10 @@ spec:
                   name: korenet-secrets
                   key: KORE_LICK_HMAC_KEY
             # FabricDb carries an MSSQL DSN: FABRIC_DB_PROVIDER=sqlserver routes
-            # it into SqlClient, which crashes on the Npgsql "Host=" format
+            # it into SqlClient, which crashes on the legacy "Host=" format
             # (Keyword not supported: 'host') in VaultTransactionsController,
             # TreasuryTransferService and the Movement* workers. PG paths use
-            # ConnectionStrings__PostgresConnection / *_PG_CONNECTION_STRING.
+            # ConnectionStrings__KoreNetDb / *_SQL_CONNECTION_STRING.
             - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:

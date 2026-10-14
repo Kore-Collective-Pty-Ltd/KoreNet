@@ -782,17 +782,24 @@ def render_shadow_upsert(
     """
     table = assert_shadow_target(target_table)
     sql = (
-        f"INSERT INTO {table} (uetr, status, amount, currency, source, correlation_id) "
-        "VALUES ($1, $2, $3, $4, $5, $6) "
-        "ON CONFLICT (uetr) DO UPDATE SET "
-        "status = EXCLUDED.status, amount = EXCLUDED.amount, "
-        "currency = EXCLUDED.currency, source = EXCLUDED.source, "
-        "correlation_id = EXCLUDED.correlation_id, updated_at = NOW()"
+        f"IF EXISTS (SELECT 1 FROM {table} WHERE uetr = ?) "
+        f"UPDATE {table} SET status = ?, amount = ?, currency = ?, "
+        "source = ?, correlation_id = ?, updated_at = SYSUTCDATETIME() "
+        "WHERE uetr = ? "
+        f"ELSE INSERT INTO {table} (uetr, status, amount, currency, source, correlation_id) "
+        "VALUES (?, ?, ?, ?, ?, ?)"
     )
     return [
         (
             sql,
             (
+                row.uetr,
+                row.status,
+                row.amount,
+                row.currency,
+                row.source,
+                row.correlation_id or correlation_id,
+                row.uetr,
                 row.uetr,
                 row.status,
                 row.amount,

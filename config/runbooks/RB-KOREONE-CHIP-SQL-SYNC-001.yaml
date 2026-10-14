@@ -7,6 +7,8 @@ implementation:
   handler: Scripts/rb_koreone_chip_sql_sync_001.py
   migrationAdapter: Scripts/chip_sql_migration.py
   tests: tests/test_chip_sql_sync_runbook.py
+  executorCandidateDockerfile: Tools/runbook-executor/Dockerfile.chip-sql-sync
+  executorCandidateEffect: Enables only this scoped handler when the candidate image is deployed through the separately approved executor rollout.
 registration:
   localCatalogRegistered: true
   liveRegistrationVerified: false
@@ -115,4 +117,5 @@ prerequisites:
   - Unique public KoreNow ingress ownership in the approved namespace.
   - Authorized HTTPS evidence and independent downstream application receipt endpoints.
   - Existing Service Bus topics and approved subscriptions; no broker resource or permission creation is performed.
+  - KoreNow's existing identity has Azure Service Bus sender access and a Key Vault-projected messaging encryption key.
   - Source write-freeze evidence when porting encountered PostgreSQL chip records.

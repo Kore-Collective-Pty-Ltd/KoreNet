@@ -289,7 +289,7 @@ def run() -> None:
                               try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
                               sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
-        fail(correlation_id, "psycopg2 is required", error=str(exc))
+        fail(correlation_id, "pyodbc/_sql_env is required", error=str(exc))
 
     vault_ids = [entry["vaultId"] for entry in plan]
 

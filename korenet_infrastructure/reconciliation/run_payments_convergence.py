@@ -42,13 +42,16 @@ EXIT_DRIFT_FOUND = 2
 
 
 def _connection_string() -> str:
-    for name in ("KORENET_PG_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING"):
-        value = os.environ.get(name, "").strip()
-        if value:
-            return value
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    value = resolve_sql_connection_string()
+    if value:
+        return value
     raise RuntimeError(
-        "No connection string. Set KORENET_PG_CONNECTION_STRING "
-        "(Key Vault via Workload Identity) or POSTGRES_CONNECTION_STRING."
+        "No connection string. Set KORENET_SQL_CONNECTION_STRING "
+        "(Key Vault via Workload Identity) or SQL_CONNECTION_STRING."
     )
 
 
@@ -60,9 +63,9 @@ def _event_bus_publisher():
 
 
 async def _collect(correlation_id: str):
-    import asyncpg
+    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
 
-    conn = await asyncpg.connect(_connection_string())
+    conn = await asyncpg_connect(_connection_string())
     try:
         reader = AsyncpgPaymentStoreReader(conn)
         await reader.load(correlation_id=correlation_id)

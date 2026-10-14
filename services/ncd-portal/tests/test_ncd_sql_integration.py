@@ -1,11 +1,10 @@
-"""Opt-in real MSSQL tests; only disposable Windows integrated-auth LocalDB."""
+"""Opt-in real MSSQL tests on disposable Azure SQL databases (Entra token auth)."""
 
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from decimal import Decimal
 import hashlib
 import json
-import os
 from pathlib import Path
 from threading import Barrier, Event
 from types import SimpleNamespace
@@ -16,86 +15,53 @@ import pytest
 from ncd_sql_store import NcdSqlStore, encode
 from korenet_infrastructure.persistence import ncd_dashboard_store as dashboard
 from korenet_infrastructure.persistence import ncd_event_outbox as outbox
+from korenet_infrastructure.testing import azure_sql
 
 TENANT = "e6d7a352-4977-4d63-a8c3-260f42e6600e"
 OTHER_TENANT = "f0e8f449-2a95-4b4d-b32f-00f133a64a24"
 CORRELATION = "6b3430c7-14bf-413e-a1b6-d13a148d2a9a"
 TABLES = ("Documents", "Identifiers", "Revisions", "EventOutbox", "EventInbox")
 pytestmark = pytest.mark.skipif(
-    os.environ.get("NCD_REAL_SQL_TESTS") != "true",
-    reason="Set NCD_REAL_SQL_TESTS=true to authorize disposable local SQL databases",
+    not azure_sql.enabled(),
+    reason=f"Set {azure_sql.OPT_IN_VARIABLE}=true to authorize disposable Azure SQL databases",
 )
 
 
-@pytest.fixture(scope="module")
-def local_engine():
+@pytest.fixture
+def sql(monkeypatch):
     import pyodbc
 
-    if os.name != "nt":
-        pytest.fail("These integration tests require Windows LocalDB")
     pyodbc.pooling = False
-    driver = "ODBC Driver 17 for SQL Server"
-    if driver not in pyodbc.drivers():
-        pytest.fail("Installed ODBC Driver 17 for SQL Server is required")
-    base = (
-        "DRIVER={ODBC Driver 17 for SQL Server};"
-        r"SERVER=(localdb)\MSSQLLocalDB;Trusted_Connection=yes;"
-    )
-    try:
-        admin = pyodbc.connect(base + "DATABASE=master;", autocommit=True, timeout=5)
-    except pyodbc.Error:
-        pytest.fail("LocalDB integrated-auth connection failed", pytrace=False)
-    try:
-        cursor = admin.execute(
-            "SELECT CAST(SERVERPROPERTY('IsLocalDB') AS int), "
-            "CAST(SERVERPROPERTY('ProductVersion') AS varchar(32)), "
-            "CAST(SERVERPROPERTY('Edition') AS varchar(128))"
-        )
-        identity = cursor.fetchone()
-        cursor.close()
-        assert identity[0] == 1, "Refusing DDL on a non-LocalDB engine"
-        print(f"realSQL engine={identity[1]} edition={identity[2]} correlationId={CORRELATION}")
-        yield pyodbc, admin, base
-    finally:
-        admin.close()
+    with azure_sql.disposable_database("NcdIntegrationTest", monkeypatch) as db:
+        database, dsn = db.name, db.dsn
 
+        def connect():
+            connection = azure_sql.connect(dsn, autocommit=False, timeout=5)
+            connection.timeout = 10
+            return connection
 
-@pytest.fixture
-def sql(local_engine, monkeypatch):
-    pyodbc, admin, base = local_engine
-    database = "ncd_it_" + uuid4().hex
-    assert database.startswith("ncd_it_") and len(database) == 39
-    admin.execute(f"CREATE DATABASE [{database}]").close()
-    dsn = base + f"DATABASE={database};"
+        @contextmanager
+        def session():
+            connection = connect()
+            try:
+                yield connection
+                connection.commit()
+            except Exception:
+                connection.rollback()
+                raise
+            finally:
+                connection.close()
 
-    def connect():
-        connection = pyodbc.connect(dsn, autocommit=False, timeout=5)
-        connection.timeout = 10
-        return connection
+        def rows(statement, *parameters):
+            with session() as connection:
+                return [tuple(row) for row in connection.execute(statement, *parameters).fetchall()]
 
-    @contextmanager
-    def session():
-        connection = connect()
-        try:
-            yield connection
-            connection.commit()
-        except Exception:
-            connection.rollback()
-            raise
-        finally:
-            connection.close()
+        def execute(statement, *parameters):
+            with session() as connection:
+                cursor = connection.execute(statement, *parameters)
+                while cursor.nextset():
+                    pass
 
-    def rows(statement, *parameters):
-        with session() as connection:
-            return [tuple(row) for row in connection.execute(statement, *parameters).fetchall()]
-
-    def execute(statement, *parameters):
-        with session() as connection:
-            cursor = connection.execute(statement, *parameters)
-            while cursor.nextset():
-                pass
-
-    try:
         migration = Path(__file__).resolve().parents[1] / "migrations/20261012_ncd_sql_v1.sql"
         execute(migration.read_text(encoding="utf-8-sig"))
         monkeypatch.setenv("NCD_SQL_WRITER_CONNECTION_STRING", dsn)
@@ -103,19 +69,17 @@ def sql(local_engine, monkeypatch):
         monkeypatch.setenv("NCD_EVENT_OUTBOX_ENABLED", "true")
         monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "false")
         monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
-        yield SimpleNamespace(
-            store=NcdSqlStore(connect, TENANT), connect=connect, rows=rows,
-            execute=execute, error=pyodbc.Error, database=database, admin=admin,
-        )
-    finally:
-        cleanup = pyodbc.connect(base + "DATABASE=master;", autocommit=True, timeout=5)
-        cleanup.timeout = 15
+        # ``admin`` is an autocommit connection on the test database itself
+        # (ALTER DATABASE on Azure SQL must target the current database).
+        admin = db.connect(autocommit=True)
         try:
-            cleanup.execute(f"DROP DATABASE [{database}]").close()
-            assert cleanup.execute("SELECT DB_ID(?)", database).fetchone()[0] is None
+            yield SimpleNamespace(
+                store=NcdSqlStore(connect, TENANT), connect=connect, rows=rows,
+                execute=execute, error=pyodbc.Error, database=database, admin=admin,
+            )
         finally:
-            cleanup.close()
-        print(f"realSQL disposed={database} correlationId={CORRELATION}")
+            admin.close()
+            print(f"realSQL disposed={database} correlationId={CORRELATION}")
 
 
 def instrument(identity="original", **changes):

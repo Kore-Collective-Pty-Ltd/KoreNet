@@ -400,10 +400,10 @@ spec:
           value: http://omnibridge.korenet.svc:80
         - name: ASPNETCORE_URLS
           value: http://+:8080
-        - name: POSTGRES_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: ConnectionStrings__PostgresConnection
           valueFrom:
@@ -579,7 +579,7 @@ spec:
             secretKeyRef:
               key: BITCOIN_RPC_USERNAME
               name: koreconfigsa
-        - name: DATABASE_URL
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               key: DATABASE_URL
@@ -1284,10 +1284,10 @@ spec:
             secretKeyRef:
               key: JPM-ROUTING-NUMBER
               name: korenet-secrets
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
+              key: sql-connection-string
               name: korenet-secrets
         - name: Sentinel__TracerEndpoint
           value: http://sentinel.korenet.svc:80
@@ -1874,10 +1874,10 @@ spec:
             secretKeyRef:
               key: bot-secret-general-benjii
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: JWT_API_KEY
           valueFrom:
@@ -2164,10 +2164,10 @@ spec:
             secretKeyRef:
               key: JPM-ROUTING-NUMBER
               name: korenet-secrets
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: KORENET_PG_CONNECTION_STRING
+              key: sql-connection-string
               name: korenet-secrets
         - name: Sentinel__TracerEndpoint
           value: http://sentinel.korenet.svc:80

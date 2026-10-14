@@ -12,10 +12,6 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "Scripts" / "rb_crm_sql_cutover_resync_001.py"
 SPEC = ROOT / "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml"
-LOCALDB = (
-    "DRIVER={ODBC Driver 17 for SQL Server};"
-    "SERVER=(localdb)\\MSSQLLocalDB;Trusted_Connection=yes;"
-)
 ZERO_SHA = "0" * 64
 UTC = dt.timezone.utc
 SAST = dt.timezone(dt.timedelta(hours=2))
@@ -301,7 +297,7 @@ def test_executor_registers_discovers_dispatches_and_packages_runbook() -> None:
 
 
 # --------------------------------------------------------------------------
-# Real SQL Server (LocalDB) target with an injected PostgreSQL row source.
+# Real Azure SQL target with an injected PostgreSQL row source.
 # --------------------------------------------------------------------------
 
 TABLES = [
@@ -411,44 +407,31 @@ def _seed_old_snapshot(connection) -> None:
 
 
 @pytest.fixture()
-def localdb(module, monkeypatch):
-    pyodbc = pytest.importorskip("pyodbc")
-    try:
-        master = pyodbc.connect(LOCALDB + "DATABASE=master;", autocommit=True, timeout=30)
-    except pyodbc.Error as exc:
-        pytest.skip(f"SQL Server LocalDB unavailable: {exc}")
-    name = f"crm_resync_rb_{uuid.uuid4().hex[:12]}"
-    master.cursor().execute(f"CREATE DATABASE [{name}]")
-    opened = []
+def azure_sql_db(module, monkeypatch):
+    """Disposable Azure SQL database (fixture name kept for the dependent tests)."""
+    from korenet_infrastructure.testing.azure_sql import disposable_database
 
-    def connect():
-        connection = pyodbc.connect(LOCALDB + f"DATABASE={name};", autocommit=True)
-        opened.append(connection)
-        return connection
+    with disposable_database("CrmResyncRbTest", monkeypatch) as db:
+        opened = []
 
-    # LocalDB's @@SERVERNAME is the host name; present the Azure SQL short name instead.
-    monkeypatch.setattr(
-        module, "TARGET_SQL", "SELECT N'korenet-sql-san-prod', DB_NAME(), SUSER_SNAME()"
-    )
-    monkeypatch.delenv(module.SQL_BINDING, raising=False)
-    try:
-        setup = connect()
-        for statement in FIXTURE_DDL:
-            setup.cursor().execute(statement)
-        _seed_old_snapshot(setup)
-        yield {"name": name, "connect": connect}
-    finally:
-        for connection in opened:
-            try:
-                connection.close()
-            except Exception:
-                pass
-        master.cursor().execute(
-            f"IF DB_ID(N'{name}') IS NOT NULL BEGIN "
-            f"ALTER DATABASE [{name}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
-            f"DROP DATABASE [{name}]; END"
-        )
-        master.close()
+        def connect():
+            connection = db.connect(autocommit=True)
+            opened.append(connection)
+            return connection
+
+        monkeypatch.delenv(module.SQL_BINDING, raising=False)
+        try:
+            setup = connect()
+            for statement in FIXTURE_DDL:
+                setup.cursor().execute(statement)
+            _seed_old_snapshot(setup)
+            yield {"name": db.name, "connect": connect}
+        finally:
+            for connection in opened:
+                try:
+                    connection.close()
+                except Exception:
+                    pass
 
 
 def _run(module, db, pg, *, execute=False, sha=ZERO_SHA, setup=None, **overrides):
@@ -478,12 +461,12 @@ def _state(connection) -> dict:
     return out
 
 
-def test_localdb_dry_run_plans_without_writes_then_execute_applies_exactly(module, localdb) -> None:
+def test_azure_sql_dry_run_plans_without_writes_then_execute_applies_exactly(module, azure_sql_db) -> None:
     pg = FakePg(_pg_source_rows())
-    probe = localdb["connect"]()
+    probe = azure_sql_db["connect"]()
     before = _state(probe)
 
-    code, dry = _run(module, localdb, pg)
+    code, dry = _run(module, azure_sql_db, pg)
     assert code == 0, dry
     assert dry["status"] == "PASS" and dry["mode"] == "DRY_RUN"
     assert dry["expectedDeltaSha256Matches"] is False
@@ -499,11 +482,11 @@ def test_localdb_dry_run_plans_without_writes_then_execute_applies_exactly(modul
     assert _state(probe) == before
 
     # A SHA mismatch refuses with no writes.
-    code, refused = _run(module, localdb, pg, execute=True, sha="f" * 64)
+    code, refused = _run(module, azure_sql_db, pg, execute=True, sha="f" * 64)
     assert code == 4 and refused["errorCode"] == "PLAN_SHA_MISMATCH"
     assert _state(probe) == before
 
-    code, done = _run(module, localdb, pg, execute=True, sha=dry["planSha256"])
+    code, done = _run(module, azure_sql_db, pg, execute=True, sha=dry["planSha256"])
     assert code == 0, done
     assert done["status"] == "PASS" and done["mode"] == "EXECUTE"
     assert done["applied"] == {
@@ -533,43 +516,43 @@ def test_localdb_dry_run_plans_without_writes_then_execute_applies_exactly(modul
     assert [r[0] for r in cursor.execute("SELECT id FROM crm.crm_schema_migrations ORDER BY id").fetchall()] == [1, 2]
 
     # Idempotent: a rerun plans an empty delta and executes as a no-op.
-    code, rerun = _run(module, localdb, pg)
+    code, rerun = _run(module, azure_sql_db, pg)
     assert code == 0 and rerun["plannedRows"]["total"] == 0
-    code, noop = _run(module, localdb, pg, execute=True, sha=rerun["planSha256"])
+    code, noop = _run(module, azure_sql_db, pg, execute=True, sha=rerun["planSha256"])
     assert code == 0 and noop["applied"] == {}
 
 
-def test_localdb_refuses_rows_only_in_sql_without_writes(module, localdb) -> None:
-    probe = localdb["connect"]()
+def test_azure_sql_refuses_rows_only_in_sql_without_writes(module, azure_sql_db) -> None:
+    probe = azure_sql_db["connect"]()
     probe.cursor().execute(
         "INSERT INTO crm.crm_beneficiaries (id, beneficiary_id, name) VALUES (?, N'BEN-99', N'Orphan')",
         (str(uuid.UUID(int=99)),),
     )
     before = _state(probe)
-    code, event = _run(module, localdb, FakePg(_pg_source_rows()))
+    code, event = _run(module, azure_sql_db, FakePg(_pg_source_rows()))
     assert code == 4 and event["errorCode"] == "UNSAFE_DELTA"
     assert {t["table"]: t["onlyInSql"] for t in event["tables"]}["crm_beneficiaries"] == 1
     assert _state(probe) == before
 
 
-def test_localdb_refuses_above_max_rows(module, localdb) -> None:
-    code, event = _run(module, localdb, FakePg(_pg_source_rows()), maxRows=3)
+def test_azure_sql_refuses_above_max_rows(module, azure_sql_db) -> None:
+    code, event = _run(module, azure_sql_db, FakePg(_pg_source_rows()), maxRows=3)
     assert code == 4 and event["errorCode"] == "MAX_ROWS_EXCEEDED"
 
 
-def test_localdb_refuses_wrong_databases(module, localdb) -> None:
+def test_azure_sql_refuses_wrong_databases(module, azure_sql_db) -> None:
     pg = FakePg(_pg_source_rows())
     params = dict(database="KoreNetProd")
-    code, event = _run(module, localdb, pg, **params)
+    code, event = _run(module, azure_sql_db, pg, **params)
     assert code == 4 and "KoreNetProd" in event["reason"]
-    code, event = _run(module, localdb, FakePg(_pg_source_rows(), database="other"))
+    code, event = _run(module, azure_sql_db, FakePg(_pg_source_rows(), database="other"))
     assert code == 4 and "korenet_crm" in event["reason"]
-    code, event = _run(module, localdb, FakePg(_pg_source_rows(), read_only=False))
+    code, event = _run(module, azure_sql_db, FakePg(_pg_source_rows(), read_only=False))
     assert code == 4 and "read-only" in event["reason"]
 
 
-def test_localdb_missing_write_permission_fails_closed_before_writes(module, localdb) -> None:
-    probe = localdb["connect"]()
+def test_azure_sql_missing_write_permission_fails_closed_before_writes(module, azure_sql_db) -> None:
+    probe = azure_sql_db["connect"]()
     probe.cursor().execute("CREATE USER resync_reader WITHOUT LOGIN")
     probe.cursor().execute("GRANT SELECT ON SCHEMA::crm TO resync_reader")
     before = _state(probe)
@@ -577,21 +560,21 @@ def test_localdb_missing_write_permission_fails_closed_before_writes(module, loc
     def impersonate(connection):
         connection.cursor().execute("EXECUTE AS USER = N'resync_reader'")
 
-    code, dry = _run(module, localdb, FakePg(_pg_source_rows()))
+    code, dry = _run(module, azure_sql_db, FakePg(_pg_source_rows()))
     assert code == 0
     code, event = _run(
-        module, localdb, FakePg(_pg_source_rows()), execute=True, sha=dry["planSha256"], setup=impersonate
+        module, azure_sql_db, FakePg(_pg_source_rows()), execute=True, sha=dry["planSha256"], setup=impersonate
     )
     assert code == 4 and event["errorCode"] == "MISSING_PERMISSION"
     assert event["sqlTarget"]["schemaPermissions"] == {"SELECT": 1, "INSERT": 0, "UPDATE": 0}
     assert _state(probe) == before
 
 
-def test_localdb_post_verification_failure_rolls_back_everything(module, localdb, monkeypatch) -> None:
+def test_azure_sql_post_verification_failure_rolls_back_everything(module, azure_sql_db, monkeypatch) -> None:
     pg = FakePg(_pg_source_rows())
-    probe = localdb["connect"]()
+    probe = azure_sql_db["connect"]()
     before = _state(probe)
-    code, dry = _run(module, localdb, pg)
+    code, dry = _run(module, azure_sql_db, pg)
     assert code == 0
     original = module.apply_table
 
@@ -602,7 +585,7 @@ def test_localdb_post_verification_failure_rolls_back_everything(module, localdb
         return counts
 
     monkeypatch.setattr(module, "apply_table", apply_then_corrupt)
-    code, event = _run(module, localdb, pg, execute=True, sha=dry["planSha256"])
+    code, event = _run(module, azure_sql_db, pg, execute=True, sha=dry["planSha256"])
     assert code == 5 and event["rolledBack"] is True
     assert "residual" in event["error"]
     assert _state(probe) == before

@@ -10,6 +10,9 @@ using KoreNow.Module.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using System.Security.Cryptography;
 using Moq;
 using Xunit;
 
@@ -17,6 +20,57 @@ namespace KoreNow.Module.Tests;
 
 public sealed class PaymentEvidenceTests
 {
+    [Fact]
+    public async Task ProductionRegistrationResolvesPublisherWithoutShadowingCommonFabric()
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Messaging:ServiceBus:NamespaceFqdn"] = "offline-fixture.servicebus.windows.net",
+            ["Messaging:EncryptionKey"] = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32)),
+            ["KORENOW_EVIDENCE_URL"] = "https://evidence.korenet.cloud/"
+        }).Build();
+        var commonBus = new Mock<Common.Fabric.Messaging.IMessageBus>().Object;
+        var services = new ServiceCollection();
+        services.AddSingleton<IConfiguration>(configuration);
+        services.AddSingleton(commonBus);
+        services.AddSingleton(new Mock<IAuditTrail>().Object);
+        services.AddSingleton(new Mock<ILickSigner>().Object);
+        services.AddLogging();
+        services.AddKoreNowPaymentEvidence(configuration);
+        services.AddScoped<IKoreNowService, global::KoreNow.Module.Services.KoreNowService>();
+        await using var provider = services.BuildServiceProvider(new ServiceProviderOptions
+        {
+            ValidateOnBuild = true,
+            ValidateScopes = true
+        });
+        Assert.Same(commonBus, provider.GetRequiredService<Common.Fabric.Messaging.IMessageBus>());
+        Assert.Same(provider.GetRequiredService<IEventBus>(), provider.GetRequiredService<IEventPublisher>());
+        await using var scope = provider.CreateAsyncScope();
+        Assert.IsType<KoreNowPaymentEvidenceService>(
+            scope.ServiceProvider.GetRequiredService<IKoreNowPaymentEvidenceService>());
+        Assert.IsType<global::KoreNow.Module.Services.KoreNowService>(
+            scope.ServiceProvider.GetRequiredService<IKoreNowService>());
+        Assert.Equal(new Uri("https://evidence.korenet.cloud/"),
+            provider.GetRequiredService<IHttpClientFactory>().CreateClient("KoreNowEvidence").BaseAddress);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("${KEY}")]
+    [InlineData("#{KEY}")]
+    [InlineData("@Microsoft.KeyVault(SecretUri=reference)")]
+    [InlineData("https://vault.korenet.cloud/secrets/reference")]
+    public void MissingMessagingKeyFailsBeforeApplicationIsReportedReady(string key)
+    {
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        {
+            ["Messaging:ServiceBus:NamespaceFqdn"] = "offline-fixture.servicebus.windows.net",
+            ["Messaging:EncryptionKey"] = key
+        }).Build();
+        Assert.Throws<InvalidOperationException>(() =>
+            new ServiceCollection().AddKoreNowPaymentEvidence(configuration));
+    }
+
     private sealed class Handler(HttpStatusCode status, string body) : HttpMessageHandler
     {
         public string? Path { get; private set; }

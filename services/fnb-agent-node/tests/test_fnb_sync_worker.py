@@ -422,7 +422,7 @@ class _ReaderCursor:
         self.calls.append((statement, parameters))
 
     def fetchone(self):
-        return "korenet_fabric", "dbo.LedgerEntries"
+        return "KoreNetProd", "ledger.LedgerEntries"
 
     def fetchall(self):
         return self.rows
@@ -431,13 +431,13 @@ class _ReaderCursor:
 @pytest.mark.parametrize(
     "relation,column",
     [
-        ("dbo.linked_bank_accounts", "id"),
-        ("dbo.linked_bank_accounts", "kore_id"),
-        ("dbo.linked_bank_accounts", "vault_id"),
-        ("dbo.linked_bank_accounts", "account_number"),
-        ("dbo.linked_bank_accounts", "currency"),
-        ("dbo.Vaults", "[Id]"),
-        ("dbo.Vaults", "[Currency]"),
+        ("fabric.linked_bank_accounts", "id"),
+        ("fabric.linked_bank_accounts", "kore_id"),
+        ("fabric.linked_bank_accounts", "vault_id"),
+        ("fabric.linked_bank_accounts", "account_number"),
+        ("fabric.linked_bank_accounts", "currency"),
+        ("fabric.Vaults", "[Id]"),
+        ("fabric.Vaults", "[Currency]"),
         ("railsync.bank_vault_binding", "vault_id"),
         ("railsync.bank_vault_binding", "bank_id"),
         ("railsync.bank_vault_binding", "environment"),
@@ -456,7 +456,7 @@ def test_reader_readiness_checks_each_destination_column(monkeypatch, relation, 
                 raise PermissionError("sensitive database diagnostic")
 
     cursor = UnavailableColumnCursor([])
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     ready, detail = reader.verify()
     assert ready is False
@@ -468,7 +468,7 @@ def test_reader_readiness_checks_each_destination_column(monkeypatch, relation, 
 
 def test_reader_readiness_requires_all_destination_dependencies(monkeypatch):
     cursor = _ReaderCursor([])
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     assert reader.verify()[0] is True
     probes = [
@@ -491,7 +491,7 @@ def test_reader_readiness_requires_all_destination_dependencies(monkeypatch):
 )
 def test_reader_tries_identifiers_in_priority_order(monkeypatch, keys, expected):
     cursor = _ReaderCursor([])
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     assert reader.find(keys) == (None, 0)
     assert cursor.calls[2][1] == (expected,)
@@ -504,7 +504,7 @@ def test_reader_tries_identifiers_in_priority_order(monkeypatch, keys, expected)
 
 def test_reader_rejects_shadow_mirror_as_primary():
     reader = sync_worker.PrimaryLedgerReader(
-        "Server=test;Database=korenet_fabric", "dbo.ShadowLedgerEntries"
+        "Server=test;Database=KoreNetProd", "ledger.ShadowLedgerEntries"
     )
     with pytest.raises(
         sync_worker.LedgerReferenceError, match="canonical LedgerEntries"
@@ -515,7 +515,7 @@ def test_reader_rejects_shadow_mirror_as_primary():
 class _MisconfiguredPrimary:
     """Raises the configuration error the live ConfigMap value produces."""
 
-    def __init__(self, reference="korenet_fabric:CoreLedger"):
+    def __init__(self, reference="KoreNetProd:CoreLedger"):
         self.reference = reference
 
     def configured(self):
@@ -547,7 +547,7 @@ def test_misconfigured_ledger_reference_is_dead_lettered_not_retried():
     assert publisher.errors[0]["error_code"] == "FNB_SYNC_LEDGER_REFERENCE_INVALID"
     assert (
         publisher.errors[0]["context"]["configuredReference"]
-        == "korenet_fabric:CoreLedger"
+        == "KoreNetProd:CoreLedger"
     )
     assert store.sync_attempts[0]["outcome"] == "DEAD_LETTERED"
     assert store.sync_attempts[0]["failure_code"] == "LEDGER_REFERENCE_INVALID"
@@ -564,8 +564,8 @@ def test_transient_ledger_failure_is_still_abandoned_for_redelivery():
 
 
 def test_reader_exposes_configured_reference_without_connecting():
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
-    assert reader.reference == "korenet_fabric:dbo.LedgerEntries"
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
+    assert reader.reference == "KoreNetProd:ledger.LedgerEntries"
 
 
 def test_identifier_conflict_is_persisted_as_exception_without_posting():
@@ -624,7 +624,7 @@ class _QueryCursor(_ReaderCursor):
 
 def _reader_result(monkeypatch, canonical, responses):
     cursor = _QueryCursor(responses)
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     return reader.find(canonical), cursor
 
@@ -790,7 +790,7 @@ def test_direction_and_complete_destination_are_required(monkeypatch, changes, r
 
 
 def test_account_amount_and_bank_ids_are_not_counterpart_keys(monkeypatch):
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
 
     def unexpected_connection():
         pytest.fail("non-correlation fields must not start a ledger lookup")
@@ -928,7 +928,7 @@ def test_malformed_sequence_is_rejected_before_lookup(sequence):
 
 
 def test_supplied_invalid_uetr_does_not_fall_back(monkeypatch):
-    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=korenet_fabric")
+    reader = sync_worker.PrimaryLedgerReader("Server=test;Database=KoreNetProd")
 
     def unexpected_connection():
         pytest.fail("invalid supplied UETR must not fall back to correlationId")

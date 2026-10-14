@@ -723,17 +723,109 @@ def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFA
     return statements
 
 
+class _AsyncSqlConn:
+    """asyncpg-shaped adapter over a synchronous pyodbc connection.
+
+    Preserves the ``fetch``/``fetchval``/``execute``/``executemany``/
+    ``transaction()``/``close`` surface that ported callers used. Positional
+    ``$n`` parameters are translated to ``?``. Rows are returned as dicts so
+    ``row["col"]`` keeps working.
+    """
+
+    _param_re = re.compile(r"\$(\d+)")
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    @classmethod
+    def _tsql(cls, sql: str, params) -> tuple[str, tuple]:
+        # Reorder params when $n indices are out of order or repeated.
+        order = [int(m) for m in cls._param_re.findall(sql)]
+        sql_t = cls._param_re.sub("?", sql)
+        if params and order and order != list(range(1, len(params) + 1)):
+            params = tuple(params[i - 1] for i in order)
+        return sql_t, tuple(params)
+
+    @staticmethod
+    def _rows(cursor) -> list[dict]:
+        cols = [d[0] for d in cursor.description] if cursor.description else []
+        return [dict(zip(cols, r)) for r in cursor.fetchall()]
+
+    async def fetch(self, sql: str, *params) -> list[dict]:
+        sql_t, p = self._tsql(sql, params)
+        cur = self._conn.cursor()
+        try:
+            cur.execute(sql_t, p)
+            return self._rows(cur)
+        finally:
+            cur.close()
+
+    async def fetchval(self, sql: str, *params):
+        sql_t, p = self._tsql(sql, params)
+        cur = self._conn.cursor()
+        try:
+            cur.execute(sql_t, p)
+            row = cur.fetchone()
+            return row[0] if row else None
+        finally:
+            cur.close()
+
+    async def fetchrow(self, sql: str, *params):
+        rows = await self.fetch(sql, *params)
+        return rows[0] if rows else None
+
+    async def execute(self, sql: str, *params) -> str:
+        sql_t, p = self._tsql(sql, params)
+        cur = self._conn.cursor()
+        try:
+            cur.execute(sql_t, p)
+            return f"UPDATE {cur.rowcount}"
+        finally:
+            cur.close()
+
+    async def executemany(self, sql: str, rows) -> None:
+        sql_t, _ = self._tsql(sql, ())
+        cur = self._conn.cursor()
+        try:
+            cur.executemany(sql_t, list(rows))
+        finally:
+            cur.close()
+
+    def transaction(self):
+        return _AsyncTxn(self._conn)
+
+    async def close(self) -> None:
+        self._conn.close()
+
+
+class _AsyncTxn:
+    """Minimal asyncpg ``conn.transaction()`` stand-in over pyodbc."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        return False
+
+
 async def asyncpg_connect(raw: str, *, database: str | None = None, timeout: float = 60.0):
     """Compatibility shim: async call surface backed by pyodbc.
 
-    asyncpg callers previously received an asyncpg connection; they now get a
-    synchronous pyodbc connection opened in a worker thread. Callers that used
-    asyncpg-specific APIs (``fetch``/``$1`` params) must be ported to pyodbc
-    conventions — this shim only preserves the "await a connection" contract.
+    Returns an :class:`_AsyncSqlConn` — an asyncpg-shaped wrapper with
+    ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
+    ported callers keep working. ``$n`` params are translated to ``?``.
     """
     import asyncio
 
-    return await asyncio.to_thread(pyodbc_connect, raw, database=database)
+    conn = await asyncio.to_thread(pyodbc_connect, raw, database=database)
+    return _AsyncSqlConn(conn)
 
 
 def seed_service_uetr_sql(

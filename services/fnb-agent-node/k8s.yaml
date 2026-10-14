@@ -61,8 +61,8 @@ data:
   # universal-settlement listens on 8080; the bare service name hits port 80
   # where nothing answers, so the RTN callback timed out instead of reaching auth.
   UNIVERSAL_SETTLEMENT_URL: "http://universal-settlement.korenet.svc.cluster.local:8080"
-  FNB_LEDGER_REFERENCE: "korenet_fabric:dbo.LedgerEntries"
-  FNB_SHADOW_LEDGER_REFERENCE: "korenet_fabric:railsync.bank_shadow_ledger"
+  FNB_LEDGER_REFERENCE: "KoreNetProd:ledger.LedgerEntries"
+  FNB_SHADOW_LEDGER_REFERENCE: "KoreNetProd:railsync.bank_shadow_ledger"
   FNB_TENANT_REFERENCE: "kore-collective"
 
   # Least privilege. REQUEST_POSTING and REQUEST_SETTLEMENT are deliberately

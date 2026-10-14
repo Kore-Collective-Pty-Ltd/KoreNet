@@ -14,7 +14,12 @@ Usage: python tools/crm_parity.py [--sql-only] [--tables t1,t2] --out report.jso
     python tools/crm_parity.py --intelligence-json SNAPSHOT_DIR --out report.json
 """
 
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+
+
+
 from __future__ import annotations
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import argparse
 import datetime as dt

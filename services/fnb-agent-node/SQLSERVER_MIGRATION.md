@@ -7,7 +7,8 @@ data transfer, deployment, commit or push is part of this lane.
 
 ## Database and configuration
 
-Both connections must target SQL Server database `korenet_fabric` using
+Both connections must target Azure SQL database `KoreNetProd` on
+`korenet-sql-san-prod.database.windows.net` using
 `Driver={ODBC Driver 18 for SQL Server}`, encryption and certificate validation.
 Supply credentials through the existing secret-projection mechanism, never
 inline. PostgreSQL configuration is no longer consumed and has no fallback.
@@ -20,17 +21,19 @@ inline. PostgreSQL configuration is no longer consumed and has no fallback.
 FNB deployments use `fnb-agent-node-secrets`; the bank-worker manifest uses
 `bank-ledger-sync-secrets`. Missing credentials keep dependency readiness closed.
 `FNB_LEDGER_REFERENCE` / `BANK_LEDGER_REFERENCE` default to
-`korenet_fabric:dbo.LedgerEntries`; only that reference or `dbo.LedgerEntries` is
-accepted. Old `public` references must be changed explicitly.
+`KoreNetProd:ledger.LedgerEntries`; only that reference or `ledger.LedgerEntries`
+is accepted. Old `public`/`dbo` references must be changed explicitly. The
+canonical objects live under the EF-owned domain schemas in `KoreNetProd`, not
+`dbo`.
 
 ## SQL mapping
 
 | PostgreSQL source | SQL Server target | Ownership |
 | --- | --- | --- |
-| `public."LedgerEntries"` | `dbo.LedgerEntries` | External canonical ledger, SELECT only |
-| `public.linked_bank_accounts` | `dbo.linked_bank_accounts` | External account evidence, SELECT only |
-| `public."Vaults"` | `dbo.Vaults` | External canonical vaults, SELECT only |
-| `public."VaultBalances"` | `dbo.VaultBalances` | External balance-row presence, SELECT only |
+| `public."LedgerEntries"` | `ledger.LedgerEntries` | External canonical ledger, SELECT only |
+| `public.linked_bank_accounts` | `fabric.linked_bank_accounts` | External account evidence, SELECT only |
+| `public."Vaults"` | `fabric.Vaults` | External canonical vaults, SELECT only |
+| `public."VaultBalances"` | `fabric.VaultBalances` | External balance-row presence, SELECT only |
 | `railsync.bank_shadow_ledger` | Same schema/name | Bank observations and derived states |
 | `railsync.bank_ledger_sync` | Same schema/name | Append-only attempt evidence |
 | `railsync.bank_reconciliation` | Same schema/name | Append-only comparison evidence |

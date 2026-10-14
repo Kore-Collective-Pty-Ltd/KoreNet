@@ -404,11 +404,11 @@ def load_config() -> FnbNodeConfig:
             default=f"{BANK_ID.lower()}-ledger-sync",
         ),
         ledger_reference=_env(
-            "FNB_LEDGER_REFERENCE", default="korenet_fabric:dbo.LedgerEntries"
+            "FNB_LEDGER_REFERENCE", default="KoreNetProd:ledger.LedgerEntries"
         ),
         shadow_ledger_reference=_env(
             "FNB_SHADOW_LEDGER_REFERENCE",
-            default="korenet_fabric:railsync.bank_shadow_ledger",
+            default="KoreNetProd:railsync.bank_shadow_ledger",
         ),
         vault_reference=_env("FNB_VAULT_REFERENCE"),
         tenant_reference=_env("FNB_TENANT_REFERENCE", default="kore-collective"),

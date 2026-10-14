@@ -1,18 +1,20 @@
 """
-CRM PostgreSQL persistence store (synchronous, psycopg v3).
+CRM Azure SQL persistence store (synchronous, pyodbc).
 
 Provides durable write-through / read-through persistence for the in-process
 CRMManager and BeneficiaryManager so that no CRM state lives in memory only.
 
-Backed by the ``korenet_crm`` database via ``KORENET_CRM_PG_CONNECTION_STRING``.
-When the DSN is unset the managers fall back to pure in-memory mode (dev/test).
+Backed by the ``korenet_crm`` database via ``KORENET_CRM_SQL_CONNECTION_STRING``
+(falling back to the canonical KoreNet SQL connection-string env chain).
+When the connection string is unset the managers fall back to pure in-memory
+mode (dev/test).
 
 Tables used (live schema):
-    crm_contacts(id uuid pk, manager_contact_id text uniq, ..., data jsonb)
-    crm_beneficiaries(id uuid pk, beneficiary_id text uniq, ...)
-    crm_beneficiary_links(link_id text pk, contact_id text, beneficiary_id text, ...)
-    crm_interactions(interaction_id text pk, contact_id text, ..., data jsonb)
-    crm_audit_trail(audit_id text pk, entity_type, entity_id, action, ..., data jsonb)
+    crm_contacts(id uniqueidentifier pk, manager_contact_id nvarchar uniq, ..., data nvarchar(max))
+    crm_beneficiaries(id uniqueidentifier pk, beneficiary_id nvarchar uniq, ...)
+    crm_beneficiary_links(link_id nvarchar pk, contact_id nvarchar, beneficiary_id nvarchar, ...)
+    crm_interactions(interaction_id nvarchar pk, contact_id nvarchar, ..., data nvarchar(max))
+    crm_audit_trail(audit_id nvarchar pk, entity_type, entity_id, action, ..., data nvarchar(max))
 
 All writes are best-effort-but-loud: a persistence failure is logged and
 re-raised so callers never silently lose financial CRM state.
@@ -25,24 +27,56 @@ import logging
 import os
 import threading
 import uuid
+from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("KoreNet.CRM.Persistence")
 
-ENV_DSN = "KORENET_CRM_PG_CONNECTION_STRING"
+ENV_DSN = "KORENET_CRM_SQL_CONNECTION_STRING"
 
 
 def get_crm_dsn() -> str:
-    return os.environ.get(ENV_DSN, "").strip()
+    """CRM SQL connection string: module env, else canonical KoreNet chain."""
+    raw = os.environ.get(ENV_DSN, "").strip()
+    if raw:
+        return raw
+    try:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            resolve_sql_connection_string,
+        )
+
+        return resolve_sql_connection_string()
+    except Exception:  # noqa: BLE001 - resolver absent/broken: no CRM DSN
+        return ""
+
+
+def _sql_dt_or_raw(value: Any) -> Any:
+    """Parse ISO-8601 strings to naive-UTC datetime for DATETIME2 columns."""
+    if value is None or isinstance(value, datetime):
+        if isinstance(value, datetime) and value.tzinfo is not None:
+            return value.replace(tzinfo=None)
+        return value
+    text = str(value).strip()
+    if not text:
+        return None
+    try:
+        dt = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        return dt.replace(tzinfo=None)
+    except ValueError:
+        return value
 
 
 class CRMPostgresStore:
-    """Synchronous psycopg-backed store for CRM entities."""
+    """Synchronous pyodbc-backed store for CRM entities.
+
+    The historical ``CRMPostgresStore`` name is retained so existing callers
+    keep resolving; the backend is Azure SQL via pyodbc.
+    """
 
     def __init__(self, dsn: Optional[str] = None) -> None:
         self._dsn = (dsn or get_crm_dsn()).strip()
         if not self._dsn:
-            raise ValueError("CRMPostgresStore requires a non-empty DSN")
+            raise ValueError("CRMPostgresStore requires a non-empty connection string")
         self._conn = None
         self._lock = threading.Lock()
         self._schema_ready = False
@@ -53,13 +87,19 @@ class CRMPostgresStore:
     # connection management
     # ------------------------------------------------------------------
     def _connect(self):
-        import psycopg
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
 
-        conn = psycopg.connect(self._dsn, autocommit=True)
+        conn = pyodbc_connect(
+            self._dsn,
+            database=os.environ.get("KORENET_DB_CRM", "korenet_crm"),
+        )
+        conn.autocommit = True
         return conn
 
     def _c(self):
-        if self._conn is None or self._conn.closed:
+        if self._conn is None:
             self._conn = self._connect()
         return self._conn
 
@@ -85,7 +125,7 @@ class CRMPostgresStore:
                 row = cur.fetchone()
                 if row is None:
                     return None
-                cols = [d.name for d in cur.description]
+                cols = [d[0] for d in cur.description]
                 return dict(zip(cols, row))
 
     def _fetchall(self, sql: str, params: tuple = ()) -> List[Dict[str, Any]]:
@@ -93,7 +133,7 @@ class CRMPostgresStore:
             with self._c().cursor() as cur:
                 cur.execute(sql, params)
                 rows = cur.fetchall()
-                cols = [d.name for d in cur.description]
+                cols = [d[0] for d in cur.description]
                 return [dict(zip(cols, r)) for r in rows]
 
     # ------------------------------------------------------------------
@@ -102,13 +142,16 @@ class CRMPostgresStore:
     def ensure_schema(self) -> None:
         if self._schema_ready:
             return
-        # Bridge column for the CRMManager text contact_id (live PK is uuid id).
+        # Bridge column for the CRMManager text contact_id (live PK is uniqueidentifier id).
         self._exec(
-            "ALTER TABLE crm_contacts "
-            "ADD COLUMN IF NOT EXISTS manager_contact_id TEXT"
+            "IF COL_LENGTH('crm_contacts', 'manager_contact_id') IS NULL "
+            "ALTER TABLE crm_contacts ADD manager_contact_id NVARCHAR(450)"
         )
         self._exec(
-            "CREATE UNIQUE INDEX IF NOT EXISTS uq_crm_contacts_manager_id "
+            "IF NOT EXISTS (SELECT 1 FROM sys.indexes "
+            "WHERE name = N'uq_crm_contacts_manager_id' "
+            "AND object_id = OBJECT_ID(N'crm_contacts')) "
+            "CREATE UNIQUE INDEX uq_crm_contacts_manager_id "
             "ON crm_contacts(manager_contact_id) "
             "WHERE manager_contact_id IS NOT NULL"
         )
@@ -119,9 +162,53 @@ class CRMPostgresStore:
     # ------------------------------------------------------------------
     def upsert_contact(self, d: Dict[str, Any]) -> None:
         cid = d["contact_id"]
+        p = self._contact_params(d, cid)
         self._exec(
             """
-            INSERT INTO crm_contacts (
+            MERGE crm_contacts WITH (HOLDLOCK) AS target
+            USING (
+                SELECT ? AS manager_contact_id, ? AS contact_type, ? AS status,
+                       ? AS full_name, ? AS organization_name, ? AS email,
+                       ? AS phone, ? AS mobile, ? AS country, ? AS primary_bic,
+                       ? AS primary_account, ? AS primary_bank_name,
+                       ? AS primary_currency, ? AS kyc_status, ? AS risk_rating,
+                       ? AS sanctions_status, ? AS pep_status, ? AS segment,
+                       ? AS tier, ? AS assigned_to, ? AS tenant_id,
+                       ? AS total_payments, ? AS total_payment_value_zar,
+                       ? AS total_settlements, ? AS created_by,
+                       ? AS lick_signature, ? AS data
+            ) AS source
+            ON target.manager_contact_id = source.manager_contact_id
+            WHEN MATCHED THEN UPDATE SET
+                contact_type = source.contact_type,
+                status = source.status,
+                full_name = source.full_name,
+                name = source.full_name,
+                organization_name = source.organization_name,
+                email = source.email,
+                phone = source.phone,
+                mobile = source.mobile,
+                country = source.country,
+                primary_bic = source.primary_bic,
+                primary_account = source.primary_account,
+                primary_bank_name = source.primary_bank_name,
+                primary_currency = source.primary_currency,
+                kyc_status = source.kyc_status,
+                risk_rating = source.risk_rating,
+                sanctions_status = source.sanctions_status,
+                pep_status = source.pep_status,
+                segment = source.segment,
+                tier = source.tier,
+                assigned_to = source.assigned_to,
+                tenant_id = source.tenant_id,
+                total_payments = source.total_payments,
+                total_payment_value_zar = source.total_payment_value_zar,
+                total_settlements = source.total_settlements,
+                created_by = source.created_by,
+                lick_signature = source.lick_signature,
+                data = source.data,
+                updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (
                 id, manager_contact_id, contact_type, status, full_name, name,
                 organization_name, email, phone, mobile, country,
                 primary_bic, primary_account, primary_bank_name, primary_currency,
@@ -130,47 +217,49 @@ class CRMPostgresStore:
                 total_payments, total_payment_value_zar, total_settlements,
                 created_by, lick_signature, data, created_at, updated_at
             ) VALUES (
-                gen_random_uuid(), %(contact_id)s, %(contact_type)s, %(status)s,
-                %(full_name)s, %(full_name)s, %(organization_name)s, %(email)s,
-                %(phone)s, %(mobile)s, %(country)s, %(primary_bic)s,
-                %(primary_account)s, %(primary_bank_name)s, %(primary_currency)s,
-                %(kyc_status)s, %(risk_rating)s, %(sanctions_status)s, %(pep_status)s,
-                %(segment)s, %(tier)s, %(assigned_to)s, %(tenant_id)s,
-                %(total_payments)s, %(total_payment_value_zar)s, %(total_settlements)s,
-                %(created_by)s, %(lick_signature)s, %(data)s::jsonb, NOW(), NOW()
-            )
-            ON CONFLICT (manager_contact_id) WHERE manager_contact_id IS NOT NULL
-            DO UPDATE SET
-                contact_type = EXCLUDED.contact_type,
-                status = EXCLUDED.status,
-                full_name = EXCLUDED.full_name,
-                name = EXCLUDED.name,
-                organization_name = EXCLUDED.organization_name,
-                email = EXCLUDED.email,
-                phone = EXCLUDED.phone,
-                mobile = EXCLUDED.mobile,
-                country = EXCLUDED.country,
-                primary_bic = EXCLUDED.primary_bic,
-                primary_account = EXCLUDED.primary_account,
-                primary_bank_name = EXCLUDED.primary_bank_name,
-                primary_currency = EXCLUDED.primary_currency,
-                kyc_status = EXCLUDED.kyc_status,
-                risk_rating = EXCLUDED.risk_rating,
-                sanctions_status = EXCLUDED.sanctions_status,
-                pep_status = EXCLUDED.pep_status,
-                segment = EXCLUDED.segment,
-                tier = EXCLUDED.tier,
-                assigned_to = EXCLUDED.assigned_to,
-                tenant_id = EXCLUDED.tenant_id,
-                total_payments = EXCLUDED.total_payments,
-                total_payment_value_zar = EXCLUDED.total_payment_value_zar,
-                total_settlements = EXCLUDED.total_settlements,
-                created_by = EXCLUDED.created_by,
-                lick_signature = EXCLUDED.lick_signature,
-                data = EXCLUDED.data,
-                updated_at = NOW()
+                NEWID(), source.manager_contact_id, source.contact_type,
+                source.status, source.full_name, source.full_name,
+                source.organization_name, source.email, source.phone,
+                source.mobile, source.country, source.primary_bic,
+                source.primary_account, source.primary_bank_name,
+                source.primary_currency, source.kyc_status, source.risk_rating,
+                source.sanctions_status, source.pep_status, source.segment,
+                source.tier, source.assigned_to, source.tenant_id,
+                source.total_payments, source.total_payment_value_zar,
+                source.total_settlements, source.created_by,
+                source.lick_signature, source.data,
+                SYSUTCDATETIME(), SYSUTCDATETIME()
+            );
             """,
-            self._contact_params(d, cid),
+            (
+                p["contact_id"],
+                p["contact_type"],
+                p["status"],
+                p["full_name"],
+                p["organization_name"],
+                p["email"],
+                p["phone"],
+                p["mobile"],
+                p["country"],
+                p["primary_bic"],
+                p["primary_account"],
+                p["primary_bank_name"],
+                p["primary_currency"],
+                p["kyc_status"],
+                p["risk_rating"],
+                p["sanctions_status"],
+                p["pep_status"],
+                p["segment"],
+                p["tier"],
+                p["assigned_to"],
+                p["tenant_id"],
+                p["total_payments"],
+                p["total_payment_value_zar"],
+                p["total_settlements"],
+                p["created_by"],
+                p["lick_signature"],
+                p["data"],
+            ),
         )
 
     @staticmethod
@@ -207,7 +296,7 @@ class CRMPostgresStore:
 
     def get_contact(self, contact_id: str) -> Optional[Dict[str, Any]]:
         row = self._fetchone(
-            "SELECT data FROM crm_contacts WHERE manager_contact_id = %s",
+            "SELECT data FROM crm_contacts WHERE manager_contact_id = ?",
             (contact_id,),
         )
         if not row or row.get("data") is None:
@@ -217,14 +306,14 @@ class CRMPostgresStore:
 
     def delete_contact(self, contact_id: str) -> None:
         self._exec(
-            "DELETE FROM crm_contacts WHERE manager_contact_id = %s", (contact_id,)
+            "DELETE FROM crm_contacts WHERE manager_contact_id = ?", (contact_id,)
         )
 
     def list_contacts(self, tenant_id: Optional[str] = None) -> List[Dict[str, Any]]:
         if tenant_id:
             rows = self._fetchall(
                 "SELECT data FROM crm_contacts "
-                "WHERE manager_contact_id IS NOT NULL AND tenant_id = %s",
+                "WHERE manager_contact_id IS NOT NULL AND tenant_id = ?",
                 (tenant_id,),
             )
         else:
@@ -245,63 +334,72 @@ class CRMPostgresStore:
     def upsert_beneficiary(self, b: Any) -> None:
         self._exec(
             """
-            INSERT INTO crm_beneficiaries (
+            MERGE crm_beneficiaries WITH (HOLDLOCK) AS target
+            USING (
+                SELECT ? AS beneficiary_id, ? AS name, ? AS account_number,
+                       ? AS bic, ? AS bank_name, ? AS branch_code,
+                       ? AS beneficiary_type, ? AS status, ? AS country,
+                       ? AS currency, ? AS email, ? AS phone, ? AS reference,
+                       ? AS tenant_id, ? AS screening_status,
+                       ? AS payment_count, ? AS total_paid_zar
+            ) AS source
+            ON target.beneficiary_id = source.beneficiary_id
+            WHEN MATCHED THEN UPDATE SET
+                name = source.name,
+                account_number = source.account_number,
+                bic = source.bic,
+                swift_code = source.bic,
+                bank_name = source.bank_name,
+                branch_code = source.branch_code,
+                beneficiary_type = source.beneficiary_type,
+                status = source.status,
+                country = source.country,
+                currency = source.currency,
+                email = source.email,
+                phone = source.phone,
+                reference = source.reference,
+                tenant_id = source.tenant_id,
+                screening_status = source.screening_status,
+                payment_count = source.payment_count,
+                total_paid_zar = source.total_paid_zar,
+                updated_at = SYSUTCDATETIME()
+            WHEN NOT MATCHED THEN INSERT (
                 id, beneficiary_id, name, account_number, bic, swift_code,
                 bank_name, branch_code, beneficiary_type, status, country,
                 currency, email, phone, reference, tenant_id, screening_status,
                 payment_count, total_paid_zar, created_at, updated_at
             ) VALUES (
-                gen_random_uuid(), %(beneficiary_id)s, %(name)s, %(account_number)s,
-                %(bic)s, %(bic)s, %(bank_name)s, %(branch_code)s, %(beneficiary_type)s,
-                %(status)s, %(country)s, %(currency)s, %(email)s, %(phone)s,
-                %(reference)s, %(tenant_id)s, %(screening_status)s,
-                %(payment_count)s, %(total_paid_zar)s, NOW(), NOW()
-            )
-            ON CONFLICT (beneficiary_id) DO UPDATE SET
-                name = EXCLUDED.name,
-                account_number = EXCLUDED.account_number,
-                bic = EXCLUDED.bic,
-                swift_code = EXCLUDED.swift_code,
-                bank_name = EXCLUDED.bank_name,
-                branch_code = EXCLUDED.branch_code,
-                beneficiary_type = EXCLUDED.beneficiary_type,
-                status = EXCLUDED.status,
-                country = EXCLUDED.country,
-                currency = EXCLUDED.currency,
-                email = EXCLUDED.email,
-                phone = EXCLUDED.phone,
-                reference = EXCLUDED.reference,
-                tenant_id = EXCLUDED.tenant_id,
-                screening_status = EXCLUDED.screening_status,
-                payment_count = EXCLUDED.payment_count,
-                total_paid_zar = EXCLUDED.total_paid_zar,
-                updated_at = NOW()
+                NEWID(), source.beneficiary_id, source.name, source.account_number,
+                source.bic, source.bic, source.bank_name, source.branch_code,
+                source.beneficiary_type, source.status, source.country,
+                source.currency, source.email, source.phone, source.reference,
+                source.tenant_id, source.screening_status, source.payment_count,
+                source.total_paid_zar, SYSUTCDATETIME(), SYSUTCDATETIME()
+            );
             """,
-            {
-                "beneficiary_id": b.beneficiary_id,
-                "name": b.name,
-                "account_number": b.account_number,
-                "bic": b.bic,
-                "bank_name": b.bank_name,
-                "branch_code": getattr(b, "branch_code", "") or "",
-                "beneficiary_type": (
+            (
+                b.beneficiary_id,
+                b.name,
+                b.account_number,
+                b.bic,
+                b.bank_name,
+                getattr(b, "branch_code", "") or "",
+                (
                     b.beneficiary_type.value
                     if hasattr(b.beneficiary_type, "value")
                     else str(b.beneficiary_type)
                 ),
-                "status": (
-                    b.status.value if hasattr(b.status, "value") else str(b.status)
-                ),
-                "country": b.country,
-                "currency": b.currency,
-                "email": getattr(b, "email", "") or "",
-                "phone": getattr(b, "phone", "") or "",
-                "reference": getattr(b, "reference", "") or "",
-                "tenant_id": b.tenant_id,
-                "screening_status": b.screening_status,
-                "payment_count": int(b.payment_count or 0),
-                "total_paid_zar": float(b.total_paid_zar or 0),
-            },
+                (b.status.value if hasattr(b.status, "value") else str(b.status)),
+                b.country,
+                b.currency,
+                getattr(b, "email", "") or "",
+                getattr(b, "phone", "") or "",
+                getattr(b, "reference", "") or "",
+                b.tenant_id,
+                b.screening_status,
+                int(b.payment_count or 0),
+                float(b.total_paid_zar or 0),
+            ),
         )
 
     def get_beneficiary(self, beneficiary_id: str) -> Optional[Dict[str, Any]]:
@@ -310,13 +408,13 @@ class CRMPostgresStore:
             "bank_name, branch_code, beneficiary_type, status, country, currency, "
             "email, phone, reference, tenant_id, screening_status, payment_count, "
             "total_paid_zar, last_payment_at, created_at "
-            "FROM crm_beneficiaries WHERE beneficiary_id = %s",
+            "FROM crm_beneficiaries WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
     def delete_beneficiary(self, beneficiary_id: str) -> None:
         self._exec(
-            "DELETE FROM crm_beneficiaries WHERE beneficiary_id = %s",
+            "DELETE FROM crm_beneficiaries WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
@@ -325,15 +423,15 @@ class CRMPostgresStore:
     ) -> List[Dict[str, Any]]:
         if tenant_id:
             return self._fetchall(
-                "SELECT beneficiary_id, name, account_number, bic, bank_name, "
+                "SELECT TOP (?) beneficiary_id, name, account_number, bic, bank_name, "
                 "beneficiary_type, status, country, currency, tenant_id, "
-                "screening_status FROM crm_beneficiaries WHERE tenant_id = %s LIMIT %s",
-                (tenant_id, limit),
+                "screening_status FROM crm_beneficiaries WHERE tenant_id = ?",
+                (limit, tenant_id),
             )
         return self._fetchall(
-            "SELECT beneficiary_id, name, account_number, bic, bank_name, "
+            "SELECT TOP (?) beneficiary_id, name, account_number, bic, bank_name, "
             "beneficiary_type, status, country, currency, tenant_id, "
-            "screening_status FROM crm_beneficiaries LIMIT %s",
+            "screening_status FROM crm_beneficiaries",
             (limit,),
         )
 
@@ -343,47 +441,55 @@ class CRMPostgresStore:
     def upsert_link(self, d: Dict[str, Any]) -> None:
         self._exec(
             """
-            INSERT INTO crm_beneficiary_links (
+            MERGE crm_beneficiary_links WITH (HOLDLOCK) AS target
+            USING (
+                SELECT ? AS link_id, ? AS contact_id, ? AS beneficiary_id,
+                       ? AS is_primary, ? AS linked_at, ? AS linked_by,
+                       ? AS tenant_id
+            ) AS source
+            ON target.link_id = source.link_id
+            WHEN MATCHED THEN UPDATE SET
+                is_primary = source.is_primary,
+                linked_by = source.linked_by,
+                tenant_id = source.tenant_id
+            WHEN NOT MATCHED THEN INSERT (
                 link_id, contact_id, beneficiary_id, is_primary,
                 linked_at, linked_by, tenant_id
             ) VALUES (
-                %(link_id)s, %(contact_id)s, %(beneficiary_id)s, %(is_primary)s,
-                %(linked_at)s, %(linked_by)s, %(tenant_id)s
-            )
-            ON CONFLICT (link_id) DO UPDATE SET
-                is_primary = EXCLUDED.is_primary,
-                linked_by = EXCLUDED.linked_by,
-                tenant_id = EXCLUDED.tenant_id
+                source.link_id, source.contact_id, source.beneficiary_id,
+                source.is_primary, source.linked_at, source.linked_by,
+                source.tenant_id
+            );
             """,
-            {
-                "link_id": d["link_id"],
-                "contact_id": d["contact_id"],
-                "beneficiary_id": d["beneficiary_id"],
-                "is_primary": bool(d.get("is_primary", False)),
-                "linked_at": str(d.get("linked_at", "")),
-                "linked_by": d.get("linked_by", "system"),
-                "tenant_id": d.get("tenant_id", ""),
-            },
+            (
+                d["link_id"],
+                d["contact_id"],
+                d["beneficiary_id"],
+                bool(d.get("is_primary", False)),
+                _sql_dt_or_raw(d.get("linked_at", "")),
+                d.get("linked_by", "system"),
+                d.get("tenant_id", ""),
+            ),
         )
 
     def delete_link(self, contact_id: str, beneficiary_id: str) -> None:
         self._exec(
             "DELETE FROM crm_beneficiary_links "
-            "WHERE contact_id = %s AND beneficiary_id = %s",
+            "WHERE contact_id = ? AND beneficiary_id = ?",
             (contact_id, beneficiary_id),
         )
 
     def links_for_contact(self, contact_id: str) -> List[Dict[str, Any]]:
         return self._fetchall(
             "SELECT link_id, contact_id, beneficiary_id, is_primary, linked_at, "
-            "linked_by, tenant_id FROM crm_beneficiary_links WHERE contact_id = %s",
+            "linked_by, tenant_id FROM crm_beneficiary_links WHERE contact_id = ?",
             (contact_id,),
         )
 
     def link_for_beneficiary(self, beneficiary_id: str) -> Optional[Dict[str, Any]]:
         return self._fetchone(
-            "SELECT link_id, contact_id, beneficiary_id, is_primary "
-            "FROM crm_beneficiary_links WHERE beneficiary_id = %s LIMIT 1",
+            "SELECT TOP 1 link_id, contact_id, beneficiary_id, is_primary "
+            "FROM crm_beneficiary_links WHERE beneficiary_id = ?",
             (beneficiary_id,),
         )
 
@@ -391,55 +497,59 @@ class CRMPostgresStore:
     # interactions + audit
     # ------------------------------------------------------------------
     def insert_interaction(self, d: Dict[str, Any]) -> None:
+        interaction_id = d.get("interaction_id") or f"INT-{uuid.uuid4().hex[:12]}"
         self._exec(
             """
             INSERT INTO crm_interactions (
                 interaction_id, contact_id, interaction_type, subject, description,
                 outcome, reference_id, reference_type, performed_by, tenant_id,
                 created_at, data
-            ) VALUES (
-                %(interaction_id)s, %(contact_id)s, %(interaction_type)s, %(subject)s,
-                %(description)s, %(outcome)s, %(reference_id)s, %(reference_type)s,
-                %(performed_by)s, %(tenant_id)s, %(created_at)s, %(data)s::jsonb
-            ) ON CONFLICT (interaction_id) DO NOTHING
+            )
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (
+                SELECT 1 FROM crm_interactions WHERE interaction_id = ?
+            )
             """,
-            {
-                "interaction_id": d.get("interaction_id")
-                or f"INT-{uuid.uuid4().hex[:12]}",
-                "contact_id": d.get("contact_id", ""),
-                "interaction_type": d.get("interaction_type", "NOTE"),
-                "subject": d.get("subject", ""),
-                "description": d.get("description", ""),
-                "outcome": d.get("outcome", ""),
-                "reference_id": d.get("reference_id", ""),
-                "reference_type": d.get("reference_type", ""),
-                "performed_by": d.get("performed_by", "system"),
-                "tenant_id": d.get("tenant_id", ""),
-                "created_at": str(d.get("created_at", "")),
-                "data": json.dumps(d.get("metadata", {}) or {}, default=str),
-            },
+            (
+                interaction_id,
+                d.get("contact_id", ""),
+                d.get("interaction_type", "NOTE"),
+                d.get("subject", ""),
+                d.get("description", ""),
+                d.get("outcome", ""),
+                d.get("reference_id", ""),
+                d.get("reference_type", ""),
+                d.get("performed_by", "system"),
+                d.get("tenant_id", ""),
+                _sql_dt_or_raw(d.get("created_at", "")),
+                json.dumps(d.get("metadata", {}) or {}, default=str),
+                interaction_id,
+            ),
         )
 
     def insert_audit(self, d: Dict[str, Any]) -> None:
+        audit_id = d.get("audit_id") or f"AUD-{uuid.uuid4().hex[:12]}"
         self._exec(
             """
             INSERT INTO crm_audit_trail (
                 audit_id, entity_type, entity_id, action, actor, tenant_id,
-                lick_signature, timestamp, data
-            ) VALUES (
-                %(audit_id)s, %(entity_type)s, %(entity_id)s, %(action)s, %(actor)s,
-                %(tenant_id)s, %(lick_signature)s, %(timestamp)s, %(data)s::jsonb
-            ) ON CONFLICT (audit_id) DO NOTHING
+                lick_signature, [timestamp], data
+            )
+            SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?
+            WHERE NOT EXISTS (
+                SELECT 1 FROM crm_audit_trail WHERE audit_id = ?
+            )
             """,
-            {
-                "audit_id": d.get("audit_id") or f"AUD-{uuid.uuid4().hex[:12]}",
-                "entity_type": d.get("entity_type", ""),
-                "entity_id": d.get("entity_id", ""),
-                "action": d.get("action", ""),
-                "actor": d.get("actor", "system"),
-                "tenant_id": d.get("tenant_id", ""),
-                "lick_signature": d.get("lick_signature", ""),
-                "timestamp": str(d.get("timestamp", "")),
-                "data": json.dumps(d, default=str),
-            },
+            (
+                audit_id,
+                d.get("entity_type", ""),
+                d.get("entity_id", ""),
+                d.get("action", ""),
+                d.get("actor", "system"),
+                d.get("tenant_id", ""),
+                d.get("lick_signature", ""),
+                _sql_dt_or_raw(d.get("timestamp", "")),
+                json.dumps(d, default=str),
+                audit_id,
+            ),
         )

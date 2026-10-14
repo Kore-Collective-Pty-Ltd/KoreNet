@@ -10,6 +10,15 @@ The named `KoreNowEvidence` HTTP client retains the configured service transport
 and authentication policy. A missing URL, upstream denial or unavailable service
 fails explicitly; it never becomes a successful payment status.
 
+Evidence-service startup now registers the existing strict Azure Service Bus
+publisher factory as part of the same tested composition root. It does not replace
+Common.Fabric's canonical `IMessageBus` or introduce Redis/RabbitMQ transport.
+Configure a managed Service Bus namespace and the existing Key Vault-projected
+`Messaging:EncryptionKey` / `MESSAGING_ENCRYPTION_KEY`; missing or unresolved
+configuration fails before the application can report ready. No key is generated
+or embedded by this registration. The evidence HTTP client refuses redirects so
+authentication headers are not forwarded to another destination.
+
 The legacy `IKoreNowService.GetPaymentStatusAsync` uses the same evidence reader.
 It no longer fabricates `COMPLETED`, zero amount, USD, or timestamps. Amount,
 currency and initiation/completion timestamps are null because the convergence
@@ -48,3 +57,19 @@ Offline validation:
 ```powershell
 dotnet test KoreNow.Module.Tests\KoreNow.Module.Tests.csproj --filter FullyQualifiedName~PaymentEvidenceTests
 ```
+
+## Candidate container build
+
+Build with the repository root as context and `KoreNow.Module\Dockerfile`.
+The Dockerfile-specific ignore file limits the context to the actual project
+dependency graph, shared MSBuild settings and declared specification files.
+Restore runs after those sources are present, including `KoreNet.Messaging`
+and transitive `RailSync.Contracts`; it no longer restores an incomplete graph.
+The runtime image defaults to the .NET base image's non-root application user.
+These build changes do not deploy or alter any workload identity.
+
+The operator selected the existing `korenow/korenow` SQL-cutover deployment as
+the authoritative public owner. Deployment must preserve that workload's existing
+identity. The competing Helm-managed `default/korenow` ingress must be remediated
+through its approved ownership path, not by silently routing traffic back to the
+older deployment or deleting Helm-managed resources ad hoc.

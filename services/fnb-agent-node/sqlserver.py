@@ -52,7 +52,7 @@ def connect(material: str, *, read_only: bool = False):
                 "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
             )
             cursor.execute("SELECT DB_NAME()")
-            if cursor.fetchone()[0] != "korenet_fabric":
+            if cursor.fetchone()[0] != "KoreNetProd":
                 raise RuntimeError("canonical SQL Server database unavailable")
             if read_only:
                 cursor.execute(
@@ -68,10 +68,10 @@ def connect(material: str, *, read_only: bool = False):
                         "read-only SQL principal has database write authority"
                     )
                 for relation in (
-                    "dbo.LedgerEntries",
-                    "dbo.linked_bank_accounts",
-                    "dbo.Vaults",
-                    "dbo.VaultBalances",
+                    "ledger.LedgerEntries",
+                    "fabric.linked_bank_accounts",
+                    "fabric.Vaults",
+                    "fabric.VaultBalances",
                     "railsync.bank_shadow_ledger",
                     "railsync.bank_ledger_sync",
                     "railsync.bank_reconciliation",

@@ -65,7 +65,7 @@ spec:
           value: "korenet-korebridge.default.svc.cluster.local:8080"
         # Azure PostgreSQL Flexible Server
         - name: POSTGRES_SERVICE
-          value: "korenetprog.postgres.database.azure.com:5432"
+          value: "korenet-sql-san-prod.database.windows.net:5432"
         # Azure Cache for Redis
         - name: REDIS_SERVICE
           value: "korenet-redis.redis.cache.windows.net:6380"
@@ -122,7 +122,7 @@ data:
     KOREORACLE=koreoracle.default.svc.cluster.local:8080
     KOREBRIDGE=korenet-korebridge.default.svc.cluster.local:8080
     # Azure PostgreSQL Flexible Server
-    POSTGRES=korenetprog.postgres.database.azure.com:5432
+    POSTGRES=korenet-sql-san-prod.database.windows.net:5432
     # Azure Cache for Redis
     REDIS=korenet-redis.redis.cache.windows.net:6380
     # Azure Service Bus - replaces RabbitMQ

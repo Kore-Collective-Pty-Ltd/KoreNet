@@ -513,13 +513,12 @@ def _sql_test_database(dsn):
         parts[key] = value.strip()
     server = parts.get("server", "")
     database = parts.get("database", "")
-    if server.lower().startswith("(localdb)\\"):
-        allowed = {"driver", "server", "database", "trusted_connection", "encrypt", "trustservercertificate"}
-        if (os.name != "nt" or set(parts) - allowed
-                or not re.fullmatch(r"\(localdb\)\\[A-Za-z0-9_-]+", server, re.IGNORECASE)
-                or parts.get("trusted_connection", "").lower() != "yes"
-                or not re.fullmatch(r"pcf_state_test_[a-f0-9]{32}", database)):
-            raise RuntimeError("LocalDB state tests require a disposable database and Windows integrated authentication")
+    if re.fullmatch(r"tcp:[a-z0-9-]+\.database\.windows\.net,1433", server, re.IGNORECASE):
+        # Disposable Azure SQL test database: Entra token auth only, no password path.
+        allowed = {"driver", "server", "database", "encrypt", "trustservercertificate", "connection timeout"}
+        if (set(parts) - allowed or parts.get("encrypt", "").lower() != "yes"
+                or not re.fullmatch(r"PcfStateTest_[a-f0-9]{8,32}", database)):
+            raise RuntimeError("Azure SQL state tests require a disposable PcfStateTest_<hex> database with token auth")
     else:
         port = re.fullmatch(r"127\.0\.0\.1,(\d+)", server)
         allowed = {"driver", "server", "database", "uid", "pwd", "encrypt", "trustservercertificate"}
@@ -530,35 +529,58 @@ def _sql_test_database(dsn):
     return database
 
 
+_AZURE_DSN = ("Driver={ODBC Driver 17 for SQL Server};Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+              "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30")
+
+
 @pytest.mark.parametrize("suffix", [
     ";UID=operator", ";PWD=not-a-credential", ";Data Source=remote",
     ";Server=remote", ";Database=KoreNetProd", ";AttachDBFileName=C:\\existing.mdf",
-    ";DSN=another-server", ";Trusted_Connection=no",
+    ";DSN=another-server", ";Trusted_Connection=yes", ";Authentication=SqlPassword",
 ])
-def test_localdb_fixture_rejects_authentication_and_target_overrides(suffix):
-    dsn = (r"Driver={ODBC Driver 17 for SQL Server};Server=(localdb)\MSSQLLocalDB;"
-           f"Database=pcf_state_test_{uuid4().hex};Trusted_Connection=yes")
+def test_azure_fixture_rejects_authentication_and_target_overrides(suffix):
+    dsn = f"{_AZURE_DSN};Database=PcfStateTest_{uuid4().hex}"
     with pytest.raises(RuntimeError):
         _sql_test_database(dsn + suffix)
 
 
-@pytest.mark.parametrize("database", ["master", "KoreNetProd", "pcf_state_test", "pcf_state_test_other"])
-def test_localdb_fixture_rejects_non_disposable_database(database):
+@pytest.mark.parametrize("database", ["master", "KoreNetProd", "pcf_state_test", "PcfStateTest_other"])
+def test_azure_fixture_rejects_non_disposable_database(database):
     with pytest.raises(RuntimeError, match="disposable"):
-        _sql_test_database(fr"Server=(localdb)\MSSQLLocalDB;Database={database};Trusted_Connection=yes;")
+        _sql_test_database(f"{_AZURE_DSN};Database={database}")
 
 
-@pytest.mark.skipif(os.name != "nt", reason="LocalDB requires Windows")
-def test_localdb_fixture_accepts_only_unique_database_with_integrated_authentication():
-    database = "pcf_state_test_" + uuid4().hex
-    assert _sql_test_database(fr"Server=(localdb)\MSSQLLocalDB;Database={database};Trusted_Connection=yes;") == database
+def test_azure_fixture_requires_encryption():
+    with pytest.raises(RuntimeError, match="disposable"):
+        _sql_test_database(_AZURE_DSN.replace("Encrypt=yes", "Encrypt=no") + f";Database=PcfStateTest_{uuid4().hex}")
+
+
+def test_azure_fixture_accepts_only_unique_token_auth_database():
+    database = "PcfStateTest_" + uuid4().hex
+    assert _sql_test_database(f"{_AZURE_DSN};Database={database}") == database
 
 
 @pytest.fixture(scope="module")
 def isolated_sql_dsn():
+    from korenet_infrastructure.testing import azure_sql
+
     dsn = os.environ.get("PCF_STATE_TEST_SQL_DSN")
     if not dsn:
-        pytest.skip("Disposable SQL Server state test configuration is not supplied")
+        if not azure_sql.enabled():
+            pytest.skip("Disposable SQL Server state test configuration is not supplied")
+        from _pytest.monkeypatch import MonkeyPatch
+
+        # Module-scoped: the store opens pyodbc itself, so patch for the module's lifetime.
+        patch = MonkeyPatch()
+        try:
+            with azure_sql.disposable_database("PcfStateTest", patch) as db:
+                migration = Path(__file__).parents[1] / "pcf" / "migrations" / "20261012_operational_state_v1.sql"
+                db.execute_file(migration)
+                _sql_test_database(db.dsn)
+                yield db.dsn
+        finally:
+            patch.undo()
+        return
     import pyodbc
 
     database = _sql_test_database(dsn)

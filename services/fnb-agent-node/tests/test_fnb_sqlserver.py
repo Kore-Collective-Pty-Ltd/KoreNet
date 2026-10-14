@@ -27,7 +27,7 @@ class Connection:
         self.calls.append((statement, parameters))
 
     def fetchone(self):
-        return ("korenet_fabric",)
+        return ("KoreNetProd",)
 
     def fetchall(self):
         return self.permissions
@@ -377,7 +377,7 @@ def test_primary_iso_timestamp_offset_is_preserved(monkeypatch):
         None,
         None,
     )
-    cursor = ReaderCursor([("korenet_fabric", 1), [row]])
+    cursor = ReaderCursor([("KoreNetProd", 1), [row]])
     reader = sync_worker.PrimaryLedgerReader("offline")
     monkeypatch.setattr(reader, "_connect", lambda: cursor)
     entry, count = reader.find({"uetr": "offline-uetr"})

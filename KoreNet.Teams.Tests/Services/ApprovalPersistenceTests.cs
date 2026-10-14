@@ -4,6 +4,7 @@ using KoreNet.Shared.Teams.Interfaces;
 using KoreNet.Shared.Teams.DTOs;
 using KoreNet.Teams.Extensions;
 using KoreNet.Teams.Services;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -46,9 +47,9 @@ public sealed class ApprovalPersistenceTests
     private async Task<Guid> SeedCaseAsync()
     {
         var connectionString = Environment.GetEnvironmentVariable("TEAMS_APPROVAL_TEST_CONNECTION")!;
-        var builder = new NpgsqlConnectionStringBuilder(connectionString);
-        Assert.Contains(builder.Host, new[] { "localhost", "127.0.0.1" });
-        Assert.Equal("teams_approval_test", builder.Database);
+        var builder = new SqlConnectionStringBuilder(connectionString);
+        Assert.Matches(@"(localhost|127\.0\.0\.1)", builder.DataSource);
+        Assert.Equal("teams_approval_test", builder.InitialCatalog);
         await using var database = Open();
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (root is not null && !File.Exists(Path.Combine(root.FullName, "Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql"))) root = root.Parent;

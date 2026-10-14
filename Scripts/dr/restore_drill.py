@@ -1,5 +1,13 @@
 #!/usr/bin/env python3
-"""Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
+"""RETIRED (PostgreSQL): restore drill for the pre-cutover PostgreSQL estate.
+
+The consolidated authority is KoreNetProd (Azure SQL), whose restore posture is
+Azure SQL PITR/LTR and bacpac export — not pg_dump/pg_restore. This script is
+retained for provenance and cannot run: its guards reject every non-PG DSN and
+there is no PostgreSQL source left. A SQL Server restore drill is a separate
+tool (bacpac import into an isolated database + reconciliation).
+
+Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
 
 Exercises a restore of a declared critical store into an ISOLATED target database,
 reconciles row counts against the source, and emits machine-readable evidence

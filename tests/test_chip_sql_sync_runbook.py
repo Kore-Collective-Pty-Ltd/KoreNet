@@ -526,6 +526,36 @@ def test_plain_confirmation_is_not_an_executor_handoff(modules, monkeypatch):
     assert runbook.main() == 2
 
 
+def test_scoped_executor_candidate_preserves_runtime_and_discloses_activation():
+    directory = ROOT / "Tools" / "runbook-executor"
+    candidate = (directory / "Dockerfile.chip-sql-sync").read_text()
+    ignore = (directory / "Dockerfile.chip-sql-sync.dockerignore").read_text()
+    spec = yaml.safe_load(
+        (ROOT / "config" / "runbooks" / "RB-KOREONE-CHIP-SQL-SYNC-001.yaml").read_text()
+    )
+    assert "FROM ${EXECUTOR_BASE_IMAGE}" in candidate
+    assert "@sha256:" in candidate.splitlines()[0]
+    assert "RUN npm ci --ignore-scripts" in candidate
+    assert "RUN npm run build" in candidate
+    assert "runtime/chip-sql-sync-requirements.txt" in candidate
+    assert "python -m pip install" in candidate
+    assert candidate.rstrip().endswith("USER mcpuser")
+    assert (
+        "COPY Scripts/chip_sql_migration.py Scripts/rb_koreone_chip_sql_sync_001.py"
+        in candidate
+    )
+    assert "COPY Scripts/ " not in candidate
+    assert "COPY . ." not in candidate
+    assert "ENV RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC=false" in candidate
+    assert ignore.splitlines()[0] == "**"
+    assert "!Scripts/chip_sql_migration.py" in ignore
+    assert "!Scripts/**" not in ignore
+    assert (
+        "Enables only this scoped handler"
+        in spec["implementation"]["executorCandidateEffect"]
+    )
+
+
 @pytest.mark.parametrize("failure", [None, "mesh_receipt", "config_response"])
 def test_full_rollout_verifies_application_or_restores_exact_baselines(
     modules, monkeypatch, failure

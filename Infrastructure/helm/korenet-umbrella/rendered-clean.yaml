@@ -127435,7 +127435,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/bankserv-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127450,7 +127450,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/cases/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127465,7 +127465,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/channel-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127480,7 +127480,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/clearing-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127495,7 +127495,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/compliance-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127510,7 +127510,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/glcontrol-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127525,7 +127525,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/payments-sa/templates/secretproviderclass.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127693,7 +127693,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/visibility-engine-sa/templates/secret-provider.yaml
 apiVersion: secrets-store.csi.x-k8s.io/v1
@@ -127708,7 +127708,7 @@ spec:
     keyvaultName: koreconfigsa
     tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
     userAssignedIdentityID: ""
-    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: POSTGRES_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
+    objects: "array:\n  - |\n    objectName: FabricDb-ConnectionString\n    objectType: secret\n    objectAlias: KORENET_SQL_CONNECTION_STRING\n  - |\n    objectName: ServiceBus-ConnectionString\n    objectType: secret\n    objectAlias: SERVICEBUS_CONNECTION_STRING\n  - |\n    objectName: AppInsights-ConnectionString\n    objectType: secret\n    objectAlias: APPLICATIONINSIGHTS_CONNECTION_STRING\n"
 ---
 # Source: korenet-umbrella/charts/accounts-orchestrator/templates/servicemonitor.yaml
 apiVersion: monitoring.coreos.com/v1

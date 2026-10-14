@@ -59,13 +59,13 @@ READINESS_MAX_AGE_S = 90
 
 _LOOKUP_UETR = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
     [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
-    FROM dbo.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
+    FROM ledger.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
 _LOOKUP_CORRELATION = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
     [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
-    FROM dbo.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
+    FROM ledger.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
 _LOOKUP_EXTERNAL = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
     [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
-    FROM dbo.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
+    FROM ledger.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
 
 
 def _readiness_path() -> Path:
@@ -147,7 +147,7 @@ class PrimaryLedgerReader:
             or os.environ.get(f"{BANK_ID}_LEDGER_REFERENCE", "").strip()
             or os.environ.get("BANK_LEDGER_REFERENCE", "").strip()
             or os.environ.get("FNB_LEDGER_REFERENCE", "").strip()
-            or "korenet_fabric:dbo.LedgerEntries"
+            or "KoreNetProd:ledger.LedgerEntries"
         )
 
     def configured(self) -> bool:
@@ -158,19 +158,19 @@ class PrimaryLedgerReader:
         return self._reference
 
     def verify(self) -> Tuple[bool, str]:
-        dependency = "dbo.LedgerEntries"
+        dependency = "ledger.LedgerEntries"
         try:
             self.find({"uetr": "__ledger_readiness_probe__"})
             with self._connect() as conn, conn.cursor() as cur:
                 for dependency, statement in (
                     (
-                        "dbo.linked_bank_accounts",
+                        "fabric.linked_bank_accounts",
                         """SELECT id, kore_id, vault_id,
-                        account_number, currency FROM dbo.linked_bank_accounts WHERE 1=0""",
+                        account_number, currency FROM fabric.linked_bank_accounts WHERE 1=0""",
                     ),
                     (
-                        "dbo.Vaults",
-                        "SELECT [Id], [Currency] FROM dbo.Vaults WHERE 1=0",
+                        "fabric.Vaults",
+                        "SELECT [Id], [Currency] FROM fabric.Vaults WHERE 1=0",
                     ),
                     (
                         "railsync.bank_vault_binding",
@@ -215,8 +215,8 @@ class PrimaryLedgerReader:
             return None, 0
 
         if self._reference not in (
-            "korenet_fabric:dbo.LedgerEntries",
-            "dbo.LedgerEntries",
+            "KoreNetProd:ledger.LedgerEntries",
+            "ledger.LedgerEntries",
         ):
             raise LedgerReferenceError(
                 "primary ledger reference is not the canonical LedgerEntries relation"
@@ -229,10 +229,10 @@ class PrimaryLedgerReader:
             cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cur.execute(
                 "SELECT DB_NAME(), OBJECT_ID(?, 'U')",
-                ("dbo.LedgerEntries",),
+                ("ledger.LedgerEntries",),
             )
             database, relation = cur.fetchone()
-            if database != "korenet_fabric" or relation is None:
+            if database != "KoreNetProd" or relation is None:
                 raise RuntimeError("canonical ledger database or relation unavailable")
             rows = []
             unresolved_fields = set()
@@ -267,9 +267,9 @@ class PrimaryLedgerReader:
                         continue
                     cur.execute(
                         {
-                            "Uetr": "SELECT TOP (2) [Id] FROM dbo.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
-                            "CorrelationId": "SELECT TOP (2) [Id] FROM dbo.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
-                            "ExternalReference": "SELECT TOP (2) [Id] FROM dbo.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                            "Uetr": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                            "CorrelationId": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                            "ExternalReference": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
                         }[other_column],
                         (value,),
                     )
@@ -351,8 +351,8 @@ class PrimaryLedgerReader:
             return {"reason": "DESTINATION_UNRESOLVED"}
         cur.execute(
             """SELECT TOP (2) linked.id
-                    FROM dbo.linked_bank_accounts linked
-                    JOIN dbo.Vaults vault ON vault.[Id] = linked.vault_id
+                    FROM fabric.linked_bank_accounts linked
+                    JOIN fabric.Vaults vault ON vault.[Id] = linked.vault_id
                JOIN railsync.bank_vault_binding binding
                  ON binding.vault_id = linked.vault_id
                              WHERE linked.kore_id COLLATE Latin1_General_100_BIN2 = ? AND linked.vault_id = ?

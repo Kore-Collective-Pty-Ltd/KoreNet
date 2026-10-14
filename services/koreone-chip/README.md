@@ -58,14 +58,18 @@ by the manifest, migrate original envelopes without alteration, verify tenant-
 scoped database/principal access, grant only SELECT/INSERT on `dbo.chip_events`,
 and run an isolated SQL concurrency/migration rehearsal. This service has no
 tenant column; deploying one shared database across tenants requires a separately
-reviewed isolation contract. Container build/ODBC installation remain unverified
-until the image is built. The immutable event stream now serves as the delivery
+reviewed isolation contract. A local candidate container has now been built and
+smoke-tested without network or production credentials: its non-root Python
+runtime imports the service and exposes ODBC Driver 18. This is not a live
+deployment, SQL concurrency rehearsal or production HSM verification.
+The immutable event stream now serves as the delivery
 outbox: a committed event remains pending until each target has a delivery receipt.
 
 Offline lane validation: all 35 chip tests passed (store, domain, API, APDU and
 HSM), with external SQL/event/HSM settings removed and the development signer
 enabled. Manifest YAML parsed successfully. SQL Server migration execution,
-multi-process locking, tenant grants and the container build remain unverified.
+multi-process locking and tenant grants remain unverified. The local candidate
+build and isolated driver/import smoke checks are described above.
 
 - Authoritative, language-neutral contract: [`schema/koreone-chip.schema.json`](schema/koreone-chip.schema.json)
   (JSON Schema 2020-12).
@@ -146,6 +150,16 @@ configuration and immutable-image rollout. Its executor registration is disabled
 by default pending reviewed deployment. It uses the existing exact confirmation,
 RS256 approval, PNR and kill-switch checks; this repository implementation is not
 evidence of live registration, migration or deployment.
+
+The scoped executor candidate build at
+[`Dockerfile.chip-sql-sync`](../../Tools/runbook-executor/Dockerfile.chip-sql-sync)
+inherits the pinned existing runtime, rebuilds the controller from current source
+and lockfile, and adds the two chip SQL artifacts and their handler/specification.
+Its dedicated build context does not copy the entire repository or repack unrelated
+runtime data. The candidate explicitly enables this handler when deployed; that
+activation must be disclosed in, and performed through, the separately approved
+executor rollout. It does not disable confirmation, signed approval, PNR,
+kill-switch or tenant checks. Building it does not change the live executor.
 
 - `execute=false` is a static `PLAN_ONLY` result, never live readiness.
 - `stage=migration` applies only the scoped SQL artifacts and optional source port;

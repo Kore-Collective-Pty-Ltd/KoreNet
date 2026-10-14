@@ -112,11 +112,11 @@ spec:
           value: "korenet.cloud"
         - name: JWT__Audience
           value: "api.korenet.cloud"
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: KORENET_PG_CONNECTION_STRING
+              key: sql-connection-string
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

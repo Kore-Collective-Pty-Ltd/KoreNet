@@ -1,0 +1,27 @@
+ARG EXECUTOR_BASE_IMAGE=korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c1f1c556a1b33f487d546878659577226fac7eb9f787bca7a0e370478983b217
+
+FROM node:20-alpine AS controller-build
+WORKDIR /app
+ENV NODE_OPTIONS=--max-old-space-size=4096
+COPY Tools/runbook-executor/package*.json ./
+RUN npm ci --ignore-scripts
+COPY Tools/runbook-executor/tsconfig.json ./
+COPY Tools/runbook-executor/src/ ./src/
+RUN npm run build
+
+FROM ${EXECUTOR_BASE_IMAGE}
+USER root
+WORKDIR /app
+COPY Tools/runbook-executor/runtime/chip-sql-sync-requirements.txt ./runtime/chip-sql-sync-requirements.txt
+RUN python -m pip install --no-cache-dir --break-system-packages -r ./runtime/chip-sql-sync-requirements.txt
+COPY --from=controller-build /app/dist/ ./dist/
+COPY --from=controller-build /app/node_modules/ ./node_modules/
+COPY --from=controller-build /app/package.json /app/package-lock.json ./
+COPY Scripts/chip_sql_migration.py Scripts/rb_koreone_chip_sql_sync_001.py ./Scripts/
+COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/
+COPY config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml ./config/runbooks/
+ENV RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC=false
+LABEL korenet.candidate=true \
+      korenet.scope="chip-sql-sync-executor-activation" \
+      korenet.enabled-runbook="RB-KOREONE-CHIP-SQL-SYNC-001"
+USER mcpuser

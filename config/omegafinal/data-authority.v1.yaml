@@ -2,7 +2,7 @@
 #
 # One intended authoritative datastore per transactional/ledger domain.
 # currentAuthority reflects DISCOVERED reality (PostgreSQL at
-# korenetprog.postgres.database.azure.com for the settlement/PCF estate;
+# korenet-sql-san-prod.database.windows.net for the settlement/PCF estate;
 # IN_PROCESS for file-backed PCF components). targetAuthority is the approved
 # architecture. migrationRequired marks domains pending the PG→SQL cutover;
 # specialist evidence/event/audit workloads deliberately keep their own

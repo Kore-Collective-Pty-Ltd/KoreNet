@@ -9,9 +9,18 @@ import sys
 import time
 import json
 import logging
-import psycopg2
 from datetime import datetime, timedelta
 from typing import Dict, List, Optional
+
+# Repo-level SQL compat layer (pyodbc, %s param translation).
+for _d in [os.path.dirname(os.path.abspath(__file__))] + [
+    str(p) for p in __import__("pathlib").Path(__file__).resolve().parents
+]:
+    _cand = os.path.join(_d, "Scripts", "_sql_env.py")
+    if os.path.exists(_cand):
+        sys.path.insert(0, os.path.dirname(_cand))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
 
 try:
     import korenet_observability as kobs
@@ -55,26 +64,9 @@ class NostroReconciliationService:
 
     @staticmethod
     def _connect_dsn(uri: str):
-        """Connect accepting either a libpq URI or an ADO.NET-style string.
-
-        Key Vault values such as FabricDb-ConnectionString arrive as
-        'Server=h;Port=5432;Database=d;User Id=u;Password=p' which psycopg2
-        cannot parse directly.
-        """
-        if "://" in uri:
-            return psycopg2.connect(uri)
-        parts = dict(
-            p.strip().split("=", 1) for p in uri.split(";") if "=" in p
-        )
-        key = {k.lower().replace(" ", ""): v for k, v in parts.items()}
-        return psycopg2.connect(
-            host=key.get("server") or key.get("host") or key.get("datasource"),
-            port=int(key.get("port", "5432")),
-            dbname=key.get("database") or key.get("db"),
-            user=key.get("userid") or key.get("uid") or key.get("username") or key.get("user"),
-            password=key.get("password") or key.get("pwd"),
-            sslmode=key.get("sslmode", "require").lower(),
-        )
+        """Connect to Azure SQL via pyodbc. Accepts ADO-style
+        'Server=h,1433;Database=d;User Id=u;Password=p' or ODBC strings."""
+        return _sql_connect(uri)
 
     def connect_db(self):
         """Connect to reconciliation database"""
