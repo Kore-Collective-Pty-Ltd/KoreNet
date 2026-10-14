@@ -2149,10 +2149,16 @@ IF OBJECT_ID(N'{s}.bic_validations', N'U') IS NULL CREATE TABLE {s}.bic_validati
     reason NVARCHAR(255),
     validated_at NVARCHAR(255) NOT NULL
 );
+IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN status NVARCHAR(255) NOT NULL;
+IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'uetr') = -1 ALTER TABLE {s}.transactions ALTER COLUMN uetr NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'core_status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN core_status NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.transactions', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.transactions') AND name = N'kore_status') = -1 ALTER TABLE {s}.transactions ALTER COLUMN kore_status NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_status' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_status ON {s}.transactions (status);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_uetr' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_uetr ON {s}.transactions (uetr);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_core_kore_status' AND object_id = OBJECT_ID(N'{s}.transactions')) CREATE INDEX idx_txn_core_kore_status ON {s}.transactions (core_status, kore_status);
+IF OBJECT_ID(N'{s}.state_history', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.state_history') AND name = N'kore_id') = -1 ALTER TABLE {s}.state_history ALTER COLUMN kore_id NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_state_kore_id' AND object_id = OBJECT_ID(N'{s}.state_history')) CREATE INDEX idx_state_kore_id ON {s}.state_history (kore_id);
+IF OBJECT_ID(N'{s}.bank_slips', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.bank_slips') AND name = N'kore_id') = -1 ALTER TABLE {s}.bank_slips ALTER COLUMN kore_id NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_slip_kore_id' AND object_id = OBJECT_ID(N'{s}.bank_slips')) CREATE INDEX idx_slip_kore_id ON {s}.bank_slips (kore_id);
 
 IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NULL CREATE TABLE {s}.uetr_sync_ledger (
@@ -2197,6 +2203,11 @@ IF OBJECT_ID(N'{s}.persistence_schema_migrations', N'U') IS NULL CREATE TABLE {s
     applied_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
     description NVARCHAR(MAX)
 );
+IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uetr_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.uetr_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.uetr_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uetr_sync_ledger') AND name = N'sync_status') = -1 ALTER TABLE {s}.uetr_sync_ledger ALTER COLUMN sync_status NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.uv_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.uv_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.uv_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.rail_sync_ledger', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.rail_sync_ledger') AND name = N'service_name') = -1 ALTER TABLE {s}.rail_sync_ledger ALTER COLUMN service_name NVARCHAR(255) NULL;
+IF OBJECT_ID(N'{s}.ledger_sync_status', N'U') IS NOT NULL AND (SELECT max_length FROM sys.columns WHERE object_id = OBJECT_ID(N'{s}.ledger_sync_status') AND name = N'service_name') = -1 ALTER TABLE {s}.ledger_sync_status ALTER COLUMN service_name NVARCHAR(255) NULL;
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uetr_sync_service' AND object_id = OBJECT_ID(N'{s}.uetr_sync_ledger')) CREATE INDEX idx_uetr_sync_service ON {s}.uetr_sync_ledger (service_name);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uetr_sync_service_status' AND object_id = OBJECT_ID(N'{s}.uetr_sync_ledger')) CREATE INDEX idx_uetr_sync_service_status ON {s}.uetr_sync_ledger (service_name, sync_status);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_uv_sync_service' AND object_id = OBJECT_ID(N'{s}.uv_sync_ledger')) CREATE INDEX idx_uv_sync_service ON {s}.uv_sync_ledger (service_name);
