@@ -345,21 +345,55 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             var messageBody = isMx
                 ? BuildPacs028StatusRequest(request, messageType)
                 : BuildMt199StatusRequest(request);
-            var mediaType = isMx ? "application/xml" : "text/plain";
+
+            // Dispatch-channel envelope: JSON carrying the status-request's fields
+            // plus the verbatim MT199/pacs.028 body — same contract as the
+            // notice path (POST /api/v1/swift/mt199/dispatch), LICK-gated with
+            // HMAC-SHA256 over "{ts}.{rawBody}" via X-KoreNet-LICK-* headers.
+            var srRef = $"SR{DateTime.UtcNow:yyMMddHHmmss}";
+            var envelope = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                messageType,
+                messageId = srRef,
+                relatedReference = request.Uetr,
+                senderBic = request.SenderBic,
+                receiverBic = request.ReceiverBic,
+                purpose,
+                uetr = request.Uetr,
+                koreId,
+                correlationId = corr,
+                nonValueBearing = true,
+                rawMessage = messageBody,
+                dispatchedAt = DateTime.UtcNow
+            });
 
             var client = _httpClientFactory.CreateClient("SwiftNet");
-            var content = new StringContent(messageBody, Encoding.UTF8, mediaType);
-            content.Headers.Add("X-Message-Type", messageType);
-            content.Headers.Add("X-UETR", request.Uetr);
-            content.Headers.Add("X-Kore-Id", koreId);
-            content.Headers.Add("X-Sender-Bic", request.SenderBic);
-            content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
-            content.Headers.Add("X-Non-Value-Bearing", "true");
-            content.Headers.Add("X-LICK-Signature", request.LickSignature);
-            content.Headers.Add("X-LICK-Timestamp", request.LickTimestamp!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            var content = new StringContent(envelope, Encoding.UTF8, "application/json");
+            using var req = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = content };
+            req.Headers.TryAddWithoutValidation("X-Message-Type", messageType);
+            req.Headers.TryAddWithoutValidation("X-UETR", request.Uetr);
+            req.Headers.TryAddWithoutValidation("X-Kore-Id", koreId);
+            req.Headers.TryAddWithoutValidation("X-Sender-Bic", request.SenderBic);
+            req.Headers.TryAddWithoutValidation("X-Receiver-Bic", request.ReceiverBic);
+            req.Headers.TryAddWithoutValidation("X-Non-Value-Bearing", "true");
+
+            var lickKey = Environment.GetEnvironmentVariable("SWIFT_NOTICE_LICK_KEY")
+                ?? _configuration["LICK:HMAC_KEY"]
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? _configuration["LICK:HmacKey"];
+            if (!string.IsNullOrWhiteSpace(lickKey))
+            {
+                var chanTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+                using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                var chanSig = Convert.ToHexString(
+                    hmac.ComputeHash(Encoding.UTF8.GetBytes(chanTs + "." + envelope))).ToLowerInvariant();
+                req.Headers.TryAddWithoutValidation("X-KoreNet-LICK-Signature", chanSig);
+                req.Headers.TryAddWithoutValidation("X-KoreNet-LICK-Timestamp", chanTs);
+            }
 
             _logger.LogInformation("Transmitting {MessageType} status-request to SWIFT {Endpoint} UETR={Uetr}", messageType, endpoint, request.Uetr);
-            var response = await client.PostAsync(endpoint, content);
+            var response = await client.SendAsync(req);
             var body = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
             {
@@ -376,6 +410,11 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 return new SwiftNetResponse { Success = false, KoreId = koreId, Uetr = request.Uetr, Status = "NOT_CONFIRMED", ErrorMessage = "SWIFT channel did not confirm a real send (no messageId) — fail-closed" };
             }
 
+            // Record the channel's own declared status verbatim (the estate
+            // dispatch boundary returns "DISPATCHED" — accepted for onward
+            // hand-off; it is not itself a wire-level bank confirmation).
+            var channelStatus = ExtractField(body, "status") ?? "DISPATCHED";
+
             await PublishAuditBestEffortAsync("swiftnet.statusrequest.transmitted", new
             {
                 KoreId = koreId,
@@ -383,10 +422,11 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 request.Uetr,
                 MessageType = messageType,
                 MessageId = messageId,
+                ChannelStatus = channelStatus,
                 Timestamp = DateTime.UtcNow
             }, corr);
 
-            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = "TRANSMITTED", TransactionReference = messageId };
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = channelStatus, TransactionReference = messageId };
         }
         catch (Exception ex)
         {
@@ -518,6 +558,11 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 return new SwiftNetResponse { Success = false, KoreId = koreId, Status = "NOT_CONFIRMED", ErrorMessage = "SWIFT channel did not confirm a real send (no messageId) — fail-closed" };
             }
 
+            // Record the channel's own declared status verbatim (the estate
+            // dispatch boundary returns "DISPATCHED" — accepted for onward
+            // hand-off; it is not itself a wire-level bank confirmation).
+            var channelStatus = ExtractField(body, "status") ?? "DISPATCHED";
+
             await PublishAuditBestEffortAsync("swiftnet.notice.transmitted", new
             {
                 KoreId = koreId,
@@ -526,10 +571,11 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 request.Reference20,
                 request.RelatedReference21,
                 MessageId = messageId,
+                ChannelStatus = channelStatus,
                 Timestamp = DateTime.UtcNow
             }, corr);
 
-            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = "TRANSMITTED", TransactionReference = request.Reference20 };
+            return new SwiftNetResponse { Success = true, KoreId = koreId, Uetr = request.Uetr, MessageId = messageId, Status = channelStatus, TransactionReference = request.Reference20 };
         }
         catch (Exception ex)
         {
@@ -628,6 +674,27 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
             "    </TxInf>\r\n" +
             "  </FIToFIPmtStsReq>\r\n" +
             "</Document>";
+    }
+
+    private static string? ExtractField(string body, string name)
+    {
+        if (string.IsNullOrWhiteSpace(body)) return null;
+        try
+        {
+            using var doc = System.Text.Json.JsonDocument.Parse(body);
+            if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
+                && doc.RootElement.TryGetProperty(name, out var v)
+                && v.ValueKind == System.Text.Json.JsonValueKind.String)
+            {
+                var s = v.GetString();
+                if (!string.IsNullOrWhiteSpace(s)) return s;
+            }
+        }
+        catch (System.Text.Json.JsonException)
+        {
+            // Non-JSON body — nothing to extract (fail-closed).
+        }
+        return null;
     }
 
     private static string? ExtractMessageId(string body)

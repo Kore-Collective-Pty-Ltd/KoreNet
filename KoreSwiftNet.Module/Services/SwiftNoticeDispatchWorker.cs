@@ -33,6 +33,7 @@ namespace KoreSwiftNet.Module.Services
             WHERE VaultId = 'SWIFT-MT199-MESSAGES'
               AND MetadataJson IS NOT NULL
               AND MetadataJson NOT LIKE '%"dispatch"%"status"%"TRANSMITTED"%'
+              AND MetadataJson NOT LIKE '%"dispatch"%"status"%"DISPATCHED"%'
             """;
 
         private const string UpdateSql = """
@@ -160,8 +161,8 @@ namespace KoreSwiftNet.Module.Services
                 }
 
                 if (result.Success)
-                    _logger.LogInformation("MT199 notice TRANSMITTED ref={Ref} swiftMsgId={MsgId}",
-                        req.Reference20, result.MessageId);
+                    _logger.LogInformation("MT199 notice {Status} ref={Ref} swiftMsgId={MsgId}",
+                        result.Status, req.Reference20, result.MessageId);
                 else
                     _logger.LogWarning("MT199 notice {Status} ref={Ref}: {Err}",
                         result.Status, req.Reference20, result.ErrorMessage);
