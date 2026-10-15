@@ -27,9 +27,10 @@ class FakeCursor:
         self.rows: list[tuple] = []
 
     def execute(self, query: str, *parameters):
-        if "OBJECT_ID(N'dbo.chip_events'" in query:
-            value = 1 if self.database.schema_exists else None
-            self.rows = [(value, value)]
+        if query.startswith("SELECT TOP (0) aggregate_id"):
+            if not self.database.schema_exists:
+                raise RuntimeError("chip_events schema migration missing")
+            self.rows = []
         elif "SELECT TOP (1) version" in query:
             matches = [
                 event for event in self.database.events if event[0] == parameters[0]
@@ -173,6 +174,7 @@ def test_sql_store_fails_closed_when_schema_is_missing(monkeypatch) -> None:
         "Server=sql.example;Database=chip;Encrypt=no",
         "Server=sql.example;Database=chip;TrustServerCertificate=yes",
         "Server=sql.example;Database=chip;UID=operator",
+        "Server=sql.example;Database=chip;Trusted_Connection=yes",
         "Server=sql.example;Encrypt=yes",
         "Database=chip;Encrypt=yes",
         "Server=sql.example;Database=chip;Driver={ODBC Driver 17 for SQL Server}",
