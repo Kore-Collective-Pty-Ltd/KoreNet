@@ -20,8 +20,7 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
                  'STARTED', @requested_at_utc, SYSUTCDATETIME()
             WHERE NOT EXISTS (SELECT 1 FROM koreid_control.forced_settlement_attempts
                               WHERE correlation_id = @correlation_id);
-            """
-            ";
+            """;
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
@@ -48,8 +47,7 @@ public sealed class ForcedSettlementAttemptStore(ModuleConfig config) : IForcedS
                 result_json = @result_json,
                 completed_at_utc = SYSUTCDATETIME()
             WHERE correlation_id = @correlation_id;
-            """
-            ";
+            """;
 
         await using var connection = KoreDb.CreateResolved(config.AttemptLogConnectionString);
         await connection.OpenAsync(ct);
