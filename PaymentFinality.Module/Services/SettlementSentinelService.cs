@@ -5,7 +5,9 @@ using PaymentFinality.Module.Entities;
 using PaymentFinality.Module.Models;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
+using System;
 using System.Security.Cryptography;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace PaymentFinality.Module.Services
 {
@@ -34,7 +36,7 @@ namespace PaymentFinality.Module.Services
     public class SettlementSentinelService : ISettlementSentinelService
     {
         private readonly PaymentFinalityDbContext _dbContext;
-        private readonly IPaymentFinalityService _paymentFinalityService;
+        private readonly IServiceProvider _serviceProvider;
         private readonly ILogger<SettlementSentinelService> _logger;
         private readonly IEscalationService _escalationService;
         private readonly IFinalityNotificationService _notificationService;
@@ -42,14 +44,14 @@ namespace PaymentFinality.Module.Services
 
         public SettlementSentinelService(
             PaymentFinalityDbContext dbContext,
-            IPaymentFinalityService paymentFinalityService,
+            IServiceProvider serviceProvider,
             ILogger<SettlementSentinelService> logger,
             IEscalationService escalationService,
             IFinalityNotificationService notificationService,
             ISettlementArtifactService settlementArtifactService)
         {
             _dbContext = dbContext;
-            _paymentFinalityService = paymentFinalityService;
+            _serviceProvider = serviceProvider;
             _logger = logger;
             _escalationService = escalationService;
             _notificationService = notificationService;
@@ -164,7 +166,8 @@ namespace PaymentFinality.Module.Services
                 }
             };
 
-            return await _paymentFinalityService.RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
+            var finalityService = _serviceProvider.GetRequiredService<IPaymentFinalityService>();
+            return await finalityService.RecordInterbankSettlementAsync(message.KoreId, eventData, cancellationToken);
         }
 
         public async Task<SentinelAlertEntity> EscalateSettlementBreachAsync(string koreId, CancellationToken cancellationToken = default)

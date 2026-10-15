@@ -13,6 +13,7 @@ using KoreNet.API.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.Extensions.Logging.Abstractions;
+using PaymentFinality.Module.Services;
 using Xunit;
 
 namespace KoreNet.API.Tests
@@ -43,7 +44,8 @@ namespace KoreNet.API.Tests
                 new StubHubContext(proxy),
                 new StubLick(),
                 new StubVisibility(),
-                escrowStub);
+                escrowStub,
+                new StubRtnFinalityProjection());
         }
 
         private static TreasuryTransfer Transfer(string id, string status = TransferStatus.Dispatched)
@@ -522,6 +524,18 @@ namespace KoreNet.API.Tests
             public Task<MultiSigValidationResult> ValidateEscrowReleaseSignaturesAsync(string escrowId, List<LickSignature> signatures, int threshold, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<EscrowSignatureResult> GenerateEscrowSignatureAsync(string escrowId, string operation, string signerId, CancellationToken ct = default) => throw new NotImplementedException();
             public Task<bool> ValidateEscrowAuthenticationAsync(string escrowId, List<string> signerIds, CancellationToken ct = default) => throw new NotImplementedException();
+        }
+
+        private sealed class StubRtnFinalityProjection : IRtnFinalityProjectionService
+        {
+            public Task<RtnFinalityProjectionResult> EnsureTrackedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
+                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            public Task<RtnFinalityProjectionResult> ProjectInstructionAcceptedAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
+                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            public Task<RtnFinalityProjectionResult> ProjectPostingAcceptanceAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
+                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
+            public Task<RtnFinalityProjectionResult> ProjectBeneficiaryCreditAsync(RtnFinalityProjectionInput input, CancellationToken cancellationToken = default)
+                => Task.FromResult(new RtnFinalityProjectionResult { EntityFound = true });
         }
 
         private sealed class StubVisibility : IUniversalVisibilityService

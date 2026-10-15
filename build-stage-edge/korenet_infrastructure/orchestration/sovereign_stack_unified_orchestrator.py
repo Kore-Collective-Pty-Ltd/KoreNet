@@ -22,7 +22,7 @@ Each cycle publishes events to korenet-servicebus and logs LICK-signed
 evidence records.
 
 Environment variables consumed:
-  KORENET_PG_CONNECTION_STRING    — PostgreSQL DSN
+  KORENET_SQL_CONNECTION_STRING   — Azure SQL connection string (KoreNetProd)
   SERVICE_BUS_NAMESPACE_FQDN      — Azure Service Bus FQDN
   LICK_HMAC_KEY                   — HMAC-SHA256 key for evidence sealing
   KORENET_API_BASE_URL             — Internal API base
@@ -44,6 +44,11 @@ import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any
+
+from korenet_infrastructure.persistence.sync_ledger_schema import (
+    asyncpg_connect,
+    resolve_sql_connection_string,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -149,7 +154,7 @@ class SovereignStackUnifiedOrchestrator:
     """Perpetually-running sovereign stack unification engine."""
 
     def __init__(self) -> None:
-        self._pg_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+        self._sql_dsn = resolve_sql_connection_string()
         self._sb_fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN", "")
         self._api_base = os.environ.get(
             "KORENET_API_BASE_URL", "https://api.korenet.cloud"
@@ -401,21 +406,19 @@ class SovereignStackUnifiedOrchestrator:
             # from public.transactions (fail-closed on missing DSN).
             uetr_provider = None
             if not uetr_file:
-                if not self._pg_dsn:
+                if not self._sql_dsn:
                     result.status = "SKIPPED"
                     result.errors.append(
-                        "no GLOBAL_SYNC_UETR_FILE and no KORENET_PG_CONNECTION_STRING"
+                        "no GLOBAL_SYNC_UETR_FILE and no SQL connection string configured"
                     )
                     result.seal(self._lick_key)
                     return result
-                import asyncpg
-
-                conn = await asyncpg.connect(self._pg_dsn)
+                conn = await asyncpg_connect(self._sql_dsn)
                 try:
                     rows = await conn.fetch(
-                        "SELECT DISTINCT uetr FROM public.transactions "
+                        "SELECT DISTINCT TOP (?) uetr FROM public.transactions "
                         "WHERE uetr IS NOT NULL AND uetr <> '' "
-                        "ORDER BY uetr LIMIT $1",
+                        "ORDER BY uetr",
                         max_uetrs,
                     )
                 finally:
@@ -480,14 +483,12 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_uetr(self) -> CycleResult:
         result = CycleResult("uetr", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.errors.append("No PG DSN")
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -503,25 +504,26 @@ class SovereignStackUnifiedOrchestrator:
                 # id, which would be reported as if it were the repaired-row count.
                 repaired_rows = await conn.fetch("""
                     WITH missing AS (
-                        SELECT id FROM public.transactions
+                        SELECT TOP 500 id FROM public.transactions
                         WHERE uetr IS NULL OR uetr = ''
-                        LIMIT 500
                     )
-                    UPDATE public.transactions t
-                    SET uetr = 'urn:uuid:' || gen_random_uuid()::text,
-                        updated_at = NOW()
-                    FROM missing WHERE t.id = missing.id
-                    RETURNING t.id
+                    UPDATE t
+                    SET uetr = 'urn:uuid:' + CONVERT(NVARCHAR(36), NEWID()),
+                        updated_at = SYSUTCDATETIME()
+                    OUTPUT inserted.id
+                    FROM public.transactions t
+                    INNER JOIN missing ON t.id = missing.id
                 """)
                 repaired = len(repaired_rows)
                 # Sync UETR to transaction_legs
                 await conn.execute("""
-                    UPDATE transaction_legs tl
-                                        SET reconciliation_ref = t.uetr
-                                        FROM public.transactions t
-                                        WHERE tl.transaction_id = t.id::text
-                      AND (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
-                                            AND t.uetr IS NOT NULL
+                    UPDATE tl
+                    SET reconciliation_ref = t.uetr
+                    FROM transaction_legs tl
+                    INNER JOIN public.transactions t
+                        ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
+                    WHERE (tl.reconciliation_ref IS NULL OR tl.reconciliation_ref = '')
+                      AND t.uetr IS NOT NULL
                 """)
 
                 # Mirror canonical transactions into the sync-surface
@@ -542,20 +544,8 @@ class SovereignStackUnifiedOrchestrator:
             synced = 0
             invalid = 0
             if canonical_rows:
-                from korenet_infrastructure.persistence.sync_ledger_schema import (
-                    sync_ledger_database_name,
-                )
                 from korenet_infrastructure.uetr import canonical_uetr
-                import re as _re
-
-                sync_db = sync_ledger_database_name()
-                sync_dsn = _re.sub(
-                    r"/[^/?]+(\?|$)",
-                    lambda m: f"/{sync_db}{m.group(1)}",
-                    self._pg_dsn,
-                    count=1,
-                )
-                sconn = await asyncpg.connect(sync_dsn)
+                sconn = await asyncpg_connect(self._sql_dsn)
                 try:
                     existing = {
                         r["uetr"]
@@ -609,6 +599,7 @@ class SovereignStackUnifiedOrchestrator:
                                     r["beneficiary_name"],
                                     r["beneficiary_account"],
                                     r["beneficiary_bic"],
+                                    r["kore_id"],
                                 )
                             )
                         if uetr_norm not in uv_existing:
@@ -625,25 +616,27 @@ class SovereignStackUnifiedOrchestrator:
 
                     async with sconn.transaction():
                         await sconn.executemany("""
+                            IF NOT EXISTS (
+                                SELECT 1 FROM public.transactions WHERE kore_id = $11
+                            )
                             INSERT INTO public.transactions
                                 (kore_id, uetr, status, core_status, kore_status,
                                  amount, currency, beneficiary_name,
                                  beneficiary_account, beneficiary_bic,
                                  sync_status, created_at, updated_at)
                             VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,
-                                    'SYNCED', NOW(), NOW())
-                            ON CONFLICT (kore_id) DO NOTHING
+                                    'SYNCED', SYSUTCDATETIME(), SYSUTCDATETIME())
                         """, tx_rows)
                         await sconn.executemany("""
                             INSERT INTO uv_sync_ledger
                                 (service_name, uetr, current_state, updated_at)
-                            VALUES ($1, $2, $3, NOW())
+                            VALUES ($1, $2, $3, SYSUTCDATETIME())
                         """, uv_rows)
                         await sconn.executemany("""
                             INSERT INTO uetr_sync_ledger
                                 (service_name, uetr, sync_status, correlation_id,
                                  updated_at)
-                            VALUES ($1, $2, 'SYNCED', $3, NOW())
+                            VALUES ($1, $2, 'SYNCED', $3, SYSUTCDATETIME())
                         """, usl_rows)
                     synced = len(tx_rows)
                 finally:
@@ -740,10 +733,30 @@ class SovereignStackUnifiedOrchestrator:
 
             stats = await asyncio.to_thread(_init_and_repair)
             result.items_processed = stats.get("repaired", 0)
-            if stats.get("failed"):
+            failed = stats.get("failed") or []
+            # SOVEREIGN_RAILS_EXPECTED_DOWN declares BIC-8 prefixes whose
+            # disconnection is a known bank-side blocker (e.g. SBZAZAJJ=
+            # Cloudflare Access pending, CITIUS33=creds refused at edge).
+            # They are still attempted every cycle and counted here — they
+            # just don't WARN the domain. An undeclared disconnect still does.
+            expected_down = {
+                b.strip().upper()[:8]
+                for b in os.environ.get(
+                    "SOVEREIGN_RAILS_EXPECTED_DOWN", ""
+                ).split(",")
+                if b.strip()
+            }
+            unexpected = [b for b in failed if b.upper()[:8] not in expected_down]
+            expected = [b for b in failed if b.upper()[:8] in expected_down]
+            if expected:
+                logger.info(
+                    "[rails] %d rails down as declared (bank-side, no page): %s",
+                    len(expected), expected,
+                )
+            if unexpected:
                 result.status = "WARN"
                 result.errors.append(
-                    f"disconnected rails: {stats.get('failed')}"
+                    f"disconnected rails: {unexpected}"
                 )
         except Exception as exc:
             result.status = "WARN"
@@ -758,19 +771,17 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_account_unification(self) -> CycleResult:
         result = CycleResult("account_unification", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 legacy_accounts = await conn.fetchval(
-                    "SELECT to_regclass('public.\"Accounts\"') IS NOT NULL"
+                    "SELECT CASE WHEN OBJECT_ID(N'public.Accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 canonical_accounts = await conn.fetchval(
-                    "SELECT to_regclass('ledger.ledger_accounts') IS NOT NULL"
+                    "SELECT CASE WHEN OBJECT_ID(N'ledger.ledger_accounts', N'U') IS NOT NULL THEN 1 ELSE 0 END"
                 )
                 if not legacy_accounts and canonical_accounts:
                     duplicate_count = await self._shadow_count(
@@ -816,11 +827,11 @@ class SovereignStackUnifiedOrchestrator:
                             """
                             WITH dupes AS (
                                 SELECT MIN(id) AS canonical_id, external_id
-                                FROM public."Accounts"
+                                FROM public.Accounts
                                 WHERE external_id IS NOT NULL
                                 GROUP BY external_id HAVING COUNT(*) > 1
                             )
-                            SELECT COUNT(*) FROM public."Accounts" a
+                            SELECT COUNT(*) FROM public.Accounts a
                             JOIN dupes d ON a.external_id = d.external_id
                             WHERE a.id != d.canonical_id
                               AND (a.kore_id IS NULL OR a.kore_id = '')
@@ -833,18 +844,18 @@ class SovereignStackUnifiedOrchestrator:
                 merged_rows = await conn.fetch("""
                     WITH dupes AS (
                         SELECT MIN(id) AS canonical_id, external_id
-                        FROM public."Accounts"
+                        FROM public.Accounts
                         WHERE external_id IS NOT NULL
                         GROUP BY external_id HAVING COUNT(*) > 1
                     )
-                    UPDATE public."Accounts" a
-                    SET kore_id = d.canonical_id::text,
-                        updated_at = NOW()
-                    FROM dupes d
-                    WHERE a.external_id = d.external_id
-                      AND a.id != d.canonical_id
+                    UPDATE a
+                    SET kore_id = CONVERT(NVARCHAR(64), d.canonical_id),
+                        updated_at = SYSUTCDATETIME()
+                    OUTPUT inserted.id
+                    FROM public.Accounts a
+                    INNER JOIN dupes d ON a.external_id = d.external_id
+                    WHERE a.id <> d.canonical_id
                       AND (a.kore_id IS NULL OR a.kore_id = '')
-                    RETURNING a.id
                 """)
                 result.items_processed = len(merged_rows)
             finally:
@@ -862,13 +873,11 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_settlement_finalisation(self) -> CycleResult:
         result = CycleResult("settlement_finalisation", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -879,7 +888,7 @@ class SovereignStackUnifiedOrchestrator:
                             SELECT COUNT(*) FROM transaction_legs
                             WHERE settlement_status = 'SETTLED'
                               AND finality_at IS NULL
-                              AND created_at < NOW() - INTERVAL '5 minutes'
+                              AND created_at < DATEADD(MINUTE, -5, SYSUTCDATETIME())
                             """,
                         ),
                     )
@@ -887,27 +896,28 @@ class SovereignStackUnifiedOrchestrator:
                 finalized = await conn.fetch("""
                     UPDATE transaction_legs
                     SET settlement_status = 'FINALIZED',
-                        finality_at       = NOW(),
+                        finality_at       = SYSUTCDATETIME(),
                         ledger_truth      = 'VERIFIED',
-                        updated_at        = NOW()
+                        updated_at        = SYSUTCDATETIME()
+                    OUTPUT inserted.id
                     WHERE settlement_status = 'SETTLED'
                       AND finality_at IS NULL
-                      AND created_at < NOW() - INTERVAL '5 minutes'
-                    RETURNING id
+                      AND created_at < DATEADD(MINUTE, -5, SYSUTCDATETIME())
                 """)
                 result.items_processed = len(finalized)
 
                 # Also finalize transactions where all legs are terminally settled
                 # (RELEASED legs are already past settlement; SETTLED/FINALIZED covered)
                 await conn.execute("""
-                    UPDATE public.transactions t
+                    UPDATE t
                     SET current_state = 'FINAL_SETTLED',
-                        settled_at    = NOW(),
-                        updated_at    = NOW()
+                        settled_at    = SYSUTCDATETIME(),
+                        updated_at    = SYSUTCDATETIME()
+                    FROM public.transactions t
                     WHERE t.current_state = 'SETTLED'
                       AND NOT EXISTS (
                           SELECT 1 FROM transaction_legs tl
-                          WHERE tl.transaction_id = t.id::text
+                          WHERE tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
                             AND tl.settlement_status NOT IN ('SETTLED','FINALIZED','RELEASED')
                       )
                       AND t.settled_at IS NULL
@@ -927,13 +937,11 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_reconciliation(self) -> CycleResult:
         result = CycleResult("reconciliation", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -951,24 +959,26 @@ class SovereignStackUnifiedOrchestrator:
                 # Mark legs reconciled where finality_at is set and reconciled_at is not
                 reconciled = await conn.fetch("""
                     UPDATE transaction_legs
-                    SET reconciled_at     = NOW(),
+                    SET reconciled_at     = SYSUTCDATETIME(),
                         settlement_cycle  = 'T0',
-                        updated_at        = NOW()
+                        updated_at        = SYSUTCDATETIME()
+                    OUTPUT inserted.id
                     WHERE finality_at IS NOT NULL
                       AND reconciled_at IS NULL
                       AND settlement_status IN ('FINALIZED','SETTLED','RELEASED')
-                    RETURNING id
                 """)
                 result.items_processed = len(reconciled)
 
                 # Cross-check: flag legs where transaction no longer exists
                 await conn.execute("""
-                    UPDATE transaction_legs tl
+                    UPDATE tl
                     SET settlement_status = 'ORPHANED'
+                    FROM transaction_legs tl
                     WHERE NOT EXISTS (
-                        SELECT 1 FROM public.transactions t WHERE t.id::text = tl.transaction_id
+                        SELECT 1 FROM public.transactions t
+                        WHERE CONVERT(NVARCHAR(36), t.id) = tl.transaction_id
                     )
-                    AND settlement_status NOT IN ('ORPHANED','REJECTED')
+                    AND tl.settlement_status NOT IN ('ORPHANED','REJECTED')
                 """)
             finally:
                 await conn.close()
@@ -985,13 +995,11 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_ledger_truth(self) -> CycleResult:
         result = CycleResult("ledger_truth", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1007,18 +1015,17 @@ class SovereignStackUnifiedOrchestrator:
                     )
                 # Compute ledger hash for each FINALIZED leg without a hash
                 rows = await conn.fetch("""
-                    SELECT id, transaction_id, settlement_status, finality_at
+                    SELECT TOP 500 id, transaction_id, settlement_status, finality_at
                     FROM transaction_legs
                     WHERE settlement_status = 'FINALIZED'
                       AND (ledger_hash IS NULL OR ledger_hash = '')
-                    LIMIT 500
                 """)
                 for row in rows:
                     raw = f"{row['transaction_id']}:{row['settlement_status']}:{row['finality_at']}"
                     h = hashlib.sha256(raw.encode()).hexdigest()
                     await conn.execute(
                         "UPDATE transaction_legs SET ledger_hash = $1, ledger_truth = 'ANCHORED', "
-                        "updated_at = NOW() WHERE id = $2",
+                        "updated_at = SYSUTCDATETIME() WHERE id = $2",
                         h,
                         row["id"],
                     )
@@ -1027,23 +1034,24 @@ class SovereignStackUnifiedOrchestrator:
                 # Anchor ledger hashes to the transactions table (guarded: the
                 # anchor column is provisioned by the settlement migration)
                 anchor_col = await conn.fetchval(
-                    "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
-                    "WHERE table_schema = 'public' AND table_name = 'transactions' "
-                    "AND column_name = 'ledger_hash_sha256')"
+                    "SELECT CASE WHEN EXISTS(SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS "
+                    "WHERE TABLE_SCHEMA = 'public' AND TABLE_NAME = 'transactions' "
+                    "AND COLUMN_NAME = 'ledger_hash_sha256') THEN 1 ELSE 0 END"
                 )
                 if anchor_col:
                     await conn.execute("""
-                        UPDATE public.transactions t
+                        UPDATE t
                         SET ledger_hash_sha256 = tl.ledger_hash,
-                            updated_at         = NOW()
-                        FROM (
-                            SELECT transaction_id, string_agg(ledger_hash, '|' ORDER BY id) AS ledger_hash
+                            updated_at         = SYSUTCDATETIME()
+                        FROM public.transactions t
+                        INNER JOIN (
+                            SELECT transaction_id,
+                                   STRING_AGG(ledger_hash, '|') WITHIN GROUP (ORDER BY id) AS ledger_hash
                             FROM transaction_legs
                             WHERE ledger_hash IS NOT NULL AND ledger_truth = 'ANCHORED'
                             GROUP BY transaction_id
-                        ) tl
-                        WHERE t.id::text = tl.transaction_id
-                          AND (t.ledger_hash_sha256 IS NULL OR t.ledger_hash_sha256 != tl.ledger_hash)
+                        ) tl ON CONVERT(NVARCHAR(36), t.id) = tl.transaction_id
+                        WHERE t.ledger_hash_sha256 IS NULL OR t.ledger_hash_sha256 <> tl.ledger_hash
                     """)
             finally:
                 await conn.close()
@@ -1060,13 +1068,11 @@ class SovereignStackUnifiedOrchestrator:
     async def _cycle_instrument_validation(self) -> CycleResult:
         result = CycleResult("instrument_validation", _correlation_id(), _now_iso())
         try:
-            if not self._pg_dsn:
+            if not self._sql_dsn:
                 result.status = "SKIPPED"
                 result.seal(self._lick_key)
                 return result
-            import asyncpg
-
-            conn = await asyncpg.connect(self._pg_dsn)
+            conn = await asyncpg_connect(self._sql_dsn)
             try:
                 if not self._live_effect:
                     return self._sealed_shadow(
@@ -1075,16 +1081,15 @@ class SovereignStackUnifiedOrchestrator:
                             conn,
                             """
                             SELECT COUNT(*) FROM ncd_issuances
-                            WHERE isin_validated IS NULL OR isin_validated = false
+                            WHERE isin_validated IS NULL OR isin_validated = 0
                             """,
                         ),
                     )
                 # Find NCDs / instruments with unvalidated ISINs
                 rows = await conn.fetch("""
-                    SELECT id, isin, cusip, cins
+                    SELECT TOP 500 id, isin, cusip, cins
                     FROM ncd_issuances
-                    WHERE isin_validated IS NULL OR isin_validated = false
-                    LIMIT 500
+                    WHERE isin_validated IS NULL OR isin_validated = 0
                 """)
                 valid = 0
                 invalid = 0
@@ -1094,7 +1099,7 @@ class SovereignStackUnifiedOrchestrator:
                     cins_ok = _cins_valid(row["cins"]) if row["cins"] else True
                     all_ok = isin_ok and cusip_ok and cins_ok
                     await conn.execute(
-                        "UPDATE ncd_issuances SET isin_validated = $1, updated_at = NOW() WHERE id = $2",
+                        "UPDATE ncd_issuances SET isin_validated = $1, updated_at = SYSUTCDATETIME() WHERE id = $2",
                         all_ok,
                         row["id"],
                     )

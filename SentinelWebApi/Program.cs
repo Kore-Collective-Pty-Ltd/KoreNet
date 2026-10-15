@@ -200,7 +200,7 @@ var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings_
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING");
+    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
 {
@@ -229,20 +229,13 @@ if (string.IsNullOrWhiteSpace(connectionString))
     throw new InvalidOperationException("[DB-CONNECTION] No database connection string available (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IVideoGenerationService, VideoGenerationService>();

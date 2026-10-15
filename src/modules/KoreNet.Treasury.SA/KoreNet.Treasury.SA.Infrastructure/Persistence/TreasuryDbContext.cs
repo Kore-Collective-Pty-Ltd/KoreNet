@@ -13,7 +13,7 @@ public sealed class TreasuryDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        var jsonColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
+        var jsonColumnType = "nvarchar(max)";
 
         base.OnModelCreating(modelBuilder);
 

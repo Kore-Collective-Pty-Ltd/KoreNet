@@ -11,7 +11,10 @@ Architecture:
 - In-memory backend for development/testing when Azure SQL unavailable
 """
 
-from .sql_database import KoreNetSqlDatabase, get_database
+from .sql_database import (
+    KoreNetSqlDatabase,
+    get_database,
+)
 
 __all__ = [
     "KoreNetSqlDatabase",

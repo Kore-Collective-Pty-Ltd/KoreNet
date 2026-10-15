@@ -8,17 +8,17 @@ using Sentinel.OmniView.Console.Models;
 namespace Sentinel.OmniView.Console.Services;
 
 /// <summary>
-/// Production PostgreSQL implementation of IOmniViewJobStore.
-/// Persists OmniView jobs to Azure PostgreSQL for durability across pod restarts.
+/// Production Azure SQL implementation of IOmniViewJobStore.
+/// Persists OmniView jobs to Azure Azure SQL for durability across pod restarts.
 /// </summary>
-public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
+public sealed class SqlOmniViewJobStore : IOmniViewJobStore
 {
-    private readonly ILogger<PostgresOmniViewJobStore>? _logger;
+    private readonly ILogger<SqlOmniViewJobStore>? _logger;
     private readonly string _connectionString;
     private readonly bool _isConfigured;
 
 
-    public PostgresOmniViewJobStore(ILogger<PostgresOmniViewJobStore>? logger = null)
+    public SqlOmniViewJobStore(ILogger<SqlOmniViewJobStore>? logger = null)
     {
         _logger = logger;
 
@@ -27,11 +27,11 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
             _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
             _isConfigured = true;
-            _logger?.LogInformation("PostgresOmniViewJobStore initialized");
+            _logger?.LogInformation("SqlOmniViewJobStore initialized");
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to initialize PostgreSQL connection - store will be unavailable");
+            _logger?.LogWarning(ex, "Failed to initialize Azure SQL connection - store will be unavailable");
             _isConfigured = false;
             _connectionString = "";
         }
@@ -70,7 +70,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
 
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - job not persisted");
+            _logger?.LogWarning("Azure SQL is not configured - job not persisted");
             return job;
         }
 
@@ -86,8 +86,8 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
                 WHERE NOT EXISTS (SELECT 1 FROM dbo.omniview_jobs WHERE job_run_id = @job_run_id)"
                 : @"
                 INSERT INTO omniview_jobs (job_run_id, krpt_id, mode, status, created_at, triggered_by, triggered_by_role, parameters_json)
-                VALUES (@job_run_id, @krpt_id, @mode, @status, @created_at, @triggered_by, @triggered_by_role, @parameters_json)
-                ON CONFLICT (job_run_id) DO NOTHING");
+                SELECT @job_run_id, @krpt_id, @mode, @status, @created_at, @triggered_by, @triggered_by_role, @parameters_json
+                WHERE NOT EXISTS (SELECT 1 FROM omniview_jobs WHERE job_run_id = @job_run_id)");
 
             cmd.AddParam("job_run_id", job.JobRunId);
             cmd.AddParam("krpt_id", job.KrptId);
@@ -99,11 +99,11 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
             cmd.AddParam("parameters_json", JsonSerializer.Serialize(job.Parameters));
 
             await cmd.ExecuteNonQueryAsync(ct);
-            _logger?.LogDebug("Created OmniView job {JobRunId} in PostgreSQL", job.JobRunId);
+            _logger?.LogDebug("Created OmniView job {JobRunId} in Azure SQL", job.JobRunId);
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to create OmniView job {JobRunId} in PostgreSQL", job.JobRunId);
+            _logger?.LogError(ex, "Failed to create OmniView job {JobRunId} in Azure SQL", job.JobRunId);
         }
 
         return job;
@@ -113,7 +113,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
     {
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - returning null");
+            _logger?.LogWarning("Azure SQL is not configured - returning null");
             return null;
         }
 
@@ -140,7 +140,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get OmniView job {JobRunId} from PostgreSQL", jobRunId);
+            _logger?.LogError(ex, "Failed to get OmniView job {JobRunId} from Azure SQL", jobRunId);
             return null;
         }
     }
@@ -152,7 +152,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
     {
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
+            _logger?.LogWarning("Azure SQL is not configured - returning empty list");
             return Array.Empty<OmniViewJob>(); // Production: empty array return
         }
 
@@ -171,7 +171,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
                 sql += " WHERE status = @status";
             }
 
-            sql += " ORDER BY created_at DESC LIMIT @take";
+            sql += " ORDER BY created_at DESC OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY";
 
             await using var cmd = conn.Command(KoreDb.Sql(sql));
             cmd.AddParam("take", take);
@@ -187,12 +187,12 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
                 results.Add(MapJobFromReader(reader));
             }
 
-            _logger?.LogDebug("Retrieved {Count} OmniView jobs from PostgreSQL", results.Count);
+            _logger?.LogDebug("Retrieved {Count} OmniView jobs from Azure SQL", results.Count);
             return results.AsReadOnly();
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get OmniView jobs from PostgreSQL");
+            _logger?.LogError(ex, "Failed to get OmniView jobs from Azure SQL");
             return Array.Empty<OmniViewJob>(); // Production: empty array return
         }
     }
@@ -260,7 +260,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to update OmniView job {JobRunId} in PostgreSQL", jobRunId);
+            _logger?.LogError(ex, "Failed to update OmniView job {JobRunId} in Azure SQL", jobRunId);
         }
 
         return job;
@@ -270,7 +270,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
     {
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - returning 0");
+            _logger?.LogWarning("Azure SQL is not configured - returning 0");
             return 0;
         }
 
@@ -299,7 +299,7 @@ public sealed class PostgresOmniViewJobStore : IOmniViewJobStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get OmniView job count from PostgreSQL");
+            _logger?.LogError(ex, "Failed to get OmniView job count from Azure SQL");
             return 0;
         }
     }

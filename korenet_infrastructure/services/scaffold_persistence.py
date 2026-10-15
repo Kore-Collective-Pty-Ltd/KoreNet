@@ -195,7 +195,7 @@ class ScaffoldStore:
 
     def __init__(self, service_name: str, database: str = "") -> None:
         self.service_name = service_name
-        self._database = database or os.environ.get("KORENET_DB_CRM", "korenet_crm")
+        self._database = database or os.environ.get("KORENET_DB_CRM", "KoreNetProd")
         self._ensure_schema()
 
     def _ensure_schema(self) -> None:

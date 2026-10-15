@@ -107,11 +107,11 @@ namespace Fabric.Data.Entities.Invariants
         public DateTime? LastViolationAt { get; set; }
 
         /// <summary>Configuration as JSON</summary>
-        [Column("configuration_json", TypeName = "jsonb")]
+        [Column("configuration_json", TypeName = "nvarchar(max)")]
         public string? ConfigurationJson { get; set; }
 
         /// <summary>Metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Version number for tracking changes</summary>
@@ -206,7 +206,7 @@ namespace Fabric.Data.Entities.Invariants
         public string? StackTrace { get; set; }
 
         /// <summary>Request payload that caused the violation (sanitized)</summary>
-        [Column("request_payload_json", TypeName = "jsonb")]
+        [Column("request_payload_json", TypeName = "nvarchar(max)")]
         public string? RequestPayloadJson { get; set; }
 
         /// <summary>Action taken: REJECTED, ESCALATED, LOGGED</summary>
@@ -323,15 +323,15 @@ namespace Fabric.Data.Entities.Invariants
 
         /// <summary>State definition as JSON (valid states and transitions)</summary>
         [Required]
-        [Column("state_definition_json", TypeName = "jsonb")]
+        [Column("state_definition_json", TypeName = "nvarchar(max)")]
         public string StateDefinitionJson { get; set; } = "{}";
 
         /// <summary>Transition history as JSON</summary>
-        [Column("transition_history_json", TypeName = "jsonb")]
+        [Column("transition_history_json", TypeName = "nvarchar(max)")]
         public string? TransitionHistoryJson { get; set; }
 
         /// <summary>Current context/payload as JSON</summary>
-        [Column("context_json", TypeName = "jsonb")]
+        [Column("context_json", TypeName = "nvarchar(max)")]
         public string? ContextJson { get; set; }
 
         /// <summary>Total transitions made</summary>
@@ -465,7 +465,7 @@ namespace Fabric.Data.Entities.Invariants
         public int? EscalationLevel { get; set; }
 
         /// <summary>Raw acknowledgement payload</summary>
-        [Column("raw_payload_json", TypeName = "jsonb")]
+        [Column("raw_payload_json", TypeName = "nvarchar(max)")]
         public string? RawPayloadJson { get; set; }
 
         /// <summary>Evidence hash for immutability</summary>
@@ -489,7 +489,7 @@ namespace Fabric.Data.Entities.Invariants
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>
@@ -584,7 +584,7 @@ namespace Fabric.Data.Entities.Invariants
         public Guid? EvidencePackId { get; set; }
 
         /// <summary>Actions taken as JSON</summary>
-        [Column("actions_json", TypeName = "jsonb")]
+        [Column("actions_json", TypeName = "nvarchar(max)")]
         public string? ActionsJson { get; set; }
 
         /// <summary>Correlation ID for tracing</summary>

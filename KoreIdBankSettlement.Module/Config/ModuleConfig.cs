@@ -179,11 +179,11 @@ public sealed class ModuleConfig
             configuration["KORENET_SQL_CONNECTION_STRING"] ??
             configuration["AZURE_SQL_CONNECTION_STRING"] ??
             configuration["FABRIC_DB_CONNECTION_STRING"] ??
-            configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+            configuration["AZURE_SQL_CONNECTION_STRING"];
         var managedAttemptLogConnection = (
             KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(configuration))
                 ? Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(attemptLogConnection)
-                : Common.Fabric.Configuration.PostgresManagedServicePolicy.ValidateOrNull(attemptLogConnection))
+                : Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(attemptLogConnection))
             ?? throw new KoreIdSettlementConfigurationException(
                 "A managed database connection is required for forced settlement attempt logging.");
 

@@ -40,7 +40,13 @@ try:  # pragma: no cover - import guard
 except Exception:  # pragma: no cover - import guard
     _SDK_AVAILABLE = False
 
-SOURCE = "fnb-agent-node"
+try:  # pragma: no cover - import guard
+    from config import BANK_ID as _SOURCE_BANK_ID
+
+    SOURCE = f"{_SOURCE_BANK_ID.lower().replace('_', '-')}-agent-node"
+except Exception:  # pragma: no cover - config never fails to define BANK_ID
+    SOURCE = "bank-agent-node"
+SOURCE = os.environ.get("KORENET_EVENT_SOURCE", "").strip() or SOURCE
 
 
 class PublishError(RuntimeError):

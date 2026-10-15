@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
 """cutover.py — KoreNet PostgreSQL -> MSSQL data cutover runner.
 
+RETIRED (provenance): the cutover is complete — KoreNetProd (Azure SQL) is
+authoritative and no PostgreSQL source remains. Kept as evidence of the
+completed operation; the postgres engine path cannot run.
+
+
 Stdlib only (reuses validate_migration's manifest loader + driver
 detection). Moves declared table maps source -> target in batches,
 journals every step to a checkpoint file, and is resume-safe.

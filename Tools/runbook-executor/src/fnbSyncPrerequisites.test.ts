@@ -1,4 +1,4 @@
-import { Pool, type PoolConfig } from 'pg';
+import { Pool, type PoolConfig } from './sqlFacade';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { verifyApprovalEnvelope, type ApprovalEnvelope } from './approvalEnvelope';
@@ -51,10 +51,10 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   const dependencies = { tenantId, preflight: { pnrPreflightUrl: 'https://pnr.test' },
     currentAuthorities, nonceStore: {} as never, receiptSigner: {} as never, report };
   const handler = (overrides: PoolConfig = {}) => new FnbSyncPrerequisites({ connect, options: {
-    host: 'korenetprog.postgres.database.azure.com', database: 'korenet_fabric',
-    ssl: { rejectUnauthorized: true }, ...overrides,
+    server: 'korenet-sql-san-prod.database.windows.net', database: 'KoreNetProd',
+    options: { encrypt: true, trustServerCertificate: false }, ...overrides,
   } } as unknown as Pool, dependencies);
-  const mutations = () => query.mock.calls.filter(([text]) => /^(ALTER|DO |CREATE|GRANT|COMMIT)/.test(text));
+  const mutations = () => query.mock.calls.filter(([text]) => /^(IF|ALTER|DO |CREATE|GRANT|COMMIT|EXEC)/.test(text));
 
   beforeEach(() => {
     jest.resetAllMocks();
@@ -64,25 +64,25 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     (checkPnrPreflight as jest.Mock).mockResolvedValue({ allowed: true });
     (verifyApprovalEnvelope as jest.Mock).mockResolvedValue({ allowed: true, acceptanceReceipt: { test: true } });
     query.mockImplementation(async (text: string, parameters?: unknown[]) => {
-      if (text.includes('current_database')) return { rows: [{ database: 'korenet_fabric', server: 'korenetprog', tls: true }] };
-      if (text.includes('FROM pg_trigger')) return { rows: [
-        { tgname: 'bank_shadow_ledger_immutable_observation', tgenabled: 'O', definition: 'unchanged-update' },
-        { tgname: 'bank_shadow_ledger_no_delete', tgenabled: 'O', definition: 'unchanged-delete' },
+      if (text.includes('DB_NAME()')) return { rows: [{ database: 'KoreNetProd', server: 'korenet-sql-san-prod', tls: true }] };
+      if (text.includes('FROM sys.triggers')) return { rows: [
+        { tgname: 'bank_shadow_ledger_immutable', tgenabled: 'O', definition: 'unchanged' },
       ] };
-      if (text.includes('FROM pg_attribute')) return { rows: [
-        { attname: 'sequence_number', type: 'bigint' }, { attname: 'stream_id', type: 'text' },
+      if (text.includes('FROM sys.columns')) return { rows: [
+        { attname: 'sequence_number', type: 'bigint' }, { attname: 'stream_id', type: 'nvarchar(200)' },
       ] };
-      if (text.includes('SELECT convalidated')) return { rows: [{ convalidated: true,
-        definition: 'CHECK ((((stream_id IS NULL) AND (sequence_number IS NULL)) OR ((stream_id IS NOT NULL) AND (sequence_number IS NOT NULL) AND (sequence_number > 0))))' }] };
-      if (text.includes('FROM pg_index')) return { rows: [
+      if (text.includes('sys.check_constraints')) return { rows: [{ convalidated: true,
+        definition: '((stream_id IS NULL AND sequence_number IS NULL) OR (stream_id IS NOT NULL AND sequence_number IS NOT NULL AND sequence_number > 0))' }] };
+      if (text.includes('FROM sys.indexes')) return { rows: [
         { name: 'railsync.bank_shadow_ledger_stream_sequence_idx', indisvalid: true,
-          definition: 'CREATE INDEX bank_shadow_ledger_stream_sequence_idx ON railsync.bank_shadow_ledger USING btree (stream_id, sequence_number DESC) WHERE (stream_id IS NOT NULL)' },
+          definition: 'CREATE INDEX bank_shadow_ledger_stream_sequence_idx ON railsync.bank_shadow_ledger (stream_id, sequence_number DESC) WHERE ([stream_id] IS NOT NULL)' },
         { name: 'railsync.bank_shadow_ledger_stream_position_uq', indisvalid: true,
-          definition: 'CREATE UNIQUE INDEX bank_shadow_ledger_stream_position_uq ON railsync.bank_shadow_ledger USING btree (stream_id, sequence_number) WHERE (stream_id IS NOT NULL)' },
+          definition: 'CREATE UNIQUE INDEX bank_shadow_ledger_stream_position_uq ON railsync.bank_shadow_ledger (stream_id, sequence_number) WHERE ([stream_id] IS NOT NULL)' },
       ] };
-      if (text.includes('has_table_privilege')) return { rows: [{ readable: true, writable: false }] };
-      if (text.includes('FROM unnest')) return { rows:
-        ((parameters?.[2] as readonly string[]) ?? []).map(name => ({ name, readable: true })) };
+      if (text.includes('sys.database_permissions') && !text.includes('STRING_SPLIT'))
+        return { rows: [{ readable: true, writable: false }] };
+      if (text.includes('FROM STRING_SPLIT')) return { rows:
+        String(parameters?.[2] ?? '').split(',').filter(Boolean).map(name => ({ name, readable: true })) };
       return { rows: [] };
     });
   });
@@ -94,18 +94,18 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   });
 
   test('read coverage does not change the approved mutation batch', () => {
-    expect(digest).toBe('e247a557fa89143118cbced4387951fce9843fa8a17d79e5c25a2f5bbf44f9c5');
+    expect(digest).toBe('ddf77536381d771bdfb7c51e382b29cf6b3c48e0591c36a270ae41c230040267');
   });
 
   test.each([
-    ['public."Vaults"', 'Id'], ['public."Vaults"', 'Currency'],
+    ['fabric.Vaults', 'Id'], ['fabric.Vaults', 'Currency'],
     ...['vault_id', 'bank_id', 'environment', 'node_id', 'currency', 'revoked_at', 'permissions']
       .map(column => ['railsync.bank_vault_binding', column]),
   ])('missing read on %s.%s fails closed without granting it', async (relation, column) => {
     const normal = query.getMockImplementation()!;
     query.mockImplementation(async (text: string, parameters?: unknown[]) => {
       const result = await normal(text, parameters);
-      if (text.includes('FROM unnest') && parameters?.[1] === relation)
+      if (text.includes('FROM STRING_SPLIT') && parameters?.[1] === relation)
         result.rows = result.rows.map((row: { name: string; readable: boolean }) =>
           row.name === column ? { ...row, readable: false } : row);
       return result;
@@ -117,11 +117,11 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
 
   test('read verifier accepts column grants and never reads financial rows', async () => {
     await verifyFnbSyncPrerequisites({ query } as never);
-    const reads = query.mock.calls.filter(([text]) => text.includes('FROM unnest'));
+    const reads = query.mock.calls.filter(([text]) => text.includes('FROM STRING_SPLIT'));
     expect(reads).toHaveLength(2);
-    expect(reads[0][1]).toEqual(['fnb_agent_node', 'public."Vaults"', ['Id', 'Currency'], 'public']);
+    expect(reads[0][1]).toEqual(['fnb_agent_node', 'fabric.Vaults', 'Id,Currency']);
     expect(reads[1][1][2]).toContain('vault_id');
-    expect(reads.every(([text]) => text.includes('has_schema_privilege') && text.includes('has_column_privilege'))).toBe(true);
+    expect(reads.every(([text]) => text.includes('sys.database_permissions'))).toBe(true);
     expect(mutations()).toEqual([]);
   });
 
@@ -154,8 +154,8 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     const health = jest.fn().mockImplementationOnce(() => undefined)
       .mockImplementationOnce(() => undefined)
       .mockImplementation(() => { throw new Error('pool unavailable'); });
-    const pool = { connect, options: { host: 'korenetprog.postgres.database.azure.com',
-      database: 'korenet_fabric', ssl: { rejectUnauthorized: true } } } as unknown as Pool;
+    const pool = { connect, options: { server: 'korenet-sql-san-prod.database.windows.net',
+      database: 'KoreNetProd', options: { encrypt: true, trustServerCertificate: false } } } as unknown as Pool;
     const candidate = new FnbSyncPrerequisites(pool, { ...dependencies, assertPoolHealthy: health });
     await expect(candidate.run(request(true), approval)).rejects.toThrow('ROLLED_BACK');
     expect(query).not.toHaveBeenCalledWith('COMMIT');
@@ -170,18 +170,20 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     expect(connect).not.toHaveBeenCalled();
   });
   test.each<PoolConfig>([
-    { host: 'other.test' }, { database: 'postgres' }, { ssl: false },
-    { ssl: { rejectUnauthorized: false } }, { connectionString: 'postgresql://other.test/postgres' },
-    { ssl: { rejectUnauthorized: true, checkServerIdentity: () => undefined } },
+    { server: 'other.test' }, { database: 'master' },
+    { options: { encrypt: false, trustServerCertificate: false } },
+    { options: { encrypt: true, trustServerCertificate: true } },
+    { connectionString: 'Server=tcp:other.test,1433;Database=KoreNetProd;Encrypt=true' },
+    { options: { encrypt: true } },
   ])('rejects unsafe target/TLS before connecting %p', async options => {
     await expect(handler(options).run(request(true), approval)).rejects.toThrow('NOT_STARTED');
     expect(connect).not.toHaveBeenCalled();
   });
   test('rejects regrouped constraint expression', async () => {
     const normal = query.getMockImplementation()!;
-    query.mockImplementation((text: string, parameters?: unknown[]) => text.includes('SELECT convalidated') ? { rows: [{
+    query.mockImplementation((text: string, parameters?: unknown[]) => text.includes('sys.check_constraints') ? { rows: [{
       convalidated: true,
-      definition: 'CHECK (((stream_id IS NULL) AND ((sequence_number IS NULL) OR (stream_id IS NOT NULL))) AND (sequence_number IS NOT NULL) AND (sequence_number > 0))',
+      definition: '((stream_id IS NULL AND sequence_number IS NULL) OR (stream_id IS NOT NULL AND sequence_number IS NOT NULL AND sequence_number >= 0))',
     }] } : normal(text, parameters));
     await expect(handler().run(request(true), approval)).rejects.toThrow('ROLLED_BACK');
     expect(query).not.toHaveBeenCalledWith('COMMIT');
@@ -204,7 +206,7 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
     expect(checkPnrPreflight).toHaveBeenCalledTimes(3);
     expect(release).toHaveBeenCalledTimes(1);
   });
-  test.each(['current_database', 'FROM pg_trigger', 'FROM pg_attribute', 'SELECT convalidated', 'FROM pg_index', 'has_table_privilege'])(
+  test.each(['DB_NAME()', 'FROM sys.triggers', 'FROM sys.columns', 'sys.check_constraints', 'FROM sys.indexes', 'sys.database_permissions'])(
     'missing or mismatched evidence rejects %s', async marker => {
       const normal = query.getMockImplementation()!;
       query.mockImplementation((text: string, parameters?: unknown[]) => text.includes(marker) ? { rows: [] } : normal(text, parameters));
@@ -230,34 +232,42 @@ describe('FNB sync prerequisite candidate (owner-approved activation)', () => {
   });
 });
 
-const localPort = process.env.FNB_PREREQUISITE_TEST_PORT;
-(localPort ? test : test.skip)('fixed batch and exact catalog verifier on isolated PostgreSQL', async () => {
-  if (!/^\d{1,5}$/.test(localPort!) || Number(localPort) < 1 || Number(localPort) > 65535)
-    throw new Error('Invalid isolated test port');
-  const pool = new Pool({ host: '127.0.0.1', port: Number(localPort),
-    database: 'fnb_sync_prereq_test', user: 'postgres', ssl: false, connectionTimeoutMillis: 5000 });
+const testConnectionString = process.env.FNB_PREREQUISITE_TEST_CONNECTION_STRING;
+(testConnectionString ? test : test.skip)('fixed batch and exact catalog verifier on isolated SQL Server', async () => {
+  const pool = new Pool({ connectionString: testConnectionString!, connectionTimeoutMillis: 5000 });
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
-    await client.query(`CREATE SCHEMA railsync;
-      CREATE TABLE railsync.bank_shadow_ledger (shadow_id text PRIMARY KEY, amount numeric NOT NULL);
-      CREATE TABLE public."LedgerEntries" ("Id" text PRIMARY KEY, "Amount" numeric NOT NULL);
-      CREATE TABLE public.linked_bank_accounts (id text PRIMARY KEY, vault_id text NOT NULL);
-      CREATE TABLE public."Vaults" ("Id" text, "Currency" text);
-      CREATE TABLE railsync.bank_vault_binding (vault_id text, bank_id text, environment text,
-        node_id text, currency text, revoked_at timestamptz, permissions text[]);
-      CREATE ROLE fnb_agent_node;
-      GRANT USAGE ON SCHEMA public, railsync TO fnb_agent_node;
-      GRANT SELECT ("Id", "Currency") ON public."Vaults" TO fnb_agent_node;
+    await client.query(`IF SCHEMA_ID(N'railsync') IS NULL EXEC(N'CREATE SCHEMA railsync');
+      IF SCHEMA_ID(N'fabric') IS NULL EXEC(N'CREATE SCHEMA fabric');
+      IF OBJECT_ID(N'railsync.bank_shadow_ledger', N'U') IS NOT NULL DROP TABLE railsync.bank_shadow_ledger;
+      IF OBJECT_ID(N'dbo.LedgerEntries', N'U') IS NOT NULL DROP TABLE dbo.LedgerEntries;
+      IF OBJECT_ID(N'fabric.linked_bank_accounts', N'U') IS NOT NULL DROP TABLE fabric.linked_bank_accounts;
+      IF OBJECT_ID(N'fabric.Vaults', N'U') IS NOT NULL DROP TABLE fabric.Vaults;
+      IF OBJECT_ID(N'railsync.bank_vault_binding', N'U') IS NOT NULL DROP TABLE railsync.bank_vault_binding;
+      IF NOT EXISTS (SELECT 1 FROM sys.database_principals WHERE name = N'fnb_agent_node')
+        CREATE ROLE fnb_agent_node;
+      CREATE TABLE railsync.bank_shadow_ledger (
+        shadow_id nvarchar(64) NOT NULL CONSTRAINT pk_test_bsl PRIMARY KEY,
+        amount numeric(28,8) NOT NULL);
+      CREATE TABLE dbo.LedgerEntries (Id nvarchar(64) NOT NULL CONSTRAINT pk_test_le PRIMARY KEY,
+        Amount numeric(28,8) NOT NULL);
+      CREATE TABLE fabric.linked_bank_accounts (id nvarchar(64) NOT NULL CONSTRAINT pk_test_lba PRIMARY KEY,
+        vault_id nvarchar(200) NOT NULL);
+      CREATE TABLE fabric.Vaults (Id nvarchar(64), Currency nvarchar(3));
+      CREATE TABLE railsync.bank_vault_binding (vault_id nvarchar(200), bank_id nvarchar(100),
+        environment nvarchar(32), node_id nvarchar(200), currency char(3), revoked_at datetime2,
+        permissions nvarchar(max));
+      GRANT SELECT ON OBJECT::fabric.Vaults (Id, Currency) TO fnb_agent_node;
       GRANT SELECT ON railsync.bank_vault_binding TO fnb_agent_node;
-      INSERT INTO railsync.bank_shadow_ledger VALUES ('legacy',12.34)`);
+      INSERT INTO railsync.bank_shadow_ledger (shadow_id, amount) VALUES ('legacy', 12.34)`);
     for (const statement of statements) await client.query(statement);
     await verifyFnbSyncPrerequisites(client);
     for (const unavailableDependency of [
-      'DROP TABLE public."Vaults"',
+      'DROP TABLE fabric.Vaults',
       'ALTER TABLE railsync.bank_vault_binding DROP COLUMN vault_id',
       'REVOKE SELECT ON railsync.bank_vault_binding FROM fnb_agent_node',
-      'REVOKE USAGE ON SCHEMA railsync FROM fnb_agent_node',
+      'REVOKE SELECT ON OBJECT::fabric.Vaults (Id, Currency) FROM fnb_agent_node',
     ]) {
       await client.query('SAVEPOINT read_dependency_drift');
       await client.query(unavailableDependency);
@@ -266,23 +276,26 @@ const localPort = process.env.FNB_PREREQUISITE_TEST_PORT;
     }
     for (const statement of statements) await client.query(statement);
     await verifyFnbSyncPrerequisites(client);
-    expect((await client.query("SELECT amount::text, stream_id, sequence_number FROM railsync.bank_shadow_ledger WHERE shadow_id='legacy'")).rows)
-      .toEqual([{ amount: '12.34', stream_id: null, sequence_number: null }]);
-    await client.query("INSERT INTO railsync.bank_shadow_ledger VALUES ('first',12.34,'stream',1)");
+    expect((await client.query(`SELECT CONVERT(nvarchar(40), amount) AS amount, stream_id, sequence_number
+      FROM railsync.bank_shadow_ledger WHERE shadow_id = 'legacy'`)).rows)
+      .toEqual([{ amount: '12.34000000', stream_id: null, sequence_number: null }]);
+    await client.query(`INSERT INTO railsync.bank_shadow_ledger (shadow_id,amount,stream_id,sequence_number)
+      VALUES ('first',12.34,'stream',1)`);
     for (const [rowId, sequence, code] of [
       ['duplicate', 1, '23505'], ['unpaired', null, '23514'], ['nonpositive', 0, '23514'],
     ] as const) {
       await client.query('SAVEPOINT invalid_input');
-      await expect(client.query('INSERT INTO railsync.bank_shadow_ledger VALUES ($1,12.34,$2,$3)',
+      await expect(client.query(`INSERT INTO railsync.bank_shadow_ledger
+        (shadow_id,amount,stream_id,sequence_number) VALUES (@p1,12.34,@p2,@p3)`,
         [rowId, 'stream', sequence])).rejects.toMatchObject({ code });
       await client.query('ROLLBACK TO SAVEPOINT invalid_input');
     }
     await client.query('SAVEPOINT excess_grant');
-    await client.query('GRANT UPDATE ("Amount") ON public."LedgerEntries" TO fnb_agent_node');
+    await client.query('GRANT UPDATE ON OBJECT::dbo.LedgerEntries (Amount) TO fnb_agent_node');
     await expect(verifyFnbSyncPrerequisites(client)).rejects.toThrow('excess privileges');
     await client.query('ROLLBACK TO SAVEPOINT excess_grant');
     await client.query('SAVEPOINT index_drift');
-    await client.query(`DROP INDEX railsync.bank_shadow_ledger_stream_position_uq;
+    await client.query(`DROP INDEX bank_shadow_ledger_stream_position_uq ON railsync.bank_shadow_ledger;
       CREATE INDEX bank_shadow_ledger_stream_position_uq
       ON railsync.bank_shadow_ledger (stream_id,sequence_number) WHERE stream_id IS NOT NULL`);
     await expect(verifyFnbSyncPrerequisites(client)).rejects.toThrow('Sequence index differs');

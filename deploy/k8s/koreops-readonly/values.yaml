@@ -3,7 +3,7 @@ backend:
   image: ''
   serviceAccountName: ''
   secrets:
-    postgres: {name: '', key: ''}
+    sql: {name: '', key: ''}
     jwt: {name: '', key: ''}
     serviceBus: {name: '', key: ''}
     encryption: {name: '', key: ''}

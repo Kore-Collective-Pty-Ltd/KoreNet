@@ -9,6 +9,7 @@ graph projection — never KoreNet domain state.
 from __future__ import annotations
 
 import json
+import asyncio
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -17,33 +18,7 @@ from .events import EventPublisher
 from .graph import Graph
 from .models import Edge, EdgeType, Node, NodeType
 
-_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS ekg;
-
-CREATE TABLE IF NOT EXISTS ekg.node (
-    id           TEXT PRIMARY KEY,
-    type         TEXT NOT NULL,
-    name         TEXT,
-    labels       JSONB NOT NULL DEFAULT '[]'::jsonb,
-    properties   JSONB NOT NULL DEFAULT '{}'::jsonb,
-    source       TEXT,
-    updated_at   TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_ekg_node_type ON ekg.node (type);
-CREATE INDEX IF NOT EXISTS ix_ekg_node_name ON ekg.node (lower(name));
-
-CREATE TABLE IF NOT EXISTS ekg.edge (
-    id           TEXT PRIMARY KEY,
-    type         TEXT NOT NULL,
-    source_id    TEXT NOT NULL,
-    target_id    TEXT NOT NULL,
-    weight       DOUBLE PRECISION NOT NULL DEFAULT 1.0,
-    properties   JSONB NOT NULL DEFAULT '{}'::jsonb
-);
-CREATE INDEX IF NOT EXISTS ix_ekg_edge_source ON ekg.edge (source_id);
-CREATE INDEX IF NOT EXISTS ix_ekg_edge_target ON ekg.edge (target_id);
-CREATE INDEX IF NOT EXISTS ix_ekg_edge_type ON ekg.edge (type);
-"""
+_SCHEMA = "SELECT TOP (0) * FROM dbo.ekg_node; SELECT TOP (0) * FROM dbo.ekg_edge;"
 
 
 class Repository:
@@ -54,30 +29,33 @@ class Repository:
 
     @property
     def backend(self) -> str:
-        return "postgres" if self._pool is not None else "in-memory"
+        return "sqlserver" if self._pool is not None else "in-memory"
 
     async def start(self) -> None:
         if not self._settings.persistence_enabled:
             return
         try:
-            import asyncpg  # type: ignore
+            from . import omega_sql
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await omega_sql.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_SCHEMA)
         except Exception as exc:
             self._events.route_error(
                 "00000000-0000-0000-0000-000000000000",
-                "EKG_PG_INIT_FAILED",
-                f"PostgreSQL init failed, using in-memory store: {exc}",
+                "EKG_SQL_INIT_FAILED",
+                "SQL Server graph schema is unavailable",
                 severity="MEDIUM",
-                context={"backend": "in-memory"},
+                context={"backend": "sqlserver"},
             )
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -89,8 +67,8 @@ class Repository:
             return 0
         try:
             async with self._pool.acquire() as conn:
-                node_rows = await conn.fetch("SELECT * FROM ekg.node")
-                edge_rows = await conn.fetch("SELECT * FROM ekg.edge")
+                node_rows = await conn.fetch("SELECT id,type,name,labels,properties,source FROM dbo.ekg_node")
+                edge_rows = await conn.fetch("SELECT id,type,source_id,target_id,weight,properties FROM dbo.ekg_edge")
             for r in node_rows:
                 graph.upsert_node(
                     Node(
@@ -146,61 +124,54 @@ class Repository:
                 f"Failed to load graph: {exc}",
                 severity="MEDIUM",
             )
-            return 0
+            raise
 
     async def save_graph(self, graph: Graph, correlation_id: str) -> bool:
         if self._pool is None:
             return False
         try:
             async with self._pool.acquire() as conn:
-                async with conn.transaction():
-                    await conn.executemany(
-                        """
-                        INSERT INTO ekg.node (id, type, name, labels, properties, source, updated_at)
-                        VALUES ($1,$2,$3,$4,$5,$6, now())
-                        ON CONFLICT (id) DO UPDATE SET
-                          type=EXCLUDED.type, name=EXCLUDED.name, labels=EXCLUDED.labels,
-                          properties=EXCLUDED.properties, source=EXCLUDED.source, updated_at=now()
-                        """,
-                        [
-                            (
-                                n.id,
-                                n.type.value,
-                                n.name,
-                                json.dumps(n.labels),
-                                json.dumps(n.properties, default=str),
-                                n.source,
-                            )
-                            for n in graph.all_nodes()
-                        ],
-                    )
-                    await conn.executemany(
-                        """
-                        INSERT INTO ekg.edge (id, type, source_id, target_id, weight, properties)
-                        VALUES ($1,$2,$3,$4,$5,$6)
-                        ON CONFLICT (id) DO UPDATE SET
-                          type=EXCLUDED.type, source_id=EXCLUDED.source_id,
-                          target_id=EXCLUDED.target_id, weight=EXCLUDED.weight,
-                          properties=EXCLUDED.properties
-                        """,
-                        [
-                            (
-                                e.id,
-                                e.type.value,
-                                e.source_id,
-                                e.target_id,
-                                e.weight,
-                                json.dumps(e.properties, default=str),
-                            )
-                            for e in graph.all_edges()
-                        ],
-                    )
+                nodes = [(node.id, node.type.value, node.name, json.dumps(node.labels),
+                          json.dumps(node.properties, default=str), node.source) for node in graph.all_nodes()]
+                edges = [(edge.id, edge.type.value, edge.source_id, edge.target_id, edge.weight,
+                          json.dumps(edge.properties, default=str)) for edge in graph.all_edges()]
+
+                def persist():
+                    cursor = conn.connection.cursor()
+                    conn.connection.timeout = 30
+                    try:
+                        cursor.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;")
+                        for identity, kind, name, labels, properties, source in nodes:
+                            values = (kind, name, labels, properties, source, identity)
+                            cursor.execute("""UPDATE dbo.ekg_node WITH (UPDLOCK, HOLDLOCK)
+                                SET type=?, name=?, labels=?, properties=?, source=?, updated_at=SYSUTCDATETIME()
+                                WHERE id=?;
+                                IF @@ROWCOUNT=0 INSERT dbo.ekg_node (type,name,labels,properties,source,id)
+                                VALUES (?,?,?,?,?,?);""", values + values)
+                            while cursor.nextset():
+                                pass
+                        for identity, kind, source, target, weight, properties in edges:
+                            values = (kind, source, target, weight, properties, identity)
+                            cursor.execute("""UPDATE dbo.ekg_edge WITH (UPDLOCK, HOLDLOCK)
+                                SET type=?, source_id=?, target_id=?, weight=?, properties=? WHERE id=?;
+                                IF @@ROWCOUNT=0 INSERT dbo.ekg_edge (type,source_id,target_id,weight,properties,id)
+                                VALUES (?,?,?,?,?,?);""", values + values)
+                            while cursor.nextset():
+                                pass
+                        conn.connection.commit()
+                    except BaseException:
+                        conn.connection.rollback()
+                        raise
+                    finally:
+                        cursor.close()
+
+                await asyncio.to_thread(persist)
             return True
         except Exception as exc:
             self._events.route_error(
                 correlation_id,
                 "EKG_GRAPH_SAVE_FAILED",
-                f"Failed to persist graph: {exc}",
+                "Failed to persist SQL graph; transaction rolled back",
                 severity="MEDIUM",
             )
-            return False
+            raise
