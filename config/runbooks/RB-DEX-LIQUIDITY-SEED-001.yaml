@@ -40,7 +40,7 @@ topology:
     pools:
       KUSDv2-WETH:  "0xa1Fe76C220117432a6bcD5902236e47df21B4d01"   # pkKUSD-WETH, 30bps
       KUSDv2-wKBTC: "0x8326446c5914b16eAB7FCFe7Cd6030C2a5e92187"   # pkKUSD-wKBTC, 30bps
-      KUSDv2-KSOVv2:"0x034855030BaB3694d53f828edb5D384990b0E0FC"   # pkKUSD-KSOV, 30bps (pre-existing)
+      KUSDv2-KSOVv2: "0x034855030BaB3694d53f828edb5D384990b0E0FC"   # pkKUSD-KSOV, 30bps (pre-existing)
     quoteAssets:
       wETH:  "0x0b2987E86263593e72bAa18D80366D0cB8bE8eAe"  # WrappedAsset, origin=Ethereum WETH (chainId 1)
       wKBTC: "0x1E402cBA54301C85e8A00c00240909A2D8dFdC8A"  # KoreBTC signet peg
@@ -77,9 +77,9 @@ phases:
   - id: PREFLIGHT
     steps:
       - PNR armed + 2-of-3 multisig approval envelope.
-      - Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC).
+      - "Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC)."
       - Verify pair contracts live + reserves zero (or record current reserves).
-      - Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price.
+      - "Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price."
   - id: SEED_KORECHAIN
     steps:
       - bridgeMint wETH to liquidity admin (against EscrowVault ETH lock evidence).
@@ -88,7 +88,7 @@ phases:
   - id: SEED_ETHEREUM
     steps:
       - Fund deployer with ~0.0005 ETH; createPair(KUSDv2, WETH) on UniV2 factory.
-      - From multisig (2-of-3): approve router, addLiquidityETH via UniV2 router 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.
+      - "From multisig (2-of-3): approve router, addLiquidityETH via UniV2 router 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D."
       - Verify pair reserves on getReserves().
   - id: EVIDENCE
     steps:
@@ -105,7 +105,7 @@ refuses:
 postConditions:
   - Target pool holds reserves in both assets; quote() returns a live rate.
   - LP position held by cosignatory multisig (2-of-3), not an EOA.
-  - Evidence pack: pool creation tx, addLiquidity tx, reserves, price, whitelist state.
+  - "Evidence pack: pool creation tx, addLiquidity tx, reserves, price, whitelist state."
 
 notThisRunbook:
   - Dragon Vault BTC -> Kraken -> ETH delivery (RB-DV-BTC-KRAKEN-ETH-001).
