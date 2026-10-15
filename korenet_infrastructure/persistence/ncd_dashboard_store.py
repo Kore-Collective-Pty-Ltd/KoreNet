@@ -31,7 +31,7 @@ from korenet_infrastructure.persistence import ncd_event_outbox
 
 # Single shared dashboard database (NCD + CRM). Override via env; defaults to the
 # database CRM already runs on so the two dashboards converge on one DB.
-DEFAULT_DASHBOARD_DB = "korenet_crm"
+DEFAULT_DASHBOARD_DB = "KoreNetProd"
 
 NCD_STORE_MIGRATION_ID = "20260623_ncd_dashboard_pg_store"
 

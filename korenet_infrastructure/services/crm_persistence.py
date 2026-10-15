@@ -93,7 +93,7 @@ class CRMPostgresStore:
 
         conn = pyodbc_connect(
             self._dsn,
-            database=os.environ.get("KORENET_DB_CRM", "korenet_crm"),
+            database=os.environ.get("KORENET_DB_CRM", "KoreNetProd"),
         )
         conn.autocommit = True
         return conn
