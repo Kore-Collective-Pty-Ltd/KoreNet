@@ -599,8 +599,11 @@ def isolated_sql_dsn():
             yield dsn
         finally:
             if created:
-                admin.cursor().execute(f"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE")
-                admin.cursor().execute(f"DROP DATABASE [{database}]")
+                admin.timeout = 60
+                admin.cursor().execute(
+                    f"ALTER DATABASE [{database}] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; "
+                    f"DROP DATABASE [{database}];"
+                )
 
 
 def real_state_store(dsn, tenant, errors):
