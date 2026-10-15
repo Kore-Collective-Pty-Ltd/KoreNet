@@ -243,16 +243,22 @@ def test_real_lick_signatures_and_durable_audit_adapter(tmp_path):
     payload = pack["evidence"]
     assert payload["executionAuthorized"] is False
     assert payload["scopeSha256"] == result["scopeSha256"]
-    assert [item["verifiedEvidenceSha256"] for item in payload["findings"]] == [item["evidenceSha256"] for item in signed_evidence(key)]
+    assert [item["verifiedEvidenceSha256"] for item in payload["findings"]] == [
+        item["evidenceSha256"] for item in signed_evidence(key)
+    ]
     assert canonical_sha256(payload) == pack["canonical_sha256"]
-    assert lick_sign(key, pack["canonical_sha256"], payload) == pack["lick_signature_hex"]
+    assert (
+        lick_sign(key, pack["canonical_sha256"], payload) == pack["lick_signature_hex"]
+    )
     assert key.hex() not in packs[0].read_text(encoding="utf-8")
 
 
 def test_real_lick_wrong_tenant_key_cannot_verify():
     receipts = signed_evidence(secrets.token_bytes(32))
     engine, *_ = verifier()
-    engine.verify_signature = LickReceiptVerifier(lambda tenant: secrets.token_bytes(32))
+    engine.verify_signature = LickReceiptVerifier(
+        lambda tenant: secrets.token_bytes(32)
+    )
     result = evaluate(engine, receipts)
     assert result["status"] == "FAIL"
     assert "SIGNATURE_NOT_VERIFIED" in result["findings"][0]["reasons"]
@@ -262,7 +268,9 @@ def test_real_lick_tampering_fails_even_when_digest_is_recomputed():
     key = secrets.token_bytes(32)
     receipts = signed_evidence(key)
     receipts[0]["receiptId"] = "tampered"
-    receipts[0]["evidenceSha256"] = hashlib.sha256(canonical_receipt(receipts[0])).hexdigest()
+    receipts[0]["evidenceSha256"] = hashlib.sha256(
+        canonical_receipt(receipts[0])
+    ).hexdigest()
     engine, *_ = verifier()
     engine.verify_signature = LickReceiptVerifier(lambda tenant: key)
     result = evaluate(engine, receipts)
@@ -283,10 +291,14 @@ def test_lick_adapter_scope_mismatch_never_resolves_another_tenants_key():
         pytest.fail("Mismatched tenant must not reach key resolution")
 
     adapter = LickReceiptVerifier(forbidden)
-    assert adapter(canonical_receipt(evidence()[0]), "0" * 64, "different-tenant") is False
+    assert (
+        adapter(canonical_receipt(evidence()[0]), "0" * 64, "different-tenant") is False
+    )
 
 
-def test_evidence_auditor_requires_explicit_directory_and_propagates_write_failure(tmp_path, monkeypatch):
+def test_evidence_auditor_requires_explicit_directory_and_propagates_write_failure(
+    tmp_path, monkeypatch
+):
     from pathlib import Path
     import korenet_infrastructure.sovereign.transaction_blueprint as blueprint
 
@@ -298,14 +310,18 @@ def test_evidence_auditor_requires_explicit_directory_and_propagates_write_failu
 
     monkeypatch.setattr(blueprint, "seal_phase", unavailable)
     engine, _, errors, notifications = verifier()
-    engine.emit_audit = LickEvidenceAudit(lambda tenant: secrets.token_bytes(32), tmp_path)
+    engine.emit_audit = LickEvidenceAudit(
+        lambda tenant: secrets.token_bytes(32), tmp_path
+    )
     result = evaluate(engine, evidence())
     assert result["status"] == "FAIL" and result["auditStatus"] == "FAILED"
     assert len(errors) == len(notifications) == 1
     assert "private filesystem" not in str((result, errors, notifications))
 
 
-def test_composed_verifier_binds_audit_to_transaction_without_exposing_identifier(tmp_path):
+def test_composed_verifier_binds_audit_to_transaction_without_exposing_identifier(
+    tmp_path,
+):
     key = secrets.token_bytes(32)
     errors, notifications = [], []
     engine = build_lick_blueprint_verifier(
@@ -323,7 +339,9 @@ def test_composed_verifier_binds_audit_to_transaction_without_exposing_identifie
         receipt["evidenceSha256"] = hashlib.sha256(canonical).hexdigest()
         payload = json.loads(canonical)
         receipt["signature"] = lick_sign(key, canonical_sha256(payload), payload)
-    second = evaluate(engine, second_receipts, transaction_id="different-fixture-transaction")
+    second = evaluate(
+        engine, second_receipts, transaction_id="different-fixture-transaction"
+    )
     assert first["status"] == second["status"] == "PASS"
     assert first["scopeSha256"] != second["scopeSha256"]
     assert len(list(tmp_path.rglob("*.json"))) == 2

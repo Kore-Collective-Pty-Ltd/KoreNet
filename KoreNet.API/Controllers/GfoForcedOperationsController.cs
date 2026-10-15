@@ -1349,45 +1349,13 @@ namespace KoreNet.API.Controllers
         /// urn:uuid:) map to one key. Non-UUID identifiers (e.g. KORE-INT-UETR-*)
         /// fall through to lowercase-raw matching.
         /// </summary>
-        private static string? CanonicalUetrKey(string? raw)
-        {
-            if (string.IsNullOrWhiteSpace(raw)) return null;
-            var v = raw.Trim();
-            if (v.StartsWith("urn:uuid:", StringComparison.OrdinalIgnoreCase))
-                v = v[9..].Trim();
-            var hex = v.Replace("-", "");
-            return hex.Length == 32 ? hex.ToLowerInvariant() : v.ToLowerInvariant();
-        }
+        private static string? CanonicalUetrKey(string? raw) => KoreReconcile.Core.Validation.UetrValidator.CanonicalKey(raw);
 
         /// <summary>
         /// All persisted spellings a supplied UETR may take in the ledger, for
         /// SQL-translatable matching (stored Uetr values are dashless hex,
         /// dashed UUID, or internal identifiers).
         /// </summary>
-        private static List<string> UetrMatchForms(string? raw)
-        {
-            var forms = new List<string>();
-            if (string.IsNullOrWhiteSpace(raw)) return forms;
-            var v = raw.Trim();
-            forms.Add(v);
-            forms.Add(v.ToLowerInvariant());
-            if (v.StartsWith("urn:uuid:", StringComparison.OrdinalIgnoreCase))
-            {
-                v = v[9..].Trim();
-                forms.Add(v);
-                forms.Add(v.ToLowerInvariant());
-            }
-            var hex = v.Replace("-", "");
-            if (hex.Length == 32)
-            {
-                forms.Add(hex);
-                forms.Add(hex.ToLowerInvariant());
-                forms.Add(hex.ToUpperInvariant());
-                var dashed = $"{hex[..8]}-{hex[8..12]}-{hex[12..16]}-{hex[16..20]}-{hex[20..]}";
-                forms.Add(dashed);
-                forms.Add(dashed.ToLowerInvariant());
-            }
-            return forms.Distinct().ToList();
-        }
+        private static List<string> UetrMatchForms(string? raw) => KoreReconcile.Core.Validation.UetrValidator.MatchForms(raw);
     }
 }

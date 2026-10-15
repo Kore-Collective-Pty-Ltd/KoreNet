@@ -547,32 +547,71 @@ JWTs (`korenet-secrets/jwt-secret`, iss `korenet.cloud`, aud `api.korenet.cloud`
 | Stuck payments | `GET http://korenet-akskoreneet-nostro-management.korenet.svc.cluster.local/api/v1/payment-recovery/stuck-payments` | ✅ live data |
 | Nostro positions | `GET .../api/v1/nostro/positions` | ✅ live data (reconcile default, `NOSTRO_FETCH_MODE=positions`) |
 | Nostro balance | `GET .../api/v1/account-orchestration/balance/nostro` | ✅ live data |
-| SWIFT re-dispatch | `POST .../api/v1/payment-recovery/retry-swift-dispatch` | ⚠️ relays Rails 401 |
-| Direct Rails fallback | `POST http://korenet-akskoreneet-rails.korenet.svc.cluster.local/api/v1/rails/swift` | ⚠️ 500 downstream |
+| SWIFT re-dispatch | `POST .../api/v1/payment-recovery/retry-swift-dispatch` | ⚠️ relays Rails 401 (upstream code defect — see below) |
+| Direct Rails exec | `POST http://nostro-rails-exec.korenet.svc.cluster.local:8080/api/v1/rails/swift` | ✅ **live** — LICK-gated, real RailDispatcher (270 connectors) |
 | Recon unified view | `GET .../api/v1/nostro-recon-settlement/unified-view` | ❌ >240s timeout — unusable; kept as `NOSTRO_FETCH_MODE=unified` fallback |
 | Recon dry-run | `POST .../api/v1/nostro-recon-settlement/honour-all/dry-run` | ❌ `SIMULATION_MODE_BLOCKED` by design |
 
-### Known upstream gaps (platform-level, not worker-fixable)
+### nostro-rails-exec — the real SWIFT/RTGS/PASA exec surface
+
+The platform monolith (`korenet-infrastructure-fastapi`, ~9.7k routes) never
+imported `korenet_infrastructure/api/rails_router.py`, so
+`POST /api/v1/rails/{rtgs,pasa,swift}` was dead code and every dispatch chain
+below it (management `retry-swift-dispatch` → Rails → KoreChain) failed —
+KoreChain itself is only an anchor ledger with no payment routes.
+
+`nostro-operations/nostro-services/rails-exec/` is a narrow FastAPI service
+that wraps just the real `RailDispatcher` (SA_BANK_REGISTRY connectors —
+SAMOS/RTGS, PASA, SWIFT gpi). Deployed as `Deployment/Service
+nostro-rails-exec` in `korenet` ns, image `kore-ops/rails-exec:1.0.1`.
+
+- **Auth**: inbound LICK on every `/api/v1` route — `x-lick-sig`/`x-lick-ts`,
+  HMAC-SHA256 over `canonical_json(body) + "\n" + epoch`, ±300s skew, key
+  `nostro-secrets/lick-hmac-key`. Missing/invalid → 401; key unset → 503
+  (fail closed). `/healthz` is open for probes.
+- **Fail-closed dispatch**: records without a canonical UETR are skipped in
+  the worker (`nostro.retry.skipped_no_uetr` event) — probe/test IDs can
+  never reach real banking rails. Connectors lacking bank credentials
+  register disconnected and reject rather than fabricate.
+- Verified: unsigned → 401, signed invalid body → 422, signed
+  `/api/v1/rails/health` → 200 with dispatcher state.
+
+### Known upstream gaps (platform pipeline owns the fix)
 
 1. **API → Rails auth**: `PaymentRecoveryController`'s `rails` HttpClient sends
-   no Authorization header (`KoreNet.API/Program.cs` ~2069); Rails requires JWT,
-   so `retry-swift-dispatch` always relays 401. Worker mitigates via direct
-   Rails fallback with a minted JWT.
-2. **Rails → KoreChain exec path missing**: `RailsService.InitiateSwiftPaymentAsync`
-   POSTs to `{KORECHAIN_API_ENDPOINT}/rails/swift`; the deployed `korechain-api`
-   only exposes anchor/audit routes — the payment-exec surface is not deployed.
-   SWIFT resend therefore fails closed with `nostro.retry.swift_resend_failed`
-   events carrying the full chain diagnosis.
-3. **LICK inbound format**: `ValidateLickSignatureAttribute` expects
-   `x-lick-sig`/`x-lick-ts` (HMAC over canonical body + "\n" + unix ts), key
-   from `korenet-secrets/UNIVERSAL_LICK_HMAC_KEY` — different from the fleet
-   `X-Kore-LICK-*` outbound convention used for our events.
+   no Authorization header (`KoreNet.API/Program.cs` ~2069); Rails requires
+   JWT, so `retry-swift-dispatch` always relays 401. **Fixed in repo** +
+   image `korenet-api:77.7.7-railsfix` pushed to ACR — but the platform has
+   since rolled forward to `korenet-api:messaging-live-*` via RB-DEPLOY-001,
+   so deploying it would be a downgrade. The fix must land through the normal
+   platform pipeline. Until then the worker's direct rails-exec fallback is
+   the working path.
+2. **Rails → exec path**: `Rails.Module/Services/RailsService.cs` now targets
+   `RAIL_EXEC_API_ENDPOINT` + `/rails/{rtgs,pasa,swift}` with the camelCase
+   contract and `x-lick-sig`/`x-lick-ts` signing (compiled clean). Same
+   deployment caveat — platform pipeline owns the rollout.
+3. **Monolith env regression (repaired)**: `korenet-infrastructure-fastapi`
+   deployment template had lost `KORENET_PG_CONNECTION_STRING` /
+   `KORENET_SKIP_PG_SCHEMA_ON_BOOT` env vars; any new pod crash-looped on the
+   fail-closed PG check. Both restored via `secretKeyRef` to
+   `korenet-secrets/KORENET_PG_CONNECTION_STRING`. Separately, the pipeline's
+   `77.7.11-sqlserver` image fails SQL Server Entra-token login
+   (`crm_persistence` pyodbc 28000) — same credential class as the observed
+   Service Bus `ClientSecretCredential` failures; platform-owned.
+4. **LICK inbound format**: `ValidateLickSignatureAttribute` /
+   AuthMiddleware expects `x-lick-sig`/`x-lick-ts` (HMAC over canonical body
+   + "\n" + unix ts) — distinct from the fleet `X-Kore-LICK-*` outbound
+   convention used for our events. Workers now support both.
 
 ### Deployed images
 
 - `korenetsacr.azurecr.io/kore-ops/nostro-reconcile:1.0.8`
-- `korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.3`
+- `korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.5`
 - `korenetsacr.azurecr.io/kore-ops/fx-monitor:1.0.3`
+- `korenetsacr.azurecr.io/kore-ops/rails-exec:1.0.1`
+- Built + pushed, **not** deployed (platform pipeline owns):
+  `korenetsacr.azurecr.io/korenet-api:77.7.7-railsfix`,
+  `korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:7.7.7-rails`
 
 `NOSTRO_FETCH_MODE` env selects reconcile source: `positions` (default,
 aggregate per-currency drift/coverage check) or `unified` (txn-level, pending
@@ -582,6 +621,6 @@ currency → EventBus + one consolidated Teams warning per cycle).
 
 ---
 
-**Last Updated:** 2026-10-14  
-**Version:** 1.0.8  
+**Last Updated:** 2026-10-15  
+**Version:** 1.0.9  
 **Maintainer:** KoreOps Team

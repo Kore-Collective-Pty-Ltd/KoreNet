@@ -36,12 +36,13 @@ RAILS_BASE_URL = os.getenv(
     "RAILS_BASE_URL",
     "http://korenet-akskoreneet-rails.korenet.svc.cluster.local",
 )
-# Direct SWIFT dispatch exec surface: korenet-infrastructure-fastapi
-# (RailDispatcher — real SAMOS/SWIFT connectors). Auth: inbound LICK
-# (x-lick-sig/x-lick-ts) which grants payment:create.
+# Direct SWIFT dispatch exec surface: nostro-rails-exec — a narrow service
+# wrapping the platform's RailDispatcher (real SAMOS/SWIFT connectors). The
+# platform monolith never imported rails_router, so the POST routes were dead
+# code there. Auth: inbound LICK (x-lick-sig/x-lick-ts).
 RAILS_EXEC_BASE_URL = os.getenv(
     "RAILS_EXEC_BASE_URL",
-    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000",
+    "http://nostro-rails-exec.korenet.svc.cluster.local:8080",
 )
 RAILS_EXEC_PATH = os.getenv("RAILS_EXEC_PATH", "/api/v1/rails/swift")
 STATUS_FILTER = [

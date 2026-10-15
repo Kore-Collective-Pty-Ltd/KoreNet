@@ -182,6 +182,30 @@ npm --prefix Tools\runbook-executor run typecheck
 npm --prefix Tools\mcp-golive-server test
 ```
 
+## OmegaFinal / OmegaPrime evidence assessment
+
+[`koreone_release_assurance.py`](../../Scripts/koreone_release_assurance.py)
+evaluates source-linked release evidence for the fixed namespace/service/image
+scope. OmegaFinal requires artifact, SQL schema, rollback, source history, rollout,
+ledger/mesh application and independent-verification receipts. OmegaPrime also
+requires real MSSQL-backed mission and checkpoint receipts.
+
+Missing/unknown evidence never becomes PASS. A PASS claim without receipt/source
+references, an unrelated image, a future/naive timestamp, or volatile continuity
+does not pass. Assessment IDs bind the profile and evidence content. Results are
+explicitly evidence-completeness assessments, not self-issued certificates;
+independent authority verification is still required.
+
+The optional Prime handoff is a read-only engineering work definition, with a
+stable idempotency key and reconcile-before-retry policy. It is explicitly
+`NOT_DISPATCHED`, requires handler registration and does not authorize deployment.
+Generating it is not evidence that a mission or checkpoint exists in the live
+OmegaPrime kernel.
+
+Use `--input` with a real evidence bundle and `--profile OMEGAFINAL` or
+`--profile OMEGAPRIME`. `--prime-handoff` produces the non-executing handoff.
+No live worker policy, authority, payment or settlement control is changed.
+
 ## Historical combined prototype (not the deployment path)
 
 [`RB-KOREONE-CHIP-SQL-SYNC-001`](../../config/runbooks/RB-KOREONE-CHIP-SQL-SYNC-001.yaml)

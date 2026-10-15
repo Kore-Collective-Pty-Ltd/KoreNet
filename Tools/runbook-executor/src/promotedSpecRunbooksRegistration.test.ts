@@ -45,6 +45,19 @@ describe('Inspector Gadget rollout registration', () => {
     expect(spec.target.deployment).toBe('inspectorgadget');
     expect(spec.target.namespace).toBe('default');
   });
+
+  test('additive recovery preserves the base executor and restores only approved assets', () => {
+    const recovery = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile.inspectorgadget-registration'), 'utf8');
+    expect(recovery).toContain('FROM ${EXECUTOR_BASE_IMAGE} AS registration');
+    const runtime = recovery.slice(recovery.lastIndexOf('FROM ${EXECUTOR_BASE_IMAGE}'));
+    expect(runtime).not.toContain('USER root');
+    expect(runtime).not.toContain('ENTRYPOINT');
+    expect(runtime).not.toContain('CMD ');
+    expect(recovery).toContain('Runbook registry conflict');
+    expect(recovery).toContain('fs.appendFileSync');
+    expect(recovery).toContain(`COPY ${script} /app/${script}`);
+    expect(recovery).toContain(`COPY ${specPath} /app/${specPath}`);
+  });
 });
 
 interface Leg {

@@ -16,6 +16,16 @@ OLD_IMAGE = "korenetsacr.azurecr.io/inspectorgadget@sha256:" + "a" * 64
 NEW_IMAGE = "korenetsacr.azurecr.io/inspectorgadget@sha256:" + "b" * 64
 
 
+def test_backend_image_packages_transitive_contract_dependency():
+    root = SCRIPT.parents[1]
+    dockerfile = (root / "InspectorGadget.Module" / "Dockerfile").read_text()
+    assert "COPY RailSync.Contracts/RailSync.Contracts.csproj RailSync.Contracts/" in dockerfile
+    assert "COPY RailSync.Contracts/ RailSync.Contracts/" in dockerfile
+    assert (root / "RailSync.Contracts" / "RailSync.Contracts.csproj").is_file()
+    assert "COPY src/KoreNet.AzureSql/Protos/ src/KoreNet.AzureSql/Protos/" in dockerfile
+    assert (root / "src" / "KoreNet.AzureSql" / "Protos" / "korenet_data.proto").is_file()
+
+
 def parameters(execute=False):
     return {
         "image": NEW_IMAGE, "expectedCurrentImage": OLD_IMAGE,

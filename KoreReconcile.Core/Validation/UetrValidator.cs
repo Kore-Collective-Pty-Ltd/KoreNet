@@ -63,6 +63,53 @@ namespace KoreReconcile.Core.Validation
             return UuidRegex.IsMatch(v) ? v.ToLowerInvariant() : null;
         }
 
+        /// <summary>
+        /// Canonical comparison key for a UETR: strips the urn:uuid: envelope and
+        /// dashes, lowercases. Equivalent representations (dashed UUID, 32-hex,
+        /// urn:uuid:) map to one key. Non-UUID identifiers (e.g. KORE-INT-UETR-*)
+        /// fall through to lowercase-raw matching.
+        /// </summary>
+        public static string? CanonicalKey(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var v = raw.Trim();
+            if (v.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+                v = v.Substring(UrnUuidPrefix.Length).Trim();
+            var hex = v.Replace("-", "");
+            return hex.Length == 32 ? hex.ToLowerInvariant() : v.ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// All persisted spellings a supplied UETR may take in the ledger, for
+        /// SQL-translatable matching (stored Uetr values are dashless hex,
+        /// dashed UUID, urn:uuid: wrapped, or internal identifiers).
+        /// </summary>
+        public static List<string> MatchForms(string? raw)
+        {
+            var forms = new List<string>();
+            if (string.IsNullOrWhiteSpace(raw)) return forms;
+            var v = raw.Trim();
+            forms.Add(v);
+            forms.Add(v.ToLowerInvariant());
+            if (v.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                v = v.Substring(UrnUuidPrefix.Length).Trim();
+                forms.Add(v);
+                forms.Add(v.ToLowerInvariant());
+            }
+            var hex = v.Replace("-", "");
+            if (hex.Length == 32)
+            {
+                forms.Add(hex);
+                forms.Add(hex.ToLowerInvariant());
+                forms.Add(hex.ToUpperInvariant());
+                var dashed = $"{hex.Substring(0, 8)}-{hex.Substring(8, 4)}-{hex.Substring(12, 4)}-{hex.Substring(16, 4)}-{hex.Substring(20)}";
+                forms.Add(dashed);
+                forms.Add(dashed.ToLowerInvariant());
+            }
+            return forms.Distinct().ToList();
+        }
+
         public UetrValidator(ILogger<UetrValidator> logger)
         {
             _logger = logger;
