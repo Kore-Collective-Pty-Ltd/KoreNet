@@ -145,7 +145,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public string? Description { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Correlation ID for tracing</summary>

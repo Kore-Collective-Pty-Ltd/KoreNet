@@ -75,8 +75,8 @@ ingress:
     hosts:
     - bank-of-baroda-uganda.edge.korenet.cloud
 database:
-  host: korenetprog.postgres.database.azure.com
-  name: db-edge-ledger-bank-of-baroda-uganda
+  host: korenet-sql-san-prod.database.windows.net
+  name: KoreNetProd
 resources:
   limits:
     cpu: 2000m

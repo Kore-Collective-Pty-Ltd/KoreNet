@@ -55,7 +55,7 @@ namespace Common.Fabric.RetroOps
             else
             {
                 throw new InvalidOperationException(
-                    "RetroOps requires a PostgreSQL connection string for idempotency store. " +
+                    "RetroOps requires an Azure SQL connection string for idempotency store. " +
                     "Configure RetroOps:Sql:ConnectionString.");
             }
 
@@ -157,7 +157,7 @@ namespace Common.Fabric.RetroOps
             var twoPersonRuleEnabled = retroOpsConfig.GetValue<bool>("TwoPersonRule:Enabled", false);
             services.AddSingleton<IOpsRunRepository>(sp =>
             {
-                var repository = new PostgresOpsRunRepository(sqlConnectionString!);
+                var repository = new SqlOpsRunRepository(sqlConnectionString!);
                 repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
                 return repository;
             });
@@ -215,7 +215,7 @@ namespace Common.Fabric.RetroOps
 
             services.AddSingleton<ITransactionRepository>(sp =>
             {
-                var repository = new PostgresTransactionRepository(sqlConnectionString!);
+                var repository = new SqlTransactionRepository(sqlConnectionString!);
                 repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
                 return repository;
             });

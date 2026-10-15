@@ -27,10 +27,7 @@ namespace MLG.AnomalyHunt.Module
     {
                 public static async Task<int> Main(string[] args)
                 {
-                    // Enable legacy timestamp behavior for Npgsql (pg arm only — no-op under sqlserver)
-                    if (!KoreDb.IsSqlServer(KoreDb.Provider()))
-                        AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
-            
+
                     var host = CreateHostBuilder(args).Build();
 
             using var scope = host.Services.CreateScope();
@@ -112,14 +109,10 @@ namespace MLG.AnomalyHunt.Module
                 throw new InvalidOperationException("[DB-CONNECTION] Database connection string is required for MLG AnomalyHunt (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb for SQL Server).");
 
             services.AddDbContext<MLGAnomalyHuntDbContext>(options =>
-                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(3);
-                    npgsqlOptions.CommandTimeout(60);
-                }, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(3);
-                    npgsqlOptions.CommandTimeout(60);
+                    sqlOptions.EnableRetryOnFailure(3);
+                    sqlOptions.CommandTimeout(60);
                 }).ConfigureWarnings(w => w.Ignore(RelationalEventId.PendingModelChangesWarning)));
 
             services.AddScoped<CSVStatementAdapter>();

@@ -35,44 +35,43 @@ isolated ISO/IEC 7816 applets under GlobalPlatform Security Domains:
 
 Configure `KORENET_SQL_CONNECTION_STRING` (preferred) or `SQL_CONNECTION_STRING`
 with a SQL Server ODBC string containing an explicit server and database. ODBC
-Driver 18, Azure Workload Identity token authentication, encryption and
-certificate validation are enforced. Legacy PostgreSQL configuration cannot
-activate persistence or silently switch a configured store to memory. With no
-database configured, local development uses volatile memory.
+Driver 18, encryption and certificate validation are enforced. Legacy PostgreSQL
+configuration cannot activate persistence or silently switch a configured store
+to memory. With no database configured, local development uses volatile memory;
+set `KORECHIP_REQUIRE_PERSISTENCE=true` (as the production manifest does) to
+refuse startup instead.
 
 Apply [`schema/V001__chip_events.sql`](schema/V001__chip_events.sql) through the
 existing authorized migration process before starting a SQL-backed instance.
-The runtime checks for `dbo.chip_events` and performs no DDL. V002 is reserved
-for the separately governed delivery-receipt integration and is not required by
-the current event-store runtime. Grant the service principal only the database
-permissions required for `dbo.chip_events` through the authorized provisioning
-process. The static V001 migration is rerunnable and does not copy or transform
-existing data. Event IDs, versions, correlation IDs, timestamps and original
-JSON envelopes are stored in SQL Server; writes check the expected stream
-version under update/range locks and commit atomically. Configured SQL failures
-are surfaced and never fall back to volatile memory. With no SQL connection
-configured, local development may use volatile memory unless
-`KORECHIP_REQUIRE_PERSISTENCE=true`.
+Also apply [`schema/V002__chip_event_deliveries.sql`](schema/V002__chip_event_deliveries.sql)
+before running this version. Grant SELECT/INSERT on both tables to the existing
+tenant-scoped service principal through the authorized provisioning process.
+The static migration is rerunnable and does not copy or transform existing data.
+PostgreSQL `chip_events` maps to `dbo.chip_events`: identity/version/event IDs
+remain unchanged; `TIMESTAMPTZ` maps to `datetimeoffset(7)` and the original JSON
+envelope to `nvarchar(max)` with JSON validation. Binary identity collation and
+unique event IDs prevent case-folded identities and duplicate event insertion.
+Writes check the expected stream version under range locks and commit atomically;
+loads read persisted envelopes and preserve original identity and timestamps.
+The runtime performs no DDL and does not swallow configured persistence failures.
 
-The production manifest requires `KORENET_SQL_CONNECTION_STRING` and SQL
-persistence. Before rollout, provision the SQL secret, review any required
-existing-event migration, verify database/principal access, and run an isolated
-SQL concurrency/migration rehearsal. This service has no tenant column;
-deploying one shared database across tenants requires a separately reviewed
-isolation contract. No production deployment or SQL-backed runtime rehearsal is
-claimed here.
+Deployment gates (not executed by this lane): provision the SQL secret referenced
+by the manifest, migrate original envelopes without alteration, verify tenant-
+scoped database/principal access, grant only SELECT/INSERT on `dbo.chip_events`,
+and run an isolated SQL concurrency/migration rehearsal. This service has no
+tenant column; deploying one shared database across tenants requires a separately
+reviewed isolation contract. A local candidate container has now been built and
+smoke-tested without network or production credentials: its non-root Python
+runtime imports the service and exposes ODBC Driver 18. This is not a live
+deployment, SQL concurrency rehearsal or production HSM verification.
+The immutable event stream now serves as the delivery
+outbox: a committed event remains pending until each target has a delivery receipt.
 
-Service Bus publication currently occurs synchronously after the SQL commit and
-is best-effort. It is not a durable delivery outbox: the runtime does not yet
-record delivery receipts, retry pending events after restart, or expose the
-documented per-topic `/sync` endpoint. `BROKER_ACCEPTED` or a successful API
-response must not be treated as proof of downstream consumer application,
-Genesis anchoring, ledger reconciliation or bank acknowledgement.
-
-Offline lane validation: all 42 chip tests passed (SQL store, domain, API, APDU
-and HSM), with SQL operations isolated behind test doubles and the development
-signer enabled. Manifest YAML parsed successfully. SQL Server migration
-execution, multi-process locking and tenant grants remain unverified.
+Offline lane validation: all 35 chip tests passed (store, domain, API, APDU and
+HSM), with external SQL/event/HSM settings removed and the development signer
+enabled. Manifest YAML parsed successfully. SQL Server migration execution,
+multi-process locking and tenant grants remain unverified. The local candidate
+build and isolated driver/import smoke checks are described above.
 
 - Authoritative, language-neutral contract: [`schema/koreone-chip.schema.json`](schema/koreone-chip.schema.json)
   (JSON Schema 2020-12).
@@ -86,6 +85,7 @@ Applet state: `INSTALLED → SELECTABLE → PERSONALIZED`, plus `BLOCKED` / `LOC
 Provision & lifecycle:
 - `POST /api/v1/chips` — provision (`eid`, `kore_id`, manufacturer, hardware profile)
 - `GET /api/v1/chips/{chipId}` · `GET /api/v1/chips/{chipId}/audit` · `GET /api/v1/chips`
+- `GET /api/v1/chips/{chipId}/sync` — per-topic delivery backlog and transport state
 - `POST /api/v1/chips/{chipId}/security-domains`
 - `POST /api/v1/chips/{chipId}/applets` — install (any of the six types)
 - `POST /api/v1/chips/{chipId}/applets/{aid}/personalize` · `/block` · `/unblock`
@@ -111,11 +111,27 @@ Boundary utilities:
 ## Ecosystem integration / fan-out
 
 - **Events** — every mutation is an immutable event (`korenet.chip.*.v1`) written to
-  the `chip_events` stream and logged as a canonical envelope. When configured,
-  the service publishes to the default `korenet-card-events` topic after SQL
-  commit. Publication is best-effort and is not durably retried; broker
-  acceptance does not prove downstream application. Events describe chip
-  metadata, never financial postings or bank ACKs.
+  the `chip_events` stream, logged as a canonical envelope, and published to Service
+  Bus. Default topic `korenet-card-events` so chip events fan into the existing card
+  event stream consumed by the fleet.
+- **Ledger / mesh delivery** — all lifecycle, applet, HSM-reference and attestation
+  events also fan out to `ledger-events` and `agent-sync`. Override with
+  `KORECHIP_LEDGER_TOPIC` / `KORECHIP_MESH_TOPIC`; empty topics are rejected.
+  Event IDs remain stable as Service Bus message IDs on retry. A lifespan worker
+  replays committed events lacking receipts every five seconds, including existing
+  chip history after upgrade. Failed delivery blocks later pending events on that
+  topic in the current batch; other topics continue independently. SQL receipts
+  survive restarts; memory receipts are development-only. Delivery is at-least-once
+  across replicas, so consumers must deduplicate by `(topic, eventId)`, validate the
+  chip event schema, and use their existing retry/dead-letter handling.
+  `BROKER_ACCEPTED` proves transport acceptance only; consumer application, Genesis
+  anchoring and ledger reconciliation remain `UNKNOWN` without downstream receipts.
+  These events describe chip metadata, never financial postings or bank ACKs.
+  `KORECHIP_REQUIRE_SYNC=true` requires SQL and Service Bus configuration and makes
+  readiness return 503 while delivery backlog exists. Provision the target topics
+  and approved consumer subscriptions before rollout; this service does not create
+  broker resources or widen identities. Errors route to the mapped error topic and
+  `teams-notifications`; routing outages are explicitly logged.
 - **korecard-issuing** — the payment applet references the issued `CRD-*` card (legacy `KORE-CRD-*` ids remain valid);
   the token / BIN / last-4 shape matches the card aggregate exactly.
 - **KoreID** — `cardholderRef.koreId` and the `kore_id` applet bind the chip to the
@@ -167,6 +183,30 @@ python -m pytest tests\test_koreone_chip_rollout_runbook.py
 npm --prefix Tools\runbook-executor run typecheck
 npm --prefix Tools\mcp-golive-server test
 ```
+
+## OmegaFinal / OmegaPrime evidence assessment
+
+[`koreone_release_assurance.py`](../../Scripts/koreone_release_assurance.py)
+evaluates source-linked release evidence for the fixed namespace/service/image
+scope. OmegaFinal requires artifact, SQL schema, rollback, source history, rollout,
+ledger/mesh application and independent-verification receipts. OmegaPrime also
+requires real MSSQL-backed mission and checkpoint receipts.
+
+Missing/unknown evidence never becomes PASS. A PASS claim without receipt/source
+references, an unrelated image, a future/naive timestamp, or volatile continuity
+does not pass. Assessment IDs bind the profile and evidence content. Results are
+explicitly evidence-completeness assessments, not self-issued certificates;
+independent authority verification is still required.
+
+The optional Prime handoff is a read-only engineering work definition, with a
+stable idempotency key and reconcile-before-retry policy. It is explicitly
+`NOT_DISPATCHED`, requires handler registration and does not authorize deployment.
+Generating it is not evidence that a mission or checkpoint exists in the live
+OmegaPrime kernel.
+
+Use `--input` with a real evidence bundle and `--profile OMEGAFINAL` or
+`--profile OMEGAPRIME`. `--prime-handoff` produces the non-executing handoff.
+No live worker policy, authority, payment or settlement control is changed.
 
 ## Historical combined prototype (not the deployment path)
 

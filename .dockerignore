@@ -344,9 +344,55 @@ ABN_AMRO_KORENET_BRANDED
 ABN_AMRO_KORENET_BRANDED/**
 !Infrastructure/helm/KoreNet-umbrella/**
 
+# --- runbook-executor build: remaining COPY'd doc/evidence/deliverable paths ---
+# The Dockerfile COPYs specific runbook docs, evidence packs and the matilda
+# welcome-pack zip that the broad exclusions above (docs/, deliverables,
+# **/sovereign_evidence/**, *.zip, *.py) would otherwise drop from the context.
+!docs/
+!docs/runbooks/
+!docs/runbooks/**
+!docs/treasury/
+!docs/treasury/sovereign-liquidity/
+!docs/treasury/sovereign-liquidity/scripts/
+!docs/treasury/sovereign-liquidity/scripts/**
+!deliverables/
+!deliverables/matilda/
+!deployments/
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/signoffs/
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007/**
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+!Infrastructure/edge-nodes/terraform-mssql/
+!Infrastructure/edge-nodes/terraform-mssql/**
+!MSTeamsNotification.Module/Runbooks/
+!MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py
+!runbooks/
+!runbooks/*.py
+
 # --- DC17 SQL-cutover rebuilds: module build sources ---
 !GSSC.Module/
 !GSSC.Module/**
+!KoreOracle.Module/
+!KoreOracle.Module/**
+!KoreChain.Validators/
+!KoreChain.Validators/**
 !Common.Fabric/
 !Common.Fabric/**
 !Fabric.Data/

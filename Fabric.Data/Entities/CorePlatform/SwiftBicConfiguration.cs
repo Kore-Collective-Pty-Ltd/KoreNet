@@ -107,7 +107,7 @@ namespace Fabric.Data.Entities.CorePlatform
         /// <summary>
         /// Full credential JSON from issued credential file
         /// </summary>
-        [Column("credential_json", TypeName = "jsonb")]
+        [Column("credential_json", TypeName = "nvarchar(max)")]
         public string? CredentialJson { get; set; }
     }
 }

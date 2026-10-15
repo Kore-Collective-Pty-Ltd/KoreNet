@@ -1,0 +1,71 @@
+# Beneficiary Linked Account — Bank of America Federated Treasury 1234567890123456
+# Federated receiving account for the USD 220B rollback-settlement instruction
+# (registry record: "Bofa Rollback Settlement 220B", SWIFT/BOFAUS3N).
+# Evidence: _verify_main/global_payments_data.json registry record only —
+#           no bank-issued CIS or statement evidence on file.
+# Linked: 2026-10-14  |  Owner-directed onboarding (Bryan Maiden)
+
+beneficiaryId: BEN-BOFA-1234567890123456
+beneficiaryRef: BOFA-1234567890123456-FEDERATED-TREASURY
+status: ACTIVE
+onboardedAt: "2026-10-14T00:00:00Z"
+approvedAt: "2026-10-14T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Treasury Account (Federated Receiving)"
+  entity: "KoreNet Sovereign Treasury — federated receiving account"
+  jurisdiction: US
+  kycStatus: DECLARED
+  amlStatus: DECLARED
+  sanctionsScreening: DECLARED
+  nameConfirmation: "UNRESOLVED — registry label only; bank-side registered name not evidenced"
+
+account:
+  accountNumber: "1234567890123456"
+  accountName: "Treasury Account"
+  accountType: "Treasury Receiving (federated)"
+  accountClass: TREASURY_RECEIVING
+  currency: USD
+  bankName: "Bank of America, N.A."
+  swiftCode: BOFAUS3N
+  bic: BOFAUS3N
+  routingNumber: "026009593"
+  country: US
+  address: "100 North Tryon Street, Charlotte, NC 28255, USA"
+
+verification:
+  state: DECLARED_UNVERIFIED_AT_BANK
+  evidence:
+    - "_verify_main/global_payments_data.json — 'Bofa Rollback Settlement 220B' registry record"
+  notes: >-
+    Account number originates from the 220B rollback-settlement registry
+    record. Bank-side confirmation (statement or CIS sheet) has not been
+    sighted; treat as declared until BofA evidence lands.
+
+trustProfile:
+  trusted: true
+  approvedPayout: true
+  payoutCategory: TREASURY
+  allowedPurposeCodes:
+    - CASH
+    - TREA
+  allowedRails:
+    - FEDWIRE
+    - BOFA_FEDWIRE
+    - SWIFT_GPI
+    - PACS008
+
+vaultMapping:
+  vaultId: BOFAUS3N_CORRIDOR
+  settlement: T+0
+
+ledgerSync:
+  syncTargets:
+    - ULL
+    - UBL
+    - CoreLedger
+    - KoreLedger
+    - BeneficiaryLedger
+    - ComplianceLedger
+  visibilityState: SPENDABLE

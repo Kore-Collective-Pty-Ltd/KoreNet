@@ -265,10 +265,8 @@ namespace KoreNet.API.Controllers
 
                 var columns = string.Join(", ", data.Keys.Select(k => $"\"{k}\""));
                 var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
-                var sql = SqlServer
-                    ? $"BEGIN TRY INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) END TRY " +
-                      "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2627, 2601) THROW; END CATCH"
-                    : $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) ON CONFLICT DO NOTHING";
+                var sql = $"BEGIN TRY INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) END TRY " +
+                          "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2627, 2601) THROW; END CATCH";
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)

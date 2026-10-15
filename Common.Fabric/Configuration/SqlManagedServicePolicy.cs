@@ -7,7 +7,7 @@ namespace Common.Fabric.Configuration
     /// system-of-record on SqlServer is Azure SQL Database — the policy requires
     /// the connection string to target an *.database.windows.net host (managed
     /// Azure SQL) and refuses local/in-cluster endpoints. Mirrors the posture of
-    /// <see cref="PostgresManagedServicePolicy"/> so a provider flip cannot
+    /// PostgreSQL is no longer a supported provider; this policy is the only
     /// silently downgrade the store to an unmanaged instance.
     /// </summary>
     public static class SqlManagedServicePolicy

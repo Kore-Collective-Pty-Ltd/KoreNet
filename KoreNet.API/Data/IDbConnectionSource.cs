@@ -1,15 +1,16 @@
 using System.Data.Common;
 using System.Threading;
 using System.Threading.Tasks;
+using KoreNet.Common.Persistence;
+using Microsoft.Extensions.Configuration;
 
 namespace KoreNet.API.Data;
 
 /// <summary>
-/// Provider-neutral connection factory for direct-ADO call sites that used to
-/// open <c>NpgsqlConnection</c> against the managed store. The concrete
+/// Provider-neutral connection factory for direct-ADO call sites. The concrete
 /// implementation is selected by the <c>KORENET_DB_PROVIDER</c>/<c>DbProvider</c>
-/// configuration (postgresql | sqlserver) so the same code paths run on the
-/// Azure SQL system-of-record after the provider flip.
+/// configuration (sqlserver | mssql | azuresql) so all code paths run on the
+/// Azure SQL system-of-record.
 /// </summary>
 public interface IDbConnectionSource
 {
@@ -31,31 +32,53 @@ public interface IDbConnectionSource
     DbConnection CreateConnection(string? connectionStringOverride = null);
 }
 
-/// <summary>PostgreSQL implementation (legacy estate / korenet_crm).</summary>
-public sealed class NpgsqlConnectionSource : IDbConnectionSource
+/// <summary>
+/// Default provider-neutral implementation, resolved through
+/// <see cref="KoreDb"/>. SQL Server (Azure SQL) is the authoritative default;
+/// PostgreSQL provider selection is rejected. The supplied connection string is expected to be
+/// already resolved and managed-service-policy validated by the caller; use
+/// <see cref="Resolve"/> for a fully configuration-driven path.
+/// </summary>
+public sealed class KoreDbConnectionSource : IDbConnectionSource
 {
-    private readonly Npgsql.NpgsqlDataSource _dataSource;
+    private readonly string _provider;
+    private readonly string _connectionString;
 
-    public bool IsSqlServer => false;
-
-    public NpgsqlConnectionSource(string connectionString)
+    public KoreDbConnectionSource(string connectionString, IConfiguration? configuration = null)
     {
-        _dataSource = Npgsql.NpgsqlDataSource.Create(connectionString);
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("connection string must be non-empty", nameof(connectionString));
+        _provider = KoreDb.Provider(configuration);
+        _connectionString = connectionString;
+    }
+
+    public bool IsSqlServer => KoreDb.IsSqlServer(_provider);
+
+    /// <summary>
+    /// Fully configuration-driven resolution for call sites that do not
+    /// already hold a validated connection string: the SqlServer arm resolves
+    /// through <see cref="KoreDb.ResolveConnectionString"/>
+    /// (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb).
+    /// The hint parameter is retained for source compatibility and is never a fallback.
+    /// Fails closed when nothing resolves.
+    /// </summary>
+    public static KoreDbConnectionSource Resolve(
+        IConfiguration configuration, string? csName = null, string? connectionStringHint = null)
+    {
+        var provider = KoreDb.Provider(configuration);
+        var cs = KoreDb.ResolveConnectionString(configuration, csName, provider);
+        if (string.IsNullOrWhiteSpace(cs))
+            throw new InvalidOperationException(
+                $"[IDbConnectionSource] No connection string resolvable for provider '{provider}'. " +
+                "SqlServer: set KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb.");
+        return new KoreDbConnectionSource(cs, configuration);
     }
 
     public async Task<DbConnection> OpenConnectionAsync(string? connectionStringOverride = null, CancellationToken cancellationToken = default)
-    {
-        if (connectionStringOverride is not null)
-        {
-            var conn = new Npgsql.NpgsqlConnection(connectionStringOverride);
-            await conn.OpenAsync(cancellationToken);
-            return conn;
-        }
-        return await _dataSource.OpenConnectionAsync(cancellationToken);
-    }
+        => await KoreDb.OpenAsync(connectionStringOverride ?? _connectionString, _provider, cancellationToken);
 
     public DbConnection CreateConnection(string? connectionStringOverride = null)
-        => new Npgsql.NpgsqlConnection(connectionStringOverride ?? _dataSource.ConnectionString);
+        => KoreDb.Create(connectionStringOverride ?? _connectionString, _provider);
 }
 
 /// <summary>Azure SQL implementation (KoreNetProd system-of-record).</summary>
@@ -67,7 +90,9 @@ public sealed class SqlConnectionSource : IDbConnectionSource
 
     public SqlConnectionSource(string connectionString)
     {
-        _connectionString = connectionString;
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new ArgumentException("SQL Server connection string is required.", nameof(connectionString));
+        _connectionString = new Microsoft.Data.SqlClient.SqlConnectionStringBuilder(connectionString).ConnectionString;
     }
 
     public async Task<DbConnection> OpenConnectionAsync(string? connectionStringOverride = null, CancellationToken cancellationToken = default)

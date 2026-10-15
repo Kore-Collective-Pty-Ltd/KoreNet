@@ -12,6 +12,7 @@ using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using global::Common.Fabric.Services;
+using PaymentFinality.Module.Services;
 
 namespace KoreNet.API.Controllers
 {
@@ -35,6 +36,7 @@ namespace KoreNet.API.Controllers
         private readonly ITreasuryTransferService _treasuryTransferService;
         private readonly IHubContext<UnifiedChatHub> _hubContext;
         private readonly IEscrowSettlementService _escrowSettlementService;
+        private readonly IRtnFinalityProjectionService _rtnFinalityProjection;
 
         public SettlementCallbacksController(
             ILogger<SettlementCallbacksController> logger,
@@ -43,7 +45,8 @@ namespace KoreNet.API.Controllers
             IHubContext<UnifiedChatHub> hubContext,
             global::Common.Fabric.Services.IUniversalLickService lickService,
             global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
-            IEscrowSettlementService escrowSettlementService)
+            IEscrowSettlementService escrowSettlementService,
+            IRtnFinalityProjectionService rtnFinalityProjection)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -52,6 +55,7 @@ namespace KoreNet.API.Controllers
             _treasuryTransferService = treasuryTransferService;
             _hubContext = hubContext;
             _escrowSettlementService = escrowSettlementService;
+            _rtnFinalityProjection = rtnFinalityProjection;
         }
         /// <summary>
         /// Logic Apps Callback.
@@ -318,6 +322,7 @@ namespace KoreNet.API.Controllers
             //     evidence (MT910/camt.054/core-ledger). Closes the escrow
             //     settlement via ConfirmBeneficiaryCreditAsync.
             var earlyAckRelease = (KoreNet.API.Models.EarlyAckReleaseResult?)null;
+            var finalityProjection = (RtnFinalityProjectionResult?)null;
             if (rtnClass == "POSTING_ACCEPTED" || rtnClass == "EARLY_ACK")
             {
                 var bankId = request.BankId ?? request.BankCode;
@@ -325,6 +330,21 @@ namespace KoreNet.API.Controllers
                     transfer.TransferId, request.KoreId, request.Uetr,
                     request.NodeId, request.ProviderReference, request.UpstreamDigest,
                     bankId: bankId);
+
+                // Project the anchored ACK into payment_finalities. Fail-soft:
+                // the ACK is bank truth and is already anchored — a projection
+                // failure must never bounce the callback or drop the anchor.
+                try
+                {
+                    finalityProjection = await _rtnFinalityProjection.ProjectPostingAcceptanceAsync(
+                        BuildProjectionInput(request, transfer, rtnClass));
+                }
+                catch (Exception projEx)
+                {
+                    _logger.LogError(projEx,
+                        "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
+                        transfer.TransferId, request.Uetr);
+                }
 
                 // Auto-release: the acceptance anchor this call just recorded is
                 // the gate ExecuteMultisigReleaseAsync consumes (ACK_POSTING_ACCEPTED
@@ -367,6 +387,18 @@ namespace KoreNet.API.Controllers
                         await _escrowSettlementService.ConfirmBeneficiaryCreditAsync(
                             request.Uetr, request.ProviderReference, request.UpstreamDigest);
                     }
+
+                    try
+                    {
+                        finalityProjection = await _rtnFinalityProjection.ProjectBeneficiaryCreditAsync(
+                            BuildProjectionInput(request, transfer, rtnClass));
+                    }
+                    catch (Exception projEx)
+                    {
+                        _logger.LogError(projEx,
+                            "RTN finality projection failed for transfer {TransferId} uetr {Uetr}; anchor already recorded",
+                            transfer.TransferId, request.Uetr);
+                    }
                 }
             }
 
@@ -378,6 +410,13 @@ namespace KoreNet.API.Controllers
                 request.InstructionId, request.EndToEndId, request.Uetr,
                 request.Amount, request.Currency,
                 request.ProviderReference, request.UpstreamDigest,
+                finality = finalityProjection is null ? (object?)null : new
+                {
+                    finalityProjection.KoreId,
+                    finalityProjection.FinalState,
+                    finalityProjection.Transitions,
+                    finalityProjection.BlockReason
+                },
                 correlationId, timestamp = DateTime.UtcNow
             });
 
@@ -404,9 +443,44 @@ namespace KoreNet.API.Controllers
                     released = earlyAckRelease.Released,
                     escrowId = earlyAckRelease.EscrowId,
                     reason = earlyAckRelease.Reason
+                },
+                finality = finalityProjection is null ? (object?)null : new
+                {
+                    finalityProjection.EntityFound,
+                    finalityProjection.Projected,
+                    finalityProjection.FinalState,
+                    finalityProjection.Transitions,
+                    finalityProjection.BlockReason
                 }
             });
         }
+
+        /// <summary>
+        /// Maps the anchored RTN evidence onto the finality-projection input.
+        /// Every value was observed at the bank node — nothing is minted here.
+        /// </summary>
+        private static RtnFinalityProjectionInput BuildProjectionInput(
+            RtnEvidenceCallbackRequest request,
+            global::Fabric.Data.Data.Models.TreasuryTransfer transfer,
+            string rtnClass) => new()
+            {
+                KoreId = request.KoreId,
+                Uetr = request.Uetr,
+                InstructionId = request.InstructionId,
+                EndToEndId = request.EndToEndId,
+                TransferId = transfer.TransferId,
+                ProviderReference = request.ProviderReference,
+                UpstreamDigest = request.UpstreamDigest,
+                BankCode = request.BankCode ?? request.BankId,
+                NodeId = request.NodeId,
+                Amount = request.Amount,
+                Currency = request.Currency,
+                RtnClass = rtnClass,
+                CorrelationId = request.CorrelationId,
+                ObservedAt = DateTime.TryParse(request.ObservedAt, out var observed)
+                    ? observed
+                    : DateTime.UtcNow
+            };
 
         /// <summary>RTN classes the bank-agent may report; anything else is rejected rather than persisted.</summary>
         private static readonly HashSet<string> AcceptedRtnClasses = new(StringComparer.Ordinal)

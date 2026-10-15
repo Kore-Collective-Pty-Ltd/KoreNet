@@ -44,7 +44,7 @@ korenet-api:
 
   enabled: true
 
-postgresql:
+azureSql:
 
   enabled: false
 

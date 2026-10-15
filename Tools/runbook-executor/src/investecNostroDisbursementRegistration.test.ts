@@ -18,6 +18,7 @@ interface LegSpec {
   beneficiaryBic: string;
   payeeIdentifier: string;
   rtnNode: string;
+  rail: string;
 }
 
 const LEGS: LegSpec[] = [
@@ -34,6 +35,8 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'SBZAZAJJ',
     payeeIdentifier: 'BEN-SBZA-10277185279',
     rtnNode: 'bank-standard-bank-southafricanorth',
+    // SBSA treasury -> SBSA beneficiary is intra-bank: book transfer, not SAMOS.
+    rail: 'INTRA_BANK_BOOK_TRANSFER',
   },
   {
     // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
@@ -48,6 +51,7 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'CABLZAJJ',
     payeeIdentifier: 'BEN-KORE-COLLECTIVE-20251222-001',
     rtnNode: 'bank-capitec-southafricanorth',
+    rail: 'KORENET_CHEQUE',
   },
   {
     // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
@@ -62,10 +66,11 @@ const LEGS: LegSpec[] = [
     beneficiaryBic: 'FIRNZAJJ',
     payeeIdentifier: 'BEN-FNB-63143136273',
     rtnNode: 'bank-fnb-southafricanorth',
+    rail: 'KORENET_CHEQUE',
   },
 ];
 
-describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
+describe('ZAR 7,777,777.77 trio disbursement runbooks (SBSA book transfer + 2 x ABSA KoreNet cheque)', () => {
   test.each(LEGS.map((l) => [l.runbookId, l] as const))(
     'registers and dispatches %s',
     (_id, leg) => {
@@ -109,6 +114,7 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
       expect(spec.scope.currency).toBe('ZAR');
       expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
       expect(spec.parties.destination.bic).toBe(leg.beneficiaryBic);
+      expect(spec.rail.selected).toBe(leg.rail);
       expect(spec.settlementStack.rtn.railTerminationNode).toBe(leg.rtnNode);
       expect(spec.settlementStack.mesh.plane).toBe('koremesh');
       expect(spec.settlementStack.qgmAnchor.chain).toBe('KoreChain');
@@ -125,6 +131,7 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
       expect(src).toContain(`RUNBOOK = "${leg.runbookId}"`);
       expect(src).toContain('"beneficiaryAccount": "' + leg.beneficiaryAccount + '"');
       expect(src).toContain('"beneficiaryBic": "' + leg.beneficiaryBic + '"');
+      expect(src).toContain(`"rail": "${leg.rail}"`);
       expect(src).toContain(`"sourceVaultId": "${leg.sourceVaultId}"`);
       expect(src).toContain(`"sourceNostroAccount": "${leg.sourceNostroAccount}"`);
       expect(src).toContain(leg.sourcePairingId);
@@ -176,4 +183,48 @@ describe('Investec nostro disbursement runbooks (3 x ZAR 7,777,777.77)', () => {
       expect(res.stderr).toContain('runbook id mismatch');
     },
   );
+});
+
+describe('ZAR batch rail dispatch runbook', () => {
+  const batchId = 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
+  const batchScript = 'Scripts/rb_zar_batch_rail_dispatch_001.py';
+  const batchSpec = 'config/runbooks/rb-zar-batch-rail-dispatch-001.yaml';
+
+  test('is registered and dispatched through the executor gate', () => {
+    const registration = index.slice(index.indexOf(`runbookId: '${batchId}'`));
+    expect(registration).not.toBe(index);
+    const block = registration.slice(0, 2_800);
+    expect(block).toContain(`specPath: '${batchSpec}'`);
+    expect(block).toContain("executionPath: 'python-script-rail-dispatch'");
+    expect(block).toContain("registrationStatus: 'ACTIVE'");
+    expect(block).toContain("implementationStatus: 'READY'");
+    expect(block).toContain('eligibleOnlyAfterArming: true');
+    expect(block).toContain('executionIntentRequired: true');
+    expect(block).toContain('movesMoney: true');
+    expect(block).toContain("risk: 'CRITICAL'");
+    expect(block).toContain('RUNBOOK_DISABLE_ZAR_BATCH_RAIL_DISPATCH_001');
+    expect(index).toContain(`'${batchId}': '${batchScript}'`);
+    expect(index).toContain(`|| runbookId === '${batchId}'`);
+    expect(existsSync(resolve(ROOT, batchScript))).toBe(true);
+    expect(existsSync(resolve(ROOT, batchSpec))).toBe(true);
+  });
+
+  test('spec declares bank-transmitting contract and USETTLE/RTN stack', () => {
+    const spec = parse(readFileSync(resolve(ROOT, batchSpec), 'utf8')) as Record<string, any>;
+    expect(spec.runbookId).toBe(batchId);
+    expect(spec.confirmationPhrase).toBe(`CONFIRM RUNBOOK EXECUTION: ${batchId}`);
+    expect(spec.contract).toMatchObject({
+      movesMoney: true,
+      submitsBankInstructions: true,
+      idempotent: true,
+      pnrPreflightRequired: true,
+      approvalEnvelopeRequired: true,
+      confirmationPhraseRequired: true,
+      failClosed: true,
+    });
+    expect(spec.settlementStack.universalSettlement.engine).toBe('USETTLE');
+    expect(spec.settlementStack.rtn.nodes).toContain('bank-fnb-southafricanorth');
+    expect(spec.settlementStack.qgmAnchor.chain).toBe('KoreChain');
+    expect(spec.ackWorkflow.ackStates).toContain('ACKNOWLEDGED');
+  });
 });

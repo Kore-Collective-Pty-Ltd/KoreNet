@@ -58,12 +58,6 @@ env:
       name: korenet-secrets
       key: ConnectionStrings__SentinelDb
       optional: true
-- name: POSTGRES_PASSWORD
-  valueFrom:
-    secretKeyRef:
-      name: korenet-secrets
-      key: postgres-password
-      optional: true
 - name: LICK__HmacKey
   valueFrom:
     secretKeyRef:
@@ -324,11 +318,11 @@ env:
     secretKeyRef:
       name: korenet-secrets
       key: ConnectionStrings__FabricDb
-- name: POSTGRES_CONNECTION_STRING
+- name: KORENET_SQL_CONNECTION_STRING
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: postgres-connection-string
+      key: sql-connection-string
 creditReconciliation:
   enabled: true
   dualPosting: true

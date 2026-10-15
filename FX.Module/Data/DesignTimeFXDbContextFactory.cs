@@ -13,15 +13,11 @@ public class DesignTimeFXDbContextFactory : IDesignTimeDbContextFactory<FXDbCont
         var connectionString = Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set FX_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseKoreDb(connectionString, npgsql: npgsqlOptions =>
+                "Set FX_DB_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx");
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx");
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx");
         });
         return new FXDbContext(optionsBuilder.Options);
     }

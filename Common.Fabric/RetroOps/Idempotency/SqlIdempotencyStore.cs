@@ -26,8 +26,7 @@ namespace Common.Fabric.RetroOps.Idempotency
 
         public async Task EnsureTablesExistAsync(CancellationToken cancellationToken = default)
         {
-            var createTablesSql = KoreDb.IsSqlServer(KoreDb.Provider())
-                ? $@"
+            var createTablesSql = $@"
                 IF OBJECT_ID(N'dbo.{TableName}') IS NULL
                 CREATE TABLE dbo.{TableName} (
                     idempotency_key NVARCHAR(128) NOT NULL PRIMARY KEY,
@@ -50,26 +49,7 @@ namespace Common.Fabric.RetroOps.Idempotency
                     expires_at DATETIME2 NOT NULL
                 );
                 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_{LockTableName}_expires_at' AND object_id = OBJECT_ID('dbo.{LockTableName}')) AND OBJECTPROPERTY(OBJECT_ID('dbo.{LockTableName}'),'IsTable') = 1
-                CREATE INDEX ix_{LockTableName}_expires_at ON dbo.{LockTableName}(expires_at);"
-                : $@"
-                CREATE TABLE IF NOT EXISTS {TableName} (
-                    idempotency_key VARCHAR(128) NOT NULL PRIMARY KEY,
-                    completion_hash VARCHAR(128) NOT NULL,
-                    completed_at TIMESTAMPTZ NOT NULL,
-                    run_id VARCHAR(64) NOT NULL,
-                    is_complete BOOLEAN NOT NULL DEFAULT TRUE,
-                    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-                );
-                CREATE INDEX IF NOT EXISTS ix_{TableName}_run_id ON {TableName}(run_id);
-                CREATE INDEX IF NOT EXISTS ix_{TableName}_completed_at ON {TableName}(completed_at);
-
-                CREATE TABLE IF NOT EXISTS {LockTableName} (
-                    lock_key VARCHAR(128) NOT NULL PRIMARY KEY,
-                    lock_holder VARCHAR(256) NOT NULL,
-                    acquired_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                    expires_at TIMESTAMPTZ NOT NULL
-                );
-                CREATE INDEX IF NOT EXISTS ix_{LockTableName}_expires_at ON {LockTableName}(expires_at);";
+                CREATE INDEX ix_{LockTableName}_expires_at ON dbo.{LockTableName}(expires_at);";
 
             await using var connection = KoreDb.CreateResolved(_connectionString);
             await connection.OpenAsync(cancellationToken);
@@ -85,10 +65,10 @@ namespace Common.Fabric.RetroOps.Idempotency
                 var expiresAt = DateTime.UtcNow.Add(ttl);
 
                 var sql = $@"
-                    DELETE FROM {LockTableName} WHERE lock_key = @LockKey AND expires_at < NOW();
+                    DELETE FROM {LockTableName} WHERE lock_key = @LockKey AND expires_at < SYSUTCDATETIME();
 
                     INSERT INTO {LockTableName} (lock_key, lock_holder, acquired_at, expires_at)
-                    SELECT @LockKey, @LockHolder, NOW(), @ExpiresAt
+                    SELECT @LockKey, @LockHolder, SYSUTCDATETIME(), @ExpiresAt
                     WHERE NOT EXISTS (
                         SELECT 1 FROM {LockTableName} WHERE lock_key = @LockKey
                     );";
@@ -146,8 +126,7 @@ namespace Common.Fabric.RetroOps.Idempotency
         {
             try
             {
-                var sql = KoreDb.IsSqlServer(KoreDb.Provider())
-                    ? $@"
+                var sql = $@"
                     MERGE dbo.{TableName} AS t
                     USING (SELECT @IdempotencyKey AS idempotency_key) AS s
                     ON t.idempotency_key = s.idempotency_key
@@ -157,15 +136,7 @@ namespace Common.Fabric.RetroOps.Idempotency
                         run_id = @RunId,
                         is_complete = 1
                     WHEN NOT MATCHED THEN INSERT (idempotency_key, completion_hash, completed_at, run_id, is_complete)
-                        VALUES (@IdempotencyKey, @CompletionHash, @CompletedAt, @RunId, 1);"
-                    : $@"
-                    INSERT INTO {TableName} (idempotency_key, completion_hash, completed_at, run_id, is_complete)
-                    VALUES (@IdempotencyKey, @CompletionHash, @CompletedAt, @RunId, TRUE)
-                    ON CONFLICT (idempotency_key) DO UPDATE SET
-                        completion_hash = EXCLUDED.completion_hash,
-                        completed_at = EXCLUDED.completed_at,
-                        run_id = EXCLUDED.run_id,
-                        is_complete = TRUE;";
+                        VALUES (@IdempotencyKey, @CompletionHash, @CompletedAt, @RunId, 1);";
 
                 await using var connection = KoreDb.CreateResolved(_connectionString);
                 await connection.OpenAsync(cancellationToken);

@@ -139,14 +139,14 @@ class Settings:
         ).strip()
     )
 
-    # --- PostgreSQL persistence -------------------------------------------
-    pg_connection_string: str = field(
+    # --- SQL Server persistence -------------------------------------------
+    sql_connection_string: str = field(
         default_factory=lambda: os.environ.get(
-            "KORENET_PG_CONNECTION_STRING", ""
+            "KORENET_SQL_CONNECTION_STRING", ""
         ).strip()
     )
-    pg_min_pool: int = field(default_factory=lambda: _get_int("OBS_PG_MIN_POOL", 1))
-    pg_max_pool: int = field(default_factory=lambda: _get_int("OBS_PG_MAX_POOL", 5))
+    sql_min_pool: int = field(default_factory=lambda: _get_int("OBS_SQL_MIN_POOL", 1))
+    sql_max_pool: int = field(default_factory=lambda: _get_int("OBS_SQL_MAX_POOL", 5))
 
     # --- Coverage scoring weights (must sum to 1.0) -----------------------
     weight_traces: Decimal = field(
@@ -202,7 +202,7 @@ class Settings:
 
     @property
     def persistence_enabled(self) -> bool:
-        return bool(self.pg_connection_string)
+        return bool(self.sql_connection_string)
 
 
 @lru_cache(maxsize=1)

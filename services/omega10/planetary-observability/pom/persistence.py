@@ -1,7 +1,7 @@
-"""Optional append-only persistence for planetary reports (PostgreSQL).
+"""Optional append-only persistence for planetary reports (SQL Server).
 
-No-op when `KORENET_PG_CONNECTION_STRING` is unset. When enabled, reports are
-written append-only to `pom.planetary_report` via parameterised asyncpg calls
+No-op when `KORENET_SQL_CONNECTION_STRING` is unset. When enabled, reports are
+written append-only to `pom.planetary_report` via parameterised omega_sql calls
 (never string-formatted SQL). Persistence failures never break the request path.
 """
 
@@ -16,31 +16,9 @@ from .models import PlanetaryReport
 
 _LOG = logging.getLogger("omega10.pom.persistence")
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS pom;
-CREATE TABLE IF NOT EXISTS pom.planetary_report (
-    id              BIGSERIAL PRIMARY KEY,
-    correlation_id  TEXT        NOT NULL,
-    generated_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
-    overall_health  DOUBLE PRECISION NOT NULL,
-    overall_status  TEXT        NOT NULL,
-    region_count    INTEGER     NOT NULL,
-    service_count   INTEGER     NOT NULL,
-    report          JSONB       NOT NULL,
-    created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_pom_planetary_report_correlation
-    ON pom.planetary_report (correlation_id);
-CREATE INDEX IF NOT EXISTS ix_pom_planetary_report_report_gin
-    ON pom.planetary_report USING GIN (report);
-"""
+_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[pom_planetary_report];'
 
-_INSERT_REPORT = """
-INSERT INTO pom.planetary_report
-    (correlation_id, overall_health, overall_status, region_count,
-     service_count, report)
-VALUES ($1, $2, $3, $4, $5, $6::jsonb);
-"""
+_INSERT_REPORT = 'INSERT INTO dbo.pom_planetary_report (correlation_id, overall_health, overall_status, region_count, service_count, report) VALUES (@p1, @p2, @p3, @p4, @p5, CAST(@p6 AS NVARCHAR(MAX)))'
 
 
 class ReportStore:
@@ -56,16 +34,18 @@ class ReportStore:
         if not self.enabled or self._pool is not None:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
         except Exception as exc:  # pragma: no cover - infra dependent
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
             _LOG.error(
                 json.dumps(
@@ -76,6 +56,7 @@ class ReportStore:
                     }
                 )
             )
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -83,6 +64,7 @@ class ReportStore:
                 await self._pool.close()
             except Exception:  # pragma: no cover - best effort
                 pass
+                raise
             self._pool = None
 
     async def save(self, report: PlanetaryReport) -> None:
@@ -111,6 +93,7 @@ class ReportStore:
                     }
                 )
             )
+            raise
 
 
 _store: Optional[ReportStore] = None

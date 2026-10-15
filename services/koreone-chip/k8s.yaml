@@ -59,10 +59,15 @@ spec:
                 configMapKeyRef:
                   name: korenet-eventbus
                   key: namespaceFqdn
-                  optional: true
             # Chip events fan into the shared card event stream by default.
             - name: KORECHIP_EVENT_TOPIC
               value: "korenet-card-events"
+            - name: KORECHIP_LEDGER_TOPIC
+              value: "ledger-events"
+            - name: KORECHIP_MESH_TOPIC
+              value: "agent-sync"
+            - name: KORECHIP_REQUIRE_SYNC
+              value: "true"
             - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

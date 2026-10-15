@@ -21,80 +21,188 @@ the confirmation:
                          KoreNet-internal escrow settlements (owner-directed
                          option A; void/duplicate/erroneous rows excluded).
 
-Fail closed: missing PG connection string -> 503; per-query failures are
+Fail closed: missing SQL Server connection string -> 503; per-query failures are
 recorded in `evidenceErrors` and treated as absent evidence, never as
 credit.
 """
 
 import os
+import re
+import json
+import logging
+from contextvars import ContextVar
 from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+from uuid import uuid4
 
-import psycopg2
-import psycopg2.extras
+import pyodbc
 from fastapi import FastAPI, HTTPException
 
 app = FastAPI(title="korenet-swift-gpi", version="1.0.0")
+_correlation_id = ContextVar("swift_gpi_correlation_id", default=None)
+_logger = logging.getLogger("swift-gpi-oracle")
+
+
+@app.middleware("http")
+async def correlate_request(request, call_next):
+    supplied = request.headers.get("X-Correlation-ID", "")
+    correlation_id = (
+        supplied if re.fullmatch(r"[A-Za-z0-9_-]{1,128}", supplied) else str(uuid4())
+    )
+    token = _correlation_id.set(correlation_id)
+    try:
+        response = await call_next(request)
+        response.headers["X-Correlation-ID"] = correlation_id
+        _logger.info(
+            json.dumps(
+                {
+                    "correlationId": correlation_id,
+                    "source": "swift-gpi-oracle",
+                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                    "severity": "INFO",
+                    "eventType": "gpi.evidence.read",
+                    "httpStatus": response.status_code,
+                }
+            )
+        )
+        return response
+    finally:
+        _correlation_id.reset(token)
+
+
+def _evidence_error(source, error):
+    detail = f"{source}: {type(error).__name__}"
+    _logger.error(
+        json.dumps(
+            {
+                "correlationId": _correlation_id.get(),
+                "source": "swift-gpi-oracle",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "severity": "HIGH",
+                "eventType": "gpi.evidence.query_failed",
+                "error": detail,
+                "topic": "korenet-infrastructure-errors",
+            }
+        )
+    )
+    return detail
+
 
 DSN_ENV_KEYS = (
-    "KORENET_PG_CONNECTION_STRING",
-    "POSTGRES_CONNECTION_STRING",
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQLSERVER_CONNECTION_STRING",
     "ConnectionStrings__KoreNetDb",
 )
 
 
-_ADO_MAP = {
-    "server": "host",
-    "host": "host",
-    "hostname": "host",
-    "port": "port",
-    "database": "dbname",
-    "initial catalog": "dbname",
-    "user id": "user",
-    "username": "user",
-    "user": "user",
-    "uid": "user",
-    "password": "password",
-    "pwd": "password",
-    "sslmode": "sslmode",
-    "ssl mode": "sslmode",
-    "options": "options",
-}
-
-
 def _normalize_dsn(raw: str) -> str:
-    """ADO.NET-style 'Server=x;Database=y;...' -> libpq keyword DSN.
-    Same shape as payment-confirmation-fabric pg_source._normalize_dsn."""
-    raw = raw.strip()
-    if raw.startswith("postgres"):
-        return raw
-    if "=" in raw and ";" not in raw:
-        return raw
+    """Normalize ADO/ODBC settings without accepting legacy PostgreSQL DSNs."""
+    aliases = {
+        "data source": "server",
+        "initial catalog": "database",
+        "user id": "uid",
+        "username": "uid",
+        "password": "pwd",
+        "trusted_connection": "trusted_connection",
+        "integrated security": "trusted_connection",
+    }
+    supported = {
+        "server",
+        "database",
+        "uid",
+        "pwd",
+        "authentication",
+        "trusted_connection",
+        "driver",
+        "encrypt",
+        "trustservercertificate",
+        "applicationintent",
+        "connection timeout",
+        "connect timeout",
+    }
     parts = {}
-    for kv in raw.split(";"):
-        if "=" not in kv:
-            continue
-        k, v = kv.split("=", 1)
-        k = _ADO_MAP.get(k.strip().lower())
-        if k:
-            parts[k] = v.strip()
-    if "sslmode" in parts and parts["sslmode"].lower() == "require":
-        parts["sslmode"] = "require"
+    remaining = raw.strip()
+    while remaining:
+        match = re.match(r"\s*([^=;]+)=\s*(\{(?:[^}]|}})*\}|[^;]*)(?:;|$)", remaining)
+        if not match:
+            raise ValueError("invalid SQL Server connection configuration")
+        key = match.group(1).strip().lower()
+        key = aliases.get(key, key)
+        if key not in supported or key in parts:
+            raise ValueError("unsupported or duplicate SQL Server connection setting")
+        value = match.group(2).strip()
+        parts[key] = value[1:-1].replace("}}", "}") if value.startswith("{") else value
+        remaining = remaining[match.end() :].strip()
+    if not parts.get("server") or not parts.get("database"):
+        raise ValueError("SQL Server server and database are required")
+    if (
+        parts.get("driver", "ODBC Driver 18 for SQL Server")
+        != "ODBC Driver 18 for SQL Server"
+    ):
+        raise ValueError("ODBC Driver 18 for SQL Server is required")
+    parts.update(
+        driver="ODBC Driver 18 for SQL Server",
+        encrypt="yes",
+        trustservercertificate="no",
+        applicationintent="ReadOnly",
+    )
+    return ";".join(
+        f"{key}={{{value.replace('}', '}}')}}}" for key, value in parts.items()
+    )
 
-    def _q(v: str) -> str:
-        return "'" + v.replace("\\", "\\\\").replace("'", "\\'") + "'"
 
-    return " ".join(f"{k}={_q(v)}" for k, v in parts.items())
+class _SqlCursor:
+    def __init__(self, cursor):
+        self._cursor = cursor
+
+    def execute(self, sql, params):
+        self._cursor.execute(sql, params)
+
+    def _record(self, row):
+        if row is None:
+            return None
+        return dict(
+            zip(
+                (column[0] for column in self._cursor.description),
+                (str(value) if isinstance(value, Decimal) else value for value in row),
+            )
+        )
+
+    def fetchone(self):
+        return self._record(self._cursor.fetchone())
+
+    def fetchall(self):
+        return [self._record(row) for row in self._cursor.fetchall()]
+
+
+class _SqlConnection:
+    def __init__(self, connection):
+        self._connection = connection
+        self._connection.timeout = 15
+
+    def cursor(self):
+        return _SqlCursor(self._connection.cursor())
+
+    def rollback(self):
+        self._connection.rollback()
+
+    def close(self):
+        self._connection.close()
 
 
 def _conn():
     raw = next((os.environ.get(k) for k in DSN_ENV_KEYS if os.environ.get(k)), None)
     if not raw:
-        raise HTTPException(503, "no PG connection string — fail closed")
-    return psycopg2.connect(
-        _normalize_dsn(raw),
-        options="-c default_transaction_read_only=on -c statement_timeout=15000",
-        cursor_factory=psycopg2.extras.RealDictCursor,
-    )
+        _evidence_error("sql_configuration", ValueError("missing configuration"))
+        raise HTTPException(503, "no SQL Server connection string - fail closed")
+    try:
+        dsn = _normalize_dsn(raw)
+        return _SqlConnection(pyodbc.connect(dsn, timeout=15, autocommit=False))
+    except Exception as error:
+        _evidence_error("sql_connection", error)
+        raise HTTPException(
+            503, "SQL Server evidence source unavailable - fail closed"
+        ) from None
 
 
 def _row(cur, sql, params):
@@ -105,11 +213,10 @@ def _row(cur, sql, params):
 def _f(v):
     if v is None:
         return None
-    if isinstance(v, (int, float)):
-        return float(v)
     try:
-        return float(v)
-    except Exception:
+        value = Decimal(str(v))
+        return str(value) if value.is_finite() else None
+    except (InvalidOperation, ValueError):
         return None
 
 
@@ -129,28 +236,31 @@ def gpi_search(key: str):
     try:
         cur = conn.cursor()
         out = {
+            "correlationId": _correlation_id.get(),
             "key": key,
             "resolvedUetr": None,
             "escrow": None,
             "canonicalPayment": None,
             "evidence": {},
             "verdict": {},
+            "evidenceErrors": [],
         }
 
         # Resolve the key to a UETR + the escrow row if there is one.
         try:
             cur.execute(
                 """
-                SELECT * FROM "EscrowSettlements"
-                WHERE "EscrowId"=%(k)s OR "Uetr"=%(k)s
-                   OR "BankInstructionReference"=%(k)s
-                   OR "BeneficiaryAccountNumber"=%(k)s
-                ORDER BY "InitiatedAt" DESC LIMIT 5""",
-                {"k": key},
+                     SELECT TOP (5) * FROM dbo.[EscrowSettlements]
+                     WHERE [EscrowId]=? OR [Uetr]=?
+                         OR [BankInstructionReference]=?
+                         OR [BeneficiaryAccountNumber]=?
+                     ORDER BY [InitiatedAt] DESC""",
+                (key, key, key, key),
             )
             escrows = [dict(r) for r in cur.fetchall()]
-        except Exception:
+        except Exception as error:
             conn.rollback()
+            out["evidenceErrors"].append(_evidence_error("EscrowSettlements", error))
             escrows = []
         if escrows:
             # beneficiary-account searches can return several rows — return them all
@@ -162,17 +272,18 @@ def gpi_search(key: str):
         try:
             cur.execute(
                 """
-                SELECT * FROM railsync.canonical_payment
-                WHERE uetr::text=%(k)s OR kore_id=%(k)s OR id::text=%(k)s
-                LIMIT 1""",
-                {"k": key},
+                SELECT TOP (1) * FROM railsync.canonical_payment
+                WHERE CONVERT(nvarchar(max), uetr)=? OR kore_id=? OR CONVERT(nvarchar(max), id)=?
+                ORDER BY updated_at DESC""",
+                (key, key, key),
             )
             cp = cur.fetchone()
             if cp:
                 out["canonicalPayment"] = dict(cp)
                 out["resolvedUetr"] = out["resolvedUetr"] or str(cp.get("uetr") or "")
-        except Exception:
+        except Exception as error:
             conn.rollback()
+            out["evidenceErrors"].append(_evidence_error("canonical_payment", error))
 
         uetr = out["resolvedUetr"] or key
         out["resolvedUetr"] = uetr or None
@@ -180,24 +291,24 @@ def gpi_search(key: str):
         # Every evidence source — full rows, not first-hit.
         queries = {
             "bankAcks": (
-                "SELECT * FROM settlement.bank_ack WHERE payment_id::text=%(u)s ORDER BY created_at DESC LIMIT 20",
-                {"u": uetr},
+                "SELECT TOP (20) * FROM settlement.bank_ack WHERE CONVERT(nvarchar(max), payment_id)=? ORDER BY created_at DESC",
+                (uetr,),
             ),
             "inwardConfirmations": (
-                "SELECT * FROM settlement.inward_confirmations WHERE uetr::text=%(u)s ORDER BY captured_at DESC LIMIT 20",
-                {"u": uetr},
+                "SELECT TOP (20) * FROM settlement.inward_confirmations WHERE CONVERT(nvarchar(max), uetr)=? ORDER BY captured_at DESC",
+                (uetr,),
             ),
             "settlementConfirmations": (
-                "SELECT * FROM settlement.settlement_confirmation WHERE payment_id::text=%(u)s ORDER BY created_at DESC LIMIT 20",
-                {"u": uetr},
+                "SELECT TOP (20) * FROM settlement.settlement_confirmation WHERE CONVERT(nvarchar(max), payment_id)=? ORDER BY created_at DESC",
+                (uetr,),
             ),
             "statementEntries": (
-                """SELECT * FROM settlement.inward_statement_entries
-                                    WHERE uetr::text=%(u)s OR narrative ILIKE %(l)s
-                                       OR account_servicer_reference ILIKE %(l)s
-                                       OR account_owner_reference ILIKE %(l)s
-                                    ORDER BY created_at DESC LIMIT 50""",
-                {"u": uetr, "l": f"%{uetr}%"},
+                """SELECT TOP (50) * FROM settlement.inward_statement_entries
+                                                WHERE CONVERT(nvarchar(max), uetr)=? OR LOWER(narrative) LIKE LOWER(?)
+                                                    OR LOWER(account_servicer_reference) LIKE LOWER(?)
+                                                    OR LOWER(account_owner_reference) LIKE LOWER(?)
+                                                ORDER BY created_at DESC""",
+                (uetr, f"%{uetr}%", f"%{uetr}%", f"%{uetr}%"),
             ),
         }
         for name, (sql, p) in queries.items():
@@ -206,31 +317,47 @@ def gpi_search(key: str):
                 out["evidence"][name] = [dict(r) for r in cur.fetchall()]
             except Exception as e:
                 conn.rollback()
-                out["evidence"][name] = {"error": str(e)[:160]}
+                detail = _evidence_error(name, e)
+                out["evidenceErrors"].append(detail)
+                out["evidence"][name] = {"error": detail, "state": "unknown"}
 
         # Per-source verdict + overall reconcile state.
         def _n(v):
-            return len(v) if isinstance(v, list) else 0
+            return bool(v) if isinstance(v, list) else None
 
         out["verdict"] = {
-            "bankAck": _n(out["evidence"]["bankAcks"]) > 0,
-            "inwardConfirmation": _n(out["evidence"]["inwardConfirmations"]) > 0,
-            "settlementConfirmation": _n(out["evidence"]["settlementConfirmations"])
-            > 0,
-            "statementEntry": _n(out["evidence"]["statementEntries"]) > 0,
-            "escrowLock": bool(out["escrow"]),
-            "canonicalReconciled": bool(
-                out["canonicalPayment"]
-                and (
-                    out["canonicalPayment"].get("nostro_posted")
-                    or str(out["canonicalPayment"].get("finality_state") or "")
-                    in ("END_TO_END_RECONCILED", "CLOSED")
+            "bankAck": _n(out["evidence"]["bankAcks"]),
+            "inwardConfirmation": _n(out["evidence"]["inwardConfirmations"]),
+            "settlementConfirmation": _n(out["evidence"]["settlementConfirmations"]),
+            "statementEntry": _n(out["evidence"]["statementEntries"]),
+            "escrowLock": (
+                None
+                if any(
+                    error.startswith("EscrowSettlements:")
+                    for error in out["evidenceErrors"]
+                )
+                else bool(out["escrow"])
+            ),
+            "canonicalReconciled": (
+                None
+                if any(
+                    error.startswith("canonical_payment:")
+                    for error in out["evidenceErrors"]
+                )
+                else bool(
+                    out["canonicalPayment"]
+                    and (
+                        out["canonicalPayment"].get("nostro_posted")
+                        or str(out["canonicalPayment"].get("finality_state") or "")
+                        in ("END_TO_END_RECONCILED", "CLOSED")
+                    )
                 )
             ),
         }
         hits = [k for k, v in out["verdict"].items() if v]
         out["reconciledBy"] = hits
         out["reconciled"] = bool(hits)
+        out["evidenceState"] = "unknown" if out["evidenceErrors"] else "available"
         return out
     finally:
         conn.close()
@@ -248,10 +375,10 @@ def gpi_status(uetr: str):
             r = _row(
                 cur,
                 """
-                SELECT payment_id, ack_ref, bank_name, ack_at, message_type
-                FROM settlement.bank_ack WHERE payment_id::text = %(u)s
-                ORDER BY created_at DESC LIMIT 1""",
-                {"u": uetr},
+                SELECT TOP (1) payment_id, ack_ref, bank_name, ack_at, message_type
+                FROM settlement.bank_ack WHERE CONVERT(nvarchar(max), payment_id) = ?
+                ORDER BY created_at DESC""",
+                (uetr,),
             )
             if r:
                 return _credited(
@@ -260,19 +387,20 @@ def gpi_status(uetr: str):
                     r.get("ack_ref") or "",
                     r,
                     confirmed_at=r.get("ack_at"),
+                    evidence_errors=errors,
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"bank_ack: {e}")
+            errors.append(_evidence_error("bank_ack", e))
 
         try:
             r = _row(
                 cur,
                 """
-                SELECT uetr, bank_reference, amount, currency, bank_name, captured_at
-                FROM settlement.inward_confirmations WHERE uetr::text = %(u)s
-                ORDER BY captured_at DESC LIMIT 1""",
-                {"u": uetr},
+                SELECT TOP (1) uetr, bank_reference, amount, currency, bank_name, captured_at
+                FROM settlement.inward_confirmations WHERE CONVERT(nvarchar(max), uetr) = ?
+                ORDER BY captured_at DESC""",
+                (uetr,),
             )
             if r:
                 return _credited(
@@ -281,20 +409,21 @@ def gpi_status(uetr: str):
                     r.get("bank_reference") or "",
                     r,
                     confirmed_at=r.get("captured_at"),
+                    evidence_errors=errors,
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"inward_confirmations: {e}")
+            errors.append(_evidence_error("inward_confirmations", e))
 
         try:
             r = _row(
                 cur,
                 """
-                SELECT payment_id, clearing_ref, settlement_amount, settlement_currency,
+                SELECT TOP (1) payment_id, clearing_ref, settlement_amount, settlement_currency,
                        clearing_system AS bank_name, confirmed_at, status
-                FROM settlement.settlement_confirmation WHERE payment_id::text = %(u)s
-                ORDER BY created_at DESC LIMIT 1""",
-                {"u": uetr},
+                FROM settlement.settlement_confirmation WHERE CONVERT(nvarchar(max), payment_id) = ?
+                ORDER BY created_at DESC""",
+                (uetr,),
             )
             if r:
                 return _credited(
@@ -307,10 +436,11 @@ def gpi_status(uetr: str):
                         "bank_name": r.get("bank_name"),
                     },
                     confirmed_at=r.get("confirmed_at"),
+                    evidence_errors=errors,
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"settlement_confirmation: {e}")
+            errors.append(_evidence_error("settlement_confirmation", e))
 
         # 4: statement-entry evidence (MT940/camt.053 lines pulled by bank-ledger-puller)
         try:
@@ -318,15 +448,15 @@ def gpi_status(uetr: str):
             r = _row(
                 cur,
                 """
-                SELECT uetr, amount, currency, narrative, account,
+                SELECT TOP (1) uetr, amount, currency, narrative, account,
                        account_servicer_reference, account_owner_reference, created_at
                 FROM settlement.inward_statement_entries
-                WHERE uetr::text = %(u)s
-                   OR narrative ILIKE %(like)s
-                   OR account_servicer_reference ILIKE %(like)s
-                   OR account_owner_reference ILIKE %(like)s
-                ORDER BY created_at DESC LIMIT 1""",
-                {"u": uetr, "like": like},
+                    WHERE CONVERT(nvarchar(max), uetr) = ?
+                         OR LOWER(narrative) LIKE LOWER(?)
+                         OR LOWER(account_servicer_reference) LIKE LOWER(?)
+                         OR LOWER(account_owner_reference) LIKE LOWER(?)
+                     ORDER BY created_at DESC""",
+                (uetr, like, like, like),
             )
             if r:
                 return _credited(
@@ -336,23 +466,24 @@ def gpi_status(uetr: str):
                     or r.get("account_owner_reference")
                     or "",
                     r,
+                    evidence_errors=errors,
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"inward_statement_entries: {e}")
+            errors.append(_evidence_error("inward_statement_entries", e))
 
         # 5: railsync canonical payment fully reconciled/posted
         try:
             r = _row(
                 cur,
                 """
-                SELECT uetr, expected_net_amount, currency, payee_bic,
+                SELECT TOP (1) uetr, expected_net_amount, currency, payee_bic,
                        payee_name, finality_state, nostro_posted, value_date_actual
                 FROM railsync.canonical_payment
-                WHERE uetr::text = %(u)s
-                  AND (nostro_posted OR finality_state IN ('END_TO_END_RECONCILED','CLOSED'))
-                ORDER BY updated_at DESC LIMIT 1""",
-                {"u": uetr},
+                                WHERE CONVERT(nvarchar(max), uetr) = ?
+                                    AND (nostro_posted = 1 OR finality_state IN ('END_TO_END_RECONCILED','CLOSED'))
+                                ORDER BY updated_at DESC""",
+                (uetr,),
             )
             if r:
                 return _credited(
@@ -365,10 +496,11 @@ def gpi_status(uetr: str):
                         "bank_name": r.get("payee_bic"),
                     },
                     confirmed_at=r.get("value_date_actual"),
+                    evidence_errors=errors,
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"canonical_payment: {e}")
+            errors.append(_evidence_error("canonical_payment", e))
 
         # 6: escrow-lock basis (option A) — the on-chain escrow lock + vault
         #    debit + dual sign-off IS the credit evidence for KoreNet-internal
@@ -377,17 +509,17 @@ def gpi_status(uetr: str):
             r = _row(
                 cur,
                 """
-                SELECT "EscrowId", "Uetr", "BankInstructionReference", "Amount", "Currency",
-                       "BeneficiaryBankName", "BeneficiaryAccountNumber", "FinalStatus",
-                       "VaultDebitSucceeded", "SwiftDispatchSucceeded", "TreasurySignedAt"
-                FROM "EscrowSettlements"
-                WHERE "Uetr" = %(u)s
-                  AND "FinalStatus" = 'INITIATED_AWAITING_BANK_CONFIRMATION'
-                  AND "VaultDebitSucceeded" = TRUE
-                  AND "TreasurySignature" IS NOT NULL AND "TreasurySignature" <> ''
-                  AND "LegalSignature" IS NOT NULL AND "LegalSignature" <> ''
-                LIMIT 1""",
-                {"u": uetr},
+                                SELECT TOP (1) [EscrowId], [Uetr], [BankInstructionReference], [Amount], [Currency],
+                                             [BeneficiaryBankName], [BeneficiaryAccountNumber], [FinalStatus],
+                                             [VaultDebitSucceeded], [SwiftDispatchSucceeded], [TreasurySignedAt]
+                                FROM dbo.[EscrowSettlements]
+                                WHERE [Uetr] = ?
+                                    AND [FinalStatus] = 'INITIATED_AWAITING_BANK_CONFIRMATION'
+                                    AND [VaultDebitSucceeded] = 1
+                                    AND [TreasurySignature] IS NOT NULL AND [TreasurySignature] <> ''
+                                    AND [LegalSignature] IS NOT NULL AND [LegalSignature] <> ''
+                                ORDER BY [InitiatedAt] DESC""",
+                (uetr,),
             )
             if r:
                 return _credited(
@@ -401,6 +533,7 @@ def gpi_status(uetr: str):
                         "beneficiary_account": r.get("BeneficiaryAccountNumber"),
                     },
                     confirmed_at=r.get("TreasurySignedAt"),
+                    evidence_errors=errors,
                     extra={
                         "escrowId": r.get("EscrowId"),
                         "swiftDispatched": r.get("SwiftDispatchSucceeded"),
@@ -408,31 +541,38 @@ def gpi_status(uetr: str):
                 )
         except Exception as e:
             conn.rollback()
-            errors.append(f"EscrowSettlements: {e}")
+            errors.append(_evidence_error("EscrowSettlements", e))
 
         return {
+            "correlationId": _correlation_id.get(),
             "uetr": uetr,
             "credited": False,
             "creditBasis": "none",
             "bankReference": "",
             "bankName": "",
-            "amount": 0,
+            "amount": None,
             "currency": "",
             "confirmedAt": None,
             "evidenceErrors": errors,
+            "evidenceState": "unknown" if errors else "available",
         }
     finally:
         conn.close()
 
 
-def _credited(uetr, basis, bank_ref, r, confirmed_at=None, extra=None):
+def _credited(
+    uetr, basis, bank_ref, r, confirmed_at=None, extra=None, evidence_errors=None
+):
     out = {
+        "correlationId": _correlation_id.get(),
+        "evidenceErrors": list(evidence_errors or []),
+        "evidenceState": "partial" if evidence_errors else "available",
         "uetr": uetr,
         "credited": True,
         "creditBasis": basis,
         "bankReference": bank_ref,
         "bankName": r.get("bank_name") or r.get("bankName") or "",
-        "amount": _f(r.get("amount") or r.get("Amount")) or 0,
+        "amount": _f(r.get("amount") if "amount" in r else r.get("Amount")),
         "currency": r.get("currency") or r.get("Currency") or "",
         "beneficiaryAccount": r.get("beneficiary_account")
         or r.get("BeneficiaryAccountNumber")

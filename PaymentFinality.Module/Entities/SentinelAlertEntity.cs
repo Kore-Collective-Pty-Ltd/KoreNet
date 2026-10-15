@@ -241,7 +241,7 @@ namespace PaymentFinality.Module.Entities
         #endregion
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Audit hash for integrity verification</summary>

@@ -15,6 +15,8 @@
 //   * Common-ledger merge legs for FIRNZAJJ, SBZAZAJJ, CITIUS33, RMBSZAJJ, SARBZAJP
 //   * nostro_accounts registry repoint for the new vaults
 // All balances are registry values — evidenceState UNVERIFIED_AT_BANK.
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 
 const TENANT = "00000000-0000-0000-0000-000000000001";
