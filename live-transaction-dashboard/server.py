@@ -926,11 +926,14 @@ def action_api():
             _save_state(s)
         return jsonify({"ok": True, "result": "flagged for removal", "state": s})
 
-    if act in ("resync", "kip_resync", "force_ack", "cancel"):
+    if act in ("resync", "refresh", "kip_resync", "force_ack", "cancel",
+               "reply", "finalise", "confirm"):
         uetr = item.get("uetr") or ""
         kore = item.get("koreId") or item.get("kore_id") or uetr or str(item.get("instruction_pk") or "")
         rail = item.get("rail") or "SWIFT"
-        if act == "resync":
+        if act in ("resync", "refresh"):
+            if not uetr:
+                return jsonify({"ok": True, "result": "no UETR on record — panel data re-pulled"})
             try:
                 res = _svc_req("GET", f"/api/v1/railsync/uetr/{uetr}/tracker")
             except Exception as e:
@@ -958,6 +961,33 @@ def action_api():
                 "koreId": kore,
                 "uetr": uetr,
                 "reason": item.get("reason") or "operator force-ack after pre-ack via approved-payments dashboard",
+            }
+        elif act == "reply":
+            path, body = "/api/v1/broadcast/force-broadcast", {
+                "transactionId": str(item.get("instruction_pk") or kore),
+                "koreId": kore,
+                "uetr": uetr,
+                "amount": item.get("amount"),
+                "currency": item.get("currency") or "USD",
+                "reason": item.get("reason") or "operator reply/broadcast via transaction dashboard",
+            }
+        elif act == "finalise":
+            path, body = "/api/v1/finalize/force-commit", {
+                "transactionId": str(item.get("instruction_pk") or kore),
+                "koreId": kore,
+                "uetr": uetr,
+                "amount": item.get("amount"),
+                "currency": item.get("currency") or "USD",
+                "reason": item.get("reason") or "operator finalise via transaction dashboard",
+            }
+        elif act == "confirm":
+            path, body = "/api/v1/confirmation/force-confirm", {
+                "transactionId": str(item.get("instruction_pk") or kore),
+                "koreId": kore,
+                "uetr": uetr,
+                "amount": item.get("amount"),
+                "currency": item.get("currency") or "USD",
+                "reason": item.get("reason") or "operator confirmation via transaction dashboard",
             }
         else:
             pid = item.get("paymentId") or kore or str(item.get("instruction_pk") or "")
@@ -1318,6 +1348,16 @@ function render(){
   }
   document.querySelector("#tbl tbody").innerHTML=rows;
 }
+function detailActions(pk,canSend){
+  if(!pk) return "";
+  const s=String(pk).replace(/'/g,"\\'");
+  return `<div class="kv" style="margin:6px 0 10px"><b>Operator actions</b><span class="mono">
+   ${canSend!==false?`<button class="btn sm" title="re-submit settlement instruction" onclick="act('${s}',this)">resend</button>`:""}
+   <button class="btn sm ghost" title="reply — re-broadcast transaction to all ULL targets" onclick="actOp('reply','${s}',this)">reply</button>
+   <button class="btn sm ghost" title="re-pull rail/bank tracker state" onclick="actOp('refresh','${s}',this)">refresh</button>
+   <button class="btn sm ghost" title="lock-in commit — finalise CLS/LCR, clear shade tags, anchor commit hash" onclick="actOp('finalise','${s}',this)">finalise</button>
+   <button class="btn sm ghost" title="force bank-credit confirmation" onclick="actOp('confirm','${s}',this)">confirmation</button></span></div>`;
+}
 function openLeg(i){
   const l=DATA.legs[i];
   const hist=l.instructions.map(r=>`<tr><td class="mono">${esc(r.instruction_pk)}</td>
@@ -1331,6 +1371,7 @@ function openLeg(i){
    <b>Verdict</b><span>${l.verdict} — ${esc(l.verdict_note)}</span>
    <b>Bank reference</b><span class="mono">${esc(l.bank_reference||"none")}</span>
    <b>Latest UETR</b><span class="mono">${esc(l.latest_uetr||"—")}</span></div>
+   ${detailActions("leg:"+l.key)}
    <h2>Instruction history (${l.instruction_count})</h2>
    <table class="hist"><thead><tr><th>PK</th><th>Status</th><th>Amount</th><th>UETR</th>
    <th>Remittance</th><th>Created</th><th>By</th></tr></thead><tbody>${hist}</tbody></table>`;
@@ -1350,6 +1391,7 @@ function openRow(view,i){
    <b>UETR</b><span class="mono">${esc(r.uetr||"—")}</span>
    <b>Bank ref</b><span class="mono">${esc(r.bank_reference||"none")}</span>
    <b>Created</b><span class="sub">${esc(r.created_at)} by ${esc(r.created_by||"")}</span></div>
+   ${detailActions(r.instruction_pk||r.qkey||"",!r.manifest)}
    <h2>Settlement rows</h2><table class="hist"><tbody>${s||"<tr><td class='sub'>none</td></tr>"}</tbody></table>
    <h2>Real bank acks</h2><table class="hist"><tbody>${a||"<tr><td class='sub'>none</td></tr>"}</tbody></table>`;
   document.getElementById("detail").classList.add("open");
@@ -1389,10 +1431,12 @@ async function actOp(op,pk,btn){
   let it={action:op,instruction_pk:String(pk)};
   const leg=String(pk).startsWith("leg:")
     ?(DATA.legs||[]).find(x=>("leg:"+x.key)===pk):null;
-  if(leg){it={...it,payee:leg.payee,uetr:leg.latest_uetr,rail:leg.latest_rail};}
+  if(leg){it={...it,payee:leg.payee,uetr:leg.latest_uetr,rail:leg.latest_rail,
+    amount:String(leg.expected_amount||leg.amount||"").replace(/[^0-9.]/g,""),currency:leg.currency};}
   else{const all=[...(DATA.batch7777||[]),...(DATA.recent||[]),...(DATA.manifest||[])];
     const r=all.find(x=>String(x.instruction_pk)===String(pk)||String(x.qkey)===String(pk));
-    if(r)it={...it,payee:r.payee,uetr:r.uetr,rail:r.rail,koreId:r.kore_id||r.koreId};}
+    if(r)it={...it,payee:r.payee,uetr:r.uetr,rail:r.rail,koreId:r.kore_id||r.koreId,
+      amount:String(r.amount||"").replace(/[^0-9.]/g,""),currency:r.currency};}
   if(btn){btn.disabled=true;btn.textContent="running…";}
   let res;
   try{res=await(await fetch("/api/action",{method:"POST",

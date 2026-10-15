@@ -21,7 +21,7 @@ spec:
     spec:
       containers:
       - name: approved-payments
-        image: korenetsacr.azurecr.io/approved-payments:v8
+        image: korenetsacr.azurecr.io/approved-payments:v9
         ports:
         - containerPort: 8787
         env:
