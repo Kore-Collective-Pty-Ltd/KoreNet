@@ -39,7 +39,7 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 MANIFEST_SUFFIXES = (".yaml", ".yml", ".json", ".tpl")
-NON_DEPLOYABLE_PREFIXES = ("deliverables/",)
+NON_DEPLOYABLE_PREFIXES = ("deliverables/sovereign-certification/",)
 DOCKERFILE_NAMES = ("dockerfile",)
 DOCKERFILE_SUFFIXES = (".v7",)
 
