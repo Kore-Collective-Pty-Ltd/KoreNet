@@ -1,59 +1,61 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-08T21:43:15.429519+00:00",
+ "generated": "2026-10-15T23:12:34.144221+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
-   "checked": 10800,
-   "verified": 10800
+   "checked": 10821,
+   "verified": 10821
   },
-  "Source": 10574,
+  "Source": 10587,
   "Deployment": {
-   "deployConfigPresent": 495,
+   "deployConfigPresent": 503,
    "deployedObservedK8s": 448,
    "readyReplicasObserved": 442
   },
   "Integration": {
-   "connectedSignal": 1051
+   "connectedSignal": 1068
   },
   "Health": {
    "readyReplicasObserved": 442
   },
   "Security": {
-   "securedSignal": 1365
+   "securedSignal": 1384
   },
   "Testing": {
-   "testArtifactsPresent": 507
+   "testArtifactsPresent": 511
   },
   "Build": {
-   "buildableManifests": 508,
-   "syntaxVerified": 10555,
-   "pythonFilesChecked": 14658,
-   "pythonFilesFailed": 0
+   "buildableManifests": 518,
+   "syntaxVerified": 10568,
+   "pythonFilesChecked": 14914,
+   "pythonFilesFailed": 1
   },
   "Documentation": {
-   "documented": 10796,
-   "generatedModuleDocs": 863
+   "documented": 10813,
+   "generatedModuleDocs": 878
   },
   "Academy": {
-   "academyCovered": 10800
+   "academyCovered": 10821
   },
   "Certification": {
-   "certificationCovered": 10800
+   "certificationCovered": 10821
   },
-  "OmegaFull": 10800,
-  "OmegaFinal": 10800
+  "OmegaFull": 10821,
+  "OmegaFinal": 10821
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
- "syntaxFailures": {},
- "syntaxFailureCount": 0,
+ "syntaxFailures": {
+  "gfo_probe.sh": "C:/Users/BryanMaiden/.copilot/session-state/891e278f-5488-499d-ae08-ebfb364792c8/files/sql-cutover-focused/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
+ },
+ "syntaxFailureCount": 1,
  "coveragePct": {
-  "documentation": 100.0,
+  "documentation": 99.9,
   "academy": 100.0,
   "tests": 4.7,
   "deployedObserved": 4.1,
-  "auditIndexed": 8.1
+  "auditIndexed": 8.2
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
 }

@@ -340,12 +340,16 @@ def database(monkeypatch):
 
     assert "127.0.0.1" in dsn or "localhost" in dsn.lower()
     assert "ncd_outbox_test" in dsn
-    admin = pyodbc.connect(dsn, autocommit=True)
+    admin = pyodbc.connect(dsn, autocommit=True, timeout=30)
+    admin.timeout = 60
     monkeypatch.delenv("NCD_SQL_WRITER_CONNECTION_STRING", raising=False)
     monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
 
+    # Bounded login/query timeouts make a lock wait fail loudly instead of hanging CI.
     def connect():
-        return pyodbc.connect(dsn)
+        connection = pyodbc.connect(dsn, timeout=30)
+        connection.timeout = 60
+        return connection
 
     monkeypatch.setattr(store, "_connect", connect)
     monkeypatch.setattr(store, "_SCHEMA_READY", False)
