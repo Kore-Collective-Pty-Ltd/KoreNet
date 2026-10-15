@@ -144,7 +144,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: globalpipelines
-          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:980ceba1cdc13f954ce2ad4b7baeb8dcf5f579bf3d4dd979d39e703dd45cc2f9
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:261527968d1c28eba875eed14a1bf98701c7d17ad4b777bd3734829c869407c2
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_ENVIRONMENT
