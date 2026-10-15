@@ -40,7 +40,7 @@ topology:
     pools:
       KUSDv2-WETH:  "0xa1Fe76C220117432a6bcD5902236e47df21B4d01"   # pkKUSD-WETH, 30bps
       KUSDv2-wKBTC: "0x8326446c5914b16eAB7FCFe7Cd6030C2a5e92187"   # pkKUSD-wKBTC, 30bps
-      KUSDv2-KSOVv2:"0x034855030BaB3694d53f828edb5D384990b0E0FC"   # pkKUSD-KSOV, 30bps (pre-existing)
+      KUSDv2-KSOVv2: "0x034855030BaB3694d53f828edb5D384990b0E0FC"   # pkKUSD-KSOV, 30bps (pre-existing)
     quoteAssets:
       wETH:  "0x0b2987E86263593e72bAa18D80366D0cB8bE8eAe"  # WrappedAsset, origin=Ethereum WETH (chainId 1)
       wKBTC: "0x1E402cBA54301C85e8A00c00240909A2D8dFdC8A"  # KoreBTC signet peg
@@ -79,7 +79,7 @@ phases:
       - PNR armed + 2-of-3 multisig approval envelope.
       - Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC).
       - Verify pair contracts live + reserves zero (or record current reserves).
-      - Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price.
+      - "Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price."
   - id: SEED_KORECHAIN
     steps:
       - bridgeMint wETH to liquidity admin (against EscrowVault ETH lock evidence).
