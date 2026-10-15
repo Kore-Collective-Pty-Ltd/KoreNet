@@ -32,8 +32,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 RUNBOOK_ID = "RB-PAYROLL-UNRESERVE-REVERSE-001"
 US_API = "http://universal-settlement.korenet.svc.cluster.local:8080"
@@ -127,13 +135,13 @@ def _post_any(path: str, body: dict, token: str | None, timeout: int = 120) -> d
 def audit(cur, action: str, entity_id: str, details: dict) -> None:
     cur.execute(
         '''INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-           VALUES (%s,%s,%s,%s,%s,%s)''',
+           VALUES (?,?,?,?,?,?)''',
         (str(uuid.uuid4()), action, entity_id, json.dumps(details),
          "payroll-unreserve", datetime.now(timezone.utc).isoformat()))
 
 
 def audited_ids(cur, action: str) -> set:
-    cur.execute("SELECT entity_id FROM audit_trail WHERE action=%s", (action,))
+    cur.execute("SELECT entity_id FROM audit_trail WHERE action=?", (action,))
     return {r["entity_id"] for r in cur.fetchall()}
 
 
@@ -144,8 +152,8 @@ def fetch_voided(cur):
         '''SELECT "EscrowId","Uetr","Purpose","FinalStatus","Amount","Currency",
                   "VaultDebitSucceeded","SwiftDispatchSucceeded"
            FROM "EscrowSettlements"
-           WHERE "Purpose" ILIKE 'PAYROLL%'
-             AND "FinalStatus" ILIKE '%_PENDING_VOID'
+           WHERE "Purpose" LIKE 'PAYROLL%'
+             AND "FinalStatus" LIKE '%_PENDING_VOID'
            ORDER BY "InitiatedAt"''')
     return cur.fetchall()
 
@@ -167,7 +175,7 @@ def fetch_double_posted(cur):
     cur.execute(
         '''SELECT "EscrowId","Uetr","Amount","Currency","Purpose",
                   "BeneficiaryAccountName","BeneficiaryAccountNumber"
-           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(%s)''',
+           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(?)''',
         (dup_ids,))
     rows = {r["EscrowId"]: r for r in cur.fetchall()}
     return [rows[e] for e in dup_ids if e in rows]
@@ -219,7 +227,7 @@ def reverse_one(row, token) -> dict:
 
 def main() -> int:
     execute = "--execute" in sys.argv
-    dsn = _normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"])
+    dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     try:
         secret = open("/tmp/us_jwt").read().strip()
     except OSError:
@@ -229,9 +237,9 @@ def main() -> int:
         return 1
     token = mint_token(secret)
 
-    conn = psycopg2.connect(dsn)
+    conn = _sql_connect(dsn)
     conn.autocommit = False
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur = conn.dict_cursor()
 
     voided = fetch_voided(cur)
     dups = fetch_double_posted(cur)

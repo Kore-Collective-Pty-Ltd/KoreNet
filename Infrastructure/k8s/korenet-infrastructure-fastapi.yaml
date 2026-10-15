@@ -41,10 +41,12 @@ metadata:
     app: korenet-infrastructure-fastapi
     app.kubernetes.io/component: fastapi-gateway
     app.kubernetes.io/part-of: korenet-api
-# Unified API mode: KoreNet.API serves all public routes; FastAPI upstream scaled to 0.
-# Re-enable by setting replicas: 2 and gateway.fastapi_upstream_enabled: true.
+# FastAPI upstream is ACTIVE: it serves the generic /api/v1 ingress fan-out
+# (including /api/v1/dr-readiness/* and /api/v1/intel/snapshots) and the YARP
+# catch-all for unmatched /api/* routes. Scaling to 0 removes the intel
+# snapshot API and the dr-readiness-snapshot CronJob's publish target.
 spec:
-  replicas: 0
+  replicas: 2
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -64,7 +66,10 @@ spec:
       serviceAccountName: korenet-infrastructure-fastapi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:77.7.7@sha256:683c5c23caf40fd51d7749c9220c8d47fa3d2222c9b2a785cadb665e60e3a587
+        # Must carry intel_snapshot_router (added in d1107e8ca9); d01b2017e461 is
+        # the verified production build. The previous pin (77.7.7@683c5c23)
+        # predates the router and 404'd /api/v1/intel/snapshots on rollout.
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:d01b2017e461@sha256:4259c1b232f101847c671ab9e18d1dea1219d5889b022530c5403c3fb97ac645
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -107,11 +112,11 @@ spec:
           value: "korenet.cloud"
         - name: JWT__Audience
           value: "api.korenet.cloud"
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: KORENET_PG_CONNECTION_STRING
+              key: sql-connection-string
         - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:

@@ -61,7 +61,7 @@ public class RailsyncCanonicalPaymentController : ControllerBase
 
     private string? PaymentConnectionString()
         => KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-           ?? _configuration["ConnectionStrings:PostgresConnection"]
+           ?? _configuration["ConnectionStrings:FabricSqlDb"]
            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration.GetConnectionString("DefaultConnection");
 
@@ -294,8 +294,8 @@ public class RailsyncCanonicalPaymentController : ControllerBase
                    amount, currency, ack_status, value_date, related_reference,
                    raw_payload_hash, captured_at, evidence_ref, created_at, raw_payload)
                 VALUES
-                  (gen_random_uuid(), @u, @src, @ref, @swift, @bank, 'account_servicer',
-                   @amt, @ccy, @ack, @vd, @u, @rh, NOW(), @eref, NOW(), @raw)
+                  (NEWID(), @u, @src, @ref, @swift, @bank, 'account_servicer',
+                   @amt, @ccy, @ack, @vd, @u, @rh, SYSUTCDATETIME(), @eref, SYSUTCDATETIME(), @raw)
                 """, null, null);
             ins.AddParam("u", uetr);
             ins.AddParam("src", evidenceType);
@@ -370,8 +370,8 @@ public class RailsyncCanonicalPaymentController : ControllerBase
                 UPDATE railsync.canonical_payment
                 SET finality_state = @f, reconciliation_status = @rc,
                     nostro_posted = @np, gl_posted = @gp, subledger_posted = @sp,
-                    economic_finality = @ef, updated_at = NOW(),
-                    metadata_json = COALESCE(metadata_json, '{}'::jsonb) || @meta::jsonb
+                    economic_finality = @ef, updated_at = SYSUTCDATETIME(),
+                    metadata_json = JSON_MODIFY(COALESCE(metadata_json, '{}'), '$.lastEvidence', JSON_QUERY(@meta, '$.lastEvidence'))
                 WHERE uetr = @u
                 """, null, null);
             upd.AddParam("f", newFinality);
@@ -429,7 +429,7 @@ public class RailsyncCanonicalPaymentController : ControllerBase
     private static string? NullIfEmpty(string? s)
         => string.IsNullOrWhiteSpace(s) ? null : s;
 
-    // risk_flags is varchar storing a Postgres array literal, e.g.
+    // risk_flags is varchar storing a legacy PG array literal, e.g.
     // "{DUAL_APPROVAL_REQUIRED,BENEFICIARY_COLLISION_UNRESOLVED}".
     private static string[] ParseRiskFlags(string? raw)
     {

@@ -25,7 +25,7 @@ contract:
 
 candidateTargets:
   cluster: akskoreneet
-  database: korenet_fabric
+  database: KoreNetProd
   service:
     namespace: default
     deployment: teams-integration
@@ -47,8 +47,8 @@ candidateTargets:
 databaseEvidence:
   observationDate: "2026-09-14"
   correlationId: 401297d2-85bc-4446-b27b-7c302ef7f921
-  source: authenticated-postgres-read-only-query
-  currentDatabase: korenet_fabric
+  source: authenticated-sqlserver-read-only-query
+  currentDatabase: KoreNetProd
   tlsActive: true
   baseApprovalTablePresent: true
   baseCaseTablePresent: true
@@ -61,7 +61,7 @@ databaseEvidence:
   duplicateDecisionGroups: 0
   applicationConnectionMatchesDatabase: VERIFIED_HOST_AND_DATABASE
   applicationConnectionKey: korenet-secrets/ConnectionStrings__FabricDb
-  applicationConnectionHost: korenetprog.postgres.database.azure.com
+  applicationConnectionHost: korenet-sql-san-prod.database.windows.net
   applicationConnectionSslMode: Require
   applicationConnectionSslModeMeetsPolicy: false
   applicationConnectionCredentialIsExposedAdmin: true
@@ -90,7 +90,7 @@ runtimePrerequisites:
   prerequisiteManifestsApplied: false
   migrationCredentialEnvironment: TEAMS_RELEASE_MIGRATION_DATABASE_URL
   applicationCredentialEnvironment: TEAMS_RELEASE_APPLICATION_DATABASE_URL
-  credentialFormat: PostgreSQL URL with explicit approved host and database, without query options
+  credentialFormat: mssql URL with explicit approved host and database, without query options
   credentialTls: rejectUnauthorized=true
   backupEvidencePath: /mnt/teams-review-release/backup.json
   backupMaximumAgeSeconds: 86400
@@ -145,7 +145,7 @@ executionIntent:
 
 sequence:
   - recheck PNR, kill switch, envelope, source, digests, identities and backup evidence
-  - validate current_database and verified TLS against the approved connection target
+  - validate DB_NAME() and verified TLS against the approved connection target
   - validate base schema and uniqueness preconditions without reading approval contents
   - execute only the reviewed checksum-pinned additive migration in a bounded transaction
   - verify tables, indexes and application-role permissions

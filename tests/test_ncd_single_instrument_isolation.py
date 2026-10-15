@@ -514,6 +514,7 @@ def test_euroclear_reference_cannot_survive_disabled_registration() -> None:
 
 
 def test_postgres_update_rejects_stale_before_state(monkeypatch) -> None:
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
     expected = _us_record()
     current = {**expected, "notes": "concurrent update"}
 
@@ -603,6 +604,7 @@ def test_rollback_blocks_stale_euroclear_registration_reference() -> None:
 
 
 def test_postgres_update_captures_revision_in_same_transaction(monkeypatch) -> None:
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
     expected = _us_record()
     statements = []
 

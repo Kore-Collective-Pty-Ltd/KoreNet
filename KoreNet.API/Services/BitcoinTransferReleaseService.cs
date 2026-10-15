@@ -678,12 +678,11 @@ namespace KoreNet.API.Services
         {
             var connectionString = _configuration.GetConnectionString("FabricDb") 
                 ?? _configuration["ConnectionStrings:FabricDb"]
-                ?? _configuration["POSTGRES_CONNECTION_STRING"]
                 ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
             if (string.IsNullOrEmpty(connectionString))
             {
-                _logger.LogError("PostgreSQL connection string not configured for vault balance check");
+                _logger.LogError("Azure SQL connection string not configured for vault balance check");
                 return null;
             }
 

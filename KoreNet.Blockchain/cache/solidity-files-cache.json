@@ -1,8 +1,89 @@
 {
   "_format": "hh-sol-cache-2",
   "files": {
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\security\\ReentrancyGuard.sol": {
-      "lastModificationDate": 1777013655181,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\banking\\ABSANostroConnector.sol": {
+      "lastModificationDate": 1790754916734,
+      "contentHash": "724a370bc5b6308d6b3e088303fce87a",
+      "sourceName": "contracts/banking/ABSANostroConnector.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/interfaces/IERC20.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "ABSANostroConnector"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC20.sol": {
+      "lastModificationDate": 1790329147428,
+      "contentHash": "d151fbfe7939989b9acf22797b32058b",
+      "sourceName": "@openzeppelin/contracts/interfaces/IERC20.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../token/ERC20/IERC20.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\security\\ReentrancyGuard.sol": {
+      "lastModificationDate": 1790329147852,
       "contentHash": "1535f8c0c68463f8c1b5239f7584e71f",
       "sourceName": "@openzeppelin/contracts/security/ReentrancyGuard.sol",
       "solcConfig": {
@@ -39,8 +120,48 @@
         "ReentrancyGuard"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\AccessControl.sol": {
-      "lastModificationDate": 1777013654761,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\security\\Pausable.sol": {
+      "lastModificationDate": 1790329147811,
+      "contentHash": "25c8108f36fdd472bc78d4c4af240c11",
+      "sourceName": "@openzeppelin/contracts/security/Pausable.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../utils/Context.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "Pausable"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\AccessControl.sol": {
+      "lastModificationDate": 1790329146042,
       "contentHash": "a2b1ec38a8dad325a596f926890772b8",
       "sourceName": "@openzeppelin/contracts/access/AccessControl.sol",
       "solcConfig": {
@@ -82,10 +203,10 @@
         "AccessControl"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\security\\Pausable.sol": {
-      "lastModificationDate": 1777013655148,
-      "contentHash": "25c8108f36fdd472bc78d4c4af240c11",
-      "sourceName": "@openzeppelin/contracts/security/Pausable.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\IERC20.sol": {
+      "lastModificationDate": 1790329147434,
+      "contentHash": "df36f7051335cd1e748b1b6463b7fdd3",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -112,20 +233,18 @@
           }
         }
       },
-      "imports": [
-        "../utils/Context.sol"
-      ],
+      "imports": [],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "Pausable"
+        "IERC20"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC20.sol": {
-      "lastModificationDate": 1777013655034,
-      "contentHash": "d151fbfe7939989b9acf22797b32058b",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC20.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Context.sol": {
+      "lastModificationDate": 1790329146266,
+      "contentHash": "f07feb4a44b1a4872370da5aa70e8e46",
+      "sourceName": "@openzeppelin/contracts/utils/Context.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -152,16 +271,16 @@
           }
         }
       },
-      "imports": [
-        "../token/ERC20/IERC20.sol"
-      ],
+      "imports": [],
       "versionPragmas": [
         "^0.8.0"
       ],
-      "artifacts": []
+      "artifacts": [
+        "Context"
+      ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Strings.sol": {
-      "lastModificationDate": 1777013655244,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Strings.sol": {
+      "lastModificationDate": 1790329147938,
       "contentHash": "48686fc32a22a3754b8e63321857dd2a",
       "sourceName": "@openzeppelin/contracts/utils/Strings.sol",
       "solcConfig": {
@@ -201,46 +320,8 @@
         "Strings"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Context.sol": {
-      "lastModificationDate": 1777013654780,
-      "contentHash": "f07feb4a44b1a4872370da5aa70e8e46",
-      "sourceName": "@openzeppelin/contracts/utils/Context.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "Context"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\ERC165.sol": {
-      "lastModificationDate": 1777013654833,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\ERC165.sol": {
+      "lastModificationDate": 1790329146662,
       "contentHash": "0e7db055ce108f9da7bb6686a00287c0",
       "sourceName": "@openzeppelin/contracts/utils/introspection/ERC165.sol",
       "solcConfig": {
@@ -279,8 +360,8 @@
         "ERC165"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\IAccessControl.sol": {
-      "lastModificationDate": 1777013654996,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\IAccessControl.sol": {
+      "lastModificationDate": 1790329147232,
       "contentHash": "57c84298234411cea19c7c284d86be8b",
       "sourceName": "@openzeppelin/contracts/access/IAccessControl.sol",
       "solcConfig": {
@@ -317,8 +398,8 @@
         "IAccessControl"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\math\\Math.sol": {
-      "lastModificationDate": 1777013655144,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\math\\Math.sol": {
+      "lastModificationDate": 1790329147763,
       "contentHash": "fe63409d8a06818b926cf89e0ea88b1b",
       "sourceName": "@openzeppelin/contracts/utils/math/Math.sol",
       "solcConfig": {
@@ -355,8 +436,8 @@
         "Math"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\math\\SignedMath.sol": {
-      "lastModificationDate": 1777013655239,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\math\\SignedMath.sol": {
+      "lastModificationDate": 1790329147909,
       "contentHash": "9488ebd4daacfee8ad04811600d7d061",
       "sourceName": "@openzeppelin/contracts/utils/math/SignedMath.sol",
       "solcConfig": {
@@ -393,8 +474,8 @@
         "SignedMath"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\IERC165.sol": {
-      "lastModificationDate": 1777013655027,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\introspection\\IERC165.sol": {
+      "lastModificationDate": 1790329147390,
       "contentHash": "03e6768535ac4da0e9756f1d8a4a018a",
       "sourceName": "@openzeppelin/contracts/utils/introspection/IERC165.sol",
       "solcConfig": {
@@ -431,283 +512,8 @@
         "IERC165"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\IERC20.sol": {
-      "lastModificationDate": 1777013655035,
-      "contentHash": "df36f7051335cd1e748b1b6463b7fdd3",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC20"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\IERC20Metadata.sol": {
-      "lastModificationDate": 1777013655035,
-      "contentHash": "909ab67fc5c25033fe6cd364f8c056f9",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../IERC20.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC20Metadata"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\ERC20.sol": {
-      "lastModificationDate": 1777013654864,
-      "contentHash": "3ae5166c6827a9cf1a7a462d1632b464",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./IERC20.sol",
-        "./extensions/IERC20Metadata.sol",
-        "../../utils/Context.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC20"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\ERC20Burnable.sol": {
-      "lastModificationDate": 1777013654864,
-      "contentHash": "a1c7f80ae26f5b2d7d563475627fbf25",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../ERC20.sol",
-        "../../../utils/Context.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC20Burnable"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Address.sol": {
-      "lastModificationDate": 1777013654770,
-      "contentHash": "211ffd288c1588ba8c10eae668ca3c66",
-      "sourceName": "@openzeppelin/contracts/utils/Address.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.1"
-      ],
-      "artifacts": [
-        "Address"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\IERC721Receiver.sol": {
-      "lastModificationDate": 1777013655091,
-      "contentHash": "c22d4395e33763de693fd440c6fd10e1",
-      "sourceName": "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC721Receiver"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC721.sol": {
-      "lastModificationDate": 1777013655082,
-      "contentHash": "e6da7798a8c22c5043cc42d64a2a8f80",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC721.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../token/ERC721/IERC721.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": []
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC165.sol": {
-      "lastModificationDate": 1777013655019,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC165.sol": {
+      "lastModificationDate": 1790329147384,
       "contentHash": "ee9624272968c23d93d4c2e39f06e6e2",
       "sourceName": "@openzeppelin/contracts/interfaces/IERC165.sol",
       "solcConfig": {
@@ -744,10 +550,89 @@
       ],
       "artifacts": []
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\IERC1155Receiver.sol": {
-      "lastModificationDate": 1777013655019,
-      "contentHash": "9f8822b72fe2702979e40160cb6d9636",
-      "sourceName": "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC4906.sol": {
+      "lastModificationDate": 1790329147501,
+      "contentHash": "d3f355e15269d1476d86c84730cebb5e",
+      "sourceName": "@openzeppelin/contracts/interfaces/IERC4906.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./IERC165.sol",
+        "./IERC721.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "IERC4906"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC721.sol": {
+      "lastModificationDate": 1790329147527,
+      "contentHash": "e6da7798a8c22c5043cc42d64a2a8f80",
+      "sourceName": "@openzeppelin/contracts/interfaces/IERC721.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../token/ERC721/IERC721.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\IERC721.sol": {
+      "lastModificationDate": 1790329147538,
+      "contentHash": "48de4c9a3a4ae5ef66a2aa620843413f",
+      "sourceName": "@openzeppelin/contracts/token/ERC721/IERC721.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -781,51 +666,13 @@
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC1155Receiver"
+        "IERC721"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\IERC20Permit.sol": {
-      "lastModificationDate": 1777013655035,
-      "contentHash": "525fcdad8d171312933f47baf01d1ed8",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC20Permit"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\ERC20Permit.sol": {
-      "lastModificationDate": 1777013654864,
-      "contentHash": "4cbcb1f6d01e01a02b6407bb67a78400",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\IERC721Metadata.sol": {
+      "lastModificationDate": 1790329147559,
+      "contentHash": "efbc0d15b80a74e34dbe8da0f3e879bb",
+      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -853,1712 +700,17 @@
         }
       },
       "imports": [
-        "./IERC20Permit.sol",
-        "../ERC20.sol",
-        "../../../utils/cryptography/ECDSA.sol",
-        "../../../utils/cryptography/EIP712.sol",
-        "../../../utils/Counters.sol"
+        "../IERC721.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "ERC20Permit"
+        "IERC721Metadata"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\cryptography\\ECDSA.sol": {
-      "lastModificationDate": 1777013654805,
-      "contentHash": "d822a8a9468649cab463f29f5decf5cc",
-      "sourceName": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../Strings.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ECDSA"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Counters.sol": {
-      "lastModificationDate": 1777013654780,
-      "contentHash": "74654e3ae5d7f39555055dfe244dab7a",
-      "sourceName": "@openzeppelin/contracts/utils/Counters.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "Counters"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\cryptography\\EIP712.sol": {
-      "lastModificationDate": 1777013654808,
-      "contentHash": "459aeb9cc3fc3c6d67d30ffefb724aba",
-      "sourceName": "@openzeppelin/contracts/utils/cryptography/EIP712.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./ECDSA.sol",
-        "../ShortStrings.sol",
-        "../../interfaces/IERC5267.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.8"
-      ],
-      "artifacts": [
-        "EIP712"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\ShortStrings.sol": {
-      "lastModificationDate": 1777013655239,
-      "contentHash": "8dde288da49722a70f34ee369be4bfba",
-      "sourceName": "@openzeppelin/contracts/utils/ShortStrings.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./StorageSlot.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.8"
-      ],
-      "artifacts": [
-        "ShortStrings"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC5267.sol": {
-      "lastModificationDate": 1777013655078,
-      "contentHash": "b1756048024350a162c3be27c04aa652",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC5267.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC5267"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\StorageSlot.sol": {
-      "lastModificationDate": 1777013655244,
-      "contentHash": "682f7dd1f2e1147c8390e7575deceb2d",
-      "sourceName": "@openzeppelin/contracts/utils/StorageSlot.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "StorageSlot"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreStableV2.sol": {
-      "lastModificationDate": 1777091145073,
-      "contentHash": "0b0060e789fe8b030458c5ad13352198",
-      "sourceName": "contracts_v2/KoreStableV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "KoreStableV2"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreSovereignV2.sol": {
-      "lastModificationDate": 1777091145073,
-      "contentHash": "8a0fa91e7fb3683009bcc380b8807fc7",
-      "sourceName": "contracts_v2/KoreSovereignV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "KoreSovereignV2"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\KoreSovereignV2.sol": {
-      "lastModificationDate": 1777090970146,
-      "contentHash": "b16261999482849c7b7512322c4624c3",
-      "sourceName": "contracts/monetary/KoreSovereignV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../../contracts_v2/KoreSovereignV2.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": []
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\compat\\KoreSovereignV2.sol": {
-      "lastModificationDate": 1777091145073,
-      "contentHash": "b16261999482849c7b7512322c4624c3",
-      "sourceName": "contracts/compat/KoreSovereignV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../../contracts_v2/KoreSovereignV2.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": []
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\KoreStableV2.sol": {
-      "lastModificationDate": 1777090970146,
-      "contentHash": "f14313f0aedd2900185633d1fba72ad3",
-      "sourceName": "contracts/monetary/KoreStableV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../../contracts_v2/KoreStableV2.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": []
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\compat\\KoreStableV2.sol": {
-      "lastModificationDate": 1777091145073,
-      "contentHash": "f14313f0aedd2900185633d1fba72ad3",
-      "sourceName": "contracts/compat/KoreStableV2.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../../contracts_v2/KoreStableV2.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": []
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\ERC20Votes.sol": {
-      "lastModificationDate": 1777013654896,
-      "contentHash": "c093956f6e012e5967f5377362a91c23",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./ERC20Permit.sol",
-        "../../../interfaces/IERC5805.sol",
-        "../../../utils/math/Math.sol",
-        "../../../utils/math/SafeCast.sol",
-        "../../../utils/cryptography/ECDSA.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC20Votes"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\math\\SafeCast.sol": {
-      "lastModificationDate": 1777013655212,
-      "contentHash": "67cf2dfe1d1c22b4ea7f242e8a17f431",
-      "sourceName": "@openzeppelin/contracts/utils/math/SafeCast.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "SafeCast"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC5805.sol": {
-      "lastModificationDate": 1777013655082,
-      "contentHash": "78962c5ba0fec9f6cad8f71cf96ae30b",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC5805.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../governance/utils/IVotes.sol",
-        "./IERC6372.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC5805"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\utils\\IVotes.sol": {
-      "lastModificationDate": 1777013655122,
-      "contentHash": "e2ea5c24dc3967534a8ac4df343668c2",
-      "sourceName": "@openzeppelin/contracts/governance/utils/IVotes.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IVotes"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC6372.sol": {
-      "lastModificationDate": 1777013655082,
-      "contentHash": "f9153597c0095dfaa672b15968161166",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC6372.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC6372"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Checkpoints.sol": {
-      "lastModificationDate": 1777013654778,
-      "contentHash": "92dd35130224b0240e03fdda054a6b77",
-      "sourceName": "@openzeppelin/contracts/utils/Checkpoints.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./math/Math.sol",
-        "./math/SafeCast.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "Checkpoints"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\AFRIToken.sol": {
-      "lastModificationDate": 1777236536006,
-      "contentHash": "2a273b256750b47966674b18cf7d2181",
-      "sourceName": "contracts_v2/AFRIToken.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/Checkpoints.sol",
-        "@openzeppelin/contracts/utils/math/SafeCast.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "AFRIToken"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\Governor.sol": {
-      "lastModificationDate": 1777013654949,
-      "contentHash": "8da311d0dd59badd1cf2348dd9dc7fd6",
-      "sourceName": "@openzeppelin/contracts/governance/Governor.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../token/ERC721/IERC721Receiver.sol",
-        "../token/ERC1155/IERC1155Receiver.sol",
-        "../utils/cryptography/ECDSA.sol",
-        "../utils/cryptography/EIP712.sol",
-        "../utils/introspection/ERC165.sol",
-        "../utils/math/SafeCast.sol",
-        "../utils/structs/DoubleEndedQueue.sol",
-        "../utils/Address.sol",
-        "../utils/Context.sol",
-        "./IGovernor.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "Governor"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\IGovernor.sol": {
-      "lastModificationDate": 1777013655097,
-      "contentHash": "f25711a41c660275a78153d3fd78dde3",
-      "sourceName": "@openzeppelin/contracts/governance/IGovernor.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../interfaces/IERC165.sol",
-        "../interfaces/IERC6372.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IGovernor"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\structs\\DoubleEndedQueue.sol": {
-      "lastModificationDate": 1777013654796,
-      "contentHash": "deae946483c170d1eae667c9e35c2f5f",
-      "sourceName": "@openzeppelin/contracts/utils/structs/DoubleEndedQueue.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../math/SafeCast.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.4"
-      ],
-      "artifacts": [
-        "DoubleEndedQueue"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\GovernorTimelockControl.sol": {
-      "lastModificationDate": 1777013654964,
-      "contentHash": "aac379f435298e7d59ade3da436dbcf5",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./IGovernorTimelock.sol",
-        "../Governor.sol",
-        "../TimelockController.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "GovernorTimelockControl"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\TimelockController.sol": {
-      "lastModificationDate": 1777013655247,
-      "contentHash": "39cfb1304186349ce1051fe20ff67567",
-      "sourceName": "@openzeppelin/contracts/governance/TimelockController.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../access/AccessControl.sol",
-        "../token/ERC721/IERC721Receiver.sol",
-        "../token/ERC1155/IERC1155Receiver.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "TimelockController"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\IGovernorTimelock.sol": {
-      "lastModificationDate": 1777013655097,
-      "contentHash": "eebb17e144c4fd58549d815db19552da",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/IGovernorTimelock.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../IGovernor.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IGovernorTimelock"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreDAO.sol": {
-      "lastModificationDate": 1777236610004,
-      "contentHash": "2051abb87ae84487cc6b9411d69500f8",
-      "sourceName": "contracts_v2/KoreDAO.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/governance/Governor.sol",
-        "@openzeppelin/contracts/governance/IGovernor.sol",
-        "@openzeppelin/contracts/governance/extensions/GovernorSettings.sol",
-        "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
-        "@openzeppelin/contracts/governance/extensions/GovernorVotes.sol",
-        "@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
-        "@openzeppelin/contracts/governance/extensions/GovernorTimelockControl.sol",
-        "@openzeppelin/contracts/governance/TimelockController.sol",
-        "@openzeppelin/contracts/governance/utils/IVotes.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "KoreDAO"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\GovernorSettings.sol": {
-      "lastModificationDate": 1777013654964,
-      "contentHash": "80ac7eb356eca556a3023dc3848fb40a",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/GovernorSettings.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../Governor.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "GovernorSettings"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\GovernorCountingSimple.sol": {
-      "lastModificationDate": 1777013654960,
-      "contentHash": "15aeb0f6f9276254f8d58e65a678ea3f",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/GovernorCountingSimple.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../Governor.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "GovernorCountingSimple"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\GovernorVotesQuorumFraction.sol": {
-      "lastModificationDate": 1777013654993,
-      "contentHash": "d8f2eb542aaa4fc25d2deb09bce65760",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/GovernorVotesQuorumFraction.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./GovernorVotes.sol",
-        "../../utils/Checkpoints.sol",
-        "../../utils/math/SafeCast.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "GovernorVotesQuorumFraction"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\governance\\extensions\\GovernorVotes.sol": {
-      "lastModificationDate": 1777013654964,
-      "contentHash": "9d21e1da315e8e4d9e5962a25eac0c69",
-      "sourceName": "@openzeppelin/contracts/governance/extensions/GovernorVotes.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../Governor.sol",
-        "../../interfaces/IERC5805.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "GovernorVotes"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreTimelock.sol": {
-      "lastModificationDate": 1777014885690,
-      "contentHash": "86a4db64c2407e2f60e3d89e1b552479",
-      "sourceName": "contracts_v2/KoreTimelock.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/governance/TimelockController.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "KoreTimelock"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreCoin.sol": {
-      "lastModificationDate": 1777236583698,
-      "contentHash": "ad89e1523aeb3d644368705cf9b5b38e",
-      "sourceName": "contracts_v2/KoreCoin.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Votes.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "KoreCoin"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\banking\\ABSANostroConnector.sol": {
-      "lastModificationDate": 1777013529266,
-      "contentHash": "c3f62bcb4176a3c13c3993db5f266c8b",
-      "sourceName": "contracts/banking/ABSANostroConnector.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/interfaces/IERC20.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "ABSANostroConnector"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\PaymentMirrorToken.sol": {
-      "lastModificationDate": 1777015045077,
-      "contentHash": "0daf5b1dccdad28f5ebef806852b05df",
-      "sourceName": "contracts/tokens/PaymentMirrorToken.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "PaymentMirrorToken"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\utils\\SafeERC20.sol": {
-      "lastModificationDate": 1777013655215,
-      "contentHash": "1b5d667d3740d866eca0352758e59827",
-      "sourceName": "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../IERC20.sol",
-        "../extensions/IERC20Permit.sol",
-        "../../../utils/Address.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "SafeERC20"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\ERC1155.sol": {
-      "lastModificationDate": 1777013654817,
-      "contentHash": "65c9d9c87e2b4df70e723819774a0482",
-      "sourceName": "@openzeppelin/contracts/token/ERC1155/ERC1155.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "./IERC1155.sol",
-        "./IERC1155Receiver.sol",
-        "./extensions/IERC1155MetadataURI.sol",
-        "../../utils/Address.sol",
-        "../../utils/Context.sol",
-        "../../utils/introspection/ERC165.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC1155"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\IERC1155.sol": {
-      "lastModificationDate": 1777013655015,
-      "contentHash": "93aa9af4f5d2d2095a71ccde917038bb",
-      "sourceName": "@openzeppelin/contracts/token/ERC1155/IERC1155.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../../utils/introspection/IERC165.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC1155"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\extensions\\IERC1155MetadataURI.sol": {
-      "lastModificationDate": 1777013655015,
-      "contentHash": "9148c2e10c4efb12c71a7f080da5559b",
-      "sourceName": "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../IERC1155.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "IERC1155MetadataURI"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\extensions\\ERC1155Supply.sol": {
-      "lastModificationDate": 1777013654828,
-      "contentHash": "6a99607f60a77d468b7ed41303ea4a6c",
-      "sourceName": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../ERC1155.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC1155Supply"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreBond.sol": {
-      "lastModificationDate": 1777015113266,
-      "contentHash": "ce74fb5608fbebb85fc39222fb7bb476",
-      "sourceName": "contracts/instruments/KoreBond.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC1155/ERC1155.sol",
-        "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
-        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "KoreBond"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\ERC721Burnable.sol": {
-      "lastModificationDate": 1777013654907,
-      "contentHash": "5a341bfc4fe3ee5357ccdebd3a78ad2c",
-      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "../ERC721.sol",
-        "../../../utils/Context.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.0"
-      ],
-      "artifacts": [
-        "ERC721Burnable"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\ERC721.sol": {
-      "lastModificationDate": 1777013654898,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\ERC721.sol": {
+      "lastModificationDate": 1790329146935,
       "contentHash": "95602b04f0b53f1139f4668d123ddeb7",
       "sourceName": "@openzeppelin/contracts/token/ERC721/ERC721.sol",
       "solcConfig": {
@@ -2603,10 +755,614 @@
         "ERC721"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\IERC721.sol": {
-      "lastModificationDate": 1777013655082,
-      "contentHash": "48de4c9a3a4ae5ef66a2aa620843413f",
-      "sourceName": "@openzeppelin/contracts/token/ERC721/IERC721.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Address.sol": {
+      "lastModificationDate": 1790329146117,
+      "contentHash": "211ffd288c1588ba8c10eae668ca3c66",
+      "sourceName": "@openzeppelin/contracts/utils/Address.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.1"
+      ],
+      "artifacts": [
+        "Address"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\IERC721Receiver.sol": {
+      "lastModificationDate": 1790329147578,
+      "contentHash": "c22d4395e33763de693fd440c6fd10e1",
+      "sourceName": "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "IERC721Receiver"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\ERC20Burnable.sol": {
+      "lastModificationDate": 1790329146746,
+      "contentHash": "a1c7f80ae26f5b2d7d563475627fbf25",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Burnable.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../ERC20.sol",
+        "../../../utils/Context.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC20Burnable"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\ERC20.sol": {
+      "lastModificationDate": 1790329146734,
+      "contentHash": "3ae5166c6827a9cf1a7a462d1632b464",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./IERC20.sol",
+        "./extensions/IERC20Metadata.sol",
+        "../../utils/Context.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC20"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\IERC20Metadata.sol": {
+      "lastModificationDate": 1790329147444,
+      "contentHash": "909ab67fc5c25033fe6cd364f8c056f9",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../IERC20.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "IERC20Metadata"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\ERC20Permit.sol": {
+      "lastModificationDate": 1790329146788,
+      "contentHash": "4cbcb1f6d01e01a02b6407bb67a78400",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./IERC20Permit.sol",
+        "../ERC20.sol",
+        "../../../utils/cryptography/ECDSA.sol",
+        "../../../utils/cryptography/EIP712.sol",
+        "../../../utils/Counters.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC20Permit"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\cryptography\\ECDSA.sol": {
+      "lastModificationDate": 1790329146491,
+      "contentHash": "d822a8a9468649cab463f29f5decf5cc",
+      "sourceName": "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../Strings.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ECDSA"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Counters.sol": {
+      "lastModificationDate": 1790329146278,
+      "contentHash": "74654e3ae5d7f39555055dfe244dab7a",
+      "sourceName": "@openzeppelin/contracts/utils/Counters.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "Counters"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\cryptography\\EIP712.sol": {
+      "lastModificationDate": 1790329146500,
+      "contentHash": "459aeb9cc3fc3c6d67d30ffefb724aba",
+      "sourceName": "@openzeppelin/contracts/utils/cryptography/EIP712.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./ECDSA.sol",
+        "../ShortStrings.sol",
+        "../../interfaces/IERC5267.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.8"
+      ],
+      "artifacts": [
+        "EIP712"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\extensions\\IERC20Permit.sol": {
+      "lastModificationDate": 1790329147452,
+      "contentHash": "525fcdad8d171312933f47baf01d1ed8",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/extensions/IERC20Permit.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "IERC20Permit"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\ShortStrings.sol": {
+      "lastModificationDate": 1790329147899,
+      "contentHash": "8dde288da49722a70f34ee369be4bfba",
+      "sourceName": "@openzeppelin/contracts/utils/ShortStrings.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./StorageSlot.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.8"
+      ],
+      "artifacts": [
+        "ShortStrings"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC5267.sol": {
+      "lastModificationDate": 1790329147507,
+      "contentHash": "b1756048024350a162c3be27c04aa652",
+      "sourceName": "@openzeppelin/contracts/interfaces/IERC5267.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "IERC5267"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\StorageSlot.sol": {
+      "lastModificationDate": 1790329147932,
+      "contentHash": "682f7dd1f2e1147c8390e7575deceb2d",
+      "sourceName": "@openzeppelin/contracts/utils/StorageSlot.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "StorageSlot"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC20\\utils\\SafeERC20.sol": {
+      "lastModificationDate": 1790329147880,
+      "contentHash": "1b5d667d3740d866eca0352758e59827",
+      "sourceName": "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../IERC20.sol",
+        "../extensions/IERC20Permit.sol",
+        "../../../utils/Address.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "SafeERC20"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\ERC1155.sol": {
+      "lastModificationDate": 1790329146553,
+      "contentHash": "65c9d9c87e2b4df70e723819774a0482",
+      "sourceName": "@openzeppelin/contracts/token/ERC1155/ERC1155.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "./IERC1155.sol",
+        "./IERC1155Receiver.sol",
+        "./extensions/IERC1155MetadataURI.sol",
+        "../../utils/Address.sol",
+        "../../utils/Context.sol",
+        "../../utils/introspection/ERC165.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC1155"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\IERC1155Receiver.sol": {
+      "lastModificationDate": 1790329147354,
+      "contentHash": "9f8822b72fe2702979e40160cb6d9636",
+      "sourceName": "@openzeppelin/contracts/token/ERC1155/IERC1155Receiver.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2640,13 +1396,13 @@
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC721"
+        "IERC1155Receiver"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\IERC721Metadata.sol": {
-      "lastModificationDate": 1777013655091,
-      "contentHash": "efbc0d15b80a74e34dbe8da0f3e879bb",
-      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/IERC721Metadata.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\IERC1155.sol": {
+      "lastModificationDate": 1790329147330,
+      "contentHash": "93aa9af4f5d2d2095a71ccde917038bb",
+      "sourceName": "@openzeppelin/contracts/token/ERC1155/IERC1155.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2674,19 +1430,19 @@
         }
       },
       "imports": [
-        "../IERC721.sol"
+        "../../utils/introspection/IERC165.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC721Metadata"
+        "IERC1155"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\ERC721URIStorage.sol": {
-      "lastModificationDate": 1777013654915,
-      "contentHash": "de368c6a87e159c86544ae5041b58cf3",
-      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\extensions\\IERC1155MetadataURI.sol": {
+      "lastModificationDate": 1790329147340,
+      "contentHash": "9148c2e10c4efb12c71a7f080da5559b",
+      "sourceName": "@openzeppelin/contracts/token/ERC1155/extensions/IERC1155MetadataURI.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2714,20 +1470,19 @@
         }
       },
       "imports": [
-        "../ERC721.sol",
-        "../../../interfaces/IERC4906.sol"
+        "../IERC1155.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "ERC721URIStorage"
+        "IERC1155MetadataURI"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\interfaces\\IERC4906.sol": {
-      "lastModificationDate": 1777013655078,
-      "contentHash": "d3f355e15269d1476d86c84730cebb5e",
-      "sourceName": "@openzeppelin/contracts/interfaces/IERC4906.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC1155\\extensions\\ERC1155Supply.sol": {
+      "lastModificationDate": 1790329146639,
+      "contentHash": "6a99607f60a77d468b7ed41303ea4a6c",
+      "sourceName": "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2755,20 +1510,65 @@
         }
       },
       "imports": [
-        "./IERC165.sol",
-        "./IERC721.sol"
+        "../ERC1155.sol"
       ],
       "versionPragmas": [
         "^0.8.0"
       ],
       "artifacts": [
-        "IERC4906"
+        "ERC1155Supply"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\security\\KoreVault.sol": {
-      "lastModificationDate": 1777014102917,
-      "contentHash": "f6be16f788db693f44f9b541600df02e",
-      "sourceName": "contracts/security/KoreVault.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreBond.sol": {
+      "lastModificationDate": 1779053805937,
+      "contentHash": "074bbcc7399bf59199004ad19d2b7238",
+      "sourceName": "contracts/instruments/KoreBond.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC1155/ERC1155.sol",
+        "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol",
+        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "KoreBond"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\escrow\\CentralBankEscrowSystem.sol": {
+      "lastModificationDate": 1790754916739,
+      "contentHash": "bda3cc796b5dc3c7701766efe7e21422",
+      "sourceName": "contracts/escrow/CentralBankEscrowSystem.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2797,23 +1597,257 @@
       },
       "imports": [
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
         "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
-        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol"
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/interfaces/IERC20.sol"
       ],
       "versionPragmas": [
-        "^0.8.19"
+        "^0.8.20"
       ],
       "artifacts": [
-        "KoreVault"
+        "CentralBankEscrowSystem"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSovereignCoin.sol": {
-      "lastModificationDate": 1777015045073,
-      "contentHash": "4aec0739ef3d373874abc098e145723c",
-      "sourceName": "contracts/tokens/KoreSovereignCoin.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreStableV2.sol": {
+      "lastModificationDate": 1779053806005,
+      "contentHash": "61fdd39079e9aba7324f3a131cb46540",
+      "sourceName": "contracts_v2/KoreStableV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/Pausable.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "KoreStableV2"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\KoreStableV2.sol": {
+      "lastModificationDate": 1790754916747,
+      "contentHash": "6ef0568aae158c33e07b397e1619a68c",
+      "sourceName": "contracts/monetary/KoreStableV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../../contracts_v2/KoreStableV2.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\compat\\KoreStableV2.sol": {
+      "lastModificationDate": 1790754916736,
+      "contentHash": "6ef0568aae158c33e07b397e1619a68c",
+      "sourceName": "contracts/compat/KoreStableV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../../contracts_v2/KoreStableV2.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts_v2\\KoreSovereignV2.sol": {
+      "lastModificationDate": 1779053806003,
+      "contentHash": "acc25f9ef65a63a784362d7d101ee206",
+      "sourceName": "contracts_v2/KoreSovereignV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/Pausable.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "KoreSovereignV2"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\KoreSovereignV2.sol": {
+      "lastModificationDate": 1790754916746,
+      "contentHash": "dc9c7611cb36bdacbae10a7d2d5eb8b6",
+      "sourceName": "contracts/monetary/KoreSovereignV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../../contracts_v2/KoreSovereignV2.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\compat\\KoreSovereignV2.sol": {
+      "lastModificationDate": 1790754916735,
+      "contentHash": "dc9c7611cb36bdacbae10a7d2d5eb8b6",
+      "sourceName": "contracts/compat/KoreSovereignV2.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../../contracts_v2/KoreSovereignV2.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": []
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\PaymentMirrorToken.sol": {
+      "lastModificationDate": 1779053805992,
+      "contentHash": "15f66001234639e270042175247ae874",
+      "sourceName": "contracts/tokens/PaymentMirrorToken.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -2844,18 +1878,19 @@
         "@openzeppelin/contracts/token/ERC20/ERC20.sol",
         "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
         "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
         "@openzeppelin/contracts/access/AccessControl.sol"
       ],
       "versionPragmas": [
         "^0.8.24"
       ],
       "artifacts": [
-        "KoreSovereignCoin"
+        "PaymentMirrorToken"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSilver.sol": {
-      "lastModificationDate": 1777015045073,
-      "contentHash": "44cd4c80724a794d0934f3cba56392ed",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSilver.sol": {
+      "lastModificationDate": 1779053805987,
+      "contentHash": "f7c3f289afcc3ca674ec19e02f822879",
       "sourceName": "contracts/tokens/KoreSilver.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -2898,9 +1933,9 @@
         "KoreSilver"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\HELPToken.sol": {
-      "lastModificationDate": 1777015045066,
-      "contentHash": "84e7dd7994505d7289a75da08633f25c",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\HELPToken.sol": {
+      "lastModificationDate": 1779053805985,
+      "contentHash": "d5b35ca011bd142ebdb8d3d14800a94c",
       "sourceName": "contracts/tokens/HELPToken.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -2943,9 +1978,9 @@
         "HELPToken"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\FUXToken.sol": {
-      "lastModificationDate": 1777015045066,
-      "contentHash": "a23490915de228a88f33426861b5c25c",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\FUXToken.sol": {
+      "lastModificationDate": 1779053805982,
+      "contentHash": "5a31818d69314827b53a52ac8d6abab5",
       "sourceName": "contracts/tokens/FUXToken.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -2988,9 +2023,9 @@
         "FUXToken"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\sync\\LedgerSynchronizationSystem.sol": {
-      "lastModificationDate": 1777013529322,
-      "contentHash": "68ed6e4ce1528e099a8e9d5b9c9b1d8f",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\sync\\LedgerSynchronizationSystem.sol": {
+      "lastModificationDate": 1779053805979,
+      "contentHash": "ba3b17045edab7ce603b87bd55fabfbe",
       "sourceName": "contracts/sync/LedgerSynchronizationSystem.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3030,9 +2065,9 @@
         "LedgerSynchronizationSystem"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\SplitForwarder.sol": {
-      "lastModificationDate": 1777013529262,
-      "contentHash": "143f617b5f9238a39f108248737165cc",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\SplitForwarder.sol": {
+      "lastModificationDate": 1790754916733,
+      "contentHash": "6dd72a4ab9de72e8b8f03bc15a5b8552",
       "sourceName": "contracts/SplitForwarder.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3073,8 +2108,8 @@
         "SplitForwarder"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\Ownable.sol": {
-      "lastModificationDate": 1777013655148,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\access\\Ownable.sol": {
+      "lastModificationDate": 1790329147794,
       "contentHash": "5a20b2cad87ddb61c7a3a6af21289e28",
       "sourceName": "@openzeppelin/contracts/access/Ownable.sol",
       "solcConfig": {
@@ -3113,9 +2148,9 @@
         "Ownable"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\performance\\KoreNow.sol": {
-      "lastModificationDate": 1777013529318,
-      "contentHash": "c4b2c18c6886f6592821d02c2d850670",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\performance\\KoreNow.sol": {
+      "lastModificationDate": 1790754916749,
+      "contentHash": "7d51e5242eebe553971681bbce124b9d",
       "sourceName": "contracts/performance/KoreNow.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3158,9 +2193,54 @@
         "KoreNow"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreNetIntegrated.sol": {
-      "lastModificationDate": 1777013529195,
-      "contentHash": "c3148a71117400bd50f04863c78270d0",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\security\\KoreVault.sol": {
+      "lastModificationDate": 1779053805976,
+      "contentHash": "147d13920edca60d306baf0e95040714",
+      "sourceName": "contracts/security/KoreVault.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.19"
+      ],
+      "artifacts": [
+        "KoreVault"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreNetIntegrated.sol": {
+      "lastModificationDate": 1790754916728,
+      "contentHash": "4f2422735e5ec07469b30bcb3dec3413",
       "sourceName": "contracts/KoreNetIntegrated.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3201,9 +2281,227 @@
         "KoreNetIntegrated"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\MasterWallet.sol": {
-      "lastModificationDate": 1777014924048,
-      "contentHash": "9ceb2bf1416e76b2327c69e83ce40677",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\korebtc\\KoreBTCBridge.sol": {
+      "lastModificationDate": 1779053805945,
+      "contentHash": "05f4ce96cb9f80ec72fe97fbfc8d078f",
+      "sourceName": "contracts/korebtc/KoreBTCBridge.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "./WrappedKoreBTC.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "KoreBTCBridge"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\korebtc\\WrappedKoreBTC.sol": {
+      "lastModificationDate": 1779053805947,
+      "contentHash": "5c5572a7a066e46b2a73047109be00b0",
+      "sourceName": "contracts/korebtc/WrappedKoreBTC.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "WrappedKoreBTC"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\LockMintBridge.sol": {
+      "lastModificationDate": 1779053805906,
+      "contentHash": "42bf9cd806b7585bf86cab3491ac4809",
+      "sourceName": "contracts/bridge/LockMintBridge.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
+        "./WrappedAsset.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "LockMintBridge"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\WrappedAsset.sol": {
+      "lastModificationDate": 1779053805908,
+      "contentHash": "d4d6e560aa7d3053e8aa526179224189",
+      "sourceName": "contracts/bridge/WrappedAsset.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "WrappedAsset"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\EscrowVault.sol": {
+      "lastModificationDate": 1779053805904,
+      "contentHash": "aff2b8756f05c56eff28c7c7ecb34080",
+      "sourceName": "contracts/bridge/EscrowVault.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
+        "@openzeppelin/contracts/access/AccessControl.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
+        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.24"
+      ],
+      "artifacts": [
+        "EscrowVault"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\MasterWallet.sol": {
+      "lastModificationDate": 1790754916730,
+      "contentHash": "b3273d6294e8f88851c03da1fd0782c6",
       "sourceName": "contracts/MasterWallet.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3248,8 +2546,8 @@
         "MasterWallet"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Base64.sol": {
-      "lastModificationDate": 1777013654773,
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\utils\\Base64.sol": {
+      "lastModificationDate": 1790329146147,
       "contentHash": "d4d2c855cfc1307cf7fab2a6e2272fd2",
       "sourceName": "@openzeppelin/contracts/utils/Base64.sol",
       "solcConfig": {
@@ -3286,9 +2584,91 @@
         "Base64"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreStable.sol": {
-      "lastModificationDate": 1777014924049,
-      "contentHash": "0fca65f15a552da4ddc69bf9bbbc412e",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\ERC721URIStorage.sol": {
+      "lastModificationDate": 1790329147032,
+      "contentHash": "de368c6a87e159c86544ae5041b58cf3",
+      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/ERC721URIStorage.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../ERC721.sol",
+        "../../../interfaces/IERC4906.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC721URIStorage"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\node_modules\\@openzeppelin\\contracts\\token\\ERC721\\extensions\\ERC721Burnable.sol": {
+      "lastModificationDate": 1790329146948,
+      "contentHash": "5a341bfc4fe3ee5357ccdebd3a78ad2c",
+      "sourceName": "@openzeppelin/contracts/token/ERC721/extensions/ERC721Burnable.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [
+        "../ERC721.sol",
+        "../../../utils/Context.sol"
+      ],
+      "versionPragmas": [
+        "^0.8.0"
+      ],
+      "artifacts": [
+        "ERC721Burnable"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreStable.sol": {
+      "lastModificationDate": 1790754916729,
+      "contentHash": "8905ec11f65092b2d551cd1bffcf5bb5",
       "sourceName": "contracts/KoreStable.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3329,9 +2709,9 @@
         "KoreStable"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\KorePaymentMirror.sol": {
-      "lastModificationDate": 1777013529248,
-      "contentHash": "baae729b2da6e8e94742b9a848488e7b",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\KorePaymentMirror.sol": {
+      "lastModificationDate": 1779053805893,
+      "contentHash": "c9312d2d2ec7e1bea62db42679c1c233",
       "sourceName": "contracts/KorePaymentMirror.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3372,9 +2752,9 @@
         "KorePaymentMirror"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\regulatory\\RegulatoryRegistrationSystem.sol": {
-      "lastModificationDate": 1777013529319,
-      "contentHash": "328c3b19e921fe6ca47ff3334ef90a9e",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\regulatory\\RegulatoryRegistrationSystem.sol": {
+      "lastModificationDate": 1790754916750,
+      "contentHash": "17923c5d4e6f1a5ec58940f3ca70dbf8",
       "sourceName": "contracts/regulatory/RegulatoryRegistrationSystem.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3414,10 +2794,10 @@
         "RegulatoryRegistrationSystem"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\regulatory\\KoreNetProofOfFundsRegistry.sol": {
-      "lastModificationDate": 1777013529319,
-      "contentHash": "9eb6143f074d8713d52706775db715a7",
-      "sourceName": "contracts/regulatory/KoreNetProofOfFundsRegistry.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\ReserveAttestationRegistry.sol": {
+      "lastModificationDate": 1779053805962,
+      "contentHash": "31d666b5ab490fe87d6a24a9b1ece701",
+      "sourceName": "contracts/monetary/ReserveAttestationRegistry.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -3446,18 +2826,18 @@
       },
       "imports": [
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol"
+        "@openzeppelin/contracts/security/ReentrancyGuard.sol"
       ],
       "versionPragmas": [
         "^0.8.20"
       ],
       "artifacts": [
-        "KoreNetProofOfFundsRegistry"
+        "ReserveAttestationRegistry"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\MonetaryLayerV2.sol": {
-      "lastModificationDate": 1777092021840,
-      "contentHash": "2a23f0e7cda602e7bcb3605ab4147513",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\MonetaryLayerV2.sol": {
+      "lastModificationDate": 1779053805959,
+      "contentHash": "92b0cdbdf55e84702ea00003e91b9f24",
       "sourceName": "contracts/monetary/MonetaryLayerV2.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3501,50 +2881,9 @@
         "MonetaryLayerV2"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\ReserveAttestationRegistry.sol": {
-      "lastModificationDate": 1777013529316,
-      "contentHash": "e7cd364866cd49c6ed6c61e2d5d55928",
-      "sourceName": "contracts/monetary/ReserveAttestationRegistry.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.20"
-      ],
-      "artifacts": [
-        "ReserveAttestationRegistry"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\DissolutionClaimRegistry.sol": {
-      "lastModificationDate": 1777092021861,
-      "contentHash": "c0108167074f74820c3e7b4c31046dfc",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\monetary\\DissolutionClaimRegistry.sol": {
+      "lastModificationDate": 1790754916745,
+      "contentHash": "0f39a1483ed8edf1286837fa4fb129fd",
       "sourceName": "contracts/monetary/DissolutionClaimRegistry.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3583,97 +2922,9 @@
         "DissolutionClaimRegistry"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\korebtc\\WrappedKoreBTC.sol": {
-      "lastModificationDate": 1777015045066,
-      "contentHash": "5eece4946f41fe7aa91eac556e8becfa",
-      "sourceName": "contracts/korebtc/WrappedKoreBTC.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC20/ERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "WrappedKoreBTC"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\korebtc\\KoreBTCBridge.sol": {
-      "lastModificationDate": 1777014102911,
-      "contentHash": "681a9120919181b18384f8c6e33fa94d",
-      "sourceName": "contracts/korebtc/KoreBTCBridge.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "./WrappedKoreBTC.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "KoreBTCBridge"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreUBI.sol": {
-      "lastModificationDate": 1777013529308,
-      "contentHash": "7379cf9d097f60afc008de0bd55c563a",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreUBI.sol": {
+      "lastModificationDate": 1779053805942,
+      "contentHash": "67ac8e8b9ac79e595ae5738cf60f875a",
       "sourceName": "contracts/instruments/KoreUBI.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3715,9 +2966,9 @@
         "KoreUBI"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreCard.sol": {
-      "lastModificationDate": 1777013529302,
-      "contentHash": "727de9d9f6a0747ec059c8d6c6071808",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\instruments\\KoreCard.sol": {
+      "lastModificationDate": 1779053805939,
+      "contentHash": "21138d25595ac4290df829a43942a25d",
       "sourceName": "contracts/instruments/KoreCard.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3759,9 +3010,9 @@
         "KoreCard"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\GoldBackedTokenEntry.sol": {
-      "lastModificationDate": 1777242366881,
-      "contentHash": "7727fdc74a8265510cdbfc2e43d7d9bd",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\GoldBackedTokenEntry.sol": {
+      "lastModificationDate": 1790754916741,
+      "contentHash": "6b72d3bb6ecc680ae22ab073890612ed",
       "sourceName": "contracts/external/GoldBackedTokenEntry.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3802,10 +3053,10 @@
         "GoldBackedToken"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\escrow\\CentralBankEscrowSystem.sol": {
-      "lastModificationDate": 1777013529302,
-      "contentHash": "8f5771119629a04dd0bf9b814f6948a2",
-      "sourceName": "contracts/escrow/CentralBankEscrowSystem.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\BillOfLadingEntry.sol": {
+      "lastModificationDate": 1790754916740,
+      "contentHash": "6b823f81d5f40bef99c40a8b2ae2040b",
+      "sourceName": "contracts/external/BillOfLadingEntry.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -3833,21 +3084,21 @@
         }
       },
       "imports": [
+        "@openzeppelin/contracts/token/ERC721/ERC721.sol",
         "@openzeppelin/contracts/access/AccessControl.sol",
         "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/interfaces/IERC20.sol"
+        "@openzeppelin/contracts/utils/Counters.sol"
       ],
       "versionPragmas": [
-        "^0.8.20"
+        "^0.8.19"
       ],
       "artifacts": [
-        "CentralBankEscrowSystem"
+        "BillOfLading"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\dex\\PrivateKoreLiquidityPair.sol": {
-      "lastModificationDate": 1777098054152,
-      "contentHash": "afe23c93d6e7ac2e8804812b9d6cb145",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\dex\\PrivateKoreLiquidityPair.sol": {
+      "lastModificationDate": 1790754916737,
+      "contentHash": "ed1c847550153d359dd718a1f5196f4f",
       "sourceName": "contracts/dex/PrivateKoreLiquidityPair.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3889,9 +3140,9 @@
         "PrivateKoreLiquidityPair"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\dex\\PrivateKoreLiquidityFactory.sol": {
-      "lastModificationDate": 1777098054152,
-      "contentHash": "442eeda6c1dd33a405e2c15374c783c4",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\dex\\PrivateKoreLiquidityFactory.sol": {
+      "lastModificationDate": 1790754916737,
+      "contentHash": "5f6c85af8d72d0e85d7ce2e953017efb",
       "sourceName": "contracts/dex/PrivateKoreLiquidityFactory.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -3930,54 +3181,10 @@
         "PrivateKoreLiquidityFactory"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\LockMintBridge.sol": {
-      "lastModificationDate": 1777014102909,
-      "contentHash": "e9ccdc864390e93512ce2d2855444935",
-      "sourceName": "contracts/bridge/LockMintBridge.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol",
-        "./WrappedAsset.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.24"
-      ],
-      "artifacts": [
-        "LockMintBridge"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\WrappedAsset.sol": {
-      "lastModificationDate": 1776917923648,
-      "contentHash": "78cbb4eba2dcd36613fb723c9ab77b69",
-      "sourceName": "contracts/bridge/WrappedAsset.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\tokens\\KoreSovereignCoin.sol": {
+      "lastModificationDate": 1779053805990,
+      "contentHash": "74124f5b63af93799a11571e7d0b9411",
+      "sourceName": "contracts/tokens/KoreSovereignCoin.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -4006,19 +3213,21 @@
       },
       "imports": [
         "@openzeppelin/contracts/token/ERC20/ERC20.sol",
+        "@openzeppelin/contracts/token/ERC20/extensions/ERC20Permit.sol",
+        "@openzeppelin/contracts/security/Pausable.sol",
         "@openzeppelin/contracts/access/AccessControl.sol"
       ],
       "versionPragmas": [
         "^0.8.24"
       ],
       "artifacts": [
-        "WrappedAsset"
+        "KoreSovereignCoin"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\EscrowVault.sol": {
-      "lastModificationDate": 1777014102897,
-      "contentHash": "dd8ff49180d975cd6ab53fefb7b6b15c",
-      "sourceName": "contracts/bridge/EscrowVault.sol",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\regulatory\\KoreNetProofOfFundsRegistry.sol": {
+      "lastModificationDate": 1779053805969,
+      "contentHash": "19e53577114b16ea96a29decf884723a",
+      "sourceName": "contracts/regulatory/KoreNetProofOfFundsRegistry.sol",
       "solcConfig": {
         "version": "0.8.24",
         "settings": {
@@ -4046,66 +3255,19 @@
         }
       },
       "imports": [
-        "@openzeppelin/contracts/token/ERC20/IERC20.sol",
-        "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol",
         "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/Pausable.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/cryptography/ECDSA.sol"
+        "@openzeppelin/contracts/security/Pausable.sol"
       ],
       "versionPragmas": [
-        "^0.8.24"
+        "^0.8.20"
       ],
       "artifacts": [
-        "EscrowVault"
+        "KoreNetProofOfFundsRegistry"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\BillOfLadingEntry.sol": {
-      "lastModificationDate": 1777242366881,
-      "contentHash": "e8620e130e4500ae81bba0119950cc99",
-      "sourceName": "contracts/external/BillOfLadingEntry.sol",
-      "solcConfig": {
-        "version": "0.8.24",
-        "settings": {
-          "optimizer": {
-            "enabled": true,
-            "runs": 200
-          },
-          "viaIR": true,
-          "evmVersion": "london",
-          "outputSelection": {
-            "*": {
-              "*": [
-                "abi",
-                "evm.bytecode",
-                "evm.deployedBytecode",
-                "evm.methodIdentifiers",
-                "metadata",
-                "storageLayout"
-              ],
-              "": [
-                "ast"
-              ]
-            }
-          }
-        }
-      },
-      "imports": [
-        "@openzeppelin/contracts/token/ERC721/ERC721.sol",
-        "@openzeppelin/contracts/access/AccessControl.sol",
-        "@openzeppelin/contracts/security/ReentrancyGuard.sol",
-        "@openzeppelin/contracts/utils/Counters.sol"
-      ],
-      "versionPragmas": [
-        "^0.8.19"
-      ],
-      "artifacts": [
-        "BillOfLading"
-      ]
-    },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\test\\MockERC20.sol": {
-      "lastModificationDate": 1776917923648,
-      "contentHash": "d8560fc241e15b4f730fb8375eeb763f",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\bridge\\test\\MockERC20.sol": {
+      "lastModificationDate": 1779053805910,
+      "contentHash": "5e8d2185198a784612f30fd34a04229d",
       "sourceName": "contracts/bridge/test/MockERC20.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -4143,9 +3305,9 @@
         "MockERC20"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\KoreChainNotaryEntry.sol": {
-      "lastModificationDate": 1777242366881,
-      "contentHash": "cd1725d622b1179aef6556ff2eee8ac2",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\KoreChainNotaryEntry.sol": {
+      "lastModificationDate": 1790754916742,
+      "contentHash": "3e467b5d3fa6bc0e97409232879855e4",
       "sourceName": "contracts/external/KoreChainNotaryEntry.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -4181,9 +3343,9 @@
         "KoreChainNotary"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\KoreEscrowEntry.sol": {
-      "lastModificationDate": 1777242366881,
-      "contentHash": "9ac41779c9ddcd510469f03dc81a73ff",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\KoreEscrowEntry.sol": {
+      "lastModificationDate": 1790754916743,
+      "contentHash": "81653fbdc27410c261c43059301d1ad7",
       "sourceName": "contracts/external/KoreEscrowEntry.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -4220,9 +3382,9 @@
         "KoreEscrow"
       ]
     },
-    "C:\\Code\\KoreNet\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\OmniversalEscrowEntry.sol": {
-      "lastModificationDate": 1777242366881,
-      "contentHash": "ccde88c456d13c31405dc5c53490958a",
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\external\\OmniversalEscrowEntry.sol": {
+      "lastModificationDate": 1790754916744,
+      "contentHash": "2f156dd6d639e72b7d511b9f1d59d95f",
       "sourceName": "contracts/external/OmniversalEscrowEntry.sol",
       "solcConfig": {
         "version": "0.8.24",
@@ -4256,6 +3418,44 @@
       ],
       "artifacts": [
         "OmniversalEscrow"
+      ]
+    },
+    "C:\\Code\\KoreNetFinal\\KoreNet\\KoreNet.Blockchain\\contracts\\KoreCosignatoryMultisig.sol": {
+      "lastModificationDate": 1791658397806,
+      "contentHash": "30116526068f170f9e23f211bb3bcb6a",
+      "sourceName": "contracts/KoreCosignatoryMultisig.sol",
+      "solcConfig": {
+        "version": "0.8.24",
+        "settings": {
+          "optimizer": {
+            "enabled": true,
+            "runs": 200
+          },
+          "viaIR": true,
+          "evmVersion": "london",
+          "outputSelection": {
+            "*": {
+              "*": [
+                "abi",
+                "evm.bytecode",
+                "evm.deployedBytecode",
+                "evm.methodIdentifiers",
+                "metadata",
+                "storageLayout"
+              ],
+              "": [
+                "ast"
+              ]
+            }
+          }
+        }
+      },
+      "imports": [],
+      "versionPragmas": [
+        "^0.8.20"
+      ],
+      "artifacts": [
+        "KoreCosignatoryMultisig"
       ]
     }
   }

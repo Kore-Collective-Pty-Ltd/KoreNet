@@ -97,7 +97,7 @@ public class PaymentVisibilityState
     /// <summary>
     /// Evidence references as JSON: EFTConfirmationId, UETR, POPId, CreditConfirmationId, AckRefs, etc.
     /// </summary>
-    [Column("evidence_refs", TypeName = "jsonb")]
+    [Column("evidence_refs", TypeName = "nvarchar(max)")]
     public string? EvidenceRefs { get; set; }
 
     /// <summary>

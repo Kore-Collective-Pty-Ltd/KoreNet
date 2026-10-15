@@ -8,7 +8,7 @@ Project Management Office router, so the Business Suite portal
 These routers are the real, no-stub implementations from
 ``korenet_infrastructure.api.business_suite`` (event-sourced EntityStore over the
 audit-trail store, with the AGENTS.md volatile in-memory fallback when
-``KORENET_PG_CONNECTION_STRING`` is unset). This service exists so the suite API
+``KORENET_SQL_CONNECTION_STRING`` is unset). This service exists so the suite API
 can ship independently of the large core payment/settlement API image.
 
 Access is anonymous at the app layer (ingress mTLS / zero-trust is the security

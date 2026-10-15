@@ -58,7 +58,7 @@ jobs:
           
           # Install PostgreSQL client
           sudo apt-get update
-          sudo apt-get install -y postgresql-client redis-tools jq
+          sudo apt-get install -y redis-tools jq
       
       - name: Configure AKS access
         run: |
@@ -85,7 +85,7 @@ jobs:
           PAYLOCKX_API_KEY: ${{ secrets.PAYLOCKX_API_KEY }}
           RABBITMQ_PASSWORD: ${{ secrets.RABBITMQ_PASSWORD }}
           REDIS_PASSWORD: ${{ secrets.REDIS_PASSWORD }}
-          POSTGRES_PASSWORD: ${{ secrets.POSTGRES_PASSWORD }}
+          KORENET_SQL_CONNECTION_STRING: ${{ secrets.KORENET_SQL_CONNECTION_STRING }}
         run: |
           chmod +x ./Infrastructure/helm/fullfix.sh
           ./Infrastructure/helm/fullfix.sh

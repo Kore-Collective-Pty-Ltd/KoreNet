@@ -1,6 +1,6 @@
-"""Optional append-only PostgreSQL audit sink for churn reports.
+"""Optional append-only SQL Server audit sink for churn reports.
 
-Enabled only when KORENET_PG_CONNECTION_STRING is set. The service never mutates
+Enabled only when KORENET_SQL_CONNECTION_STRING is set. The service never mutates
 or deletes rows: writes are INSERT ... ON CONFLICT (correlation_id) DO NOTHING.
 """
 
@@ -21,32 +21,9 @@ if not logger.handlers:
     logger.addHandler(_handler)
     logger.setLevel(logging.INFO)
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS churn;
-CREATE TABLE IF NOT EXISTS churn.churn_report (
-    correlation_id   UUID PRIMARY KEY,
-    generated_at     TIMESTAMPTZ NOT NULL,
-    customer_count   INTEGER NOT NULL,
-    all_healthy      BOOLEAN NOT NULL,
-    degraded_count   INTEGER NOT NULL,
-    failing_count    INTEGER NOT NULL,
-    breach_count     INTEGER NOT NULL,
-    proposal_count   INTEGER NOT NULL,
-    report           JSONB NOT NULL,
-    lick_signature   JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_churn_report_generated_at
-    ON churn.churn_report (generated_at DESC);
-"""
+_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[churn_churn_report];'
 
-_INSERT = """
-INSERT INTO churn.churn_report (
-    correlation_id, generated_at, customer_count, all_healthy,
-    degraded_count, failing_count, breach_count, proposal_count,
-    report, lick_signature
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.churn_churn_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.churn_churn_report (correlation_id, generated_at, customer_count, all_healthy, degraded_count, failing_count, breach_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)'
 
 
 class ReportStore:
@@ -62,21 +39,24 @@ class ReportStore:
         if not self.enabled:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
             logger.info(json.dumps({"eventType": "churn.pg.connected"}))
         except Exception as exc:  # noqa: BLE001 - persistence is optional
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
             logger.info(
                 json.dumps({"eventType": "churn.pg.unavailable", "reason": str(exc)})
             )
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -116,6 +96,7 @@ class ReportStore:
                     }
                 )
             )
+            raise
 
 
 _store: Optional[ReportStore] = None

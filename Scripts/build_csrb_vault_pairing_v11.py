@@ -35,6 +35,10 @@ RTN_ROUTES_PATH = REPO / "config/edge-routing/regional-edge-routes.json"
 REVOKED_STATES = {
     "ALLOC-148": "REVOKED-OWNER-DIRECTIVE-20260929",
     "ALLOC-149": "REVOKED-OWNER-DIRECTIVE-20260929",
+    # Joint postings superseded by separate per-beneficiary allocations —
+    # revoking prevents re-posting the joint leg alongside the split legs.
+    "ALLOC-095": "REVOKED-SPLIT-OWNER-DIRECTIVE-20261010",
+    "ALLOC-097": "REVOKED-SPLIT-OWNER-DIRECTIVE-20261010",
 }
 
 # On-chain legs have no bank RTN — settled on crypto rails, declared here
@@ -156,8 +160,15 @@ def bucket(a: dict) -> str:
     return "PENDING"
 
 
+# Owner-directed vault-name overrides — a dedicated vault identity rather
+# than the generic per-allocation name.
+VAULT_NAME_OVERRIDES = {
+    "ALLOC-203": "CSRB-REMAINDER-VAULT",
+}
+
+
 def vault_id(a: dict, b: str) -> str:
-    return f"CSRB-{b}-{a['id']}"
+    return VAULT_NAME_OVERRIDES.get(a["id"], f"CSRB-{b}-{a['id']}")
 
 
 def settle_note(a: dict, b: str) -> str | None:

@@ -41,7 +41,7 @@ public sealed class FabricGatewayAccountCatalog
 
     private string? LinkedAccountsConnectionString()
         => KoreDb.ResolveConnectionString(null, "FabricSqlDb")
-           ?? _configuration["ConnectionStrings:PostgresConnection"]
+           ?? _configuration["ConnectionStrings:FabricSqlDb"]
            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
            ?? _configuration.GetConnectionString("DefaultConnection");
 

@@ -40942,3 +40942,10 @@ records:
     sourceLocation: yesterday-transactions-report.py
     truthStatus: IMPLEMENTATION EVIDENCED
     notes: root operational script
+  - moduleId: KORE-MOD-05849
+    canonicalName: golden-age-system
+    kind: service-module
+    domain: Sovereign Lifecycle
+    sourceLocation: services/golden-age-system
+    truthStatus: IMPLEMENTATION EVIDENCED
+    notes: code + tests + migrations + container/k8s manifest; deployment pending

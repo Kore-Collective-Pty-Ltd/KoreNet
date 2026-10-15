@@ -22,6 +22,8 @@
 //     escrow row + customer-visible subledger entry
 // All balances are internal ledger positions — every row carries
 // evidenceState UNVERIFIED_AT_BANK; escrow is INTERNAL (no bank credit).
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 const crypto = require("crypto");
 

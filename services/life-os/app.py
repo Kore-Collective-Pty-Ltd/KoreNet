@@ -767,17 +767,12 @@ class ConditionalCreateRequest(BaseModel):
 @app.post("/api/v1/conditional/create")
 def conditional_create(req: ConditionalCreateRequest) -> Dict[str, Any]:
     corr = _corr(req.correlationId)
-    key, expected = req.conditionKey, req.conditionEquals
-
-    def _condition(ctx: Dict[str, Any]) -> bool:
-        return ctx.get(key) == expected
-
     try:
         p = STATE.conditional.create(
             req.payer,
             req.payee,
             req.amount,
-            _condition,
+            pgm.ContextEquals(req.conditionKey, req.conditionEquals),
             corr,
             ttl=timedelta(days=req.ttlDays),
         )

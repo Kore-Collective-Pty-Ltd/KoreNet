@@ -17,21 +17,22 @@ BANKS = (
 )
 
 
-def test_edge_service_supports_azuresql_and_postgres_paths():
+def test_edge_service_is_azuresql_only_and_postgres_fails_closed():
     project = (ROOT / "EdgeNode.Service/EdgeNode.Service.csproj").read_text()
     health = (ROOT / "EdgeNode.Service/Services/EdgeNodeHealthMonitor.cs").read_text()
-    store = (ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs").read_text()
+    store = (ROOT / "EdgeNode.Service/Services/SqlObservationStore.cs").read_text()
     dockerfile = (ROOT / "EdgeNode.Service/Dockerfile").read_text()
     kore_db = (ROOT / "KoreNet.Common/Persistence/KoreDb.cs").read_text()
 
     assert 'PackageReference Include="Microsoft.Data.SqlClient"' in project
-    assert 'PackageReference Include="Npgsql"' in project  # legacy/rollback only
+    assert 'PackageReference Include="Npgsql"' not in project
     assert "SqlConnection" in store
-    assert "NpgsqlConnection" in store
+    assert "NpgsqlConnection" not in store
     assert "database.windows.net/.default" in store
-    assert "ossrdbms-aad.database.windows.net/.default" in store
-    # SQL Server is the default provider; PostgreSQL requires explicit legacy selection
+    assert "ossrdbms-aad.database.windows.net/.default" not in store
+    # SQL Server is the default provider; PostgreSQL selection fails closed
     assert "return NormalizeProvider(v ?? SqlServer);" in kore_db
+    assert "PostgreSQL is no longer an application persistence provider" in kore_db
     assert "10.0-preview" not in dockerfile
     assert "mcr.microsoft.com/dotnet/aspnet:10.0@sha256:" in dockerfile
     assert "mcr.microsoft.com/dotnet/sdk:10.0@sha256:" in dockerfile
@@ -164,7 +165,7 @@ def test_mssql_bootstrap_and_service_use_append_only_observation_storage():
         ROOT / "Scripts/rb_sa_bank_edge_mssql_bootstrap_001.py"
     ).read_text()
     store = (
-        ROOT / "EdgeNode.Service/Services/PostgresObservationStore.cs"
+        ROOT / "EdgeNode.Service/Services/SqlObservationStore.cs"
     ).read_text()
 
     assert "observer.observation_events" in bootstrap

@@ -68,6 +68,8 @@ public interface IKsscpRegistry<T>
     Task<T?> GetAsync(string id, CancellationToken ct = default);
     Task<IReadOnlyList<T>> ListAsync(CancellationToken ct = default);
     Task PutAsync(string id, T record, string correlationId, CancellationToken ct = default);
+    Task ReplaceAsync(string id, T original, T updated, string correlationId, CancellationToken ct = default)
+        => PutAsync(id, updated, correlationId, ct);
 }
 
 public sealed class InMemoryKsscpRegistry<T> : IKsscpRegistry<T>

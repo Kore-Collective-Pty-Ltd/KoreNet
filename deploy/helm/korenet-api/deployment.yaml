@@ -21,14 +21,7 @@ spec:
               value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.env.BUS__TOPICEVENTS }}"
-            - name: DATA__POSTGRESCONNECTIONSTRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-secrets
-                  key: postgresConnectionString
-            # KoreDb provider switch. Flipping to sqlserver is the governed
-            # DC10 cutover step — the values defaults below enact it; setting
-            # .Values.env.*_PROVIDER back to "postgres" remains the rollback path.
+            # Azure SQL is the only provider.
             - name: KORENET_DB_PROVIDER
               value: '{{ .Values.env.KORENET_DB_PROVIDER | default "sqlserver" }}'
             - name: KORE_DB_PROVIDER

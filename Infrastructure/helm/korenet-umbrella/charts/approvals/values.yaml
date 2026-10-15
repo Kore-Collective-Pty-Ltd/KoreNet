@@ -239,7 +239,7 @@ secretProvider:
       - |
         objectName: FabricDb-ConnectionString
         objectType: secret
-        objectAlias: POSTGRES_CONNECTION_STRING
+        objectAlias: KORENET_SQL_CONNECTION_STRING
       - |
         objectName: ServiceBus-ConnectionString
         objectType: secret

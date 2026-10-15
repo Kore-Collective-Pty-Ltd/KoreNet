@@ -108,13 +108,17 @@ def healthz() -> Dict[str, str]:
 
 
 @app.get("/readyz")
-def readyz() -> Dict[str, Any]:
-    return {
-        "status": "ready",
+def readyz(x_correlation_id: Optional[str] = Header(None)) -> JSONResponse:
+    cid = _cid(x_correlation_id)
+    persistence = _store.persistence_health(cid)
+    return JSONResponse(status_code=200 if persistence["ready"] else 503, content={
+        "status": "ready" if persistence["ready"] else "not-ready",
         "service": SERVICE,
         "executionMode": "propose-only",
         "runbooks": [SWEEP_RUNBOOK, REBALANCE_RUNBOOK],
-    }
+        "correlationId": cid,
+        "persistence": persistence,
+    })
 
 
 def _treasury_mirror_snapshot(correlation_id: Optional[str]) -> Dict[str, Any]:
