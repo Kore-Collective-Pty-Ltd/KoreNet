@@ -1,0 +1,106 @@
+# Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 7,777,777.77
+# RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001
+#
+# Single-leg LIVE H2H ISO 20022 pain.001 dispatch: Standard Bank treasury
+# account (SBZAZAJJ) -> BW Maiden Standard Bank Signature account, same-bank
+# book transfer (PaymentType INTRA, channel HOST_TO_HOST).
+#
+# This is a REAL bank submission path — unlike
+# RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001, which only records a
+# MANUAL_PLACEMENT_PENDING instruction for a human operator. This runbook
+# transmits pain.001 via KoreNet.API
+# /standardbank/iso20022/h2h/liquidity-batch and waits for the bank's
+# pain.002/pacs.002 acknowledgement.
+#
+# SUPERSEDES the 2026-10-10 manual instruction (UETR
+# b1cf07c1-c128-414f-8c36-430fd8dbe331). Double-pay guard: live dispatch
+# requires parameters.acknowledgeSupersededManualInstruction set to that
+# UETR. The pending manual instruction must then be treated as cancelled —
+# an operator must NOT also place it.
+#
+# INTEGRITY GUARDRAILS (non-negotiable):
+#  - Beneficiary AND source account numbers are SHA-256 hash-locked in the
+#    committed plan; raw accounts are supplied only at execution.
+#  - Amount/currency/beneficiary name are byte-bound: ZAR 7,777,777.77 to
+#    BRYAN WAYNE MAIDEN.
+#  - Dry-run by default: without parameters.transfers the dispatcher
+#    validates and records READY evidence only.
+#  - skipDispatch/evidenceOnly verify + record without any bank call.
+#  - Live dispatch requires STANDARD_BANK_ISO20022_LIVE=1 in the executor
+#    environment AND StandardBankApi H2H credentials + Iso20022Live on
+#    KoreNet.API — fail-closed at both layers.
+#  - Treasury reservation via sourceVaultId=STANDBANK_ZAR_CORRIDOR locks
+#    funds before transmission; reservation releases on bank RJCT.
+#  - Bank-side idempotency: leg IdempotencyKey = {runbookId}-LEG01.
+#  - No execution without the exact confirmation phrase, RS256 approval
+#    envelope, PNR armed, kill-switch clear.
+
+runbookId: RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001
+title: Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 7,777,777.77 (live H2H pain.001)
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001"
+supersedes: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
+
+phases:
+  preflight:
+    name: Gate and plan verification
+    requires:
+      - exact_confirmation_phrase
+      - signed_approval_envelope
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - plan_artifacts_present        # deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/
+      - source_account_hash_match     # parameters.sourceAccount -> plan sourceAccount.accountSha256
+      - superseded_instruction_ack    # parameters.acknowledgeSupersededManualInstruction == b1cf07c1-c128-414f-8c36-430fd8dbe331
+    forbids:
+      - raw_account_persistence
+      - manual_placement_alongside_live_dispatch
+
+  execute:
+    name: Hash-verify leg and dispatch live pain.001
+    note: Dry-run unless parameters.transfers supplies the beneficiary account.
+    steps:
+      - id: verify_accounts
+        description: SHA-256 verify sourceAccount and the beneficiary accountNumber against plan hashes; byte-bind amount, currency, beneficiary name.
+      - id: h2h_dispatch
+        description: On SUBMITTED, POST /api/v1/standardbank/iso20022/h2h/liquidity-batch (single leg, PaymentType INTRA) via LICK+JWT auth. Requires STANDARD_BANK_ISO20022_LIVE=1. Treasury reservation via sourceVaultId=STANDBANK_ZAR_CORRIDOR. skipDispatch/evidenceOnly stop before this step.
+      - id: await_bank_ack
+        description: waitForAcks (default true) polls the bank status endpoint for pain.002 ACCP and pacs.002 ACCC/RJCT up to ackTimeoutSeconds (default 300).
+      - id: record_execution
+        description: Write redacted execution evidence + sealed dispatch proof under the sovereign evidence dir.
+
+  postflight:
+    name: Evidence and finality
+    emits:
+      - execution_summary
+      - h2h_dispatch_result
+      - bank_ack_state            # pain.002/pacs.002 when waitForAcks completes
+      - audit_trail_entry
+    finality:
+      settled_when: "pacs.002 ACSC or bank-confirmed credit on the beneficiary statement"
+      rejected_when: "pain.002/pacs.002 RJCT — treasury reservation released automatically"
+
+parameters:
+  required:
+    - executionIntentObject
+    - valueDate                   # YYYY-MM-DD, execution value date
+  required_for_live_dispatch:
+    - transfers                 # single-element array; accountNumber hash-verified
+    - sourceAccount             # hash-verified against plan
+    - acknowledgeSupersededManualInstruction  # must equal b1cf07c1-c128-414f-8c36-430fd8dbe331
+  optional:
+    - feeBearer                 # must equal OUR when supplied
+    - dryRun
+    - skipDispatch              # verify + record only, no bank call
+    - waitForAcks               # default true
+    - ackTimeoutSeconds         # default 300
+    - pollIntervalSeconds       # default 5
+
+guardrails:
+  customer_visible_requires: bank_pacs002_or_statement_credit_evidence
+  prohibited:
+    - "Writing raw account numbers to artifacts or logs"
+    - "Proceeding past preflight on any hash mismatch"
+    - "Asserting bank delivery without pain.002/pacs.002 acknowledgement evidence"
+    - "Operator placement of the superseded manual instruction once dispatched"

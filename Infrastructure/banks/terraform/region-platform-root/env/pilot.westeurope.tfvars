@@ -5,7 +5,7 @@ vnet_address_space = ["10.52.0.0/16"]
 
 subnet_prefixes = {
   aks          = ["10.52.0.0/22"]
-  pg_delegated = ["10.52.4.0/26"]
+  sql_pe = ["10.52.4.0/26"]
   kv_pe        = ["10.52.5.0/28"]
   acr_pe       = ["10.52.5.16/28"]
 }
@@ -41,23 +41,14 @@ key_vault = {
   public_network_access_enabled = false
 }
 
-postgresql = {
-  version                       = "16"
-  sku_name                      = "GP_Standard_D2s_v3"
-  storage_mb                    = 65536
-  storage_tier                  = "P10"
+sqlserver = {
+  sku_name                      = "GP_Gen5_2"
+  max_size_gb                   = 512
   backup_retention_days         = 35
   geo_redundant_backup_enabled  = true
-  # Sponsorship sub westeurope initially rejected zones 1/2/3 for PG Flex on
-  # explicit pinning; auto-place succeeded in zone 1. Pin to zone 1 to match
-  # state (the only way to change zone is via standby_availability_zone
-  # exchange, which requires HA enabled — we keep HA disabled for the pilot).
-  # Flip back to ZoneRedundant once the sub gets multi-AZ capacity.
-  high_availability_mode        = "Disabled"
+  zone_redundant                = true
   administrator_login           = "korenetadmin"
   public_network_access_enabled = false
-  zone                          = "1"
-  standby_zone                  = ""
 }
 
 tags = {

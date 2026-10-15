@@ -1,6 +1,6 @@
-"""Append-only PostgreSQL persistence for lineage reports.
+"""Append-only SQL Server persistence for lineage reports.
 
-The store is optional: when ``KORENET_PG_CONNECTION_STRING`` is unset the
+The store is optional: when ``KORENET_SQL_CONNECTION_STRING`` is unset the
 service computes reports in-memory only. When enabled it creates the
 ``lineage`` schema and ``lineage_report`` table on start and appends each
 signed report with an idempotent ``ON CONFLICT DO NOTHING`` insert keyed on the
@@ -19,38 +19,16 @@ from .models import LineageReport
 _LOGGER = logging.getLogger("lin.persistence")
 
 try:  # pragma: no cover - import guard exercised only when SDK is absent
-    import asyncpg
+    from . import omega_sql as sql_driver
 
-    _ASYNCPG_AVAILABLE = True
+    _SQL_DRIVER_AVAILABLE = True
 except Exception:  # pragma: no cover
-    asyncpg = None  # type: ignore[assignment]
-    _ASYNCPG_AVAILABLE = False
+    sql_driver = None  # type: ignore[assignment]
+    _SQL_DRIVER_AVAILABLE = False
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS lineage;
+_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[lineage_lineage_report];'
 
-CREATE TABLE IF NOT EXISTS lineage.lineage_report (
-    correlation_id  UUID PRIMARY KEY,
-    generated_at    TIMESTAMPTZ NOT NULL,
-    asset_count     INTEGER NOT NULL,
-    edge_count      INTEGER NOT NULL,
-    orphan_count    INTEGER NOT NULL,
-    proposal_count  INTEGER NOT NULL,
-    report          JSONB NOT NULL,
-    lick_signature  JSONB
-);
-
-CREATE INDEX IF NOT EXISTS ix_lineage_report_generated_at
-    ON lineage.lineage_report (generated_at DESC);
-"""
-
-_INSERT = """
-INSERT INTO lineage.lineage_report (
-    correlation_id, generated_at, asset_count, edge_count,
-    orphan_count, proposal_count, report, lick_signature
-) VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, $8::jsonb)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.lineage_lineage_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.lineage_lineage_report (correlation_id, generated_at, asset_count, edge_count, orphan_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))'
 
 
 class ReportStore:
@@ -62,24 +40,27 @@ class ReportStore:
 
     @property
     def enabled(self) -> bool:
-        return self._settings.persistence_enabled and _ASYNCPG_AVAILABLE
+        return self._settings.persistence_enabled and _SQL_DRIVER_AVAILABLE
 
     async def start(self) -> None:
         if not self.enabled:
-            if self._settings.persistence_enabled and not _ASYNCPG_AVAILABLE:
-                _LOGGER.warning("asyncpg unavailable; persistence disabled")
+            if self._settings.persistence_enabled and not _SQL_DRIVER_AVAILABLE:
+                _LOGGER.warning("omega_sql unavailable; persistence disabled")
             return
         try:  # pragma: no cover - requires a live database
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
         except Exception as exc:  # pragma: no cover
+            if self._pool is not None:
+                await self._pool.close()
             _LOGGER.error("persistence start failed: %s", exc)
             self._pool = None
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -87,6 +68,7 @@ class ReportStore:
                 await self._pool.close()
             except Exception as exc:  # pragma: no cover
                 _LOGGER.warning("persistence stop failed: %s", exc)
+                raise
             self._pool = None
 
     async def save(self, report: LineageReport) -> bool:
@@ -115,6 +97,7 @@ class ReportStore:
         except Exception as exc:  # pragma: no cover
             _LOGGER.error("persistence save failed: %s", exc)
             return False
+            raise
 
 
 _STORE: Optional[ReportStore] = None

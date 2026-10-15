@@ -1,7 +1,8 @@
 """KoreTreasury event store, repository & event publishing (generic, reusable).
 
 Same substrate as the other sovereign-stack verticals. In-memory by default;
-PostgreSQL ``treasury_events`` when KORENET_PG_CONNECTION_STRING is present.
+SQL Server ``dbo.treasury_events`` when KORETREASURY_SQL_CONNECTION_STRING or
+KORENET_SQL_CONNECTION_STRING is present. Apply the versioned schema first.
 Optimistic concurrency on version; errors route to mapped korenet-*-errors
 topics. Every event is published to Service Bus (best-effort) and always logged
 as a canonical envelope on stdout (NO_EVENT_NO_ACTION).
@@ -14,6 +15,7 @@ import logging
 import os
 import sys
 import threading
+from contextlib import closing
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, List, Optional, Type, TypeVar
 
@@ -66,37 +68,52 @@ class EventStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._streams: Dict[str, List[DomainEvent]] = {}
-        self._pg_dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or None
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
+        self._sql_dsn = (
+            os.getenv("KORETREASURY_SQL_CONNECTION_STRING", "").strip()
+            or os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
+            or None
+        )
+        self._sql_ready = False
+        if self._sql_dsn:
+            self._init_sql()
 
-    def _init_pg(self) -> None:
+    def _connect_sql(self):
+        import pyodbc
+
+        return pyodbc.connect(self._sql_dsn, timeout=10, autocommit=False)
+
+    def _init_sql(self) -> None:
         try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute("""CREATE TABLE IF NOT EXISTS treasury_events (
-                           aggregate_id TEXT NOT NULL, version INTEGER NOT NULL,
-                           event_id TEXT NOT NULL, event_type TEXT NOT NULL,
-                           correlation_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL,
-                           envelope JSONB NOT NULL,
-                           PRIMARY KEY (aggregate_id, version))""")
-                conn.commit()
-            self._pg_ready = True
+            with closing(self._connect_sql()) as conn:
+                conn.execute("""SELECT TOP (0) aggregate_id, version, event_id, event_type,
+                    correlation_id, occurred_at, envelope FROM dbo.treasury_events""").fetchall()
+            self._sql_ready = True
         except Exception as exc:  # pragma: no cover - infra dependent
             emit_error(
-                "infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup"
+                "infrastructure", "SQL_INIT_FAILED", "SQL Server treasury schema is unavailable.", correlation_id="startup"
             )
             raise TreasuryError(
                 "configured treasury persistence is unavailable"
             ) from exc
+
+    def persistence_health(self, correlation_id: str) -> Dict[str, Any]:
+        if not self._sql_dsn:
+            return {"ready": True, "provider": "memory", "durability": "volatile"}
+        try:
+            with closing(self._connect_sql()) as conn:
+                conn.execute("SELECT TOP (0) envelope FROM dbo.treasury_events").fetchall()
+            return {"ready": True, "provider": "sqlserver", "durability": "persistent"}
+        except Exception:
+            emit_error("infrastructure", "SQL_READINESS_FAILED", "Treasury SQL readiness probe failed.", correlation_id=correlation_id)
+            return {"ready": False, "provider": "sqlserver", "reason": "SQL persistence unavailable"}
 
     def append(
         self, aggregate_id: str, expected_version: int, events: List[DomainEvent]
     ) -> None:
         if not events:
             return
+        if expected_version < 0 or any(event.aggregate_id != aggregate_id for event in events):
+            raise TreasuryError("Invalid treasury stream identity or expected version")
         with self._lock:
             stream = self.load(aggregate_id)
             if len(stream) != expected_version:
@@ -104,99 +121,105 @@ class EventStore:
                     f"stale version for {aggregate_id}: expected {expected_version}, "
                     f"store has {len(stream)}"
                 )
-            if self._pg_ready:
-                self._persist_pg(aggregate_id, expected_version, events)
+            if self._sql_ready:
+                self._persist_sql(aggregate_id, expected_version, events)
             stream.extend(events)
             self._streams[aggregate_id] = stream
 
     def load(self, aggregate_id: str) -> List[DomainEvent]:
         with self._lock:
-            if self._pg_ready:
-                return self._load_pg(aggregate_id)
+            if self._sql_ready:
+                return self._load_sql(aggregate_id)
             return list(self._streams.get(aggregate_id, []))
 
     def all_ids(self) -> List[str]:
         with self._lock:
-            if self._pg_ready:
-                return self._all_ids_pg()
+            if self._sql_ready:
+                return self._all_ids_sql()
             return list(self._streams.keys())
 
-    def _load_pg(self, aggregate_id: str) -> List[DomainEvent]:
+    def _load_sql(self, aggregate_id: str) -> List[DomainEvent]:
         try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
+            with closing(self._connect_sql()) as conn:
                 rows = conn.execute(
-                    """SELECT envelope FROM treasury_events
-                       WHERE aggregate_id = %s ORDER BY version""",
+                    """SELECT version, envelope FROM dbo.treasury_events
+                       WHERE aggregate_id = ? ORDER BY version""",
                     (aggregate_id,),
                 ).fetchall()
-            return [
-                event_from_envelope(
-                    row[0] if isinstance(row[0], dict) else json.loads(row[0])
-                )
-                for row in rows
-            ]
+            events = []
+            for version, envelope in rows:
+                if version != len(events) + 1:
+                    raise TreasuryError("Treasury event stream has a version gap")
+                event = event_from_envelope(json.loads(envelope))
+                if event.aggregate_id != aggregate_id:
+                    raise TreasuryError("Treasury event envelope belongs to another stream")
+                events.append(event)
+            return events
         except TreasuryError:
             raise
         except Exception as exc:  # pragma: no cover - infra dependent
             emit_error(
                 "infrastructure",
-                "PG_LOAD_FAILED",
-                str(exc),
+                "SQL_LOAD_FAILED",
+                "SQL Server treasury replay failed.",
                 correlation_id="treasury-read",
             )
             raise TreasuryError("failed to load treasury event stream") from exc
 
-    def _all_ids_pg(self) -> List[str]:
+    def _all_ids_sql(self) -> List[str]:
         try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
+            with closing(self._connect_sql()) as conn:
                 rows = conn.execute(
-                    "SELECT DISTINCT aggregate_id FROM treasury_events ORDER BY aggregate_id"
+                    "SELECT DISTINCT aggregate_id FROM dbo.treasury_events ORDER BY aggregate_id"
                 ).fetchall()
             return [str(row[0]) for row in rows]
         except Exception as exc:  # pragma: no cover - infra dependent
             emit_error(
                 "infrastructure",
-                "PG_LIST_FAILED",
-                str(exc),
+                "SQL_LIST_FAILED",
+                "SQL Server treasury stream listing failed.",
                 correlation_id="treasury-read",
             )
             raise TreasuryError("failed to list treasury event streams") from exc
 
-    def _persist_pg(
+    def _persist_sql(
         self, aggregate_id: str, base_version: int, events: List[DomainEvent]
     ) -> None:
         try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                for i, evt in enumerate(events):
-                    conn.execute(
-                        """INSERT INTO treasury_events (aggregate_id, version, event_id,
-                               event_type, correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                        (
-                            aggregate_id,
-                            base_version + i + 1,
-                            evt.event_id,
-                            evt.event_type,
-                            evt.correlation_id,
-                            evt.occurred_at,
-                            json.dumps(evt.envelope()),
-                        ),
-                    )
-                conn.commit()
+            with closing(self._connect_sql()) as conn:
+                with conn:
+                    conn.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;")
+                    current = conn.execute("""SELECT COUNT(*), COALESCE(MAX(version), 0)
+                        FROM dbo.treasury_events WITH (UPDLOCK, HOLDLOCK)
+                        WHERE aggregate_id = ?""", (aggregate_id,)).fetchone()
+                    if current[0] != base_version or current[1] != base_version:
+                        raise ConcurrencyError("SQL Server treasury stream version changed")
+                    for offset, evt in enumerate(events):
+                        conn.execute(
+                            """INSERT INTO dbo.treasury_events (aggregate_id, version, event_id,
+                                   event_type, correlation_id, occurred_at, envelope)
+                               VALUES (?,?,?,?,?,CAST(? AS datetimeoffset(7)),?)""",
+                            (
+                                aggregate_id,
+                                base_version + offset + 1,
+                                evt.event_id,
+                                evt.event_type,
+                                evt.correlation_id,
+                                evt.occurred_at.isoformat(),
+                                json.dumps(evt.envelope()),
+                            ),
+                        )
+        except ConcurrencyError:
+            emit_error("infrastructure", "SQL_CONCURRENCY_CONFLICT", "Treasury stream changed during append.", correlation_id=events[0].correlation_id)
+            raise
         except Exception as exc:  # pragma: no cover - infra dependent
             emit_error(
                 "infrastructure",
-                "PG_APPEND_FAILED",
-                str(exc),
+                "SQL_APPEND_FAILED",
+                "SQL Server treasury append failed; no events published.",
                 correlation_id=events[0].correlation_id,
             )
-            raise ConcurrencyError("failed to persist treasury events") from exc
+            raise TreasuryError("failed to persist treasury events") from exc
 
 
 class Repository:

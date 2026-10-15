@@ -177,9 +177,18 @@ if (args.Length >= 1 && args[0] == "--estate-sweep")
 var builder = Host.CreateApplicationBuilder(args);
 
 builder.Services.AddCommonFabric(builder.Configuration);
-builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
-builder.Services.AddSingleton<IBridgeEvidenceSource, CompositeBridgeEvidenceSource>();
-builder.Services.AddHostedService<RtnAgentService>();
+
+// RTN_ACK_WATCHER_ONLY=1 runs the acknowledgment watcher standalone
+// (SQL ack surfaces -> rtn.ack.* topics) without the full agent host —
+// used by the dedicated rtn-ack-watcher deployment.
+if (!string.Equals(Environment.GetEnvironmentVariable("RTN_ACK_WATCHER_ONLY"), "1",
+        StringComparison.Ordinal))
+{
+    builder.Services.AddSingleton<IPQKeyProvider, MlDsaProvider>();
+    builder.Services.AddSingleton<IBridgeEvidenceSource, CompositeBridgeEvidenceSource>();
+    builder.Services.AddHostedService<RtnAgentService>();
+}
+builder.Services.AddHostedService<RtnAckWatcherService>();
 builder.Logging.AddConsole();
 
 await builder.Build().RunAsync();

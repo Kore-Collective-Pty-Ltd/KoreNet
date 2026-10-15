@@ -1,4 +1,4 @@
-"""Searchable identifier persistence (UETR UUIDv4, ISIN, CUSIP, CINS) in korenet_persistence."""
+"""Searchable identifier persistence (UETR UUIDv4, ISIN, CUSIP, CINS) on Azure SQL."""
 
 from __future__ import annotations
 
@@ -9,7 +9,8 @@ import time
 from typing import Any, Callable
 
 from korenet_infrastructure.persistence.sync_ledger_schema import (
-    psycopg2_connect,
+    pyodbc_connect,
+    resolve_sql_connection_string,
     sync_ledger_database_name,
 )
 from korenet_infrastructure.uetr import canonical_uetr, is_canonical_uetr
@@ -24,54 +25,67 @@ _CINS_RE = re.compile(r"^[A-Z][A-Z0-9]{8}$")
 NCD_PORTAL_SERVICE = "ncd-portal"
 
 IDENTIFIER_SYNC_DDL = """
-CREATE TABLE IF NOT EXISTS identifier_sync_ledger (
-    id BIGSERIAL PRIMARY KEY,
-    service_name TEXT NOT NULL,
-    id_type TEXT NOT NULL
+IF OBJECT_ID(N'identifier_sync_ledger', N'U') IS NULL
+CREATE TABLE identifier_sync_ledger (
+    id BIGINT IDENTITY(1,1) PRIMARY KEY,
+    service_name NVARCHAR(256) NOT NULL,
+    id_type NVARCHAR(8) NOT NULL
         CHECK (id_type IN ('UETR', 'ISIN', 'CUSIP', 'CINS')),
-    identifier_value TEXT NOT NULL,
-    format_valid BOOLEAN NOT NULL DEFAULT TRUE,
-    searchable BOOLEAN NOT NULL DEFAULT TRUE,
-    sync_status TEXT NOT NULL DEFAULT 'SYNCED'
+    identifier_value NVARCHAR(256) NOT NULL,
+    format_valid BIT NOT NULL DEFAULT 1,
+    searchable BIT NOT NULL DEFAULT 1,
+    sync_status NVARCHAR(16) NOT NULL DEFAULT 'SYNCED'
         CHECK (sync_status IN ('SYNCED', 'PENDING', 'FAILED')),
-    ncd_id TEXT,
-    instrument_kore_id TEXT,
-    correlation_id TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    ncd_id NVARCHAR(256),
+    instrument_kore_id NVARCHAR(256),
+    correlation_id NVARCHAR(256),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
     UNIQUE (service_name, id_type, identifier_value)
 );
 
-CREATE INDEX IF NOT EXISTS idx_identifier_sync_type_value
-    ON identifier_sync_ledger (id_type, identifier_value);
-CREATE INDEX IF NOT EXISTS idx_identifier_sync_ncd
-    ON identifier_sync_ledger (ncd_id);
-CREATE INDEX IF NOT EXISTS idx_identifier_sync_kore_id
-    ON identifier_sync_ledger (instrument_kore_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_identifier_sync_type_value' AND object_id = OBJECT_ID(N'identifier_sync_ledger'))
+    CREATE INDEX idx_identifier_sync_type_value
+        ON identifier_sync_ledger (id_type, identifier_value);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_identifier_sync_ncd' AND object_id = OBJECT_ID(N'identifier_sync_ledger'))
+    CREATE INDEX idx_identifier_sync_ncd
+        ON identifier_sync_ledger (ncd_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_identifier_sync_kore_id' AND object_id = OBJECT_ID(N'identifier_sync_ledger'))
+    CREATE INDEX idx_identifier_sync_kore_id
+        ON identifier_sync_ledger (instrument_kore_id);
 
-CREATE INDEX IF NOT EXISTS idx_txn_uetr ON transactions (uetr);
+IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM sys.indexes WHERE name = N'idx_txn_uetr' AND object_id = OBJECT_ID(N'transactions')
+)
+    CREATE INDEX idx_txn_uetr ON transactions (uetr);
 """
 
 IDENTIFIER_SYNC_UPGRADE = """
-ALTER TABLE IF EXISTS transactions ADD COLUMN IF NOT EXISTS uetr TEXT;
-ALTER TABLE IF EXISTS identifier_sync_ledger ADD COLUMN IF NOT EXISTS ncd_id TEXT;
-ALTER TABLE IF EXISTS identifier_sync_ledger ADD COLUMN IF NOT EXISTS instrument_kore_id TEXT;
-ALTER TABLE IF EXISTS identifier_sync_ledger ADD COLUMN IF NOT EXISTS correlation_id TEXT;
+IF OBJECT_ID(N'transactions', N'U') IS NOT NULL AND COL_LENGTH('transactions', 'uetr') IS NULL
+    ALTER TABLE transactions ADD uetr NVARCHAR(256);
+IF OBJECT_ID(N'identifier_sync_ledger', N'U') IS NOT NULL AND COL_LENGTH('identifier_sync_ledger', 'ncd_id') IS NULL
+    ALTER TABLE identifier_sync_ledger ADD ncd_id NVARCHAR(256);
+IF OBJECT_ID(N'identifier_sync_ledger', N'U') IS NOT NULL AND COL_LENGTH('identifier_sync_ledger', 'instrument_kore_id') IS NULL
+    ALTER TABLE identifier_sync_ledger ADD instrument_kore_id NVARCHAR(256);
+IF OBJECT_ID(N'identifier_sync_ledger', N'U') IS NOT NULL AND COL_LENGTH('identifier_sync_ledger', 'correlation_id') IS NULL
+    ALTER TABLE identifier_sync_ledger ADD correlation_id NVARCHAR(256);
 """
 
 IDENTIFIER_SYNC_FULL_DDL = IDENTIFIER_SYNC_DDL + IDENTIFIER_SYNC_UPGRADE
 
 # Running the schema DDL above on every upsert is what caused the production
-# deadlock (40P01): the batch grabs AccessExclusiveLock on `transactions`
-# (ALTER TABLE ADD COLUMN / CREATE INDEX) and locks on `identifier_sync_ledger`
-# inside a single implicit transaction, so two concurrent NCD saves acquire the
-# two relations in opposite order and deadlock. The DDL is idempotent and only
-# needs to run once per process, not on the hot save path.
+# deadlock (error 1205): the batch grabs schema-modification locks on
+# `transactions` (ALTER TABLE ADD / CREATE INDEX) and locks on
+# `identifier_sync_ledger` inside a single implicit transaction, so two
+# concurrent NCD saves acquire the two relations in opposite order and
+# deadlock. The DDL is idempotent and only needs to run once per process, not
+# on the hot save path.
 _SCHEMA_LOCK = threading.Lock()
 _SCHEMA_READY = False
 
-# SQLSTATEs worth retrying: deadlock_detected / serialization_failure.
-_RETRYABLE_SQLSTATES = frozenset({"40P01", "40001"})
+# Retryable SQL Server errors: deadlock victim (1205) / serialization failure
+# (ODBC SQLSTATE 40001 surfaces for both on Azure SQL).
+_RETRYABLE_SQLSTATES = frozenset({"40001", "1205"})
 _MAX_DEADLOCK_RETRIES = 4
 
 
@@ -88,7 +102,12 @@ def _ensure_identifier_schema(cur) -> None:
 
 
 def _is_retryable_db_error(exc: Exception) -> bool:
-    return getattr(exc, "pgcode", None) in _RETRYABLE_SQLSTATES
+    # pyodbc surfaces the ODBC SQLSTATE in exc.args[0] (e.g. '40001') and the
+    # native error number (e.g. 1205) in the message text. Treat both signals.
+    sqlstate = str(exc.args[0]) if getattr(exc, "args", None) else ""
+    if sqlstate in _RETRYABLE_SQLSTATES:
+        return True
+    return "deadlock" in str(exc).lower() or "1205" in str(exc)
 
 
 def _clean(value: Any) -> str:
@@ -224,23 +243,38 @@ def upsert_identifier_sql(
     else:
         value = value.upper()
     return (
-        """INSERT INTO identifier_sync_ledger
-           (service_name, id_type, identifier_value, format_valid, searchable,
-            sync_status, ncd_id, instrument_kore_id, correlation_id, updated_at)
-           VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
-           ON CONFLICT (service_name, id_type, identifier_value) DO UPDATE SET
-             format_valid = EXCLUDED.format_valid,
-             searchable = EXCLUDED.searchable,
-             sync_status = EXCLUDED.sync_status,
-             ncd_id = COALESCE(NULLIF(EXCLUDED.ncd_id, ''), identifier_sync_ledger.ncd_id),
+        """MERGE identifier_sync_ledger WITH (HOLDLOCK) AS target
+           USING (SELECT ? AS service_name, ? AS id_type, ? AS identifier_value)
+               AS source
+              ON target.service_name = source.service_name
+             AND target.id_type = source.id_type
+             AND target.identifier_value = source.identifier_value
+           WHEN MATCHED THEN UPDATE SET
+             format_valid = ?,
+             searchable = ?,
+             sync_status = ?,
+             ncd_id = COALESCE(NULLIF(?, ''), target.ncd_id),
              instrument_kore_id = COALESCE(
-                 NULLIF(EXCLUDED.instrument_kore_id, ''), identifier_sync_ledger.instrument_kore_id
+                 NULLIF(?, ''), target.instrument_kore_id
              ),
              correlation_id = COALESCE(
-                 NULLIF(EXCLUDED.correlation_id, ''), identifier_sync_ledger.correlation_id
+                 NULLIF(?, ''), target.correlation_id
              ),
-             updated_at = NOW()""",
+             updated_at = SYSUTCDATETIME()
+           WHEN NOT MATCHED THEN INSERT
+             (service_name, id_type, identifier_value, format_valid, searchable,
+              sync_status, ncd_id, instrument_kore_id, correlation_id, updated_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME());""",
         (
+            service_name,
+            id_type,
+            value,
+            format_valid,
+            searchable,
+            sync_status,
+            ncd_id or None,
+            instrument_kore_id or None,
+            correlation_id or None,
             service_name,
             id_type,
             value,
@@ -275,14 +309,14 @@ def upsert_instrument_identifiers(
     / ``ValueError`` instead of silently returning. Non-strict mode stays
     best-effort for the bulk registry fan-out.
     """
-    conn_str = (conn_str or os.environ.get("KORENET_PG_CONNECTION_STRING", "")).strip()
+    conn_str = (conn_str or resolve_sql_connection_string()).strip()
     if not conn_str:
         if strict:
             raise IdentifierSearchabilityError(
                 "Searchable-identifier persistence unavailable: "
-                "KORENET_PG_CONNECTION_STRING is not configured"
+                "no SQL connection string is configured"
             )
-        return {"persisted": False, "reason": "KORENET_PG_CONNECTION_STRING missing"}
+        return {"persisted": False, "reason": "SQL connection string missing"}
 
     ncd_id = (instrument.get("ncd_id") or "").strip()
     kore_id = (instrument.get("instrument_kore_id") or "").strip()
@@ -326,7 +360,7 @@ def upsert_instrument_identifiers(
 
     last_exc: Exception | None = None
     for attempt in range(_MAX_DEADLOCK_RETRIES):
-        conn = psycopg2_connect(conn_str, database=sync_ledger_database_name())
+        conn = pyodbc_connect(conn_str, database=sync_ledger_database_name())
         try:
             conn.autocommit = True
             cur = conn.cursor()
@@ -355,8 +389,8 @@ def upsert_instrument_identifiers(
                     norm = value.lower() if id_type == "UETR" else value.upper()
                     cur.execute(
                         "SELECT searchable FROM identifier_sync_ledger "
-                        "WHERE service_name = %s AND id_type = %s "
-                        "AND identifier_value = %s",
+                        "WHERE service_name = ? AND id_type = ? "
+                        "AND identifier_value = ?",
                         (service_name, id_type, norm),
                     )
                     row = cur.fetchone()

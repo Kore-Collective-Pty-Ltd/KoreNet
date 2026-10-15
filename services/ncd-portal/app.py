@@ -2651,20 +2651,14 @@ os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
 def _pg_registry_enabled() -> bool:
-    """True when the shared Postgres dashboard DB is the registry source of truth.
-
-    Enabled whenever ``KORENET_PG_CONNECTION_STRING`` is configured, unless
-    explicitly disabled with ``KORENET_NCD_PG_REGISTRY=0``. When enabled, every
-    NCD pod reads/writes the single shared Postgres DB instead of its per-pod
-    PVC ``ncd_registry.json``.
-    """
+    """Compatibility name for the authoritative MSSQL registry selector."""
     from korenet_infrastructure.persistence import ncd_event_outbox
 
-    configured = os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() != "0" and bool(
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    )
+    configured = bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
+    if not configured and os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+        raise RuntimeError("NCD production registry requires authoritative MSSQL persistence")
     if ncd_event_outbox.enabled() and not configured:
-        raise RuntimeError("NCD outbox requires the authoritative PostgreSQL registry")
+        raise RuntimeError("NCD outbox requires the authoritative MSSQL registry")
     return configured
 
 
@@ -2681,6 +2675,8 @@ def _load_registry() -> list:
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             docs = ncd_dashboard_store.load_registry()
+            if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+                return docs
             # One-time safe cutover: if Postgres is empty but the legacy PVC
             # file still holds instruments, seed PG from the file so enabling
             # the shared DB can never present as data loss, regardless of
@@ -2746,12 +2742,16 @@ def _load_registry() -> list:
 def _persist_instrument_identifiers(instrument: dict) -> None:
     """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
 
-    Fail-closed: when the PG connection string is configured, any failure to
-    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
-    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
-    so this surfaces quickly instead of hanging the save.
+    Fail-closed: when the Azure SQL connection string is configured, any
+    failure to persist is raised, never silently swallowed (AGENTS.md: "Do not
+    silently suppress errors"). The pyodbc connect timeout bounds the wait so
+    this surfaces quickly instead of hanging the save.
     """
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+    if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+        return
+    if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+        raise RuntimeError("NCD identifier projection requires MSSQL persistence")
+    if not (os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip() or os.environ.get("SQL_CONNECTION_STRING", "").strip()):
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return

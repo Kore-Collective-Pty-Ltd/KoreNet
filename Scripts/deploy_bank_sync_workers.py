@@ -91,7 +91,7 @@ def worker_manifest(slug: str, meta: dict) -> dict:
                             {"name": "SERVICE_BUS_NAMESPACE_FQDN", "valueFrom":
                                 {"configMapKeyRef": {"name": "korenet-eventbus",
                                  "key": "namespaceFqdn", "optional": True}}},
-                            {"name": "KORENET_PG_CONNECTION_STRING", "valueFrom":
+                            {"name": "KORENET_SQL_CONNECTION_STRING", "valueFrom":
                                 {"secretKeyRef": {"name": "bank-ledger-sync-secrets",
                                  "key": "pgConnectionString", "optional": True}}},
                             {"name": "ICI_WEBHOOK_SECRET", "valueFrom":

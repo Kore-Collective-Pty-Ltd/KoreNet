@@ -1,79 +1,116 @@
-"""Postgres connection pool + schema for KoreNet Prime.
+"""SQL Server connection + schema for KoreNet Prime.
 
 Durable backend for the agent registry and the `agent`/`org` memory scopes. The
-pool activates only when ``KORENET_PG_CONNECTION_STRING`` is present (sourced
-from Key Vault via Workload Identity in-cluster — never inlined). When it is
-absent, ``get_pool()`` returns ``None`` and callers fall back to the in-memory
-backend, keeping the service runnable in local/dev.
+backend activates only when ``KORENET_SQL_CONNECTION_STRING`` (or
+``SQL_CONNECTION_STRING``) is present (sourced from Key Vault via Workload
+Identity in-cluster — never inlined). When it is absent, ``get_pool()`` returns
+``None`` and callers fall back to the in-memory backend, keeping the service
+runnable in local/dev.
 """
 
 from __future__ import annotations
 
 import os
 import threading
+from contextlib import contextmanager
 from typing import Any, Optional
 
-_PG_CONN = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
+_SQL_CONN = (
+    os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
+    or os.getenv("SQL_CONNECTION_STRING", "").strip()
+)
 
 _lock = threading.Lock()
 _pool: Optional[Any] = None
 _schema_ready = False
 
-_SCHEMA = """
-CREATE TABLE IF NOT EXISTS korenet_prime_agents (
-    agent_id      TEXT PRIMARY KEY,
-    display_name  TEXT NOT NULL,
-    capabilities  JSONB NOT NULL DEFAULT '[]'::jsonb,
-    tier          INTEGER NOT NULL DEFAULT 0,
-    registered_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at    TIMESTAMPTZ NOT NULL DEFAULT now()
-);
+_SCHEMA_STATEMENTS = (
+    """
+IF OBJECT_ID('dbo.korenet_prime_agents', 'U') IS NULL
+CREATE TABLE dbo.korenet_prime_agents (
+    agent_id      NVARCHAR(128) NOT NULL PRIMARY KEY,
+    display_name  NVARCHAR(256) NOT NULL,
+    capabilities  NVARCHAR(MAX) NOT NULL DEFAULT '[]',
+    tier          INT NOT NULL DEFAULT 0,
+    registered_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at    DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME()
+)
+""",
+    """
+IF OBJECT_ID('dbo.korenet_prime_memory', 'U') IS NULL
+CREATE TABLE dbo.korenet_prime_memory (
+    scope      NVARCHAR(64) NOT NULL,
+    mem_key    NVARCHAR(256) NOT NULL,
+    value      NVARCHAR(MAX) NOT NULL,
+    meta       NVARCHAR(MAX) NOT NULL DEFAULT '{}',
+    embedding  NVARCHAR(MAX) NULL,
+    expires_at DATETIME2(7) NULL,
+    updated_at DATETIME2(7) NOT NULL DEFAULT SYSUTCDATETIME(),
+    CONSTRAINT pk_korenet_prime_memory PRIMARY KEY (scope, mem_key)
+)
+""",
+    """
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'ix_korenet_prime_memory_scope'
+      AND object_id = OBJECT_ID('dbo.korenet_prime_memory')
+)
+CREATE INDEX ix_korenet_prime_memory_scope
+    ON dbo.korenet_prime_memory (scope)
+""",
+    """
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = 'ix_korenet_prime_memory_expires'
+      AND object_id = OBJECT_ID('dbo.korenet_prime_memory')
+)
+CREATE INDEX ix_korenet_prime_memory_expires
+    ON dbo.korenet_prime_memory (expires_at)
+""",
+)
 
-CREATE TABLE IF NOT EXISTS korenet_prime_memory (
-    scope      TEXT NOT NULL,
-    mem_key    TEXT NOT NULL,
-    value      JSONB NOT NULL,
-    meta       JSONB NOT NULL DEFAULT '{}'::jsonb,
-    embedding  JSONB,
-    expires_at TIMESTAMPTZ,
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    PRIMARY KEY (scope, mem_key)
-);
 
-CREATE INDEX IF NOT EXISTS ix_korenet_prime_memory_scope
-    ON korenet_prime_memory (scope);
-CREATE INDEX IF NOT EXISTS ix_korenet_prime_memory_expires
-    ON korenet_prime_memory (expires_at);
-"""
+class _Pool:
+    """Minimal connection-pool surface (``pool.connection()``) over pyodbc.
+
+    ODBC connection pooling is handled by the driver manager; each acquire
+    returns a fresh autocommit connection.
+    """
+
+    def __init__(self, dsn: str) -> None:
+        self._dsn = dsn
+
+    @contextmanager
+    def connection(self):
+        import pyodbc
+
+        conn = pyodbc.connect(self._dsn, autocommit=True)
+        try:
+            yield conn
+        finally:
+            conn.close()
 
 
 def is_configured() -> bool:
-    return bool(_PG_CONN)
+    return bool(_SQL_CONN)
 
 
 def get_pool() -> Optional[Any]:
-    """Return the lazily-initialised connection pool, or ``None`` if Postgres
-    is not configured. Ensures the schema exists on first use. ``psycopg_pool``
-    is imported lazily so the service runs without it when Postgres is unused."""
+    """Return the lazily-initialised connection pool, or ``None`` if SQL Server
+    is not configured. Ensures the schema exists on first use. ``pyodbc`` is
+    imported lazily so the service runs without it when SQL Server is unused."""
     global _pool, _schema_ready
-    if not _PG_CONN:
+    if not _SQL_CONN:
         return None
     if _pool is None:
         with _lock:
             if _pool is None:
-                from psycopg_pool import ConnectionPool
-
-                _pool = ConnectionPool(
-                    conninfo=_PG_CONN,
-                    min_size=1,
-                    max_size=int(os.getenv("KORENET_PG_MAX_POOL", "8")),
-                    open=True,
-                    kwargs={"autocommit": True},
-                )
+                _pool = _Pool(_SQL_CONN)
     if not _schema_ready:
         with _lock:
             if not _schema_ready:
                 with _pool.connection() as conn:
-                    conn.execute(_SCHEMA)
+                    for statement in _SCHEMA_STATEMENTS:
+                        conn.execute(statement)
                 _schema_ready = True
     return _pool

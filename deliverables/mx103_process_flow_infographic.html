@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KoreNet — MX 103 (pacs.008) Process Flow</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: #0b0f17;
+    color: #e6edf3;
+    padding: 40px 24px;
+  }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+
+  /* Header */
+  .header { text-align:center; margin-bottom: 36px; }
+  .badge {
+    display:inline-block; font-size:11px; letter-spacing:2px; font-weight:700;
+    color:#58d6ff; border:1px solid #1f6f8b; border-radius:20px;
+    padding:5px 16px; margin-bottom:14px; text-transform:uppercase;
+    background: rgba(88,214,255,.06);
+  }
+  h1 { font-size:34px; font-weight:800; letter-spacing:.5px; }
+  h1 span { color:#58d6ff; }
+  .sub { margin-top:10px; color:#8b98a9; font-size:14px; }
+  .sub b { color:#c9d6e3; }
+
+  /* Stats strip */
+  .stats {
+    display:grid; grid-template-columns: repeat(auto-fit, minmax(170px,1fr));
+    gap:12px; margin: 26px 0 38px;
+  }
+  .stat {
+    background:#111826; border:1px solid #1e2a3a; border-radius:12px;
+    padding:14px 16px; text-align:center;
+  }
+  .stat .v { font-size:20px; font-weight:800; color:#58d6ff; }
+  .stat .l { font-size:11px; color:#8b98a9; margin-top:4px; text-transform:uppercase; letter-spacing:1px; }
+
+  /* Flow */
+  .phase { margin-bottom: 8px; }
+  .phase-row {
+    display:flex; align-items:stretch; gap:0;
+  }
+  .phase-label {
+    flex:0 0 200px; display:flex; flex-direction:column; justify-content:center;
+    padding:14px 16px; border-radius:12px 0 0 12px;
+    border:1px solid #1e2a3a; border-right:none;
+  }
+  .phase-label .num {
+    font-size:11px; font-weight:700; letter-spacing:2px; opacity:.8;
+  }
+  .phase-label .name { font-size:15px; font-weight:800; margin-top:4px; }
+  .phase-label .steps-range { font-size:11px; margin-top:6px; opacity:.75; }
+  .phase-body {
+    flex:1; display:flex; flex-wrap:wrap; gap:8px; align-items:center;
+    background:#111826; border:1px solid #1e2a3a; border-left:none;
+    border-radius:0 12px 12px 0; padding:12px 14px;
+  }
+  .step {
+    background:#0d1420; border:1px solid #223047; border-radius:9px;
+    padding:8px 10px; font-size:11.5px; color:#c9d6e3;
+    display:flex; align-items:center; gap:7px; line-height:1.3;
+    flex:1 1 160px; max-width:230px;
+  }
+  .step .n {
+    flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:10px; font-weight:800; color:#0b0f17;
+  }
+  .step.gate { border-color:#8a5a1f; background:#1a1408; }
+  .step.gate .n { background:#f0a832 !important; }
+  .step.exec { border-color:#1f6f8b; background:#0a1a22; }
+  .step.exec .n { background:#58d6ff !important; }
+  .step.final { border-color:#2e7d4f; background:#0a1f14; }
+  .step.final .n { background:#4ade80 !important; }
+
+  .arrow {
+    text-align:center; color:#3b82f6; font-size:18px; line-height:1;
+    padding:4px 0 4px 100px;
+  }
+
+  /* Phase colors */
+  .p1 .phase-label { background:linear-gradient(135deg,#12233a,#0d1a2b); color:#7cc4ff; }
+  .p1 .n { background:#7cc4ff; }
+  .p2 .phase-label { background:linear-gradient(135deg,#1a2b4a,#121f36); color:#58d6ff; }
+  .p2 .n { background:#58d6ff; }
+  .p3 .phase-label { background:linear-gradient(135deg,#2b1a3a,#1d1228); color:#c39bff; }
+  .p3 .n { background:#c39bff; }
+  .p4 .phase-label { background:linear-gradient(135deg,#3a2412,#281a0d); color:#f0a832; }
+  .p4 .n { background:#f0a832; }
+  .p5 .phase-label { background:linear-gradient(135deg,#12332a,#0d241d); color:#4ade80; }
+  .p5 .n { background:#4ade80; }
+  .p6 .phase-label { background:linear-gradient(135deg,#3a1220,#280d18); color:#ff7c9d; }
+  .p6 .n { background:#ff7c9d; }
+  .p7 .phase-label { background:linear-gradient(135deg,#122b3a,#0d1e28); color:#5eead4; }
+  .p7 .n { background:#5eead4; }
+  .p8 .phase-label { background:linear-gradient(135deg,#243a12,#18280d); color:#a3e635; }
+  .p8 .n { background:#a3e635; }
+  .p9 .phase-label { background:linear-gradient(135deg,#0f3a2b,#0a281d); color:#4ade80; }
+  .p9 .n { background:#4ade80; }
+
+  /* Legend + footer */
+  .legend {
+    display:flex; flex-wrap:wrap; gap:18px; justify-content:center;
+    margin:34px 0 18px; font-size:12px; color:#8b98a9;
+  }
+  .legend .item { display:flex; align-items:center; gap:8px; }
+  .dot { width:12px; height:12px; border-radius:3px; }
+  .d-std { background:#223047; } .d-gate { background:#f0a832; }
+  .d-exec { background:#58d6ff; } .d-final{ background:#4ade80; }
+
+  .footer {
+    border-top:1px solid #1e2a3a; padding-top:18px; text-align:center;
+    font-size:11px; color:#5c6b7d; line-height:1.7;
+  }
+  .footer b { color:#8b98a9; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="badge">KoreNet Sovereign Stack &middot; ISO 20022</div>
+    <h1>MX 103 &mdash; <span>pacs.008</span> Single Customer Credit Transfer</h1>
+    <div class="sub">
+      End-to-end process flow &mdash; <b>GFO 36-step fail-gated execution</b> &middot;
+      T+0 OmniFinal-MX settlement &middot; LICK + UV signed &middot; no MT103 path
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">36</div><div class="l">GFO Steps</div></div>
+    <div class="stat"><div class="v">pacs.008.001.08</div><div class="l">Message Type</div></div>
+    <div class="stat"><div class="v">T+0</div><div class="l">Settlement</div></div>
+    <div class="stat"><div class="v">UUIDv4 UETR</div><div class="l">E2E Tracking</div></div>
+    <div class="stat"><div class="v">FAIL-CLOSED</div><div class="l">Every Gate</div></div>
+    <div class="stat"><div class="v">MT103</div><div class="l">Blocked by Policy</div></div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase p1">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 1</div>
+        <div class="name">Prefund &amp; Credentials</div>
+        <div class="steps-range">Steps 01&ndash;04</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">1</span>Source treasury prefund verified</div>
+        <div class="step"><span class="n">2</span>Standard settlement instructions (SSI) loaded</div>
+        <div class="step"><span class="n">3</span>Bank API credentials loaded (Key Vault)</div>
+        <div class="step"><span class="n">4</span>LICK master key loaded</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 2 -->
+  <div class="phase p2">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 2</div>
+        <div class="name">UETR &amp; Sync Gates</div>
+        <div class="steps-range">Steps 05&ndash;10</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">5</span>UETR UUIDv4 generated</div>
+        <div class="step"><span class="n">6</span>UETR search preflight completed</div>
+        <div class="step gate"><span class="n">7</span>UETR sync gate GREEN</div>
+        <div class="step gate"><span class="n">8</span>UV sync gate GREEN</div>
+        <div class="step gate"><span class="n">9</span>Rail sync gate GREEN</div>
+        <div class="step gate"><span class="n">10</span>Ledger sync gate GREEN</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 3 -->
+  <div class="phase p3">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 3</div>
+        <div class="name">Rail Health &amp; Policy</div>
+        <div class="steps-range">Steps 11&ndash;13</div>
+      </div>
+      <div class="phase-body">
+        <div class="step gate"><span class="n">11</span>Bank connector health GREEN</div>
+        <div class="step gate"><span class="n">12</span>pacs.008-only policy asserted</div>
+        <div class="step gate"><span class="n">13</span>MT103 policy block asserted</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 4 -->
+  <div class="phase p4">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 4</div>
+        <div class="name">Beneficiary &amp; Settlement Validation</div>
+        <div class="steps-range">Steps 14&ndash;17</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">14</span>Beneficiary identity validated</div>
+        <div class="step"><span class="n">15</span>Beneficiary SSI loaded</div>
+        <div class="step"><span class="n">16</span>Amount &amp; currency asserted</div>
+        <div class="step gate"><span class="n">17</span>T+0 settlement asserted</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 5 -->
+  <div class="phase p5">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 5</div>
+        <div class="name">Sovereign Stack Binding</div>
+        <div class="steps-range">Steps 18&ndash;21</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">18</span>OmniVision auth bound</div>
+        <div class="step"><span class="n">19</span>LICK + UV variants bound (8 &times; LICK / 8 &times; UV)</div>
+        <div class="step"><span class="n">20</span>pacs.008 payload built</div>
+        <div class="step exec"><span class="n">21</span>pacs.008 payload LICK-signed (HMAC-SHA256)</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 6 -->
+  <div class="phase p6">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 6</div>
+        <div class="name">Operator Approval Gate</div>
+        <div class="steps-range">Steps 22&ndash;24</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">22</span>Operator approval loaded</div>
+        <div class="step gate"><span class="n">23</span>Approval actor verified (required signer)</div>
+        <div class="step gate"><span class="n">24</span>Approval signature + scope + expiry verified</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 7 -->
+  <div class="phase p7">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 7</div>
+        <div class="name">Bank Execution</div>
+        <div class="steps-range">Steps 25&ndash;28</div>
+      </div>
+      <div class="phase-body">
+        <div class="step exec"><span class="n">25</span>Bank OAuth authenticated</div>
+        <div class="step exec"><span class="n">26</span>Payment submitted via bank connector</div>
+        <div class="step gate"><span class="n">27</span>Bank ACK received</div>
+        <div class="step gate"><span class="n">28</span>Bank reference received</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 8 -->
+  <div class="phase p8">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 8</div>
+        <div class="name">Ledger Anchor &amp; APO Visibility</div>
+        <div class="steps-range">Steps 29&ndash;35</div>
+      </div>
+      <div class="phase-body">
+        <div class="step"><span class="n">29</span>GFO trace written</div>
+        <div class="step gate"><span class="n">30</span>Core ledger visibility required</div>
+        <div class="step gate"><span class="n">31</span>Kore ledger anchor required</div>
+        <div class="step gate"><span class="n">32</span>APO visible</div>
+        <div class="step gate"><span class="n">33</span>APO dependable</div>
+        <div class="step gate"><span class="n">34</span>APO available</div>
+        <div class="step gate"><span class="n">35</span>APO spendable</div>
+      </div>
+    </div>
+  </div>
+  <div class="arrow">&#9660;</div>
+
+  <!-- PHASE 9 -->
+  <div class="phase p9">
+    <div class="phase-row">
+      <div class="phase-label">
+        <div class="num">PHASE 9</div>
+        <div class="name">OmniFinal-MX Completion</div>
+        <div class="steps-range">Step 36</div>
+      </div>
+      <div class="phase-body">
+        <div class="step final"><span class="n">36</span>OmniFinal-MX T+0 post-transfer completion state &mdash; SETTLED</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="item"><span class="dot d-std"></span> Standard step</div>
+    <div class="item"><span class="dot d-gate"></span> Fail-closed gate (any failure halts the flow)</div>
+    <div class="item"><span class="dot d-exec"></span> Signed / bank-side execution</div>
+    <div class="item"><span class="dot d-final"></span> Terminal settled state</div>
+  </div>
+
+  <div class="footer">
+    <b>KoreNet MX flow invariants:</b> pacs.008-only routing &middot; no MT103 path anywhere &middot;
+    every call LICK-signed (X-Kore-LICK-Signature / Timestamp / Nonce) &middot; correlationId-tagged &middot;
+    operator approval is a hard gate (actor + signature + scope + expiry) &middot;
+    no stubs, no local fallbacks, no simulated success &mdash; any missing prerequisite, credential,
+    health signal, ACK or response identifier fails closed.<br>
+    Source of truth: <b>GFO_36_STEPS</b> &mdash; Scripts/&lt;bank&gt;/execute_*_pacs008_* (Standard Bank / Citibank / Morgan Stanley rails)
+  </div>
+
+</div>
+</body>
+</html>

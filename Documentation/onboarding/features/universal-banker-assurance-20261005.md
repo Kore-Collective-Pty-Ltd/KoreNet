@@ -93,6 +93,8 @@ Do not recursively run all SQL files: `sql/tests` contains disposable test data,
 and `sql/rollback` contains guarded rollback. Rollback refuses populated tables;
 retain operational evidence and roll back application code instead once populated.
 The LocalDB tests do not constitute production migration or service E2E evidence.
+(Superseded 2026-10-12: the fixture now provisions a disposable Azure SQL (Basic)
+database with Entra token auth — see `Scripts/Test-UniversalBankerSql.ps1`.)
 
 ## MASTER QUANTUM SOVEREIGN GLOBAL AUDIT UNIVERSAL
 

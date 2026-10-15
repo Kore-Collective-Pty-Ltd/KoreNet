@@ -325,3 +325,20 @@ workOrderCloseout:
     shadow verification against live estate, WS-07 Npgsql package removal
     + PD-1 decommission close. Runtime/deployment evidence still required
     before any claim that PostgreSQL is out of production.
+
+# RESOLUTION (owner-directed, post-generation):
+# The pending architecture decision recorded above is RESOLVED. The owner
+# ordered the SQL cutover ("no Postgres allowed; migrate all to SQL").
+# Azure SQL (KoreNetProd, korenet-sql-san-prod.database.windows.net) is the
+# authoritative store for every domain listed in this register. The
+# postgresStack entries below are superseded: in-cluster manifests deleted,
+# Npgsql consumers retargeted to KoreDb/SqlServer providers, PG dialect
+# artifacts retired or ported to T-SQL. Rows retained as evidence of the
+# divergence state at generatedUtc; they no longer describe live wiring.
+# Residual Postgres: third-party engines with hard PG wire-protocol
+# requirements (Blockscout, eth2 slashing-protection) are governed
+# owner-decision exceptions, not application authority.
+resolution:
+  status: RESOLVED
+  authority: owner cutover order — Azure SQL KoreNetProd authoritative
+  disposition: postgresStack superseded; see WO-2026-1005 progress note and cutover runbooks

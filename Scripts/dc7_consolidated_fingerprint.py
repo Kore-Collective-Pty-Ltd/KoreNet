@@ -1,5 +1,12 @@
 """DC7 backup-and-fingerprint evidence for the consolidated migration.
 
+RETIRED (PostgreSQL): this script fingerprinted the pre-cutover PostgreSQL
+source estate for RB-PG-TO-SQL-MIGRATION-001. The cutover is complete and
+KoreNetProd (Azure SQL) is authoritative; the psycopg2 code below is retained
+for provenance only and must not be executed. The row-digest method is
+PostgreSQL-specific (md5 over the row's text cast) and has no SQL Server
+equivalent — a post-cutover fingerprint would need a new SQL Server tool.
+
 Produces deployments/sovereign_evidence/dc7-pg-backup-evidence-consolidated.json
 attesting:
   - Azure PostgreSQL managed backup posture (PITR coverage) at capture time
@@ -55,6 +62,11 @@ def fingerprint_table(cur, schema, table):
 
 
 def main():
+    raise RuntimeError(
+        "RETIRED: DC7 PostgreSQL fingerprint tool. The cutover is complete; "
+        "KoreNetProd (Azure SQL) is authoritative. This script is provenance "
+        "only and cannot run (no PostgreSQL source remains)."
+    )
     spec = json.load(open(SPEC))
     sources = []  # (db, schema, table)
     seen = set()

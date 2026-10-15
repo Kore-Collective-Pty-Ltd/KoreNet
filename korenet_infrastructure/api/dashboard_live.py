@@ -27,8 +27,15 @@ def _is_production() -> bool:
 
 
 def _persistence_ready() -> bool:
-    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
-        return True
+    try:
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            resolve_sql_connection_string,
+        )
+
+        if resolve_sql_connection_string():
+            return True
+    except Exception:  # noqa: BLE001 - fall through to dev-volatile check
+        pass
     if os.environ.get("KORENET_DEV_VOLATILE", "").lower() in ("1", "true", "yes"):
         return True
     return False
@@ -265,6 +272,189 @@ def _swift_status() -> Dict[str, Any]:
     }
 
 
+def _bank_records() -> List[Dict[str, Any]]:
+    records = _onboarding_manager().list_records()
+    if not isinstance(records, list):
+        raise ProductionLiveError("Bank onboarding source returned an invalid payload")
+    return [record for record in records if isinstance(record, dict)]
+
+
+def _public_bank_record(record: Dict[str, Any]) -> Dict[str, Any]:
+    return {
+        key: record.get(key)
+        for key in (
+            "onboarding_id",
+            "bank_name",
+            "bic",
+            "country_code",
+            "tier",
+            "status",
+            "phase",
+            "rail_types",
+            "started_at",
+            "completed_at",
+        )
+    }
+
+
+def _bank_rail_health() -> Dict[str, Any]:
+    health = _rail_dispatcher().health_check()
+    if not isinstance(health, dict):
+        raise ProductionLiveError("Bank rail dispatcher returned an invalid payload")
+    connectors = health.get("connectors")
+    if connectors is not None and not isinstance(connectors, dict):
+        raise ProductionLiveError("Bank rail connector health returned an invalid payload")
+    return health
+
+
+def _public_connector_health(connector: Dict[str, Any]) -> Dict[str, Any]:
+    connected = bool(connector.get("connected", False))
+    return {
+        "connected": connected,
+        "status": connector.get("status")
+        or connector.get("connectivity_status")
+        or ("CONNECTED" if connected else "DISCONNECTED"),
+    }
+
+
+def _bank_list() -> Dict[str, Any]:
+    banks = [_public_bank_record(record) for record in _bank_records()]
+    return {"banks": banks, "total": len(banks), "source": "bank-onboarding"}
+
+
+def _bank_detail(bic: str) -> Dict[str, Any]:
+    normalized_bic = bic.strip().upper()
+    if not re.fullmatch(r"[A-Z0-9]{8}(?:[A-Z0-9]{3})?", normalized_bic):
+        raise ProductionLiveError("Bank code must be an 8 or 11 character BIC")
+
+    record = next(
+        (
+            record
+            for record in _bank_records()
+            if str(record.get("bic", "")).upper() == normalized_bic
+        ),
+        None,
+    )
+    connectors = _bank_rail_health().get("connectors") or {}
+    connector = connectors.get(normalized_bic)
+    if record is None and connector is None:
+        return {
+            "bankCode": normalized_bic,
+            "found": False,
+            "state": "UNKNOWN",
+            "source": "bank-onboarding+rail-dispatcher",
+        }
+
+    return {
+        **(_public_bank_record(record) if record else {"bic": normalized_bic}),
+        "bankCode": normalized_bic,
+        "found": True,
+        "connectivity": _public_connector_health(connector)
+        if isinstance(connector, dict)
+        else {"connected": False, "status": "NOT_CONFIGURED"},
+        "source": "bank-onboarding+rail-dispatcher",
+    }
+
+
+def _bank_correspondents() -> Dict[str, Any]:
+    correspondents = [
+        _public_bank_record(record)
+        for record in _bank_records()
+        if "SWIFT_GPI" in (record.get("rail_types") or [])
+        and str(record.get("phase", "")).upper() == "PRODUCTION"
+        and str(record.get("status", "")).upper() in {"APPROVED", "COMPLETED"}
+    ]
+    return {
+        "correspondents": correspondents,
+        "total": len(correspondents),
+        "qualification": "SWIFT_GPI rail plus approved/completed production onboarding",
+        "source": "bank-onboarding",
+    }
+
+
+def _bank_onboarding_queue() -> Dict[str, Any]:
+    queue = [
+        _public_bank_record(record)
+        for record in _bank_records()
+        if str(record.get("status", "")).upper() not in {"COMPLETED", "REJECTED"}
+    ]
+    return {"queue": queue, "total": len(queue), "source": "bank-onboarding"}
+
+
+def _bank_connectivity_status() -> Dict[str, Any]:
+    records = _bank_records()
+    health = _bank_rail_health()
+    connectors = health.get("connectors") or {}
+    connector_rows = [
+        {
+            "bic": bic,
+            **_public_connector_health(connector),
+        }
+        for bic, connector in connectors.items()
+        if isinstance(connector, dict)
+    ]
+    connected_bics = {row["bic"] for row in connector_rows if row["connected"]}
+    swift_candidates = {
+        str(record.get("bic", "")).upper()
+        for record in records
+        if "SWIFT_GPI" in (record.get("rail_types") or [])
+    }
+    production_swift_bics = {
+        str(record.get("bic", "")).upper()
+        for record in records
+        if str(record.get("bic", "")).upper() in swift_candidates
+        and str(record.get("phase", "")).upper() == "PRODUCTION"
+        and str(record.get("status", "")).upper() in {"APPROVED", "COMPLETED"}
+    }
+    ready_swift_bics = sorted(production_swift_bics & connected_bics)
+    total = len(connector_rows)
+    connected = len(connected_bics)
+    if total == 0:
+        state = "NOT_CONFIGURED"
+    elif connected == total:
+        state = "READY"
+    elif connected > 0:
+        state = "DEGRADED"
+    else:
+        state = "UNAVAILABLE"
+
+    return {
+        "state": state,
+        "initialized": bool(health.get("initialized", False)),
+        "totalConnectors": total,
+        "connectedConnectors": connected,
+        "connectors": connector_rows,
+        "sovereignSwiftReadiness": {
+            "state": "READY" if ready_swift_bics else "NOT_READY",
+            "eligibleBics": sorted(swift_candidates),
+            "productionApprovedBics": sorted(production_swift_bics),
+            "connectedBics": ready_swift_bics,
+            "messageTransmissionAuthorizedByThisEndpoint": False,
+        },
+        "source": "bank-onboarding+rail-dispatcher",
+    }
+
+
+def _bank_nostro_coverage() -> Dict[str, Any]:
+    return {
+        "state": "UNKNOWN",
+        "coverage": [],
+        "total": 0,
+        "reason": "No evidence-backed nostro coverage source is configured for this route",
+    }
+
+
+def _bank_recent_transactions() -> Dict[str, Any]:
+    dashboard = _transaction_search().get_dashboard()
+    return {
+        "transactions": [],
+        "total": int(dashboard.get("total_records", 0) or 0),
+        "state": "SUMMARY_ONLY",
+        "reason": "The transaction search dashboard exposes aggregate counts only",
+        "source": "transaction-search",
+    }
+
+
 def _settlement_summary() -> Dict[str, Any]:
     ts = _transaction_search().get_dashboard()
     pm = _pm()
@@ -451,7 +641,7 @@ def live_readiness(service: str, domain: str) -> Dict[str, Any]:
             "ready": False,
             "service": service,
             "error": "PERSISTENCE_REQUIRED",
-            "detail": "KORENET_PG_CONNECTION_STRING required in production.",
+            "detail": "KORENET_SQL_CONNECTION_STRING required in production.",
         }
     try:
         _payment_monitor().get_dashboard()
@@ -530,6 +720,13 @@ for _domain in (
     _register(_domain, "status", lambda **_: {**_base_status(), "serviceState": "LIVE"})
     _register(_domain, "overview", lambda **_: _base_overview())
     _register(_domain, "metrics", lambda **_: _base_metrics())
+
+_register("bank-dashboard", "banks", lambda **_: _bank_list())
+_register("bank-dashboard", "correspondents", lambda **_: _bank_correspondents())
+_register("bank-dashboard", "onboarding/queue", lambda **_: _bank_onboarding_queue())
+_register("bank-dashboard", "connectivity/status", lambda **_: _bank_connectivity_status())
+_register("bank-dashboard", "nostro/coverage", lambda **_: _bank_nostro_coverage())
+_register("bank-dashboard", "transactions/recent", lambda **_: _bank_recent_transactions())
 
 _register("vault-dashboard", "status", lambda **_: _vault_status())
 _register("vault-dashboard", "overview", lambda **_: _vault_overview())
@@ -731,6 +928,8 @@ def live_payload(domain: str, route: str, **params: Any) -> Dict[str, Any]:
         return {"state": "LIVE"}
     if path == "readiness":
         return {}
+    if domain == "bank-dashboard" and path.startswith("banks/"):
+        return _bank_detail(path.split("/", 1)[1])
 
     handler = _ROUTE_HANDLERS.get((domain, path))
     if handler is None:

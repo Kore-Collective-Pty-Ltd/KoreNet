@@ -200,7 +200,7 @@ resources:
 
 
 
-  postgresql:
+  azureSql:
 
     requests:
 

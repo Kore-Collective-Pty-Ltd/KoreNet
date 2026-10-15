@@ -100,11 +100,19 @@ def _load_register() -> dict:
     def _merge(entries):
         for a in entries:
             if not a.get("id"):
+                if a.get("amendsAllocation") in merged and a.get("field"):
+                    merged[a["amendsAllocation"]][a["field"]] = a.get("value")
                 continue
             if a["id"] in merged:
                 merged[a["id"]].update(a)
             else:
                 merged[a["id"]] = dict(a)
+
+    def _merge_layer(doc):
+        # Field-level amendments (amendsAllocation/field/value) and
+        # entry-level allocations — latest layer wins.
+        _merge(doc.get("amendments", []))
+        _merge(doc.get("allocations", []) + doc.get("additions", []))
 
     merged = {a["id"]: a for a in reg.get("allocations", []) if a.get("id")}
 
@@ -137,7 +145,7 @@ def _load_register() -> dict:
             raise SystemExit(
                 f"FAIL-CLOSED: {amend_path.name} does not reference this register seal"
             )
-        _merge(amend.get("allocations", []))
+        _merge_layer(amend)
         reg.setdefault("appliedAmendments", {})[amend_path.name] = (
             amend.get("seal") or {}
         ).get("sha256")
