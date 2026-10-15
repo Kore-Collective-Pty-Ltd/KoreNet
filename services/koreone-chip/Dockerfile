@@ -5,8 +5,14 @@
 # Self-contained build context is this directory:
 #   az acr build --registry korenetsacr --image koreone-chip:TAG \
 #     --file Dockerfile services/koreone-chip
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 WORKDIR /app
+ADD https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb /tmp/packages-microsoft-prod.deb
+RUN dpkg -i /tmp/packages-microsoft-prod.deb \
+    && rm /tmp/packages-microsoft-prod.deb \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
+    && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 ARG CACHEBUST=0
