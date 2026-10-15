@@ -97,6 +97,15 @@ def normalize_dsn(dsn: str) -> str:
             "password",
         }:
             raise ValueError("SQL Server credentials must use Workload Identity")
+        if normalized_key in {
+            "trusted_connection",
+            "integrated security",
+        } and value.lower() in {
+            "yes",
+            "true",
+            "1",
+        }:
+            raise ValueError("Integrated SQL Server authentication is not permitted")
         if normalized_key in {"encrypt", "encryption"} and value.lower() in {
             "no",
             "false",
@@ -209,13 +218,10 @@ class EventStore:
 
     def _validate_schema(self) -> None:
         with closing(_connect(self._dsn)) as connection:
-            row = (
-                connection.cursor()
-                .execute("SELECT OBJECT_ID(N'dbo.chip_events', N'U')")
-                .fetchone()
+            connection.cursor().execute(
+                "SELECT TOP (0) aggregate_id, version, event_id, event_type, "
+                "correlation_id, occurred_at, envelope FROM dbo.chip_events"
             )
-            if row is None or row[0] is None:
-                raise RuntimeError("KoreOne Chip SQL schema migration V001 is required")
 
     def append(
         self, aggregate_id: str, expected_version: int, events: List[DomainEvent]
