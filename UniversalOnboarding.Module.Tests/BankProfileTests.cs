@@ -109,40 +109,43 @@ public class BankProfileTests : IDisposable
 
     // ---------- profile persistence ----------
 
-    [Fact]
+    [AzureSqlFact]
     public async Task UpsertProfile_PersistsAndIsIdempotent()
     {
         var id = await InitiateBankAsync();
+        await using var sql = await BankProfileSqlFixture.CreateAsync(await _db.Applications.AsNoTracking().SingleAsync(app => app.OnboardingId == id));
 
-        var created = await _svc.UpsertProfileAsync(id, ValidPayload(), "tester");
+        var created = await sql.Service.UpsertProfileAsync(id, ValidPayload(), "tester");
         created.Bic.Should().Be("PROVZAJJ");
         created.Regulator.Should().Be("SARB");
 
-        var fetched = await _svc.GetProfileAsync(id);
+        var fetched = await sql.Service.GetProfileAsync(id);
         fetched.Should().NotBeNull();
         fetched!.ProfileId.Should().Be(created.ProfileId);
         fetched.LicenceNumber.Should().Be("BANK-2024-001");
 
         // Second upsert updates in place — still one profile per onboarding.
-        var updated = await _svc.UpsertProfileAsync(id,
+        var updated = await sql.Service.UpsertProfileAsync(id,
             ValidPayload() with { Regulator = "SARB / PA" }, "tester");
         updated.ProfileId.Should().Be(created.ProfileId);
-        (await _db.Set<BankProfileEntity>().CountAsync(p => p.OnboardingId == id)).Should().Be(1);
+        (await sql.Db.Set<BankProfileEntity>().CountAsync(p => p.OnboardingId == id)).Should().Be(1);
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task UpsertProfile_RejectsInvalidBic()
     {
         var id = await InitiateBankAsync();
-        var act = () => _svc.UpsertProfileAsync(id, ValidPayload() with { Bic = "BAD" }, "tester");
+        await using var sql = await BankProfileSqlFixture.CreateAsync(await _db.Applications.AsNoTracking().SingleAsync(app => app.OnboardingId == id));
+        var act = () => sql.Service.UpsertProfileAsync(id, ValidPayload() with { Bic = "BAD" }, "tester");
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*bic*");
     }
 
-    [Fact]
+    [AzureSqlFact]
     public async Task UpsertProfile_RejectsMalformedLei()
     {
         var id = await InitiateBankAsync();
-        var act = () => _svc.UpsertProfileAsync(id,
+        await using var sql = await BankProfileSqlFixture.CreateAsync(await _db.Applications.AsNoTracking().SingleAsync(app => app.OnboardingId == id));
+        var act = () => sql.Service.UpsertProfileAsync(id,
             ValidPayload() with { Lei = "SHORT" }, "tester");
         await act.Should().ThrowAsync<ArgumentException>().WithMessage("*lei*");
     }

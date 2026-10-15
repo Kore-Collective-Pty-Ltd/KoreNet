@@ -1,3 +1,4 @@
+# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/bin/bash
 # KoreNet PostgreSQL Migration Rollback Script
 # Rolls back from Azure PostgreSQL to Kubernetes PostgreSQL

@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 """validate_migration.py — KoreNet PostgreSQL -> MSSQL migration validator.
 
+RETIRED (provenance): the cutover is complete — KoreNetProd (Azure SQL) is
+authoritative. Kept as evidence; the postgres engine path cannot run.
+
+
 Standard-library only. Runs with NO database drivers installed for
 --generate-sql / --dry-run / --compare (CSV) modes. Optional live mode
 (--live) tries psycopg / psycopg2 / pyodbc / pymssql via guarded imports

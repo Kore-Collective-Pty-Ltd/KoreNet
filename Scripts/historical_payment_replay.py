@@ -443,15 +443,21 @@ def execute_subset(
 def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
     """Populate a CRM enrichment table with discovered extras.
 
-    Uses CRM_DATABASE_URL or KORENET_CRM_PG_CONNECTION_STRING.
+    Uses CRM_DATABASE_URL or KORENET_SQL_CONNECTION_STRING_CRM.
     Table is created if missing.
     """
-    db_url = os.getenv("CRM_DATABASE_URL") or os.getenv("KORENET_CRM_PG_CONNECTION_STRING")
+    db_url = os.getenv("CRM_DATABASE_URL") or _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING_CRM")
     if not db_url:
         return {"status": "SKIPPED", "reason": "CRM DB URL not configured", "upserted": 0}
 
     try:
-        import psycopg
+        import sys as _sqle_sys, pathlib as _sqle_plib
+        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                              sql_errors as _sql_errors)  # noqa: E402
     except Exception:
         return {
             "status": "SKIPPED",
@@ -460,7 +466,7 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
         }
 
     upserted = 0
-    with psycopg.connect(db_url) as conn:
+    with _sql_connect(db_url) as conn:
         with conn.cursor() as cur:
             cur.execute(
                 """
@@ -478,9 +484,9 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
                     source_bank TEXT,
                     source_account TEXT,
                     status TEXT,
-                    artifact_timestamp TIMESTAMPTZ,
-                    metadata JSONB,
-                    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                    artifact_timestamp DATETIMEOFFSET,
+                    metadata NVARCHAR(MAX),
+                    updated_at DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME()
                 );
                 """
             )
@@ -496,7 +502,7 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
                         %(payment_id)s, %(transaction_id)s, %(kore_id)s, %(uetr)s, %(amount)s,
                         %(currency)s, %(rail)s, %(reference)s, %(beneficiary_name)s,
                         %(beneficiary_account)s, %(source_bank)s, %(source_account)s,
-                        %(status)s, %(artifact_timestamp)s, %(metadata)s::jsonb, NOW()
+                        %(status)s, %(artifact_timestamp)s, %(metadata)s, SYSUTCDATETIME()
                     )
                     ON CONFLICT (payment_id) DO UPDATE SET
                         transaction_id = EXCLUDED.transaction_id,
@@ -513,7 +519,7 @@ def populate_crm_enrichment(records: List[PaymentRecord]) -> Dict[str, Any]:
                         status = EXCLUDED.status,
                         artifact_timestamp = EXCLUDED.artifact_timestamp,
                         metadata = EXCLUDED.metadata,
-                        updated_at = NOW();
+                        updated_at = SYSUTCDATETIME();
                     """,
                     {
                         "payment_id": r.transaction_id or r.kore_id or r.uetr,

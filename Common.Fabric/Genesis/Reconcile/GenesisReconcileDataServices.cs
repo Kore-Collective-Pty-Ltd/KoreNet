@@ -181,7 +181,7 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 var transactions = new List<CoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = KoreDb.Sql(sql, dbContext.Database.IsSqlServer() ? "sqlserver" : "postgres", "korenet_fabric");
+                command.CommandText = KoreDb.Sql(sql, "sqlserver", "korenet_fabric");
                 foreach (var (name, value) in parameters)
                     command.AddParam(name, value);
 
@@ -448,7 +448,7 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 var transactions = new List<KoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = KoreDb.Sql(sql, dbContext.Database.IsSqlServer() ? "sqlserver" : "postgres", "korenet_fabric");
+                command.CommandText = KoreDb.Sql(sql, "sqlserver", "korenet_fabric");
                 foreach (var (name, value) in parameters)
                     command.AddParam(name, value);
 

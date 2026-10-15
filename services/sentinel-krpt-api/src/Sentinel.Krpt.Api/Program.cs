@@ -23,8 +23,8 @@ catch (ConfigValidationException ex)
 // Register services
 builder.Services.AddSingleton(sentinelConfig);
 builder.Services.AddSingleton<ISentinelConfigLoader, SentinelConfigLoader>();
-builder.Services.AddSingleton<IKrptIngestStore, PostgresKrptIngestStore>();
-builder.Services.AddSingleton<IEscalationCaseStore, PostgresEscalationCaseStore>();
+builder.Services.AddSingleton<IKrptIngestStore, SqlKrptIngestStore>();
+builder.Services.AddSingleton<IEscalationCaseStore, SqlEscalationCaseStore>();
 builder.Services.AddSingleton<IPdfGenerator, PdfGenerator>();
 builder.Services.AddSingleton<IEscalationStateMachine, EscalationStateMachine>();
 builder.Services.AddSingleton<IKrptTriggerAdapter, KrptTriggerAdapter>();

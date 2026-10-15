@@ -53,11 +53,10 @@ static bool HasDatabaseForGenesis(IConfiguration configuration) =>
     || HasConnection(configuration, "FabricDb")
     || HasConnection(configuration, "KoreNetDb")
     || HasConnection(configuration, "FabricSqlDb")
-    || HasConnection(configuration, "Postgres")
-    || !string.IsNullOrWhiteSpace(configuration.GetValue<string>("Data:PostgresConnectionString"))
+    || HasConnection(configuration, "FabricSqlDb")
     || !string.IsNullOrWhiteSpace(configuration["KORENET_SQL_CONNECTION_STRING"])
     || !string.IsNullOrWhiteSpace(configuration["AZURE_SQL_CONNECTION_STRING"])
-    || !string.IsNullOrWhiteSpace(configuration["POSTGRES_CONNECTION_STRING"]);
+    ;
 
 static bool HasConnection(IConfiguration configuration, string name) =>
     !string.IsNullOrWhiteSpace(configuration.GetConnectionString(name));

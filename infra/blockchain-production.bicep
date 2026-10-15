@@ -10,8 +10,8 @@ param environmentName string
 param location string = resourceGroup().location
 
 @secure()
-@description('PostgreSQL administrator password')
-param postgreSQLAdminPassword string
+@description('Azure SQL administrator password')
+param sqlAdminPassword string
 
 @secure()
 @description('Kubernetes service principal password')
@@ -27,7 +27,7 @@ var containerRegistryName = 'acr${resourcePrefix}${resourceToken}'
 var logAnalyticsName = 'la${resourcePrefix}${resourceToken}'
 var appInsightsName = 'ai${resourcePrefix}${resourceToken}'
 var managedIdentityName = 'id${resourcePrefix}${resourceToken}'
-var postgreSQLServerName = 'pg${resourcePrefix}${resourceToken}'
+var sqlServerName = 'sql${resourcePrefix}${resourceToken}'
 var redisCacheName = 'redis${resourcePrefix}${resourceToken}'
 var aksClusterName = 'aks${resourcePrefix}${resourceToken}'
 var bitcoinStorageName = 'st${resourcePrefix}${resourceToken}'
@@ -93,46 +93,38 @@ resource appInsights 'Microsoft.Insights/components@2020-02-02' = {
   }
 }
 
-// PostgreSQL Flexible Server (Production grade)
-resource postgreSQLServer 'Microsoft.DBforPostgreSQL/flexibleServers@2023-06-01-preview' = {
-  name: postgreSQLServerName
+// Azure SQL logical server (production grade)
+resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
+  name: sqlServerName
+  location: location
+  properties: {
+    administratorLogin: 'korenetadmin'
+    administratorLoginPassword: sqlAdminPassword
+    version: '12.0'
+    minimalTlsVersion: '1.2'
+    publicNetworkAccess: 'Enabled'
+  }
+}
+
+// Azure SQL Database for KoreNet (KoreNetProd consolidated authority)
+resource sqlDatabase 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
+  parent: sqlServer
+  name: 'KoreNetProd'
   location: location
   sku: {
-    name: 'Standard_D4s_v3'
+    name: 'GP_Gen5_4'
     tier: 'GeneralPurpose'
   }
   properties: {
-    administratorLogin: 'korenetadmin'
-    administratorLoginPassword: postgreSQLAdminPassword
-    storage: {
-      storageSizeGB: 1024
-      tier: 'P30'
-    }
-    backup: {
-      backupRetentionDays: 35
-      geoRedundantBackup: 'Enabled'
-    }
-    highAvailability: {
-      mode: 'ZoneRedundant'
-    }
-    version: '15'
-    availabilityZone: '1'
+    collation: 'SQL_Latin1_General_CP1_CI_AS'
+    maxSizeBytes: 1099511627776
+    zoneRedundant: true
   }
 }
 
-// PostgreSQL Database for KoreNet
-resource postgreSQLDatabase 'Microsoft.DBforPostgreSQL/flexibleServers/databases@2023-06-01-preview' = {
-  parent: postgreSQLServer
-  name: 'korenet'
-  properties: {
-    charset: 'utf8'
-    collation: 'en_US.utf8'
-  }
-}
-
-// PostgreSQL Firewall Rule for Azure Services
-resource postgreSQLFirewallRule 'Microsoft.DBforPostgreSQL/flexibleServers/firewallRules@2023-06-01-preview' = {
-  parent: postgreSQLServer
+// Azure SQL Firewall Rule for Azure Services
+resource sqlFirewallRule 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = {
+  parent: sqlServer
   name: 'AllowAzureServices'
   properties: {
     startIpAddress: '0.0.0.0'
@@ -293,7 +285,7 @@ resource databaseSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01' = {
   parent: keyVault
   name: 'database-url'
   properties: {
-    value: 'postgresql://${postgreSQLServer.properties.administratorLogin}:${postgreSQLAdminPassword}@${postgreSQLServer.properties.fullyQualifiedDomainName}:5432/${postgreSQLDatabase.name}?sslmode=require'
+    value: 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Initial Catalog=${sqlDatabase.name};User ID=${sqlServer.properties.administratorLogin};Password=${sqlAdminPassword};Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;'
   }
 }
 
@@ -325,7 +317,7 @@ resource bitcoinRpcPasswordSecret 'Microsoft.KeyVault/vaults/secrets@2023-07-01'
 output RESOURCE_GROUP_ID string = resourceGroup().id
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.properties.loginServer
 output AKS_CLUSTER_NAME string = aksCluster.name
-output DATABASE_SERVER_NAME string = postgreSQLServer.name
+output DATABASE_SERVER_NAME string = sqlServer.name
 output REDIS_CACHE_NAME string = redisCache.name
 output KEY_VAULT_NAME string = keyVault.name
 output MANAGED_IDENTITY_CLIENT_ID string = managedIdentity.properties.clientId

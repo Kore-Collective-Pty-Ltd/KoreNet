@@ -58,9 +58,10 @@ builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionS
 // pain.001/pacs.008 transmission remains separately gated by SWIFT_LIVE_OUTBOUND.
 builder.Services.Configure<SwiftConfirmationEscalationOptions>(
     builder.Configuration.GetSection(SwiftConfirmationEscalationOptions.SectionName));
-builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, PostgresCanonicalUnconfirmedPaymentReader>();
+builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, SqlCanonicalUnconfirmedPaymentReader>();
 builder.Services.AddScoped<IUnconfirmedConfirmationSource, CanonicalUnconfirmedConfirmationSource>();
 builder.Services.AddHostedService<SwiftConfirmationEscalationWorker>();
+builder.Services.AddHostedService<SwiftNoticeDispatchWorker>();
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {

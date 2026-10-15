@@ -3,6 +3,10 @@
 2500 BTC Transfer - Server-Side Execution
 Executes from within Kubernetes cluster using Fabric database
 """
+
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
+
 import hashlib
 import hmac
 import json

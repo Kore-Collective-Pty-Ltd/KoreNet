@@ -9,7 +9,7 @@ Records StagedTransactions and publishes royal.treasury.settled events.
 
 Idempotent via correlationId ROYAL-DRAGON-ALLOCATE-20260607.
 
-Requires KORENET_PG_PASS. Optional API publish via Key Vault JWT.
+Requires KORENET_SQL_PASSWORD. Optional API publish via Key Vault JWT.
 """
 from __future__ import annotations
 
@@ -23,7 +23,13 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s  %(levelname)-8s  %(message)s",
@@ -42,11 +48,11 @@ BTC_USD_RATE = Decimal("95000")
 ETH_USD_RATE = Decimal("3500")
 PER_VAULT_NOTIONAL = Decimal("7760000000")
 
-DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
-DB_PASS = os.getenv("KORENET_PG_PASS", "")
-DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
+DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
+DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")
+DB_PORT = int(os.getenv("KORENET_SQL_PORT", "5432"))
 
 ALLOCATIONS = [
     ("I", "Liquidity", "USD", SOURCE_USD, PER_VAULT_NOTIONAL),
@@ -75,7 +81,7 @@ def _q8(value: Decimal) -> Decimal:
 
 def _fetch_balance(cur, vault_id: str) -> tuple[Decimal, str]:
     cur.execute(
-        'SELECT "Balance", "Currency" FROM "Vaults" WHERE "Id" = %s',
+        'SELECT "Balance", "Currency" FROM "Vaults" WHERE "Id" = ?',
         (vault_id,),
     )
     row = cur.fetchone()
@@ -88,21 +94,21 @@ def _apply_balance(cur, vault_id: str, delta: Decimal, now: datetime) -> None:
     cur.execute(
         """
         UPDATE "Vaults"
-        SET "Balance" = "Balance" + %s,
-            "LastModified" = %s,
-            "WeeklyLimit" = GREATEST("WeeklyLimit", ABS("Balance" + %s) * 0.5),
-            "DailyLimit" = GREATEST("DailyLimit", ABS("Balance" + %s) * 0.1),
-            "PerTxLimit" = GREATEST("PerTxLimit", ABS("Balance" + %s) * 0.04)
-        WHERE "Id" = %s
+        SET "Balance" = "Balance" + ?,
+            "LastModified" = ?,
+            "WeeklyLimit" = GREATEST("WeeklyLimit", ABS("Balance" + ?) * 0.5),
+            "DailyLimit" = GREATEST("DailyLimit", ABS("Balance" + ?) * 0.1),
+            "PerTxLimit" = GREATEST("PerTxLimit", ABS("Balance" + ?) * 0.04)
+        WHERE "Id" = ?
         """,
         (float(delta), now, float(delta), float(delta), float(delta), vault_id),
     )
     cur.execute(
         """
         UPDATE "VaultBalances"
-        SET "AvailableBalance" = "AvailableBalance" + %s,
-            "UpdatedAt" = %s
-        WHERE "VaultId" = %s
+        SET "AvailableBalance" = "AvailableBalance" + ?,
+            "UpdatedAt" = ?
+        WHERE "VaultId" = ?
         """,
         (float(delta), now, vault_id),
     )
@@ -110,20 +116,20 @@ def _apply_balance(cur, vault_id: str, delta: Decimal, now: datetime) -> None:
         cur.execute(
             """
             UPDATE vaults
-            SET balance = balance + %s, last_modified = %s
-            WHERE id = %s
+            SET balance = balance + ?, last_modified = ?
+            WHERE id = ?
             """,
             (float(delta), now, vault_id),
         )
     except Exception as exc:
-        logger.warning("vaults table update skip %s: %s", vault_id, exc)
+        logger.warning("vaults table update skip ?: ?", vault_id, exc)
 
 
 def _already_allocated(cur) -> bool:
     cur.execute(
         """
         SELECT "Balance" FROM "Vaults"
-        WHERE "Id" = %s AND "Balance" > 0
+        WHERE "Id" = ? AND "Balance" > 0
         """,
         (_vault_id("I"),),
     )
@@ -231,7 +237,7 @@ def _publish_settled_event(
 
 def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
     if not DB_PASS and not dry_run:
-        raise SystemExit("KORENET_PG_PASS not set")
+        raise SystemExit("KORENET_SQL_PASSWORD not set")
 
     now = datetime.now(timezone.utc)
     report: dict[str, Any] = {
@@ -272,7 +278,7 @@ def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
         report["status"] = "dry_run"
         return report
 
-    conn = psycopg2.connect(
+    conn = _sql_connect(
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
@@ -352,7 +358,7 @@ def allocate(dry_run: bool = False, skip_api: bool = False) -> dict[str, Any]:
                     "Id", "VaultId", "Type", "Amount", "Currency",
                     "State", "PreparedAt", "PreparedBy", "MetadataJson"
                 )
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     tx_id,
@@ -444,7 +450,7 @@ if __name__ == "__main__":
         print(json.dumps(publish_events_only(), indent=2))
         sys.exit(0)
     if not dry and not DB_PASS:
-        logger.error("Set KORENET_PG_PASS before running")
+        logger.error("Set KORENET_SQL_PASSWORD before running")
         sys.exit(1)
     out = allocate(dry_run=dry, skip_api=skip_api)
     print(json.dumps(out, indent=2))

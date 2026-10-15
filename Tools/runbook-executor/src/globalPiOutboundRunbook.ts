@@ -20,7 +20,11 @@
 // never as settlement. creditFinal is always false: settlement is claimed
 // only by the ledger reconciler against real bank evidence.
 
-import fs from 'node:fs';
+import {
+  DEFAULT_API_JWT_SIGNING_KEY_FILE,
+  mintKoreNetApiServiceToken,
+  resolveApiServiceToken,
+} from './apiServiceAuth';
 
 export type GlobalPiOutboundSpec = {
   runbookId: string;
@@ -203,7 +207,7 @@ export type GlobalPiOutboundConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
-  jwtSecretFile: string;
+  jwtSigningKeyFile: string;
 };
 
 export type GlobalPiOutboundRequest = (
@@ -312,18 +316,20 @@ export function loadGlobalPiOutboundConfig(): GlobalPiOutboundConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
-    jwtSecretFile: process.env['GLOBALPI_JPM_JWT_SECRET_FILE']?.trim()
-      || '/mnt/runbook-executor-kv/KORENET_API_JWT_SECRET',
+    jwtSigningKeyFile: process.env['GLOBALPI_JPM_JWT_SIGNING_KEY_FILE']?.trim()
+      || process.env['GLOBALPI_JPM_JWT_SECRET_FILE']?.trim()
+      || DEFAULT_API_JWT_SIGNING_KEY_FILE,
   };
 }
 
+export function mintGlobalPiApiToken(secret: string, nowSeconds = Math.floor(Date.now() / 1000)): string {
+  return mintKoreNetApiServiceToken(secret, nowSeconds);
+}
+
 function resolveApiToken(config: GlobalPiOutboundConfig): string {
-  if (config.apiToken?.trim()) return config.apiToken.trim();
-  try {
-    return fs.readFileSync(config.jwtSecretFile, 'utf8').trim();
-  } catch (error) {
-    throw new Error(`GlobalPI outbound payment API token is unavailable: ${String(error)}`);
-  }
+  return resolveApiServiceToken(
+    config.apiToken, config.jwtSigningKeyFile, 'GlobalPI outbound payment API signing key',
+  );
 }
 
 function validateBaseUrl(config: GlobalPiOutboundConfig): URL {
@@ -490,7 +496,10 @@ export async function executeGlobalPiOutbound(
         beneficiaryBank: spec.beneficiaryBank,
         beneficiaryBic: spec.beneficiaryBic,
         beneficiaryAccountNumber,
-        amount: spec.amount,
+        // The bank API requires the decimal as a JSON number, not a quoted
+        // string. The spec value stays a string for round-trip validation;
+        // amountNumber is proven identical above, so no drift is possible.
+        amount: amountNumber,
         currency: spec.currency,
         rail: spec.rail,
         corridor: spec.corridor,
