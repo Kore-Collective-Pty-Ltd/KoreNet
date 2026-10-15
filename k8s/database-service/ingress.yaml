@@ -139,11 +139,11 @@ spec:
     ports:
     - protocol: TCP
       port: 6380
-  # Allow egress to Azure Database for PostgreSQL (managed; no in-cluster postgres pods)
+  # Allow egress to Azure SQL (managed; no in-cluster database pods)
   - to: []
     ports:
     - protocol: TCP
-      port: 5432
+      port: 1433
   # Allow egress to MongoDB
   - to:
     - podSelector:

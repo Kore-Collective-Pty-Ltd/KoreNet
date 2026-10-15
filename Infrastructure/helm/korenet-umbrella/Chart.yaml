@@ -1516,3 +1516,11 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/ethereum-beacon
   condition: ethereum-beacon.enabled
+- name: global-restriction-revocation
+  version: 7.7.7
+  repository: file://./charts/global-restriction-revocation
+  condition: global-restriction-revocation.enabled
+- name: native-chain-node
+  version: 7.7.7
+  repository: file://./charts/native-chain-node
+  condition: native-chain-node.enabled

@@ -17,7 +17,7 @@ CORRELATION = "4ae8e79d-cf28-443a-a7c6-180fb259d49d"
 def parameters():
     return {
         "tenantId": migration.TENANT_ID,
-        "expectedHost": "approved-test.postgres.database.azure.com",
+        "expectedHost": "approved-test.database.windows.net",
         "expectedDatabase": "koreid_test",
         "migrationHashes": {name: hashlib.sha256((ROOT / "Fabric.Data/Migrations" / name).read_bytes()).hexdigest() for name in migration.MIGRATIONS},
         "executionIntentObject": {
@@ -32,11 +32,11 @@ def dependencies():
     connection.__enter__.return_value = connection
     connection.autocommit = False
     cursor = connection.cursor.return_value.__enter__.return_value
-    cursor.fetchone.side_effect = [("koreid_test", True), (True, True, True, True)]
+    cursor.fetchone.side_effect = [("koreid_test",), (0,), (1, 1, 1, True)]
     connect = MagicMock(return_value=connection)
     authorize = MagicMock(return_value=True)
     snapshot = MagicMock(return_value={
-        "verified": True, "database": "koreid_test", "host": "approved-test.postgres.database.azure.com",
+        "verified": True, "database": "koreid_test", "host": "approved-test.database.windows.net",
         "correlationId": CORRELATION, "sha256": "a" * 64, "artifactUri": "test://snapshot",
     })
     return connection, cursor, {"connect": connect, "authorize": authorize, "snapshot": snapshot}
@@ -101,7 +101,7 @@ def test_bad_snapshot_rolls_back_before_ddl(snapshot_field, value):
 
 def test_postcondition_failure_rolls_back_without_receipt():
     connection, cursor, deps = dependencies()
-    cursor.fetchone.side_effect = [("koreid_test", True), (True, True, False, True)]
+    cursor.fetchone.side_effect = [("koreid_test",), (0,), (1, 1, False, True)]
     with pytest.raises(ValueError, match="postconditions"):
         migration.migrate({**parameters(), "execute": True}, CORRELATION, ROOT, **deps)
     assert not any("foundation_migration_receipts" in call.args[0] for call in cursor.execute.call_args_list)
@@ -133,40 +133,39 @@ def test_numeric_false_does_not_satisfy_financial_intent():
         migration.validate_plan(plan, ROOT)
 
 
-@pytest.mark.skipif(not os.environ.get("KOREID_MIGRATION_LOCAL_TEST_DSN"), reason="Requires a disposable loopback PostgreSQL fixture")
-def test_real_postgres_schema_receipt_and_ddl_rollback(tmp_path):
-    import psycopg2
-    from psycopg2.extensions import parse_dsn
+@pytest.mark.skipif(not os.environ.get("KOREID_MIGRATION_LOCAL_TEST_DSN"), reason="Requires a disposable loopback SQL Server fixture")
+def test_real_sqlserver_schema_receipt_and_ddl_rollback(tmp_path):
+    import pyodbc
 
     dsn = os.environ["KOREID_MIGRATION_LOCAL_TEST_DSN"]
-    settings = parse_dsn(dsn)
-    assert settings["host"] == "127.0.0.1"
-    assert settings["dbname"] == "koreid_migration_test"
+    assert "koreid_migration_test" in dsn
     plan = {**parameters(), "execute": True, "expectedDatabase": "koreid_migration_test"}
     _, _, deps = dependencies()
-    deps["connect"] = lambda _host, _database: psycopg2.connect(dsn)
+    deps["connect"] = lambda _host, _database: pyodbc.connect(dsn, autocommit=False)
     deps["snapshot"].return_value["database"] = "koreid_migration_test"
     correlation = str(uuid4())
     deps["snapshot"].return_value["correlationId"] = correlation
     result = migration.migrate(plan, correlation, ROOT, **deps)
     assert result["status"] == "COMPLETED"
-    with psycopg2.connect(dsn) as connection, connection.cursor() as cursor:
-        cursor.execute("SELECT receipt ->> 'status' FROM koreid.foundation_migration_receipts WHERE correlation_id = %s", (correlation,))
+    verifier = pyodbc.connect(dsn, autocommit=True)
+    with verifier.cursor() as cursor:
+        cursor.execute("SELECT JSON_VALUE(receipt, '$.status') FROM koreid.foundation_migration_receipts WHERE correlation_id = ?", (correlation,))
         assert cursor.fetchone() == ("COMPLETED",)
     migration_dir = tmp_path / "Fabric.Data/Migrations"
     migration_dir.mkdir(parents=True)
     for name in migration.MIGRATIONS:
         contents = (ROOT / "Fabric.Data/Migrations" / name).read_bytes()
         if name == migration.MIGRATIONS[-1]:
-            contents += b"\nCREATE TABLE koreid.rollback_probe (id integer); SELECT 1 / 0;\n"
+            contents += b"\nCREATE TABLE koreid.rollback_probe (id int); SELECT 1 / 0;\n"
         (migration_dir / name).write_bytes(contents)
         plan["migrationHashes"][name] = hashlib.sha256(contents).hexdigest()
     failed_correlation = str(uuid4())
     deps["snapshot"].return_value["correlationId"] = failed_correlation
-    with pytest.raises(psycopg2.errors.DivisionByZero):
+    with pytest.raises(pyodbc.Error):
         migration.migrate(plan, failed_correlation, tmp_path, **deps)
-    with psycopg2.connect(dsn) as connection, connection.cursor() as cursor:
-        cursor.execute("SELECT to_regclass('koreid.rollback_probe')")
+    with verifier.cursor() as cursor:
+        cursor.execute("SELECT OBJECT_ID(N'koreid.rollback_probe', 'U')")
         assert cursor.fetchone() == (None,)
-        cursor.execute("SELECT count(*) FROM koreid.foundation_migration_receipts WHERE correlation_id = %s", (failed_correlation,))
+        cursor.execute("SELECT count(*) FROM koreid.foundation_migration_receipts WHERE correlation_id = ?", (failed_correlation,))
         assert cursor.fetchone() == (0,)
+    verifier.close()

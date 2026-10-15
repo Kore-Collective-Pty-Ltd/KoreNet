@@ -52,7 +52,7 @@ spec:
 
                       name: korenet-secrets
 
-                      key: postgres-connection-string
+                      key: sql-connection-string
 
                 - name: Banking__Escrow__AutoReleaseEnabled
 

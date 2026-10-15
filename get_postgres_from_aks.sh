@@ -1,4 +1,7 @@
 #!/bin/bash
+# RETIRED (PostgreSQL): pre-consolidation ops tool. KoreNetProd (Azure SQL) is authoritative.
+echo "RETIRED: PostgreSQL-era tool - provenance only, cannot run." >&2
+exit 1
 set -e
 
 echo "=== Getting PostgreSQL Credentials from AKS Cluster ==="

@@ -386,7 +386,7 @@ namespace KoreNet.API.Controllers
                     FROM crm_entities
                     WHERE (@segment IS NULL OR segment = @segment)
                     GROUP BY segment, status, country
-                    ORDER BY total_volume DESC NULLS LAST
+                    ORDER BY total_volume DESC
                     """;
 
                 var rows = await conn.QueryAsync(sql, new { segment = (object?)segment ?? DBNull.Value }, commandTimeout: 30);
@@ -411,13 +411,13 @@ namespace KoreNet.API.Controllers
             // overdraft_facilities, ncd_instruments, crm_entities), which live in
             // korenet_crm - not the korenet_fabric database the generic default resolves to.
             var cs = _config["ConnectionStrings:Crm"]
-                ?? Environment.GetEnvironmentVariable("KORENET_CRM_PG_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
                 ?? _config.GetConnectionString("Default")
                 ?? _config["ConnectionStrings:Default"]
                 ?? Environment.GetEnvironmentVariable("DATABASE_URL");
 
             if (string.IsNullOrEmpty(cs))
-                throw new InvalidOperationException("PostgreSQL connection string not configured");
+                throw new InvalidOperationException("Azure SQL connection string not configured");
 
             return KoreDb.CreateResolved(cs);
         }

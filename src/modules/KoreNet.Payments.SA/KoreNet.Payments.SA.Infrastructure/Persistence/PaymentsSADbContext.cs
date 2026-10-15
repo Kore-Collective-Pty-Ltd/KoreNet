@@ -28,7 +28,7 @@ public sealed class PaymentsSADbContext : DbContext
         modelBuilder.HasDefaultSchema("payments_sa");
 
         modelBuilder.ApplyConfiguration(new TransactionConfiguration());
-        modelBuilder.ApplyConfiguration(new ClearingConfirmationConfiguration(Database.IsSqlServer()));
+        modelBuilder.ApplyConfiguration(new ClearingConfirmationConfiguration());
         modelBuilder.ApplyConfiguration(new ComplianceEventConfiguration());
         modelBuilder.ApplyConfiguration(new VisibilityStateLogConfiguration());
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());

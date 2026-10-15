@@ -60,9 +60,8 @@ var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
     ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<FXDbContext>(options =>
-    options.UseKoreDb(fxConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx"), sqlserver: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
+    options.UseKoreDb(fxConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
 
 // FX service routes its money-movement (conversion execution) through Fabric — module isolation.
 builder.Services.AddScoped<IFXService, FXService>();

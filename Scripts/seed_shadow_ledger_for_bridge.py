@@ -25,18 +25,24 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 import requests
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 EVIDENCE_ROOT = REPO_ROOT / "deployments" / "sovereign_evidence"
 
 DEFAULT_API_BASE = os.getenv("KORENET_API_BASE", "http://127.0.0.1:8080").rstrip("/")
-DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
-DB_PASS = os.getenv("KORENET_PG_PASS", "")
-DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
+DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
+DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")
+DB_PORT = int(os.getenv("KORENET_SQL_PORT", "5432"))
 
 # Mirrors Scripts/run_sovereign_stack_global_activations.py::_vault_id + common aliases
 STANDARD_CORRIDOR_KORE_IDS: Tuple[str, ...] = (
@@ -153,11 +159,11 @@ def seed_via_api(
 
 def verify_shadow_in_db(kore_ids: Iterable[str]) -> Dict[str, Any]:
     if not DB_PASS:
-        return {"ok": False, "error": "KORENET_PG_PASS not set"}
+        return {"ok": False, "error": "KORENET_SQL_PASSWORD not set"}
     ids = list(kore_ids)
     if not ids:
         return {"ok": True, "present": [], "missing": []}
-    conn = psycopg2.connect(
+    conn = _sql_connect(
         host=DB_HOST, dbname=DB_NAME, user=DB_USER, password=DB_PASS, port=DB_PORT, sslmode="require"
     )
     try:
@@ -166,7 +172,7 @@ def verify_shadow_in_db(kore_ids: Iterable[str]) -> Dict[str, Any]:
                 """
                 SELECT "KoreId", "EntryId", "VaultId", "CreatedAt"
                 FROM "ShadowLedgerEntries"
-                WHERE "KoreId" = ANY(%s)
+                WHERE "KoreId" = ANY(?)
                 ORDER BY "KoreId", "CreatedAt" DESC
                 """,
                 (ids,),
@@ -198,17 +204,17 @@ def seed_via_db(
     dry_run: bool = False,
 ) -> Dict[str, Any]:
     if not DB_PASS:
-        return {"ok": False, "error": "KORENET_PG_PASS not set", "koreId": kore_id}
+        return {"ok": False, "error": "KORENET_SQL_PASSWORD not set", "koreId": kore_id}
     if dry_run:
         return {"ok": True, "dryRun": True, "wouldCreate": True, "koreId": kore_id, "entryId": entry_id}
 
-    conn = psycopg2.connect(
+    conn = _sql_connect(
         host=DB_HOST, dbname=DB_NAME, user=DB_USER, password=DB_PASS, port=DB_PORT, sslmode="require"
     )
     try:
         with conn.cursor() as cur:
             cur.execute(
-                'SELECT "EntryId" FROM "ShadowLedgerEntries" WHERE "KoreId" = %s ORDER BY "CreatedAt" DESC LIMIT 1',
+                'SELECT TOP 1 "EntryId" FROM "ShadowLedgerEntries" WHERE "KoreId" = ? ORDER BY "CreatedAt" DESC ',
                 (kore_id,),
             )
             row = cur.fetchone()
@@ -216,7 +222,7 @@ def seed_via_db(
                 return {"ok": True, "created": False, "entryId": row[0], "koreId": kore_id}
 
             cur.execute(
-                'SELECT "EntryHash" FROM "ShadowLedgerEntries" WHERE "KoreId" = %s ORDER BY "CreatedAt" DESC LIMIT 1',
+                'SELECT TOP 1 "EntryHash" FROM "ShadowLedgerEntries" WHERE "KoreId" = ? ORDER BY "CreatedAt" DESC ',
                 (kore_id,),
             )
             prev = cur.fetchone()
@@ -228,7 +234,7 @@ def seed_via_db(
                 INSERT INTO "ShadowLedgerEntries"
                 ("EntryId","KoreId","VaultId","EntryType","Amount","Currency","Direction",
                  "CreatedAt","PreviousEntryHash","EntryHash","BalanceAfter")
-                VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?)
                 ON CONFLICT ("EntryId") DO NOTHING
                 """,
                 (
@@ -411,7 +417,7 @@ def main() -> int:
         api_base=api_base,
     )
     if not result.get("ok") and not args.bearer and not args.db_only:
-        result["hint"] = "Set KORENET_BEARER or use --db-only with KORENET_PG_PASS"
+        result["hint"] = "Set KORENET_BEARER or use --db-only with KORENET_SQL_PASSWORD"
 
     if DB_PASS and not args.dry_run and result.get("ok"):
         result["verification"] = verify_shadow_in_db([args.kore_id.strip()])

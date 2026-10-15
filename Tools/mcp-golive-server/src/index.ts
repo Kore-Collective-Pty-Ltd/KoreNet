@@ -746,8 +746,6 @@ function createMcpServer(): McpServer {
           rollbackImage = baseline[0].image;
         }
         const parameters = {
-          service,
-          namespace: ns,
           image,
           ...(registered.migrationSha256 ? {
             migrationSha256: [...registered.migrationSha256],
@@ -768,14 +766,16 @@ function createMcpServer(): McpServer {
         const proposal = {
           runbookId,
           action: 'deployment.rollout',
+          executable: true,
           parameters,
           confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
           executor: 'runbook-executor',
           note:
             'This is a PROPOSAL only. mcp-golive-server does not execute rollouts. ' +
-            'Supply the confirmationPhrase to the runbook-executor to run it. The runbook ' +
-            'sets the image, watches rollout for healthTimeoutSeconds, and auto-rolls-back ' +
-            'to the previous ready ReplicaSet if the readiness gate is not met.',
+            'Fill parameters.rollbackImage with the digest currently attested by a Ready pod, ' +
+            'sign an approval envelope over the exact final parameters, then supply the ' +
+            'confirmationPhrase to the runbook-executor. The runbook sets the image, watches ' +
+            'rollout for healthTimeoutSeconds, and auto-rolls-back on readiness failure.',
           correlationId,
         };
         const lick = lickSign(JSON.stringify(proposal));

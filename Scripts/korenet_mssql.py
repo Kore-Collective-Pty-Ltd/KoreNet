@@ -76,7 +76,7 @@ def connect(autocommit: bool = False):
 @contextlib.contextmanager
 def transaction(conn):
     """Yield a cursor inside a commit/rollback boundary (pyodbc has no
-    context-manager transactions like psycopg2)."""
+    context-manager transactions)."""
     cur = conn.cursor()
     try:
         yield cur

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import uuid
 from contextlib import asynccontextmanager
@@ -20,8 +21,10 @@ from korenet_infrastructure.orchestration.globalpipelines_orchestrator import (
 )
 from korenet_infrastructure.orchestration.globalpipelines_state_store import (
     AzureManagedPipelineStateStore,
+    _resolve_sql_dsn,
 )
 
+logger = logging.getLogger(__name__)
 orchestrator = GlobalPipelinesOrchestrator()
 state_store: AzureManagedPipelineStateStore | None = None
 startup_error: str | None = None
@@ -40,40 +43,61 @@ KOREBANK_RELEASE = Path(
 
 
 async def _initialize_and_run() -> None:
+    """Supervised startup: init the state store, then run the orchestrator.
+
+    A transient store-init failure or a raised orchestrator cycle must not
+    brick the pod — /readyz 503s forever otherwise. Report the error, back
+    off, and retry. Only a clean run() exit (stop()) or cancellation ends
+    the loop.
+    """
     global state_store, startup_error
-    candidate_store: AzureManagedPipelineStateStore | None = None
-    try:
-        sql_connection_string = os.environ.get(
-            "KORENET_SQL_CONNECTION_STRING", ""
-        ).strip()
-        redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
-        if sql_connection_string and redis_url:
-            candidate_store = AzureManagedPipelineStateStore(
-                sql_connection_string,
-                redis_url,
-                cache_ttl_seconds=int(
-                    os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
-                ),
+    while True:
+        candidate_store: AzureManagedPipelineStateStore | None = None
+        try:
+            sql_dsn = _resolve_sql_dsn()
+            redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
+            if sql_dsn and redis_url and state_store is None:
+                candidate_store = AzureManagedPipelineStateStore(
+                    sql_dsn,
+                    redis_url,
+                    cache_ttl_seconds=int(
+                        os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
+                    ),
+                )
+                timeout_seconds = float(
+                    os.environ.get("GLOBALPIPELINES_STARTUP_TIMEOUT_SECONDS", "30")
+                )
+                await asyncio.wait_for(
+                    candidate_store.initialize(), timeout=timeout_seconds
+                )
+                state_store = candidate_store
+                orchestrator.set_state_store(candidate_store)
+            startup_error = None
+            if _core_cycles_enabled():
+                await orchestrator.run()
+            else:
+                await orchestrator.run_shadow()
+            return  # clean exit — orchestrator.stop() was called
+        except asyncio.CancelledError:
+            raise
+        except Exception as exc:
+            startup_error = f"{type(exc).__name__}: {exc}"
+            logger.error(
+                "[globalpipelines] orchestrator failed, retrying in 30s: %s",
+                startup_error,
             )
-            timeout_seconds = float(
-                os.environ.get("GLOBALPIPELINES_STARTUP_TIMEOUT_SECONDS", "30")
-            )
-            await asyncio.wait_for(
-                candidate_store.initialize(), timeout=timeout_seconds
-            )
-            state_store = candidate_store
-            orchestrator.set_state_store(candidate_store)
-        if _core_cycles_enabled():
-            await orchestrator.run()
-        else:
-            await orchestrator.run_shadow()
-    except asyncio.CancelledError:
-        raise
-    except Exception as exc:
-        startup_error = f"{type(exc).__name__}: {exc}"
-        await orchestrator.report_runtime_error(startup_error, str(uuid.uuid4()))
-        if candidate_store is not None and state_store is not candidate_store:
-            await candidate_store.close()
+            try:
+                await orchestrator.report_runtime_error(
+                    startup_error, str(uuid.uuid4())
+                )
+            except Exception:
+                logger.exception("[globalpipelines] error-report failed")
+            if candidate_store is not None and state_store is not candidate_store:
+                try:
+                    await candidate_store.close()
+                except Exception:
+                    pass
+            await asyncio.sleep(30)
 
 
 def _validate_runtime_config() -> None:
@@ -86,7 +110,7 @@ def _validate_runtime_config() -> None:
         missing.append("SERVICE_BUS_NAMESPACE_FQDN")
     if not os.environ.get("TEAMS_WEBHOOK_URL", "").strip():
         missing.append("TEAMS_WEBHOOK_URL")
-    if not os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
+    if not _resolve_sql_dsn():
         missing.append("KORENET_SQL_CONNECTION_STRING")
     if not os.environ.get("KORENET_REDIS_URL", "").strip():
         missing.append("KORENET_REDIS_URL")
@@ -155,7 +179,7 @@ async def readiness() -> JSONResponse:
         if result.get("status") in {"ERROR", "WARN", "SKIPPED"}
     ]
     storage_ready = state_store is not None or not (
-        os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+        _resolve_sql_dsn()
         and os.environ.get("KORENET_REDIS_URL", "").strip()
     )
     if state_store is not None:
