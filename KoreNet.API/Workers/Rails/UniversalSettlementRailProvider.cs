@@ -293,10 +293,14 @@ VALUES
         string instructionId,
         CancellationToken ct)
     {
-        var koreId = ReadMetadata(transfer.Metadata, "koreId") ?? $"KORE-US-{transfer.TransferId}";
+        var koreId = ReadMetadata(transfer.Metadata, "koreId");
 
         try
         {
+            if (string.IsNullOrWhiteSpace(koreId))
+                throw new InvalidOperationException(
+                    "Universal Settlement finality requires a canonical KoreID in transfer metadata.");
+
             var existing = await _finality.GetPaymentFinalityAsync(koreId, ct);
 
             if (existing is null)

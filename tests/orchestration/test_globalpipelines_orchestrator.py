@@ -373,7 +373,7 @@ def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
     ]
 
 
-def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
+def test_globalpipelines_uses_verified_korenet_sql_secret_binding() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     manifests = list(
         yaml.safe_load_all(
@@ -387,10 +387,10 @@ def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
         item["name"]: item
         for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
     }
-    binding = env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]
+    binding = env["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]
     assert binding == {
-        "name": "mcp-postgres-db",
-        "key": "POSTGRES_CONNECTION_STRING",
+        "name": "globalpipelines-secrets",
+        "key": "KORENET_SQL_CONNECTION_STRING",
     }
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
     # Live-effect is armed in the deployment per owner directive; money domains
@@ -433,8 +433,8 @@ def test_runtime_initialization_failure_is_reported(monkeypatch):
         reported.append((error, correlation_id))
 
     monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING",
-        "postgresql://user:pass@server.postgres.database.azure.com/db?sslmode=require",
+        "KORENET_SQL_CONNECTION_STRING",
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=yes",
     )
     monkeypatch.setenv(
         "KORENET_REDIS_URL",
@@ -464,7 +464,7 @@ def test_production_service_fails_closed_without_signing_and_eventbus(monkeypatc
     monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
     monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
     monkeypatch.delenv("TEAMS_WEBHOOK_URL", raising=False)
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("KORENET_REDIS_URL", raising=False)
 
     try:
@@ -473,7 +473,7 @@ def test_production_service_fails_closed_without_signing_and_eventbus(monkeypatc
         assert "LICK_HMAC_KEY" in str(exc)
         assert "SERVICE_BUS_NAMESPACE_FQDN" in str(exc)
         assert "TEAMS_WEBHOOK_URL" in str(exc)
-        assert "KORENET_PG_CONNECTION_STRING" in str(exc)
+        assert "KORENET_SQL_CONNECTION_STRING" in str(exc)
         assert "KORENET_REDIS_URL" in str(exc)
     else:
         raise AssertionError("production configuration must fail closed")
@@ -487,8 +487,8 @@ def test_production_service_accepts_complete_runtime_config(monkeypatch):
     )
     monkeypatch.setenv("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
     monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING",
-        "postgresql://user:pass@server.postgres.database.azure.com/db?sslmode=require",
+        "KORENET_SQL_CONNECTION_STRING",
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=yes",
     )
     monkeypatch.setenv(
         "KORENET_REDIS_URL",
