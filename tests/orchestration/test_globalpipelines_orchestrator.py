@@ -12,6 +12,7 @@ Verifies:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from pathlib import Path
 
@@ -455,11 +456,26 @@ def test_runtime_initialization_failure_is_reported(monkeypatch):
         record_error,
     )
 
-    _run(globalpipelines_service._initialize_and_run())
+    async def _run_until_reported() -> None:
+        # _initialize_and_run is supervised: it reports the failure and keeps
+        # retrying instead of exiting, so cancel it once the error surfaces.
+        task = asyncio.create_task(globalpipelines_service._initialize_and_run())
+        try:
+            for _ in range(500):
+                if reported:
+                    return
+                await asyncio.sleep(0.01)
+            raise AssertionError("startup error was not reported")
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+    _run(_run_until_reported())
 
     assert globalpipelines_service.state_store is None
     assert "managed storage unavailable" in globalpipelines_service.startup_error
-    assert len(reported) == 1
+    assert len(reported) >= 1
     assert reported[0][0] == globalpipelines_service.startup_error
 
 

@@ -801,7 +801,20 @@ class _AsyncSqlConn:
             cur = self._conn.cursor()
             try:
                 cur.execute(sql_t, p)
-                return self._rows(cur)
+                rows = self._rows(cur)
+                # autocommit=False opens an implicit transaction on every
+                # statement — clear it so reads don't leave the session
+                # sleeping with an open transaction (fleet contention audit).
+                if self._tx_depth == 0:
+                    self._conn.rollback()
+                return rows
+            except Exception:
+                if self._tx_depth == 0:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                raise
             finally:
                 cur.close()
 
@@ -818,7 +831,16 @@ class _AsyncSqlConn:
             try:
                 cur.execute(sql_t, p)
                 row = cur.fetchone()
+                if self._tx_depth == 0:
+                    self._conn.rollback()
                 return row[0] if row else None
+            except Exception:
+                if self._tx_depth == 0:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                raise
             finally:
                 cur.close()
 
