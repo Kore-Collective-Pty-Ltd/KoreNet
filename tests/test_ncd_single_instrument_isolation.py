@@ -24,14 +24,28 @@ from ncd_update_guard import (  # noqa: E402
     validate_instrument_registration,
     validate_single_instrument_transition,
 )
+
 from korenet_infrastructure.persistence import ncd_dashboard_store  # noqa: E402
 
 
-@pytest.mark.parametrize("field,value", [("amount", "NaN"), ("amount", "0"), ("amount", True),
-                                        ("currency", "US"), ("isin", "invalid"), ("instrument_kore_id", [])])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("amount", "NaN"),
+        ("amount", "0"),
+        ("amount", True),
+        ("currency", "US"),
+        ("isin", "invalid"),
+        ("instrument_kore_id", []),
+    ],
+)
 def test_mapping_assessment_rejects_invalid_binding_values(field, value):
-    record = {"instrument_kore_id": "KORE-TEST", "isin": "US0378331005",
-              "amount": "100.00", "currency": "USD"}
+    record = {
+        "instrument_kore_id": "KORE-TEST",
+        "isin": "US0378331005",
+        "amount": "100.00",
+        "currency": "USD",
+    }
     record[field] = value
     assessment = assess_evidence_mapping(record)
     assert assessment["checks"]["instrumentBindingValid"] is False
@@ -41,12 +55,22 @@ def test_mapping_assessment_rejects_invalid_binding_values(field, value):
 def test_mapping_assessment_is_read_only_and_does_not_trust_verification_labels():
     from copy import deepcopy
 
-    record = {"instrument_kore_id": "KORE-TEST", "isin": "US0378331005",
-              "amount": "100.00", "currency": "USD"}
+    record = {
+        "instrument_kore_id": "KORE-TEST",
+        "isin": "US0378331005",
+        "amount": "100.00",
+        "currency": "USD",
+    }
     record["evidence_mapping"] = {
-        "binding": dict(record), "status": "APPROVED", "version": 2,
-        "connector_id": "BANK", "provider_transaction_id": "TX-TEST", "settlement_id": "SET-TEST",
-        "proposed_by": "maker", "reviewed_by": "checker", "verification_status": "VERIFIED",
+        "binding": dict(record),
+        "status": "APPROVED",
+        "version": 2,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-TEST",
+        "settlement_id": "SET-TEST",
+        "proposed_by": "maker",
+        "reviewed_by": "checker",
+        "verification_status": "VERIFIED",
     }
     before = deepcopy(record)
     assessment = assess_evidence_mapping(record)
@@ -56,11 +80,22 @@ def test_mapping_assessment_is_read_only_and_does_not_trust_verification_labels(
     assert assessment["providerVerification"] == "NOT_PERFORMED"
     assert assessment["registryReadiness"] == "NOT_DETERMINED"
     record["amount"] = "101.00"
-    assert "instrumentBindingCurrent" in assess_evidence_mapping(record)["blockingChecks"]
+    assert (
+        "instrumentBindingCurrent" in assess_evidence_mapping(record)["blockingChecks"]
+    )
 
 
-@pytest.mark.parametrize("mapping", [None, [], "invalid", {}, {"version": True},
-                                      {"status": "APPROVED", "proposed_by": "same", "reviewed_by": "same"}])
+@pytest.mark.parametrize(
+    "mapping",
+    [
+        None,
+        [],
+        "invalid",
+        {},
+        {"version": True},
+        {"status": "APPROVED", "proposed_by": "same", "reviewed_by": "same"},
+    ],
+)
 def test_mapping_assessment_rejects_missing_or_malformed_review(mapping):
     assessment = assess_evidence_mapping({"evidence_mapping": mapping})
     assert assessment["reviewReadyForVerification"] is False
@@ -82,9 +117,16 @@ def _us_record(ncd_id: str = "NCD-1", kore_id: str = "KORE-1") -> dict:
 
 def test_save_failure_exposes_only_failed_requirements() -> None:
     result = save_failure_contract(
-        {"validationResults": {"fundsEvidenceLinked": False, "euroclearVerification": False,
-                               "crossRecordImpactDetected": False, "cinsRequired": False}},
-        "NCD-TEST", 409,
+        {
+            "validationResults": {
+                "fundsEvidenceLinked": False,
+                "euroclearVerification": False,
+                "crossRecordImpactDetected": False,
+                "cinsRequired": False,
+            }
+        },
+        "NCD-TEST",
+        409,
     )
     assert result["missing"] == ["Euroclear Verification", "Funding Evidence"]
     assert result["message"] == "Validation failed"
@@ -93,7 +135,14 @@ def test_save_failure_exposes_only_failed_requirements() -> None:
 
 
 def test_save_failure_sanitizes_database_exceptions() -> None:
-    result = save_failure_contract({"error": "database password=secret", "validationResults": {"reason": "private"}}, "NCD-TEST", 500)
+    result = save_failure_contract(
+        {
+            "error": "database password=secret",
+            "validationResults": {"reason": "private"},
+        },
+        "NCD-TEST",
+        500,
+    )
     assert "secret" not in str(result)
     assert "private" not in str(result)
     assert result["code"] == "NCD-SAVE-001"
@@ -101,9 +150,15 @@ def test_save_failure_sanitizes_database_exceptions() -> None:
 
 def test_save_failure_uses_blocking_checks_not_waived_identifier_checks() -> None:
     result = save_failure_contract(
-        {"validationResults": {"cusipMatchesIsin": False, "fundsEvidenceLinked": False,
-                               "failedChecks": ["fundsEvidenceLinked"]}},
-        "NCD-TEST", 409,
+        {
+            "validationResults": {
+                "cusipMatchesIsin": False,
+                "fundsEvidenceLinked": False,
+                "failedChecks": ["fundsEvidenceLinked"],
+            }
+        },
+        "NCD-TEST",
+        409,
     )
     assert result["missing"] == ["Funding Evidence"]
 
@@ -119,28 +174,56 @@ def test_save_failure_handles_malformed_validation(validation) -> None:
 def test_save_response_hook_preserves_redirects_and_emits_sanitized_events(status_code):
     import json
 
-    tree = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
-    function = next(node for node in tree.body if isinstance(node, ast.FunctionDef)
-                    and node.name == "normalize_ncd_save_response")
+    tree = ast.parse(
+        (ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig")
+    )
+    function = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef)
+        and node.name == "normalize_ncd_save_response"
+    )
     function.decorator_list = []
     events = []
     audits = []
     namespace = {
-        "request": request, "g": g, "uuid": uuid, "json": json,
-        "datetime": datetime, "timezone": timezone, "logging": logging,
-        "_hashlib": hashlib, "save_failure_contract": save_failure_contract,
+        "request": request,
+        "g": g,
+        "uuid": uuid,
+        "json": json,
+        "datetime": datetime,
+        "timezone": timezone,
+        "logging": logging,
+        "_hashlib": hashlib,
+        "save_failure_contract": save_failure_contract,
         "_authenticated_actor": lambda: "test-actor",
         "_audit_log": lambda *args: audits.append(args),
         "_publish_event": lambda *args: events.append(args),
     }
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-save-response", "exec"), namespace)
+    exec(
+        compile(
+            ast.Module(body=[function], type_ignores=[]), "ncd-save-response", "exec"
+        ),
+        namespace,
+    )
     application = Flask(__name__)
-    application.add_url_rule("/test/<ncd_id>", endpoint="api_update_instrument",
-                             view_func=lambda ncd_id: "", methods=["PUT"])
-    with application.test_request_context("/test/TEST-NCD", method="PUT", json={"notes": "private value"}):
+    application.add_url_rule(
+        "/test/<ncd_id>",
+        endpoint="api_update_instrument",
+        view_func=lambda ncd_id: "",
+        methods=["PUT"],
+    )
+    with application.test_request_context(
+        "/test/TEST-NCD", method="PUT", json={"notes": "private value"}
+    ):
         g.request_id = "NCD-TEST"
-        response = redirect("/auth/login") if status_code == 302 else jsonify(
-            success=status_code == 200, error="database password=private" if status_code == 500 else "Rejected"
+        response = (
+            redirect("/auth/login")
+            if status_code == 302
+            else jsonify(
+                success=status_code == 200,
+                error="database password=private" if status_code == 500 else "Rejected",
+            )
         )
         response.status_code = status_code
         normalized = namespace["normalize_ncd_save_response"](response)
@@ -150,7 +233,9 @@ def test_save_response_hook_preserves_redirects_and_emits_sanitized_events(statu
             assert normalized.headers["Location"] == "/auth/login"
             assert not events and not audits
         else:
-            assert normalized.get_json()["status"] == ("SUCCESS" if status_code == 200 else "BLOCKED")
+            assert normalized.get_json()["status"] == (
+                "SUCCESS" if status_code == 200 else "BLOCKED"
+            )
             assert len(events) == len(audits) == 1
             assert "private" not in str(events)
             assert events[0][1]["payload"] == {"notes": "[REDACTED]"}
@@ -158,67 +243,147 @@ def test_save_response_hook_preserves_redirects_and_emits_sanitized_events(statu
 
 def test_evidence_mapping_requires_independent_review_and_never_confirms_funding():
     record = {**_us_record(), "amount": "100", "currency": "USD"}
-    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
-    mapping = transition_evidence_mapping(record, proposal, "maker", "2026-09-12T00:00:00Z")
+    proposal = {
+        "action": "propose",
+        "expected_version": 0,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-1",
+        "settlement_id": "SET-1",
+    }
+    mapping = transition_evidence_mapping(
+        record, proposal, "maker", "2026-09-12T00:00:00Z"
+    )
     record["evidence_mapping"] = mapping
     review = {"action": "approve", "expected_version": 1}
     with pytest.raises(PermissionError):
         transition_evidence_mapping(record, review, "maker", "2026-09-12T00:01:00Z")
-    approved = transition_evidence_mapping(record, review, "checker", "2026-09-12T00:01:00Z")
+    approved = transition_evidence_mapping(
+        record, review, "checker", "2026-09-12T00:01:00Z"
+    )
     assert approved["status"] == "APPROVED"
     assert approved["verification_status"] == "UNVERIFIED"
     assert approved["version"] == 2
     assert "fundingConfirmed" not in approved
     with pytest.raises(ValueError, match="details changed"):
-        transition_evidence_mapping({**record, "amount": "101"}, review, "checker", "now")
+        transition_evidence_mapping(
+            {**record, "amount": "101"}, review, "checker", "now"
+        )
     with pytest.raises(ValueError, match="Mapping changed"):
-        transition_evidence_mapping(record, {**review, "expected_version": 0}, "checker", "now")
+        transition_evidence_mapping(
+            record, {**review, "expected_version": 0}, "checker", "now"
+        )
     with pytest.raises(ValueError, match="Provide only"):
-        transition_evidence_mapping(record, {**proposal, "expected_version": 1, "verification_status": "VERIFIED"}, "maker", "now")
+        transition_evidence_mapping(
+            record,
+            {**proposal, "expected_version": 1, "verification_status": "VERIFIED"},
+            "maker",
+            "now",
+        )
 
 
 def test_mapping_rejection_reproposal_and_approval_replay():
     record = {**_us_record(), "amount": "100", "currency": "USD"}
-    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
-    record["evidence_mapping"] = transition_evidence_mapping(record, proposal, "maker", "now")
-    record["evidence_mapping"] = transition_evidence_mapping(record, {"action": "reject", "expected_version": 1}, "checker", "now")
+    proposal = {
+        "action": "propose",
+        "expected_version": 0,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-1",
+        "settlement_id": "SET-1",
+    }
+    record["evidence_mapping"] = transition_evidence_mapping(
+        record, proposal, "maker", "now"
+    )
+    record["evidence_mapping"] = transition_evidence_mapping(
+        record, {"action": "reject", "expected_version": 1}, "checker", "now"
+    )
     assert record["evidence_mapping"]["status"] == "REJECTED"
     with pytest.raises(ValueError, match="No pending"):
-        transition_evidence_mapping(record, {"action": "approve", "expected_version": 2}, "checker", "now")
-    replacement = transition_evidence_mapping(record, {**proposal, "expected_version": 2, "provider_transaction_id": "TX-2"}, "maker", "now")
+        transition_evidence_mapping(
+            record, {"action": "approve", "expected_version": 2}, "checker", "now"
+        )
+    replacement = transition_evidence_mapping(
+        record,
+        {**proposal, "expected_version": 2, "provider_transaction_id": "TX-2"},
+        "maker",
+        "now",
+    )
     assert replacement["version"] == 3
     assert replacement["status"] == "PENDING_REVIEW"
     assert "reviewed_by" not in replacement
     assert replacement["verification_status"] == "UNVERIFIED"
 
 
-@pytest.mark.parametrize("field,value", [("connector_id", "../bank"), ("provider_transaction_id", []), ("settlement_id", ""), ("expected_version", True)])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("connector_id", "../bank"),
+        ("provider_transaction_id", []),
+        ("settlement_id", ""),
+        ("expected_version", True),
+    ],
+)
 def test_mapping_rejects_invalid_source_identifiers(field, value):
     record = {**_us_record(), "amount": "100", "currency": "USD"}
-    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1", field: value}
+    proposal = {
+        "action": "propose",
+        "expected_version": 0,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-1",
+        "settlement_id": "SET-1",
+        field: value,
+    }
     with pytest.raises(ValueError):
         transition_evidence_mapping(record, proposal, "maker", "now")
 
 
-@pytest.mark.parametrize("changes", [
-    {"version": True}, {"version": -1}, {"version": "1"}, {"version": 0},
-    {"proposed_by": None}, {"proposed_by": " "},
-    {"connector_id": "../bank"}, {"provider_transaction_id": []}, {"settlement_id": ""},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"version": True},
+        {"version": -1},
+        {"version": "1"},
+        {"version": 0},
+        {"proposed_by": None},
+        {"proposed_by": " "},
+        {"connector_id": "../bank"},
+        {"provider_transaction_id": []},
+        {"settlement_id": ""},
+    ],
+)
 def test_mapping_review_rejects_corrupt_stored_proposal(changes):
     record = {**_us_record(), "amount": "100", "currency": "USD"}
-    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
+    proposal = {
+        "action": "propose",
+        "expected_version": 0,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-1",
+        "settlement_id": "SET-1",
+    }
     record["evidence_mapping"] = {
-        **transition_evidence_mapping(record, proposal, "maker", "now"), **changes,
+        **transition_evidence_mapping(record, proposal, "maker", "now"),
+        **changes,
     }
     with pytest.raises(ValueError):
-        transition_evidence_mapping(record, {"action": "approve", "expected_version": 1}, "checker", "now")
+        transition_evidence_mapping(
+            record, {"action": "approve", "expected_version": 1}, "checker", "now"
+        )
 
 
 @pytest.mark.parametrize("mapping", [None, [], "", False])
 def test_mapping_does_not_reset_malformed_stored_state(mapping):
-    record = {**_us_record(), "amount": "100", "currency": "USD", "evidence_mapping": mapping}
-    proposal = {"action": "propose", "expected_version": 0, "connector_id": "BANK", "provider_transaction_id": "TX-1", "settlement_id": "SET-1"}
+    record = {
+        **_us_record(),
+        "amount": "100",
+        "currency": "USD",
+        "evidence_mapping": mapping,
+    }
+    proposal = {
+        "action": "propose",
+        "expected_version": 0,
+        "connector_id": "BANK",
+        "provider_transaction_id": "TX-1",
+        "settlement_id": "SET-1",
+    }
     with pytest.raises(ValueError, match="malformed"):
         transition_evidence_mapping(record, proposal, "maker", "now")
 
@@ -229,11 +394,27 @@ def test_mapping_requires_nonempty_actor():
 
 
 @pytest.mark.parametrize("status", ["APPROVED", "PENDING_REVIEW"])
-@pytest.mark.parametrize("field,value", [("amount", "101"), ("currency", "EUR"), ("isin", "US5949181045"), ("instrument_kore_id", "KORE-2")])
+@pytest.mark.parametrize(
+    "field,value",
+    [
+        ("amount", "101"),
+        ("currency", "EUR"),
+        ("isin", "US5949181045"),
+        ("instrument_kore_id", "KORE-2"),
+    ],
+)
 def test_changed_binding_invalidates_mapping_once(status, field, value):
     record = {**_us_record(), "amount": "100", "currency": "USD"}
-    binding = {key: record[key] for key in ("instrument_kore_id", "isin", "amount", "currency")}
-    record["evidence_mapping"] = {"status": status, "version": 2, "binding": binding, "proposed_by": "maker", "reviewed_by": "checker"}
+    binding = {
+        key: record[key] for key in ("instrument_kore_id", "isin", "amount", "currency")
+    }
+    record["evidence_mapping"] = {
+        "status": status,
+        "version": 2,
+        "binding": binding,
+        "proposed_by": "maker",
+        "reviewed_by": "checker",
+    }
     record[field] = value
     assert invalidate_stale_evidence_mapping(record) is True
     mapping = record["evidence_mapping"]
@@ -248,8 +429,14 @@ def test_changed_binding_invalidates_mapping_once(status, field, value):
 
 def test_unrelated_edit_preserves_mapping_approval():
     record = {**_us_record(), "amount": "100", "currency": "USD", "notes": "changed"}
-    record["evidence_mapping"] = {"status": "APPROVED", "version": 2,
-        "binding": {key: record[key] for key in ("instrument_kore_id", "isin", "amount", "currency")}}
+    record["evidence_mapping"] = {
+        "status": "APPROVED",
+        "version": 2,
+        "binding": {
+            key: record[key]
+            for key in ("instrument_kore_id", "isin", "amount", "currency")
+        },
+    }
     assert invalidate_stale_evidence_mapping(record) is False
     assert record["evidence_mapping"]["status"] == "APPROVED"
 
@@ -259,13 +446,24 @@ def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
     import json
     import os
 
-    source = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
-    function = next(item for item in source.body if isinstance(item, ast.FunctionDef)
-                    and item.name == "_save_single_instrument_update")
+    source = ast.parse(
+        (ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig")
+    )
+    function = next(
+        item
+        for item in source.body
+        if isinstance(item, ast.FunctionDef)
+        and item.name == "_save_single_instrument_update"
+    )
     original = {**_us_record(), "amount": "100", "currency": "USD"}
     original["evidence_mapping"] = {
-        "status": "APPROVED", "version": 2, "reviewed_by": "checker",
-        "binding": {key: original[key] for key in ("instrument_kore_id", "isin", "amount", "currency")},
+        "status": "APPROVED",
+        "version": 2,
+        "reviewed_by": "checker",
+        "binding": {
+            key: original[key]
+            for key in ("instrument_kore_id", "isin", "amount", "currency")
+        },
     }
     candidate = {**copy.deepcopy(original), "amount": "101"}
     revisions = []
@@ -276,15 +474,31 @@ def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
         "validate_single_instrument_transition": validate_single_instrument_transition,
         "require_verified_custody_registration": lambda *_: False,
         "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
-        "_new_revision": lambda record, operation, actor: {"revision_id": "REV-TEST", "instrument": copy.deepcopy(record)},
-        "_pg_registry_enabled": lambda: False,
+        "_new_revision": lambda record, operation, actor: {
+            "revision_id": "REV-TEST",
+            "instrument": copy.deepcopy(record),
+        },
+        "_sql_registry_enabled": lambda: False,
         "_append_local_revision": revisions.append,
-        "_REGISTRY_FILE": str(registry_path), "os": os, "uuid": uuid, "json": json,
+        "_REGISTRY_FILE": str(registry_path),
+        "os": os,
+        "uuid": uuid,
+        "json": json,
         "_audit_log": lambda *args: audits.append(args),
     }
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-save-mapping", "exec"), namespace)
+    exec(
+        compile(
+            ast.Module(body=[function], type_ignores=[]), "ncd-save-mapping", "exec"
+        ),
+        namespace,
+    )
     result = namespace["_save_single_instrument_update"](
-        [original], [candidate], original, candidate, operation="UPDATE_INSTRUMENT", actor="editor"
+        [original],
+        [candidate],
+        original,
+        candidate,
+        operation="UPDATE_INSTRUMENT",
+        actor="editor",
     )
     persisted = json.loads(registry_path.read_text())[0]
     assert persisted["amount"] == "101"
@@ -297,20 +511,37 @@ def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
 
 
 @pytest.mark.parametrize("allow_bulk", [False, True])
-@pytest.mark.parametrize("postgres", [False, True])
-def test_registry_save_invalidates_only_changed_mapping(tmp_path, monkeypatch, allow_bulk, postgres):
+@pytest.mark.parametrize("sql_enabled", [False, True])
+def test_registry_save_invalidates_only_changed_mapping(
+    tmp_path, monkeypatch, allow_bulk, sql_enabled
+):
     import copy
     import json
     import os
 
-    tree = ast.parse((ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig"))
-    function = next(item for item in tree.body if isinstance(item, ast.FunctionDef) and item.name == "_save_registry")
+    tree = ast.parse(
+        (ROOT / "services/ncd-portal/app.py").read_text(encoding="utf-8-sig")
+    )
+    function = next(
+        item
+        for item in tree.body
+        if isinstance(item, ast.FunctionDef) and item.name == "_save_registry"
+    )
     original = {**_us_record(), "amount": "100", "currency": "USD"}
     original["evidence_mapping"] = {
-        "status": "APPROVED", "version": 2, "reviewed_by": "checker",
-        "binding": {key: original[key] for key in ("instrument_kore_id", "isin", "amount", "currency")},
+        "status": "APPROVED",
+        "version": 2,
+        "reviewed_by": "checker",
+        "binding": {
+            key: original[key]
+            for key in ("instrument_kore_id", "isin", "amount", "currency")
+        },
     }
-    unrelated = {**copy.deepcopy(original), "ncd_id": "NCD-2", "instrument_kore_id": "KORE-2"}
+    unrelated = {
+        **copy.deepcopy(original),
+        "ncd_id": "NCD-2",
+        "instrument_kore_id": "KORE-2",
+    }
     baseline = [original, unrelated]
     candidates = copy.deepcopy(baseline)
     candidates[0]["amount"] = "101"
@@ -323,7 +554,11 @@ def test_registry_save_invalidates_only_changed_mapping(tmp_path, monkeypatch, a
         return 1
 
     monkeypatch.setattr(ncd_dashboard_store, "update_instrument", update)
-    monkeypatch.setattr(ncd_dashboard_store, "save_registry", lambda records: persisted.extend(copy.deepcopy(records)))
+    monkeypatch.setattr(
+        ncd_dashboard_store,
+        "save_registry",
+        lambda records: persisted.extend(copy.deepcopy(records)),
+    )
     registry_path = tmp_path / "registry.json"
     namespace = {
         "_load_registry": lambda: copy.deepcopy(baseline),
@@ -332,13 +567,28 @@ def test_registry_save_invalidates_only_changed_mapping(tmp_path, monkeypatch, a
         "validate_instrument_registration": validate_instrument_registration,
         "require_verified_custody_registration": lambda *_: False,
         "ProtectedAssetBoundaryViolation": ProtectedAssetBoundaryViolation,
-        "_new_revision": lambda record, operation, actor: {"revision_id": "REV-TEST", "instrument": copy.deepcopy(record), "operation": operation, "actor": actor},
-        "_pg_registry_enabled": lambda: postgres, "_append_local_revision": revisions.append,
-        "_REGISTRY_FILE": str(registry_path), "os": os, "uuid": uuid, "json": json, "logging": logging,
+        "_new_revision": lambda record, operation, actor: {
+            "revision_id": "REV-TEST",
+            "instrument": copy.deepcopy(record),
+            "operation": operation,
+            "actor": actor,
+        },
+        "_sql_registry_enabled": lambda: sql_enabled,
+        "_append_local_revision": revisions.append,
+        "_REGISTRY_FILE": str(registry_path),
+        "os": os,
+        "uuid": uuid,
+        "json": json,
+        "logging": logging,
     }
-    exec(compile(ast.Module(body=[function], type_ignores=[]), "ncd-registry-save", "exec"), namespace)
+    exec(
+        compile(
+            ast.Module(body=[function], type_ignores=[]), "ncd-registry-save", "exec"
+        ),
+        namespace,
+    )
     namespace["_save_registry"](candidates, allow_bulk=allow_bulk)
-    if not postgres:
+    if not sql_enabled:
         persisted = json.loads(registry_path.read_text())
     assert persisted[0]["evidence_mapping"]["status"] == "STALE"
     assert persisted[0]["evidence_mapping"]["version"] == 3
@@ -347,7 +597,7 @@ def test_registry_save_invalidates_only_changed_mapping(tmp_path, monkeypatch, a
     if len(persisted) == 2:
         assert persisted[1] == unrelated
     assert original["evidence_mapping"]["status"] == "APPROVED"
-    if not postgres and not allow_bulk:
+    if not sql_enabled and not allow_bulk:
         assert revisions[0]["instrument"] == original
 
 
@@ -464,13 +714,17 @@ def test_validator_reports_evidence_failures_without_waived_legacy_identifier_ch
     assert validation["cusipMatchesIsin"] is False
     assert validation["identifierFieldsUnchanged"] is True
     assert validation["failedChecks"] == [
-        "euroclearReferenceMatches", "euroclearVerification", "fundsEvidenceLinked"
+        "euroclearReferenceMatches",
+        "euroclearVerification",
+        "fundsEvidenceLinked",
     ]
     response = save_failure_contract({"validationResults": validation}, "NCD-TEST", 409)
     assert "CUSIP matching the ISIN" not in response["missing"]
     assert "Funding Evidence" in response["missing"]
     allowed = validate_single_instrument_transition(
-        [before], [{**before, "notes": "unrelated correction"}], "NCD-1",
+        [before],
+        [{**before, "notes": "unrelated correction"}],
+        "NCD-1",
         euroclear_verifier=lambda *_: False,
     )
     assert allowed["failedChecks"] == []
