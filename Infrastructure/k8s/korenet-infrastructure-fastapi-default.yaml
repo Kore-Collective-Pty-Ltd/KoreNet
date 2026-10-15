@@ -83,10 +83,10 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: korenet-infrastructure-fastapi
+      serviceAccountName: korenet-infra-fastapi-wi
       containers:
       - name: korenet-infrastructure-fastapi
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:d01b2017e461@sha256:4259c1b232f101847c671ab9e18d1dea1219d5889b022530c5403c3fb97ac645
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6a7985c52692c6a949b295e0ba4fc878ce7a05667c0d98bc49fb2c4d4292830c
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -112,6 +112,8 @@ spec:
             secretKeyRef:
               name: superadmin-credentials
               key: SUPERADMIN_PASSWORD
+        - name: KORENET_BANK_API_URL
+          value: http://korenet-korenet-api.default.svc.cluster.local:8080
         - name: KORENET_SIGNING_KEY
           valueFrom:
             secretKeyRef:
@@ -267,7 +269,7 @@ spec:
             port: 8000
           initialDelaySeconds: 30
           periodSeconds: 15
-          failureThreshold: 60
+          failureThreshold: 120
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true
