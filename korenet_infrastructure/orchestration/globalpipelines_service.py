@@ -43,11 +43,13 @@ async def _initialize_and_run() -> None:
     global state_store, startup_error
     candidate_store: AzureManagedPipelineStateStore | None = None
     try:
-        postgres_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        sql_connection_string = os.environ.get(
+            "KORENET_SQL_CONNECTION_STRING", ""
+        ).strip()
         redis_url = os.environ.get("KORENET_REDIS_URL", "").strip()
-        if postgres_dsn and redis_url:
+        if sql_connection_string and redis_url:
             candidate_store = AzureManagedPipelineStateStore(
-                postgres_dsn,
+                sql_connection_string,
                 redis_url,
                 cache_ttl_seconds=int(
                     os.environ.get("GLOBALPIPELINES_CACHE_TTL_SECONDS", "300")
@@ -84,8 +86,8 @@ def _validate_runtime_config() -> None:
         missing.append("SERVICE_BUS_NAMESPACE_FQDN")
     if not os.environ.get("TEAMS_WEBHOOK_URL", "").strip():
         missing.append("TEAMS_WEBHOOK_URL")
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
-        missing.append("KORENET_PG_CONNECTION_STRING")
+    if not os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip():
+        missing.append("KORENET_SQL_CONNECTION_STRING")
     if not os.environ.get("KORENET_REDIS_URL", "").strip():
         missing.append("KORENET_REDIS_URL")
     if missing:
@@ -153,7 +155,7 @@ async def readiness() -> JSONResponse:
         if result.get("status") in {"ERROR", "WARN", "SKIPPED"}
     ]
     storage_ready = state_store is not None or not (
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
         and os.environ.get("KORENET_REDIS_URL", "").strip()
     )
     if state_store is not None:

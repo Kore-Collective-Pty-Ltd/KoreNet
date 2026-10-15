@@ -56,6 +56,12 @@ def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
         assert (REPO_ROOT / source).is_file()
 
 
+def test_sql_adapter_replaces_retired_postgres_adapter() -> None:
+    staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
+    assert "korenet_infrastructure/persistence/sql_database.py" in staged
+    assert "korenet_infrastructure/persistence/pg_database.py" not in staged
+
+
 def test_every_dockerfile_copy_source_is_staged() -> None:
     staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
     missing = [
