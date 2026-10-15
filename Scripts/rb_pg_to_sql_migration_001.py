@@ -1,6 +1,11 @@
 """RB-PG-TO-SQL-MIGRATION-001 — OmegaFinal DC8: PostgreSQL -> Azure SQL
 domain data migration.
 
+RETIRED: the cutover this runbook executes is complete — KoreNetProd (Azure
+SQL) is authoritative and the PostgreSQL source estate no longer exists. This
+script is retained as provenance of the completed operation and fails closed
+if invoked. Do not re-enable without a standing owner directive.
+
 Copies declared source tables from PostgreSQL (READ ONLY) into the EF-owned
 Azure SQL target surface. Copy only — this runbook never cuts authority,
 never writes to Postgres, never issues DDL (schemas are
@@ -1490,6 +1495,9 @@ def build_keymap(sql_conn, target, key_cols, pk_col=None):
 
 
 def main() -> None:
+    fail("RETIRED: the PostgreSQL -> Azure SQL cutover is complete; "
+         "KoreNetProd is authoritative and no PostgreSQL source remains. "
+         "This runbook cannot run again.")
     if os.environ.get(DISABLE_ENV) == "true":
         fail(f"runbook is disabled by {DISABLE_ENV}")
 

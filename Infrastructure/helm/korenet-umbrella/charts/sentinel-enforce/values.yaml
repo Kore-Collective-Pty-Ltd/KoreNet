@@ -674,9 +674,3 @@ extraEnv:
       name: korenet-secrets
       key: ConnectionStrings__SentinelDb
       optional: true
-- name: POSTGRES_PASSWORD
-  valueFrom:
-    secretKeyRef:
-      name: korenet-secrets
-      key: postgres-password
-      optional: true

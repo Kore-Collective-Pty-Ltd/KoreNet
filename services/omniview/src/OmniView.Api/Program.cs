@@ -162,7 +162,7 @@ if (!string.IsNullOrWhiteSpace(koreNetApiUrl) && !koreNetApiUrl.Contains("localh
 else
 {
     // Use PostgreSQL data source (connects to Azure PostgreSQL)
-    builder.Services.AddSingleton<IKoreTransactionDataSource, PostgresKoreTransactionDataSource>();
+    builder.Services.AddSingleton<IKoreTransactionDataSource, SqlKoreTransactionDataSource>();
 }
 
 // Register mapper and visibility service

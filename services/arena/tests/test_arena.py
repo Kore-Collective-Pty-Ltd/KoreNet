@@ -326,9 +326,10 @@ def test_me_and_workspaces(http_client):
 def test_action_http_governed_flow(http_client):
     c, app_mod = http_client
     r = c.post("/api/v1/arena/actions/trigger-settlement-workflow",
-               json={"target": "SET-1", "reason": "operator request"})
+               json={"target": "SET-1", "reason": "operator request", "correlationId": "arena-governed-test"})
     body = r.json()
     assert r.status_code == 200 and body["governed"]
+    assert body["correlationId"] == "arena-governed-test"
     case_id = body["proposal"]["caseId"]
 
     # self-approval denied (same actor)
@@ -352,7 +353,7 @@ def test_audit_records_action(http_client):
     c, app_mod = http_client
     before = len(app_mod.AUDIT.list())
     c.post("/api/v1/arena/actions/requery-ledger",
-           json={"target": "P1", "reason": "check status"})
+            json={"target": "P1", "reason": "check status", "correlationId": "arena-audit-test"})
     records = app_mod.AUDIT.list()
     assert len(records) > before
     assert records[0]["action"] == "requery-ledger"
@@ -369,5 +370,15 @@ def test_unknown_persona_gets_403_on_workspace(http_client):
     app_mod.app.dependency_overrides[app_mod._ctx] = lambda: _NoRole()
     assert c.get("/api/v1/arena/workspaces/payments").status_code == 403
     r = c.post("/api/v1/arena/actions/requery-ledger",
-               json={"target": "P1", "reason": "try"})
+               json={"target": "P1", "reason": "try", "correlationId": "arena-rbac-test"})
     assert r.status_code == 403
+
+
+def test_action_requires_caller_correlation_before_side_effects(http_client):
+    client, app_mod = http_client
+    before = len(app_mod.AUDIT.list())
+    response = client.post("/api/v1/arena/actions/requery-ledger",
+                           json={"target": "P1", "reason": "check status"})
+    assert response.status_code == 422
+    assert response.json()["detail"]["error"] == "CORRELATION_ID_REQUIRED"
+    assert len(app_mod.AUDIT.list()) == before

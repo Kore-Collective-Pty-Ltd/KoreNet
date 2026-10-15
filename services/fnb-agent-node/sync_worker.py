@@ -37,6 +37,7 @@ from typing import Any, Dict, Mapping, Optional, Tuple
 sys.path.insert(0, os.path.dirname(__file__))
 
 import shadow_ledger
+import sqlserver
 from eventbus import EventPublisher, PublishError
 
 import schemas
@@ -55,6 +56,16 @@ MAX_DELIVERY_ATTEMPTS = 5
 
 DEPENDENCY_RETRY_S = 30
 READINESS_MAX_AGE_S = 90
+
+_LOOKUP_UETR = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
+    [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
+    FROM ledger.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
+_LOOKUP_CORRELATION = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
+    [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
+    FROM ledger.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
+_LOOKUP_EXTERNAL = """SELECT TOP (2) [Id], [Amount], [Currency], [EntryType], CONVERT(nvarchar(40), [CreatedAtUtc], 127),
+    [Uetr], [CorrelationId], [ExternalReference], [KoreId], [TargetAccountId], [DestinationVaultId]
+    FROM ledger.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0"""
 
 
 def _readiness_path() -> Path:
@@ -123,22 +134,20 @@ class LedgerReferenceError(RuntimeError):
 class PrimaryLedgerReader:
     """Read-only lookup of the canonical KoreNet ledger.
 
-    Read-only is enforced at the transaction level, not merely by convention, so
-    a future edit that adds a write here fails against the database rather than
-    silently succeeding.
+    A separate SELECT-only principal is checked before reads. SQL Server's
+    ApplicationIntent is routing metadata, not a write-authorization boundary.
     """
 
     def __init__(self, connection_string: str = "", reference: str = "") -> None:
-        self._conn_string = (
-            connection_string
-            or os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+        self._conn_string = sqlserver.connection_string(
+            connection_string, read_only=True
         )
         self._reference = (
             reference
             or os.environ.get(f"{BANK_ID}_LEDGER_REFERENCE", "").strip()
             or os.environ.get("BANK_LEDGER_REFERENCE", "").strip()
             or os.environ.get("FNB_LEDGER_REFERENCE", "").strip()
-            or 'korenet_fabric:public."LedgerEntries"'
+            or "KoreNetProd:ledger.LedgerEntries"
         )
 
     def configured(self) -> bool:
@@ -149,26 +158,25 @@ class PrimaryLedgerReader:
         return self._reference
 
     def verify(self) -> Tuple[bool, str]:
-        dependency = 'public."LedgerEntries"'
+        dependency = "ledger.LedgerEntries"
         try:
             self.find({"uetr": "__ledger_readiness_probe__"})
             with self._connect() as conn, conn.cursor() as cur:
-                cur.execute("SET TRANSACTION READ ONLY")
                 for dependency, statement in (
                     (
-                        "public.linked_bank_accounts",
+                        "fabric.linked_bank_accounts",
                         """SELECT id, kore_id, vault_id,
-                        account_number, currency FROM public.linked_bank_accounts WHERE false""",
+                        account_number, currency FROM fabric.linked_bank_accounts WHERE 1=0""",
                     ),
                     (
-                        'public."Vaults"',
-                        'SELECT "Id", "Currency" FROM public."Vaults" WHERE false',
+                        "fabric.Vaults",
+                        "SELECT [Id], [Currency] FROM fabric.Vaults WHERE 1=0",
                     ),
                     (
                         "railsync.bank_vault_binding",
                         """SELECT vault_id, bank_id, environment,
                         node_id, currency, revoked_at, permissions
-                        FROM railsync.bank_vault_binding WHERE false""",
+                        FROM railsync.bank_vault_binding WHERE 1=0""",
                     ),
                 ):
                     cur.execute(statement)
@@ -179,10 +187,8 @@ class PrimaryLedgerReader:
                 f"canonical ledger dependency {dependency} unavailable: {type(exc).__name__}",
             )
 
-    def _connect(self):  # pragma: no cover - requires live Postgres
-        import psycopg2
-
-        return psycopg2.connect(self._conn_string, connect_timeout=10)
+    def _connect(self):
+        return sqlserver.connect(self._conn_string, read_only=True)
 
     def find(self, canonical: Dict[str, Any]) -> Tuple[Optional[Dict[str, Any]], int]:
         """Return (primary entry, occurrence count).
@@ -209,41 +215,34 @@ class PrimaryLedgerReader:
             return None, 0
 
         if self._reference not in (
-            'korenet_fabric:public."LedgerEntries"',
-            "korenet_fabric:public.LedgerEntries",
-            'public."LedgerEntries"',
-            "public.LedgerEntries",
+            "KoreNetProd:ledger.LedgerEntries",
+            "ledger.LedgerEntries",
         ):
             raise LedgerReferenceError(
                 "primary ledger reference is not the canonical LedgerEntries relation"
             )
 
-        from psycopg2 import sql
-
         with (
             self._connect() as conn,
             conn.cursor() as cur,
         ):  # pragma: no cover - live DB
-            cur.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY")
+            cur.execute("SET TRANSACTION ISOLATION LEVEL SERIALIZABLE")
             cur.execute(
-                "SELECT current_database(), to_regclass(%s)",
-                ('public."LedgerEntries"',),
+                "SELECT DB_NAME(), OBJECT_ID(?, 'U')",
+                ("ledger.LedgerEntries",),
             )
             database, relation = cur.fetchone()
-            if database != "korenet_fabric" or relation is None:
+            if database != "KoreNetProd" or relation is None:
                 raise RuntimeError("canonical ledger database or relation unavailable")
             rows = []
             unresolved_fields = set()
             for matched_by, column, reference in supplied:
                 cur.execute(
-                    sql.SQL("""
-                    SELECT "Id", "Amount", "Currency", "EntryType", "CreatedAtUtc",
-                           "Uetr", "CorrelationId", "ExternalReference", "KoreId",
-                           "TargetAccountId", "DestinationVaultId"
-                    FROM public."LedgerEntries"
-                    WHERE {} = %s AND "IsDeleted" = false
-                    LIMIT 2
-                    """).format(sql.Identifier(column)),
+                    {
+                        "Uetr": _LOOKUP_UETR,
+                        "CorrelationId": _LOOKUP_CORRELATION,
+                        "ExternalReference": _LOOKUP_EXTERNAL,
+                    }[column],
                     (reference,),
                 )
                 rows = cur.fetchall()
@@ -267,10 +266,11 @@ class PrimaryLedgerReader:
                     ):
                         continue
                     cur.execute(
-                        sql.SQL(
-                            'SELECT "Id" FROM public."LedgerEntries" '
-                            'WHERE {} = %s AND "IsDeleted" = false LIMIT 2'
-                        ).format(sql.Identifier(other_column)),
+                        {
+                            "Uetr": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [Uetr] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                            "CorrelationId": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [CorrelationId] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                            "ExternalReference": "SELECT TOP (2) [Id] FROM ledger.LedgerEntries WHERE [ExternalReference] COLLATE Latin1_General_100_BIN2 = ? AND [IsDeleted] = 0",
+                        }[other_column],
                         (value,),
                     )
                     candidates = cur.fetchall()
@@ -298,10 +298,14 @@ class PrimaryLedgerReader:
         ) = rows[0]
         entry = {
             "entryId": str(entry_id),
-            "amount": str(amount),
+            "amount": str(sqlserver.exact_amount(amount)),
             "currency": currency,
             "direction": direction,
-            "eventTimestamp": created_at.isoformat() if created_at else None,
+            "eventTimestamp": (
+                shadow_ledger.normalise_timestamp(created_at).isoformat()
+                if created_at is not None
+                else None
+            ),
             "uetr": uetr,
             "correlationId": transaction_correlation,
             "externalReference": external_reference,
@@ -346,20 +350,21 @@ class PrimaryLedgerReader:
         ):
             return {"reason": "DESTINATION_UNRESOLVED"}
         cur.execute(
-            """SELECT linked.id
-               FROM public.linked_bank_accounts linked
-               JOIN public."Vaults" vault ON vault."Id" = linked.vault_id
+            """SELECT TOP (2) linked.id
+                    FROM fabric.linked_bank_accounts linked
+                    JOIN fabric.Vaults vault ON vault.[Id] = linked.vault_id
                JOIN railsync.bank_vault_binding binding
                  ON binding.vault_id = linked.vault_id
-               WHERE linked.kore_id = %s AND linked.vault_id = %s
-                                 AND linked.id = %s
-                 AND linked.account_number = %s AND linked.currency = %s
-                 AND vault."Currency" = linked.currency
-                 AND binding.bank_id = %s AND binding.environment = %s
-                 AND binding.node_id = %s AND binding.currency = linked.currency
+                             WHERE linked.kore_id COLLATE Latin1_General_100_BIN2 = ? AND linked.vault_id = ?
+                                                                 AND linked.id = ?
+                                 AND linked.account_number COLLATE Latin1_General_100_BIN2 = ? AND linked.currency = ?
+                                 AND vault.[Currency] = linked.currency
+                                 AND binding.bank_id COLLATE Latin1_General_100_BIN2 = ? AND binding.environment COLLATE Latin1_General_100_BIN2 = ?
+                                 AND binding.node_id COLLATE Latin1_General_100_BIN2 = ? AND binding.currency = linked.currency
                  AND binding.revoked_at IS NULL
-                 AND 'RECONCILE' = ANY(binding.permissions)
-               LIMIT 2""",
+                                 AND ISJSON(binding.permissions) = 1
+                                 AND EXISTS (SELECT 1 FROM OPENJSON(binding.permissions)
+                                                         WHERE [type]=1 AND [value] COLLATE Latin1_General_100_BIN2 = 'RECONCILE')""",
             (
                 kore_id,
                 vault_id,
@@ -759,11 +764,11 @@ def _dependency_gaps(
             gaps.append(f"Service Bus unreachable: {detail.splitlines()[0][:160]}")
     if not store.configured():
         gaps.append(
-            "shadow ledger datastore unavailable (KORENET_PG_CONNECTION_STRING)"
+            "shadow ledger datastore unavailable (KORENET_SQL_CONNECTION_STRING)"
         )
     if not primary.configured():
         gaps.append(
-            "primary ledger datastore unavailable (KORENET_PG_CONNECTION_STRING)"
+            "primary ledger datastore unavailable (KORENET_SQL_READ_CONNECTION_STRING)"
         )
     else:
         reachable, detail = primary.verify()

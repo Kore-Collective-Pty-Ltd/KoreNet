@@ -1,6 +1,6 @@
-"""Overdraft persistence layer — real PostgreSQL, CRM-schema compatible.
+"""Overdraft persistence layer — Azure SQL (pyodbc), CRM-schema compatible.
 
-Connects to the SAME PostgreSQL database as the KoreNet CRM (crm_* tables) so
+Connects to the SAME SQL Server database as the KoreNet CRM (crm_* tables) so
 overdraft facilities can reference real CRM beneficiaries / accounts / bank
 entities via foreign keys. All money is stored as NUMERIC and returned as exact
 decimal strings (never float) per KoreNet exact-arithmetic policy.
@@ -20,7 +20,9 @@ import json
 import logging
 import os
 import re
+import struct
 import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
@@ -28,26 +30,31 @@ from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger("overdraft.data")
 
-try:  # psycopg2 is optional at import time; absence => honest no-DB state
-    import psycopg2
-    import psycopg2.extras
-    import psycopg2.pool
+try:  # pyodbc is optional at import time; absence => honest no-DB state
+    import pyodbc
 
-    _PSYCOPG2 = True
+    _PYODBC = True
 except Exception:  # pragma: no cover
-    _PSYCOPG2 = False
+    pyodbc = None  # type: ignore
+    _PYODBC = False
 
-_POOL: Optional["psycopg2.pool.ThreadedConnectionPool"] = None
+_POOL: Optional["_PyodbcPool"] = None
 _POOL_LOCK = threading.Lock()
 _BOOTSTRAPPED = False
 _DB_LAST_ERROR: Optional[str] = None
 
+_SQL_TOKEN_SCOPE = "https://database.windows.net/.default"
+_SQL_COPT_SS_ACCESS_TOKEN = 1256  # SQL_COPT_SS_ACCESS_TOKEN
+
 # Env var names checked in order for the connection string.
 _DSN_ENV_KEYS = (
-    "KORENET_OVERDRAFT_PG_CONNECTION_STRING",
-    "KORENET_CRM_PG_CONNECTION_STRING",
-    "KORENET_PG_CONNECTION_STRING",
-    "DATABASE_URL",
+    "KORENET_OVERDRAFT_SQL_CONNECTION_STRING",
+    "KORENET_CRM_SQL_CONNECTION_STRING",
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
 )
 
 
@@ -64,73 +71,204 @@ def _parse_ado(raw: str) -> Dict[str, str]:
     return parts
 
 
-def _dsn_kwargs(database: Optional[str] = None) -> Optional[Dict[str, str]]:
-    """Resolve a psycopg2 connect() kwargs dict from env, or None if unset."""
-    raw = ""
+_ADO_AUTH_TO_ODBC = {
+    "activedirectoryserviceprincipal": "ActiveDirectoryServicePrincipal",
+    "activedirectorypassword": "ActiveDirectoryPassword",
+    "activedirectoryinteractive": "ActiveDirectoryInteractive",
+    "activedirectorymsi": "ActiveDirectoryMsi",
+    "activedirectorymanagedidentity": "ActiveDirectoryMsi",
+    "activedirectoryintegrated": "ActiveDirectoryIntegrated",
+    "activedirectorydefault": "ActiveDirectoryDefault",
+    "sqlpassword": "SqlPassword",
+}
+
+
+def _resolve_raw_connstring() -> str:
     for key in _DSN_ENV_KEYS:
         val = os.getenv(key, "").strip()
         if val:
-            raw = val
-            break
+            return val
+    server = os.environ.get("SQL_SERVER", "").strip()
+    if server:
+        database = os.environ.get("SQL_DATABASE", "").strip() or "KoreNetProd"
+        host = server if server.lower().startswith("tcp:") else f"tcp:{server}"
+        if "," not in host:
+            host = f"{host},1433"
+        return f"Server={host};Database={database};Encrypt=yes"
+    return ""
+
+
+def _odbc_connstr(database: Optional[str] = None) -> Optional[str]:
+    """Resolve a pyodbc ODBC connection string from env, or None if unset."""
+    raw = _resolve_raw_connstring()
     if not raw:
         return None
 
-    # libpq URI form -> hand straight to psycopg2 via dsn
-    if raw.startswith("postgres://") or raw.startswith("postgresql://"):
-        return {"dsn": raw}
+    # Already ODBC-shaped -> pass through (with optional database override).
+    if re.search(r"(?:^|;)\s*driver\s*=", raw, re.IGNORECASE):
+        if not database:
+            return raw
+        ado = _parse_ado(raw)
+        ado["database"] = database
+        return ";".join(f"{k}={v}" for k, v in ado.items())
 
-    # ADO-style -> keyword dict
     ado = _parse_ado(raw)
     if not ado:
         return None
-    host = ado.get("server") or ado.get("host") or ado.get("data source", "")
-    host = re.sub(r"^tcp:", "", host).split(",")[0].strip()
-    kw: Dict[str, str] = {}
-    if host:
-        kw["host"] = host
-    port = ado.get("port")
-    if port:
-        kw["port"] = port
+    server = ado.get("server") or ado.get("host") or ado.get("data source", "")
+    if server and not server.lower().startswith("tcp:"):
+        server = f"tcp:{server}"
+    if server and "," not in server and ":" not in server[4:]:
+        server = f"{server},{ado.get('port', '1433')}"
     dbname = database or ado.get("database") or ado.get("initial catalog")
-    if dbname:
-        kw["dbname"] = dbname
-    user = (
-        ado.get("user id") or ado.get("uid") or ado.get("username") or ado.get("user")
+    driver = ado.get("driver") or os.environ.get(
+        "KORENET_SQL_ODBC_DRIVER", "ODBC Driver 18 for SQL Server"
     )
-    if user:
-        kw["user"] = user
+    parts = [
+        f"DRIVER={{{driver}}}",
+        f"SERVER={server}",
+        f"DATABASE={dbname or 'KoreNetProd'}",
+        "Encrypt=yes",
+        "TrustServerCertificate=no",
+        "Connection Timeout=8",
+    ]
+    user = ado.get("user id") or ado.get("uid") or ado.get("username") or ado.get("user")
     pwd = ado.get("password") or ado.get("pwd")
-    if pwd:
-        kw["password"] = pwd
-    sslmode = ado.get("ssl mode") or ado.get("sslmode") or "require"
-    kw["sslmode"] = (
-        "require"
-        if str(sslmode).lower() in ("require", "true", "required")
-        else sslmode
-    )
-    kw["connect_timeout"] = "8"
-    return kw
+    if user:
+        parts.append(f"UID={user}")
+        parts.append(f"PWD={pwd or ''}")
+    auth = ado.get("authentication", "")
+    if auth:
+        mapped = _ADO_AUTH_TO_ODBC.get(re.sub(r"[\s_-]+", "", auth.lower()))
+        if mapped:
+            parts.append(f"Authentication={mapped}")
+    return ";".join(parts)
+
+
+def _needs_entra_token() -> bool:
+    """True when the configured connstring carries no SQL credentials."""
+    raw = _resolve_raw_connstring()
+    if not raw:
+        return False
+    ado = _parse_ado(raw)
+    if ado.get("user id") or ado.get("uid") or ado.get("username") or ado.get("user"):
+        return False
+    if ado.get("password") or ado.get("pwd"):
+        return False
+    auth = re.sub(r"[\s_-]+", "", (ado.get("authentication") or "").lower())
+    if auth in ("activedirectoryinteractive", "activedirectorydevicecode"):
+        return False
+    if auth == "sqlpassword":
+        return False
+    return True
+
+
+_TOKEN_CACHE: Dict[str, Any] = {"token": None, "expires_on": 0.0}
+_TOKEN_LOCK = threading.Lock()
+
+
+def _entra_token_attrs() -> Dict[int, bytes]:
+    with _TOKEN_LOCK:
+        if (
+            _TOKEN_CACHE["token"] is None
+            or time.time() > _TOKEN_CACHE["expires_on"] - 300
+        ):
+            from azure.identity import DefaultAzureCredential
+
+            kwargs = (
+                {"exclude_environment_credential": True}
+                if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
+                else {"exclude_interactive_browser_credential": True}
+            )
+            access = DefaultAzureCredential(**kwargs).get_token(_SQL_TOKEN_SCOPE)
+            _TOKEN_CACHE["token"] = access.token
+            _TOKEN_CACHE["expires_on"] = access.expires_on
+        token = _TOKEN_CACHE["token"]
+    raw = token.encode("utf-16-le")
+    return {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(f"<I{len(raw)}s", len(raw), raw)}
 
 
 # ───────────────────────────── pool lifecycle ─────────────────────────────
-def _get_pool() -> Optional["psycopg2.pool.ThreadedConnectionPool"]:
+class _PyodbcPool:
+    """Minimal bounded connection pool (ODBC pooling makes churn cheap anyway)."""
+
+    def __init__(self, connstr: str, minconn: int = 1, maxconn: int = 6) -> None:
+        self._connstr = connstr
+        self._maxconn = maxconn
+        self._free: List[Any] = []
+        self._in_use = 0
+        self._lock = threading.Lock()
+        self._attrs = _entra_token_attrs() if _needs_entra_token() else None
+        for _ in range(minconn):
+            self._free.append(self._new_conn())
+
+    def _new_conn(self):
+        return pyodbc.connect(self._connstr, autocommit=False, attrs_before=self._attrs)
+
+    def getconn(self):
+        with self._lock:
+            if self._free:
+                conn = self._free.pop()
+                self._in_use += 1
+                return conn
+            if self._in_use < self._maxconn:
+                self._in_use += 1
+                create = True
+            else:
+                create = False
+        if create:
+            try:
+                return self._new_conn()
+            except Exception:
+                with self._lock:
+                    self._in_use -= 1
+                raise
+        # Pool exhausted: block briefly then create anyway (fail-loud, not hang).
+        time.sleep(0.05)
+        with self._lock:
+            self._in_use += 1
+        return self._new_conn()
+
+    def putconn(self, conn) -> None:
+        with self._lock:
+            self._in_use = max(0, self._in_use - 1)
+            if len(self._free) < self._maxconn:
+                self._free.append(conn)
+                conn = None
+        if conn is not None:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+    def closeall(self) -> None:
+        with self._lock:
+            conns, self._free = self._free, []
+        for conn in conns:
+            try:
+                conn.close()
+            except Exception:  # noqa: BLE001
+                pass
+
+
+def _get_pool() -> Optional[_PyodbcPool]:
     global _POOL, _DB_LAST_ERROR
-    if not _PSYCOPG2:
-        _DB_LAST_ERROR = "psycopg2 not installed"
+    if not _PYODBC:
+        _DB_LAST_ERROR = "pyodbc not installed"
         return None
     if _POOL is not None:
         return _POOL
     with _POOL_LOCK:
         if _POOL is not None:
             return _POOL
-        kw = _dsn_kwargs()
-        if not kw:
+        connstr = _odbc_connstr()
+        if not connstr:
             _DB_LAST_ERROR = "no connection string configured"
             return None
         try:
-            _POOL = psycopg2.pool.ThreadedConnectionPool(1, 6, **kw)
+            _POOL = _PyodbcPool(connstr, 1, 6)
             _DB_LAST_ERROR = None
-            logger.info("overdraft.data: postgres pool established")
+            logger.info("overdraft.data: azure sql pool established")
         except Exception as exc:  # pragma: no cover
             _DB_LAST_ERROR = f"{type(exc).__name__}: {exc}"
             logger.error("overdraft.data: pool init failed: %s", _DB_LAST_ERROR)
@@ -168,121 +306,119 @@ def db_error() -> Optional[str]:
 
 # ───────────────────────────── schema bootstrap ───────────────────────────
 _SCHEMA = """
-CREATE TABLE IF NOT EXISTS overdraft_facilities (
-    id UUID PRIMARY KEY,
-    facility_ref TEXT UNIQUE NOT NULL,
-    beneficiary_id UUID,
-    account_id UUID,
-    bank_entity_id UUID,
-    client_name TEXT NOT NULL,
-    bank_name TEXT,
-    currency TEXT NOT NULL DEFAULT 'ZAR',
+IF OBJECT_ID(N'overdraft_facilities', N'U') IS NULL
+CREATE TABLE overdraft_facilities (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    facility_ref NVARCHAR(128) UNIQUE NOT NULL,
+    beneficiary_id UNIQUEIDENTIFIER,
+    account_id UNIQUEIDENTIFIER,
+    bank_entity_id UNIQUEIDENTIFIER,
+    client_name NVARCHAR(512) NOT NULL,
+    bank_name NVARCHAR(512),
+    currency NVARCHAR(16) NOT NULL DEFAULT 'ZAR',
     limit_amount NUMERIC(20,2) NOT NULL DEFAULT 0,
     drawn_amount NUMERIC(20,2) NOT NULL DEFAULT 0,
     interest_rate NUMERIC(9,4),
-    risk_rating TEXT,
+    risk_rating NVARCHAR(64),
     provision_amount NUMERIC(20,2) NOT NULL DEFAULT 0,
-    lick_variant TEXT,
-    status TEXT NOT NULL DEFAULT 'ACTIVE',
+    lick_variant NVARCHAR(64),
+    status NVARCHAR(32) NOT NULL DEFAULT 'ACTIVE',
     opened_date DATE,
     expiry_date DATE,
-    tenant_id TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    tenant_id NVARCHAR(128),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE TABLE IF NOT EXISTS overdraft_drawdowns (
-    id UUID PRIMARY KEY,
-    drawdown_ref TEXT UNIQUE NOT NULL,
-    facility_id UUID NOT NULL REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
+IF OBJECT_ID(N'overdraft_drawdowns', N'U') IS NULL
+CREATE TABLE overdraft_drawdowns (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    drawdown_ref NVARCHAR(128) UNIQUE NOT NULL,
+    facility_id UNIQUEIDENTIFIER NOT NULL REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
     amount NUMERIC(20,2) NOT NULL,
-    currency TEXT NOT NULL DEFAULT 'ZAR',
-    purpose TEXT,
-    status TEXT NOT NULL DEFAULT 'REQUESTED',
-    governor_status TEXT,
-    requested_by TEXT,
-    requested_at TIMESTAMPTZ NOT NULL DEFAULT now(),
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    currency NVARCHAR(16) NOT NULL DEFAULT 'ZAR',
+    purpose NVARCHAR(MAX),
+    status NVARCHAR(32) NOT NULL DEFAULT 'REQUESTED',
+    governor_status NVARCHAR(64),
+    requested_by NVARCHAR(256),
+    requested_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE TABLE IF NOT EXISTS overdraft_releases (
-    id UUID PRIMARY KEY,
-    release_ref TEXT UNIQUE NOT NULL,
-    facility_id UUID REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
-    drawdown_id UUID REFERENCES overdraft_drawdowns(id) ON DELETE SET NULL,
+IF OBJECT_ID(N'overdraft_releases', N'U') IS NULL
+CREATE TABLE overdraft_releases (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    release_ref NVARCHAR(128) UNIQUE NOT NULL,
+    facility_id UNIQUEIDENTIFIER REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
+    drawdown_id UNIQUEIDENTIFIER REFERENCES overdraft_drawdowns(id) ON DELETE SET NULL,
     amount NUMERIC(20,2) NOT NULL,
-    auth_level TEXT,
-    lick_signature TEXT,
-    status TEXT NOT NULL DEFAULT 'PENDING',
-    released_at TIMESTAMPTZ,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    auth_level NVARCHAR(64),
+    lick_signature NVARCHAR(MAX),
+    status NVARCHAR(32) NOT NULL DEFAULT 'PENDING',
+    released_at DATETIME2,
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE TABLE IF NOT EXISTS overdraft_extensions (
-    id UUID PRIMARY KEY,
-    extension_ref TEXT UNIQUE NOT NULL,
-    facility_id UUID NOT NULL REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
+IF OBJECT_ID(N'overdraft_extensions', N'U') IS NULL
+CREATE TABLE overdraft_extensions (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    extension_ref NVARCHAR(128) UNIQUE NOT NULL,
+    facility_id UNIQUEIDENTIFIER NOT NULL REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
     old_expiry DATE,
     new_expiry DATE,
     old_limit NUMERIC(20,2),
     new_limit NUMERIC(20,2),
-    reason TEXT,
-    status TEXT NOT NULL DEFAULT 'REQUESTED',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    reason NVARCHAR(MAX),
+    status NVARCHAR(32) NOT NULL DEFAULT 'REQUESTED',
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE TABLE IF NOT EXISTS overdraft_courtesy_deposits (
-    id UUID PRIMARY KEY,
-    deposit_ref TEXT UNIQUE NOT NULL,
-    facility_id UUID REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
+IF OBJECT_ID(N'overdraft_courtesy_deposits', N'U') IS NULL
+CREATE TABLE overdraft_courtesy_deposits (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    deposit_ref NVARCHAR(128) UNIQUE NOT NULL,
+    facility_id UNIQUEIDENTIFIER REFERENCES overdraft_facilities(id) ON DELETE CASCADE,
     amount NUMERIC(20,2) NOT NULL,
-    currency TEXT NOT NULL DEFAULT 'ZAR',
-    purpose TEXT,
-    status TEXT NOT NULL DEFAULT 'APPLIED',
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+    currency NVARCHAR(16) NOT NULL DEFAULT 'ZAR',
+    purpose NVARCHAR(MAX),
+    status NVARCHAR(32) NOT NULL DEFAULT 'APPLIED',
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE TABLE IF NOT EXISTS overdraft_audit_log (
-    id UUID PRIMARY KEY,
-    entity_type TEXT NOT NULL,
-    entity_ref TEXT,
-    action TEXT NOT NULL,
-    actor TEXT,
-    detail JSONB,
-    correlation_id TEXT,
-    created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+IF OBJECT_ID(N'overdraft_audit_log', N'U') IS NULL
+CREATE TABLE overdraft_audit_log (
+    id UNIQUEIDENTIFIER PRIMARY KEY,
+    entity_type NVARCHAR(64) NOT NULL,
+    entity_ref NVARCHAR(128),
+    action NVARCHAR(64) NOT NULL,
+    actor NVARCHAR(256),
+    detail NVARCHAR(MAX),
+    correlation_id NVARCHAR(256),
+    created_at DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS ix_od_drawdowns_facility ON overdraft_drawdowns(facility_id);
-CREATE INDEX IF NOT EXISTS ix_od_releases_facility ON overdraft_releases(facility_id);
-CREATE INDEX IF NOT EXISTS ix_od_extensions_facility ON overdraft_extensions(facility_id);
-CREATE INDEX IF NOT EXISTS ix_od_audit_created ON overdraft_audit_log(created_at DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_od_drawdowns_facility' AND object_id = OBJECT_ID(N'overdraft_drawdowns'))
+    CREATE INDEX ix_od_drawdowns_facility ON overdraft_drawdowns(facility_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_od_releases_facility' AND object_id = OBJECT_ID(N'overdraft_releases'))
+    CREATE INDEX ix_od_releases_facility ON overdraft_releases(facility_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_od_extensions_facility' AND object_id = OBJECT_ID(N'overdraft_extensions'))
+    CREATE INDEX ix_od_extensions_facility ON overdraft_extensions(facility_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'ix_od_audit_created' AND object_id = OBJECT_ID(N'overdraft_audit_log'))
+    CREATE INDEX ix_od_audit_created ON overdraft_audit_log(created_at DESC);
 """
 
 # Conditional foreign keys to CRM tables — added only when the CRM tables exist,
 # making overdraft fully CRM-compatible without hard-failing if CRM is absent.
 _CRM_FK = """
-DO $$
-BEGIN
-    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name='crm_beneficiaries') THEN
-        IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
-                       WHERE constraint_name='fk_odf_crm_beneficiary') THEN
-            ALTER TABLE overdraft_facilities
-                ADD CONSTRAINT fk_odf_crm_beneficiary
-                FOREIGN KEY (beneficiary_id) REFERENCES crm_beneficiaries(id) ON DELETE SET NULL;
-        END IF;
-    END IF;
-    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name='crm_accounts') THEN
-        IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
-                       WHERE constraint_name='fk_odf_crm_account') THEN
-            ALTER TABLE overdraft_facilities
-                ADD CONSTRAINT fk_odf_crm_account
-                FOREIGN KEY (account_id) REFERENCES crm_accounts(id) ON DELETE SET NULL;
-        END IF;
-    END IF;
-    IF EXISTS (SELECT 1 FROM information_schema.tables WHERE table_name='crm_bank_entities') THEN
-        IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
-                       WHERE constraint_name='fk_odf_crm_bank_entity') THEN
-            ALTER TABLE overdraft_facilities
-                ADD CONSTRAINT fk_odf_crm_bank_entity
-                FOREIGN KEY (bank_entity_id) REFERENCES crm_bank_entities(id) ON DELETE SET NULL;
-        END IF;
-    END IF;
-END $$;
+IF OBJECT_ID(N'crm_beneficiaries', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'fk_odf_crm_beneficiary')
+    ALTER TABLE overdraft_facilities
+        ADD CONSTRAINT fk_odf_crm_beneficiary
+        FOREIGN KEY (beneficiary_id) REFERENCES crm_beneficiaries(id) ON DELETE SET NULL;
+IF OBJECT_ID(N'crm_accounts', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'fk_odf_crm_account')
+    ALTER TABLE overdraft_facilities
+        ADD CONSTRAINT fk_odf_crm_account
+        FOREIGN KEY (account_id) REFERENCES crm_accounts(id) ON DELETE SET NULL;
+IF OBJECT_ID(N'crm_bank_entities', N'U') IS NOT NULL
+   AND NOT EXISTS (SELECT 1 FROM sys.foreign_keys WHERE name = 'fk_odf_crm_bank_entity')
+    ALTER TABLE overdraft_facilities
+        ADD CONSTRAINT fk_odf_crm_bank_entity
+        FOREIGN KEY (bank_entity_id) REFERENCES crm_bank_entities(id) ON DELETE SET NULL;
 """
 
 
@@ -297,11 +433,14 @@ def bootstrap() -> bool:
         with _Conn() as conn:
             with conn.cursor() as cur:
                 cur.execute(_SCHEMA)
-                try:
+        # CRM FK links are best-effort and run in their own transaction so a
+        # skipped link never rolls back the schema bootstrap.
+        try:
+            with _Conn() as conn:
+                with conn.cursor() as cur:
                     cur.execute(_CRM_FK)
-                except Exception as exc:  # FK is best-effort, never fatal
-                    conn.rollback()
-                    logger.warning("overdraft.data: CRM FK link skipped: %s", exc)
+        except Exception as exc:  # FK is best-effort, never fatal
+            logger.warning("overdraft.data: CRM FK link skipped: %s", exc)
         _BOOTSTRAPPED = True
         logger.info("overdraft.data: schema bootstrapped")
         return True
@@ -325,7 +464,7 @@ def _jsonify(v: Any) -> Any:
 
 
 def _rows(cur) -> List[Dict[str, Any]]:
-    cols = [c.name for c in cur.description]
+    cols = [c[0] for c in cur.description]
     return [{c: _jsonify(val) for c, val in zip(cols, r)} for r in cur.fetchall()]
 
 
@@ -333,7 +472,7 @@ def _one(cur) -> Optional[Dict[str, Any]]:
     row = cur.fetchone()
     if row is None:
         return None
-    cols = [c.name for c in cur.description]
+    cols = [c[0] for c in cur.description]
     return {c: _jsonify(val) for c, val in zip(cols, row)}
 
 
@@ -353,7 +492,7 @@ def _audit(
     cur.execute(
         """INSERT INTO overdraft_audit_log
            (id, entity_type, entity_ref, action, actor, detail, correlation_id)
-           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (?,?,?,?,?,?,?)""",
         (
             str(uuid.uuid4()),
             entity_type,
@@ -373,12 +512,12 @@ def overview() -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute("""SELECT
-                     COUNT(*)                                             AS total_facilities,
-                     COUNT(*) FILTER (WHERE status='ACTIVE')              AS active_facilities,
-                     COALESCE(SUM(limit_amount),0)                        AS total_limit,
-                     COALESCE(SUM(drawn_amount),0)                        AS total_drawn,
-                     COALESCE(SUM(limit_amount - drawn_amount),0)         AS total_available,
-                     COALESCE(SUM(provision_amount),0)                    AS total_provisions
+                     COUNT(*)                                                        AS total_facilities,
+                     COUNT(CASE WHEN status='ACTIVE' THEN 1 END)                     AS active_facilities,
+                     COALESCE(SUM(limit_amount),0)                                   AS total_limit,
+                     COALESCE(SUM(drawn_amount),0)                                   AS total_drawn,
+                     COALESCE(SUM(limit_amount - drawn_amount),0)                    AS total_available,
+                     COALESCE(SUM(provision_amount),0)                               AS total_provisions
                    FROM overdraft_facilities""")
             f = _one(cur) or {}
             cur.execute(
@@ -414,16 +553,16 @@ def list_facilities(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT id, facility_ref, client_name, bank_name, currency,
+                """SELECT TOP (?) id, facility_ref, client_name, bank_name, currency,
                           limit_amount, drawn_amount,
                           (limit_amount - drawn_amount) AS available_amount,
                           CASE WHEN limit_amount>0
-                               THEN round(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct,
+                               THEN ROUND(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct,
                           interest_rate, risk_rating, provision_amount, lick_variant,
                           status, opened_date, expiry_date, beneficiary_id, account_id,
                           bank_entity_id, created_at
                    FROM overdraft_facilities
-                   ORDER BY created_at DESC LIMIT %s""",
+                   ORDER BY created_at DESC""",
                 (limit,),
             )
             return {"db": True, "facilities": _rows(cur)}
@@ -435,12 +574,12 @@ def list_drawdowns(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT d.id, d.drawdown_ref, d.amount, d.currency, d.purpose, d.status,
+                """SELECT TOP (?) d.id, d.drawdown_ref, d.amount, d.currency, d.purpose, d.status,
                           d.governor_status, d.requested_by, d.requested_at,
                           f.facility_ref, f.client_name
                    FROM overdraft_drawdowns d
                    JOIN overdraft_facilities f ON f.id = d.facility_id
-                   ORDER BY d.requested_at DESC LIMIT %s""",
+                   ORDER BY d.requested_at DESC""",
                 (limit,),
             )
             return {"db": True, "drawdowns": _rows(cur)}
@@ -452,12 +591,12 @@ def list_releases(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT r.id, r.release_ref, r.amount, r.auth_level, r.lick_signature,
+                """SELECT TOP (?) r.id, r.release_ref, r.amount, r.auth_level, r.lick_signature,
                           r.status, r.released_at, f.facility_ref, d.drawdown_ref
                    FROM overdraft_releases r
                    LEFT JOIN overdraft_facilities f ON f.id = r.facility_id
                    LEFT JOIN overdraft_drawdowns d ON d.id = r.drawdown_id
-                   ORDER BY r.created_at DESC LIMIT %s""",
+                   ORDER BY r.created_at DESC""",
                 (limit,),
             )
             return {"db": True, "releases": _rows(cur)}
@@ -469,12 +608,12 @@ def list_extensions(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT e.id, e.extension_ref, e.old_expiry, e.new_expiry,
+                """SELECT TOP (?) e.id, e.extension_ref, e.old_expiry, e.new_expiry,
                           e.old_limit, e.new_limit, e.reason, e.status, e.created_at,
                           f.facility_ref, f.client_name
                    FROM overdraft_extensions e
                    JOIN overdraft_facilities f ON f.id = e.facility_id
-                   ORDER BY e.created_at DESC LIMIT %s""",
+                   ORDER BY e.created_at DESC""",
                 (limit,),
             )
             return {"db": True, "extensions": _rows(cur)}
@@ -486,11 +625,11 @@ def list_courtesy(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT c.id, c.deposit_ref, c.amount, c.currency, c.purpose, c.status,
+                """SELECT TOP (?) c.id, c.deposit_ref, c.amount, c.currency, c.purpose, c.status,
                           c.created_at, f.facility_ref, f.client_name
                    FROM overdraft_courtesy_deposits c
                    LEFT JOIN overdraft_facilities f ON f.id = c.facility_id
-                   ORDER BY c.created_at DESC LIMIT %s""",
+                   ORDER BY c.created_at DESC""",
                 (limit,),
             )
             return {"db": True, "deposits": _rows(cur)}
@@ -506,7 +645,7 @@ def limits() -> Dict[str, Any]:
                 """SELECT facility_ref, client_name, currency, limit_amount, drawn_amount,
                           (limit_amount - drawn_amount) AS headroom,
                           CASE WHEN limit_amount>0
-                               THEN round(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct,
+                               THEN ROUND(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct,
                           status
                    FROM overdraft_facilities ORDER BY utilization_pct DESC"""
             )
@@ -525,17 +664,17 @@ def utilization() -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute("""SELECT
-                     COUNT(*) FILTER (WHERE limit_amount>0 AND drawn_amount/limit_amount>=0.9) AS critical,
-                     COUNT(*) FILTER (WHERE limit_amount>0 AND drawn_amount/limit_amount>=0.7
-                                      AND drawn_amount/limit_amount<0.9) AS warning,
-                     COUNT(*) FILTER (WHERE limit_amount>0 AND drawn_amount/limit_amount<0.7) AS healthy,
-                     COUNT(*) FILTER (WHERE limit_amount=0 OR limit_amount IS NULL) AS undrawn
+                     COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.9 THEN 1 END) AS critical,
+                     COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.7
+                                      AND drawn_amount/limit_amount<0.9 THEN 1 END)              AS warning,
+                     COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount<0.7 THEN 1 END) AS healthy,
+                     COUNT(CASE WHEN limit_amount=0 OR limit_amount IS NULL THEN 1 END)           AS undrawn
                    FROM overdraft_facilities""")
             buckets = _one(cur) or {}
-            cur.execute("""SELECT facility_ref, client_name,
+            cur.execute("""SELECT TOP 100 facility_ref, client_name,
                           CASE WHEN limit_amount>0
-                               THEN round(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct
-                   FROM overdraft_facilities ORDER BY utilization_pct DESC LIMIT 100""")
+                               THEN ROUND(drawn_amount/limit_amount*100,2) ELSE 0 END AS utilization_pct
+                   FROM overdraft_facilities ORDER BY utilization_pct DESC""")
             return {"db": True, "buckets": buckets, "facilities": _rows(cur)}
 
 
@@ -560,13 +699,13 @@ def credit_risk() -> Dict[str, Any]:
             ratings = _rows(cur)
             cur.execute("""SELECT COALESCE(SUM(limit_amount),0) AS exposure,
                           COALESCE(SUM(provision_amount),0) AS provisions,
-                          COUNT(*) FILTER (WHERE status IN ('CRITICAL','WARNING')) AS at_risk,
-                          COUNT(*) FILTER (WHERE limit_amount>0 AND drawn_amount/limit_amount>=0.9) AS impaired
+                          COUNT(CASE WHEN status IN ('CRITICAL','WARNING') THEN 1 END) AS at_risk,
+                          COUNT(CASE WHEN limit_amount>0 AND drawn_amount/limit_amount>=0.9 THEN 1 END) AS impaired
                    FROM overdraft_facilities""")
             portfolio = _one(cur) or {}
     exposure = Decimal(str(portfolio.get("exposure", "0") or "0"))
-    provisions = Decimal(str(portfolio.get("provisions", "0") or "0"))
-    cov = (provisions / exposure * 100) if exposure > 0 else Decimal("0")
+    provisions_total = Decimal(str(portfolio.get("provisions", "0") or "0"))
+    cov = (provisions_total / exposure * 100) if exposure > 0 else Decimal("0")
     portfolio["provisionCoveragePct"] = format(cov.quantize(Decimal("0.01")), "f")
     return {"db": True, "ratings": ratings, "portfolio": portfolio}
 
@@ -590,9 +729,9 @@ def audit_log(limit: int = 200) -> Dict[str, Any]:
     with _Conn() as conn:
         with conn.cursor() as cur:
             cur.execute(
-                """SELECT id, entity_type, entity_ref, action, actor, detail,
+                """SELECT TOP (?) id, entity_type, entity_ref, action, actor, detail,
                           correlation_id, created_at
-                   FROM overdraft_audit_log ORDER BY created_at DESC LIMIT %s""",
+                   FROM overdraft_audit_log ORDER BY created_at DESC""",
                 (limit,),
             )
             return {"db": True, "events": _rows(cur)}
@@ -614,8 +753,8 @@ def create_facility(
                     client_name, bank_name, currency, limit_amount, drawn_amount,
                     interest_rate, risk_rating, provision_amount, lick_variant,
                     status, opened_date, expiry_date, tenant_id)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                   RETURNING id, facility_ref""",
+                   OUTPUT INSERTED.id, INSERTED.facility_ref
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (
                     fid,
                     ref,
@@ -655,7 +794,7 @@ def create_facility(
 
 def _facility_id(cur, facility_ref: str) -> Optional[str]:
     cur.execute(
-        "SELECT id FROM overdraft_facilities WHERE facility_ref=%s", (facility_ref,)
+        "SELECT id FROM overdraft_facilities WHERE facility_ref=?", (facility_ref,)
     )
     row = cur.fetchone()
     return str(row[0]) if row else None
@@ -680,8 +819,8 @@ def create_drawdown(
                 """INSERT INTO overdraft_drawdowns
                    (id, drawdown_ref, facility_id, amount, currency, purpose,
                     status, governor_status, requested_by)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                   RETURNING id, drawdown_ref, status""",
+                   OUTPUT INSERTED.id, INSERTED.drawdown_ref, INSERTED.status
+                   VALUES (?,?,?,?,?,?,?,?,?)""",
                 (
                     did,
                     ref,
@@ -726,8 +865,8 @@ def create_extension(
                 """INSERT INTO overdraft_extensions
                    (id, extension_ref, facility_id, old_expiry, new_expiry,
                     old_limit, new_limit, reason, status)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)
-                   RETURNING id, extension_ref""",
+                   OUTPUT INSERTED.id, INSERTED.extension_ref
+                   VALUES (?,?,?,?,?,?,?,?,?)""",
                 (
                     eid,
                     ref,
@@ -767,8 +906,8 @@ def create_courtesy(
             cur.execute(
                 """INSERT INTO overdraft_courtesy_deposits
                    (id, deposit_ref, facility_id, amount, currency, purpose, status)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s)
-                   RETURNING id, deposit_ref""",
+                   OUTPUT INSERTED.id, INSERTED.deposit_ref
+                   VALUES (?,?,?,?,?,?,?)""",
                 (
                     cid,
                     ref,

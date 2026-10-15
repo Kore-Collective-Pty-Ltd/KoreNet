@@ -7568,7 +7568,7 @@ items:
     AUTO_SCALING: intelligent
     AUTOMATED_REPORTING: "true"
     AZURE_CACHE_FOR_REDIS_ENABLED: "true"
-    AZURE_POSTGRESQL_ENABLED: "true"
+    AZURE_SQL_ENABLED: "true"
     AZURE_SERVICE_BUS_ENABLED: "true"
     BARCLAYS_QUANTUM: enabled
     BINANCE_REGISTRY: enabled

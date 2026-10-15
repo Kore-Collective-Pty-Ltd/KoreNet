@@ -14,7 +14,7 @@ GFO_CONFIG = {
     "session_id": f"GFO-{datetime.now(timezone.utc).strftime('%Y%m%d%H%M%S')}",
     "mode": "LIVE",
     "azure_services": {
-        "postgresql": "korenetprog.postgres.database.azure.com",
+        "sqlserver": "korenet-sql-san-prod.database.windows.net",
         "redis": "korenet-redis.redis.cache.windows.net:6380",
         "servicebus": "korenet-servicebus.servicebus.windows.net"
     },
@@ -28,7 +28,7 @@ GFO_CONFIG = {
 # 16 LICK Operations for GFO
 LICK_OPERATIONS = [
     {"op": 1, "name": "FORCED_INIT", "desc": "Initialize GFO session"},
-    {"op": 2, "name": "FORCED_VAULT_SYNC", "desc": "Sync all vaults to Azure PostgreSQL"},
+    {"op": 2, "name": "FORCED_VAULT_SYNC", "desc": "Sync all vaults to Azure SQL"},
     {"op": 3, "name": "FORCED_LEDGER_SYNC", "desc": "Sync all ledgers (ULL/UBL/UAL)"},
     {"op": 4, "name": "FORCED_SERVICEBUS_BIND", "desc": "Bind all modules to Azure Service Bus"},
     {"op": 5, "name": "FORCED_REDIS_MIGRATE", "desc": "Migrate cache to Azure Redis"},
@@ -68,9 +68,8 @@ data:
   SERVICEBUS_QUEUE_NOTIFICATIONS: "notifications"
   SERVICEBUS_QUEUE_DLQ: "dlq"
   SERVICEBUS_QUEUE_LICK_RECOVERY: "lick-recovery"
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-  POSTGRES_PORT: "5432"
-  POSTGRES_DATABASE: "korenet_fabric"
+  SQL_SERVER: "korenet-sql-san-prod.database.windows.net"
+  SQL_DATABASE: "korenet_fabric"
   REDIS_HOST: "korenet-redis.redis.cache.windows.net"
   REDIS_PORT: "6380"
   REDIS_SSL: "true"
@@ -112,7 +111,7 @@ def main():
     print("-" * 50)
     print(f"  LICK Operations Completed: {len(results)}/16")
     print(f"  Namespaces Updated: {sum(1 for v in namespace_results.values() if v == 'UPDATED')}/{len(GFO_CONFIG['namespaces'])}")
-    print(f"  Azure PostgreSQL: {GFO_CONFIG['azure_services']['postgresql']}")
+    print(f"  Azure SQL: {GFO_CONFIG['azure_services']['sqlserver']}")
     print(f"  Azure Redis: {GFO_CONFIG['azure_services']['redis']}")
     print(f"  Azure Service Bus: {GFO_CONFIG['azure_services']['servicebus']}")
     print()

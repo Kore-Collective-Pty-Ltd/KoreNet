@@ -27,5 +27,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Persistence.SqlServer\KoreNet.Persistence.SqlServer.csproj" />
+    <Compile Include="..\..\KoreNet.API\Data\IDbConnectionSource.cs" Link="TestSupport\IDbConnectionSource.cs" />
   </ItemGroup>
 </Project>

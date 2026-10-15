@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Iterable, List, Optional
 
@@ -222,3 +223,236 @@ def skills_passport(
         "certification_progress": dict(sorted(certs.items())),
         "generated_at": datetime.now(timezone.utc).isoformat(),
     }
+
+
+# --------------------------------------------------------------------------- #
+# Kore Skills Passport v2                                                       #
+# --------------------------------------------------------------------------- #
+PASSPORT_VERSION = "2.0"
+
+
+def _holder_did(email: str) -> str:
+    return "did:kore:learner:" + hashlib.sha256(email.encode("utf-8")).hexdigest()[:24]
+
+
+def _passport_id(email: str) -> str:
+    return (
+        "KSP-"
+        + hashlib.sha256(f"passport|{email}".encode("utf-8")).hexdigest()[:16].upper()
+    )
+
+
+def _canonical(obj) -> bytes:
+    return json.dumps(
+        obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+
+
+def passport_signature(key: bytes, public_view: Dict) -> str:
+    body = {
+        k: v
+        for k, v in public_view.items()
+        if k not in ("signature", "signature_valid")
+    }
+    return hmac.new(key, _canonical(body), hashlib.sha256).hexdigest()
+
+
+def build_skills_passport(
+    email: str,
+    records: Iterable[Dict],
+    *,
+    courses_by_code: Dict[str, Dict],
+    cert_graph: Dict,
+    key: bytes,
+    vivas: Iterable[Dict] = (),
+    proctor_sessions: Iterable[Dict] = (),
+    now: Optional[datetime] = None,
+) -> Dict:
+    """Competency transcript + certification eligibility + signed public view.
+
+    * Each competency carries the highest level at which it was demonstrated
+      (from the course that issued the credential), its best score and the
+      credential IDs that evidence it.
+    * Certification progress is computed against the frozen curriculum and
+      the prerequisite graph, so ``eligible`` means "all prerequisite
+      certifications complete and at least one course remaining".
+    * The ``public`` block contains no e-mail or display name and is what the
+      verification endpoint serves; ``signature`` is HMAC-SHA256 over it.
+    """
+    now = now or datetime.now(timezone.utc)
+    records = list(records)
+    cert_nodes = {n["code"]: n for n in cert_graph.get("nodes", [])}
+    prereqs: Dict[str, List[str]] = {}
+    for e in cert_graph.get("edges", []):
+        if e.get("kind") == "prerequisite":
+            prereqs.setdefault(e["to"], []).append(e["from"])
+
+    credentials_out: List[Dict] = []
+    competencies: Dict[str, Dict] = {}
+    earned_courses: Dict[str, Dict] = {}
+    for rec in records:
+        course = courses_by_code.get(rec["course_id"])
+        level = int(course["level"]) if course else None
+        status = renewal_status(rec, level, now=now)
+        verified = verify_credential(rec, key, course_level=level)
+        entry = {
+            "credential_id": rec["credential_id"],
+            "course_id": rec["course_id"],
+            "title": rec.get("title"),
+            "school": course["school"] if course else None,
+            "level": level,
+            "score": rec.get("score"),
+            "issued": status.get("issued"),
+            "expires": status.get("expires"),
+            "status": status["status"],
+            "lick_valid": verified["lick_valid"],
+            "anchor": (rec.get("anchor") or {}).get("ull_ref"),
+        }
+        credentials_out.append(entry)
+        if verified["lick_valid"] and status["status"] in ("active", "renewal-due"):
+            earned_courses[rec["course_id"]] = rec
+            for comp in (course or {}).get("competency_outcomes", []):
+                slot = competencies.setdefault(
+                    comp,
+                    {"level": 0, "level_name": None, "best_score": 0, "evidence": []},
+                )
+                if level is not None and level > slot["level"]:
+                    slot["level"] = level
+                    slot["level_name"] = LEVEL_BY_NUM[level]["name"]
+                slot["best_score"] = max(
+                    slot["best_score"], int(rec.get("score", 0) or 0)
+                )
+                slot["evidence"].append(rec["credential_id"])
+
+    viva_passed = {v["target"] for v in vivas if v.get("status") == "passed"}
+    certifications: Dict[str, Dict] = {}
+    for code, node in cert_nodes.items():
+        courses = [
+            c
+            for c in courses_by_code.values()
+            if code in c.get("associated_certifications", [])
+            and c.get("course_type") != "awareness"
+        ]
+        done = [c["course_code"] for c in courses if c["course_code"] in earned_courses]
+        reqs = prereqs.get(code, [])
+        complete_reqs = (
+            all(certifications.get(r, {}).get("complete") for r in reqs)
+            if reqs
+            else True
+        )
+        needs_viva = bool(node.get("practical")) and node.get("level", 0) >= 4
+        complete = (
+            bool(courses)
+            and len(done) == len(courses)
+            and complete_reqs
+            and (not needs_viva or code in viva_passed)
+        )
+        certifications[code] = {
+            "name": node["name"],
+            "family": node["family"],
+            "level": node["level"],
+            "courses_total": len(courses),
+            "courses_earned": len(done),
+            "prerequisites": reqs,
+            "prerequisites_met": complete_reqs,
+            "viva_required": needs_viva,
+            "viva_passed": code in viva_passed if needs_viva else None,
+            "complete": complete,
+            "eligible": complete_reqs and not complete,
+            "percent": round(100 * len(done) / len(courses)) if courses else 0,
+        }
+    # Graph is topologically ordered by level in certification_graph(); one
+    # more pass resolves prerequisites that appeared later in iteration order.
+    for code, cert in certifications.items():
+        reqs = cert["prerequisites"]
+        cert["prerequisites_met"] = (
+            all(certifications[r]["complete"] for r in reqs if r in certifications)
+            if reqs
+            else True
+        )
+        cert["eligible"] = cert["prerequisites_met"] and not cert["complete"]
+
+    next_recommended = sorted(
+        (
+            c
+            for c, v in certifications.items()
+            if v["eligible"] and v["courses_earned"] > 0
+        ),
+        key=lambda c: (-certifications[c]["percent"], certifications[c]["level"], c),
+    )[:5]
+    if not next_recommended:
+        next_recommended = sorted(
+            (c for c, v in certifications.items() if v["eligible"]),
+            key=lambda c: (certifications[c]["level"], c),
+        )[:5]
+
+    renewals_due = [
+        e["credential_id"]
+        for e in credentials_out
+        if e["status"] in ("renewal-due", "expired")
+    ]
+    integrity = [
+        s for s in proctor_sessions if s.get("status") in ("closed", "reviewed")
+    ]
+    public = {
+        "passport_id": _passport_id(email),
+        "version": PASSPORT_VERSION,
+        "holder": _holder_did(email),
+        "issuer": ISSUER,
+        "generated_at": now.isoformat(),
+        "competencies": dict(sorted(competencies.items())),
+        "certifications_complete": sorted(
+            c for c, v in certifications.items() if v["complete"]
+        ),
+        "certifications_in_progress": {
+            c: v["percent"]
+            for c, v in sorted(certifications.items())
+            if 0 < v["percent"] < 100
+        },
+        "credentials": [
+            {
+                k: e[k]
+                for k in (
+                    "credential_id",
+                    "course_id",
+                    "level",
+                    "status",
+                    "lick_valid",
+                    "anchor",
+                )
+            }
+            for e in credentials_out
+        ],
+        "assessment_evidence": {
+            "vivas_passed": sorted(viva_passed),
+            "proctored_sessions": len(integrity),
+            "proctored_clear": sum(1 for s in integrity if s.get("verdict") == "clear"),
+        },
+        "verification_url": f"{ISSUER['id']}/verify/passport/{_passport_id(email)}",
+    }
+    public["signature"] = passport_signature(key, public)
+    return {
+        **public,
+        "credentials": credentials_out,
+        "certifications": certifications,
+        "next_recommended": next_recommended,
+        "renewals_due": renewals_due,
+        "badges": [
+            f"{ISSUER['id']}/api/academy/badges/{e['credential_id']}"
+            for e in credentials_out
+            if e["lick_valid"]
+        ],
+        "public": public,
+    }
+
+
+def verify_passport(snapshot: Optional[Dict], key: bytes) -> Dict:
+    """Public, PII-free verification of a stored passport snapshot."""
+    if not snapshot or "public" not in snapshot:
+        return {"valid": False, "reason": "passport not found"}
+    public = dict(snapshot["public"])
+    expected = passport_signature(key, public)
+    ok = hmac.compare_digest(expected, public.get("signature", ""))
+    public["signature_valid"] = ok
+    public["valid"] = ok
+    return public

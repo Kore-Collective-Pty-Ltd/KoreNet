@@ -190,6 +190,10 @@ def effective_allocations(
     by_id = {a["id"]: a for a in allocs}
     for layer in amend_layers or []:
         tag = str(layer.get("amendmentVersion") or layer.get("_layerName"))
+        for e in layer.get("amendments", []):
+            if e.get("amendsAllocation") in by_id and e.get("field"):
+                by_id[e["amendsAllocation"]][e["field"]] = e.get("value")
+                by_id[e["amendsAllocation"]]["amendedBy"] = tag
         for e in layer.get("allocations", []):
             if not e.get("id"):
                 continue

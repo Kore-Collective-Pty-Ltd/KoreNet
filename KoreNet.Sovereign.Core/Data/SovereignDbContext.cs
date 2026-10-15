@@ -386,8 +386,7 @@ public class SovereignDbContext : DbContext
             // SovereignDAO->GovernanceProposal->ChamberVote, error 1785).
             // Keep the Chamber cascade; demote the Proposal FK under SqlServer.
             var proposalFk = entity.HasOne<GovernanceProposal>().WithMany(p => p.Votes).HasForeignKey(e => e.ProposalId);
-            if (Database.IsSqlServer())
-                proposalFk.OnDelete(DeleteBehavior.NoAction);
+            proposalFk.OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<ProposalAmendment>(entity =>

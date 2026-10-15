@@ -9,15 +9,15 @@ namespace SovereignDomains.Module.Services;
 public sealed class ReliabilityService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS reliability;
-        CREATE TABLE IF NOT EXISTS reliability.measurements(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'reliability') EXEC('CREATE SCHEMA reliability');
+        IF OBJECT_ID(N'reliability.measurements') IS NULL CREATE TABLE reliability.measurements(
             measurement_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            service text NOT NULL,
-            window_utc timestamptz NOT NULL DEFAULT now(),
-            ok boolean NOT NULL,
-            latency_ms integer NULL);
-        CREATE TABLE IF NOT EXISTS reliability.sli_targets(
-            service text PRIMARY KEY,
+            service nvarchar(max) NOT NULL,
+            window_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+            ok bit NOT NULL,
+            latency_ms int NULL);
+        IF OBJECT_ID(N'reliability.sli_targets') IS NULL CREATE TABLE reliability.sli_targets(
+            service nvarchar(max) PRIMARY KEY,
             target numeric(6,4) NOT NULL DEFAULT 0.999);";
 
     private readonly SovereignDb _db;
@@ -37,7 +37,7 @@ public sealed class ReliabilityService
         var rows = await _db.QueryAsync(
             @"SELECT count(*) FILTER (WHERE ok) AS ok_n, count(*) AS total,
                      percentile_cont(0.95) WITHIN GROUP (ORDER BY latency_ms) AS p95
-              FROM reliability.measurements WHERE service=@s AND window_utc > now() - (@h || ' hours')::interval",
+              FROM reliability.measurements WHERE service=@s AND window_utc > DATEADD(hour, -@h, SYSUTCDATETIME())",
             ct, ("s", service), ("h", hours.ToString()));
         var target = await _db.QueryAsync(
             "SELECT target FROM reliability.sli_targets WHERE service=@s", ct, ("s", service));
@@ -63,15 +63,15 @@ public sealed class ReliabilityService
 public sealed class AutoHealService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS autoheal;
-        CREATE TABLE IF NOT EXISTS autoheal.events(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'autoheal') EXEC('CREATE SCHEMA autoheal');
+        IF OBJECT_ID(N'autoheal.events') IS NULL CREATE TABLE autoheal.events(
             event_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            workload text NOT NULL,
-            symptom text NOT NULL,
-            action text NOT NULL,
-            outcome text NOT NULL,
-            detail jsonb NOT NULL DEFAULT '{}',
-            at_utc timestamptz NOT NULL DEFAULT now());";
+            workload nvarchar(max) NOT NULL,
+            symptom nvarchar(max) NOT NULL,
+            action nvarchar(max) NOT NULL,
+            outcome nvarchar(max) NOT NULL,
+            detail nvarchar(max) NOT NULL DEFAULT '{}',
+            at_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public AutoHealService(SovereignDb db) => _db = db;
@@ -81,7 +81,7 @@ public sealed class AutoHealService
         await _db.EnsureSchemaAsync("autoheal", Ddl, ct);
         var rows = await _db.QueryAsync(
             @"INSERT INTO autoheal.events(workload,symptom,action,outcome,detail)
-              VALUES(@w,@s,@a,@o,@d::jsonb) RETURNING event_id",
+              VALUES(@w,@s,@a,@o,@d) OUTPUT INSERTED.event_id",
             ct, ("w", workload), ("s", symptom), ("a", action), ("o", outcome), ("d", detailJson ?? "{}"));
         return Convert.ToInt64(rows[0]["event_id"]);
     }
@@ -90,7 +90,7 @@ public sealed class AutoHealService
     {
         await _db.EnsureSchemaAsync("autoheal", Ddl, ct);
         return await _db.QueryAsync(
-            "SELECT * FROM autoheal.events ORDER BY at_utc DESC LIMIT @l", ct, ("l", Math.Clamp(limit, 1, 500)));
+            "SELECT * FROM autoheal.events ORDER BY at_utc DESC OFFSET 0 ROWS FETCH NEXT @l ROWS ONLY", ct, ("l", Math.Clamp(limit, 1, 500)));
     }
 }
 
@@ -101,13 +101,13 @@ public sealed class AutoHealService
 public sealed class SentinelChatService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS sentinel_chat;
-        CREATE TABLE IF NOT EXISTS sentinel_chat.messages(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'sentinel_chat') EXEC('CREATE SCHEMA sentinel_chat');
+        IF OBJECT_ID(N'sentinel_chat.messages') IS NULL CREATE TABLE sentinel_chat.messages(
             message_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            incident_ref text NOT NULL,
-            author text NOT NULL,
-            body text NOT NULL,
-            at_utc timestamptz NOT NULL DEFAULT now());";
+            incident_ref nvarchar(max) NOT NULL,
+            author nvarchar(max) NOT NULL,
+            body nvarchar(max) NOT NULL,
+            at_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public SentinelChatService(SovereignDb db) => _db = db;
@@ -118,7 +118,7 @@ public sealed class SentinelChatService
             throw new ArgumentException("body required (<=4000 chars)");
         await _db.EnsureSchemaAsync("sentinel_chat", Ddl, ct);
         var rows = await _db.QueryAsync(
-            "INSERT INTO sentinel_chat.messages(incident_ref,author,body) VALUES(@r,@a,@b) RETURNING message_id",
+            "INSERT INTO sentinel_chat.messages(incident_ref,author,body) OUTPUT INSERTED.message_id VALUES(@r,@a,@b)",
             ct, ("r", incidentRef), ("a", author), ("b", body));
         return Convert.ToInt64(rows[0]["message_id"]);
     }
@@ -138,14 +138,14 @@ public sealed class SentinelChatService
 public sealed class ShadowBalancingService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS shadow_balancing;
-        CREATE TABLE IF NOT EXISTS shadow_balancing.pairs(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'shadow_balancing') EXEC('CREATE SCHEMA shadow_balancing');
+        IF OBJECT_ID(N'shadow_balancing.pairs') IS NULL CREATE TABLE shadow_balancing.pairs(
             pair_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            account_ref text NOT NULL,
+            account_ref nvarchar(max) NOT NULL,
             expected_amount numeric(38,6) NOT NULL,
             observed_amount numeric(38,6) NOT NULL,
             currency char(3) NOT NULL,
-            observed_utc timestamptz NOT NULL DEFAULT now());";
+            observed_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public ShadowBalancingService(SovereignDb db) => _db = db;
@@ -155,7 +155,7 @@ public sealed class ShadowBalancingService
         await _db.EnsureSchemaAsync("shadow_balancing", Ddl, ct);
         var rows = await _db.QueryAsync(
             @"INSERT INTO shadow_balancing.pairs(account_ref,expected_amount,observed_amount,currency)
-              VALUES(@r,@e,@o,@c) RETURNING pair_id",
+              OUTPUT INSERTED.pair_id VALUES(@r,@e,@o,@c)",
             ct, ("r", accountRef), ("e", expected), ("o", observed), ("c", currency.ToUpperInvariant()));
         return Convert.ToInt64(rows[0]["pair_id"]);
     }
@@ -180,19 +180,19 @@ public sealed class ShadowBalancingService
 public sealed class ReportingPlatformService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS reporting;
-        CREATE TABLE IF NOT EXISTS reporting.definitions(
-            report_code text PRIMARY KEY,
-            title text NOT NULL,
-            schedule_cron text NULL,
-            active boolean NOT NULL DEFAULT true);
-        CREATE TABLE IF NOT EXISTS reporting.jobs(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'reporting') EXEC('CREATE SCHEMA reporting');
+        IF OBJECT_ID(N'reporting.definitions') IS NULL CREATE TABLE reporting.definitions(
+            report_code nvarchar(max) PRIMARY KEY,
+            title nvarchar(max) NOT NULL,
+            schedule_cron nvarchar(max) NULL,
+            active bit NOT NULL DEFAULT true);
+        IF OBJECT_ID(N'reporting.jobs') IS NULL CREATE TABLE reporting.jobs(
             job_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            report_code text NOT NULL REFERENCES reporting.definitions(report_code),
-            status text NOT NULL DEFAULT 'queued',
-            content_sha256 text NULL,
-            queued_utc timestamptz NOT NULL DEFAULT now(),
-            completed_utc timestamptz NULL);";
+            report_code nvarchar(max) NOT NULL REFERENCES reporting.definitions(report_code),
+            status nvarchar(max) NOT NULL DEFAULT 'queued',
+            content_sha256 nvarchar(max) NULL,
+            queued_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
+            completed_utc datetime2 NULL);";
 
     private readonly SovereignDb _db;
     public ReportingPlatformService(SovereignDb db) => _db = db;
@@ -201,13 +201,10 @@ public sealed class ReportingPlatformService
     {
         await _db.EnsureSchemaAsync("reporting", Ddl, ct);
         await _db.ExecuteAsync(
-            _db.IsSqlServer
-                ? @"MERGE reporting.definitions WITH (HOLDLOCK) AS T
+            @"MERGE reporting.definitions WITH (HOLDLOCK) AS T
                     USING (SELECT @c AS report_code) S ON T.report_code = S.report_code
                     WHEN MATCHED THEN UPDATE SET title=@t, schedule_cron=@s
-                    WHEN NOT MATCHED THEN INSERT (report_code,title,schedule_cron) VALUES (@c,@t,@s);"
-                : @"INSERT INTO reporting.definitions(report_code,title,schedule_cron) VALUES(@c,@t,@s)
-              ON CONFLICT(report_code) DO UPDATE SET title=@t,schedule_cron=@s",
+                    WHEN NOT MATCHED THEN INSERT (report_code,title,schedule_cron) VALUES (@c,@t,@s);",
             ct, ("c", code), ("t", title), ("s", cron));
     }
 
@@ -215,7 +212,7 @@ public sealed class ReportingPlatformService
     {
         await _db.EnsureSchemaAsync("reporting", Ddl, ct);
         var rows = await _db.QueryAsync(
-            "INSERT INTO reporting.jobs(report_code) VALUES(@c) RETURNING job_id", ct, ("c", code));
+            "INSERT INTO reporting.jobs(report_code) OUTPUT INSERTED.job_id VALUES(@c)", ct, ("c", code));
         return Convert.ToInt64(rows[0]["job_id"]);
     }
 
@@ -223,7 +220,7 @@ public sealed class ReportingPlatformService
     {
         await _db.EnsureSchemaAsync("reporting", Ddl, ct);
         return await _db.ExecuteAsync(
-            @"UPDATE reporting.jobs SET status='done',content_sha256=@h,completed_utc=now()
+            @"UPDATE reporting.jobs SET status='done',content_sha256=@h,completed_utc=SYSUTCDATETIME()
               WHERE job_id=@j AND status='queued'",
             ct, ("h", contentSha256), ("j", jobId)) > 0;
     }
@@ -232,7 +229,7 @@ public sealed class ReportingPlatformService
     {
         await _db.EnsureSchemaAsync("reporting", Ddl, ct);
         return code is null
-            ? await _db.QueryAsync("SELECT * FROM reporting.jobs ORDER BY job_id DESC LIMIT 200", ct)
+            ? await _db.QueryAsync("SELECT * FROM reporting.jobs ORDER BY job_id DESC OFFSET 0 ROWS FETCH NEXT 200 ROWS ONLY", ct)
             : await _db.QueryAsync("SELECT * FROM reporting.jobs WHERE report_code=@c ORDER BY job_id DESC", ct, ("c", code));
     }
 }
@@ -244,13 +241,13 @@ public sealed class ReportingPlatformService
 public sealed class RememberMeService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS rememberme;
-        CREATE TABLE IF NOT EXISTS rememberme.records(
-            record_id uuid PRIMARY KEY,
-            subject text NOT NULL,
-            category text NOT NULL,
-            tribute jsonb NOT NULL DEFAULT '{}',
-            recorded_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'rememberme') EXEC('CREATE SCHEMA rememberme');
+        IF OBJECT_ID(N'rememberme.records') IS NULL CREATE TABLE rememberme.records(
+            record_id uniqueidentifier PRIMARY KEY,
+            subject nvarchar(max) NOT NULL,
+            category nvarchar(max) NOT NULL,
+            tribute nvarchar(max) NOT NULL DEFAULT '{}',
+            recorded_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public RememberMeService(SovereignDb db) => _db = db;
@@ -260,7 +257,7 @@ public sealed class RememberMeService
         await _db.EnsureSchemaAsync("rememberme", Ddl, ct);
         var id = Guid.NewGuid();
         await _db.ExecuteAsync(
-            "INSERT INTO rememberme.records(record_id,subject,category,tribute) VALUES(@i,@s,@c,@t::jsonb)",
+            "INSERT INTO rememberme.records(record_id,subject,category,tribute) VALUES(@i,@s,@c,@t)",
             ct, ("i", id), ("s", subject), ("c", category), ("t", tributeJson ?? "{}"));
         return id;
     }
@@ -269,7 +266,7 @@ public sealed class RememberMeService
     {
         await _db.EnsureSchemaAsync("rememberme", Ddl, ct);
         return category is null
-            ? await _db.QueryAsync("SELECT * FROM rememberme.records ORDER BY recorded_utc DESC LIMIT 200", ct)
+            ? await _db.QueryAsync("SELECT * FROM rememberme.records ORDER BY recorded_utc DESC OFFSET 0 ROWS FETCH NEXT 200 ROWS ONLY", ct)
             : await _db.QueryAsync("SELECT * FROM rememberme.records WHERE category=@c ORDER BY recorded_utc DESC", ct, ("c", category));
     }
 }

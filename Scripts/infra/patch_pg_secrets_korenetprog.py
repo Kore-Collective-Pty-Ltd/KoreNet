@@ -11,6 +11,9 @@ Usage:
   python Scripts/infra/patch_pg_secrets_korenetprog.py --apply
   python Scripts/infra/patch_pg_secrets_korenetprog.py --apply --update-keyvault
 """
+
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - provenance only, cannot run.")
 from __future__ import annotations
 
 import argparse

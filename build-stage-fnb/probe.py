@@ -683,7 +683,7 @@ def probe_ledger(
 ) -> Tuple[Check, Check]:
     if not store.configured():
         pending = (
-            "ledger datastore not configured (KORENET_PG_CONNECTION_STRING); "
+            "ledger datastore not configured (KORENET_SQL_CONNECTION_STRING); "
             "shadow-ledger persistence is unavailable"
         )
         return (

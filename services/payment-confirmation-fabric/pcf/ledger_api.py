@@ -21,6 +21,7 @@ POST /ledger/outbox/flush           deliver pending events (idempotent)
 from __future__ import annotations
 
 import logging
+from uuid import uuid4
 from typing import Any, Dict, List, Optional
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request
@@ -30,7 +31,7 @@ from . import ledger_live as ll
 from . import ledger_recon as lr
 from . import ledger_truth as lt
 from . import nostro, source_factory
-from .ledger_store_mssql import writer_from_env
+from .ledger_store_mssql import reader_from_env, writer_from_env
 from .security import FleetAuthError, FleetSecurity
 
 logger = logging.getLogger("pcf.ledger_live")
@@ -38,8 +39,8 @@ logger = logging.getLogger("pcf.ledger_live")
 router = APIRouter(tags=["Ledger Live Bridge"])
 
 REGISTRY = ll.SourceRegistry.load()
-STORE = ll.LedgerEventStore(writer=writer_from_env())
 OUTBOX = ev_mod.LedgerOutbox()
+STORE = ll.LedgerEventStore(writer=writer_from_env(), reader=reader_from_env(OUTBOX.report_infrastructure_error))
 SECURITY = FleetSecurity("payment-confirmation-fabric", "PCF")
 _DECISIONS: Dict[str, lt.LedgerTruthDecision] = {}
 
@@ -115,7 +116,13 @@ def _publish_decision(subject_key: str, decision: lt.LedgerTruthDecision, supers
 def _ingest(events: List[ll.LedgerEvent]) -> Dict[str, Any]:
     results, subjects, supersession = [], {}, {}
     for e in events:
-        r = STORE.ingest(e)
+        try:
+            r = STORE.ingest(e)
+        except Exception:
+            correlation_id = e.correlation_id or str(uuid4())
+            OUTBOX.report_infrastructure_error("PCF_LEDGER_INGEST_FAILED", correlation_id)
+            raise HTTPException(503, {"error": "PCF_LEDGER_INGEST_FAILED", "correlationId": correlation_id,
+                                      "message": "Ledger evidence persistence could not be verified; reconcile before retry"}) from None
         item = {"ledgerEventId": e.ledger_event_id, "accepted": r.accepted, "duplicate": r.duplicate,
                 "authority": ll.AuthorityLevel(e.source_authority_level).name,
                 "claimedAuthority": ll.AuthorityLevel(e.claimed_authority_level).name,

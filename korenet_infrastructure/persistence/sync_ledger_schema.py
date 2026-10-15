@@ -12,7 +12,6 @@ Connection string resolution precedence (fail-closed — empty means no DB):
        / ConnectionStrings__KoreNetDb
     -> SQL_SERVER + SQL_DATABASE pair
 """
-
 from __future__ import annotations
 
 import os
@@ -389,9 +388,7 @@ def resolve_sql_connection_string() -> str:
     server = os.environ.get("SQL_SERVER", "").strip()
     if not server:
         return ""
-    database = (
-        os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
-    )
+    database = os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
     host = server
     if not host.lower().startswith("tcp:"):
         host = f"tcp:{host}"
@@ -402,13 +399,8 @@ def resolve_sql_connection_string() -> str:
         f"Database={database}",
         "Encrypt=yes",
     ]
-    user = (
-        os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
-    )
-    password = (
-        os.environ.get("SQL_PASSWORD", "").strip()
-        or os.environ.get("SQL_PWD", "").strip()
-    )
+    user = os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
+    password = os.environ.get("SQL_PASSWORD", "").strip() or os.environ.get("SQL_PWD", "").strip()
     if user:
         parts.append(f"User Id={user}")
         if password:
@@ -460,9 +452,7 @@ def sync_ledger_database_name() -> str:
     )
 
 
-def parse_sql_connect_kwargs(
-    raw: str, *, database: str | None = None
-) -> dict[str, str]:
+def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[str, str]:
     """Parse ADO-style / URL / ODBC SQL connection strings into normalized kwargs.
 
     Returns keys: host, port, database, uid, password, authentication, encrypt,
@@ -491,10 +481,7 @@ def parse_sql_connect_kwargs(
         if path_db:
             params["database"] = path_db
         qs = parse_qs(parsed.query)
-        for key, target in (
-            ("authentication", "authentication"),
-            ("encrypt", "encrypt"),
-        ):
+        for key, target in (("authentication", "authentication"), ("encrypt", "encrypt")):
             if qs.get(key):
                 params[target] = qs[key][0]
     else:
@@ -505,14 +492,7 @@ def parse_sql_connect_kwargs(
             key, _, value = pair.partition("=")
             key = key.strip().lower()
             value = value.strip()
-            if key in (
-                "server",
-                "host",
-                "data source",
-                "addr",
-                "address",
-                "network address",
-            ):
+            if key in ("server", "host", "data source", "addr", "address", "network address"):
                 server_value = value
                 if server_value.lower().startswith("tcp:"):
                     server_value = server_value[4:]
@@ -593,9 +573,7 @@ def format_pyodbc_connstr(raw: str, *, database: str | None = None) -> str:
     if (kwargs.get("trust_server_certificate") or "").lower() in ("yes", "true", "1"):
         parts.append("TrustServerCertificate=yes")
     encrypt = (kwargs.get("encrypt") or "yes").lower()
-    parts.append(
-        "Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes"
-    )
+    parts.append("Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes")
     parts.append("Connection Timeout=15")
     return ";".join(parts)
 
@@ -658,17 +636,25 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
                 "azure-identity is not installed and the connection string "
                 "carries no SQL credentials (fail-closed)"
             ) from exc
-    return pyodbc.connect(
+    conn = pyodbc.connect(
         connstr,
         timeout=connect_timeout,
         autocommit=False,
         attrs_before=attrs,
     )
+    # Bound statement execution: without a query timeout a blocked query
+    # holds its worker thread indefinitely under lock contention, starving
+    # the asyncio executor and hanging /readyz + /status.
+    try:
+        conn.timeout = max(
+            1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60"))
+        )
+    except (TypeError, ValueError):
+        conn.timeout = 60
+    return conn
 
 
-def seed_service_sync_gates_sql(
-    service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS
-) -> list[tuple[str, tuple]]:
+def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS) -> list[tuple[str, tuple]]:
     """Return (sql, params) pairs to seed green sync state for one service."""
     statements: list[tuple[str, tuple]] = []
     statements.append(
@@ -753,16 +739,14 @@ def _retranslate_error(exc: Exception):
 # Azure SQL transient faults — worth a bounded retry rather than failing the
 # domain: 10928/10929 resource-governance limits, 40613 database unavailable,
 # 40197/40501 service errors, 40143 connection dropped, HYT00 login timeout.
-_TRANSIENT_SQLSTATES = {"HYT00", "HY000", "08S01"}
+_TRANSIENT_SQLSTATES = {"HYT00", "HYT01", "HY000", "08S01"}
 _TRANSIENT_NATIVE = (10928, 10929, 40613, 40197, 40501, 40143, 233)
 
 
 def _is_transient(exc: Exception) -> bool:
     sqlstate = str(exc.args[0]).strip() if exc.args else ""
     if sqlstate == "HY000":
-        return any(
-            f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE
-        )
+        return any(f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE)
     return sqlstate in _TRANSIENT_SQLSTATES
 
 
@@ -778,7 +762,7 @@ async def _run_with_retry(fn, *, attempts: int = 4):
         except Exception as exc:
             if attempt == attempts - 1 or not _is_transient(exc):
                 raise
-            await asyncio.sleep(min(2**attempt, 8) + random.random())
+            await asyncio.sleep(min(2 ** attempt, 8) + random.random())
 
 
 class _AsyncSqlConn:
@@ -817,7 +801,20 @@ class _AsyncSqlConn:
             cur = self._conn.cursor()
             try:
                 cur.execute(sql_t, p)
-                return self._rows(cur)
+                rows = self._rows(cur)
+                # autocommit=False opens an implicit transaction on every
+                # statement — clear it so reads don't leave the session
+                # sleeping with an open transaction (fleet contention audit).
+                if self._tx_depth == 0:
+                    self._conn.rollback()
+                return rows
+            except Exception:
+                if self._tx_depth == 0:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                raise
             finally:
                 cur.close()
 
@@ -834,7 +831,16 @@ class _AsyncSqlConn:
             try:
                 cur.execute(sql_t, p)
                 row = cur.fetchone()
+                if self._tx_depth == 0:
+                    self._conn.rollback()
                 return row[0] if row else None
+            except Exception:
+                if self._tx_depth == 0:
+                    try:
+                        self._conn.rollback()
+                    except Exception:
+                        pass
+                raise
             finally:
                 cur.close()
 
@@ -933,7 +939,9 @@ async def sql_connect(raw: str, *, database: str | None = None, timeout: float =
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
     ported callers keep working. ``$n`` params are translated to ``?``.
     """
-    conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
+    conn = await _run_with_retry(
+        lambda: pyodbc_connect(raw, database=database)
+    )
     return _AsyncSqlConn(conn)
 
 
