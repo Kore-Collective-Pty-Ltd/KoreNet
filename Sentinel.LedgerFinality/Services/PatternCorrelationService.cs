@@ -533,7 +533,14 @@ WHERE t.PatternCode = @patternCode;";
             TransactionScopeOption.Suppress,
             TransactionScopeAsyncFlowOption.Enabled);
 
-        await using var connection = new SqlConnection(connectionString);
+        // Belt-and-braces: Enlist=false makes ambient enlistment physically
+        // impossible for this connection regardless of ambient state.
+        var dedicatedConnectionString = new SqlConnectionStringBuilder(connectionString)
+        {
+            Enlist = false
+        }.ConnectionString;
+
+        await using var connection = new SqlConnection(dedicatedConnectionString);
         await connection.OpenAsync();
         await using var command = connection.CreateCommand();
         command.CommandText = sql;
