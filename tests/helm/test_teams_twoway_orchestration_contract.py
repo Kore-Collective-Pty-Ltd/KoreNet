@@ -134,9 +134,9 @@ def test_approvals_inherits_all_required_secret_projections() -> None:
     env = _env_by_name(deployment)
 
     expected = {
-        "POSTGRES_CONNECTION_STRING": (
+        "KORENET_SQL_CONNECTION_STRING": (
             "teams-approval-integration-secrets",
-            "POSTGRES_CONNECTION_STRING",
+            "KORENET_SQL_CONNECTION_STRING",
         ),
         "APPROVALS_SERVICEBUS_CONNECTION_STRING": (
             "korenet-secrets",

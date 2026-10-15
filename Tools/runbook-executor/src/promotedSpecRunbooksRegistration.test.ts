@@ -7,6 +7,59 @@ const ROOT = resolve(__dirname, '..', '..', '..');
 const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
 const registry = readFileSync(resolve(__dirname, 'scriptRunbookRegistry.ts'), 'utf8');
 
+describe('Inspector Gadget rollout registration', () => {
+  const runbookId = 'RB-INSPECTORGADGET-ROLLOUT-001';
+  const script = 'Scripts/rb_inspectorgadget_rollout_001.py';
+  const specPath = `config/runbooks/${runbookId}.yaml`;
+
+  test('binds an active registration to the shared gated Python dispatcher', () => {
+    expect(registry).toContain(`'${runbookId}': '${script}'`);
+    const start = index.indexOf(`runbookId: '${runbookId}'`);
+    expect(start).toBeGreaterThan(-1);
+    const registration = index.slice(start, index.indexOf('\n  },', start));
+    for (const field of ['registered: true', 'eligibleOnlyAfterArming: true',
+      'executionIntentRequired: true', 'pnrPreflightRequired: true',
+      'approvalEnvelopeRequired: true', "registrationStatus: 'ACTIVE'",
+      "implementationStatus: 'READY'", 'RUNBOOK_DISABLE_INSPECTORGADGET_ROLLOUT']) {
+      expect(registration).toContain(field);
+    }
+    expect(index).toContain('} else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
+    expect(index).toContain(`CONFIRM RUNBOOK EXECUTION: ${runbookId}`);
+  });
+
+  test('packages the real handler and spec in the runtime image', () => {
+    const dockerfile = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile'), 'utf8');
+    const stager = readFileSync(resolve(ROOT, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+    expect(existsSync(resolve(ROOT, script))).toBe(true);
+    expect(dockerfile).toContain(`COPY ${script} ./${script}`);
+    expect(dockerfile).toContain(`COPY ${specPath} ./${specPath}`);
+    expect(stager).toContain(`Copy-RepoPath "${script}"`);
+    expect(stager).toContain(`Copy-RepoPath "${specPath}"`);
+    const spec = parse(readFileSync(resolve(ROOT, specPath), 'utf8'));
+    expect(spec.runbookId).toBe(runbookId);
+    expect(spec.status).toBe('ACTIVE');
+    expect(spec.implementation.scriptPath).toBe(script);
+    expect(spec.contract.dryRunByDefault).toBe(true);
+    expect(spec.contract.pnrPreflightRequired).toBe(true);
+    expect(spec.contract.rs256ApprovalEnvelopeRequired).toBe(true);
+    expect(spec.target.deployment).toBe('inspectorgadget');
+    expect(spec.target.namespace).toBe('default');
+  });
+
+  test('additive recovery preserves the base executor and restores only approved assets', () => {
+    const recovery = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile.inspectorgadget-registration'), 'utf8');
+    expect(recovery).toContain('FROM ${EXECUTOR_BASE_IMAGE} AS registration');
+    const runtime = recovery.slice(recovery.lastIndexOf('FROM ${EXECUTOR_BASE_IMAGE}'));
+    expect(runtime).not.toContain('USER root');
+    expect(runtime).not.toContain('ENTRYPOINT');
+    expect(runtime).not.toContain('CMD ');
+    expect(recovery).toContain('Runbook registry conflict');
+    expect(recovery).toContain('fs.appendFileSync');
+    expect(recovery).toContain(`COPY ${script} /app/${script}`);
+    expect(recovery).toContain(`COPY ${specPath} /app/${specPath}`);
+  });
+});
+
 interface Leg {
   runbookId: string;
   specPath: string;
@@ -225,9 +278,15 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
       expect(block).toContain('disabledForExecution: true');
       expect(block).toContain('directExecutionSupported: false');
     }
-    // PENDING_SPEC_RUNBOOKS is now empty — every spec is either bound to a
-    // real executor or authored inert by design.
-    expect(pendingBlock).not.toContain('RB-');
+    const pendingIds = pendingBlock.match(/RB-[A-Z0-9-]+/g) ?? [];
+    expect([...new Set(pendingIds)]).toEqual(['RB-DC10-AUTHORITY-CUTOVER-001']);
+    const cutover = parse(readFileSync(resolve(ROOT, 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'), 'utf8'));
+    expect(cutover.registration).toMatchObject({
+      executable: false,
+      disabledForExecution: true,
+      directExecutionSupported: false,
+      executionApproved: false,
+    });
   });
 
   test('orchestrators require lane/child phrases and never fabricate child phrases', () => {

@@ -1,6 +1,6 @@
 """
 Integration tests for KoreNet Database Service
-Tests real integrations with Redis, PostgreSQL, RabbitMQ, and Fabric
+Tests real integrations with Redis, SQL Server, RabbitMQ, and Fabric
 """
 
 import pytest
@@ -11,7 +11,7 @@ import time
 from datetime import datetime, timezone
 import docker
 import redis
-import asyncpg
+import pyodbc
 import pika
 from motor.motor_asyncio import AsyncIOMotorClient
 
@@ -22,12 +22,12 @@ TEST_CONFIG = {
         "port": 6380,  # Different port for testing
         "db": 15,  # Test database
     },
-    "postgresql": {
-        "host": "localhost",
-        "port": 5433,  # Different port for testing
+    "sqlserver": {
+        "host": "127.0.0.1",
+        "port": 14330,  # Different port for testing
         "database": "korenet_test",
-        "user": "test_user",
-        "password": "test_password",
+        "user": "sa",
+        "password": "KoreNet_Test_Strong123!",
     },
     "rabbitmq": {
         "host": "localhost",
@@ -42,6 +42,17 @@ TEST_CONFIG = {
         "database": "korenet_test",
     },
 }
+
+
+def _sql_connection_string(database: str = "master") -> str:
+    cfg = TEST_CONFIG["sqlserver"]
+    return (
+        "DRIVER={ODBC Driver 18 for SQL Server};"
+        f"SERVER={cfg['host']},{cfg['port']};"
+        f"DATABASE={database};"
+        f"UID={cfg['user']};PWD={cfg['password']};"
+        "Encrypt=yes;TrustServerCertificate=yes;Connection Timeout=10;"
+    )
 
 
 class TestDatabaseServiceIntegration:
@@ -82,17 +93,16 @@ class TestDatabaseServiceIntegration:
                 remove=True,
             )
 
-            # PostgreSQL
-            cls.containers["postgresql"] = cls.docker_client.containers.run(
-                "postgres:15-alpine",
+            # SQL Server
+            cls.containers["sqlserver"] = cls.docker_client.containers.run(
+                "mcr.microsoft.com/mssql/server:2022-latest",
                 detach=True,
-                ports={"5432/tcp": TEST_CONFIG["postgresql"]["port"]},
+                ports={"1433/tcp": TEST_CONFIG["sqlserver"]["port"]},
                 environment={
-                    "POSTGRES_DB": TEST_CONFIG["postgresql"]["database"],
-                    "POSTGRES_USER": TEST_CONFIG["postgresql"]["user"],
-                    "POSTGRES_PASSWORD": TEST_CONFIG["postgresql"]["password"],
+                    "ACCEPT_EULA": "Y",
+                    "MSSQL_SA_PASSWORD": TEST_CONFIG["sqlserver"]["password"],
                 },
-                name="korenet-test-postgres",
+                name="korenet-test-mssql",
                 remove=True,
             )
 
@@ -125,7 +135,7 @@ class TestDatabaseServiceIntegration:
     @classmethod
     def _wait_for_services(cls):
         """Wait for all services to be ready"""
-        max_retries = 30
+        max_retries = 60
         retry_interval = 2
 
         # Wait for Redis
@@ -139,18 +149,22 @@ class TestDatabaseServiceIntegration:
         else:
             raise Exception("Redis failed to start")
 
-        # Wait for PostgreSQL
+        # Wait for SQL Server and create the test database
         for _ in range(max_retries):
             try:
-                import psycopg2
-
-                conn = psycopg2.connect(**TEST_CONFIG["postgresql"])
+                conn = pyodbc.connect(_sql_connection_string("master"))
+                conn.autocommit = True
+                cur = conn.cursor()
+                db_name = TEST_CONFIG["sqlserver"]["database"]
+                cur.execute(
+                    f"IF DB_ID(N'{db_name}') IS NULL CREATE DATABASE [{db_name}]"
+                )
                 conn.close()
                 break
-            except:
+            except Exception:
                 time.sleep(retry_interval)
         else:
-            raise Exception("PostgreSQL failed to start")
+            raise Exception("SQL Server failed to start")
 
         # Wait for RabbitMQ
         for _ in range(max_retries):
@@ -188,48 +202,49 @@ class TestDatabaseServiceIntegration:
         client.close()
 
     @pytest.fixture
-    async def pg_pool(self):
-        """Create PostgreSQL connection pool for testing"""
-        pool = await asyncpg.create_pool(**TEST_CONFIG["postgresql"])
+    async def sql_conn(self):
+        """Create a SQL Server connection and test schema for testing"""
+        conn = pyodbc.connect(
+            _sql_connection_string(TEST_CONFIG["sqlserver"]["database"])
+        )
+        conn.autocommit = True
+        cur = conn.cursor()
 
-        # Setup test schema
-        async with pool.acquire() as conn:
-            await conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS transactions (
-                    id VARCHAR(36) PRIMARY KEY,
-                    amount DECIMAL(20,2) NOT NULL,
-                    currency VARCHAR(3) NOT NULL,
-                    sender_id VARCHAR(255) NOT NULL,
-                    receiver_id VARCHAR(255) NOT NULL,
-                    status VARCHAR(50) NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
+        cur.execute(
             """
+            IF OBJECT_ID('dbo.transactions', 'U') IS NULL
+            CREATE TABLE dbo.transactions (
+                id VARCHAR(36) PRIMARY KEY,
+                amount DECIMAL(20,2) NOT NULL,
+                currency VARCHAR(3) NOT NULL,
+                sender_id VARCHAR(255) NOT NULL,
+                receiver_id VARCHAR(255) NOT NULL,
+                status VARCHAR(50) NOT NULL,
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                updated_at DATETIME2 DEFAULT SYSUTCDATETIME()
             )
-
-            await conn.execute(
-                """
-                CREATE TABLE IF NOT EXISTS settlements (
-                    id VARCHAR(36) PRIMARY KEY,
-                    status VARCHAR(50) NOT NULL,
-                    total_amount DECIMAL(20,2) NOT NULL,
-                    currency VARCHAR(3) NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
             """
+        )
+        cur.execute(
+            """
+            IF OBJECT_ID('dbo.settlements', 'U') IS NULL
+            CREATE TABLE dbo.settlements (
+                id VARCHAR(36) PRIMARY KEY,
+                status VARCHAR(50) NOT NULL,
+                total_amount DECIMAL(20,2) NOT NULL,
+                currency VARCHAR(3) NOT NULL,
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                updated_at DATETIME2 DEFAULT SYSUTCDATETIME()
             )
+            """
+        )
 
-        yield pool
+        yield conn
 
         # Cleanup
-        async with pool.acquire() as conn:
-            await conn.execute("DROP TABLE IF EXISTS transactions CASCADE")
-            await conn.execute("DROP TABLE IF EXISTS settlements CASCADE")
-
-        await pool.close()
+        cur.execute("DROP TABLE IF EXISTS dbo.transactions")
+        cur.execute("DROP TABLE IF EXISTS dbo.settlements")
+        conn.close()
 
     @pytest.fixture
     async def rabbitmq_connection(self):
@@ -313,54 +328,51 @@ class TestDatabaseServiceIntegration:
         assert ttl > 0 and ttl <= 3600
 
     @pytest.mark.asyncio
-    async def test_postgresql_integration(self, pg_pool):
-        """Test PostgreSQL integration"""
+    async def test_sqlserver_integration(self, sql_conn):
+        """Test SQL Server integration"""
         transaction_id = str(uuid.uuid4())
+        cur = sql_conn.cursor()
 
         # Insert transaction
-        async with pg_pool.acquire() as conn:
-            await conn.execute(
-                """
-                INSERT INTO transactions (id, amount, currency, sender_id, receiver_id, status)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                """,
-                transaction_id,
-                1000.00,
-                "USD",
-                "sender_123",
-                "receiver_456",
-                "pending",
-            )
+        cur.execute(
+            """
+            INSERT INTO dbo.transactions (id, amount, currency, sender_id, receiver_id, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            transaction_id,
+            1000.00,
+            "USD",
+            "sender_123",
+            "receiver_456",
+            "pending",
+        )
 
         # Retrieve transaction
-        async with pg_pool.acquire() as conn:
-            row = await conn.fetchrow(
-                "SELECT * FROM transactions WHERE id = $1", transaction_id
-            )
+        row = cur.execute(
+            "SELECT id, amount, currency, status FROM dbo.transactions WHERE id = ?",
+            transaction_id,
+        ).fetchone()
 
         assert row is not None
-        assert row["id"] == transaction_id
-        assert row["amount"] == 1000.00
-        assert row["currency"] == "USD"
-        assert row["status"] == "pending"
+        assert row.id == transaction_id
+        assert float(row.amount) == 1000.00
+        assert row.currency == "USD"
+        assert row.status == "pending"
 
         # Update transaction
-        async with pg_pool.acquire() as conn:
-            result = await conn.execute(
-                "UPDATE transactions SET status = $1 WHERE id = $2",
-                "completed",
-                transaction_id,
-            )
-
-        assert result == "UPDATE 1"
+        cur.execute(
+            "UPDATE dbo.transactions SET status = ? WHERE id = ?",
+            "completed",
+            transaction_id,
+        )
+        assert cur.rowcount == 1
 
         # Verify update
-        async with pg_pool.acquire() as conn:
-            row = await conn.fetchrow(
-                "SELECT status FROM transactions WHERE id = $1", transaction_id
-            )
+        row = cur.execute(
+            "SELECT status FROM dbo.transactions WHERE id = ?", transaction_id
+        ).fetchone()
 
-        assert row["status"] == "completed"
+        assert row.status == "completed"
 
     @pytest.mark.asyncio
     async def test_rabbitmq_integration(self, rabbitmq_connection):
@@ -425,26 +437,26 @@ class TestDatabaseServiceIntegration:
 
     @pytest.mark.asyncio
     async def test_full_transaction_flow(
-        self, redis_client, pg_pool, rabbitmq_connection, mongo_client
+        self, redis_client, sql_conn, rabbitmq_connection, mongo_client
     ):
         """Test complete transaction flow across all systems"""
         transaction_id = str(uuid.uuid4())
         connection, channel = rabbitmq_connection
+        cur = sql_conn.cursor()
 
-        # 1. Create transaction in PostgreSQL
-        async with pg_pool.acquire() as conn:
-            await conn.execute(
-                """
-                INSERT INTO transactions (id, amount, currency, sender_id, receiver_id, status)
-                VALUES ($1, $2, $3, $4, $5, $6)
-                """,
-                transaction_id,
-                1500.00,
-                "EUR",
-                "sender_789",
-                "receiver_321",
-                "pending",
-            )
+        # 1. Create transaction in SQL Server
+        cur.execute(
+            """
+            INSERT INTO dbo.transactions (id, amount, currency, sender_id, receiver_id, status)
+            VALUES (?, ?, ?, ?, ?, ?)
+            """,
+            transaction_id,
+            1500.00,
+            "EUR",
+            "sender_789",
+            "receiver_321",
+            "pending",
+        )
 
         # 2. Cache in Redis
         cache_key = f"transaction:{transaction_id}"
@@ -487,13 +499,12 @@ class TestDatabaseServiceIntegration:
 
         # 5. Verify all systems have the data
 
-        # Verify PostgreSQL
-        async with pg_pool.acquire() as conn:
-            db_row = await conn.fetchrow(
-                "SELECT * FROM transactions WHERE id = $1", transaction_id
-            )
+        # Verify SQL Server
+        db_row = cur.execute(
+            "SELECT status FROM dbo.transactions WHERE id = ?", transaction_id
+        ).fetchone()
         assert db_row is not None
-        assert db_row["status"] == "pending"
+        assert db_row.status == "pending"
 
         # Verify Redis
         cached_data = redis_client.get(cache_key)
@@ -517,13 +528,12 @@ class TestDatabaseServiceIntegration:
         # 6. Update transaction status
         new_status = "completed"
 
-        # Update PostgreSQL
-        async with pg_pool.acquire() as conn:
-            await conn.execute(
-                "UPDATE transactions SET status = $1 WHERE id = $2",
-                new_status,
-                transaction_id,
-            )
+        # Update SQL Server
+        cur.execute(
+            "UPDATE dbo.transactions SET status = ? WHERE id = ?",
+            new_status,
+            transaction_id,
+        )
 
         # Update Redis
         transaction_data["status"] = new_status
@@ -556,12 +566,11 @@ class TestDatabaseServiceIntegration:
 
         # 7. Verify all updates
 
-        # Verify PostgreSQL update
-        async with pg_pool.acquire() as conn:
-            updated_row = await conn.fetchrow(
-                "SELECT status FROM transactions WHERE id = $1", transaction_id
-            )
-        assert updated_row["status"] == new_status
+        # Verify SQL Server update
+        updated_row = cur.execute(
+            "SELECT status FROM dbo.transactions WHERE id = ?", transaction_id
+        ).fetchone()
+        assert updated_row.status == new_status
 
         # Verify Redis update
         updated_cache = redis_client.get(cache_key)

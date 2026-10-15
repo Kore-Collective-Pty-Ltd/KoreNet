@@ -1,6 +1,6 @@
 """Persistence for TOS treasury reports.
 
-PostgreSQL via asyncpg (Workload Identity in prod) with a bounded in-memory
+SQL Server via omega_sql (Workload Identity in prod) with a bounded in-memory
 fallback when no connection string is configured. TOS stores only its own
 treasury-intelligence records — never account balances or ledger state beyond
 the signed report snapshot it produced.
@@ -17,24 +17,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import TreasuryReport
 
-_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS tos;
-
-CREATE TABLE IF NOT EXISTS tos.treasury_report (
-    id                    BIGSERIAL PRIMARY KEY,
-    correlation_id        UUID NOT NULL,
-    generated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
-    base_currency         TEXT,
-    total_available_base  NUMERIC(38, 2),
-    lcr                   DOUBLE PRECISION,
-    lcr_compliant         BOOLEAN,
-    proposal_count        INTEGER,
-    report                JSONB NOT NULL,
-    lick_signature        JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_tos_report_time ON tos.treasury_report (generated_at DESC);
-CREATE INDEX IF NOT EXISTS ix_tos_report_corr ON tos.treasury_report (correlation_id);
-"""
+_SCHEMA = 'SELECT TOP (0) * FROM dbo.[tos_treasury_report];'
 
 
 class Repository:
@@ -46,30 +29,33 @@ class Repository:
 
     @property
     def backend(self) -> str:
-        return "postgres" if self._pool is not None else "in-memory"
+        return "sqlserver" if self._pool is not None else "in-memory"
 
     async def start(self) -> None:
         if not self._settings.persistence_enabled:
             return
         try:
-            import asyncpg  # type: ignore
+            from . import omega_sql as sql_driver  # type: ignore
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_SCHEMA)
         except Exception as exc:
+            if self._pool is not None:
+                await self._pool.close()
             self._events.route_error(
                 "00000000-0000-0000-0000-000000000000",
-                "TOS_PG_INIT_FAILED",
-                f"PostgreSQL init failed, using in-memory store: {exc}",
+                "TOS_SQL_INIT_FAILED",
+                f"SQL Server init failed, using in-memory store: {exc}",
                 severity="MEDIUM",
                 context={"backend": "in-memory"},
             )
             self._pool = None
+            raise
 
     async def stop(self) -> None:
         if self._pool is not None:
@@ -90,12 +76,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rid = await conn.fetchval(
-                    """
-                    INSERT INTO tos.treasury_report
-                        (correlation_id, generated_at, base_currency, total_available_base,
-                         lcr, lcr_compliant, proposal_count, report, lick_signature)
-                    VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9) RETURNING id
-                    """,
+                    'INSERT INTO dbo.tos_treasury_report (correlation_id, generated_at, base_currency, total_available_base, lcr, lcr_compliant, proposal_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)',
                     report.correlation_id,
                     report.generated_at,
                     report.base_currency,
@@ -119,6 +100,7 @@ class Repository:
                 severity="MEDIUM",
             )
             return None
+            raise
 
     async def recent_reports(self, limit: int = 20) -> List[Dict[str, Any]]:
         if self._pool is None:
@@ -126,7 +108,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    "SELECT report FROM tos.treasury_report ORDER BY generated_at DESC LIMIT $1",
+                    'SELECT TOP (@p1) report FROM dbo.tos_treasury_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
                     limit,
                 )
             return [json.loads(r["report"]) for r in rows]
@@ -138,3 +120,4 @@ class Repository:
                 severity="MEDIUM",
             )
             return []
+            raise

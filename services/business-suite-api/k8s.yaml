@@ -30,14 +30,14 @@ spec:
           ports:
             - containerPort: 8080
           env:
-            # Postgres-backed persistence via Workload Identity secret (same
+            # SQL Server-backed persistence via Workload Identity secret (same
             # store the core API uses). Falls back to volatile in-memory only
-            # when KORENET_PG_CONNECTION_STRING is unset (AGENTS.md dev mode).
-            - name: KORENET_PG_CONNECTION_STRING
+            # when KORENET_SQL_CONNECTION_STRING is unset (AGENTS.md dev mode).
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: KORENET_PG_CONNECTION_STRING
+                  key: KORENET_SQL_CONNECTION_STRING
           resources:
             requests:
               cpu: "50m"

@@ -161,6 +161,7 @@ class FNBConnector(BankingRailConnector):
             }
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
             resp = requests.post(url, **kwargs)
             try:
                 body = resp.json()
@@ -182,7 +183,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -224,6 +227,7 @@ class FNBConnector(BankingRailConnector):
             }
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
             resp = requests.post(url, **kwargs)
             try:
                 body = resp.json()
@@ -244,7 +248,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -278,6 +284,7 @@ class FNBConnector(BankingRailConnector):
             }
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
             resp = requests.post(url, **kwargs)
             try:
                 body = resp.json()
@@ -298,7 +305,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -319,6 +328,7 @@ class FNBConnector(BankingRailConnector):
             kwargs: Dict[str, Any] = {"headers": headers, "timeout": timeout}
             if mtls_cert:
                 kwargs["cert"] = mtls_cert
+            kwargs["proxies"] = self._resolve_egress_proxy()
             resp = requests.get(url, **kwargs)
             try:
                 body = resp.json()
@@ -338,7 +348,9 @@ class FNBConnector(BankingRailConnector):
             ctx = ssl.create_default_context()
             if mtls_cert:
                 ctx.load_cert_chain(certfile=mtls_cert[0], keyfile=mtls_cert[1])
-            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            with self._urllib_opener(
+                self._resolve_egress_proxy(), ctx
+            ).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:

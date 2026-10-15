@@ -53,6 +53,8 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
@@ -179,6 +181,7 @@ $scriptFiles = @(
     "Scripts/rb_korevaults_rollout_001.py",
     "Scripts/rb_payment_reconciliation_image_build_001.py",
     "Scripts/rb_teams_approvals_messaging_repair_001.py",
+    "Scripts/rb_benjii_sentinel_events_sender_001.py",
     "Scripts/rb_audit_topic_capacity_repair_001.py",
     "Scripts/rb_infrastructure_events_capacity_repair_001.py",
     "Scripts/rb_globalpipelines_rollout_001.py",
@@ -207,6 +210,8 @@ $scriptFiles = @(
     "Scripts/rb_admin_ingress_duplicate_cleanup_001.py",
     "Scripts/rb_koreoracle_repair_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
+    "Scripts/rb_crm_sql_schema_align_001.py",
+    "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
@@ -289,7 +294,7 @@ Copy-RepoPath "korenet_infrastructure/services/scaffold_persistence.py"
 Copy-RepoPath "korenet_infrastructure/services/scaffold_redis_cache.py"
 Copy-RepoPath "korenet_infrastructure/services/sovereign_stack_orchestrator.py"
 Copy-RepoPath "korenet_infrastructure/persistence/__init__.py"
-Copy-RepoPath "korenet_infrastructure/persistence/pg_database.py"
+Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
 Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "korenet_infrastructure/uetr.py"
@@ -319,6 +324,10 @@ Copy-RepoPath "Scripts/rb_investec_kore_collective_samos_001.py"
 Copy-RepoPath "Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py"
 Copy-RepoPath "Scripts/rb_investec_capitec_kore_collective_samos_001.py"
 Copy-RepoPath "Scripts/rb_investec_fnb_bw_maiden_samos_001.py"
+Copy-RepoPath "Scripts/rb_zar_batch_rail_dispatch_001.py"
+Copy-RepoPath "korenet_infrastructure/banking_rails" -Recurse
+Copy-RepoPath "deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007" -Recurse
+Copy-RepoPath "config/runbooks/rb-zar-batch-rail-dispatch-001.yaml"
 Copy-RepoPath "Scripts/rb_kcsa_usdt_erc20_withdraw_001.py"
 Copy-RepoPath "Scripts/rb_korechain_contract_registry_001.py"
 Copy-RepoPath "Scripts/rb_korechain_evidence_archive_001.py"
@@ -328,6 +337,7 @@ Copy-RepoPath "Scripts/rb_koretradex_gitops_prepare_001.py"
 Copy-RepoPath "Scripts/verify_genesis_block07.py"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.json"
 Copy-RepoPath "config/blockchain/omegafinal-ledger-target.v1.json"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "config/fleet/image-digests-77.7.7.json"
 Copy-RepoPath "config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml"
@@ -345,6 +355,14 @@ Copy-RepoPath "symbolic/core/koreid_display_service.py"
 Copy-RepoPath "_all_employees_extracted.json"
 Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAttempts.sql"
 Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
+Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
+Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
+Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
+Copy-RepoPath "services/crm-portal/main_schema.py"
+Copy-RepoPath "services/crm-portal/main_schema_contract.json"
+Copy-RepoPath "services/crm-portal/import_preflight.py"
+Copy-RepoPath "services/crm-portal/import_source_queries.py"
+Copy-RepoPath "services/crm-portal/sqlserver_store.py"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicep"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.bicepparam"
 Copy-RepoPath "infra/microsoft-fabric-integration/main.json"
@@ -457,9 +475,12 @@ Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-APPROVAL-RESTORE-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-APPROVAL-GRAPH-FEDERATION-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TEAMS-APPROVALS-MESSAGING-REPAIR-001.yaml"
+Copy-RepoPath "config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml"
 Copy-RepoPath "config/runbooks/RB-AUDIT-TOPIC-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INFRASTRUCTURE-EVENTS-CAPACITY-REPAIR-001.yaml"
 Copy-RepoPath "config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml"
+Copy-RepoPath "config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml"
 Copy-RepoPath "config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TIER-ONE-TRADING-IMAGE-BUILD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml"
@@ -527,6 +548,16 @@ Copy-RepoPath "KoreNet.StripeWebhook/k8s.yaml"
 Copy-RepoPath "SentinelWebApi/k8s.yaml"
 Copy-RepoPath "SentinelWebApp/k8s.yaml"
 Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
+# The Dockerfile COPYs the umbrella under the lowercase path
+# "Infrastructure/helm/korenet-umbrella" (case-sensitive in the ACR build
+# context); the repo directory is "KoreNet-umbrella". Rename the staged
+# copy to lowercase — a copy-alias cannot work because Windows path casing
+# is case-insensitive, so the tar would still pack the original spelling.
+$stagedUmbrella = Join-Path $StageRoot "Infrastructure/helm/KoreNet-umbrella"
+if (Test-Path $stagedUmbrella) {
+    Rename-Item $stagedUmbrella "korenet-umbrella-stagetmp"
+    Rename-Item (Join-Path $StageRoot "Infrastructure/helm/korenet-umbrella-stagetmp") "korenet-umbrella"
+}
 
 # The five previously known-not-in-image script handlers are staged via
 # $scriptFiles above. Universal Node Mesh allocation manifests and

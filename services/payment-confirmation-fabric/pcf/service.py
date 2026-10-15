@@ -12,29 +12,56 @@ from __future__ import annotations
 import hashlib
 import json
 from datetime import datetime, timezone
-from typing import Any, Dict, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
 from . import assurance, authority, dataestate, engine, evidence_access, lifecycle_ops, messaging, protected
 from .assurance import CaseRegister
-from .convergence import ConvergenceReport, DeliveryLeg, LegState
+from .convergence import ConvergenceReport, DeliveryLeg, LegState, evaluate_convergence
 from .flightrecorder import RecorderRegistry
 from .gateway import BankEvidenceGateway, EvidenceVault, resolve_missing
 from .opsmessaging import BankOperationsMessagingGateway
-from .twin import GlobalDuplicateValueGuard, ReturnReversalTracker
+from .twin import GlobalDuplicateValueGuard, ReturnReversalTracker, TransactionTwin, build_twin
+from .state_mssql import STATE as OPERATIONAL_STATE, OperationalState
 
 # Process-level registries — the flight recorder is the forensic spine (§13).
 RECORDERS = RecorderRegistry()
-CASES = CaseRegister()
+CASES = None
 VAULT = EvidenceVault()
 ACCESS_REQUESTS = evidence_access.AccessRequestRegister()
 _ACCESS: Optional[evidence_access.EvidenceAccessRegistry] = None
 _ACCESS_ERROR: Optional[str] = None
 GATEWAY: Optional[BankEvidenceGateway] = None
-OPS = BankOperationsMessagingGateway()
+OPS = BankOperationsMessagingGateway(case_register=OPERATIONAL_STATE.ops_cases)
 DUP_GUARD = GlobalDuplicateValueGuard()
 RETURN_TRACKER = ReturnReversalTracker()
 _PTA: Optional[protected.ProtectedAssuranceRegistry] = None
 _PTA_ERROR: Optional[str] = None
+
+
+def persist_transaction_twin(
+    payment_key: str,
+    correlation_id: str,
+    *,
+    collect: Callable[[str], Tuple[Dict[str, Any], Dict[str, Any]]],
+    state: OperationalState = OPERATIONAL_STATE,
+) -> TransactionTwin:
+    """Fence concurrent computation, not upstream event order.
+
+    The collector currently supplies no cross-plane revision or completeness
+    token. Storage CAS cannot establish freshness of its evidence snapshot.
+    """
+    from .profiles import profile_for_payment
+
+    baseline = state.twin_version(payment_key)
+    payment, evidence = collect(payment_key)
+    if not payment:
+        raise KeyError("payment not found")
+    convergence = evaluate_convergence(
+        payment, evidence, profile_for_payment(payment), engine.evaluate(payment, evidence)
+    )
+    current = build_twin(payment_key, convergence)
+    state.save_twin(current, correlation_id, expected_version=baseline)
+    return current
 
 
 def access_registry() -> Tuple[Optional[evidence_access.EvidenceAccessRegistry], Optional[str]]:
@@ -310,11 +337,12 @@ def evaluate_assurance(
             rec.record("OBSERVABILITY_FAILURE", zero_silent, actor="pcf.assurance")
 
     # ---- case linkage (§32): unresolved protected exceptions open a case
-    case = CASES.for_payment(key)
+    cases = CASES if CASES is not None else OPERATIONAL_STATE.cases()
+    case = cases.for_payment(key)
     if match and case is None and (
         blocking_state or (conv and conv.violations) or zero_silent
     ):
-        case = CASES.open(
+        case = cases.open(
             key, protected_entity=match.entity.entity_id
         )
         case.transition(

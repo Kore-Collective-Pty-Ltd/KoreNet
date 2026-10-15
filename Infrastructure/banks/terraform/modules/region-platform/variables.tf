@@ -24,7 +24,7 @@ variable "subnet_prefixes" {
   description = "Per-subnet CIDR blocks within the VNet."
   type = object({
     aks          = list(string)
-    pg_delegated = list(string)
+    sql_pe       = list(string)
     kv_pe        = list(string)
     acr_pe       = list(string)
   })
@@ -65,23 +65,17 @@ variable "key_vault" {
   default = {}
 }
 
-variable "postgresql" {
-  description = "Azure PostgreSQL Flexible Server configuration."
+variable "sqlserver" {
+  description = "Azure SQL logical server + KoreNetProd database configuration."
   type = object({
-    version                       = optional(string, "16")
-    sku_name                      = optional(string, "GP_Standard_D2s_v3")
-    storage_mb                    = optional(number, 65536)
-    storage_tier                  = optional(string, "P10")
+    sku_name                      = optional(string, "GP_Gen5_2")
+    max_size_gb                   = optional(number, 512)
+    collation                     = optional(string, "SQL_Latin1_General_CP1_CI_AS")
     backup_retention_days         = optional(number, 35)
     geo_redundant_backup_enabled  = optional(bool, true)
-    high_availability_mode        = optional(string, "ZoneRedundant") # Disabled | SameZone | ZoneRedundant
+    zone_redundant                = optional(bool, true)
     administrator_login           = optional(string, "korenetadmin")
     public_network_access_enabled = optional(bool, false)
-    # Empty string => let Azure pick any available zone. Required workaround for
-    # subscriptions (e.g. Sponsorship) where specific zones are unavailable for
-    # PG Flexible Server even though they are valid Azure AZs.
-    zone                          = optional(string, "1")
-    standby_zone                  = optional(string, "2")
   })
   default = {}
 }

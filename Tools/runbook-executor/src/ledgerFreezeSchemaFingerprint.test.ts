@@ -1,11 +1,11 @@
-import type { PoolClient } from 'pg';
+import type { PoolClient } from './sqlFacade';
 import { fingerprintLedgerFreezeSchema, ledgerFreezeCatalogSql, LEDGER_FREEZE_CATALOG_VERSION } from './ledgerFreezeSchemaFingerprint';
 import { hashApprovalParameters } from './approvalEnvelope';
 
 const baseline = () => [
-  { kind: 'relation', identity: 'public."ShadowLedgerEntries"', definition: '{"kind":"r"}' },
-  { kind: 'relation', identity: 'public."LedgerFrozenKoreIds"', definition: '{"kind":"r"}' },
-  { kind: 'trigger', identity: 'public."ShadowLedgerEntries".guard', definition: '{"enabled":"O"}' },
+  { kind: 'relation', identity: 'dbo.ShadowLedgerEntries', definition: '{"type":"U"}' },
+  { kind: 'relation', identity: 'dbo.LedgerFrozenKoreIds', definition: '{"type":"U"}' },
+  { kind: 'trigger', identity: 'dbo.ledger_entry_freeze_guard', definition: '{"type":"TR"}' },
 ];
 const client = (rows: unknown) => ({ query: jest.fn().mockResolvedValue({ rows }) });
 describe('read-only catalog fingerprint', () => {
@@ -15,13 +15,13 @@ describe('read-only catalog fingerprint', () => {
       .toBe(await fingerprintLedgerFreezeSchema(second as unknown as PoolClient));
     expect(first.query).toHaveBeenCalledTimes(1);
     expect(first.query).toHaveBeenCalledWith(ledgerFreezeCatalogSql,
-      ['ledger_freeze', 'public', 'ShadowLedgerEntries', 'LedgerFrozenKoreIds', 2049]);
+      ['ledger_freeze', 'dbo', 'ShadowLedgerEntries', 'LedgerFrozenKoreIds', 2049]);
     expect(ledgerFreezeCatalogSql).not.toContain('last_value');
   });
-  test('includes global and schema default grants and versions the changed fingerprint scope', async () => {
-    expect(ledgerFreezeCatalogSql).toContain('FROM pg_catalog.pg_default_acl');
-    expect(ledgerFreezeCatalogSql).toContain('default_acl.defaclnamespace=0 OR namespace.nspname IN ($1,$2)');
-    expect(LEDGER_FREEZE_CATALOG_VERSION).toBe(2);
+  test('includes table permissions and versions the changed fingerprint scope', async () => {
+    expect(ledgerFreezeCatalogSql).toContain('sys.database_permissions');
+    expect(ledgerFreezeCatalogSql).toContain('sys.sequences');
+    expect(LEDGER_FREEZE_CATALOG_VERSION).toBe(3);
     const rows = baseline().sort((left, right) => {
       const leftKey = `${left.kind}:${left.identity}`;
       const rightKey = `${right.kind}:${right.identity}`;
@@ -30,13 +30,13 @@ describe('read-only catalog fingerprint', () => {
     expect(await fingerprintLedgerFreezeSchema(client(rows) as unknown as PoolClient))
       .not.toBe(hashApprovalParameters({ version: 1, scope: 'ledger-freeze-catalog', rows }));
   });
-  test('detects addition and removal of a default grant', async () => {
+  test('detects addition and removal of a table permission', async () => {
     const original = await fingerprintLedgerFreezeSchema(client(baseline()) as unknown as PoolClient);
-    const rows = [...baseline(), { kind: 'default_acl', identity: '["owner",null,"r"]', definition: '{"acl":"writer=arwd/owner"}' }];
+    const rows = [...baseline(), { kind: 'permission', identity: 'dbo.ShadowLedgerEntries:writer:SELECT', definition: '{"permission":"SELECT","state":"GRANT","grantee":"writer"}' }];
     expect(await fingerprintLedgerFreezeSchema(client(rows) as unknown as PoolClient)).not.toBe(original);
     expect(await fingerprintLedgerFreezeSchema(client(baseline()) as unknown as PoolClient)).toBe(original);
   });
-  test.each(['trigger', 'function', 'policy', 'constraint', 'index', 'sequence', 'column', 'rule', 'default_acl', 'schema'])(
+  test.each(['trigger', 'module', 'permission', 'constraint', 'index', 'sequence', 'column', 'relation', 'schema'])(
     'changes when %s metadata changes', async kind => {
       const first = client([...baseline(), { kind, identity: 'test-object', definition: 'before' }]);
       const second = client([...baseline(), { kind, identity: 'test-object', definition: 'after' }]);

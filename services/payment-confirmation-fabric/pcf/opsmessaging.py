@@ -159,7 +159,13 @@ class OpsCase:
 
     def record_reply(self, reply_state: str, *, at: str, detail: str = "") -> str:
         """§33/§52 — classify the reply honestly."""
+        if reply_state not in REPLY_STATES:
+            raise ValueError(f"unknown reply state {reply_state}")
+        segment = "bankToAcknowledgement" if reply_state == "ACKNOWLEDGED" else "acknowledgementToFirstResponse"
+        self.sla_marks.setdefault(segment, at)
         self.replies.append({"state": reply_state, "at": at, "detail": detail})
+        if self.state in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED"):
+            return self.state
         if reply_state == "RESOLVED":
             # Resolved-by-assertion is NOT closed — verification required.
             self.state = "BANK_REPORTED_RESOLVED_PENDING_VERIFICATION"
@@ -174,11 +180,21 @@ class OpsCase:
     def close(self, *, verified: bool, actor: str, at: Optional[str] = None) -> bool:
         """§52 — close only after evidence verifies remediation, or an
         explicit unresolved-exception closure."""
+        if self.state in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED"):
+            return False
         stamp = at or datetime.now(timezone.utc).isoformat()
         self.state = "VERIFIED_CLOSED" if verified else "CLOSED_UNRESOLVED"
         self.sla_marks["closedAt"] = stamp
         self.sla_marks["closedBy"] = actor
         return True
+
+    def mark_sla(self, segment: str, at: str, *, first_only: bool = False) -> None:
+        if self.state in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED"):
+            return
+        if first_only:
+            self.sla_marks.setdefault(segment, at)
+        else:
+            self.sla_marks[segment] = at
 
     def as_dict(self) -> Dict[str, Any]:
         return {
@@ -201,11 +217,22 @@ class BankOperationsMessagingGateway:
     bank-approved interface) is pluggable; the audit + dedup semantics are
     enforced here regardless of transport."""
 
-    def __init__(self, sender=None) -> None:
+    def __init__(self, sender=None, *, case_register=None) -> None:
         self._sender = sender  # callable(OpsMessage) -> receipt dict | None
+        self._case_register = case_register
         self._messages: List[OpsMessage] = []
         self._cases: Dict[str, OpsCase] = {}
         self._by_problem: Dict[str, str] = {}
+
+    def _register(self):
+        register = self._case_register() if callable(self._case_register) else self._case_register
+        if self._case_register is not None and register is None:
+            raise RuntimeError("Operations case register is unavailable")
+        return register
+
+    def _all_cases(self) -> List[OpsCase]:
+        register = self._register()
+        return register.all() if register is not None else list(self._cases.values())
 
     # ------------------------------------------------------------- outbound
     def send(
@@ -239,11 +266,11 @@ class BankOperationsMessagingGateway:
             sent_at=datetime.now(timezone.utc).isoformat(),
             channel=channel,
         )
-        case.sla_marks.setdefault("messageToGateway", msg.sent_at)
+        case.mark_sla("messageToGateway", msg.sent_at, first_only=True)
         if self._sender:
             receipt = self._sender(msg) or {}
             if receipt.get("delivered_at"):
-                case.sla_marks["gatewayToBank"] = receipt["delivered_at"]
+                case.mark_sla("gatewayToBank", receipt["delivered_at"])
         self._messages.append(msg)
         return msg, case
 
@@ -256,11 +283,12 @@ class BankOperationsMessagingGateway:
         payment: Mapping[str, Any],
     ) -> OpsCase:
         """§31 — dedupe: same underlying problem keeps the same case."""
+        register = self._register()
+        if register is not None:
+            return register.open(problem_key, bank=bank, message_type=message_type,
+                                 destination=dest, payment=payment)
         existing = self._by_problem.get(problem_key)
-        if existing and self._cases[existing].state not in (
-            "VERIFIED_CLOSED",
-            "CLOSED_UNRESOLVED",
-        ):
+        if existing:
             return self._cases[existing]
         case = OpsCase(
             case_id=f"BOPS-{len(self._cases) + 1:06d}",
@@ -288,41 +316,41 @@ class BankOperationsMessagingGateway:
         """Correlate a bank reply; returns the honest case state."""
         if reply_state not in REPLY_STATES:
             raise ValueError(f"unknown reply state {reply_state}")
-        case = self._cases.get(case_id)
+        case = self.case(case_id)
         if case is None:
             raise KeyError(f"no case {case_id}")
         stamp = at or datetime.now(timezone.utc).isoformat()
-        if reply_state == "ACKNOWLEDGED":
-            case.sla_marks.setdefault("bankToAcknowledgement", stamp)
-        else:
-            case.sla_marks.setdefault("acknowledgementToFirstResponse", stamp)
         return case.record_reply(reply_state, at=stamp, detail=detail)
 
     def verify_case_closure(self, case_id: str, *, verified: bool, actor: str) -> bool:
-        case = self._cases.get(case_id)
+        case = self.case(case_id)
         if case is None:
             raise KeyError(f"no case {case_id}")
         return case.close(verified=verified, actor=actor)
 
     # ---------------------------------------------------------------- view
     def case(self, case_id: str) -> Optional[OpsCase]:
+        register = self._register()
+        if register is not None:
+            return register.get(case_id)
         return self._cases.get(case_id)
 
     def open_cases(self) -> List[OpsCase]:
         return [
             c
-            for c in self._cases.values()
+            for c in self._all_cases()
             if c.state not in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED")
         ]
 
     def digest(self) -> Dict[str, Any]:
         """§58 command-centre payload."""
+        cases = self._all_cases()
         return {
-            "cases": [c.as_dict() for c in self._cases.values()],
-            "openCount": len(self.open_cases()),
+            "cases": [c.as_dict() for c in cases],
+            "openCount": sum(c.state not in ("VERIFIED_CLOSED", "CLOSED_UNRESOLVED") for c in cases),
             "pendingVerification": [
                 c.case_id
-                for c in self._cases.values()
+                for c in cases
                 if c.state == "BANK_REPORTED_RESOLVED_PENDING_VERIFICATION"
             ],
             "messages": len(self._messages),

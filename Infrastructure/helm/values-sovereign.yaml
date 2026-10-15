@@ -142,11 +142,11 @@ global:
 
   database:
     # Flat keys consumed by existing templates (secrets.yaml, configmap.yaml)
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
     sslMode: verify-full  # Upgraded from 'Require' for sovereign production
     # Sovereign-specific extensions (aspirational — templates don't consume these yet)
-    postgresql:
+    azureSql:
       enabled: false
       cmkEncryption: true
       cmkKeyName: KORE-DB-ENCRYPTION-KEY
@@ -162,7 +162,7 @@ global:
   network:
     privateEndpoints:
       enabled: true
-      postgresql: true
+      azureSql: true
       redis: true
       serviceBus: true
       acr: true
@@ -175,7 +175,7 @@ global:
         - "*.korenet.vip"
         - "*.vault.azure.net"
         - "*.managedhsm.azure.net"
-        - "*.postgres.database.azure.com"
+        - "*.database.windows.net"
         - "*.redis.cache.windows.net"
         - "*.servicebus.windows.net"
         - "login.microsoftonline.com"  # Azure AD for workload identity
@@ -275,7 +275,7 @@ sentinel:
 keyVault:
   enabled: false
 
-postgresql:
+azureSql:
   enabled: false
 
 redis:

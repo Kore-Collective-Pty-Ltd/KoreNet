@@ -39,14 +39,10 @@ var connectionString = builder.Configuration.GetConnectionString("GSSCDb")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
 builder.Services.AddDbContext<GSSCDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
     {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
-        npgsqlOptions.EnableRetryOnFailure(3);
-    }, sqlserver: npgsqlOptions =>
-    {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
-        npgsqlOptions.EnableRetryOnFailure(3);
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
+        sqlOptions.EnableRetryOnFailure(3);
     }));
 
 builder.Services.AddScoped<ISimulationContext, ProductionSimulationContext>();
