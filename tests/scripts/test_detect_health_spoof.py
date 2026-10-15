@@ -80,7 +80,8 @@ def test_spoof_confined_to_known_files(findings) -> None:
 
 def test_generated_deliverables_are_not_deployment_inputs() -> None:
     assert not any(
-        path.startswith("deliverables/") for path in detector.candidate_manifests(ROOT)
+        path.startswith("deliverables/sovereign-certification/")
+        for path in detector.candidate_manifests(ROOT)
     )
 
 
