@@ -1,0 +1,421 @@
+"""Shared SQL Server / Azure SQL connection helpers for KoreNet scripts.
+
+Postgres is retired. Every script that needs a database connection resolves a
+SQL Server connection string through ``sql_connection_string()`` and opens it
+through ``connect()`` (pyodbc). No ``KORENET_PG_*`` / ``POSTGRES_*`` variables
+are ever consulted — fail-closed when nothing resolvable is set.
+
+Resolution order (first non-empty wins):
+
+  1. ``env`` argument (if given an env-var name or a literal connstring)
+  2. ``KORENET_SQL_CONNECTION_STRING``
+  3. ``SQL_CONNECTION_STRING``
+  4. ``ConnectionStrings__SqlConnection``, ``ConnectionStrings__FabricSqlDb``,
+     ``ConnectionStrings__KoreNetDb``
+  5. ``SQL_SERVER`` + ``SQL_DATABASE`` (composed into an ADO connstring;
+     ``SQL_USER``/``SQL_PASSWORD`` or AAD service-principal vars may complete it)
+
+``connect()`` returns a lightweight compat wrapper whose cursors translate
+psycopg2-style placeholders (``%s`` and ``%(name)s`` + mapping params) into
+pyodbc ``?`` positional markers, so ported scripts keep their execute() shape.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import shutil
+from collections.abc import Mapping
+
+_CONN_VARS = (
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
+)
+
+_LOOKS_LIKE_CONNSTR = re.compile(r"(?i)(server|data source|host|driver|dsn)\s*=")
+
+
+def _nonempty(value) -> str:
+    return (value or "").strip()
+
+
+def sql_connection_string(env: str | None = None) -> str:
+    """Resolve the SQL Server connection string, fail-closed.
+
+    ``env`` may be an env-var name to check first, or a literal connection
+    string. Raises RuntimeError when nothing resolvable is set.
+    """
+    if env:
+        candidate = _nonempty(env)
+        if "=" in candidate:  # literal connstring passed through
+            return candidate
+        candidate = _nonempty(os.environ.get(candidate))
+        if candidate:
+            return candidate
+
+    for var in _CONN_VARS:
+        value = _nonempty(os.environ.get(var))
+        if value:
+            return value
+
+    server = _nonempty(os.environ.get("SQL_SERVER"))
+    database = _nonempty(os.environ.get("SQL_DATABASE"))
+    if server and database:
+        parts = [f"Server={server}", f"Database={database}"]
+        user = _nonempty(os.environ.get("SQL_USER") or os.environ.get("SQL_USERNAME"))
+        password = _nonempty(os.environ.get("SQL_PASSWORD"))
+        if user:
+            parts.append(f"User Id={user}")
+        if password:
+            parts.append(f"Password={password}")
+        client_id = _nonempty(os.environ.get("AZURE_CLIENT_ID"))
+        client_secret = _nonempty(os.environ.get("AZURE_CLIENT_SECRET"))
+        if client_id and not user:
+            parts.append(f"User Id={client_id}")
+            parts.append(f"Password={client_secret}")
+            parts.append("Authentication=Active Directory Service Principal")
+        parts.append("Encrypt=yes")
+        parts.append("TrustServerCertificate=no")
+        return ";".join(parts)
+
+    raise RuntimeError(
+        "FAIL-CLOSED: no SQL Server connection string resolvable. Set one of "
+        + ", ".join(_CONN_VARS)
+        + " (or SQL_SERVER + SQL_DATABASE). Postgres variables are not honoured."
+    )
+
+
+def _split_ado(connstr: str) -> dict[str, str]:
+    parts: dict[str, str] = {}
+    for chunk in connstr.split(";"):
+        if "=" not in chunk:
+            continue
+        key, _, value = chunk.partition("=")
+        parts[key.strip().lower()] = value.strip()
+    return parts
+
+
+def to_pyodbc(connstr: str) -> str:
+    """Translate an ADO-style (or legacy libpq/URI) connstring to a pyodbc string."""
+    raw = _nonempty(connstr)
+    if not raw:
+        raise RuntimeError("to_pyodbc: empty connection string")
+    if re.match(r"(?i)^\s*(driver|dsn)\s*=", raw):
+        return raw  # already ODBC
+
+    server = database = uid = pwd = None
+    auth = None
+
+    if re.match(r"(?i)^postgres(ql)?://", raw):
+        # Legacy URI — accepted only to fail loudly at connect time upstream;
+        # translate anyway so the value never silently repoints at Postgres.
+        from urllib.parse import urlparse
+
+        parsed = urlparse(raw)
+        server = parsed.hostname or ""
+        if parsed.port:
+            server = f"{server},{parsed.port}"
+        database = (parsed.path or "").lstrip("/") or None
+        uid = parsed.username
+        pwd = parsed.password
+    elif "=" in raw and ";" not in raw and " " in raw and "host" in raw.lower():
+        # Legacy libpq keyword/value string ("host=.. dbname=.. user=..").
+        kv = dict(
+            (m.group(1).lower(), m.group(2) or m.group(3))
+            for m in re.finditer(r"(\w+)\s*=\s*(?:'([^']*)'|(\S+))", raw)
+        )
+        server = kv.get("host") or kv.get("server") or ""
+        if kv.get("port"):
+            server = f"{server},{kv['port']}"
+        database = kv.get("dbname") or kv.get("database")
+        uid = kv.get("user") or kv.get("uid")
+        pwd = kv.get("password") or kv.get("pwd")
+    else:
+        parts = _split_ado(raw)
+        server = (
+            parts.get("server")
+            or parts.get("data source")
+            or parts.get("address")
+            or parts.get("host")
+            or ""
+        )
+        server = re.sub(r"(?i)^tcp:", "", server)
+        # ADO may use host:port or host,port; ODBC wants host,port.
+        if ":" in server and "," not in server:
+            host, _, port = server.rpartition(":")
+            if port.isdigit():
+                server = f"{host},{port}"
+        if parts.get("port") and "," not in server:
+            server = f"{server},{parts['port']}"
+        database = parts.get("database") or parts.get("initial catalog")
+        uid = (
+            parts.get("user id")
+            or parts.get("uid")
+            or parts.get("userid")
+            or parts.get("username")
+            or parts.get("user")
+        )
+        pwd = parts.get("password") or parts.get("pwd")
+        auth = parts.get("authentication")
+
+    if not server:
+        raise RuntimeError("to_pyodbc: no server/host in connection string")
+    if not database:
+        database = "master"
+
+    out = [
+        "DRIVER={ODBC Driver 18 for SQL Server}",
+        f"SERVER={server}",
+        f"DATABASE={database}",
+    ]
+    if auth and "service principal" in auth.lower():
+        out.append("Authentication=ActiveDirectoryServicePrincipal")
+        if uid:
+            out.append(f"UID={uid}")
+        if pwd:
+            out.append(f"PWD={pwd}")
+    elif auth and "active directory" in auth.lower():
+        auth_mode = re.sub(r"\s+", "", auth)
+        out.append(f"Authentication={auth_mode}")
+        if uid:
+            out.append(f"UID={uid}")
+        if pwd:
+            out.append(f"PWD={pwd}")
+    elif uid is not None or pwd is not None:
+        if uid:
+            out.append(f"UID={uid}")
+        if pwd:
+            out.append(f"PWD={pwd}")
+    else:
+        out.append("Trusted_Connection=yes")
+    out.append("Encrypt=yes")
+    out.append("TrustServerCertificate=no")
+    return ";".join(out)
+
+
+class _DictRow(dict):
+    """RealDictRow analogue: dict keyed by column, int/slice positional access."""
+
+    def __getitem__(self, key):
+        if isinstance(key, (int, slice)):
+            return tuple(self.values())[key]
+        return super().__getitem__(key)
+
+
+class _CompatCursor:
+    """pyodbc cursor translating psycopg2 paramstyles (%s, %(name)s) to '?'."""
+
+    def __init__(self, cursor, dict_rows: bool = False):
+        self._cur = cursor
+        self._dict_rows = dict_rows
+
+    @staticmethod
+    def _translate(sql, params):
+        if params is None:
+            return sql, None
+        sentinel = "\x00PCT\x00"
+        text = sql.replace("%%", sentinel)
+        if isinstance(params, Mapping):
+            ordered: list = []
+
+            def _named(match):
+                ordered.append(params[match.group(1)])
+                return "?"
+
+            text = re.sub(r"%\((\w+)\)s", _named, text)
+            return text.replace(sentinel, "%"), tuple(ordered)
+        text = re.sub(r"%s", "?", text)
+        return text.replace(sentinel, "%"), params
+
+    def _wrap_row(self, row):
+        if row is None or not self._dict_rows:
+            return row
+        cols = [d[0] for d in self._cur.description or ()]
+        wrapped = _DictRow(zip(cols, row))
+        return wrapped
+
+    def execute(self, sql, params=None, *args):
+        sql, params = self._translate(sql, params)
+        if params is None:
+            self._cur.execute(sql, *args)
+        else:
+            self._cur.execute(sql, params, *args)
+        return self
+
+    def executemany(self, sql, seq_of_params, *args):
+        rows = []
+        for params in seq_of_params:
+            sql_t, params_t = self._translate(sql, params)
+            sql = sql_t
+            rows.append(params_t)
+        self._cur.executemany(sql, rows, *args)
+        return self
+
+    def fetchone(self):
+        return self._wrap_row(self._cur.fetchone())
+
+    def fetchmany(self, size=None):
+        rows = self._cur.fetchmany(size) if size else self._cur.fetchmany()
+        return [self._wrap_row(r) for r in rows]
+
+    def fetchall(self):
+        return [self._wrap_row(r) for r in self._cur.fetchall()]
+
+    def __iter__(self):
+        for row in self._cur:
+            yield self._wrap_row(row)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self._cur.close()
+        return False
+
+    def __getattr__(self, name):
+        return getattr(self._cur, name)
+
+
+class _CompatConnection:
+    """Thin wrapper over pyodbc.Connection with psycopg2-ish ergonomics."""
+
+    def __init__(self, conn):
+        self._conn = conn
+
+    def cursor(self, *args, **kwargs):
+        factory = kwargs.pop("cursor_factory", None)
+        dict_rows = factory is not None and "dict" in getattr(
+            factory, "__name__", str(factory)
+        ).lower()
+        if args or kwargs:  # named/server-side cursors have no pyodbc analogue
+            raise RuntimeError("named/server-side cursors are not supported on pyodbc")
+        return _CompatCursor(self._conn.cursor(), dict_rows=dict_rows)
+
+    def dict_cursor(self):
+        return _CompatCursor(self._conn.cursor(), dict_rows=True)
+
+    def commit(self):
+        return self._conn.commit()
+
+    def rollback(self):
+        return self._conn.rollback()
+
+    def close(self):
+        return self._conn.close()
+
+    @property
+    def autocommit(self):
+        return self._conn.autocommit
+
+    @autocommit.setter
+    def autocommit(self, value):
+        self._conn.autocommit = value
+
+    def set_session(self, readonly: bool | None = None, autocommit: bool | None = None,
+                    **legacy):
+        """psycopg2 ``set_session`` analogue. ``readonly`` is advisory: the
+        ported scripts are read-only by construction, and SQL Server has no
+        session-wide read-only mode; the flag is recorded for audit only."""
+        self.readonly = bool(readonly)
+        if autocommit is not None:
+            self._conn.autocommit = autocommit
+
+    def set_isolation_level(self, level):
+        """pyodbc has no per-connection isolation API; map common levels."""
+        mapping = {0: None, 1: "READ UNCOMMITTED", 2: "READ COMMITTED",
+                   3: "REPEATABLE READ", 4: "SERIALIZABLE"}
+        stmt = mapping.get(level, "READ COMMITTED") if isinstance(level, int) else str(level)
+        if stmt:
+            self._conn.cursor().execute(
+                f"SET TRANSACTION ISOLATION LEVEL {stmt}"
+            ).close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is None:
+            self._conn.commit()
+        else:
+            self._conn.rollback()
+        return False
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+
+def connect(connstr: str | None = None, autocommit: bool = False, timeout: int = 30,
+            database: str | None = None, **legacy_kwargs):
+    """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
+
+    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
+    on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
+    user-style kwargs are NOT accepted — callers must pass a connstring.
+    """
+    import pyodbc
+
+    timeout = int(legacy_kwargs.pop("connect_timeout", timeout) or timeout)
+    dropped = {"sslmode", "options", "keepalives", "keepalives_idle",
+               "keepalives_interval", "keepalives_count", "application_name",
+               "client_encoding", "connect_timeout"}
+    leftover = {k: v for k, v in legacy_kwargs.items() if k not in dropped}
+    if leftover:
+        raise RuntimeError(
+            f"connect(): unsupported keyword arguments {sorted(leftover)} — "
+            "pass an ADO/ODBC connection string instead"
+        )
+
+    raw = connstr if connstr else sql_connection_string()
+    if isinstance(raw, _CompatConnection):
+        return raw
+    odbc = to_pyodbc(raw)
+    if database:
+        if re.search(r"(?i)DATABASE=", odbc):
+            odbc = re.sub(r"(?i)DATABASE=[^;]*", f"DATABASE={database}", odbc)
+        else:
+            odbc += f";DATABASE={database}"
+    return _CompatConnection(
+        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    )
+
+
+def try_sql_connection_string(env: str | None = None) -> str:
+    """Like ``sql_connection_string`` but returns "" instead of raising."""
+    try:
+        return sql_connection_string(env)
+    except RuntimeError:
+        return ""
+
+
+class _SqlErrors:
+    """Lazy proxy so ``except sql_errors.IntegrityError`` resolves pyodbc only
+    when an exception is actually being handled."""
+
+    def __getattr__(self, name):
+        import pyodbc
+
+        if name in ("IntegrityError", "UniqueViolation", "CheckViolation",
+                    "ForeignKeyViolation", "NotNullViolation"):
+            return pyodbc.IntegrityError
+        if name in ("ProgrammingError", "RaiseException", "UndefinedTable",
+                    "UndefinedColumn", "SyntaxError"):
+            return pyodbc.ProgrammingError
+        if name in ("OperationalError", "InterfaceError", "InternalError",
+                    "DataError", "DatabaseError", "Error", "Warning"):
+            return getattr(pyodbc, name, pyodbc.Error)
+        return getattr(pyodbc, name, pyodbc.Error)
+
+
+sql_errors = _SqlErrors()
+
+
+def sql_cmd() -> str:
+    """Resolve the sqlcmd (or go-sqlcmd) binary name/path."""
+    for candidate in ("sqlcmd", "go-sqlcmd", "sqlcmd.exe"):
+        found = shutil.which(candidate)
+        if found:
+            return found
+    return "sqlcmd"

@@ -179,7 +179,7 @@ jobs:
           template: deploy/korenet-api/azure-deploy.json
           parameters: >-
             containerImage=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
-            pgAdminPassword=${{ secrets.PG_ADMIN_PASSWORD }}
+            sqlAdminPassword=${{ secrets.SQL_ADMIN_PASSWORD }}
             jwtSecret=${{ secrets.KORENET_JWT_SECRET }}
             adminPassword=${{ secrets.KORENET_ADMIN_PASSWORD }}
             fxApiKey=${{ secrets.KORENET_FX_API_KEY }}

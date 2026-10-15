@@ -246,9 +246,15 @@ class CitibankConnector(BankingRailConnector):
         import requests as _requests
 
         if not self._mtls_required():
-            return _requests.Session()
-        session = _load_korenet_mtls_config().get_mtls_manager().get_session("CITIBANK")
-        session.verify = self._tls_verify()
+            session = _requests.Session()
+        else:
+            session = _load_korenet_mtls_config().get_mtls_manager().get_session(
+                "CITIBANK"
+            )
+            session.verify = self._tls_verify()
+        _proxies = self._resolve_egress_proxy()
+        if _proxies:
+            session.proxies.update(_proxies)
         return session
 
     def _get_operator_approval_secret(self) -> str:

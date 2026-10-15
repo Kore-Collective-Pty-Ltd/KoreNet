@@ -81,7 +81,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (Azure SQL)
 
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
@@ -94,10 +94,10 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
-                                        beneficiary_name, beneficiary_account, NULL::text AS sender_bic, beneficiary_bic
+                                        beneficiary_name, beneficiary_account, CAST(NULL AS nvarchar(11)) AS sender_bic, beneficiary_bic
                                     FROM public.transactions
                                 WHERE uetr = @uetr
-                                    ORDER BY updated_at DESC NULLS LAST, id
+                                    ORDER BY updated_at DESC , id
                                 LIMIT 1", sourceDb: "korenet_persistence");
             cmd.AddParam("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
@@ -303,7 +303,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM public.transactions WHERE kore_id = @koreId ORDER BY updated_at DESC NULLS LAST, id LIMIT 1", sourceDb: "korenet_persistence");
+            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM public.transactions WHERE kore_id = @koreId ORDER BY updated_at DESC , id LIMIT 1", sourceDb: "korenet_persistence");
             cmd.AddParam("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))

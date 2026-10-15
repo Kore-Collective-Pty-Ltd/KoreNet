@@ -4,7 +4,8 @@ RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
   Standard Bank treasury 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
-  -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via SAMOS RTGS.
+  -> Bryan Wayne Maiden, Standard Bank 10277185279 (SBZAZAJJ), via
+  INTRA_BANK_BOOK_TRANSFER (intra-bank — settles inside Standard Bank).
 
 Repeat of the 2026-10-02 instruction (prior UETR
 1819cd40-a549-476f-80c3-d62dbfe42683). Settlement stack: ledger sync
@@ -39,7 +40,7 @@ BOUND = {
     "currency": "ZAR",
     "beneficiaryAccount": "10277185279",
     "beneficiaryBic": "SBZAZAJJ",
-    "rail": "SAMOS_RTGS",
+    "rail": "INTRA_BANK_BOOK_TRANSFER",
 }
 
 REPO = Path(os.environ.get("REPO_ROOT", Path(__file__).resolve().parent.parent))
@@ -73,38 +74,46 @@ def main() -> int:
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "POSTGRES_CONNECTION_STRING")
+    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
     if not conn_str:
         fail("no Postgres connection string in environment")
 
-    import psycopg2  # noqa: E402 — imported after gates pass
-    import psycopg2.extras  # noqa: E402
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
+    kore_id = f"MAIDEN-BRYAN-SBSA-10277185279-{uetr.replace('-', '')}"
 
-    conn = psycopg2.connect(conn_str)
+    conn = _sql_connect(conn_str)
     conn.autocommit = False
     try:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (RUNBOOK,))
+        with conn.dict_cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (RUNBOOK,))
 
             cur.execute(
-                'SELECT "Id","IsActive","IsNostroAccount" FROM public."BankAccountPairings"'
+                'SELECT "Id","IsActive","IsNostroAccount" FROM dbo."BankAccountPairings"'
                 " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'")
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
                 fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
 
             cur.execute(
-                "SELECT id FROM public.linked_bank_accounts"
+                "SELECT id FROM dbo.linked_bank_accounts"
                 " WHERE account_number='10277185279' AND swift_code='SBZAZAJJ'")
             if not cur.fetchone():
                 fail("beneficiary linked account 10277185279/SBZAZAJJ not onboarded")
 
             cur.execute(
-                "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=%s",
+                "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
                 (uetr,))
             existing = cur.fetchone()
             if existing:
@@ -126,8 +135,8 @@ def main() -> int:
                    source_rail, nostro_account_id,
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
-                VALUES
-                  (gen_random_uuid(), 'MAIDEN-BRYAN', %(uetr)s,
+                OUTPUT INSERTED.id VALUES
+                  (NEWID(), %(kore_id)s, %(uetr)s,
                    'outbound', 'SBZAZAJJ-SBZAZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
                    'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
@@ -135,18 +144,17 @@ def main() -> int:
                    'BEN-SBZA-10277185279', 'Bryan Wayne Maiden',
                    '10277185279', 'SBZAZAJJ',
                    '421058796', '10277185279',
-                   NOW(), CURRENT_DATE,
+                   SYSUTCDATETIME(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
+                   'INTRA_BANK_BOOK_TRANSFER', 'SBSA-NOSTRO-421058796',
                    false, false, false,
-                   'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
-                RETURNING id
-                """,
-                {"uetr": uetr, "meta": json.dumps({
+                   'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
+                {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
                     "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                    "beneficiaryKoreId": "MAIDEN-BRYAN",
                     "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
                     "bankInstructionSent": False,
                     "placementMode": "manual-operator-at-standardbank",

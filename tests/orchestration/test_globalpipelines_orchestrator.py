@@ -12,6 +12,7 @@ Verifies:
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from pathlib import Path
 
@@ -373,7 +374,7 @@ def test_readiness_fails_closed_on_required_core_cycle_blocker(monkeypatch):
     ]
 
 
-def test_globalpipelines_uses_verified_korenet_sql_secret_binding() -> None:
+def test_globalpipelines_uses_verified_korenet_fabric_secret_binding() -> None:
     repo_root = Path(__file__).resolve().parents[2]
     manifests = list(
         yaml.safe_load_all(
@@ -392,6 +393,9 @@ def test_globalpipelines_uses_verified_korenet_sql_secret_binding() -> None:
         "name": "globalpipelines-secrets",
         "key": "KORENET_SQL_CONNECTION_STRING",
     }
+    # PostgreSQL is fully out of the deployed path: state store and the
+    # unified orchestrator both resolve Azure SQL only.
+    assert "KORENET_PG_CONNECTION_STRING" not in env
     assert env["GLOBALPIPELINES_CORE_CYCLES"]["value"] == "true"
     # Live-effect is armed in the deployment per owner directive; money domains
     # still stay propose-only (asserted by test_shadow_service_health_and_status_never_arm).
@@ -434,7 +438,8 @@ def test_runtime_initialization_failure_is_reported(monkeypatch):
 
     monkeypatch.setenv(
         "KORENET_SQL_CONNECTION_STRING",
-        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=yes",
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+        "Database=KoreNetProd;User Id=svc;Password=p;Encrypt=yes",
     )
     monkeypatch.setenv(
         "KORENET_REDIS_URL",
@@ -451,11 +456,26 @@ def test_runtime_initialization_failure_is_reported(monkeypatch):
         record_error,
     )
 
-    _run(globalpipelines_service._initialize_and_run())
+    async def _run_until_reported() -> None:
+        # _initialize_and_run is supervised: it reports the failure and keeps
+        # retrying instead of exiting, so cancel it once the error surfaces.
+        task = asyncio.create_task(globalpipelines_service._initialize_and_run())
+        try:
+            for _ in range(500):
+                if reported:
+                    return
+                await asyncio.sleep(0.01)
+            raise AssertionError("startup error was not reported")
+        finally:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+    _run(_run_until_reported())
 
     assert globalpipelines_service.state_store is None
     assert "managed storage unavailable" in globalpipelines_service.startup_error
-    assert len(reported) == 1
+    assert len(reported) >= 1
     assert reported[0][0] == globalpipelines_service.startup_error
 
 
@@ -464,7 +484,16 @@ def test_production_service_fails_closed_without_signing_and_eventbus(monkeypatc
     monkeypatch.delenv("LICK_HMAC_KEY", raising=False)
     monkeypatch.delenv("SERVICE_BUS_NAMESPACE_FQDN", raising=False)
     monkeypatch.delenv("TEAMS_WEBHOOK_URL", raising=False)
-    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    for key in (
+        "KORENET_SQL_CONNECTION_STRING",
+        "SQL_CONNECTION_STRING",
+        "ConnectionStrings__SqlConnection",
+        "ConnectionStrings__FabricSqlDb",
+        "ConnectionStrings__KoreNetDb",
+        "KORENET_PG_CONNECTION_STRING",
+        "POSTGRES_CONNECTION_STRING",
+    ):
+        monkeypatch.delenv(key, raising=False)
     monkeypatch.delenv("KORENET_REDIS_URL", raising=False)
 
     try:
@@ -488,7 +517,8 @@ def test_production_service_accepts_complete_runtime_config(monkeypatch):
     monkeypatch.setenv("TEAMS_WEBHOOK_URL", "https://example.invalid/teams")
     monkeypatch.setenv(
         "KORENET_SQL_CONNECTION_STRING",
-        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Encrypt=yes",
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+        "Database=KoreNetProd;User Id=svc;Password=p;Encrypt=yes",
     )
     monkeypatch.setenv(
         "KORENET_REDIS_URL",

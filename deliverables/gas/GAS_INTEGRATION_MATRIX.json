@@ -1,0 +1,62 @@
+{
+  "artifact": "GAS_INTEGRATION_MATRIX",
+  "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",
+  "generatedAtUtc": "2026-10-14T08:13:41.326704+00:00",
+  "integrations": [
+    {
+      "evidence": "tests/test_gas_service.py",
+      "mechanism": "POST /api/v1/gas/receipts",
+      "state": "TESTED",
+      "surface": "Receipt ingestion",
+      "verification": "LICK HMAC-SHA256 + canonical SHA-256 recompute"
+    },
+    {
+      "evidence": "tests/test_gas_service.py",
+      "mechanism": "canonical blueprint verifier",
+      "state": "TESTED",
+      "surface": "Chain evaluation",
+      "verification": "7-stage ordering, predecessor chain, freshness, signatures"
+    },
+    {
+      "blockedOn": "GAS_SQL_CONNECTION_STRING + applied migration in target env",
+      "mechanism": "gas.* schema on MSSQL/Azure SQL",
+      "state": "IMPLEMENTED",
+      "surface": "Persistence",
+      "verification": "migration 001 + SqlServerStore adapter"
+    },
+    {
+      "blockedOn": "SERVICE_BUS_NAMESPACE_FQDN + Data-Sender role on workload identity",
+      "mechanism": "transactional outbox \u2192 Service Bus",
+      "state": "IMPLEMENTED",
+      "surface": "Event publication",
+      "verification": "at-least-once dispatcher, correlationId propagation"
+    },
+    {
+      "blockedOn": "KORECHAIN_RPC_URL reachability from cluster",
+      "mechanism": "KoreChain RPC probe (eth_chainId + block query)",
+      "state": "IMPLEMENTED",
+      "surface": "Genesis Block 07",
+      "verification": "chain identity against expected chainId"
+    },
+    {
+      "blockedOn": "GAS_JWT_PUBLIC_KEY via Key Vault CSI",
+      "mechanism": "RS256 JWT (issuer auth.korenet.cloud, audience korenet-fleet)",
+      "state": "IMPLEMENTED",
+      "surface": "Fleet auth",
+      "verification": "PyJWT verify with provisioned public key"
+    },
+    {
+      "mechanism": "service-inventory.option3.yaml",
+      "state": "VERIFIED",
+      "surface": "Fleet registry",
+      "verification": "key golden-age-system under sovereign-lifecycle domain"
+    },
+    {
+      "blockedOn": "cert-manager issuance + DNS + deployment",
+      "mechanism": "nginx mTLS ingress gas.korenet.cloud",
+      "state": "SPECIFIED",
+      "surface": "Ingress",
+      "verification": "client-cert enforcement + TLS secret"
+    }
+  ]
+}

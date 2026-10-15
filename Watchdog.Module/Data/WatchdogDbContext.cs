@@ -41,7 +41,7 @@ public class WatchdogDbContext : DbContext
             entity.HasIndex(e => e.CreatedAt).HasDatabaseName("ix_system_health_snapshots_created_at");
             entity.HasIndex(e => e.OverallHealth).HasDatabaseName("ix_system_health_snapshots_overall_health");
             entity.Property(e => e.SnapshotDataJson)
-                .HasColumnType("jsonb")
+                .HasColumnType("nvarchar(max)")
                 .HasDefaultValue("{}");
         });
     }

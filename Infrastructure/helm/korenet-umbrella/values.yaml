@@ -148,24 +148,22 @@ deployment-orchestrator:
     azureServiceBus: korenet-servicebus.servicebus.windows.net
     # Azure Cache for Redis
     redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
-    # Azure PostgreSQL Flexible Server
-    postgres: korenetprog.postgres.database.azure.com
+    # Azure SQL
+    azureSql: korenet-sql-san-prod.database.windows.net
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
-    # Production Azure PostgreSQL Flexible Server
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
-    name: korenet_fabric
-    username: bryanadmin
-    # Provide the full Azure PostgreSQL connection string from Azure Key Vault or other
+    # Production Azure SQL
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
+    name: KoreNetProd
+    # Provide the full Azure SQL connection string from Azure Key Vault or other
     # external secret material injected into Helm values at deploy time.
     # The umbrella chart publishes it into korenet-secrets under:
     # - database-connection-string / DATABASE_CONNECTION_STRING / ConnectionStrings__FabricDb
-    # - postgres-connection-string / POSTGRES_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING / ConnectionStrings__PostgresConnection
+    # - sql-connection-string / KORENET_SQL_CONNECTION_STRING / ConnectionStrings__KoreNetDb
     # - KORENET_SQL_CONNECTION_STRING (Azure SQL authoritative store, post-DC10)
     connectionString: ""
-    postgresConnectionString: ""
     sqlConnectionString: ""
     sslMode: Require
   security:
@@ -381,7 +379,7 @@ paymentPolicy:
     syncMode: "REALTIME"
     deduplicationWindowSeconds: 300
     correlationMode: "STRICT"
-    storageBackend: "POSTGRES"
+    storageBackend: "SQLSERVER"
     retentionDays: 365
     crossRegionSyncEnabled: true
     syncIntervalSeconds: 30
@@ -732,12 +730,6 @@ sentinel-krpt-api:
     value: "/config/sentinel"
   - name: SENTINEL_ARTIFACTS_PATH
     value: "/app/artifacts"
-  - name: POSTGRES_HOST
-    value: "korenetprog.postgres.database.azure.com"
-  - name: POSTGRES_DATABASE
-    value: "korenet_fabric"
-  - name: POSTGRES_USER
-    value: "bryanadmin"
   escalation:
     enabled: true
     humanGate:
@@ -989,9 +981,9 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
-postgresql:
-  # Disabled: PostgreSQL runs only as Azure Database for PostgreSQL Flexible Server.
-  # Do not enable an in-cluster PostgreSQL release in this umbrella chart.
+azureSql:
+  # Disabled: Azure SQL (KoreNetProd) is the only database.
+  # Do not enable an in-cluster database release in this umbrella chart.
   enabled: false
 azureServiceBus:
   # Azure Service Bus - korenet-servicebus.servicebus.windows.net
@@ -1058,7 +1050,10 @@ ledger-monitor:
 sars-efiling:
   enabled: true
 escrow-mirror-sync:
-  enabled: true
+  # RETIRED (PostgreSQL retirement): this job existed only to maintain the
+  # Postgres escrow mirror. Azure SQL (KoreNetProd) is authoritative; the mirror
+  # no longer exists. Disabled — do not re-enable.
+  enabled: false
 credit-reconciler:
   enabled: true
 credit-settlement:
@@ -2685,7 +2680,7 @@ bank-onboarding:
       - bank.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   database:
-    host: korenetprog.postgres.database.azure.com
+    host: korenet-sql-san-prod.database.windows.net
     port: 5432
     name: korenet_onboarding
   storage:
@@ -3598,7 +3593,7 @@ ksscp-functions:
     type: ClusterIP
     port: 80
   ksscp:
-    registryStore: postgres
+    registryStore: mssql
     eventsTopic: ksscp-events
 
 ksscp-sidecar:
@@ -3785,3 +3780,5 @@ korenet-api:
       - barclays.bank.korenet.cloud
       - eib.bank.korenet.cloud
       - fidelity.bank.korenet.cloud
+native-chain-node:
+  enabled: false

@@ -1,6 +1,6 @@
-"""Optional append-only PostgreSQL audit sink for signed liquidity reports.
+"""Optional append-only SQL Server audit sink for signed liquidity reports.
 
-When ``KORENET_PG_CONNECTION_STRING`` is set, each signed report is persisted to
+When ``KORENET_SQL_CONNECTION_STRING`` is set, each signed report is persisted to
 ``liquidity.liq_report`` (append-only; no UPDATE/DELETE). When unset, the store
 is a no-op so the service runs statelessly. Stores only entity/currency
 references, ratios, counts, and signal labels — no account-level detail.
@@ -17,34 +17,9 @@ from .models import LiquidityReport
 
 _LOG = logging.getLogger("omega30.liq.persistence")
 
-_SCHEMA_DDL = """
-CREATE SCHEMA IF NOT EXISTS liquidity;
-CREATE TABLE IF NOT EXISTS liquidity.liq_report (
-    correlation_id   UUID PRIMARY KEY,
-    generated_at     TIMESTAMPTZ NOT NULL,
-    position_count   INTEGER NOT NULL,
-    clear            BOOLEAN NOT NULL,
-    breach_count     INTEGER NOT NULL,
-    at_risk_count    INTEGER NOT NULL,
-    worst_severity   TEXT NOT NULL,
-    proposal_count   INTEGER NOT NULL,
-    report           JSONB NOT NULL,
-    lick_signature   JSONB,
-    persisted_at     TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_liq_report_generated_at
-    ON liquidity.liq_report (generated_at DESC);
-CREATE INDEX IF NOT EXISTS ix_liq_report_worst_severity
-    ON liquidity.liq_report (worst_severity);
-"""
+_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[liquidity_liq_report];'
 
-_INSERT = """
-INSERT INTO liquidity.liq_report (
-    correlation_id, generated_at, position_count, clear, breach_count,
-    at_risk_count, worst_severity, proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10::jsonb)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.liquidity_liq_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.liquidity_liq_report (correlation_id, generated_at, position_count, clear, breach_count, at_risk_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, CAST(@p9 AS NVARCHAR(MAX)), CAST(@p10 AS NVARCHAR(MAX)))'
 
 
 class ReportStore:
@@ -60,17 +35,19 @@ class ReportStore:
         if not self.enabled:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_SCHEMA_DDL)
             _LOG.info(json.dumps({"korenet_event": {"eventType": "liq.pg.ready"}}))
         except Exception as exc:
+            if self._pool is not None:
+                await self._pool.close()
             _LOG.warning(
                 json.dumps(
                     {
@@ -82,6 +59,7 @@ class ReportStore:
                 )
             )
             self._pool = None
+            raise
 
     async def persist(self, report: LiquidityReport) -> bool:
         if self._pool is None:
@@ -115,6 +93,7 @@ class ReportStore:
                 )
             )
             return False
+            raise
 
     async def close(self) -> None:
         if self._pool is not None:

@@ -138,32 +138,41 @@ class _RedisBackend:
         return out
 
 
-class _PostgresBackend:
-    """Postgres-backed durable KV for the ``agent``/``org`` scopes."""
+class _SqlBackend:
+    """SQL Server-backed durable KV for the ``agent``/``org`` scopes."""
 
     def put(self, scope: str, key: str, value: Any, meta: Dict[str, Any],
             ttl: Optional[int], embedding: Optional[List[float]]) -> None:
         pool = db.get_pool()
         expires = _dt(_now() + ttl) if ttl else None
+        value_json = json.dumps(value)
+        meta_json = json.dumps(meta)
+        embedding_json = json.dumps(embedding) if embedding is not None else None
         with pool.connection() as conn:
             conn.execute(
                 """
-                INSERT INTO korenet_prime_memory
+                MERGE dbo.korenet_prime_memory WITH (HOLDLOCK) AS t
+                USING (SELECT ? AS scope, ? AS mem_key) AS s
+                    ON t.scope = s.scope AND t.mem_key = s.mem_key
+                WHEN MATCHED THEN UPDATE SET
+                    value = ?, meta = ?, embedding = ?, expires_at = ?,
+                    updated_at = SYSUTCDATETIME()
+                WHEN NOT MATCHED THEN INSERT
                     (scope, mem_key, value, meta, embedding, expires_at, updated_at)
-                VALUES (%s, %s, %s, %s, %s, %s, now())
-                ON CONFLICT (scope, mem_key) DO UPDATE SET
-                    value = EXCLUDED.value,
-                    meta = EXCLUDED.meta,
-                    embedding = EXCLUDED.embedding,
-                    expires_at = EXCLUDED.expires_at,
-                    updated_at = now()
+                    VALUES (?, ?, ?, ?, ?, ?, SYSUTCDATETIME());
                 """,
                 (
                     scope,
                     key,
-                    json.dumps(value),
-                    json.dumps(meta),
-                    json.dumps(embedding) if embedding is not None else None,
+                    value_json,
+                    meta_json,
+                    embedding_json,
+                    expires,
+                    scope,
+                    key,
+                    value_json,
+                    meta_json,
+                    embedding_json,
                     expires,
                 ),
             )
@@ -173,9 +182,9 @@ class _PostgresBackend:
         with pool.connection() as conn:
             row = conn.execute(
                 """
-                SELECT value FROM korenet_prime_memory
-                WHERE scope = %s AND mem_key = %s
-                  AND (expires_at IS NULL OR expires_at > now())
+                SELECT value FROM dbo.korenet_prime_memory
+                WHERE scope = ? AND mem_key = ?
+                  AND (expires_at IS NULL OR expires_at > SYSUTCDATETIME())
                 """,
                 (scope, key),
             ).fetchone()
@@ -189,14 +198,13 @@ class _PostgresBackend:
         cap = max(limit, 1000)
         with pool.connection() as conn:
             rows = conn.execute(
-                """
-                SELECT mem_key, value, meta, embedding
-                FROM korenet_prime_memory
-                WHERE scope = %s AND (expires_at IS NULL OR expires_at > now())
+                f"""
+                SELECT TOP ({cap:d}) mem_key, value, meta, embedding
+                FROM dbo.korenet_prime_memory
+                WHERE scope = ? AND (expires_at IS NULL OR expires_at > SYSUTCDATETIME())
                 ORDER BY updated_at DESC
-                LIMIT %s
                 """,
-                (scope, cap),
+                (scope,),
             ).fetchall()
         out: List[Dict[str, Any]] = []
         for mem_key, value, meta, embedding in rows:
@@ -372,13 +380,13 @@ class MemoryFabric:
         if db.is_configured():
             try:
                 db.get_pool()  # eager schema init
-                self._pg = _PostgresBackend()
-            except Exception as exc:  # unreachable/bad Postgres -> degrade
+                self._pg = _SqlBackend()
+            except Exception as exc:  # unreachable/bad SQL Server -> degrade
                 self._pg = None
-                self._degraded.append("postgres")
+                self._degraded.append("sqlserver")
                 _log.warning(json.dumps({
                     "korenet_event": {
-                        "eventType": "korenet_prime.memory.postgres_degraded",
+                        "eventType": "korenet_prime.memory.sqlserver_degraded",
                         "reason": str(exc)[:200],
                         "topic": "korenet-infrastructure-errors",
                         "severity": "MEDIUM",
@@ -424,7 +432,7 @@ class MemoryFabric:
                 and backend is self._inmem):
             raise ValueError(
                 "KORENET_MEMORY_REQUIRE_DURABLE is set but no durable backend "
-                "(MEMORY_MCP_URL or Postgres) is configured"
+                "(MEMORY_MCP_URL or SQL Server) is configured"
             )
         embedding = None
         if embeddings.is_configured():

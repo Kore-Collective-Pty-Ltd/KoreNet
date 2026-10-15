@@ -23,11 +23,14 @@ public interface IVaultEntitlementStore
 }
 
 /// <summary>
-/// PostgreSQL-backed entitlements. Reads are parameterized and read-only; infrastructure
+/// Azure SQL-backed entitlements. Reads are parameterized and read-only; infrastructure
 /// failures propagate rather than being reported as a clean denial.
 /// </summary>
-public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
+public sealed class SqlVaultEntitlementStore : IVaultEntitlementStore
 {
+    // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
+    private const string SourceDb = "korenet_fabric";
+
     private const string Sql = """
         SELECT 1
         FROM treasury_vault_entitlements
@@ -35,7 +38,7 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND principal_id = @principal
           AND vault_id = @vault
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND max_amount >= @amount
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
@@ -48,15 +51,15 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
           AND vault_id = @vault
           AND beneficiary_account = @beneficiary
           AND currency = @currency
-          AND is_active
+          AND is_active = true
           AND (expires_at_utc IS NULL OR expires_at_utc > now())
         LIMIT 1
         """;
 
     private readonly string _connectionString;
-    private readonly ILogger<PostgresVaultEntitlementStore> _logger;
+    private readonly ILogger<SqlVaultEntitlementStore> _logger;
 
-    public PostgresVaultEntitlementStore(string connectionString, ILogger<PostgresVaultEntitlementStore> logger)
+    public SqlVaultEntitlementStore(string connectionString, ILogger<SqlVaultEntitlementStore> logger)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
@@ -73,15 +76,18 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_entitlements", cancellationToken))
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_entitlements",
+                cancellationToken, transaction))
             return false;
-        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (!isSqlServer)
         {
             await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(Sql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(Sql, null, SourceDb), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("principal", principalId);
         command.AddParam("vault", vaultId);
@@ -109,15 +115,18 @@ public sealed class PostgresVaultEntitlementStore : IVaultEntitlementStore
         await using var connection = KoreDb.CreateResolved(_connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
-        if (!await KoreDb.RelationExistsAsync(connection, null, "treasury_vault_beneficiaries", cancellationToken))
+        var isSqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
+        if (!await KoreDb.RelationExistsAsync(
+                connection, isSqlServer ? "fabric" : "public", "treasury_vault_beneficiaries",
+                cancellationToken, transaction))
             return false;
-        if (!KoreDb.IsSqlServer(KoreDb.Provider()))
+        if (!isSqlServer)
         {
             await using (var readOnly = connection.Command("SET TRANSACTION READ ONLY", transaction))
                 await readOnly.ExecuteNonQueryAsync(cancellationToken);
         }
 
-        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, null), transaction);
+        await using var command = connection.Command(KoreDb.Sql(BeneficiarySql, null, SourceDb), transaction);
         command.AddParam("tenant", tenantId);
         command.AddParam("vault", vaultId);
         command.AddParam("beneficiary", beneficiaryAccount);

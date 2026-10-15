@@ -201,7 +201,7 @@ public sealed class TransactionRelayService : ITransactionRelay, IDisposable
         {
             _logger.LogError(
                 ex,
-                "PostgreSQL observation persistence failed CorrelationId={CorrelationId} EventType={EventType}",
+                "SQL observation persistence failed CorrelationId={CorrelationId} EventType={EventType}",
                 request.TransactionId,
                 "bank.edge.transaction.observed");
             return response with

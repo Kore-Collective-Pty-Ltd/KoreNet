@@ -10,38 +10,52 @@ import pytest
 from korenet_infrastructure.orchestration.globalpipelines_state_store import (
     AzureManagedPipelineStateStore,
 )
-from korenet_infrastructure.persistence.sync_ledger_schema import KORENET_SQL_HOST
 
 
 def _run(coro):
     return asyncio.run(coro)
 
 
-class _Transaction:
-    async def __aenter__(self):
+SQL_DSN = (
+    "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+    "Database=KoreNetProd;User Id=svc;Password=p@ssw0rd;Encrypt=yes"
+)
+REDIS_URL = "rediss://:pass@cache.redis.cache.windows.net:6380/0"
+
+
+class _Cursor:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def execute(self, sql, *params):
+        self._conn.executed.append((sql, params))
         return self
 
-    async def __aexit__(self, exc_type, exc, traceback):
-        return False
+    def fetchone(self):
+        return self._conn.row
+
+    def close(self):
+        pass
 
 
-class _Connection:
-    def __init__(self, events: list[str], latest: dict | None = None) -> None:
+class _Conn:
+    def __init__(self, events: list[str], row=None) -> None:
         self.events = events
-        self.latest = latest
+        self.row = row
+        self.executed: list[tuple[str, tuple]] = []
+        self.closed = False
 
-    def transaction(self):
-        return _Transaction()
+    def cursor(self):
+        return _Cursor(self)
 
-    async def execute(self, _sql, *_args):
+    def commit(self):
         self.events.append("sql")
-        return 1
 
-    async def fetch(self, _sql):
-        return [] if self.latest is None else [{"status_json": self.latest}]
+    def rollback(self):
+        self.events.append("rollback")
 
-    async def fetchval(self, _sql):
-        return 1
+    def close(self):
+        self.closed = True
 
 
 class _Redis:
@@ -70,30 +84,29 @@ class _Redis:
 
 
 def _store(events: list[str]) -> AzureManagedPipelineStateStore:
-    return AzureManagedPipelineStateStore(
-        f"Server=tcp:{KORENET_SQL_HOST},1433;Database=KoreNetProd;"
-        "Authentication=Active Directory Default;Encrypt=yes",
-        "rediss://cache.redis.cache.windows.net:6380/0",
-    )
+    return AzureManagedPipelineStateStore(SQL_DSN, REDIS_URL)
 
 
 def test_rejects_non_azure_or_insecure_managed_endpoints():
-    with pytest.raises(ValueError, match="must use Azure SQL"):
+    with pytest.raises(ValueError, match="Azure SQL Database"):
         AzureManagedPipelineStateStore(
-            "Server=tcp:db.example.com,1433;Database=KoreNetProd;Encrypt=yes",
-            "rediss://cache.redis.cache.windows.net:6380/0",
+            "Server=tcp:db.example.com,1433;Database=KoreNetProd;"
+            "User Id=u;Password=p;Encrypt=yes",
+            REDIS_URL,
         )
     with pytest.raises(ValueError, match="must use TLS"):
         AzureManagedPipelineStateStore(
-            f"Server=tcp:{KORENET_SQL_HOST},1433;Database=KoreNetProd;Encrypt=yes",
-            "redis://cache.redis.cache.windows.net:6379/0",
+            SQL_DSN,
+            "redis://:pass@cache.redis.cache.windows.net:6379/0",
         )
+    with pytest.raises(ValueError, match="KORENET_SQL_CONNECTION_STRING"):
+        AzureManagedPipelineStateStore("", REDIS_URL)
 
 
 def test_persist_commits_sql_before_updating_redis():
     events: list[str] = []
     store = _store(events)
-    store._connection = _Connection(events)
+    store._conn = _Conn(events)
     store._redis = _Redis(events)
     snapshot = {
         "correlationId": "00000000-0000-0000-0000-000000000001",
@@ -111,7 +124,7 @@ def test_latest_uses_cache_when_available():
     events: list[str] = []
     snapshot = {"cycle": 2}
     store = _store(events)
-    store._connection = _Connection(events, latest={"cycle": 99})
+    store._conn = _Conn(events, row=(json.dumps({"cycle": 99}),))
     store._redis = _Redis(events, cached=json.dumps(snapshot))
 
     assert _run(store.latest()) == snapshot
@@ -122,7 +135,7 @@ def test_latest_falls_back_to_sql_and_refreshes_cache():
     events: list[str] = []
     snapshot = {"cycle": 3}
     store = _store(events)
-    store._connection = _Connection(events, latest=snapshot)
+    store._conn = _Conn(events, row=(json.dumps(snapshot),))
     store._redis = _Redis(events, fail_get=True)
 
     assert _run(store.latest()) == snapshot
@@ -133,7 +146,7 @@ def test_latest_falls_back_to_sql_and_refreshes_cache():
 def test_health_requires_both_managed_stores():
     events: list[str] = []
     store = _store(events)
-    store._connection = _Connection(events)
+    store._conn = _Conn(events, row=(1,))
     store._redis = _Redis(events)
 
     health = _run(store.health())

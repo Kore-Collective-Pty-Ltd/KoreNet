@@ -47,14 +47,10 @@ public static class SentinelEscalationModule
 
         services.AddDbContext<SentinelDbContext>(options =>
         {
-            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.EnableRetryOnFailure(3);
-                npgsqlOptions.CommandTimeout(30);
-            }, sqlserver: npgsqlOptions =>
-            {
-                npgsqlOptions.EnableRetryOnFailure(3);
-                npgsqlOptions.CommandTimeout(30);
+                sqlOptions.EnableRetryOnFailure(3);
+                sqlOptions.CommandTimeout(30);
             });
         });
 

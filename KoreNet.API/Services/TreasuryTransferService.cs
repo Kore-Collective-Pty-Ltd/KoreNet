@@ -66,8 +66,7 @@ namespace KoreNet.API.Services
                 _context.TreasuryTransfers.Add(transfer);
                 try { await _context.SaveChangesAsync(); }
                 catch (DbUpdateException error) when (
-                    error.InnerException is Npgsql.PostgresException { SqlState: "23505" }
-                    || error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
+                    error.InnerException is Microsoft.Data.SqlClient.SqlException { Number: 2601 or 2627 })
                 {
                     _context.Entry(transfer).State = EntityState.Detached;
                     existing = await _context.TreasuryTransfers.AsNoTracking().SingleOrDefaultAsync(row => row.TransferId == transfer.TransferId);
