@@ -55,6 +55,8 @@ Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_mcp_redis_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"

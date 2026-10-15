@@ -90,10 +90,17 @@
     "chat.mcp.access": "all",
     "dotnet.defaultSolution": "KoreNet.Solution.sln",
     "files.watcherExclude": {
-        "**/.git/objects/**": true,
-        "**/.git/subtree-cache/**": true,
-        "**/node_modules/*/**": true,
+        "**/*": true,
+        "**/.git/**": true,
         "**/.hg/store/**": true,
+        "**/node_modules/**": true,
+        "**/_verify_main/**": true,
+        "**/_verify*/**": true,
+        "**/korenet-fresh/**": true,
+        "**/.acr/**": true,
+        "**/.tmp-*/**": true,
+        "**/.stubs/**": true,
+        "**/Tools/**": true,
         "**/bin/**": true,
         "**/obj/**": true,
         "**/__pycache__/**": true,
@@ -118,6 +125,11 @@
     },
     "search.exclude": {
         "**/node_modules/**": true,
+        "**/_verify*/**": true,
+        "**/korenet-fresh/**": true,
+        "**/.acr/**": true,
+        "**/.tmp-*/**": true,
+        "**/.stubs/**": true,
         "**/bin/**": true,
         "**/obj/**": true,
         "**/out/**": true,
@@ -131,5 +143,15 @@
         "**/docs_output/**": true,
         "**/bank_docs_output/**": true,
         "**/run-artifacts/**": true
-    }
+    },
+    "files.exclude": {
+        "**/_verify_main": true,
+        "**/_verify*": true,
+        "**/korenet-fresh": true,
+        "**/.acr": true,
+        "**/.tmp-*": true,
+        "**/.stubs": true
+    },
+    "git.autoRepositoryDetection": "openEditors",
+    "scm.diffDecorations": "none"
 }

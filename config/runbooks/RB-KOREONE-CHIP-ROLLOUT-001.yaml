@@ -57,6 +57,7 @@ behavior:
   - Verify metadata visibility and existing column contracts before additive schema preparation.
   - Execute only V001 and V002 with exact operator-approved hashes; never update, delete or transform existing event rows.
   - Attest the rollback digest with a Ready chip pod before any mutation.
+  - Require Pod to ReplicaSet to Deployment controller UID ownership; terminating or unrelated label-matching pods cannot attest rollback.
   - schemaOnly=true prepares SQL without changing the live image.
   - Empty SQL history blocks cutover unless allowEmptyStore is explicitly present in both signed parameters and execution intent.
   - The operator must complete and verify any existing source-state migration before image cutover.
@@ -64,4 +65,6 @@ behavior:
   - On failure, reconcile the observed image before rollback; never overwrite independent changes.
   - Retain additive SQL objects after rollback; unknown outcomes are failures and never automatically retried.
   - Require complete updated, Ready and available replicas at the requested digest.
+  - Independently corroborate replica counters with the desired count of owned non-terminating Ready pod imageIDs at the target digest.
+  - Verify the enabled unfiltered unique event-ID key on an existing SQL chip_events table.
   - Deployment health does not establish downstream application receipts or bank acknowledgement.
