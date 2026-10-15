@@ -3,6 +3,7 @@
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -25,6 +26,14 @@ CFG = os.path.join(
     os.path.dirname(__file__),
     "../../../config/omegafinal/data-authority.v1.yaml",
 )
+
+
+def test_image_packages_authority_registry_and_source_revision():
+    dockerfile = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml" in dockerfile
+    assert "ARG SOURCE_SHA" in dockerfile
+    assert "LABEL org.opencontainers.image.revision=${SOURCE_SHA}" in dockerfile
+    assert Path(CFG).is_file()
 
 
 def test_registry_loads_declared_sql_authority_and_remaining_pending():

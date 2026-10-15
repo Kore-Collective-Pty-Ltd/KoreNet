@@ -6,8 +6,11 @@ RUN dpkg -i /tmp/packages-microsoft-prod.deb \
 	&& rm -rf /var/lib/apt/lists/* /tmp/packages-microsoft-prod.deb
 # Build context is the repository root (estate CI: docker build -f <Dockerfile> .).
 WORKDIR /app
+ARG SOURCE_SHA
+LABEL org.opencontainers.image.revision=${SOURCE_SHA}
 COPY services/payment-confirmation-fabric/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/payment-confirmation-fabric/pcf ./pcf
+COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml
 EXPOSE 8080
 CMD ["uvicorn", "pcf.app:app", "--host", "0.0.0.0", "--port", "8080"]
