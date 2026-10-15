@@ -123,15 +123,34 @@ at rest and access-controlled evidence reads must be provisioned before cutover.
 database configuration and schema checks pass. Database failures block dispatch;
 there is no in-memory or local-file fallback.
 
+Readiness responses have a 750 ms asynchronous dependency deadline, below the
+existing one-second kubelet probe timeout. The response is 503 on missing
+configuration, replay-store failure, persistence failure or deadline expiry;
+it never reports ready on a timeout. Results are cached for at most five seconds
+after completion and concurrent requests share one dependency check. A timed-out
+SDK operation is not cancelled or restarted: the single-flight slot stays occupied
+until that operation settles, and late success cannot promote the timed-out result.
+Recovery needs a fresh successful probe. This deadline cannot preempt synchronous
+event-loop blocking; the independent liveness sentinel is not dependency readiness.
+
+Failures retain their correlation ID and failing stage. JSON logging and the
+existing infrastructure EventBus/Teams alert path are invoked without delaying
+the HTTP response; reporting failures are explicitly logged. This changes neither
+approval/nonce validation nor execution-time persistence/PNR/kill-switch checks.
+It bounds failure reporting latency; it does not repair missing database
+configuration, provision a schema or establish SQL authorization. Existing schema
+initialization behavior and its separately reviewed deployment effects are unchanged.
+
 Before deploying this SQL-only candidate, bind the approved SQL secret in the
 executor namespace. Both deployment variants now require `runbook-executor-sql`
 and expected database `KoreNetProd`. The independent SQL-only CSI mount uses
 `korenet-sql-connection-string` from Key Vault `koreconfigsa` through Workload
 Identity; it does not depend on deferred governance-secret bootstrap. Provision
 and verify that object, identity access and CSI synchronization before rollout.
-No secret is optional on the SQL persistence path. The optional PostgreSQL
-connection is retained only for explicitly specified migration/legacy runbooks,
-not as runtime persistence. Preserve and reconcile existing run claims,
+No secret is optional on the SQL persistence path. Neither deployment variant
+supplies a PostgreSQL connection binding. Any separately approved legacy migration
+requires its own source access, not a runtime persistence fallback.
+Preserve and reconcile existing run claims,
 unresolved outcomes, artifacts and idempotency records before switching a populated
 PostgreSQL store; this code change does not transfer or delete historical data.
 Do not replay old invocations against an empty SQL store. Independent PostgreSQL
@@ -488,6 +507,43 @@ Required parameters are `transferId`, `uetr`, decimal-string `amount`, `currency
 The RS256 approval envelope must be generated after the complete parameter object is finalized because its `parametersSha256` binds the exact canonical parameters. The beneficiary account reference is never emitted in the result; only its SHA-256 fingerprint enters audit evidence. Actual movement requires a separately registered rail-specific adapter and a separate Tier-2 approval.
 
 The Phase 0 infrastructure template creates a dedicated non-exportable 3072-bit RSA receipt key and grants the executor identity key-scoped `Key Vault Crypto User`. Deployment automation must place the template's versioned `receiptSigningKeyId` output in the required `runbook-executor-crypto-config` ConfigMap key `approval-receipt-key-id`. The URI is not secret; the private key never leaves Key Vault. Missing configuration prevents pod startup, and receipt-signing failure rejects approval before nonce consumption.
+
+## DEX Pool Seeding Specification
+
+`config/runbooks/RB-DEX-LIQUIDITY-SEED-001.yaml` is a draft specification,
+not an executable registration. Its `setupScript` creates empty pools and
+configures trader access; it does not seed reserves. Do not invoke that script
+as a substitute for a reviewed liquidity-seeding executor.
+
+The specification regression tests validate YAML syntax, scalar instruction
+lists, all three KoreChain pool addresses and the existing approval controls:
+
+```powershell
+node .\node_modules\jest\bin\jest.js --runInBand --runTestsByPath .\src\dexLiquiditySeedSpecification.test.ts
+```
+
+Valid YAML does not approve the draft or establish available funding. Before
+execution, independently verify current source balances and asset units,
+quote-asset custody, chain/contract identity, opening prices, per-pool amounts
+and signed approval bindings. DC reserve schedules are not evidence of USD cash.
+KoreExchange, KoreTradeX and Kraken funding need their own applicable reviewed
+execution paths; the pool specification does not authorize exchange deposits.
+
+If the live registry returns 503, inspect the executor's ready endpoints and
+readiness logs before proposing recovery. A PostgreSQL readiness failure on an
+older image is not resolved by running financial scripts or applying the current
+SQL-only deployment without the persistence reconciliation and rollout approval
+described above. Keep authentication, database readiness and execution gates
+intact during recovery.
+
+The `guarded-recovery` job in
+`.github/workflows/runbook-executor-bootstrap-rollout.yml` is the independent
+Lease-guarded executor rollout entrypoint. It requires an immutable image and
+the separate Phase-0 bootstrap confirmation; pool-seeding confirmation is not
+interchangeable. If Azure login fails with `AADSTS700213`, verify the workflow
+ref against the identity's existing federated subject before retrying. Use an
+already authorized ref and reviewed artifact; do not broaden federation or
+substitute credentials to get past the failure.
 
 ## Local Dev
 

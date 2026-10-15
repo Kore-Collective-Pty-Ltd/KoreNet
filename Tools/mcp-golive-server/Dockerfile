@@ -11,8 +11,10 @@ RUN npm run build
 
 # Stage 2: Runtime
 FROM node:20-alpine AS runtime
+ARG SOURCE_SHA
 LABEL org.opencontainers.image.source="https://github.com/Kore-Collective-Pty-Ltd/KoreNet"
 LABEL org.opencontainers.image.description="KoreNet MCP Go-Live / Deployment Orchestration Server"
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
 
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 
