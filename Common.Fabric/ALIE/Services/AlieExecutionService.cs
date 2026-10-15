@@ -44,7 +44,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
     private readonly IAlieVenueRegistry _venues;
     private readonly IAlieEventService _events;
     private readonly IAlieTelemetryService _telemetry;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
 
     private readonly ConcurrentDictionary<string, Execution> _executions = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _byIdempotencyKey = new(StringComparer.Ordinal);
@@ -66,7 +66,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
         _venues = venues ?? throw new ArgumentNullException(nameof(venues));
         _events = events ?? throw new ArgumentNullException(nameof(events));
         _telemetry = telemetry ?? throw new ArgumentNullException(nameof(telemetry));
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     private async Task AuditAsync(string action, object data)

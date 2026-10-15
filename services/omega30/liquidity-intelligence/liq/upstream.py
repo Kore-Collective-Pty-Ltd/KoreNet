@@ -7,15 +7,18 @@ API. Fail-closed: any transport, status, or shape error raises ``UpstreamError``
 
 from __future__ import annotations
 
+import time
 from datetime import datetime, timezone
 from typing import Optional
 
 import httpx
+import jwt
 
 from .config import Settings
 from .models import LiquiditySnapshot
 
 SNAPSHOT_PATH = "/api/v1/liquidity/snapshot"
+_SERVICE_TOKEN_TTL_SECONDS = 300
 
 
 class UpstreamError(Exception):
@@ -35,9 +38,32 @@ class LiquidityClient:
 
     def _headers(self) -> dict:
         headers = {"Accept": "application/json"}
-        if self._settings.metrics_api_bearer:
-            headers["Authorization"] = f"Bearer {self._settings.metrics_api_bearer}"
+        token = self._bearer_token()
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         return headers
+
+    def _bearer_token(self) -> Optional[str]:
+        if self._settings.metrics_api_bearer:
+            return self._settings.metrics_api_bearer
+        if self._settings.korenet_jwt_secret:
+            return self._mint_service_jwt()
+        return None
+
+    def _mint_service_jwt(self) -> str:
+        now = int(time.time())
+        payload = {
+            "sub": self._settings.korenet_jwt_subject,
+            "iss": self._settings.korenet_jwt_issuer,
+            "aud": self._settings.korenet_jwt_audience,
+            "role": "observer",
+            "iat": now,
+            "nbf": now,
+            "exp": now + _SERVICE_TOKEN_TTL_SECONDS,
+        }
+        return jwt.encode(
+            payload, self._settings.korenet_jwt_secret, algorithm="HS256"
+        )
 
     async def fetch_snapshot(self, correlation_id: str) -> LiquiditySnapshot:
         if not self.configured:

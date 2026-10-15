@@ -40,7 +40,7 @@ public class AccountsOrchestratorDbContext : DbContext
 
             // JSONB column for complex nested objects
             entity.Property(e => e.PayloadJson)
-                .HasColumnType("jsonb")
+                .HasColumnType("nvarchar(max)")
                 .HasDefaultValue("{}");
         });
 

@@ -1,6 +1,6 @@
-"""Optional append-only PostgreSQL audit sink for signed KYC reports.
+"""Optional append-only SQL Server audit sink for signed KYC reports.
 
-When ``KORENET_PG_CONNECTION_STRING`` is set, each signed report is persisted to
+When ``KORENET_SQL_CONNECTION_STRING`` is set, each signed report is persisted to
 ``kyc.kyc_report`` (append-only; no UPDATE/DELETE). When unset, the store is a
 no-op so the service runs statelessly. Stores only opaque customer references,
 counts, and signal labels — no PII.
@@ -17,38 +17,9 @@ from .models import KycReport
 
 _LOG = logging.getLogger("omega30.kyc.persistence")
 
-_SCHEMA_DDL = """
-CREATE SCHEMA IF NOT EXISTS kyc;
-CREATE TABLE IF NOT EXISTS kyc.kyc_report (
-    correlation_id       UUID PRIMARY KEY,
-    generated_at         TIMESTAMPTZ NOT NULL,
-    case_count           INTEGER NOT NULL,
-    clear                BOOLEAN NOT NULL,
-    review_due_count     INTEGER NOT NULL,
-    review_overdue_count INTEGER NOT NULL,
-    doc_expiring_count   INTEGER NOT NULL,
-    doc_expired_count    INTEGER NOT NULL,
-    edd_required_count   INTEGER NOT NULL,
-    worst_severity       TEXT NOT NULL,
-    proposal_count       INTEGER NOT NULL,
-    report               JSONB NOT NULL,
-    lick_signature       JSONB,
-    persisted_at         TIMESTAMPTZ NOT NULL DEFAULT now()
-);
-CREATE INDEX IF NOT EXISTS ix_kyc_report_generated_at
-    ON kyc.kyc_report (generated_at DESC);
-CREATE INDEX IF NOT EXISTS ix_kyc_report_worst_severity
-    ON kyc.kyc_report (worst_severity);
-"""
+_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[kyc_kyc_report];'
 
-_INSERT = """
-INSERT INTO kyc.kyc_report (
-    correlation_id, generated_at, case_count, clear, review_due_count,
-    review_overdue_count, doc_expiring_count, doc_expired_count,
-    edd_required_count, worst_severity, proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12::jsonb,$13::jsonb)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.kyc_kyc_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.kyc_kyc_report (correlation_id, generated_at, case_count, clear, review_due_count, review_overdue_count, doc_expiring_count, doc_expired_count, edd_required_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, CAST(@p12 AS NVARCHAR(MAX)), CAST(@p13 AS NVARCHAR(MAX)))'
 
 
 class ReportStore:
@@ -64,17 +35,19 @@ class ReportStore:
         if not self.enabled:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_SCHEMA_DDL)
             _LOG.info(json.dumps({"korenet_event": {"eventType": "kyc.pg.ready"}}))
         except Exception as exc:
+            if self._pool is not None:
+                await self._pool.close()
             _LOG.warning(
                 json.dumps(
                     {
@@ -86,6 +59,7 @@ class ReportStore:
                 )
             )
             self._pool = None
+            raise
 
     async def persist(self, report: KycReport) -> bool:
         if self._pool is None:
@@ -122,6 +96,7 @@ class ReportStore:
                 )
             )
             return False
+            raise
 
     async def close(self) -> None:
         if self._pool is not None:

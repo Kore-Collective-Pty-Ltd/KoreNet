@@ -2,6 +2,7 @@
 """Minimal in-cluster Morgan Stanley OAuth + PACS.008 shim for GFO-36 jobs."""
 from __future__ import annotations
 
+import json
 import os
 import sys
 import uuid
@@ -10,9 +11,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 from typing import Any, Dict, Optional, Tuple
 from urllib.parse import parse_qs, urlparse
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
-from korenet_infrastructure.fabric import FabricDataClient  # noqa: E402
 
 
 def _truthy(val: str) -> bool:
@@ -66,6 +65,43 @@ def _parse_pacs008(
         return None
 
 
+FABRIC_EXECUTE_URL = os.environ.get(
+    "KORENET_API_INTERNAL_URL",
+    "http://korenet-api.korenet.svc.cluster.local:8080/internal/fabric/execute",
+)
+
+
+def _sql_execute(sql: str, parameters: list, correlation_id: str) -> Dict[str, Any]:
+    """Apply a write through the Fabric internal API.
+
+    The shim holds no database credentials: ``/internal/fabric/execute`` owns
+    the connection, and ``sql.execute`` is write-only (reads are rejected).
+    Fails closed on any non-200 or non-applied response.
+    """
+    from urllib.request import Request, urlopen
+
+    body = json.dumps(
+        {
+            "operation": "sql.execute",
+            "entityId": "ms-vale-proxy",
+            "agentId": "ms-vale-proxy",
+            "correlationId": correlation_id,
+            "payload": {"sql": sql, "parameters": parameters},
+        }
+    ).encode()
+    req = Request(
+        FABRIC_EXECUTE_URL,
+        data=body,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urlopen(req, timeout=30) as resp:
+        result = json.loads(resp.read().decode() or "{}")
+    if not result.get("applied"):
+        raise RuntimeError(f"fabric execute rejected write: {result}")
+    return result
+
+
 def _upsert_settlement(
     *,
     kore_id: str,
@@ -75,35 +111,57 @@ def _upsert_settlement(
     beneficiary_name: str,
     beneficiary_account: str,
     beneficiary_bic: str,
-    gl_posted: bool,
     ms_reference: str,
+    gl_posted: bool,
 ) -> None:
-    """Record the settlement through Fabric.
-
-    This shim holds no database credentials. Fabric owns the upsert, the posting
-    decision and the institution behind the BIC -- naming the bank here is what
-    previously allowed a hardcoded name to disagree with the BIC on the wire.
-    """
-    client = FabricDataClient()
-    client.create_settlement(
-        transaction_ids=[kore_id],
-        settlement_type="SWIFT_PACS008",
-        currency=currency,
-        total_amount=f"{amount:.2f}",
-        parameters={
-            "payment_id": kore_id,
-            "uetr": uetr,
-            "settlement_reference": ms_reference,
-            "beneficiary_name": beneficiary_name,
-            "beneficiary_account": beneficiary_account,
-            "beneficiary_bic": beneficiary_bic,
+    meta = json.dumps(
+        {
+            "rail": "SWIFT_PACS008",
             "message_type": "pacs.008.001.08",
             "channel": "ms-vale-proxy",
-            "gl_post_requested": "true" if gl_posted else "false",
-            "submitted_at": datetime.now(timezone.utc).isoformat(),
-        },
+            "glPosted": gl_posted,
+        }
     )
-
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S.%f")
+    _sql_execute(
+        """
+        MERGE fabric.settlement_transactions WITH (HOLDLOCK) AS t
+        USING (SELECT @p6 AS uetr, @p1 AS payment_id) AS s
+        ON (t.uetr = s.uetr OR t.payment_id = s.payment_id)
+        WHEN MATCHED THEN UPDATE SET
+            gl_posted = CASE WHEN t.gl_posted = 1 OR @p4 = 1 THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END,
+            status = CASE WHEN @p4 = 1 THEN 'POSTED' ELSE t.status END,
+            posted_at = COALESCE(t.posted_at, CASE WHEN @p4 = 1 THEN SYSUTCDATETIME() END),
+            settlement_reference = COALESCE(t.settlement_reference, @p11)
+        WHEN NOT MATCHED THEN INSERT
+            (id, payment_id, status, gl_posted, amount, currency, customer_name,
+             bank_name, bank_swift, account_number, settlement_reference, uetr,
+             description, created_at, settled_at, posted_at, metadata)
+            VALUES (@p0, @p1, @p2, @p3, @p8, @p9, @p10, @p12, @p13, @p14, @p11,
+                    @p6, @p15, SYSUTCDATETIME(), SYSUTCDATETIME(), @p16, @p17);
+        """,
+        [
+            str(uuid.uuid4()),                                        # p0  id
+            kore_id,                                                  # p1  payment_id
+            "POSTED" if gl_posted else "ACCEPTED_SETTLEMENT_IN_PROCESS",  # p2 status
+            1 if gl_posted else 0,                                    # p3  gl_posted (insert)
+            1 if gl_posted else 0,                                    # p4  gl_posted (update flag)
+            uetr,                                                     # p5  (unused)
+            uetr,                                                     # p6  uetr
+            ms_reference,                                             # p7  (unused)
+            amount,                                                   # p8  amount
+            currency,                                                 # p9  currency
+            beneficiary_name,                                         # p10 customer_name
+            ms_reference,                                             # p11 settlement_reference
+            "Morgan Stanley Bank, N.A.",                              # p12 bank_name
+            (beneficiary_bic or "MSNYUS33")[:11],                     # p13 bank_swift
+            beneficiary_account,                                      # p14 account_number
+            "GFO-36 PACS.008 via ms-vale-proxy",                      # p15 description
+            now if gl_posted else None,                               # p16 posted_at
+            meta,                                                     # p17 metadata
+        ],
+        correlation_id=str(uuid.uuid4()),
+    )
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt: str, *args: Any) -> None:

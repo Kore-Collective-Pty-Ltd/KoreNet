@@ -10,7 +10,7 @@ var connectionString =
     builder.Configuration.GetConnectionString("FabricDb")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
     ?? throw new InvalidOperationException(
-        "ConnectionStrings:FabricDb or KORENET_PG_CONNECTION_STRING is required.");
+        "ConnectionStrings:FabricDb or KORENET_SQL_CONNECTION_STRING is required.");
 
 builder.Services.AddDbContext<FabricDbContext>(options => options.UseKoreDb(connectionString, builder.Configuration));
 builder.Services.Configure<JwtValidationOptions>(

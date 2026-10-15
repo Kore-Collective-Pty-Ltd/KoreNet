@@ -50,9 +50,9 @@ env:
   Policy__GlobalMinCorridorTrustScore: "70"
 
 secretEnv:
-  - name: Data__PostgresConnectionString
+  - name: Data__FabricSqlConnectionString
     secretName: korenet-correspondent-secrets
-    secretKey: postgres-connection-string
+    secretKey: sql-connection-string
 
 livenessProbe:
   httpGet:

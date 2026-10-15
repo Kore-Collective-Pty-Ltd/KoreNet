@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using System.Runtime.CompilerServices;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using UniversalOnboarding.Module.Data;
@@ -50,14 +51,13 @@ public sealed class CatalogueStartupTests
         }
     }
 
-    [LocalDbFact]
+    [AzureSqlFact]
     public async Task CatalogueSeedsOnRealSqlServerWithParentForeignKeysAndIsRerunnable()
     {
-        var database = $"KoreNetCatalogueTest_{Guid.NewGuid():N}";
-        var connectionString = $"Server=(localdb)\\MSSQLLocalDB;Database={database};Integrated Security=true;Encrypt=false";
+        await using var sql = await AzureSqlTestDatabase.CreateAsync("KoreNetCatalogueTest");
         var services = new ServiceCollection();
         services.AddLogging();
-        services.AddDbContext<OnboardingDbContext>(options => options.UseSqlServer(connectionString));
+        services.AddDbContext<OnboardingDbContext>(options => options.UseSqlServer(sql.ConnectionString));
         services.AddSingleton<DsmHasher>();
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(
             new Dictionary<string, string?> { ["Onboarding:EnsureSchemaOnStartup"] = "true" }).Build();
@@ -66,25 +66,19 @@ public sealed class CatalogueStartupTests
         var db = scope.ServiceProvider.GetRequiredService<OnboardingDbContext>();
         var seeder = new CatalogueSeedService(provider, configuration,
             provider.GetRequiredService<Microsoft.Extensions.Logging.ILogger<CatalogueSeedService>>());
-        try
-        {
-            await seeder.StartAsync(CancellationToken.None);
-            var expected = CatalogueSeed.Templates().Count();
-            Assert.Equal(expected, await db.Templates.CountAsync());
-            Assert.Equal(0, await db.Templates.CountAsync(child => child.ParentTemplateKey != null &&
-                !db.Templates.Any(parent => parent.TemplateKey == child.ParentTemplateKey)));
-            await seeder.StartAsync(CancellationToken.None);
-            Assert.Equal(expected, await db.Templates.CountAsync());
-        }
-        finally
-        {
-            await db.Database.EnsureDeletedAsync();
-        }
+        await seeder.StartAsync(CancellationToken.None);
+        var expected = CatalogueSeed.Templates().Count();
+        Assert.Equal(expected, await db.Templates.CountAsync());
+        Assert.Equal(0, await db.Templates.CountAsync(child => child.ParentTemplateKey != null &&
+            !db.Templates.Any(parent => parent.TemplateKey == child.ParentTemplateKey)));
+        await seeder.StartAsync(CancellationToken.None);
+        Assert.Equal(expected, await db.Templates.CountAsync());
     }
 
-    private static string RepositoryRoot()
+    private static string RepositoryRoot([CallerFilePath] string sourceFile = "")
     {
-        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        var sourceDirectory = Path.GetDirectoryName(sourceFile);
+        var directory = new DirectoryInfo(sourceDirectory ?? AppContext.BaseDirectory);
         while (directory is not null)
         {
             if (File.Exists(Path.Combine(directory.FullName, "UniversalOnboarding.Module", "appsettings.json")))
@@ -92,15 +86,5 @@ public sealed class CatalogueStartupTests
             directory = directory.Parent;
         }
         throw new InvalidOperationException("Repository settings were not found for the startup regression test.");
-    }
-}
-
-public sealed class LocalDbFactAttribute : FactAttribute
-{
-    public LocalDbFactAttribute()
-    {
-        if (!OperatingSystem.IsWindows() ||
-            Environment.GetEnvironmentVariable("KORENET_RUN_LOCALDB_TESTS") != "true")
-            Skip = "Set KORENET_RUN_LOCALDB_TESTS=true on Windows to run the isolated SQL Server startup regression.";
     }
 }

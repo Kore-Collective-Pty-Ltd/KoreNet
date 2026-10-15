@@ -7,8 +7,8 @@ service:
   type: ClusterIP
   port: 80
 ksscp:
-  # Registry backing store: memory | jsonfile | postgres | cosmos
-  registryStore: postgres
+  # Registry backing store: memory | jsonfile | mssql | cosmos
+  registryStore: mssql
   registryPath: /var/ksscp/registry   # used when registryStore=jsonfile
   cosmosDatabase: ksscp
   cosmosContainer: ksscp_registry
@@ -35,11 +35,11 @@ env:
   - name: AUDIT_MODE
     value: 'true'
 secrets:
-  # secretKeyRef name holding KSSCP_PG_CONNECTION / KSSCP_COSMOS_CONNECTION /
+  # secretKeyRef name holding KSSCP_SQL_CONNECTION / KSSCP_COSMOS_CONNECTION /
   # KSSCP_EVENTS_BUS_CONNECTION / AzureWebJobsStorage — keys synced from
   # Key Vault, never inline
   name: korenet-secrets
-  postgresKey: postgres-connection-string
+  sqlKey: sql-connection-string
   cosmosKey: Cosmos__ConnectionString
   serviceBusKey: SERVICEBUS_CONNECTION_STRING
   storageKey: AZURE_BLOB_CONNECTION_STRING

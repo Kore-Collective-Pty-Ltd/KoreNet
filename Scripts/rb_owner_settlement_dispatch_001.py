@@ -25,7 +25,7 @@ Governance:
   - Idempotent: re-runs skip already-created legs (purpose marker), already-
     signed legs, and already-dispatched rows (API skips SETTLED*).
 
-Env: KORENET_PG_CONNECTION_STRING, KORENET_JWT_SECRET (or JWT_SECRET).
+Env: KORENET_SQL_CONNECTION_STRING, KORENET_JWT_SECRET (or JWT_SECRET).
 Run inside the runbook-executor pod.
 """
 import base64
@@ -39,8 +39,16 @@ import uuid
 import urllib.request
 from datetime import datetime, timezone
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
@@ -192,14 +200,14 @@ def apply_treasury_owner_override(cur, escrow_id: str) -> None:
     marker = f"OWNER-OVERRIDE|{ts.isoformat()}|{escrow_id}|{OWNER_EMAIL}|{RUNBOOK_ID}"
     cur.execute(
         '''UPDATE "EscrowSettlements" SET
-             "TreasurySignerName"=%s, "TreasurySignature"=%s,
-             "TreasurySignedAt"=%s, "UpdatedAt"=%s
-           WHERE "EscrowId"=%s''',
+             "TreasurySignerName"=?, "TreasurySignature"=?,
+             "TreasurySignedAt"=?, "UpdatedAt"=?
+           WHERE "EscrowId"=?''',
         (f"OWNER OVERRIDE - {OWNER_NAME} ({OWNER_EMAIL})", marker, ts, ts,
          escrow_id))
     cur.execute(
         '''INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-           VALUES (%s, %s, %s, %s, %s, %s)''',
+           VALUES (?, ?, ?, ?, ?, ?)''',
         (str(uuid.uuid4()), "EscrowTreasuryOwnerOverride", escrow_id,
          json.dumps({
              "escrowId": escrow_id,
@@ -227,7 +235,7 @@ def dispatch_bank_leg(escrow_id: str, token: str) -> dict:
 
 def main() -> int:
     execute = "--execute" in sys.argv
-    dsn = _normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"])
+    dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     # universal-settlement (korenet ns) validates against korenet-secrets/
     # jwt-secret — staged to /tmp/us_jwt, never printed. Fall back to the
     # default-namespace secret for parity.
@@ -241,9 +249,9 @@ def main() -> int:
     owner_tok = mint_token(secret, OWNER_EMAIL)
     settle_tok = owner_tok
 
-    conn = psycopg2.connect(dsn)
+    conn = _sql_connect(dsn)
     conn.autocommit = False
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur = conn.dict_cursor()
 
     evidence = {"runbookId": RUNBOOK_ID, "execute": execute,
                 "startedAt": datetime.now(timezone.utc).isoformat(),
@@ -252,8 +260,8 @@ def main() -> int:
     # --- Step 1: locate-or-create the two 7.777M legs ------------------------
     for leg in NEW_LEGS:
         cur.execute(
-            '''SELECT "EscrowId","FinalStatus" FROM "EscrowSettlements"
-               WHERE "Purpose" ILIKE %s ORDER BY "CreatedAt" DESC LIMIT 1''',
+            '''SELECT TOP 1 "EscrowId","FinalStatus" FROM "EscrowSettlements"
+               WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
             (f"%{PURPOSE_MARKER} {leg['currency']}%",))
         existing = cur.fetchone()
         if existing:
@@ -284,8 +292,8 @@ def main() -> int:
     for rec, leg in zip(evidence["legs"], NEW_LEGS):
         if rec.get("created") and not rec.get("escrowId"):
             cur.execute(
-                '''SELECT "EscrowId" FROM "EscrowSettlements"
-                   WHERE "Purpose" ILIKE %s ORDER BY "CreatedAt" DESC LIMIT 1''',
+                '''SELECT TOP 1 "EscrowId" FROM "EscrowSettlements"
+                   WHERE "Purpose" LIKE ? ORDER BY "CreatedAt" DESC ''',
                 (f"%{PURPOSE_MARKER} {leg['currency']}%",))
             row = cur.fetchone()
             rec["escrowId"] = row["EscrowId"] if row else None
@@ -296,7 +304,7 @@ def main() -> int:
     # --- Step 2: legal sign-off (owner identity, roster legal_alternate) -----
     for eid in targets:
         cur.execute(
-            '''SELECT "LegalSignature" FROM "EscrowSettlements" WHERE "EscrowId"=%s''',
+            '''SELECT "LegalSignature" FROM "EscrowSettlements" WHERE "EscrowId"=?''',
             (eid,))
         row = cur.fetchone()
         if row is None:
@@ -312,7 +320,7 @@ def main() -> int:
     # --- Step 3: treasury owner override -------------------------------------
     for eid in targets:
         cur.execute(
-            '''SELECT "TreasurySignature" FROM "EscrowSettlements" WHERE "EscrowId"=%s''',
+            '''SELECT "TreasurySignature" FROM "EscrowSettlements" WHERE "EscrowId"=?''',
             (eid,))
         row = cur.fetchone()
         if row is None:
@@ -335,8 +343,8 @@ def main() -> int:
     # --- Step 5: everything outstanding for Bryan/Lara -----------------------
     cur.execute(
         '''SELECT "EscrowId","FinalStatus","Amount","Currency" FROM "EscrowSettlements"
-           WHERE ("BeneficiaryAccountName" ILIKE '%Bryan Wayne Maiden%'
-                  OR "BeneficiaryAccountName" ILIKE '%Lara Lavi%')
+           WHERE ("BeneficiaryAccountName" LIKE '%Bryan Wayne Maiden%'
+                  OR "BeneficiaryAccountName" LIKE '%Lara Lavi%')
              AND "FinalStatus" IN ('INITIATED_AWAITING_BANK_CONFIRMATION')
            ORDER BY "CreatedAt"''')
     for row in cur.fetchall():
@@ -356,7 +364,7 @@ def main() -> int:
         '''SELECT "EscrowId","Amount","Currency","FinalStatus","BankCreditConfirmed",
                   ("TreasurySignature" IS NOT NULL AND "TreasurySignature"<>'') AS t,
                   ("LegalSignature" IS NOT NULL AND "LegalSignature"<>'') AS l
-           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(%s)''',
+           FROM "EscrowSettlements" WHERE "EscrowId" = ANY(?)''',
         (targets,))
     evidence["finalState"] = [{k: str(v) for k, v in dict(r).items()}
                               for r in cur.fetchall()]

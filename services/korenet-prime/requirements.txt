@@ -2,8 +2,7 @@ fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic==2.10.4
 # Durable + short-term memory backends (activate from env; in-memory fallback otherwise).
-psycopg[binary]==3.2.3
-psycopg-pool==3.2.4
+pyodbc==5.1.0
 redis==5.2.1
 # Azure OpenAI embeddings for semantic recall (Workload Identity or API key).
 openai==1.59.6

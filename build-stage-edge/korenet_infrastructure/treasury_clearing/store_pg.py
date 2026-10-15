@@ -1,13 +1,18 @@
-"""PostgreSQL-backed ledger store for the treasury clearing core.
+"""Azure SQL-backed ledger store for the treasury clearing core.
 
 Multi-replica-safe persistence for the treasury sub-ledger: movements are an
 append-only table (INSERT only — never updated), and balances are derived on
 read via SUM so they can never drift from the movement log. Every KoreNet pod
-reads/writes the same Postgres, so there is no per-pod divergence for the ledger.
+reads/writes the same Azure SQL database, so there is no per-pod divergence for
+the ledger.
 
-Selection: :func:`build_ledger_store` returns the Postgres store when
-``KORENET_PG_CONNECTION_STRING`` is set AND ``psycopg2`` is importable; otherwise
-it returns the in-memory :class:`~korenet_infrastructure.treasury_clearing.store.LedgerStore`
+(PostgreSQL has been retired repo-wide; the ``store_pg`` module name is kept
+because existing callers import ``from .store_pg import build_ledger_store``.)
+
+Selection: :func:`build_ledger_store` returns the SQL store when a SQL
+connection string is configured AND ``pyodbc`` is importable; otherwise it
+returns the in-memory
+:class:`~korenet_infrastructure.treasury_clearing.store.LedgerStore`
 (dev / test / single-replica). In production the in-memory fallback is refused
 unless ``KORENET_DEV_VOLATILE`` is explicitly set.
 
@@ -30,45 +35,47 @@ from typing import Dict, List, Optional
 from .money import Money
 from .store import LedgerStore, MovementRecord
 
-logger = logging.getLogger("KoreNet.TreasuryClearing.LedgerStorePG")
+logger = logging.getLogger("KoreNet.TreasuryClearing.LedgerStoreSQL")
 
 _SCHEMA = """
-CREATE TABLE IF NOT EXISTS treasury_clearing_movements (
-    movement_id    TEXT PRIMARY KEY,
-    correlation_id TEXT NOT NULL,
-    uetr           TEXT NOT NULL,
-    account_id     TEXT NOT NULL,
-    domain         TEXT NOT NULL,
-    direction      TEXT NOT NULL CHECK (direction IN ('DEBIT','CREDIT')),
+IF OBJECT_ID(N'treasury_clearing_movements', N'U') IS NULL
+CREATE TABLE treasury_clearing_movements (
+    movement_id    NVARCHAR(450) NOT NULL PRIMARY KEY,
+    correlation_id NVARCHAR(256) NOT NULL,
+    uetr           NVARCHAR(256) NOT NULL,
+    account_id     NVARCHAR(256) NOT NULL,
+    domain         NVARCHAR(128) NOT NULL,
+    direction      NVARCHAR(8) NOT NULL CHECK (direction IN ('DEBIT','CREDIT')),
     amount_minor   BIGINT NOT NULL CHECK (amount_minor >= 0),
-    currency       TEXT NOT NULL,
-    flow_type      TEXT NOT NULL,
-    clearing_id    TEXT NOT NULL,
-    stage          TEXT NOT NULL,
-    posted_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    currency       NVARCHAR(16) NOT NULL,
+    flow_type      NVARCHAR(128) NOT NULL,
+    clearing_id    NVARCHAR(450) NOT NULL,
+    stage          NVARCHAR(128) NOT NULL,
+    posted_at      DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_tc_mv_acct ON treasury_clearing_movements(account_id, currency);
-CREATE INDEX IF NOT EXISTS idx_tc_mv_clearing ON treasury_clearing_movements(clearing_id);
-CREATE INDEX IF NOT EXISTS idx_tc_mv_uetr ON treasury_clearing_movements(uetr);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_mv_acct' AND object_id = OBJECT_ID(N'treasury_clearing_movements'))
+    CREATE INDEX idx_tc_mv_acct ON treasury_clearing_movements(account_id, currency);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_mv_clearing' AND object_id = OBJECT_ID(N'treasury_clearing_movements'))
+    CREATE INDEX idx_tc_mv_clearing ON treasury_clearing_movements(clearing_id);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_mv_uetr' AND object_id = OBJECT_ID(N'treasury_clearing_movements'))
+    CREATE INDEX idx_tc_mv_uetr ON treasury_clearing_movements(uetr);
 """
 
 
-def _pg_connection_string() -> str:
-    for var in (
-        "KORENET_PG_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
-    ):
-        val = os.environ.get(var, "").strip()
-        if val and "${" not in val:
-            return val
+def _sql_connection_string() -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    val = resolve_sql_connection_string().strip()
+    if val and "${" not in val:
+        return val
     return ""
 
 
-def _psycopg2_available() -> bool:
+def _pyodbc_available() -> bool:
     try:
-        import psycopg2  # noqa: F401
+        import pyodbc  # noqa: F401
 
         return True
     except ImportError:
@@ -90,33 +97,35 @@ class LedgerBackendUnavailable(RuntimeError):
     """Raised when a durable ledger backend is required but unavailable (fail closed)."""
 
 
-class PostgresLedgerStore:
-    """Postgres-backed, multi-replica-safe implementation of the ledger interface.
+class SqlLedgerStore:
+    """Azure SQL-backed, multi-replica-safe implementation of the ledger interface.
 
-    Uses a thread-safe connection pool. Balances are derived via SUM on read, so
-    the stored movement log is the single source of truth (no balance drift).
+    Balances are derived via SUM on read, so the stored movement log is the
+    single source of truth (no balance drift).
     """
 
     def __init__(self, connection_string: Optional[str] = None, *, minconn: int = 1, maxconn: int = 8) -> None:
-        import psycopg2  # imported here so the module imports without psycopg2
-        from psycopg2 import pool as pg_pool
-
-        self._connection_string = connection_string or _pg_connection_string()
+        # minconn/maxconn kept for signature compatibility — connection reuse is
+        # handled by the ODBC driver's built-in connection pooling.
+        self._connection_string = connection_string or _sql_connection_string()
         if not self._connection_string:
-            raise LedgerBackendUnavailable("no PostgreSQL connection string configured")
+            raise LedgerBackendUnavailable("no SQL connection string configured")
         self._lock = threading.RLock()
-        self._pool = pg_pool.ThreadedConnectionPool(
-            minconn, maxconn, dsn=self._connection_string
-        )
-        self._psycopg2 = psycopg2
         self._ensure_schema()
 
     # ── connection helpers ──────────────────────────────────────────────
     def _get_conn(self):
-        return self._pool.getconn()
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
+
+        return pyodbc_connect(self._connection_string)
 
     def _put_conn(self, conn) -> None:
-        self._pool.putconn(conn)
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001 - returning to the ODBC pool is best-effort
+            pass
 
     def _ensure_schema(self) -> None:
         conn = self._get_conn()
@@ -124,6 +133,9 @@ class PostgresLedgerStore:
             with conn.cursor() as cur:
                 cur.execute(_SCHEMA)
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             self._put_conn(conn)
 
@@ -164,7 +176,7 @@ class PostgresLedgerStore:
                     INSERT INTO treasury_clearing_movements
                       (movement_id, correlation_id, uetr, account_id, domain,
                        direction, amount_minor, currency, flow_type, clearing_id, stage)
-                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?)
                     """,
                     (
                         record.movement_id, record.correlation_id, record.uetr,
@@ -193,7 +205,7 @@ class PostgresLedgerStore:
                         CASE WHEN direction='CREDIT' THEN amount_minor ELSE -amount_minor END
                     ), 0)
                     FROM treasury_clearing_movements
-                    WHERE account_id=%s AND currency=%s
+                    WHERE account_id=? AND currency=?
                     """,
                     (account_id, currency),
                 )
@@ -230,13 +242,13 @@ class PostgresLedgerStore:
         clauses: List[str] = []
         params: List[object] = []
         if account_id is not None:
-            clauses.append("account_id=%s")
+            clauses.append("account_id=?")
             params.append(account_id)
         if clearing_id is not None:
-            clauses.append("clearing_id=%s")
+            clauses.append("clearing_id=?")
             params.append(clearing_id)
         if uetr is not None:
-            clauses.append("uetr=%s")
+            clauses.append("uetr=?")
             params.append(uetr)
         where = (" WHERE " + " AND ".join(clauses)) if clauses else ""
         conn = self._get_conn()
@@ -269,39 +281,42 @@ class PostgresLedgerStore:
 
     def close(self) -> None:
         with self._lock:
-            if self._pool is not None:
-                self._pool.closeall()
+            pass  # per-operation connections; nothing pooled to close
+
+
+# Backwards-compatible alias (PostgreSQL-era public name).
+PostgresLedgerStore = SqlLedgerStore
 
 
 def build_ledger_store():
     """Return the appropriate ledger store for the environment.
 
-    * PostgreSQL when a connection string is configured AND psycopg2 is available;
+    * Azure SQL when a connection string is configured AND pyodbc is available;
     * in-memory :class:`LedgerStore` otherwise (dev / test / single-replica).
 
     In production the in-memory fallback is refused unless KORENET_DEV_VOLATILE=1
     (fail closed — we do not silently run a payments sub-ledger in volatile memory).
     """
     override = os.environ.get("KORENET_TREASURY_LEDGER_BACKEND", "").strip().lower()
-    conn = _pg_connection_string()
+    conn = _sql_connection_string()
 
     if override == "memory":
         return LedgerStore()
-    if override == "postgres" or (conn and _psycopg2_available()):
+    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
-            return PostgresLedgerStore(conn)
+            return SqlLedgerStore(conn)
         except Exception as exc:  # fail closed in production
-            logger.error("Postgres ledger store init failed: %s", exc)
+            logger.error("SQL ledger store init failed: %s", exc)
             if _is_production() and not _volatile_allowed():
                 raise LedgerBackendUnavailable(
-                    f"Postgres ledger store required in production but unavailable: {exc}"
+                    f"SQL ledger store required in production but unavailable: {exc}"
                 ) from exc
             logger.warning("falling back to in-memory ledger store (non-production)")
             return LedgerStore()
 
     if _is_production() and not _volatile_allowed():
         raise LedgerBackendUnavailable(
-            "durable Postgres ledger store required in production "
-            "(set KORENET_PG_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
+            "durable SQL ledger store required in production "
+            "(set KORENET_SQL_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
         )
     return LedgerStore()

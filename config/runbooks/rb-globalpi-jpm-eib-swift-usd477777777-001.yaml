@@ -49,11 +49,13 @@ source:
   bic: CHASUS33XXX
   # The treasury account number is not in config and must not be typed at the
   # console. Execution supplies a Key Vault secret reference; the API resolves
-  # it server-side. UNRESOLVED until that reference exists in koreconfigsa.
-  accountRef: UNRESOLVED
-  accountResolution: REQUIRED_BEFORE_EXECUTION
+  # it server-side. RESOLVED 2026-10-11: JPM account secrets confirmed present
+  # in koreconfigsa (JPM-ACCOUNT-NAME / -NUMBER / -ROUTING-NUMBER / -SWIFT-CODE).
+  accountRef: "KV:koreconfigsa/JPM-ACCOUNT-NUMBER"
+  accountResolution: RESOLVED_VIA_KEYVAULT
   accountSecretRefParam: senderAccountSecretRef
   accountSecretRefVault: koreconfigsa
+  accountSecretName: JPM-ACCOUNT-NUMBER
 
 beneficiary:
   beneficiaryId: BEN-MEBL-3708501517102

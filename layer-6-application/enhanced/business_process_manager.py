@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """
+NOTE (PostgreSQL retirement): this module is unwired enhanced-layer
+scaffolding. The PostgreSQL connection defaults were removed; supply a
+SQL Server URL (mssql+pyodbc:// / mssql+aioodbc://) via database_url or
+KORENET_SQLALCHEMY_URL. Nothing here may connect to PostgreSQL.
+
 KoreNet Global Secure Settlement Network
 Layer 6: Enhanced Application & Orchestration Layer
 Business Process Manager
@@ -38,7 +43,6 @@ from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 import aioredis
 
 # Business process dependencies
-import asyncpg
 
 # Process modeling dependencies
 import camunda_client
@@ -223,7 +227,7 @@ class BusinessProcessManager:
 
         # Initialize database connections
         self.db_engine = create_async_engine(
-            config.get("database_url", "postgresql+asyncpg://localhost/korenet"),
+            config.get("database_url"),
             echo=False,
         )
         self.async_session = sessionmaker(
@@ -1716,7 +1720,7 @@ async def main():
         # Configuration
         config = {
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
-            "database_url": "postgresql+asyncpg://localhost/korenet",
+            "database_url": os.environ.get("KORENET_SQLALCHEMY_URL"),
         }
 
         # Initialize manager

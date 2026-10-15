@@ -32,7 +32,13 @@ except ModuleNotFoundError:
     Contract = Any  # type: ignore[assignment]
 
 # Database imports
-import asyncpg
+from sqlserver_store import (
+    AUTONOMY_STATE,
+    INSERT_FABRIC_TRANSACTION,
+    INSERT_FALLBACK_TRANSACTION,
+    SqlServerPool,
+    exact_amount,
+)
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Monitoring imports
@@ -62,15 +68,13 @@ logger = structlog.get_logger()
 
 
 async def assert_may_act(conn, action: str) -> None:
-    """Autonomy latch — FOR SHARE read on the caller's connection (asyncpg).
+    """Autonomy latch read with a transaction-duration SQL Server shared lock.
 
     Standalone service: cannot import korenet_infrastructure at runtime, so the
     check is implemented inline against the same kore_control.autonomy_latch
     row. Fail-closed: no row or a non-ARMED state refuses the write. Call
     inside conn.transaction() so the row lock holds for the write."""
-    row = await conn.fetchrow(
-        "SELECT state FROM kore_control.autonomy_latch WHERE id = 1 FOR SHARE"
-    )
+    row = await conn.fetchrow(AUTONOMY_STATE)
     if not row or str(row["state"]).upper() != "ARMED":
         raise RuntimeError(
             f"Refused '{action}': autonomy latch not ARMED"
@@ -368,7 +372,7 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
 
         # Traditional components (fallback and data persistence)
         self.redis_pool = None
-        self.pg_pool = None
+        self.sql_pool = None
         self.mongo_client = None
         self.rabbitmq_connection = None
         self.rabbitmq_channel = None
@@ -421,7 +425,7 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
 
             # Initialize traditional components (data persistence and fallback)
             await self._init_redis()
-            await self._init_postgresql()
+            await self._init_sqlserver()
             await self._init_mongodb()
             await self._init_rabbitmq()
 
@@ -435,6 +439,10 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
                 "Failed to initialize Fabric-first database service", error=str(e)
             )
             raise
+
+    async def _init_sqlserver(self):
+        self.sql_pool = SqlServerPool.from_environment()
+        await self.sql_pool.check()
 
     async def _init_fabric_gateway(self):
         """Initialize Hyperledger Fabric Gateway (primary communication layer)"""
@@ -602,6 +610,7 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
         """Create transaction through Fabric-first workflow"""
         try:
             transaction_data = json.loads(args[0])
+            amount = exact_amount(transaction_data["amount"])
 
             # Record transaction in Fabric ledger first
             contract = self.fabric_channel_manager.contracts["transaction-channel"]
@@ -610,17 +619,13 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
             )
 
             # Then persist to traditional database
-            async with self.pg_pool.acquire() as conn:
+            async with self.sql_pool.acquire() as conn:
                 async with conn.transaction():
                     await assert_may_act(conn, "fabric_create_transaction")
                     await conn.execute(
-                        """
-                    INSERT INTO korenet.transactions
-                    (id, amount, currency, sender_id, receiver_id, status, transaction_type, reference, description, metadata)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-                    """,
+                    INSERT_FABRIC_TRANSACTION,
                     transaction_data["id"],
-                    float(transaction_data["amount"]),
+                    amount,
                     transaction_data["currency"],
                     transaction_data["sender_id"],
                     transaction_data["receiver_id"],
@@ -700,21 +705,18 @@ class KoreNetFabricDatabaseService(database_service_pb2_grpc.DatabaseServiceServ
         try:
             # Process transaction directly (traditional way)
             transaction_data = json.loads(request.transaction_data)
+            amount = exact_amount(transaction_data["amount"])
             transaction_id = str(uuid.uuid4())
             transaction_data["id"] = transaction_id
 
-            # Store in PostgreSQL
-            async with self.pg_pool.acquire() as conn:
+            # Store in SQL Server
+            async with self.sql_pool.acquire() as conn:
                 async with conn.transaction():
                     await assert_may_act(conn, "fallback_create_transaction")
                     await conn.execute(
-                        """
-                    INSERT INTO korenet.transactions 
-                    (id, amount, currency, sender_id, receiver_id, status, transaction_type, reference, description)
-                    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-                    """,
+                    INSERT_FALLBACK_TRANSACTION,
                     transaction_id,
-                    float(transaction_data["amount"]),
+                    amount,
                     transaction_data["currency"],
                     transaction_data["sender_id"],
                     transaction_data["receiver_id"],

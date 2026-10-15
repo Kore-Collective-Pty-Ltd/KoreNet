@@ -101,12 +101,13 @@ def test_invalid_score_is_not_coerced(score):
 
 @pytest.mark.skipif(
     not os.environ.get("KOREACADEMY_SQL_TEST_CONNECTION"),
-    reason="Requires an explicitly provisioned disposable SQL Server LocalDB database",
+    reason="Requires an explicitly provisioned disposable Azure SQL test database",
 )
 def test_real_sql_parity_restart_and_exam_idempotency():
     connection = os.environ["KOREACADEMY_SQL_TEST_CONNECTION"]
-    assert "(localdb)\\mssqllocaldb" in connection.lower()
+    assert ".database.windows.net" in connection.lower()
     assert "database=koreacademysqltest_" in connection.lower()
+    assert "pwd=" not in connection.lower() and "password=" not in connection.lower()
     first = MssqlLearnerStore(connection)
     second = MssqlLearnerStore(connection)
     email = "sql-test@example.invalid"
