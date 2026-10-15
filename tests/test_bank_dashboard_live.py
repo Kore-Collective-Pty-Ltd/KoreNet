@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import Mock
+
 import pytest
 
 from korenet_infrastructure.api import dashboard_live
@@ -13,14 +15,6 @@ class BankManager:
         return self._records
 
 
-class RailDispatcher:
-    def __init__(self, health):
-        self._health = health
-
-    def health_check(self):
-        return self._health
-
-
 def configure_sources(monkeypatch, records, connectors):
     monkeypatch.setattr(
         dashboard_live, "_onboarding_manager", lambda: BankManager(records)
@@ -28,7 +22,11 @@ def configure_sources(monkeypatch, records, connectors):
     monkeypatch.setattr(
         dashboard_live,
         "_rail_dispatcher",
-        lambda: RailDispatcher({"initialized": True, "connectors": connectors}),
+        lambda: Mock(
+            health_check=Mock(
+                return_value={"initialized": True, "connectors": connectors}
+            )
+        ),
     )
 
 
