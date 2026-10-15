@@ -1,5 +1,6 @@
 import hashlib
 import json
+from contextlib import closing
 
 import pytest
 from uuid import uuid4
@@ -97,3 +98,55 @@ def test_sql_reconciliation_preserves_stored_keys_and_tenant_boundary(isolated_s
     assert reconcile(store, "CASE_STATE", payloads)["matched"]
     changed = {**payloads, "OPS_CASE:first": {**payloads["OPS_CASE:first"], "caseId": "changed"}}
     assert reconcile(store, "CASE_STATE", changed)["changed"] == ["OPS_CASE:first"]
+
+
+def test_sql_rollback_checks_history_and_appends_idempotent_revision(isolated_sql_dsn):
+    import pyodbc
+
+    tenant = str(uuid4())
+    store = real_state_store(isolated_sql_dsn, tenant, [])
+    identity = "original-rollback-record"
+    original = {"paymentKey": identity, "caseId": "original-case", "marker": "original"}
+    current = {**original, "marker": "current"}
+    store.save("CASE_STATE", identity, original, expected_version=0,
+               operation_id="original", correlation_id="rollback-test")
+    store.save("CASE_STATE", identity, current, expected_version=1,
+               operation_id="current", correlation_id="rollback-test")
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as connection:
+        original_hash = connection.cursor().execute(
+            "SELECT PayloadHash FROM pcf.StateHistory WHERE TenantId=? AND Domain=? AND RecordId=? AND Version=?",
+            tenant, "CASE_STATE", identity, 1,
+        ).fetchone()[0]
+        connection.cursor().execute(
+            "UPDATE pcf.StateHistory SET PayloadHash=? WHERE TenantId=? AND Domain=? AND RecordId=? AND Version=?",
+            "0" * 64, tenant, "CASE_STATE", identity, 1,
+        )
+        try:
+            with pytest.raises(StateConflict, match="rollback history integrity"):
+                rollback(store, "CASE_STATE", identity, 1, expected_version=2,
+                         operation_id="restore", correlation_id="rollback-test")
+            assert store.load("CASE_STATE", identity) == (2, current)
+            assert connection.cursor().execute(
+                "SELECT COUNT(*) FROM pcf.StateHistory WHERE TenantId=?", tenant,
+            ).fetchone()[0] == 2
+        finally:
+            connection.cursor().execute(
+                "UPDATE pcf.StateHistory SET PayloadHash=? WHERE TenantId=? AND Domain=? AND RecordId=? AND Version=?",
+                original_hash, tenant, "CASE_STATE", identity, 1,
+            )
+        assert rollback(store, "CASE_STATE", identity, 1, expected_version=2,
+                        operation_id="restore", correlation_id="rollback-test") == 3
+        assert rollback(store, "CASE_STATE", identity, 1, expected_version=2,
+                        operation_id="restore", correlation_id="rollback-test") == 3
+        assert store.load("CASE_STATE", identity) == (3, original)
+        with pytest.raises(StateConflict):
+            rollback(store, "CASE_STATE", identity, 1, expected_version=2,
+                     operation_id="stale-restore", correlation_id="rollback-test")
+        other_tenant = real_state_store(isolated_sql_dsn, str(uuid4()), [])
+        with pytest.raises(ValueError, match="revision is unavailable"):
+            rollback(other_tenant, "CASE_STATE", identity, 1, expected_version=0,
+                     operation_id="other-tenant", correlation_id="rollback-test")
+        versions = connection.cursor().execute(
+            "SELECT Version FROM pcf.StateHistory WHERE TenantId=? ORDER BY Version", tenant,
+        ).fetchall()
+        assert [row[0] for row in versions] == [1, 2, 3]
