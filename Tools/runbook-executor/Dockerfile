@@ -200,6 +200,9 @@ COPY Scripts/rb_ledgergraph_mssql_001.py ./Scripts/rb_ledgergraph_mssql_001.py
 COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
 COPY db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql ./db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
 COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
+COPY Scripts/rb_pcf_state_schema_prepare_001.py ./Scripts/rb_pcf_state_schema_prepare_001.py
+COPY config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml ./config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
+COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 COPY services/crm-portal/migrations/002_crm_prod_alignment.sql ./services/crm-portal/migrations/002_crm_prod_alignment.sql
 COPY services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql ./services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql

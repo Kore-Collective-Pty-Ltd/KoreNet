@@ -145,6 +145,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-PAYROLL-SETTLEMENT-ROWS-REBUILD-001': 'Scripts/rb_payroll_settlement_rows_rebuild_001.py',
   'RB-PAYROLL-UNRESERVE-REVERSE-001': 'Scripts/rb_payroll_unreserve_reverse_001.py',
   'RB-PAYROLL-VAULT-PREFUND-MULTI-001': 'runbooks/RB-PAYROLL-VAULT-PREFUND-MULTI-001.py',
+  'RB-PCF-STATE-SCHEMA-PREPARE-001': 'Scripts/rb_pcf_state_schema_prepare_001.py',
   'RB-PG-TO-SQL-MIGRATION-001': 'Scripts/rb_pg_to_sql_migration_001.py',
   'RB-PIPELINE-ROLLOUT-001': 'Scripts/rb_pipeline_rollout_001.py',
   'RB-PIPELINE-TREASURY-INIT-001': 'Scripts/rb_pipeline_treasury_init_001.py',
