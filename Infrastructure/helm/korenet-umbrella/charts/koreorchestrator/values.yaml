@@ -275,11 +275,6 @@ env:
     value: sqlserver
   - name: KORENET_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-sql-connection
-        key: KORENET_SQL_CONNECTION_STRING
   - name: DATABASE_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
