@@ -3,6 +3,7 @@
 from contextlib import closing
 from datetime import datetime
 import json
+import re
 import os
 import threading
 
@@ -24,6 +25,27 @@ _TABLES = {
 }
 
 
+def _normalize_ado_to_odbc(dsn):
+    """Translate ADO.NET-style attributes into ODBC Driver 18 equivalents."""
+    if not dsn:
+        return dsn
+    out = dsn
+    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Service Principal\s*;",
+                 ";Authentication=ActiveDirectoryServicePrincipal;", out)
+    out = re.sub(r"(?i)(?:^|;)\s*Authentication\s*=\s*Active Directory Default\s*;",
+                 ";Authentication=ActiveDirectoryDefault;", out)
+    out = re.sub(r"(?i)(?:^|;)\s*User Id\s*=", ";UID=", out)
+    out = re.sub(r"(?i)(?:^|;)\s*Password\s*=", ";PWD=", out)
+    out = re.sub(r"(?i)(?:^|;)\s*Encrypt\s*=\s*(True|False)\s*;",
+                 lambda m: ";Encrypt=" + ("yes" if m.group(1).lower() == "true" else "no") + ";", out)
+    out = re.sub(r"(?i)(?:^|;)\s*TrustServerCertificate\s*=\s*(True|False)\s*;",
+                 lambda m: ";TrustServerCertificate=" + ("yes" if m.group(1).lower() == "true" else "no") + ";", out)
+    out = re.sub(r"(?i)(?:^|;)\s*Server\s*=\s*tcp:", ";Server=", out)
+    if not re.search(r"(?i)(?:^|;)\s*Driver\s*=", out):
+        out = "Driver={ODBC Driver 18 for SQL Server};" + out.lstrip(";")
+    return out
+
+
 class SqlEventStore:
     def __init__(self, service, event_base, error_type, conflict_type, emit_error):
         self._service = service
@@ -35,7 +57,7 @@ class SqlEventStore:
         self._lock = threading.RLock()
         self._streams = {}
         self._slug_index = {}
-        self._dsn = os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
+        self._dsn = _normalize_ado_to_odbc(os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip())
         if self._dsn:
             try:
                 with closing(self._connect()) as connection:

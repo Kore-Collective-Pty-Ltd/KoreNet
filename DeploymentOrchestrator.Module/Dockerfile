@@ -10,8 +10,8 @@ COPY ["DeploymentOrchestrator.Module/DeploymentOrchestrator.Module.csproj", "Dep
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 COPY ["M1TokenDeployment.Module/M1TokenDeployment.Module.csproj", "M1TokenDeployment.Module/"]
-RUN dotnet restore "DeploymentOrchestrator.Module/DeploymentOrchestrator.Module.csproj"
 COPY . .
+RUN dotnet restore "DeploymentOrchestrator.Module/DeploymentOrchestrator.Module.csproj"
 WORKDIR "/src/DeploymentOrchestrator.Module"
 RUN dotnet build "DeploymentOrchestrator.Module.csproj" -c Release -o /app/build
 
@@ -20,6 +20,9 @@ RUN dotnet publish "DeploymentOrchestrator.Module.csproj" -c Release -o /app/pub
 
 FROM base AS final
 WORKDIR /app
+ARG SOURCE_SHA
+ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
+LABEL org.opencontainers.image.revision=${SOURCE_SHA}
 COPY --from=publish /app/publish .
 ENV ASPNETCORE_ENVIRONMENT=Production
 ENV ASPNETCORE_URLS=http://+:8080

@@ -696,8 +696,15 @@ def _sql_connection_from_env() -> Optional[str]:
     return None
 
 
+def _looks_like_postgres(value: str) -> bool:
+    v = value.strip().lower()
+    return ("postgres" in v or ".postgres.database.azure.com" in v
+            or v.startswith("host=") or ":5432" in v or "port=5432" in v)
+
+
 def _build_store() -> LearnerStore:
-    if os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+    legacy = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if legacy and _looks_like_postgres(legacy):
         raise RuntimeError("legacy PostgreSQL connection configuration is not supported")
     provider = os.environ.get("KOREACADEMY_DB_PROVIDER",
                               os.environ.get("KORENET_DB_PROVIDER", "mssql")).strip().lower()
