@@ -85,6 +85,23 @@ class MssqlStateStore:
             self.report_error("PCF_STATE_READ_FAILED", str(uuid4()))
             raise
 
+    def record_items(self, domain: str):
+        try:
+            with closing(self.connect()) as connection:
+                rows = connection.cursor().execute(
+                    "SELECT records.RecordId,records.Version,records.Payload,history.PayloadHash,history.Payload "
+                    "FROM pcf.StateRecords records LEFT JOIN pcf.StateHistory history "
+                    "ON history.TenantId=records.TenantId AND history.Domain=records.Domain "
+                    "AND history.RecordId=records.RecordId AND history.Version=records.Version "
+                    "WHERE records.TenantId=? AND records.Domain=? ORDER BY records.RecordId",
+                    self.tenant_id, domain,
+                ).fetchall()
+                return [(row[0], *self._decode(row[1:])) for row in rows]
+        except Exception:
+            from uuid import uuid4
+            self.report_error("PCF_STATE_READ_FAILED", str(uuid4()))
+            raise
+
     def save(self, domain: str, record_id: str, payload: dict, *, expected_version: int,
              operation_id: str, correlation_id: str) -> int:
         if domain not in ("TRANSACTION_TWIN", "CASE_STATE") or not record_id or not operation_id or not correlation_id or expected_version < 0:

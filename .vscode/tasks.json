@@ -4482,6 +4482,13 @@
 			"problemMatcher": [
 				"$msCompile"
 			]
+		},
+		{
+			"label": "reconcile-zero-activation-acr-builds",
+			"type": "shell",
+			"command": "$ErrorActionPreference='Stop'; $raw=az acr task list-runs -r korenetsacr --subscription 5ebb02ce-71f3-409b-91d3-e33bd7352b03 --top 30 --query '[].{runId:runId,status:status,images:outputImages}' -o json; if($LASTEXITCODE -ne 0){throw 'ACR reconciliation failed'}; $raw | Set-Content -LiteralPath C:/Temp/zero-activation-acr-runs.json -Encoding utf8; $raw | ConvertFrom-Json | Select-Object runId,status | Format-Table -AutoSize",
+			"isBackground": false,
+			"problemMatcher": []
 		}
 	],
 	"inputs": [

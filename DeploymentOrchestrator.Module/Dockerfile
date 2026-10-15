@@ -10,6 +10,7 @@ COPY ["DeploymentOrchestrator.Module/DeploymentOrchestrator.Module.csproj", "Dep
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["KoreChain.Validators/KoreChain.Validators.csproj", "KoreChain.Validators/"]
 COPY ["M1TokenDeployment.Module/M1TokenDeployment.Module.csproj", "M1TokenDeployment.Module/"]
+COPY ["src/KoreNet.AzureSql/Protos/", "src/KoreNet.AzureSql/Protos/"]
 COPY . .
 RUN dotnet restore "DeploymentOrchestrator.Module/DeploymentOrchestrator.Module.csproj"
 WORKDIR "/src/DeploymentOrchestrator.Module"

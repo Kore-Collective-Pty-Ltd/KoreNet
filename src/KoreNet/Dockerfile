@@ -10,6 +10,13 @@ COPY ["src/Kore.ISO20022/Kore.ISO20022.csproj", "src/Kore.ISO20022/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.targets", "./"]
+COPY ["Directory.Packages.props", "./"]
+COPY ["global.json", "./"]
+COPY ["NuGet.Config", "./"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/KoreNet.PreGenesisReadiness.Host.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Host/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/KoreNet.PreGenesisReadiness.Application.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Application/"]
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/KoreNet.PreGenesisReadiness.Infrastructure.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Infrastructure/"]
@@ -35,9 +42,12 @@ COPY src/Kore.ISO20022/ src/Kore.ISO20022/
 COPY Common.Fabric/ Common.Fabric/
 COPY Fabric.Data/ Fabric.Data/
 COPY src/KoreNet.Persistence.SqlServer/ src/KoreNet.Persistence.SqlServer/
+COPY KoreNet.Common/ KoreNet.Common/
+COPY RailSync.Contracts/ RailSync.Contracts/
 COPY src/KoreNet.Config/ src/KoreNet.Config/
 COPY src/KoreNet.Shared.Contracts/ src/KoreNet.Shared.Contracts/
 COPY src/modules/ src/modules/
+COPY src/KoreNet.AzureSql/Protos/ src/KoreNet.AzureSql/Protos/
 
 # Build and publish
 WORKDIR /src/src/KoreNet
@@ -59,7 +69,7 @@ RUN mkdir -p /app/logs && chmod 777 /app/logs
 EXPOSE 5001 7001
 
 # Set environment variables
-ENV ASPNETCORE_URLS=http://+:5001;https://+:7001
+ENV ASPNETCORE_URLS=http://+:8080
 ENV ASPNETCORE_ENVIRONMENT=Production
 
 ENTRYPOINT ["dotnet", "KoreNet.dll"]

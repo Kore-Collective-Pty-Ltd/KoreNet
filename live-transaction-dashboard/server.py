@@ -183,6 +183,18 @@ LEGS = [
         "bic": "TRWIUS33",
         "uetr": "57d2d423-4836-4f45-b3f4-c3a8f579a0ff",
     },
+    {
+        "key": "steyn-absa-777",
+        "payee": "Johannes Petrus Steyn",
+        "aka": "Steyn — ABSA approved payment",
+        "emp": "STEYN-ABSA-001",
+        "action": "SEND",
+        "amount": 777777.77,
+        "currency": "ZAR",
+        "bank": "ABSA Bank Limited",
+        "account": "4128216721",
+        "bic": "ABSAZAJJ",
+    },
 ]
 
 ACCOUNTS = [l["account"] for l in LEGS]
