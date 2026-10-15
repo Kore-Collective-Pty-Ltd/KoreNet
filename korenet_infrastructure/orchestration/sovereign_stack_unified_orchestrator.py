@@ -674,7 +674,11 @@ class SovereignStackUnifiedOrchestrator:
                 return result
             import aiohttp
 
-            async with aiohttp.ClientSession() as session:
+            # force_close: skip the SSL close_notify handshake on teardown —
+            # a hung peer otherwise leaks "Unclosed client session/connector".
+            async with aiohttp.ClientSession(
+                connector=aiohttp.TCPConnector(force_close=True)
+            ) as session:
                 async with session.post(
                     f"{self._ull_endpoint}/api/v1/ledger/sync",
                     json={
@@ -1142,28 +1146,28 @@ class SovereignStackUnifiedOrchestrator:
             from azure.servicebus.aio import ServiceBusClient
             from azure.identity.aio import DefaultAzureCredential
 
-            cred = DefaultAzureCredential()
-            async with ServiceBusClient(self._sb_fqdn, cred) as client:
-                sender = client.get_topic_sender("korenet-infrastructure-events")
-                async with sender:
-                    from azure.servicebus import ServiceBusMessage
+            async with DefaultAzureCredential() as cred:
+                async with ServiceBusClient(self._sb_fqdn, cred) as client:
+                    sender = client.get_topic_sender("korenet-infrastructure-events")
+                    async with sender:
+                        from azure.servicebus import ServiceBusMessage
 
-                    payload = {
-                        "source": "sovereign-stack-unified-orchestrator",
-                        "cycle": self._cycle_count,
-                        "timestamp": _now_iso(),
-                        "results": [
-                            {
-                                "domain": r.domain,
-                                "status": r.status,
-                                "items_processed": r.items_processed,
-                                "errors": r.errors,
-                                "lick_signature": r.lick_signature,
-                            }
-                            for r in results
-                        ],
-                    }
-                    await sender.send_messages(ServiceBusMessage(json.dumps(payload)))
+                        payload = {
+                            "source": "sovereign-stack-unified-orchestrator",
+                            "cycle": self._cycle_count,
+                            "timestamp": _now_iso(),
+                            "results": [
+                                {
+                                    "domain": r.domain,
+                                    "status": r.status,
+                                    "items_processed": r.items_processed,
+                                    "errors": r.errors,
+                                    "lick_signature": r.lick_signature,
+                                }
+                                for r in results
+                            ],
+                        }
+                        await sender.send_messages(ServiceBusMessage(json.dumps(payload)))
         except Exception as exc:
             logger.debug("[publish_results] %s", exc)
 

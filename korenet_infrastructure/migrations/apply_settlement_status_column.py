@@ -241,6 +241,21 @@ async def _run(conn_str: str) -> dict:
         # 6. Create indexes — run after the transaction commits so index
         # creation is not coupled to the data backfill batch.
         for idx_name, idx_cols, idx_where in _INDEXES:
+            # Deterministic skip: a MAX-typed key column can never be an
+            # index key, so don't attempt (and error-log) the DDL each cycle.
+            # COL_LENGTH resolves through the synonym the MI can see and
+            # returns -1 for nvarchar(max).
+            key_cols = [c.strip() for c in idx_cols.strip("()").split(",") if c.strip()]
+            col_lens = {
+                col: await conn.fetchval("SELECT COL_LENGTH($1, $2)", "dbo.transaction_legs", col)
+                for col in key_cols
+            }
+            if any(ln is None for ln in col_lens.values()):
+                skipped.append(f"index {idx_name} (key column absent)")
+                continue
+            if any(ln == -1 for ln in col_lens.values()):
+                skipped.append(f"index {idx_name} (nvarchar(max) key is unindexable)")
+                continue
             idx_exists = await conn.fetchval(
                 "SELECT CASE WHEN EXISTS(SELECT 1 FROM sys.indexes "
                 f"WHERE name = $1 AND object_id = OBJECT_ID(N'{tx_legs}')) "

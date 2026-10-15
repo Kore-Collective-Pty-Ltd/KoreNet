@@ -636,12 +636,22 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
                 "azure-identity is not installed and the connection string "
                 "carries no SQL credentials (fail-closed)"
             ) from exc
-    return pyodbc.connect(
+    conn = pyodbc.connect(
         connstr,
         timeout=connect_timeout,
         autocommit=False,
         attrs_before=attrs,
     )
+    # Bound statement execution: without a query timeout a blocked query
+    # holds its worker thread indefinitely under lock contention, starving
+    # the asyncio executor and hanging /readyz + /status.
+    try:
+        conn.timeout = max(
+            1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60"))
+        )
+    except (TypeError, ValueError):
+        conn.timeout = 60
+    return conn
 
 
 def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS) -> list[tuple[str, tuple]]:
@@ -729,7 +739,7 @@ def _retranslate_error(exc: Exception):
 # Azure SQL transient faults — worth a bounded retry rather than failing the
 # domain: 10928/10929 resource-governance limits, 40613 database unavailable,
 # 40197/40501 service errors, 40143 connection dropped, HYT00 login timeout.
-_TRANSIENT_SQLSTATES = {"HYT00", "HY000", "08S01"}
+_TRANSIENT_SQLSTATES = {"HYT00", "HYT01", "HY000", "08S01"}
 _TRANSIENT_NATIVE = (10928, 10929, 40613, 40197, 40501, 40143, 233)
 
 
