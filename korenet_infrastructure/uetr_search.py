@@ -223,14 +223,20 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
         try:
             forms = uetr_lookup_forms(uetr)
             placeholders = ", ".join("?" for _ in forms)
+            # Canonical store: fabric.settlement_transactions (Azure SQL).
+            # payment_id carries the KoreID; bank_swift is the beneficiary BIC;
+            # sender BIC lives in metadata JSON when present.
             row = await conn.fetchrow(
-                f"""SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
-                          beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                   FROM transactions
-                   WHERE (uetr IN ({placeholders})
-                      OR LOWER(REPLACE(uetr, '-', '')) = ?)
-                     AND core_status IN ('POSTED','SETTLED')
-                     AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')""",
+                f"""SELECT TOP 1 payment_id AS kore_id, status AS core_status,
+                          settlement_status AS kore_status, amount, currency,
+                          customer_name AS beneficiary_name,
+                          account_number AS beneficiary_account,
+                          JSON_VALUE(metadata, '$.senderBic') AS sender_bic,
+                          bank_swift AS beneficiary_bic
+                   FROM fabric.settlement_transactions
+                   WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
+                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)
+                     AND status IN ('POSTED','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
                 *forms,
                 uetr.replace("-", "").lower(),
             )
@@ -318,7 +324,9 @@ async def search_by_kore_id(
         conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
-                "SELECT TOP 1 uetr FROM transactions WHERE kore_id = ?", kore_id
+                "SELECT TOP 1 CAST(uetr AS NVARCHAR(64)) AS uetr "
+                "FROM fabric.settlement_transactions WHERE payment_id = ?",
+                kore_id,
             )
         finally:
             await conn.close()
