@@ -112,7 +112,7 @@ notThisRunbook:
 implementation:
   executionPath: hardhat-script + kubernetes-relayer
   scriptPath: KoreNet.Blockchain/scripts/rb-mw-lockmint-port.js   # TO BE AUTHORED
-  relayerService: korebridge (namespace: korenet)                  # verify RELAYER_ROLE wiring
+  relayerService: "korebridge (namespace: korenet)"                  # verify RELAYER_ROLE wiring
 
 errorRouting:
   vault: korenet-vault-errors
