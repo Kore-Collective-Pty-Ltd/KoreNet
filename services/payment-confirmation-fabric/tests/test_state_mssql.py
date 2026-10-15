@@ -845,3 +845,59 @@ def test_sql_http_twin_rejects_stale_collection_and_persists_versioned_change(is
     assert restarted.load("TRANSACTION_TWIN", winner.payment_key) == (2, changed.json())
     assert errors == [("PCF_TWIN_SNAPSHOT_CONFLICT", route_errors[0][1])]
     assert route_errors == [("PCF_TWIN_PERSISTENCE_UNAVAILABLE", route_errors[0][1])]
+
+
+def test_sql_dedicated_writer_uses_append_only_history_permissions(isolated_sql_dsn):
+    import pyodbc
+
+    principal = "pcf_disposable_state_writer"
+    tenant = str(uuid4())
+    errors = []
+
+    class WriterConnection:
+        def __init__(self):
+            self.connection = pyodbc.connect(isolated_sql_dsn, autocommit=False, timeout=3)
+            self.connection.cursor().execute("EXECUTE AS USER=N'pcf_disposable_state_writer'")
+
+        def __getattr__(self, name):
+            return getattr(self.connection, name)
+
+        def close(self):
+            try:
+                self.connection.rollback()
+                self.connection.cursor().execute("REVERT")
+            finally:
+                self.connection.close()
+
+    with closing(pyodbc.connect(isolated_sql_dsn, autocommit=True, timeout=3)) as admin:
+        admin.cursor().execute(
+            "CREATE USER [pcf_disposable_state_writer] WITHOUT LOGIN; "
+            "GRANT SELECT,INSERT,UPDATE ON OBJECT::pcf.StateRecords TO [pcf_disposable_state_writer]; "
+            "GRANT SELECT,INSERT ON OBJECT::pcf.StateHistory TO [pcf_disposable_state_writer];"
+        )
+        try:
+            store = MssqlStateStore(WriterConnection, tenant, lambda *error: errors.append(error),
+                                    expected_database=_sql_test_database(isolated_sql_dsn))
+            store.assert_ready()
+            assert store.save("CASE_STATE", "permission-test", {"paymentKey": "permission-test", "state": "OPEN"},
+                              expected_version=0, operation_id="create", correlation_id="permission-test") == 1
+            assert store.save("CASE_STATE", "permission-test", {"paymentKey": "permission-test", "state": "CLOSED"},
+                              expected_version=1, operation_id="close", correlation_id="permission-test") == 2
+            assert store.load("CASE_STATE", "permission-test")[1]["state"] == "CLOSED"
+            assert len(store.records("CASE_STATE")) == 1
+            for statement in (
+                "UPDATE pcf.StateHistory SET Payload=Payload WHERE TenantId=?",
+                "DELETE FROM pcf.StateHistory WHERE TenantId=?",
+                "DELETE FROM pcf.StateRecords WHERE TenantId=?",
+            ):
+                with closing(WriterConnection()) as writer:
+                    with pytest.raises(pyodbc.Error):
+                        writer.cursor().execute(statement, tenant)
+                    writer.rollback()
+            versions = admin.cursor().execute(
+                "SELECT Version FROM pcf.StateHistory WHERE TenantId=? ORDER BY Version", tenant
+            ).fetchall()
+            assert [row[0] for row in versions] == [1, 2]
+            assert errors == []
+        finally:
+            admin.cursor().execute("DROP USER [pcf_disposable_state_writer]")
