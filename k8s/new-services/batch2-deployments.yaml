@@ -179,7 +179,7 @@ spec:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
             - name: ConnectionStrings__SentinelDb
               valueFrom:
-                secretKeyRef: { name: sentinel-db-secret, key: POSTGRES_CONNECTION_STRING }
+                secretKeyRef: { name: sentinel-db-secret, key: SQL_CONNECTION_STRING }
           livenessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 30, periodSeconds: 30 }
           readinessProbe: { httpGet: { path: /health, port: 5000 }, initialDelaySeconds: 10, periodSeconds: 10 }
           volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]

@@ -1,74 +1,88 @@
 #!/usr/bin/env python3
-"""Create the KoreNet per-domain databases that do not exist yet.
+"""Create the KoreNet per-domain schemas that do not exist yet.
 
-KoreNet.Persistence splits its schema across ten databases (see
-``korenet_infrastructure/persistence/pg_database.py`` ``_get_schema_for_database``).
+KoreNet.Persistence splits its schema across domain schemas inside the
+consolidated ``KoreNetProd`` Azure SQL database (see
+``korenet_infrastructure/persistence/sql_database.py`` ``_get_schema_for_database``).
 Five of them were never created on the server, so every connection for those
 domains fails and their tables can never be initialised:
 
-    korenet_auth        auth_users, auth_tokens, auth_events, repair_scans, repair_results
-    korenet_entities    entity_profiles, entity_accounts, internet_banking_profiles,
-                        internet_banking_account_bindings, vault_pairings
-    korenet_fx          fx_settlements, fx_rate_cache
-    korenet_monitoring  monitoring_alerts, monitoring_metrics
-    korenet_swift       swift_messages, gpi_trackers
+    auth        auth_users, auth_tokens, auth_events, repair_scans, repair_results
+    entities    entity_profiles, entity_accounts, internet_banking_profiles,
+                internet_banking_account_bindings, vault_pairings
+    fx          fx_settlements, fx_rate_cache
+    monitoring  monitoring_alerts, monitoring_metrics
+    swift       swift_messages, gpi_trackers
 
-Only the databases are created here. The application initialises its own tables
-on first connect via an advisory-locked, idempotent ``CREATE TABLE IF NOT EXISTS``
-batch, so no DDL for tables is duplicated in this migration.
+Only the schemas are created here. The application initialises its own tables
+on first connect via an idempotent ``IF OBJECT_ID(...) IS NULL`` batch, so no
+DDL for tables is duplicated in this migration.
 
-CREATE DATABASE cannot run inside a transaction and Postgres has no
-IF NOT EXISTS form for it, hence a Python migration with autocommit and an
-explicit pg_database existence check. Re-running is a no-op.
+CREATE SCHEMA cannot run inside a transaction in SQL Server, hence a Python
+migration with autocommit and an explicit ``sys.schemas`` existence check.
+Re-running is a no-op.
 """
 
 from __future__ import annotations
 
 import os
+import re
 import sys
+from pathlib import Path
 
-import psycopg2
-from psycopg2 import sql
-from psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO_ROOT))
 
-# Mirrors the DB_* defaults in korenet_infrastructure/persistence/pg_database.py.
-REQUIRED_DATABASES = [
-    os.environ.get("KORENET_DB_AUTH", "korenet_auth"),
-    os.environ.get("KORENET_DB_ENTITIES", "korenet_entities"),
-    os.environ.get("KORENET_DB_FX", "korenet_fx"),
-    os.environ.get("KORENET_DB_MONITORING", "korenet_monitoring"),
-    os.environ.get("KORENET_DB_SWIFT", "korenet_swift"),
+from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E402
+    pyodbc_connect,
+)
+
+# Mirrors the DB_* defaults in korenet_infrastructure/persistence/sql_database.py.
+REQUIRED_SCHEMAS = [
+    os.environ.get("KORENET_SCHEMA_AUTH", "auth"),
+    os.environ.get("KORENET_SCHEMA_ENTITIES", "entities"),
+    os.environ.get("KORENET_SCHEMA_FX", "fx"),
+    os.environ.get("KORENET_SCHEMA_MONITORING", "monitoring"),
+    os.environ.get("KORENET_SCHEMA_SWIFT", "swift"),
 ]
+_SCHEMA_IDENTIFIER = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,127}$")
 
 
-def _admin_dsn() -> str:
-    dsn = os.environ.get("KORENET_PG_ADMIN_CONNECTION_STRING") or os.environ.get(
-        "KORENET_PG_CONNECTION_STRING"
+def _validate_schema(schema: str) -> str:
+    if not _SCHEMA_IDENTIFIER.fullmatch(schema):
+        raise ValueError(f"Invalid Azure SQL schema identifier: {schema!r}")
+    return schema
+
+
+def _admin_conn_string() -> str:
+    conn_str = os.environ.get("KORENET_SQL_ADMIN_CONNECTION_STRING") or os.environ.get(
+        "KORENET_SQL_CONNECTION_STRING"
     )
-    if not dsn:
+    if not conn_str:
         raise SystemExit(
-            "KORENET_PG_ADMIN_CONNECTION_STRING (or KORENET_PG_CONNECTION_STRING) "
+            "KORENET_SQL_ADMIN_CONNECTION_STRING (or KORENET_SQL_CONNECTION_STRING) "
             "must be set; refusing to guess database credentials."
         )
-    return dsn
+    return conn_str
 
 
 def main() -> int:
-    conn = psycopg2.connect(_admin_dsn())
-    # CREATE DATABASE is not transactional.
-    conn.set_isolation_level(ISOLATION_LEVEL_AUTOCOMMIT)
+    conn = pyodbc_connect(_admin_conn_string())
+    # CREATE SCHEMA is not transactional in SQL Server.
+    conn.autocommit = True
     created, existing = [], []
     try:
-        with conn.cursor() as cur:
-            for dbname in REQUIRED_DATABASES:
-                cur.execute("SELECT 1 FROM pg_database WHERE datname = %s", (dbname,))
-                if cur.fetchone():
-                    existing.append(dbname)
-                    continue
-                cur.execute(
-                    sql.SQL("CREATE DATABASE {}").format(sql.Identifier(dbname))
-                )
-                created.append(dbname)
+        cur = conn.cursor()
+        for configured_schema in REQUIRED_SCHEMAS:
+            schema = _validate_schema(configured_schema)
+            cur.execute(
+                "SELECT 1 FROM sys.schemas WHERE name = ?", (schema,)
+            )
+            if cur.fetchone():
+                existing.append(schema)
+                continue
+            cur.execute(f"CREATE SCHEMA [{schema}]")
+            created.append(schema)
     finally:
         conn.close()
 

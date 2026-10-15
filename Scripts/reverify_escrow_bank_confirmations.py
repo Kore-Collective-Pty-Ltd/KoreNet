@@ -14,7 +14,7 @@ Usage:
   python Scripts/reverify_escrow_bank_confirmations.py [--hours N] [--all]
       [--report PATH] [--no-audit]
 
-Env: KORENET_PG_CONNECTION_STRING.
+Env: KORENET_SQL_CONNECTION_STRING.
 Exit code: 0 = every confirmed row re-verified against bank evidence;
            2 = one or more SELF_ATTESTED rows; 1 = runtime failure.
 """
@@ -26,8 +26,16 @@ import urllib.parse
 import uuid
 from datetime import datetime, timezone
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 _ADO_MAP = {"host": "host", "server": "host", "port": "port",
             "database": "dbname", "username": "user", "user id": "user",
@@ -60,11 +68,11 @@ GPI_STATUS = os.environ.get(
     "http://korenet-swift-gpi.korenet.svc.cluster.local:8080/api/gpi/status")
 
 _EVIDENCE_SQL = {
-    "bank_ack": "SELECT 1 FROM settlement.bank_ack WHERE payment_id::text=%(u)s LIMIT 1",
-    "settlement_confirmation": "SELECT 1 FROM settlement.settlement_confirmation WHERE payment_id::text=%(u)s LIMIT 1",
-    "inward_confirmations": "SELECT 1 FROM settlement.inward_confirmations WHERE uetr::text=%(u)s LIMIT 1",
+    "bank_ack": "SELECT TOP 1 1 FROM settlement.bank_ack WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id)=%(u)s ",
+    "settlement_confirmation": "SELECT TOP 1 1 FROM settlement.settlement_confirmation WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id)=%(u)s ",
+    "inward_confirmations": "SELECT TOP 1 1 FROM settlement.inward_confirmations WHERE TRY_CONVERT(NVARCHAR(MAX), uetr)=%(u)s ",
     "statement_entries": ("SELECT 1 FROM settlement.inward_statement_entries "
-                          "WHERE uetr::text=%(u)s OR narrative ILIKE %(l)s LIMIT 1"),
+                          "WHERE TRY_CONVERT(NVARCHAR(MAX), uetr)=%(u)s OR narrative LIKE %(l)s "),
 }
 
 
@@ -104,8 +112,8 @@ def main() -> int:
          if a == "--report" and i + 1 < len(sys.argv)), None)
     write_audit = "--no-audit" not in sys.argv
 
-    conn = psycopg2.connect(_normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"]))
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    conn = _sql_connect(_normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING")))
+    cur = conn.dict_cursor()
     sql = ('''SELECT "EscrowId","Uetr","Amount","Currency","InitiatedAt",
                      "BankInstructionReference"
               FROM "EscrowSettlements"
@@ -131,8 +139,8 @@ def main() -> int:
         })
         if write_audit:
             audit_cur.execute(
-                '''INSERT INTO public.audit_trail (id, action, entity_id, details, module, timestamp)
-                   VALUES (%s, %s, %s, %s, %s, %s)''',
+                '''INSERT INTO dbo.audit_trail (id, action, entity_id, details, module, timestamp)
+                   VALUES (?, ?, ?, ?, ?, ?)''',
                 (f"ID-REV-{uuid.uuid4().hex}", "BankCreditReverification",
                  row["EscrowId"],
                  json.dumps({"uetr": row["Uetr"], "verdict": verdict,

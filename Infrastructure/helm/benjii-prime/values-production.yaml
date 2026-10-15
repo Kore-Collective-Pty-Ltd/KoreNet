@@ -23,7 +23,7 @@ config:
   # grants the write PATH; live/irreversible connectors remain gated separately.
   FABRIC_PROXY_URL: "https://fabric-proxy-mcp.korenet.cloud"
   # Read-only sql-mcp endpoint (schema/read discovery; read-only SELECT).
-  POSTGRES_MCP_URL: "https://mcp-sql.korenet.cloud/mcp"
+  SQL_MCP_URL: "https://mcp-sql.korenet.cloud/mcp"
   # Microsoft Graph / Teams surface (operational alert routing; Teams IDs are
   # non-secret identifiers — Graph auth is via the pod's Workload Identity).
   TEAMS_TEAM_ID: "fd2498ac-c240-4ec7-b2a6-c553fc2ab7a4"

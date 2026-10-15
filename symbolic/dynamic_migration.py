@@ -19,7 +19,6 @@ from typing import Dict, List, Optional, Any, Tuple
 from pathlib import Path
 import subprocess
 import sqlite3
-import psycopg2
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from cryptography.hazmat.backends import default_backend
@@ -93,7 +92,7 @@ class SymbolicMigrationSystem:
             "database": {
                 "url": os.getenv(
                     "SYMBOLIC_DB_URL",
-                    "postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/kore_db?sslmode=require",
+                    "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=kore_db;Encrypt=yes",
                 ),
                 "active_env": os.getenv("SYMBOLIC_ACTIVE_ENV", "development"),
             },

@@ -1,7 +1,7 @@
 # sars-efiling — SARS eFiling connector: EMP201 declarations + gated channel
 # submission (Secure Web: HTTPS Data Flow when enrolled; e@syFile/evidence
-# packages otherwise). Event store persists to PostgreSQL when
-# KORENET_PG_CONNECTION_STRING is projected. No secrets inline — channel
+# packages otherwise). Event store persists to SQL Server when
+# KORENET_SQL_CONNECTION_STRING is projected. No secrets inline — channel
 # enrolment (SARS_CHANNEL_URL, SARS_CLIENT_CERT_PEM, SARS_EFILING_USER,
 # SARS_EFILING_PASSWORD) comes from Key Vault via CSI/korenet-secrets.
 apiVersion: apps/v1
@@ -49,12 +49,12 @@ spec:
             - name: http
               containerPort: 8080
           env:
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-                  optional: true
+                  key: sqlConnectionString
+                  optional: false
             - name: PNR_PREFLIGHT_URL
               value: http://koreops-pnr.korenet.svc.cluster.local:8080
             - name: PNR_PREFLIGHT_TOKEN

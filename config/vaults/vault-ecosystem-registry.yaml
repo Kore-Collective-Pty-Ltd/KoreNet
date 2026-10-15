@@ -107,3 +107,56 @@ healthProbes:
     path: /api/v1/vault-ecosystem/health
   - id: sovereign-stack
     path: /api/v1/sovereign/stack/health
+
+onChainVerification:
+  providers:
+  - ethplorer/ethereum-mainnet
+  - korechain-rpc/chainId-7777
+  failClosedOnUnverifiable: true
+  declaredValueIsNotEvidence: true
+  lastAttestedAt: '2026-10-11T17:22:31Z'
+  attestedBy: devin-cli direct chain query
+  addresses:
+    '0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85':
+      ethereum-mainnet:
+        nativeEth: 0
+        tokenCount: 0
+        tokens: []
+        state: EMPTY
+      korechain-mainnet-7777:
+        deployed: true
+        native: 0
+        note: escrowVault contract deployed, empty
+    '0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e':
+      ethereum-mainnet:
+        nativeEth: 0
+        tokenCount: 0
+        tokens: []
+        state: EMPTY
+      korechain-mainnet-7777:
+        deployed: true
+        native: 0
+        note: lockMintBridge contract deployed, empty
+    '0x959922bE3CAee4b8Cd9a407cc3ac1C251C2007B1':
+      ethereum-mainnet:
+        nativeEth: 0
+        tokenCount: 0
+        tokens: []
+        state: EMPTY
+      korechain-mainnet-7777:
+        deployed: false
+        native: 0
+        note: kusdContract NOT deployed on chainId 7777
+    '0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512':
+      ethereum-mainnet:
+        nativeEth: 0.5397295461769529
+        tokenCount: 3
+        tokens:
+        - USDT:301.542
+        - HEX:1.0
+        - yRise:9e-05
+        state: HOLDS_VALUE
+      korechain-mainnet-7777:
+        deployed: false
+        native: 0
+        note: kusdV2Contract NOT deployed on chainId 7777 (mainnet balance at this address is unrelated)

@@ -1,0 +1,54 @@
+pod/resync-zar-2x200k-runner created
+pod/resync-zar-2x200k-runner condition met
+=== ZAR 2x200k RESYNC  2026-10-09T18:33:34Z
+health:200 after 0 tries
+--- LEG KORE-TXN-31D9775A-9DC0 uetr=882b07d7-41eb-46b8-ad12-20a5e42c929d
+sovereignty_assert http:200 t:0.990380
+{"success":true,"assertionId":"ID-20261009183335","startedAt":"2026-10-09T18:33:35.6031938Z","completedAt":"2026-10-09T18:33:36.2995555Z","duration":0.6963617,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-09T18:33:35.8301351Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-09T18:33:35.8306839Z","errorMessage":""},{"assertionTyp
+omnivision_activate http:200 t:0.508602
+{"success":true,"activationId":"ID-20261009183336","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-09T18:33:36.8818896Z","completedAt":"2026-10-09T18:33:37.1099567Z","expiresAt":"2026-10-11T18:33:37.1067769Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-09T18:33:37.1072828Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activa
+gbcc_launch http:200 t:0.965085
+{"success":true,"launchId":"ID-20261009183337","status":"GO_LIVE","startedAt":"2026-10-09T18:33:37.67512Z","completedAt":"2026-10-09T18:33:38.3613454Z","duration":0.6862254,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-09T18:33:37.9000844Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-09T18:33:37.9006285Z","err
+gfo_execute http:200 t:67.124528
+{"success":true,"operation":"orchestrator/execute","correlationId":"FLEET-SOV-202610091833407657","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Apex
+orchestrator_execute http:200 t:68.094901
+{"success":true,"operation":"orchestrator/execute","correlationId":"FLEET-SOV-202610091834482639","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Apex
+ledger_sync http:200 t:0.989018
+{"success":true,"syncId":"ID-20261009183554","startedAt":"2026-10-09T18:35:54.7592696Z","completedAt":"2026-10-09T18:35:55.4669652Z","duration":0.7076956,"totalLedgersSynced":5,"totalEntriesSynced":70000,"syncSteps":[{"ledgerType":"KoreLedger","success":true,"entriesSynced":15000,"syncHash":"174b2efc727c4ae55bddd620e44e8ec1945059552780a2495dd880d1272ac819","syncedAt":"2026-10-09T18:35:54.9856538Z"
+ledger_merge http:200 t:0.504689
+{"success":true,"mergeId":"ID-20261009183556","startedAt":"2026-10-09T18:35:56.0372834Z","completedAt":"2026-10-09T18:35:56.2648094Z","duration":0.227526,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"5a9bbf2fd7f5fef15b3317850d7e54ad878c371
+ledger_broadcast http:200 t:0.478680
+{"success":true,"broadcastId":"ID-20261009183556","startedAt":"2026-10-09T18:35:56.8118916Z","completedAt":"2026-10-09T18:35:57.0339544Z","duration":0.2220628,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:200 t:18.100494
+{"resyncId":"09102628/01140001-348b-2646-91e2-cca725c920e6","koreId":"KORE-TXN-31D9775A-9DC0","uetr":"882B07D741EB46B8AD1220A5E42C929D","startedAt":"2026-10-09T18:35:57.577422Z","completedAt":"2026-10-09T18:36:15.1704122Z","success":true,"errorMessage":null,"lickVariantsEnabled":["LICK_STANDARD","LICK_ENHANCED","LICK_SOVEREIGN","LICK_CELESTIAL","LICK_QUANTUM","LICK_OMEGA","LICK_ULTRA","LICK_INFINI
+qgm_cross_integration http:200 t:50.247208
+{"success":true,"operation":"cross-integration/sync","correlationId":"FLEET-SOV-202610091836159415","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Ap
+ull_broadcast_settlement http:200 t:41.915273
+{"koreId":"KORE-TXN-31D9775A-9DC0","status":"completed","success":true,"broadcastedAt":"2026-10-09T18:37:06.4812229Z","systemResults":[{"systemName":"KoreNetwork","status":"broadcasted","broadcastedAt":"2026-10-09T18:37:06.7101244Z","messageId":"MSG-202610091837067101","errorMessage":null},{"systemName":"KorePulse","status":"broadcasted","broadcastedAt":"2026-10-09T18:37:07.7044082Z","messageId":"
+full_orchestration http:200 t:4.146279
+{"success":true,"orchestrationId":"ID-20261009183748","status":"ORCHESTRATION_COMPLETE","startedAt":"2026-10-09T18:37:48.7013867Z","completedAt":"2026-10-09T18:37:52.547177Z","duration":3.8457903,"phases":{"ledgerSync":{"success":true,"syncId":"ID-20261009183748","totalLedgersSynced":5,"totalEntriesSynced":70000},"tripleFlow":{"success":true,"tripleFlowId":"ID-20261009183749","allFlowsSuccessful":
+{"transactionId":"01a10bc7-f62f-7666-84cc-bf14d73b1daa","koreId":"KORE-TXN-31D9775A-9DC0","uetr":"882b07d7-41eb-46b8-ad12-20a5e42c929d","trn":"STTL-202610051116564828","amount":200000.00,"currency":"ZAR","beneficiaryName":null,"beneficiaryAccount":null,"bankSwift":null,"status":"SETTLED","glPosted":false,"apoState":"VISIBLE","settledAt":"2026-10-05T11:16:56.4903340","postedAt":null,"createdAt":"2026-10-05T11:16:56.4919450"}
+status_http:200
+
+--- LEG KORE-TXN-309AB37D-8D37 uetr=db3b375d-5d33-40c4-85cb-a103d71a63db
+sovereignty_assert http:200 t:0.908927
+{"success":true,"assertionId":"ID-20261009183753","startedAt":"2026-10-09T18:37:53.4195872Z","completedAt":"2026-10-09T18:37:54.0874241Z","duration":0.6678369,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-09T18:37:53.6407492Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-09T18:37:53.6407546Z","errorMessage":""},{"assertionTyp
+omnivision_activate http:200 t:0.477300
+{"success":true,"activationId":"ID-20261009183754","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-09T18:37:54.6192634Z","completedAt":"2026-10-09T18:37:54.8410134Z","expiresAt":"2026-10-11T18:37:54.8408854Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-09T18:37:54.8408919Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activa
+gbcc_launch http:200 t:0.905175
+{"success":true,"launchId":"ID-20261009183755","status":"GO_LIVE","startedAt":"2026-10-09T18:37:55.3776304Z","completedAt":"2026-10-09T18:37:56.0428186Z","duration":0.6651882,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-09T18:37:55.5983519Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-09T18:37:55.5983576Z","e
+gfo_execute http:200 t:64.219122
+{"success":true,"operation":"orchestrator/execute","correlationId":"FLEET-SOV-202610091837565974","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Apex
+orchestrator_execute http:200 t:64.572357
+{"success":true,"operation":"orchestrator/execute","correlationId":"FLEET-SOV-202610091839011043","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Apex
+ledger_sync http:200 t:0.953022
+{"success":true,"syncId":"ID-20261009184005","startedAt":"2026-10-09T18:40:05.9602558Z","completedAt":"2026-10-09T18:40:06.6423943Z","duration":0.6821385,"totalLedgersSynced":5,"totalEntriesSynced":70000,"syncSteps":[{"ledgerType":"KoreLedger","success":true,"entriesSynced":15000,"syncHash":"8c4e8b221bdc02dd43fe9b5e6168779790b0f4f91f031c026b3792602a2680c5","syncedAt":"2026-10-09T18:40:06.1858599Z"
+ledger_merge http:200 t:0.473237
+{"success":true,"mergeId":"ID-20261009184007","startedAt":"2026-10-09T18:40:07.2106784Z","completedAt":"2026-10-09T18:40:07.4322632Z","duration":0.2215848,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"01f08032a3944f5de93532f1ee648282950eea
+ledger_broadcast http:200 t:0.495813
+{"success":true,"broadcastId":"ID-20261009184008","startedAt":"2026-10-09T18:40:08.0239653Z","completedAt":"2026-10-09T18:40:08.2462585Z","duration":0.2222932,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:200 t:13.894434
+{"resyncId":"09102628/01140001-3485-2e65-7f89-bc86f6b60604","koreId":"KORE-TXN-309AB37D-8D37","uetr":"DB3B375D5D3340C485CBA103D71A63DB","startedAt":"2026-10-09T18:40:08.7915651Z","completedAt":"2026-10-09T18:40:22.2085647Z","success":true,"errorMessage":null,"lickVariantsEnabled":["LICK_STANDARD","LICK_ENHANCED","LICK_SOVEREIGN","LICK_CELESTIAL","LICK_QUANTUM","LICK_OMEGA","LICK_ULTRA","LICK_INFIN
+qgm_cross_integration http:200 t:50.459543
+{"success":true,"operation":"cross-integration/sync","correlationId":"FLEET-SOV-202610091840229701","targets":["KoreNet","KoreID","KorePassport","KoreRouter","KoreOracle","KoreNext","KoreNow","KorePulse","KoreValues","KoreISO","KoreHQ","OneKore","KoreExchange","KoreDex","CryptoHost","FlashLoan","KoreChain","E2E","LIFE","LifeBridge","KoreOrchestrator","OmniView","Symbolic","Quest","WorldExpert","Ap
+ull_broadcast_settlement 

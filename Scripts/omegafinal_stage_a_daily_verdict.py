@@ -12,11 +12,11 @@ Compare is structural only — vault_id + currency. Balance is excluded per
 the cutover spec (source balance is live; openingBalance is a snapshot).
 
 Read-only against both stores. Mirror reads go through the authorized
-internal endpoint (no SQL driver needed here); PG is read with psycopg2
-over KORENET_PG_CONNECTION_STRING (SELECT only).
+internal endpoint (no SQL driver needed for that leg); the source is read
+with pyodbc over KORENET_SQL_CONNECTION_STRING (SELECT only).
 
 Runs as a daily CronJob in korenet-copilot (executor image has python +
-psycopg2). Same-day re-runs overwrite that day's entry (idempotent).
+pyodbc). Same-day re-runs overwrite that day's entry (idempotent).
 """
 
 from __future__ import annotations
@@ -62,11 +62,17 @@ def main() -> int:
     correlation_id = f"STAGEA-{uuid.uuid4().hex[:12].upper()}"
     today = datetime.now(timezone.utc).date().isoformat()
 
-    import psycopg2
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
-    pg = psycopg2.connect(os.environ["KORENET_PG_CONNECTION_STRING"])
+    pg = _sql_connect(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     cur = pg.cursor()
-    cur.execute('SELECT "Id", "Currency" FROM public."Vaults"')
+    cur.execute('SELECT "Id", "Currency" FROM dbo."Vaults"')
     source = {str(r[0]): r[1] for r in cur.fetchall()}
     pg.close()
 

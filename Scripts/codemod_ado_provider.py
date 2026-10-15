@@ -17,6 +17,9 @@ missing -> "null" emitted and file flagged in the report for manual review.
 Manual-review flags: NpgsqlDataSource, NpgsqlParameter, NpgsqlConnectionStringBuilder,
 conn.Open() sync opens on non-async sites are left as-is (DbConnection.Open exists).
 """
+
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 import csv
 import re
 import sys

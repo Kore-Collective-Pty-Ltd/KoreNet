@@ -141,14 +141,14 @@
   }
  },
  "burnPolicy": {
-  "mintRatioAgainstBurn": "0.5:1",
-  "enforcement": "CONFIRMED: contract-enforced in MonetaryLayerV2 - 0.5:1 encoded in code, not operational policy",
+  "mintRatioAgainstBurn": "1:1",
+  "enforcement": "CONFIRMED: contract-enforced in MonetaryLayerV2 - burnCreditBps=10000 encoded in code, not operational policy. Supply-neutral: burns fully recredit M0 reserves; deflation requires POLICY_ADMIN lowering the ratio (hard cap prevents >1:1).",
   "ceremonyM1Burn": {
    "amountTokens": 7,
    "amountBaseUnits": "7000000",
    "destination": "0x000000000000000000000000000000000000dEaD",
    "confirmed": true,
-   "notes": "Symbolic burn in Block 07 window [7,14]; contract-enforced 0.5:1 re-mint = 3.5 KUSDv2 as first demonstration. CSRB vault provision recorded in evidence pack as the burn's consequence.",
+   "notes": "Symbolic burn in Block 07 window [7,14]; contract-enforced 1:1 recredit = 7 KUSDv2-equivalent restored to M0 reserves — demonstrates supply-neutral recycling (velocity-primary M1 design, owner ruling 2026-10-11). CSRB vault provision recorded in evidence pack as the burn's consequence.",
    "vaultProvision": {
     "beneficiary": "KoreSovereign DAO Co-Operative",
     "scope": "KORESOCIETY_ALLOCATION",
@@ -201,6 +201,6 @@
  "replaces": {
   "chain": "production-alpha rpc.korenet.cloud chainId 7777",
   "totalSupplyBaseUnits": "2000001005019999000000",
-  "note": "Old chain had 2.0Q at precompile 0x7 + ~1.005B circulating = 2.00000100502Q. New chain implements intended 2.5Q issuance."
+  "note": "Old chain had 2.0Q at precompile 0x7 + ~1.005B circulating = 2.00000100502Q. New chain implements owner-confirmed 5Q issuance."
  }
 }

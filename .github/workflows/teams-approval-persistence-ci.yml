@@ -22,36 +22,53 @@ on:
 permissions:
   contents: read
 
+env:
+  SQL_TEST_PASSWORD: 'CI-Test-Passw0rd!2026'
+
 jobs:
   persistence:
     runs-on: [self-hosted, linux, x64]
     timeout-minutes: 20
     services:
-      postgres:
-        image: postgres:16-alpine
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
         env:
-          POSTGRES_DB: teams_approval_test
-          POSTGRES_HOST_AUTH_METHOD: trust
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: ${{ env.SQL_TEST_PASSWORD }}
         options: >-
-          --publish 127.0.0.1::5432
-          --health-cmd pg_isready
-          --health-interval 5s
+          --publish 127.0.0.1::1433
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -C -N -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1'"
+          --health-interval 10s
           --health-timeout 5s
-          --health-retries 12
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Run Teams tests with PostgreSQL
+      - name: Provision disposable SQL Server test database
         shell: bash
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
+          endpoint="$(docker port "$SQL_CONTAINER" 1433/tcp)"
           test "${endpoint%:*}" = "127.0.0.1"
-          export TEAMS_APPROVAL_TEST_CONNECTION="Host=127.0.0.1;Port=${endpoint##*:};Database=teams_approval_test;Username=postgres;SSL Mode=Disable;Timeout=5"
+          echo "SQL_TEST_PORT=${endpoint##*:}" >> "$GITHUB_ENV"
+          SQLCMD=""
+          for tools in /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do
+            if docker exec "$SQL_CONTAINER" test -x "$tools"; then SQLCMD="$tools"; break; fi
+          done
+          test -n "$SQLCMD"
+          docker exec "$SQL_CONTAINER" "$SQLCMD" -S localhost -U sa -P "$SQL_TEST_PASSWORD" -C -N -b \
+            -Q "IF DB_ID('teams_approval_test') IS NULL CREATE DATABASE teams_approval_test" \
+            || docker exec "$SQL_CONTAINER" "$SQLCMD" -S localhost -U sa -P "$SQL_TEST_PASSWORD" -b \
+            -Q "IF DB_ID('teams_approval_test') IS NULL CREATE DATABASE teams_approval_test"
+      - name: Run Teams tests with SQL Server
+        shell: bash
+        run: |
+          set -euo pipefail
+          export TEAMS_APPROVAL_TEST_CONNECTION="Server=127.0.0.1,${SQL_TEST_PORT};Database=teams_approval_test;User Id=sa;Password=${SQL_TEST_PASSWORD};Encrypt=True;TrustServerCertificate=True;Connection Timeout=15"
           dotnet test KoreNet.Teams.Tests/KoreNet.Teams.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
       - name: Test delegated Teams bot bridge
         run: dotnet test MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj --nologo --logger trx --results-directory TestResults/teams-approval
@@ -60,15 +77,12 @@ jobs:
           node-version: '22'
       - name: Install executor test dependencies
         run: npm ci --prefix Tools/runbook-executor --ignore-scripts
-      - name: Verify release adapter with PostgreSQL
+      - name: Verify release adapter with SQL Server
         shell: bash
-        env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
-          test "${endpoint%:*}" = "127.0.0.1"
-          export TEAMS_RELEASE_TEST_PORT="${endpoint##*:}"
+          export TEAMS_RELEASE_TEST_PORT="${SQL_TEST_PORT}"
+          export TEAMS_RELEASE_TEST_PASSWORD="${SQL_TEST_PASSWORD}"
           node Tools/runbook-executor/node_modules/jest/bin/jest.js --config Tools/runbook-executor/jest.config.js --runInBand --runTestsByPath Tools/runbook-executor/src/teamsR1ReviewReleaseRunbook.test.ts
       - uses: actions/upload-artifact@v4
         if: always()

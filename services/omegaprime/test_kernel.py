@@ -20,7 +20,7 @@ import app as app_module
 import models
 import store as storemod
 from kernel import LeaseLost, PrimeKernel
-from worker import HANDLERS, WorkContext
+from worker import HANDLERS, WorkContext, Worker, h_echo
 from registry import MissionRegistry
 
 client = TestClient(app_module.app)
@@ -163,6 +163,49 @@ def test_worker_registration_and_heartbeat():
     assert r.status_code == 200
     workers = client.get("/api/v1/kernel/workers").json()["workers"]
     assert any(w["workerId"] == "wk-1" for w in workers)
+
+
+@pytest.mark.parametrize("max_attempts", [1, 5])
+def test_running_worker_recovers_lease_expiring_after_startup(
+        work, monkeypatch, max_attempts):
+    mid, work_type = work
+    item = _acquire("crashed-worker", work_type)
+    work_item_id = item["workItemId"]
+    _store.work_items[work_item_id]["maxAttempts"] = max_attempts
+    monkeypatch.setattr(storemod, "get_store", lambda: _store)
+    monkeypatch.setitem(HANDLERS, work_type, h_echo)
+    worker = Worker("recovery-worker", [work_type], 60, 0)
+    acquire = worker.kernel.acquire
+    polls = []
+
+    def acquire_and_expire(worker_id, work_types, lease_seconds):
+        acquired = acquire(worker_id, work_types, lease_seconds)
+        polls.append(acquired)
+        if len(polls) == 1:
+            _store.work_items[work_item_id]["leaseExpiresAt"] = (
+                datetime.now(timezone.utc) - timedelta(seconds=1)).isoformat()
+        else:
+            worker.request_stop()
+        return acquired
+
+    monkeypatch.setattr(worker.kernel, "acquire", acquire_and_expire)
+    worker.run()
+
+    recovered = _store.get_work_item(work_item_id)
+    if max_attempts == 1:
+        assert recovered["status"] == "DEAD_LETTERED"
+        assert recovered["attempts"] == 1
+        assert recovered["fencingToken"] == item["fencingToken"]
+        dead_letters = [entry for entry in _store.list_dead_letters()
+                        if entry["workItemId"] == work_item_id]
+        assert len(dead_letters) == 1
+        assert dead_letters[0]["reason"] == "LEASE_EXPIRED_MAX_ATTEMPTS"
+        return
+    assert recovered["status"] == "COMPLETED"
+    assert recovered["leaseOwner"] == "recovery-worker"
+    assert recovered["fencingToken"] == item["fencingToken"] + 1
+    assert recovered["attempts"] == 2
+    assert recovered["missionId"] == mid
 
 
 def test_sleep_handler_resumes_from_checkpoint(work):

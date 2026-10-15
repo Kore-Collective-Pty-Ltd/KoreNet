@@ -52,8 +52,6 @@ internal static class SettlementTruthProductionGuard
             Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
             Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
             Environment.GetEnvironmentVariable("SQLSERVER_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING"),
-            Environment.GetEnvironmentVariable("POSTGRES_URL")
         };
 
         foreach (var candidate in candidates)
@@ -61,7 +59,7 @@ internal static class SettlementTruthProductionGuard
             if (IsLocalBackend(candidate))
             {
                 throw new InvalidOperationException(
-                    $"{serviceName} cannot run with local Redis, Postgres, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
+                    $"{serviceName} cannot run with local Redis, SQL, or RabbitMQ endpoints in production. Found local backend configuration: {candidate}");
             }
         }
     }

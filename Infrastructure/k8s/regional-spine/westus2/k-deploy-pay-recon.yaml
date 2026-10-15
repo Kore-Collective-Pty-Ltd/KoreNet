@@ -41,7 +41,7 @@ spec:
             secretKeyRef:
               key: UNIVERSAL_LICK_HMAC_KEY
               name: korenet-secrets
-        - name: DATABASE_URL
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               key: database-connection-string
@@ -295,15 +295,15 @@ spec:
             secretKeyRef:
               key: database-connection-string
               name: korenet-secrets
-        - name: ConnectionStrings__PostgresConnection
+        - name: ConnectionStrings__FabricSqlDb
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
-        - name: POSTGRES_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
-              key: postgres-connection-string
+              key: sql-connection-string
               name: korenet-secrets
         - name: ENCRYPTION_KEY
           valueFrom:

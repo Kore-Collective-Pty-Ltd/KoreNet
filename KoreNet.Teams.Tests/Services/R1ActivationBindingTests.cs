@@ -76,14 +76,14 @@ public sealed class R1ActivationBindingTests
     }
 
     [Theory]
-    [InlineData("korenet_fabric", "VerifyFull", true)]
-    [InlineData("wrong_database", "VerifyFull", false)]
-    [InlineData("korenet_fabric", "Require", false)]
-    public void PersistenceRequiresApprovedDatabaseAndVerifiedTls(string database, string ssl, bool valid)
+    [InlineData("korenet_fabric", "True", true)]
+    [InlineData("wrong_database", "True", false)]
+    [InlineData("korenet_fabric", "False", false)]
+    public void PersistenceRequiresApprovedDatabaseAndVerifiedTls(string database, string encrypt, bool valid)
     {
-        var connection = $"Host=database.example.invalid;Database={database};Username=test;SSL Mode={ssl}";
-        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "postgres");
-        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "postgres"));
+        var connection = $"Server=database.example.invalid;Database={database};User Id=test;Password=x;Encrypt={encrypt};TrustServerCertificate=False";
+        if (valid) TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver");
+        else Assert.Throws<InvalidOperationException>(() => TeamsApprovalDatabaseTarget.Validate(connection, "korenet_fabric", "sqlserver"));
     }
 
     [Fact]
