@@ -48,53 +48,7 @@ def _sql_database_name() -> str:
     return sync_ledger_database_name()
 
 
-class _AsyncSqlConn:
-    """Asyncpg-shaped async facade over a pyodbc connection.
-
-    Methods run in a worker thread via ``asyncio.to_thread``; ``fetch`` and
-    ``fetchrow`` return plain dicts keyed by column name.
-    """
-
-    def __init__(self, conn) -> None:
-        self._conn = conn
-
-    async def execute(self, sql: str, *params):
-        import asyncio
-
-        return await asyncio.to_thread(self._execute_sync, sql, params)
-
-    def _execute_sync(self, sql: str, params):
-        cur = self._conn.cursor()
-        try:
-            cur.execute(sql, *params)
-            self._conn.commit()
-            return cur.rowcount
-        except Exception:
-            self._conn.rollback()
-            raise
-
-    async def fetch(self, sql: str, *params):
-        import asyncio
-
-        return await asyncio.to_thread(self._fetch_sync, sql, params)
-
-    def _fetch_sync(self, sql: str, params):
-        cur = self._conn.cursor()
-        cur.execute(sql, *params)
-        cols = [c[0] for c in cur.description] if cur.description else []
-        return [dict(zip(cols, row)) for row in cur.fetchall()]
-
-    async def fetchrow(self, sql: str, *params):
-        rows = await self.fetch(sql, *params)
-        return rows[0] if rows else None
-
-    async def close(self):
-        import asyncio
-
-        await asyncio.to_thread(self._conn.close)
-
-
-async def _sql_connect() -> _AsyncSqlConn:
+async def _sql_connect():
     from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
 
     raw = _sql_connection_string()
@@ -103,12 +57,12 @@ async def _sql_connect() -> _AsyncSqlConn:
             "no SQL connection string configured (set "
             "KORENET_SQL_CONNECTION_STRING or SQL_CONNECTION_STRING)"
         )
-    conn = await sql_connect(
+    # sql_connect already returns the async wrapper; do not wrap it again.
+    return await sql_connect(
         raw,
         database=_sql_database_name(),
         timeout=60.0,
     )
-    return _AsyncSqlConn(conn)
 
 
 def _failover_path(kind: str, key: str) -> Path:
