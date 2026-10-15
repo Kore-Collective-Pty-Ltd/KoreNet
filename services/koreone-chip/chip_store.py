@@ -1,24 +1,37 @@
-"""KoreOne chip event store, repository & event publishing.
-
-Same substrate as korecard-issuing and the other sovereign-stack verticals:
-in-memory by default; PostgreSQL ``chip_events`` when KORENET_PG_CONNECTION_STRING
-is present. Optimistic concurrency on version. Every event is published to Service
-Bus (best-effort, default topic ``korenet-card-events`` so chip events fan into the
-existing card event stream) and always logged as a canonical envelope on stdout
-(NO_EVENT_NO_ACTION). Errors route to the mapped ``korenet-*-errors`` topics.
-"""
+"""KoreOne chip event store, repository & event publishing."""
 
 from __future__ import annotations
 
 import json
 import logging
 import os
+import struct
 import sys
 import threading
+from contextlib import closing
 from datetime import datetime, timezone
-from typing import Callable, Dict, List, Optional, TypeVar
+from typing import Callable, Dict, List, Optional, Type, TypeVar
 
-from chip_domain import ChipError, DomainEvent
+from chip_domain import (
+    AccessControlSet,
+    AppletBlocked,
+    AppletInstalled,
+    AppletPersonalized,
+    AppletUnblocked,
+    ChipActivated,
+    ChipAttested,
+    ChipError,
+    ChipProvisioned,
+    ChipResumed,
+    ChipRevoked,
+    ChipSuspended,
+    ChipTerminated,
+    DomainEvent,
+    EsimProfileDisabled,
+    EsimProfileEnabled,
+    PaymentKeyBound,
+    SecurityDomainAdded,
+)
 
 _log = logging.getLogger("koreone-chip")
 if not _log.handlers:
@@ -26,50 +39,127 @@ if not _log.handlers:
 
 SERVICE = "koreone-chip"
 T = TypeVar("T")
-
-# .NET/semicolon connection-string key -> libpq conninfo key. The shared
-# korenet-secrets DSN is stored in .NET format (Host=;Database=;Username=;...),
-# which psycopg3 cannot parse. libpq URIs (postgres://) pass through unchanged.
-_NET_TO_LIBPQ = {
-    "host": "host", "server": "host", "data source": "host",
-    "port": "port",
-    "database": "dbname", "initial catalog": "dbname",
-    "username": "user", "user id": "user", "userid": "user", "uid": "user", "user": "user",
-    "password": "password", "pwd": "password",
-    "ssl mode": "sslmode", "sslmode": "sslmode",
+_TOKEN_SCOPE = "https://database.windows.net/.default"
+_ACCESS_TOKEN_ATTR = 1256
+_EVENT_TYPES: Dict[str, Type[DomainEvent]] = {
+    cls(
+        aggregate_id="",
+        correlation_id="",
+    ).event_type: cls
+    for cls in (
+        AccessControlSet,
+        AppletBlocked,
+        AppletInstalled,
+        AppletPersonalized,
+        AppletUnblocked,
+        ChipActivated,
+        ChipAttested,
+        ChipProvisioned,
+        ChipResumed,
+        ChipRevoked,
+        ChipSuspended,
+        ChipTerminated,
+        EsimProfileDisabled,
+        EsimProfileEnabled,
+        PaymentKeyBound,
+        SecurityDomainAdded,
+    )
 }
 
 
-def normalize_dsn(dsn: str) -> str:
-    """Return a psycopg-compatible conninfo string.
+def resolve_dsn() -> str:
+    return (
+        os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip()
+        or os.getenv("SQL_CONNECTION_STRING", "").strip()
+    )
 
-    Passes libpq URIs (postgres://, postgresql://) through unchanged; converts a
-    .NET/semicolon connection string into libpq keyword/value form. Fail-closed:
-    an unrecognised/empty DSN is returned unchanged for psycopg to reject loudly.
-    """
-    s = (dsn or "").strip()
-    if not s or s.lower().startswith(("postgres://", "postgresql://")):
-        return s
-    if ";" not in s and "=" in s and s.split("=", 1)[0].strip().lower() in ("host", "dbname"):
-        return s  # already libpq keyword/value form
-    if ";" not in s:
-        return s  # not a .NET string; let psycopg decide
-    parts: Dict[str, str] = {}
-    for seg in s.split(";"):
-        seg = seg.strip()
-        if not seg or "=" not in seg:
+
+def normalize_dsn(dsn: str) -> str:
+    """Enforce encrypted ODBC Driver 18 DSN and Workload Identity authentication."""
+    if not dsn.strip():
+        raise ValueError("SQL Server ODBC connection string is required")
+
+    values: Dict[str, tuple[str, str]] = {}
+    for segment in dsn.split(";"):
+        if not segment.strip():
             continue
-        raw_key, val = seg.split("=", 1)
-        libpq_key = _NET_TO_LIBPQ.get(raw_key.strip().lower())
-        if not libpq_key:
+        if "=" not in segment:
+            raise ValueError("SQL Server connection string contains an invalid segment")
+        key, value = segment.split("=", 1)
+        normalized_key = key.strip().lower()
+        value = value.strip()
+        if normalized_key in {
+            "uid",
+            "user id",
+            "userid",
+            "username",
+            "pwd",
+            "password",
+        }:
+            raise ValueError("SQL Server credentials must use Workload Identity")
+        if normalized_key in {"encrypt", "encryption"} and value.lower() in {
+            "no",
+            "false",
+            "0",
+            "optional",
+        }:
+            raise ValueError("SQL Server encryption cannot be disabled")
+        if normalized_key == "trustservercertificate" and value.lower() in {
+            "yes",
+            "true",
+            "1",
+        }:
+            raise ValueError("SQL Server certificate validation cannot be disabled")
+        values[normalized_key] = (key.strip(), value)
+
+    server = values.get("server") or values.get("data source") or values.get("address")
+    database = values.get("database") or values.get("initial catalog")
+    if not server or not server[1]:
+        raise ValueError("SQL Server connection string must specify a server")
+    if not database or not database[1]:
+        raise ValueError("SQL Server connection string must specify a database")
+
+    output: List[str] = []
+    has_driver = False
+    for normalized_key, (key, value) in values.items():
+        if normalized_key in {
+            "authentication",
+            "encrypt",
+            "encryption",
+            "trustservercertificate",
+        }:
             continue
-        val = val.strip()
-        if libpq_key == "sslmode":
-            val = val.lower()
-        parts[libpq_key] = val
-    if not parts.get("host") or not parts.get("dbname"):
-        return s  # not enough to build a DSN; return as-is so psycopg errors clearly
-    return " ".join(f"{k}={v}" for k, v in parts.items())
+        if normalized_key == "driver":
+            if value.strip("{}").lower() != "odbc driver 18 for sql server":
+                raise ValueError("KoreOne Chip requires ODBC Driver 18 for SQL Server")
+            output.append("Driver={ODBC Driver 18 for SQL Server}")
+            has_driver = True
+        else:
+            output.append(f"{key}={value}")
+
+    if not has_driver:
+        output.insert(0, "Driver={ODBC Driver 18 for SQL Server}")
+    output.extend(("Encrypt=yes", "TrustServerCertificate=no"))
+    return ";".join(output)
+
+
+def _connect(dsn: str, timeout: int = 10):
+    import pyodbc
+    from azure.identity import DefaultAzureCredential
+
+    token = DefaultAzureCredential().get_token(_TOKEN_SCOPE).token
+    token_bytes = token.encode("utf-16-le")
+    token_attributes = {
+        _ACCESS_TOKEN_ATTR: struct.pack(
+            f"<I{len(token_bytes)}s", len(token_bytes), token_bytes
+        )
+    }
+    return pyodbc.connect(
+        normalize_dsn(dsn),
+        timeout=timeout,
+        autocommit=False,
+        attrs_before=token_attributes,
+    )
 
 
 class ConcurrencyError(ChipError):
@@ -80,73 +170,195 @@ class EventStore:
     def __init__(self) -> None:
         self._lock = threading.RLock()
         self._streams: Dict[str, List[DomainEvent]] = {}
-        raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
-        self._pg_dsn = normalize_dsn(raw) or None
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
+        self._dsn = resolve_dsn()
+        self._require_persistence = (
+            os.getenv("KORECHIP_REQUIRE_PERSISTENCE", "").strip().lower() == "true"
+        )
+        if not self._dsn and self._require_persistence:
+            raise RuntimeError(
+                "KoreOne Chip requires SQL persistence but no SQL connection string is configured"
+            )
+        self._sql_ready = False
+        if self._dsn:
+            try:
+                self._validate_schema()
+            except Exception as exc:
+                emit_error(
+                    "infrastructure",
+                    "SQL_INIT_FAILED",
+                    type(exc).__name__,
+                    correlation_id="startup",
+                    severity="CRITICAL",
+                )
+                raise RuntimeError(
+                    "KoreOne Chip SQL persistence initialization failed"
+                ) from exc
+            self._sql_ready = True
 
-    def _init_pg(self) -> None:
-        try:
-            import psycopg  # type: ignore
+    @property
+    def backend(self) -> str:
+        return "sqlserver" if self._sql_ready else "memory"
 
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute(
-                    """CREATE TABLE IF NOT EXISTS chip_events (
-                           aggregate_id TEXT NOT NULL, version INTEGER NOT NULL,
-                           event_id TEXT NOT NULL, event_type TEXT NOT NULL,
-                           correlation_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL,
-                           envelope JSONB NOT NULL,
-                           PRIMARY KEY (aggregate_id, version))""")
-                conn.commit()
-            self._pg_ready = True
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup")
+    @property
+    def persistent(self) -> bool:
+        return self._sql_ready
 
-    def append(self, aggregate_id: str, expected_version: int,
-               events: List[DomainEvent]) -> None:
+    @property
+    def persistence_required(self) -> bool:
+        return self._require_persistence
+
+    def _validate_schema(self) -> None:
+        with closing(_connect(self._dsn)) as connection:
+            row = (
+                connection.cursor()
+                .execute("SELECT OBJECT_ID(N'dbo.chip_events', N'U')")
+                .fetchone()
+            )
+            if row is None or row[0] is None:
+                raise RuntimeError("KoreOne Chip SQL schema migration V001 is required")
+
+    def append(
+        self, aggregate_id: str, expected_version: int, events: List[DomainEvent]
+    ) -> None:
         if not events:
             return
+        if expected_version < 0 or any(
+            event.aggregate_id != aggregate_id for event in events
+        ):
+            raise ValueError("Event stream aggregate and expected version are invalid")
         with self._lock:
+            if self._sql_ready:
+                self._append_sql(aggregate_id, expected_version, events)
+                return
             stream = self._streams.setdefault(aggregate_id, [])
             if len(stream) != expected_version:
                 raise ConcurrencyError(
                     f"stale version for {aggregate_id}: expected {expected_version}, "
-                    f"store has {len(stream)}")
+                    f"store has {len(stream)}"
+                )
             stream.extend(events)
-            if self._pg_ready:
-                self._persist_pg(aggregate_id, expected_version, events)
+
+    def _append_sql(
+        self, aggregate_id: str, expected_version: int, events: List[DomainEvent]
+    ) -> None:
+        try:
+            with closing(_connect(self._dsn)) as connection:
+                cursor = connection.cursor()
+                row = cursor.execute(
+                    "SELECT TOP (1) version FROM dbo.chip_events "
+                    "WITH (UPDLOCK, HOLDLOCK) WHERE aggregate_id=? ORDER BY version DESC",
+                    aggregate_id,
+                ).fetchone()
+                current_version = int(row[0]) if row else 0
+                if current_version != expected_version:
+                    raise ConcurrencyError(
+                        f"stale version for {aggregate_id}: expected {expected_version}, "
+                        f"store has {current_version}"
+                    )
+                for offset, event in enumerate(events, start=1):
+                    cursor.execute(
+                        "INSERT INTO dbo.chip_events "
+                        "(aggregate_id, version, event_id, event_type, correlation_id, "
+                        "occurred_at, envelope) VALUES (?,?,?,?,?,?,?)",
+                        aggregate_id,
+                        expected_version + offset,
+                        event.event_id,
+                        event.event_type,
+                        event.correlation_id,
+                        event.occurred_at,
+                        json.dumps(
+                            event.envelope(), separators=(",", ":"), sort_keys=True
+                        ),
+                    )
+                connection.commit()
+        except ConcurrencyError:
+            raise
+        except Exception as exc:
+            correlation_id = events[0].correlation_id
+            emit_error(
+                "infrastructure",
+                "SQL_APPEND_FAILED",
+                type(exc).__name__,
+                correlation_id=correlation_id,
+                severity="CRITICAL",
+            )
+            raise RuntimeError(
+                "KoreOne Chip SQL append failed; event was not accepted"
+            ) from exc
 
     def load(self, aggregate_id: str) -> List[DomainEvent]:
-        with self._lock:
-            return list(self._streams.get(aggregate_id, []))
+        if not self._sql_ready:
+            with self._lock:
+                return list(self._streams.get(aggregate_id, []))
+        try:
+            with closing(_connect(self._dsn)) as connection:
+                rows = (
+                    connection.cursor()
+                    .execute(
+                        "SELECT envelope FROM dbo.chip_events WHERE aggregate_id=? ORDER BY version",
+                        aggregate_id,
+                    )
+                    .fetchall()
+                )
+            return [_event_from_envelope(row[0]) for row in rows]
+        except Exception as exc:
+            emit_error(
+                "infrastructure",
+                "SQL_LOAD_FAILED",
+                type(exc).__name__,
+                correlation_id="read",
+                severity="CRITICAL",
+            )
+            raise RuntimeError("KoreOne Chip SQL load failed") from exc
 
     def all_ids(self) -> List[str]:
-        with self._lock:
-            return list(self._streams.keys())
-
-    def _persist_pg(self, aggregate_id: str, base_version: int,
-                    events: List[DomainEvent]) -> None:
+        if not self._sql_ready:
+            with self._lock:
+                return list(self._streams.keys())
         try:
-            import psycopg  # type: ignore
+            with closing(_connect(self._dsn)) as connection:
+                rows = (
+                    connection.cursor()
+                    .execute(
+                        "SELECT DISTINCT aggregate_id FROM dbo.chip_events ORDER BY aggregate_id"
+                    )
+                    .fetchall()
+                )
+            return [str(row[0]) for row in rows]
+        except Exception as exc:
+            emit_error(
+                "infrastructure",
+                "SQL_LIST_FAILED",
+                type(exc).__name__,
+                correlation_id="read",
+                severity="CRITICAL",
+            )
+            raise RuntimeError("KoreOne Chip SQL list failed") from exc
 
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                for i, evt in enumerate(events):
-                    conn.execute(
-                        """INSERT INTO chip_events (aggregate_id, version, event_id,
-                               event_type, correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                        (aggregate_id, base_version + i + 1, evt.event_id, evt.event_type,
-                         evt.correlation_id, evt.occurred_at, json.dumps(evt.envelope())))
-                conn.commit()
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_APPEND_FAILED", str(exc),
-                       correlation_id=events[0].correlation_id)
+
+def _event_from_envelope(serialized: str) -> DomainEvent:
+    envelope = json.loads(serialized)
+    event_type = envelope["eventType"]
+    event_class = _EVENT_TYPES.get(event_type)
+    if event_class is None:
+        raise ValueError(f"unsupported KoreOne Chip event type: {event_type}")
+    occurred_at = datetime.fromisoformat(envelope["occurredAt"])
+    return event_class(
+        aggregate_id=envelope["aggregateId"],
+        correlation_id=envelope["correlationId"],
+        event_id=envelope["eventId"],
+        occurred_at=occurred_at,
+        **envelope.get("payload", {}),
+    )
 
 
 class Repository:
-    def __init__(self, store: EventStore, publisher: "EventPublisher",
-                 rehydrate: Callable[[str, List[DomainEvent]], T]) -> None:
+    def __init__(
+        self,
+        store: EventStore,
+        publisher: "EventPublisher",
+        rehydrate: Callable[[str, List[DomainEvent]], T],
+    ) -> None:
         self._store = store
         self._publisher = publisher
         self._rehydrate = rehydrate
@@ -165,17 +377,18 @@ class Repository:
 
     def save_new(self, aggregate_id: str, events: List[DomainEvent]) -> None:
         self._store.append(aggregate_id, 0, events)
-        for e in events:
-            self._publisher.publish(e)
+        for event in events:
+            self._publisher.publish(event)
 
-    def append(self, aggregate_id: str, new_events: List[DomainEvent],
-               expected_version: int) -> None:
+    def append(
+        self, aggregate_id: str, new_events: List[DomainEvent], expected_version: int
+    ) -> None:
         self._store.append(aggregate_id, expected_version, new_events)
-        for e in new_events:
-            self._publisher.publish(e)
+        for event in new_events:
+            self._publisher.publish(event)
 
     def audit_trail(self, aggregate_id: str) -> List[Dict]:
-        return [e.envelope() for e in self._store.load(aggregate_id)]
+        return [event.envelope() for event in self._store.load(aggregate_id)]
 
 
 class EventPublisher:
@@ -194,34 +407,67 @@ class EventPublisher:
             client = ServiceBusClient(self._sb_fqdn, DefaultAzureCredential())
             self._sender = client.get_topic_sender(topic_name=self._topic)
         except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "BUS_INIT_FAILED", str(exc), correlation_id="startup")
+            emit_error(
+                "infrastructure", "BUS_INIT_FAILED", str(exc), correlation_id="startup"
+            )
 
     def publish(self, event: DomainEvent) -> None:
-        env = event.envelope()
-        _log.info(json.dumps({"korenet_event": env, "service": SERVICE}))
+        envelope = event.envelope()
+        _log.info(json.dumps({"korenet_event": envelope, "service": SERVICE}))
         if self._sender is not None:
             try:
                 from azure.servicebus import ServiceBusMessage
 
-                self._sender.send_messages(ServiceBusMessage(
-                    json.dumps(env), content_type="application/json",
-                    correlation_id=event.correlation_id))
+                self._sender.send_messages(
+                    ServiceBusMessage(
+                        json.dumps(envelope),
+                        content_type="application/json",
+                        correlation_id=event.correlation_id,
+                    )
+                )
             except Exception as exc:  # pragma: no cover - infra dependent
-                emit_error("infrastructure", "BUS_PUBLISH_FAILED", str(exc),
-                           correlation_id=event.correlation_id)
+                emit_error(
+                    "infrastructure",
+                    "BUS_PUBLISH_FAILED",
+                    str(exc),
+                    correlation_id=event.correlation_id,
+                )
 
 
 _ERROR_TOPICS = {
-    "payment": "korenet-payment-errors", "settlement": "korenet-settlement-errors",
-    "compliance": "korenet-compliance-errors", "infrastructure": "korenet-infrastructure-errors",
+    "payment": "korenet-payment-errors",
+    "settlement": "korenet-settlement-errors",
+    "compliance": "korenet-compliance-errors",
+    "infrastructure": "korenet-infrastructure-errors",
     "vault": "korenet-vault-errors",
 }
 
 
-def emit_error(category: str, code: str, message: str, *, correlation_id: str,
-               severity: str = "HIGH") -> None:
-    _log.error(json.dumps({"korenet_error": {
-        "correlationId": correlation_id, "severity": severity,
-        "topic": _ERROR_TOPICS.get(category, "korenet-infrastructure-errors"),
-        "source": SERVICE, "timestamp": datetime.now(timezone.utc).isoformat(),
-        "error": {"code": code, "message": message, "category": category}}}))
+def emit_error(
+    category: str,
+    code: str,
+    message: str,
+    *,
+    correlation_id: str,
+    severity: str = "HIGH",
+) -> None:
+    _log.error(
+        json.dumps(
+            {
+                "korenet_error": {
+                    "correlationId": correlation_id,
+                    "severity": severity,
+                    "topic": _ERROR_TOPICS.get(
+                        category, "korenet-infrastructure-errors"
+                    ),
+                    "source": SERVICE,
+                    "timestamp": datetime.now(timezone.utc).isoformat(),
+                    "error": {
+                        "code": code,
+                        "message": message,
+                        "category": category,
+                    },
+                }
+            }
+        )
+    )

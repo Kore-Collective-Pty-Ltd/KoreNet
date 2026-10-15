@@ -183,7 +183,7 @@ def test_ledger_ci_runs_both_suites_without_suppressing_failures():
     assert job["runs-on"] == ["self-hosted", "linux", "x64"]
     assert job["permissions"] == {"contents": "read"}
     assert job["env"] == {
-        "KORENET_PG_CONNECTION_STRING": "",
+        "KORENET_SQL_CONNECTION_STRING": "",
         "SERVICE_BUS_NAMESPACE_FQDN": "",
     }
     assert job["defaults"]["run"]["working-directory"] == "services/korebank-ledger"
