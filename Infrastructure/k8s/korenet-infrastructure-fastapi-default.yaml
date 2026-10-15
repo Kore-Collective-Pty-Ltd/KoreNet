@@ -32,6 +32,22 @@ metadata:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
 ---
+# Workload-identity SA mapped to korenet-fastapi-uami (client
+# 5db5cd27-8b50-47f1-a4d8-50865a0d6016) via federated credential
+# fc-korenet-infra-fastapi-wi. This identity holds the KoreNetProd SQL
+# grants; the legacy SA above federates to the node identity
+# (akskoreneet-agentpool) which carries CONNECT only.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-infra-fastapi-wi
+  namespace: default
+  annotations:
+    azure.workload.identity/client-id: 5db5cd27-8b50-47f1-a4d8-50865a0d6016
+  labels:
+    app: korenet-infrastructure-fastapi
+    azure.workload.identity/use: "true"
+---
 apiVersion: v1
 kind: Service
 metadata:
