@@ -449,21 +449,59 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
                 ? request.RawMessage
                 : BuildMt199Notice(request);
 
+            // Dispatch-channel envelope: JSON carrying the staged notice's
+            // fields plus the verbatim raw MT199 body. The estate's dispatch
+            // surface (POST /api/v1/swift/mt199/dispatch) is LICK-gated with
+            // HMAC-SHA256 over "{ts}.{rawBody}" using X-KoreNet-LICK-* headers.
+            var envelope = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                messageType = "MT199",
+                messageId = request.Reference20,
+                relatedReference = request.RelatedReference21,
+                senderBic = request.SenderBic,
+                receiverBic = request.ReceiverBic,
+                narrative = request.Narrative79,
+                uetr = request.Uetr,
+                koreId,
+                correlationId = corr,
+                stagedTransaction = true,
+                rawMessage = messageBody,
+                dispatchedAt = DateTime.UtcNow
+            });
+
             var client = _httpClientFactory.CreateClient("SwiftNet");
-            var content = new StringContent(messageBody, Encoding.UTF8, "text/plain");
-            content.Headers.Add("X-Message-Type", "MT199");
-            content.Headers.Add("X-Kore-Id", koreId);
-            content.Headers.Add("X-Sender-Bic", request.SenderBic);
-            content.Headers.Add("X-Receiver-Bic", request.ReceiverBic);
-            content.Headers.Add("X-Reference", request.Reference20);
-            content.Headers.Add("X-Non-Value-Bearing", "true");
+            var content = new StringContent(envelope, Encoding.UTF8, "application/json");
+            using var req = new HttpRequestMessage(HttpMethod.Post, endpoint) { Content = content };
+            req.Headers.TryAddWithoutValidation("X-Message-Type", "MT199");
+            req.Headers.TryAddWithoutValidation("X-Kore-Id", koreId);
+            req.Headers.TryAddWithoutValidation("X-Sender-Bic", request.SenderBic);
+            req.Headers.TryAddWithoutValidation("X-Receiver-Bic", request.ReceiverBic);
+            req.Headers.TryAddWithoutValidation("X-Reference", request.Reference20);
+            req.Headers.TryAddWithoutValidation("X-Non-Value-Bearing", "true");
             if (!string.IsNullOrWhiteSpace(request.Uetr))
-                content.Headers.Add("X-UETR", request.Uetr);
-            content.Headers.Add("X-LICK-Signature", request.LickSignature);
-            content.Headers.Add("X-LICK-Timestamp", request.LickTimestamp!.Value.ToString(System.Globalization.CultureInfo.InvariantCulture));
+                req.Headers.TryAddWithoutValidation("X-UETR", request.Uetr);
+
+            // Channel-level LICK auth for the dispatch endpoint contract
+            // (X-KoreNet-LICK-Signature = HMACSHA256("{ts}.{rawBody}") over
+            // the raw request bytes — must ride on REQUEST headers, custom
+            // X-* names are dropped from content headers by HttpClient).
+            var lickKey = Environment.GetEnvironmentVariable("SWIFT_NOTICE_LICK_KEY")
+                ?? _configuration["LICK:HMAC_KEY"]
+                ?? Environment.GetEnvironmentVariable("LICK_HMAC_KEY")
+                ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY")
+                ?? _configuration["LICK:HmacKey"];
+            if (!string.IsNullOrWhiteSpace(lickKey))
+            {
+                var chanTs = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture);
+                using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(lickKey));
+                var chanSig = Convert.ToHexString(
+                    hmac.ComputeHash(Encoding.UTF8.GetBytes(chanTs + "." + envelope))).ToLowerInvariant();
+                req.Headers.TryAddWithoutValidation("X-KoreNet-LICK-Signature", chanSig);
+                req.Headers.TryAddWithoutValidation("X-KoreNet-LICK-Timestamp", chanTs);
+            }
 
             _logger.LogInformation("Transmitting MT199 notice to SWIFT {Endpoint} ref={Ref}", endpoint, request.Reference20);
-            var response = await client.PostAsync(endpoint, content);
+            var response = await client.SendAsync(req);
             var body = await response.Content.ReadAsStringAsync();
             if (!response.IsSuccessStatusCode)
             {
@@ -598,7 +636,7 @@ public class SwiftNetGatewayService : ISwiftNetGatewayService
         try
         {
             using var doc = System.Text.Json.JsonDocument.Parse(body);
-            foreach (var key in new[] { "messageId", "MessageId", "messageID", "id" })
+            foreach (var key in new[] { "messageId", "MessageId", "messageID", "requestId", "RequestId", "id" })
             {
                 if (doc.RootElement.ValueKind == System.Text.Json.JsonValueKind.Object
                     && doc.RootElement.TryGetProperty(key, out var v)
