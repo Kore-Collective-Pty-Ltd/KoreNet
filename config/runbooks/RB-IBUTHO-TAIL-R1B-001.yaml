@@ -6,7 +6,7 @@ executedAt: "2026-10-14T19:56Z"
 executedBy: owner confirmation phrase + PNR Armed (golive-mcp corr d293a124-6764-4737-b927-7850040d0444)
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-IBUTHO-TAIL-R1B-001"
-ownerInstruction: "EXECUTE TAIL PENDING OWNER" (2026-10-14)
+ownerInstruction: '"EXECUTE TAIL PENDING OWNER" (2026-10-14)'
 script: Scripts/rb_ibutho_tail_r1b_samos_001.py
 parentRunbook: RB-ALLOC193-IBUTHO-SAMOS-001
 relatedEvidence: deployments/sovereign_evidence/IBUTHO-LEG2D-DUPLICATE-EVIDENCE-PACK.md
