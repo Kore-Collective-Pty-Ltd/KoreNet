@@ -109,8 +109,11 @@ def _load_register() -> dict:
                 merged[a["id"]] = dict(a)
 
     def _merge_layer(doc):
-        # Field-level amendments (amendsAllocation/field/value) and
-        # entry-level allocations — latest layer wins.
+        # Field-level amendments (amendsAllocation/field/value), entry-level
+        # allocations, and explicit removals — latest layer wins.
+        for rem in doc.get("removals", []):
+            rid = rem.get("id") if isinstance(rem, dict) else rem
+            merged.pop(rid, None)
         _merge(doc.get("amendments", []))
         _merge(doc.get("allocations", []) + doc.get("additions", []))
 
