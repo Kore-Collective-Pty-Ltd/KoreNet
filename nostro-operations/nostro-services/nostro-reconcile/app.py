@@ -382,10 +382,12 @@ class NostroReconciliationService:
             with self.db_conn.cursor() as cursor:
                 cursor.execute(
                     """
-                    INSERT INTO mirror_nostro_sync (region, processed_at, status)
-                    VALUES (%s, %s, %s)
+                    INSERT INTO mirror_nostro_sync
+                    (id, region, processed_at, status, created_at)
+                    SELECT ISNULL(MAX(id), 0) + 1, %s, %s, %s, %s
+                    FROM mirror_nostro_sync
                 """,
-                    (REGION, datetime.now(), "success"),
+                    (REGION, datetime.now(), "success", datetime.now()),
                 )
             self.db_conn.commit()
             logger.info("Updated sync status")
