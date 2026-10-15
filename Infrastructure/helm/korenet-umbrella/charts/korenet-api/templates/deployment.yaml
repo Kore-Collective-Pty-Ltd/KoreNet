@@ -698,6 +698,18 @@ spec:
                   name: {{ .Values.swiftGpi.secretName }}
                   key: {{ .Values.swiftGpi.apiKeySecretKey }}
                   optional: {{ .Values.swiftGpi.optional | default true }}
+            - name: SwiftGpi__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.swiftGpi.secretName }}
+                  key: {{ .Values.swiftGpi.apiSecretSecretKey | default "swift-gpi-api-secret" }}
+                  optional: true
+            - name: SWIFT_GPI_API_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.swiftGpi.secretName }}
+                  key: {{ .Values.swiftGpi.apiSecretSecretKey | default "swift-gpi-api-secret" }}
+                  optional: true
             {{- end }}
             - name: FnbApi__ClientId
               valueFrom:

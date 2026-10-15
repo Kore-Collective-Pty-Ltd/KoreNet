@@ -36,7 +36,7 @@ namespace Common.Fabric.Audit
 
             try
             {
-                await using var conn = KoreDb.CreateResolved(_connectionString);
+                await using var conn = KoreDb.Create(_connectionString);
                 await conn.OpenAsync();
                 await using var cmd = conn.Command(KoreDb.Sql(sql, null, "korenet_fabric"));
                 cmd.AddParam("@id", Guid.NewGuid().ToString());

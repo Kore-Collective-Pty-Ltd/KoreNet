@@ -164,6 +164,12 @@ spec:
                   name: korenet-secrets
                   key: swift-gpi-api-key
                   optional: true
+            - name: SwiftGpi__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: swift-gpi-api-secret
+                  optional: true
             - name: SwiftGpi__ApiUrl
               value: "https://api.swift.com/swift-apitracker-frontend/v1"
           volumeMounts:

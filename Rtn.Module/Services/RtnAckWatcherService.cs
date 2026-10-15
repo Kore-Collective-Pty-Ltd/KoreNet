@@ -85,6 +85,7 @@ namespace Rtn.Module.Services
         private readonly IMessageBus _bus;
         private readonly IAuditTrail _audit;
         private readonly ILogger<RtnAckWatcherService> _logger;
+        private readonly IConfiguration _configuration;
         private readonly string _connectionString;
         private readonly TimeSpan _interval;
         private readonly TimeSpan _sla;
@@ -103,6 +104,7 @@ namespace Rtn.Module.Services
             _bus = scope.ServiceProvider.GetRequiredService<IMessageBus>();
             _audit = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
             _logger = logger;
+            _configuration = configuration;
             _connectionString = KoreDb.ResolveConnectionString(configuration, "FabricDb")
                 ?? throw new InvalidOperationException(
                     "[RtnAckWatcher] no SQL connection string (KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb).");
@@ -140,7 +142,8 @@ namespace Rtn.Module.Services
 
         private async Task SweepAsync(CancellationToken ct)
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            // _connectionString is only a guard; resolution runs off cfg/env.
+            await using var conn = KoreDb.CreateResolved(_connectionString, _configuration, "FabricDb");
             await conn.OpenAsync(ct);
 
             // 1. refresh watched refs from staged outbound notices

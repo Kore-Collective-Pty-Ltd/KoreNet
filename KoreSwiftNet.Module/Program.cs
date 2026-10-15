@@ -61,6 +61,7 @@ builder.Services.Configure<SwiftConfirmationEscalationOptions>(
 builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, SqlCanonicalUnconfirmedPaymentReader>();
 builder.Services.AddScoped<IUnconfirmedConfirmationSource, CanonicalUnconfirmedConfirmationSource>();
 builder.Services.AddHostedService<SwiftConfirmationEscalationWorker>();
+builder.Services.AddHostedService<SwiftNoticeDispatchWorker>();
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {

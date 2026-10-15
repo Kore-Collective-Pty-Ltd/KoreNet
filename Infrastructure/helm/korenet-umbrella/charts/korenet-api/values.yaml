@@ -16,6 +16,7 @@ swiftGpi:
   enabled: true
   secretName: korenet-secrets
   apiKeySecretKey: swift-gpi-api-key
+  apiSecretSecretKey: swift-gpi-api-secret
   optional: true
 vectorZuluCredentials:
   enabled: true
