@@ -65,16 +65,6 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: ConnectionStrings__FabricDb
-        - name: ConnectionStrings__FabricDb
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: sql-connection-string
-        - name: KORENET_SQL_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: sql-connection-string
         - name: REDIS_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
