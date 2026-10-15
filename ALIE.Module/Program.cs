@@ -43,9 +43,8 @@ var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
     ?? Environment.GetEnvironmentVariable("ALIE_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb");
 builder.Services.AddDbContextFactory<AlieDbContext>(options =>
-    options.UseKoreDb(alieConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie"), sqlserver: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
+    options.UseKoreDb(alieConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
 
 builder.Services.AddSingleton<ILiquidityTelemetryService, LiquidityTelemetryService>();
 builder.Services.AddScoped<IPredictiveLiquidityService, PredictiveLiquidityService>();

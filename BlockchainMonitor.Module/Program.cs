@@ -43,9 +43,8 @@ var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainM
     ?? Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
-    options.UseKoreDb(bcmConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor"), sqlserver: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
+    options.UseKoreDb(bcmConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
 
 // Add module services (scoped: consumes the scoped DbContext; only the gRPC service depends on it).
 builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
@@ -191,7 +190,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
     // Configuration presence only — each value below is derived from an environment
     // variable this process can read, not from a capability test.
     configuration = new {
-        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
+        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
         ethereumRpc = StateFromConfig(ConfiguredEnv("ETHEREUM_INFURA_URL") is not null),
         bscRpc = StateFromConfig(ConfiguredEnv("BSC_NODE_URL") is not null),
         bitcoinNode = StateFromConfig(ConfiguredEnv("BITCOIN_NODE_URL") is not null),

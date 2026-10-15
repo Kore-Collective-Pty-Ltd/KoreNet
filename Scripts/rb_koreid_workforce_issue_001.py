@@ -75,8 +75,8 @@ def main() -> int:
         if _truthy(env.get("KORENET_DEV_VOLATILE")) or _truthy(env.get("KOREID_ALLOW_DEV_KEY")):
             _emit("REJECTED", correlation_id, "Development or volatile KoreID mode is forbidden for live issuance")
             return 6
-        if not env.get("KORENET_PG_CONNECTION_STRING"):
-            _emit("REJECTED", correlation_id, "KORENET_PG_CONNECTION_STRING is required for durable issuance")
+        if not env.get("KORENET_SQL_CONNECTION_STRING"):
+            _emit("REJECTED", correlation_id, "KORENET_SQL_CONNECTION_STRING is required for durable issuance")
             return 7
         if not env.get("LICK_HMAC_KEY", "").strip():
             _emit("REJECTED", correlation_id, "Production LICK signing configuration is required")

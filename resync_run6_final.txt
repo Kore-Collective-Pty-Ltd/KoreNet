@@ -1,0 +1,59 @@
+=== SZL RESYNC  2026-10-08T17:22:20Z
+health:200 after 0 tries
+--- LEG DLAMINI-NF uetr=de97ae67-8fd8-55a3-9344-978fbb8e0776
+sovereignty_assert http:200 t:0.023463
+{"success":true,"assertionId":"ID-20261008172220","startedAt":"2026-10-08T17:22:20.066987Z","completedAt":"2026-10-08T17:22:20.0821046Z","duration":0.0151176,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-08T17:22:20.0718506Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-08T17:22:20.0718539Z","errorMessage":""},{"assertionType
+omnivision_activate http:200 t:0.012566
+{"success":true,"activationId":"ID-20261008172220","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-08T17:22:20.1568277Z","completedAt":"2026-10-08T17:22:20.1614291Z","expiresAt":"2026-10-10T17:22:20.161354Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-08T17:22:20.1613575Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activat
+gbcc_launch http:200 t:0.022690
+{"success":true,"launchId":"ID-20261008172220","status":"GO_LIVE","startedAt":"2026-10-08T17:22:20.2090614Z","completedAt":"2026-10-08T17:22:20.2241727Z","duration":0.0151113,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-08T17:22:20.2132521Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-08T17:22:20.2132548Z","e
+gfo_execute http:000 t:60.001138
+
+orchestrator_execute http:000 t:60.001499
+
+ledger_sync http:200 t:0.049605
+{"success":true,"syncId":"ID-20261008172420","startedAt":"2026-10-08T17:24:20.3543918Z","completedAt":"2026-10-08T17:24:20.3933558Z","duration":0.038964,"totalLedgersSynced":5,"totalEntriesSynced":70000,"syncSteps":[{"ledgerType":"KoreLedger","success":true,"entriesSynced":15000,"syncHash":"306ef784c323278da99e271e6032862c42ad99c475a389d7edcf7c67a99adab8","syncedAt":"2026-10-08T17:24:20.3637228Z",
+ledger_merge http:200 t:0.021534
+{"success":true,"mergeId":"ID-20261008172420","startedAt":"2026-10-08T17:24:20.4418226Z","completedAt":"2026-10-08T17:24:20.451933Z","duration":0.0101104,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"e6beef26d10fdc2b030d8da2a974f6cd74f7184
+ledger_broadcast http:200 t:0.020232
+{"success":true,"broadcastId":"ID-20261008172420","startedAt":"2026-10-08T17:24:20.4982296Z","completedAt":"2026-10-08T17:24:20.5038487Z","duration":0.0056191,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:503 t:0.015552
+{"success":false,"error":"provider_unavailable","operation":"kip.resync","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+qgm_cross_integration http:000 t:60.001050
+
+ull_broadcast_settlement http:503 t:0.014598
+{"success":false,"error":"provider_unavailable","operation":"ull.broadcast.settlement","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+full_orchestration http:200 t:0.182674
+{"success":true,"orchestrationId":"ID-20261008172520","status":"ORCHESTRATION_COMPLETE","startedAt":"2026-10-08T17:25:20.7159929Z","completedAt":"2026-10-08T17:25:20.8672362Z","duration":0.1512433,"phases":{"ledgerSync":{"success":true,"syncId":"ID-20261008172520","totalLedgersSynced":5,"totalEntriesSynced":70000},"tripleFlow":{"success":true,"tripleFlowId":"ID-20261008172520","allFlowsSuccessful"
+
+status_http:000
+
+--- LEG SIBUKO-ACRES uetr=1ec87c6e-bb98-55ff-a71d-e79dca389fa3
+sovereignty_assert http:200 t:0.024031
+{"success":true,"assertionId":"ID-20261008172520","startedAt":"2026-10-08T17:25:20.9431191Z","completedAt":"2026-10-08T17:25:20.9588489Z","duration":0.0157298,"assertionSteps":[{"assertionType":"Identity","success":true,"assertedAt":"2026-10-08T17:25:20.948587Z","errorMessage":""},{"assertionType":"Value","success":true,"assertedAt":"2026-10-08T17:25:20.94859Z","errorMessage":""},{"assertionType":
+omnivision_activate http:200 t:0.013898
+{"success":true,"activationId":"ID-20261008172521","mode":"OMNIVISION_GODMODE","duration":48,"startedAt":"2026-10-08T17:25:21.0005115Z","completedAt":"2026-10-08T17:25:21.0059251Z","expiresAt":"2026-10-10T17:25:21.0058646Z","activationSteps":[{"featureName":"OmegaOmega","success":true,"activatedAt":"2026-10-08T17:25:21.0058683Z","errorMessage":""},{"featureName":"OmegaUltra","success":true,"activa
+gbcc_launch http:200 t:0.030078
+{"success":true,"launchId":"ID-20261008172521","status":"GO_LIVE","startedAt":"2026-10-08T17:25:21.0609909Z","completedAt":"2026-10-08T17:25:21.0824729Z","duration":0.021482,"launchSteps":[{"systemName":"GBCCCore","success":true,"initializedAt":"2026-10-08T17:25:21.0677994Z","errorMessage":""},{"systemName":"GlobalBroadcastChannels","success":true,"initializedAt":"2026-10-08T17:25:21.0678018Z","er
+gfo_execute http:000 t:60.000736
+
+orchestrator_execute http:000 t:60.000966
+
+ledger_sync http:200 t:0.065149
+{"success":true,"syncId":"ID-20261008172721","startedAt":"2026-10-08T17:27:21.207127Z","completedAt":"2026-10-08T17:27:21.2472628Z","duration":0.0401358,"totalLedgersSynced":5,"totalEntriesSynced":70000,"syncSteps":[{"ledgerType":"KoreLedger","success":true,"entriesSynced":15000,"syncHash":"8bfb2d035c7cdfca403cd05b4653ec6a8b003dde9792bec01e74017c76e7a2ec","syncedAt":"2026-10-08T17:27:21.2136321Z",
+ledger_merge http:200 t:0.017737
+{"success":true,"mergeId":"ID-20261008172721","startedAt":"2026-10-08T17:27:21.3056595Z","completedAt":"2026-10-08T17:27:21.3103121Z","duration":0.0046526,"totalSourceLedgers":0,"successfulMerges":0,"totalEntriesMerged":0,"mergeSteps":[],"reconciliationResult":{"success":true,"matchedEntries":50000,"unmatchedEntries":0,"varianceAmount":0,"reconciliationHash":"12b4f2bb043739bd3a25cc29ead61ab379c922
+ledger_broadcast http:200 t:0.045487
+{"success":true,"broadcastId":"ID-20261008172721","startedAt":"2026-10-08T17:27:21.3624348Z","completedAt":"2026-10-08T17:27:21.3669714Z","duration":0.0045366,"successfulBroadcasts":0,"failedBroadcasts":0,"targetResults":[],"errors":[]}
+kip_resync http:503 t:0.006183
+{"success":false,"error":"provider_unavailable","operation":"kip.resync","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+qgm_cross_integration http:000 t:60.001508
+
+ull_broadcast_settlement http:503 t:0.060463
+{"success":false,"error":"provider_unavailable","operation":"ull.broadcast.settlement","correlationId":"d8797bde-3d51-4f7d-9eab-43e762b91170","detail":"No acknowledgement-capable production provider is registered for this operation."}
+full_orchestration http:200 t:0.942908
+{"success":true,"orchestrationId":"ID-20261008172821","status":"ORCHESTRATION_COMPLETE","startedAt":"2026-10-08T17:28:21.6528087Z","completedAt":"2026-10-08T17:28:22.5880789Z","duration":0.9352702,"phases":{"ledgerSync":{"success":true,"syncId":"ID-20261008172821","totalLedgersSynced":5,"totalEntriesSynced":70000},"tripleFlow":{"success":true,"tripleFlowId":"ID-20261008172821","allFlowsSuccessful"
+
+status_http:000
+
+=== DONE  2026-10-08T17:28:22Z

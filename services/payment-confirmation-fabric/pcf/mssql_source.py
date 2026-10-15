@@ -16,8 +16,8 @@ config/omegafinal/payment-confirmation-fabric.v1.yaml evidenceSources):
   railsync.reconciliation_break       open breaks
   railsync.reversal                   post-success reversals/returns
 
-Dialect notes vs pg_source:
-  - pyodbc '?' positional params replace psycopg2 %(name)s binds.
+Dialect notes:
+  - pyodbc '?' positional params.
   - LIMIT n             -> SELECT TOP (n)
   - now() - interval    -> DATEADD(..., SYSUTCDATETIME())  (UTC)
   - ::text              -> CONVERT(nvarchar(...), col)
@@ -37,6 +37,8 @@ from __future__ import annotations
 import os
 import urllib.parse
 from typing import Any, Callable, Dict, List, Optional, Tuple
+
+from .ledger_store_mssql import READ_SCHEMA_SQL
 
 _CONN_ENV = (
     "KORENET_SQL_CONNECTION_STRING",
@@ -248,6 +250,27 @@ PAYMENT_SQL = """
 SELECT TOP 1 * FROM railsync.canonical_payment
 WHERE CONVERT(nvarchar(64), uetr) = ? OR kore_id = ? OR CONVERT(nvarchar(64), id) = ?
 """
+
+READINESS_SQL = (
+    "SELECT TOP (0) id, uetr, kore_id, updated_at, finality_state FROM railsync.canonical_payment",
+    "SELECT TOP (0) payment_id, created_at FROM settlement.bank_ack",
+    "SELECT TOP (0) uetr, captured_at FROM settlement.inward_confirmations",
+    "SELECT TOP (0) payment_id, created_at FROM settlement.settlement_confirmation",
+    "SELECT TOP (0) uetr, narrative, account_servicer_reference, account_owner_reference, account, created_at FROM settlement.inward_statement_entries",
+    "SELECT TOP (0) metadata_json, created_at FROM railsync.reconciliation_break",
+    "SELECT TOP (0) canonical_payment_id, metadata_json FROM railsync.reversal",
+    READ_SCHEMA_SQL,
+)
+
+
+def check_read_schema(connection) -> None:
+    cursor = connection.cursor()
+    try:
+        for statement in READINESS_SQL:
+            cursor.execute(statement)
+    finally:
+        cursor.close()
+
 
 # Ordered ctx keys per evidence kind (pyodbc '?' positional binds).
 EVIDENCE_SQL = {

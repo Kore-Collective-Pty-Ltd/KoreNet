@@ -1,4 +1,11 @@
 #!/usr/bin/env python3
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 """
 Fail-gated morgan_stanley PACS.008 T+0 execution workflow.
 
@@ -48,9 +55,9 @@ from korenet_infrastructure.models.kore_id import (  # noqa: E402
     KoreIdGenerator,
     KoreIdType,
 )
-from korenet_infrastructure.persistence.pg_database import (  # noqa: E402
+from korenet_infrastructure.persistence.sql_database import (  # noqa: E402
     DB_PERSISTENCE,
-    KoreNetPGDatabase,
+    KoreNetSqlDatabase,
 )
 
 SERVICE_NAME = "morgan-stanley-pacs008-sovereign-stack"
@@ -216,15 +223,15 @@ def build_uetr() -> str:
     return generate_uuid4_uetr()
 
 
-def require_postgres() -> KoreNetPGDatabase:
-    conn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    db = KoreNetPGDatabase(connection_string=conn, database=DB_PERSISTENCE)
-    if not db.is_pg:
+def require_sql() -> KoreNetSqlDatabase:
+    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    db = KoreNetSqlDatabase(connection_string=conn, database=DB_PERSISTENCE)
+    if not db.is_sql:
         fail_gate(
             "PostgreSQL persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
+                "required": "Azure PostgreSQL via KORENET_SQL_CONNECTION_STRING",
             },
         )
     return db
@@ -404,7 +411,7 @@ async def execute() -> ExecutionReport:
             "sovereign stack override with mTLS superadmin universal not armed",
             sovereign_override_payload(override),
         )
-    require_postgres()
+    require_sql()
     from korenet_infrastructure.uetr_search import search_by_uetr
 
     gates = await collect_sync_gates()

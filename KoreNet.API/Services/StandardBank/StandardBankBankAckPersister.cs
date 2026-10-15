@@ -210,7 +210,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
                  raw_payload_hash, message_type, reason_code, reason_description,
                  metadata_json, created_at, created_by)
             SELECT @id, @paymentId, @bankRole, @bankName, @swift, @ackStatus, NULL, @ackAt,
-                   @hash, @messageType, @reasonCode, NULL, @metadata::jsonb, @createdAt, @createdBy
+                   @hash, @messageType, @reasonCode, NULL, @metadata, @createdAt, @createdBy
             WHERE NOT EXISTS (
                 SELECT 1 FROM settlement.bank_ack
                 WHERE payment_id = @paymentId

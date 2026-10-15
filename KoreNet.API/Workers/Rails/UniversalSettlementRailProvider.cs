@@ -419,6 +419,11 @@ VALUES
             amount = transfer.Amount,
             currency = transfer.Currency,
             valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+            // The bank-agent canonicaliser (forward.build_statement_doc) reads
+            // top-level account/direction to shape the BANK_API statement doc
+            // for the ingestor — nested creditor.account alone is not enough.
+            account = recipient.AccountIdentifier,
+            direction = "CREDIT",
             debtor = new { account = transfer.FromVaultId, vault = transfer.FromVaultId },
             creditor = new
             {

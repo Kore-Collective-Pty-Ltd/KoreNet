@@ -16,7 +16,7 @@ public sealed class KeyVaultSecretReadinessValidator : IReadinessValidator
 
     private static readonly string[] RequiredSecrets =
     {
-        "PostgresConnectionString", "JwtSecret", "LickSigningKey",
+        "SqlConnectionString", "JwtSecret", "LickSigningKey",
         "ServiceBusConnectionString", "StorageAccountKey",
         "ApplicationInsightsKey", "RedisConnectionString",
         "EntraIdClientSecret", "WiseApiKey", "SwiftCredentials"

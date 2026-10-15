@@ -84,9 +84,7 @@ namespace KoreNet.API.Services
                 using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var sqlServer = KoreDb.IsSqlServer(KoreDb.Provider());
-                await conn.ExecuteAsync(sqlServer
-                    ? @"
+                await conn.ExecuteAsync(@"
                     IF OBJECT_ID(N'dbo.payments', 'U') IS NULL
                     CREATE TABLE dbo.payments (
                         id INT IDENTITY PRIMARY KEY,
@@ -107,31 +105,9 @@ namespace KoreNet.API.Services
                         ipfs_archive_id NVARCHAR(100),
                         ipfs_blockchain_anchor NVARCHAR(256)
                     )
-                "
-                    : @"
-                    CREATE TABLE IF NOT EXISTS payments (
-                        id SERIAL PRIMARY KEY,
-                        payment_id VARCHAR(100) UNIQUE,
-                        source_account VARCHAR(200),
-                        beneficiary_name VARCHAR(200),
-                        beneficiary_account VARCHAR(200),
-                        amount DECIMAL(20,2),
-                        currency VARCHAR(10),
-                        status VARCHAR(50),
-                        created_at TIMESTAMP DEFAULT NOW(),
-                        updated_at TIMESTAMP DEFAULT NOW(),
-                        metadata JSONB,
-                        stp1_id VARCHAR(100),
-                        stp1_status VARCHAR(50),
-                        stp1_certificate_hash VARCHAR(256),
-                        ipfs_cid VARCHAR(200),
-                        ipfs_archive_id VARCHAR(100),
-                        ipfs_blockchain_anchor VARCHAR(256)
-                    )
                 ");
 
-                await conn.ExecuteAsync(sqlServer
-                    ? @"
+                await conn.ExecuteAsync(@"
                     MERGE dbo.payments AS t
                     USING (SELECT @PaymentId AS payment_id, @SourceAccount AS source_account,
                                   @BeneficiaryName AS beneficiary_name, @BeneficiaryAccount AS beneficiary_account,
@@ -147,18 +123,6 @@ namespace KoreNet.API.Services
                          amount, currency, status, metadata, stp1_id, stp1_status, stp1_certificate_hash)
                         VALUES (s.payment_id, s.source_account, s.beneficiary_name, s.beneficiary_account,
                                 s.amount, s.currency, s.status, s.metadata, s.stp1_id, s.stp1_status, s.stp1_certificate_hash);
-                "
-                    : @"
-                    INSERT INTO payments (payment_id, source_account, beneficiary_name, beneficiary_account,
-                                        amount, currency, status, metadata, stp1_id, stp1_status, stp1_certificate_hash)
-                    VALUES (@PaymentId, @SourceAccount, @BeneficiaryName, @BeneficiaryAccount,
-                            @Amount, @Currency, @Status, @Metadata::jsonb, @STP1Id, @STP1Status, @STP1CertificateHash)
-                    ON CONFLICT (payment_id) DO UPDATE SET
-                        status = @Status,
-                        stp1_id = @STP1Id,
-                        stp1_status = @STP1Status,
-                        stp1_certificate_hash = @STP1CertificateHash,
-                        updated_at = NOW()
                 ",
                     new
                     {
@@ -227,9 +191,9 @@ namespace KoreNet.API.Services
                             ipfs_cid = @IPFSCid,
                             ipfs_archive_id = @IPFSArchiveId,
                             ipfs_blockchain_anchor = @IPFSBlockchainAnchor,
-                            updated_at = NOW()
+                            updated_at = SYSUTCDATETIME()
                         WHERE payment_id = @PaymentId
-                    ", sqlServer ? "sqlserver" : "postgres"),
+                    ", "sqlserver"),
                         new
                         {
                             PaymentId = paymentId,
@@ -314,7 +278,7 @@ namespace KoreNet.API.Services
                 var payments = await conn.QueryAsync<dynamic>(KoreDb.Sql(@"
                     SELECT payment_id, status
                     FROM payments
-                    WHERE created_at > NOW() - INTERVAL '30 days'
+                    WHERE created_at > DATEADD(day, -30, SYSUTCDATETIME())
                 "));
 
                 var paymentCount = payments.Count();
@@ -324,7 +288,7 @@ namespace KoreNet.API.Services
                 {
                     await conn.ExecuteAsync(KoreDb.Sql(@"
                         UPDATE payments
-                        SET status = 'RESYNCED', updated_at = NOW()
+                        SET status = 'RESYNCED', updated_at = SYSUTCDATETIME()
                         WHERE payment_id = @PaymentId
                     "), new { PaymentId = payment.payment_id });
                     pdfCount++;

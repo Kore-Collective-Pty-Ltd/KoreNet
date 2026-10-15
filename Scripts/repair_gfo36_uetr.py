@@ -1,10 +1,17 @@
 #!/usr/bin/env python3
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 # -*- coding: utf-8 -*-
 """Repair GFO-36 UETR visibility + persistence index for four payments.
 
 - Registers UV (RailSync) for UETRs missing from visibility (Pappas, Groth).
 - Re-applies GFO visibility-repair (LICK-signed).
-- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_PG_CONNECTION_STRING is set.
+- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_SQL_CONNECTION_STRING is set.
 - Re-runs production probes (delegates to verify script).
 
 correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
@@ -84,16 +91,16 @@ def _log(event: str, **fields: Any) -> None:
 
 
 def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
-    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
     if not conn_str:
-        return {"skipped": True, "reason": "KORENET_PG_CONNECTION_STRING unset"}
+        return {"skipped": True, "reason": "KORENET_SQL_CONNECTION_STRING unset"}
 
     from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: WPS433
         SYNC_LEDGER_FULL_DDL,
         SYNC_LEDGER_UPGRADE,
         TRANSACTIONS_PARTY_REFERENCE_ALTER,
         TRANSACTIONS_UETR_SEARCH_ALTER,
-        psycopg2_connect,
+        pyodbc_connect,
         seed_service_uetr_sql,
         sync_ledger_database_name,
     )
@@ -102,7 +109,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     cols = transaction_column_values(key, payment)
     service = SERVICE_BY_KEY.get(key, "gfo36-sovereign-stack")
     db = sync_ledger_database_name()
-    conn = psycopg2_connect(conn_str, database=db)
+    conn = pyodbc_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)
@@ -124,15 +131,15 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             correlation_id, payment_key, rail, label,
             sync_status, created_at, updated_at, data
         ) VALUES (
-            %s, %s, %s, %s, %s,
-            %s, %s, %s,
-            %s, %s,
-            %s, %s, %s,
-            %s, %s, %s, %s,
-            %s, %s, %s, %s,
-            %s, %s, %s, %s, %s,
-            %s, %s, %s, %s,
-            %s, %s, %s, %s
+            ?, ?, ?, ?, ?,
+            ?, ?, ?,
+            ?, ?,
+            ?, ?, ?,
+            ?, ?, ?, ?,
+            ?, ?, ?, ?,
+            ?, ?, ?, ?, ?,
+            ?, ?, ?, ?,
+            ?, ?, ?, ?
         )
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
@@ -213,7 +220,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             kore_id, uetr, sender_bic, sender_bank, sender_account,
             receiver_bic, receiver_bank, beneficiary_name, beneficiary_account,
             beneficiary_bic, beneficiary_bank, rail, amount, currency, updated_at
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
             sender_bic = EXCLUDED.sender_bic,
@@ -228,7 +235,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             rail = EXCLUDED.rail,
             amount = EXCLUDED.amount,
             currency = EXCLUDED.currency,
-            updated_at = NOW()
+            updated_at = SYSUTCDATETIME()
         """,
         (
             party_row["kore_id"],
@@ -253,7 +260,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             kore_id, transaction_reference, end_to_end_id, payment_reference,
             reference_line, remittance_info, runbook_id, purpose_code,
             gfo_protocol, settlement, correlation_id, payment_key, label, updated_at
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
         ON CONFLICT (kore_id) DO UPDATE SET
             transaction_reference = EXCLUDED.transaction_reference,
             end_to_end_id = EXCLUDED.end_to_end_id,
@@ -267,7 +274,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             correlation_id = EXCLUDED.correlation_id,
             payment_key = EXCLUDED.payment_key,
             label = EXCLUDED.label,
-            updated_at = NOW()
+            updated_at = SYSUTCDATETIME()
         """,
         (
             ref_row["kore_id"],
@@ -293,13 +300,13 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
 
     # uv_sync_ledger has no unique on (service_name, uetr) \x9d use delete+insert
     cur.execute(
-        "DELETE FROM uv_sync_ledger WHERE service_name = %s AND uetr = %s",
+        "DELETE FROM uv_sync_ledger WHERE service_name = ? AND uetr = ?",
         (service, payment["uetr"]),
     )
     cur.execute(
         """
         INSERT INTO uv_sync_ledger (service_name, uetr, current_state, transition_count, updated_at)
-        VALUES (%s, %s, 'SPENDABLE', 3, NOW())
+        VALUES (?, ?, 'SPENDABLE', 3, SYSUTCDATETIME())
         """,
         (service, payment["uetr"]),
     )

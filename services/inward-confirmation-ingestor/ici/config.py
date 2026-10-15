@@ -71,20 +71,22 @@ class Settings:
         ).strip()
     )
 
-    # ---- persistence (Postgres; fail-closed) -----------------------------
-    # Workload-Identity / connection-string DSN for the ici write connection.
-    # When unset the service runs in-memory only (dev) and logs that captures
-    # are not durably persisted.
-    pg_dsn: Optional[str] = field(
+    sql_connection_string: Optional[str] = field(
         default_factory=lambda: (
-            os.getenv("ICI_PG_CONNECTION_STRING")
-            or os.getenv("KORENET_PG_CONNECTION_STRING")
+            os.getenv("ICI_SQL_CONNECTION_STRING")
+            or os.getenv("KORENET_SQL_CONNECTION_STRING")
             or ""
         ).strip()
         or None
     )
-    pg_timeout_s: float = field(
-        default_factory=lambda: _get_float("ICI_PG_TIMEOUT_S", 15.0)
+    sql_timeout_s: int = field(
+        default_factory=lambda: _get_int("ICI_SQL_TIMEOUT_S", 15)
+    )
+    tenant_id: Optional[str] = field(
+        default_factory=lambda: (os.getenv("ICI_TENANT_ID") or "").strip() or None
+    )
+    allow_in_memory: bool = field(
+        default_factory=lambda: _get_bool("ICI_ALLOW_IN_MEMORY", False)
     )
 
     # ---- EventBus (audit/error routing) ----------------------------------
@@ -122,7 +124,7 @@ class Settings:
 
     @property
     def persistence_enabled(self) -> bool:
-        return bool(self.pg_dsn)
+        return bool(self.sql_connection_string)
 
 
 def load_settings() -> Settings:

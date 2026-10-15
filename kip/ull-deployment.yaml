@@ -29,11 +29,11 @@ spec:
         env:
         - name: KORENET_DB_PERSISTENCE
           value: korenet_fabric
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: KORENET_PG_CONNECTION_STRING
+              key: sql-connection-string
               optional: true
         resources:
           requests:

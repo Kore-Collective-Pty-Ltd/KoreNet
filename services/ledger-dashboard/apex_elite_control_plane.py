@@ -672,10 +672,10 @@ class FabricChannel:
         result = _http_post(url, query_payload, timeout=10)
         return {"success": result.get("ok", False), "detail": result}
 
-    def postgres_execute(
+    def sql_execute(
         self, sql: str, params: Optional[List[Any]] = None
     ) -> Dict[str, Any]:
-        url = f"{self.proxy_url}/postgresExecute"
+        url = f"{self.proxy_url}/sqlExecute"
         result = _http_post(
             url,
             {"sql": sql, "params": params or [], "timestamp": _utcnow()},

@@ -28,10 +28,9 @@ namespace KoreNet.API.Data
             // The Azure SQL estate ports PostgreSQL public.<name> tables into the
             // fabric schema; unqualified entities must resolve there under the
             // SqlServer provider (dbo would miss them).
-            var isSqlServer = Database.IsSqlServer();
-            if (isSqlServer)
+            modelBuilder.HasDefaultSchema("fabric");
             {
-                modelBuilder.HasDefaultSchema("fabric");
+
                 foreach (var entityType in modelBuilder.Model.GetEntityTypes())
                 foreach (var property in entityType.GetProperties())
                 {
@@ -128,7 +127,6 @@ namespace KoreNet.API.Data
                 entity.HasIndex(e => e.CreatedAt);
             });
 
-            if (isSqlServer)
             {
                 // SQL Server rejects cascade/set-null referential actions that
                 // produce cycles or multiple cascade paths. Client* behaviours
