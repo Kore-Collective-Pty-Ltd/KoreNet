@@ -183,17 +183,19 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     Search by UETR across transaction store, Graph API, and EventBus.
     This is the compulsory UETR search function.
     """
-    from korenet_infrastructure.uetr import canonical_uetr
+    from korenet_infrastructure.uetr import lookup_uetr, uetr_lookup_forms
 
     try:
-        uetr = canonical_uetr(uetr)
+        # Read path: any UUID version the ledger stores must be findable.
+        # v4-strictness stays on emission (canonical_uetr), not on search.
+        uetr = lookup_uetr(uetr)
     except ValueError as exc:
         logger.error("%s SearchByUetr: invalid UETR %r: %s", source, uetr, exc)
         return UetrSearchResult(
             success=False,
             uetr=uetr or "",
             source=source,
-            additional_data={"error": str(exc), "reason": "invalid_uetr_uuidv4"},
+            additional_data={"error": str(exc), "reason": "invalid_uetr"},
         )
 
     logger.info("%s SearchByUetr: searching for UETR %s", source, uetr)
@@ -219,15 +221,18 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     try:
         conn = await _sql_connect()
         try:
+            forms = uetr_lookup_forms(uetr)
+            placeholders = ", ".join("?" for _ in forms)
             row = await conn.fetchrow(
-                """SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
+                f"""SELECT TOP 1 kore_id, core_status, kore_status, amount, currency,
                           beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
                    FROM transactions
-                   WHERE uetr IN (?, 'urn:uuid:' + ?)
+                   WHERE (uetr IN ({placeholders})
+                      OR LOWER(REPLACE(uetr, '-', '')) = ?)
                      AND core_status IN ('POSTED','SETTLED')
                      AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')""",
-                uetr,
-                uetr,
+                *forms,
+                uetr.replace("-", "").lower(),
             )
             if row:
                 kore_id = row["kore_id"]
