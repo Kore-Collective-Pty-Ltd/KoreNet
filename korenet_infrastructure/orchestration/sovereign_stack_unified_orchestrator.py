@@ -1028,7 +1028,7 @@ class SovereignStackUnifiedOrchestrator:
                 )
                 result.items_processed += len(internal_finalized)
                 if internal_finalized:
-                    result.warnings.append(
+                    result.errors.append(
                         f"{len(internal_finalized)} internal universal-settlement "
                         "records finalized (atomic evidence + funded vault verified)"
                     )
@@ -1041,7 +1041,7 @@ class SovereignStackUnifiedOrchestrator:
                 """
                 )
                 if pending_internal:
-                    result.warnings.append(
+                    result.errors.append(
                         f"{pending_internal} internal CSRB settlement records "
                         "still pending — vault funding evidence missing"
                     )
