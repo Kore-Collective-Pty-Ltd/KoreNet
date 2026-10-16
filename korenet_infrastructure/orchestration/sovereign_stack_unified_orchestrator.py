@@ -1012,8 +1012,7 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE st
                     SET status            = 'SETTLED',
                         settlement_status = 'SETTLED',
-                        settled_at        = SYSUTCDATETIME(),
-                        rail              = 'INTERNAL_VAULT_TO_VAULT'
+                        settled_at        = SYSUTCDATETIME()
                     OUTPUT inserted.id
                     FROM fabric.settlement_transactions st
                     WHERE st.status = 'PENDING_SETTLEMENT'
@@ -1029,7 +1028,7 @@ class SovereignStackUnifiedOrchestrator:
                 )
                 result.items_processed += len(internal_finalized)
                 if internal_finalized:
-                    result.warnings.append(
+                    result.errors.append(
                         f"{len(internal_finalized)} internal universal-settlement "
                         "records finalized (atomic evidence + funded vault verified)"
                     )
@@ -1042,7 +1041,7 @@ class SovereignStackUnifiedOrchestrator:
                 """
                 )
                 if pending_internal:
-                    result.warnings.append(
+                    result.errors.append(
                         f"{pending_internal} internal CSRB settlement records "
                         "still pending — vault funding evidence missing"
                     )
