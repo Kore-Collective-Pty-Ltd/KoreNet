@@ -140,6 +140,10 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
+    # Manual-dispatch only: push-to-main builds and pushes the candidate image;
+    # production rollout goes through the golive proposal + runbook-executor
+    # confirmation gate (or an explicit operator workflow_dispatch).
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, x64]
     environment: production
     env:
