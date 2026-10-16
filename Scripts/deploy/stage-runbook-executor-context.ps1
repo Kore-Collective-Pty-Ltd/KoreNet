@@ -59,6 +59,10 @@ Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
+Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
+Copy-RepoPath "Scripts/rb_mcp_redis_rollout_001.py"
+Copy-RepoPath "config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
 Copy-RepoPath "config/runbooks/RB-KOREKYC-ENTRA-REGISTRATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-ACTIVATION-001.yaml"
