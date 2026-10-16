@@ -403,10 +403,47 @@ class SovereignStackUnifiedOrchestrator:
             uetr_file = os.environ.get("GLOBAL_SYNC_UETR_FILE", "")
             max_uetrs = int(os.environ.get("GLOBAL_SYNC_MAX_UETRS", "200") or 200)
 
+            # UUID-v4 validation identical to the uetr-mirror cycle: seeded /
+            # legacy values that can never resolve on a SWIFT gpi surface are
+            # excluded from tracking instead of pinning the cycle at WARN
+            # forever.
+            from korenet_infrastructure.uetr import canonical_uetr
+
+            def _valid_uetrs(raw_values):
+                valid, dropped = [], 0
+                for raw in raw_values:
+                    try:
+                        valid.append(canonical_uetr(raw))
+                    except ValueError:
+                        dropped += 1
+                if dropped:
+                    result.errors.append(
+                        f"{dropped} uetr values are not valid UUID v4 and were "
+                        "excluded from global-sync tracking"
+                    )
+                return valid
+
             # UETR source: explicit file wins; otherwise pull the live set
             # from dbo.transactions (fail-closed on missing DSN).
+            tracked_uetrs: list[str] = []
             uetr_provider = None
-            if not uetr_file:
+            if uetr_file:
+                from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (  # noqa: E501
+                    _read_uetrs,
+                )
+
+                tracked_uetrs = _valid_uetrs(
+                    _read_uetrs(__import__("pathlib").Path(uetr_file))
+                )
+                if not tracked_uetrs:
+                    result.status = "SKIPPED"
+                    result.errors.append(
+                        f"no valid UUID v4 UETRs in {uetr_file}"
+                    )
+                    result.seal(self._lick_key)
+                    return result
+                uetr_provider = lambda: tracked_uetrs  # noqa: E731
+            else:
                 if not self._sql_dsn:
                     result.status = "SKIPPED"
                     result.errors.append(
@@ -424,13 +461,13 @@ class SovereignStackUnifiedOrchestrator:
                     )
                 finally:
                     await conn.close()
-                uetrs = [r["uetr"] for r in rows]
-                if not uetrs:
+                tracked_uetrs = _valid_uetrs([r["uetr"] for r in rows])
+                if not tracked_uetrs:
                     result.status = "SKIPPED"
                     result.errors.append("no UETRs present in dbo.transactions")
                     result.seal(self._lick_key)
                     return result
-                uetr_provider = lambda: uetrs  # noqa: E731
+                uetr_provider = lambda: tracked_uetrs  # noqa: E731
 
             from korenet_infrastructure.global_sync.global_ledger_sync_orchestrator import (
                 GlobalLedgerSyncOrchestrator,
@@ -456,6 +493,18 @@ class SovereignStackUnifiedOrchestrator:
                 state_store=store, env=env, uetr_provider=uetr_provider
             )
             report = await orch.run_sync_cycle()
+            # Drop last-seen entries for UETRs no longer in the tracked set
+            # (retired by UUID-v4 validation or aged out of the TOP-N window)
+            # so stale DIVERGED rows cannot linger across restarts.
+            state = store.load()
+            stale = [k for k in state if k not in set(tracked_uetrs)]
+            for key in stale:
+                state.pop(key)
+            if stale:
+                store.save(state)
+                result.errors.append(
+                    f"pruned {len(stale)} stale uetr state entries"
+                )
             result.items_processed = report.get("synced", 0)
             drift_errors = int(report.get("errors") or 0)
             diverged = int(report.get("diverged") or 0)
