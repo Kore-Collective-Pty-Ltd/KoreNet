@@ -243,7 +243,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /healthz
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 5
