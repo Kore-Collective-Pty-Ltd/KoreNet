@@ -105,11 +105,37 @@ def image_of(deployment: dict) -> tuple[int, str]:
     return matches[0]
 
 
-def attest_rollback(deployment: dict, rollback: str) -> None:
-    if image_of(deployment)[1] != rollback:
-        raise RolloutError(
-            "The current chip image differs from the approved rollback baseline"
+def owned_ready_pods(deployment: dict, image: str) -> int:
+    deployment_uid = deployment.get("metadata", {}).get("uid")
+    if not isinstance(deployment_uid, str) or not deployment_uid:
+        raise RolloutError("The fixed deployment has no verifiable ownership identity")
+    replica_sets = json.loads(
+        command(
+            [
+                "kubectl",
+                "-n",
+                NAMESPACE,
+                "get",
+                "replicasets",
+                "-l",
+                "app=koreone-chip",
+                "-o",
+                "json",
+            ]
         )
+    )
+    owners = {
+        item["metadata"]["uid"]
+        for item in replica_sets.get("items", [])
+        if not item.get("metadata", {}).get("deletionTimestamp")
+        and isinstance(item.get("metadata", {}).get("uid"), str)
+        and any(
+            owner.get("kind") == "Deployment"
+            and owner.get("controller") is True
+            and owner.get("uid") == deployment_uid
+            for owner in item.get("metadata", {}).get("ownerReferences", [])
+        )
+    }
     pods = json.loads(
         command(
             [
@@ -125,31 +151,47 @@ def attest_rollback(deployment: dict, rollback: str) -> None:
             ]
         )
     )
-    digest = rollback.split("@", 1)[1]
+    count = 0
+    digest = image.split("@", 1)[1]
     for pod in pods.get("items", []):
+        if pod.get("metadata", {}).get("deletionTimestamp") or not any(
+            owner.get("kind") == "ReplicaSet"
+            and owner.get("controller") is True
+            and owner.get("uid") in owners
+            for owner in pod.get("metadata", {}).get("ownerReferences", [])
+        ):
+            continue
         ready = any(
             item.get("type") == "Ready" and item.get("status") == "True"
             for item in pod.get("status", {}).get("conditions", [])
         )
         spec_matches = any(
-            item.get("name") == DEPLOYMENT and item.get("image") == rollback
+            item.get("name") == DEPLOYMENT and item.get("image") == image
             for item in pod.get("spec", {}).get("containers", [])
         )
-        for item in pod.get("status", {}).get("containerStatuses", []):
-            image_id = (
-                str(item.get("imageID", ""))
-                .replace("docker-pullable://", "")
-                .replace("containerd://", "")
-            )
-            if (
-                ready
-                and spec_matches
-                and item.get("name") == DEPLOYMENT
-                and item.get("ready") is True
-                and (image_id == rollback or image_id == digest)
-            ):
-                return
-    raise RolloutError("The rollback digest is not attested by a Ready chip pod")
+        attested = any(
+            item.get("name") == DEPLOYMENT
+            and item.get("ready") is True
+            and str(item.get("imageID", ""))
+            .removeprefix("docker-pullable://")
+            .removeprefix("containerd://")
+            in (image, digest)
+            for item in pod.get("status", {}).get("containerStatuses", [])
+        )
+        if ready and spec_matches and attested:
+            count += 1
+    return count
+
+
+def attest_rollback(deployment: dict, rollback: str) -> None:
+    if image_of(deployment)[1] != rollback:
+        raise RolloutError(
+            "The current chip image differs from the approved rollback baseline"
+        )
+    if owned_ready_pods(deployment, rollback) < 1:
+        raise RolloutError(
+            "The rollback digest is not attested by an owned, non-terminating Ready chip pod"
+        )
 
 
 def replace_image(before: str, after: str) -> None:
@@ -213,6 +255,10 @@ def wait_for_image(image: str, timeout: int) -> None:
     ):
         raise RolloutError(
             "The fixed-target chip rollout did not meet the complete replica health gate"
+        )
+    if owned_ready_pods(current, image) != desired:
+        raise RolloutError(
+            "Deployment counters are not corroborated by owned Ready pods at the target digest"
         )
 
 
