@@ -478,7 +478,7 @@ def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
             "revision_id": "REV-TEST",
             "instrument": copy.deepcopy(record),
         },
-        "_sql_registry_enabled": lambda: False,
+        "_pg_registry_enabled": lambda: False,
         "_append_local_revision": revisions.append,
         "_REGISTRY_FILE": str(registry_path),
         "os": os,
@@ -511,9 +511,9 @@ def test_save_persists_stale_mapping_and_preserves_prior_revision(tmp_path):
 
 
 @pytest.mark.parametrize("allow_bulk", [False, True])
-@pytest.mark.parametrize("sql_enabled", [False, True])
+@pytest.mark.parametrize("postgres", [False, True])
 def test_registry_save_invalidates_only_changed_mapping(
-    tmp_path, monkeypatch, allow_bulk, sql_enabled
+    tmp_path, monkeypatch, allow_bulk, postgres
 ):
     import copy
     import json
@@ -573,7 +573,7 @@ def test_registry_save_invalidates_only_changed_mapping(
             "operation": operation,
             "actor": actor,
         },
-        "_sql_registry_enabled": lambda: sql_enabled,
+        "_pg_registry_enabled": lambda: postgres,
         "_append_local_revision": revisions.append,
         "_REGISTRY_FILE": str(registry_path),
         "os": os,
@@ -588,7 +588,7 @@ def test_registry_save_invalidates_only_changed_mapping(
         namespace,
     )
     namespace["_save_registry"](candidates, allow_bulk=allow_bulk)
-    if not sql_enabled:
+    if not postgres:
         persisted = json.loads(registry_path.read_text())
     assert persisted[0]["evidence_mapping"]["status"] == "STALE"
     assert persisted[0]["evidence_mapping"]["version"] == 3
@@ -597,7 +597,7 @@ def test_registry_save_invalidates_only_changed_mapping(
     if len(persisted) == 2:
         assert persisted[1] == unrelated
     assert original["evidence_mapping"]["status"] == "APPROVED"
-    if not sql_enabled and not allow_bulk:
+    if not postgres and not allow_bulk:
         assert revisions[0]["instrument"] == original
 
 
