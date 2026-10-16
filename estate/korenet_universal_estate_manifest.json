@@ -1,9 +1,9 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-15T23:12:34.144221+00:00",
+ "generated": "2026-10-16T01:33:43.107669+00:00",
  "estate": {
   "filesWalked": 75923,
-  "archiveFilesExcluded": 6945,
+  "archiveFilesExcluded": 6960,
   "canonicalUnits": 10821,
   "topLevelLooseFileExts": {
    "": 11,
