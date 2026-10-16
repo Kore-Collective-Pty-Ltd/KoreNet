@@ -33,9 +33,8 @@ benjii-allocation:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-        optional: true
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 benjii-commandcenter:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -62,7 +61,7 @@ benjii-commandcenter:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 binance:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -89,7 +88,7 @@ binance:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 bridge-deployment:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -116,7 +115,7 @@ bridge-deployment:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 chain-deployment:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -143,7 +142,7 @@ chain-deployment:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 clearing-sa:
   env:
   - name: LICK__HmacKey
@@ -348,7 +347,8 @@ clearing-sa:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
+    repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
   - name: KORENET_API_URL
@@ -364,7 +364,7 @@ compliance-dashboard:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 credit-settlement:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -651,7 +651,8 @@ credit-settlement:
         key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
+    repository: korenetsacr.azurecr.io/korenet-api
 escrow:
   env:
   - name: LICK__HmacKey
@@ -860,7 +861,7 @@ escrow:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 flashloan-service:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -887,7 +888,7 @@ flashloan-service:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 governance:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -920,7 +921,7 @@ governance:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 governance-dashboard:
   env:
   - name: ASPNETCORE_ENVIRONMENT
@@ -941,7 +942,7 @@ governance-dashboard:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 gssc:
   env:
   - name: ASPNETCORE_ENVIRONMENT
@@ -970,7 +971,7 @@ gssc:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 koreaudit:
   env:
   - name: ASPNETCORE_ENVIRONMENT
@@ -1015,7 +1016,7 @@ korechain-orchestration:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 korecrm:
   env:
   - name: VECTOR_ZULU_JWT_SECRET
@@ -1184,7 +1185,7 @@ korecrm:
   - *id003
   - *id004
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 koreone-card-issuance:
   azureIdentity:
     clientIdKey: MicrosoftGraph__ClientId
@@ -1206,7 +1207,8 @@ koreone-card-issuance:
         name: korenet-sql-connection
         optional: true
   image:
-    tag: 7.7.7-dc16
+    tag: sql-latest
+    repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
 koresettlement:
   env:
@@ -1416,7 +1418,7 @@ koresettlement:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 koretradex:
   env:
   - name: LICK__HmacKey
@@ -1432,7 +1434,7 @@ koretradex:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 kraken:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -1459,7 +1461,7 @@ kraken:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 nft:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -1486,7 +1488,7 @@ nft:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 okx:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -1548,7 +1550,7 @@ okx:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 one-dashboard:
   env:
   - name: KORENET_API_URL
@@ -1564,7 +1566,7 @@ one-dashboard:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 sentinel-dashboard:
   env:
   - name: KORENET_API_URL
@@ -1580,7 +1582,7 @@ sentinel-dashboard:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 sentinel-persona:
   env:
   - name: ASPNETCORE_ENVIRONMENT
@@ -1601,7 +1603,8 @@ sentinel-persona:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
+    repository: korenetsacr.azurecr.io/korenet-api
 settlement-authority:
   env:
   - name: LICK__HmacKey
@@ -1869,7 +1872,7 @@ settlement-authority:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 settlements-dashboard:
   env:
   - name: KORENET_API_URL
@@ -1885,7 +1888,7 @@ settlements-dashboard:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 smart-contract-deployment:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -1947,7 +1950,7 @@ smart-contract-deployment:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 sovereign-escrow:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -1974,7 +1977,7 @@ sovereign-escrow:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 supersonic:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -2001,7 +2004,7 @@ supersonic:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 token-launch:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -2028,7 +2031,7 @@ token-launch:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 universal-settlement:
   env:
   - name: LICK__HmacKey
@@ -2265,8 +2268,9 @@ universal-settlement:
   - *id002
   - *id003
   image:
-    digest: sha256:ef60f86e31aa36ddd4c34abd27a073140000110eee2103d3542aefde6e8c55dc
-    tag: 7.7.7-dc10
+    digest: ''
+    tag: sql-latest
+    repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -2293,7 +2297,7 @@ usa:
   - *id002
   - *id003
   image:
-    tag: 7.7.7-dc10
+    tag: sql-latest
 bank-onboarding:
   image:
     repository: korenetsacr.azurecr.io/bank-onboarding
@@ -2341,3 +2345,341 @@ sentinel-enforce:
 genesis-reconcile:
   evidence:
     pvName: genesis-reconcile-evidence-pv-korenet
+bank-onboarding-enhanced:
+  image:
+    repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
+    tag: sql-latest
+blockchain-monitor:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+configmap-governance:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+credit-reconciler:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+frontend-server:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+kore-jpm-simulator-multiverse:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korechain-validators:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korenet:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+apikoremesh:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+approvals:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+azureeventgrid-integration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+balkc-ledger:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+bankserv-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+blockchainswiftbridge:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+cases:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+channel-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+compliance-policy:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+compliance-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet/compliance-sa
+    tag: sql-latest
+corridor-management:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+devinai-integration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+fiatbridge:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+fx:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+glcontrol-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+globalmesh:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+governance-audit:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+hummingbird:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+keymanagement:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+kore-orch:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+kore-reconcile:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+koredoctor:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+koreguard:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+koreops:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korepay:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korepayx:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korerouter:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+koresshdelivery:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korevalues:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korevault-ledger:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korevault-master:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korevaultdao:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+ledger-core:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+ledger-layers:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+node-management:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+omnibridge:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+omnifinal-mx:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+payment-diagnostics:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+paymentreconciliation:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+payments:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+playbook-service:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+quest:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+rails:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+reconciliation-cron:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+risk-engine:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+satellite-feed:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+security:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+security-enforcement:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sentinel:
+  image:
+    repository: korenetsacr.azurecr.io/korenet/sentinel
+    tag: sql-latest
+sentinel-ledger-finality:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+shadow-balancing:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+signalr-integration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+smartcontract:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sniffsniff:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sovereignbridge:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+teams-integration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+unify:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+validation-gate:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+visibility-engine-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+workflow-job:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+korenet-data:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+koreswiftnet:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+ledger-dashboard:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+    digest: ''
+module-registry:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+omegaomega-korenet-portal:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+onboarding-portal:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+orchestration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+    digest: ''
+rail-maturity-scoring:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+rails-provisioning:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+regulatory-gateway:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+reporting-platform:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sentinel-chat:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sentinelcli:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+sre-monitoring:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+tenant-identity:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+tenant-provisioning:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
