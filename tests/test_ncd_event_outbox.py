@@ -390,6 +390,9 @@ def database(monkeypatch):
             cursor.execute(
                 f"IF OBJECT_ID(N'dbo.{table}', 'U') IS NOT NULL DROP TABLE dbo.{table}"
             )
+        # Under unixODBC connection pooling a "closed" connection keeps its
+        # session, so release the DROP locks explicitly before returning it.
+        cursor.execute("IF @@TRANCOUNT > 0 COMMIT")
         admin.close()
 
 
