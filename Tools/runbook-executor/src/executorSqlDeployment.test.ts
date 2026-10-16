@@ -12,8 +12,9 @@ test.each(['deployment.yaml', 'deployment.deferred.yaml'])('%s requires durable 
   const connection = container.env.find((item: { name: string }) => item.name === 'EXECUTOR_SQL_CONNECTION_STRING');
   expect(connection.valueFrom.secretKeyRef).toEqual({ name: 'runbook-executor-sql', key: 'EXECUTOR_SQL_CONNECTION_STRING' });
   expect(container.env.find((item: { name: string }) => item.name === 'EXECUTOR_SQL_DATABASE').value).toBe('KoreNetProd');
-  expect(container.env.find((item: { name: string }) => item.name === 'KORENET_PG_CONNECTION_STRING')
-    .valueFrom.secretKeyRef.optional).toBe(true);
+  expect(container.env.filter((item: { name: string }) =>
+    ['KORENET_PG_CONNECTION_STRING', 'EXECUTOR_PG_CONNECTION_STRING'].includes(item.name)))
+    .toEqual([]);
   const mount = container.volumeMounts.find((item: { name: string }) => item.name === 'runbook-executor-sql-kv');
   expect(mount).toMatchObject({ mountPath: '/mnt/runbook-executor-sql', readOnly: true });
   const volume = spec.volumes.find((item: { name: string }) => item.name === mount.name);

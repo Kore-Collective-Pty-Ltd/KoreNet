@@ -166,12 +166,29 @@ def verify_keys(connection: Any) -> None:
             raise SqlPreparationError(
                 "Chip delivery receipt foreign key verification failed"
             )
+        cursor.execute(
+            """SELECT i.index_id,c.name,ic.key_ordinal FROM sys.indexes i
+               JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id
+               JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+               WHERE i.object_id=OBJECT_ID(N'dbo.chip_events') AND i.is_unique=1
+                 AND i.is_disabled=0 AND i.has_filter=0 AND ic.key_ordinal>0
+               ORDER BY i.index_id,ic.key_ordinal"""
+        )
+        unique_keys: dict[int, list[str]] = {}
+        for index_id, name, _ in cursor.fetchall():
+            unique_keys.setdefault(index_id, []).append(name)
+        if ["event_id"] not in unique_keys.values():
+            raise SqlPreparationError(
+                "Chip event IDs lack an enabled, unfiltered unique key"
+            )
     finally:
         cursor.close()
 
 
 def prepare(connection: Any, scripts: list[str], *, execute: bool) -> dict:
     before = inspect(connection)
+    if not before["missingTables"]:
+        verify_keys(connection)
     if before["missingTables"] and execute:
         cursor = connection.cursor()
         try:
