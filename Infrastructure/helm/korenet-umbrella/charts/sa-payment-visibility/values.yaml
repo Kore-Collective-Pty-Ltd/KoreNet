@@ -60,6 +60,8 @@ readinessProbe:
   timeoutSeconds: 5
   failureThreshold: 3
 env:
+  # Required by the SQL Server (SQL-port) image; it crashes on start without it.
+  # KORENET_SQL_CONNECTION_STRING is provided by the deployment template.
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:

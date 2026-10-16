@@ -1,0 +1,21 @@
+{
+  "eventType": "executor.recovery.image.inspected",
+  "timestampUtc": "2026-10-15T21:45:42.770205+00:00",
+  "correlationId": "7217a467-61fe-4369-9a90-10bc0af702f8",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:71706d3167e95a24324cd1ee1b4f8e271c73d59cb87429228b592d8f51de23b9",
+  "imageId": "sha256:71706d3167e95a24324cd1ee1b4f8e271c73d59cb87429228b592d8f51de23b9",
+  "repoDigests": [
+    "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:71706d3167e95a24324cd1ee1b4f8e271c73d59cb87429228b592d8f51de23b9"
+  ],
+  "architecture": "amd64",
+  "os": "linux",
+  "embeddedSourceSha": "17ab1f3e6e8941fd3e353af7f8f65abc0331e235",
+  "ociRevision": null,
+  "expectedSourceSha": "17ab1f3e6e8941fd3e353af7f8f65abc0331e235",
+  "embeddedSourceMatches": true,
+  "signedSourceAttestationVerified": false,
+  "persistenceReconciliationVerified": false,
+  "containerExecuted": false,
+  "deploymentPerformed": false,
+  "status": "INSPECTED_NOT_APPROVED_FOR_RECOVERY"
+}
