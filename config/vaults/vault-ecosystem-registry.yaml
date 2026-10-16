@@ -54,7 +54,12 @@ families:
   csrb_provisioned:
     configRef: config/vaults/csrb-currency-vault-pairing.v1.yaml
     fleetAgent: lord-vader
-    state: INITIALISED-PAIRED-PENDING-CEREMONY
+    state: INITIALISED-PAIRED-FUNDED
+    funding:
+      fundedLegs: 247
+      pendingLegs: 4
+      revokedLegs: 4
+      basis: fabric.Vaults live balances cover the award amount per funded leg
     registerRefs:
       - config/blockchain/csrb-allocation-register.v1.json
       - config/blockchain/csrb-allocation-register.v1.1.json
