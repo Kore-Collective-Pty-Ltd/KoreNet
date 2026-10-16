@@ -50,6 +50,7 @@ class SqlFixture:
         self.statements = []
         self.wrong_scale = False
         self.wrong_collation = False
+        self.missing_event_unique_key = False
 
     def cursor(self):
         fixture = self
@@ -106,6 +107,14 @@ class SqlFixture:
                             else ["event_id", "topic"]
                         )
                     ]
+                if "i.is_unique=1" in self.statement:
+                    if fixture.missing_event_unique_key:
+                        return [(1, "aggregate_id", 1), (1, "version", 2)]
+                    return [
+                        (1, "aggregate_id", 1),
+                        (1, "version", 2),
+                        (2, "event_id", 1),
+                    ]
                 if "sys.foreign_key_columns" in self.statement:
                     return [("event_id", "event_id")]
                 raise AssertionError("Unexpected SQL query")
@@ -130,13 +139,20 @@ def controlled(modules, monkeypatch):
         "patches": [],
         "failHealth": False,
         "losePatchResponse": False,
+        "unrelatedPod": False,
+        "terminatingPods": False,
+        "candidatePodsMissing": False,
     }
     connection = SqlFixture(sql)
 
     def resource(kind, name):
         assert (kind, name) == ("deployment", "koreone-chip")
         return {
-            "metadata": {"generation": 4, "resourceVersion": "17"},
+            "metadata": {
+                "generation": 4,
+                "resourceVersion": "17",
+                "uid": "chip-deployment-uid",
+            },
             "spec": {
                 "replicas": 3,
                 "template": {
@@ -172,14 +188,53 @@ def controlled(modules, monkeypatch):
 
     def command(args, *, timeout=60):
         assert args[0:3] == ["kubectl", "-n", "default"]
-        if "pods" in args:
+        if "replicasets" in args:
             return json.dumps(
                 {
                     "items": [
                         {
+                            "metadata": {
+                                "uid": "chip-rs-uid",
+                                "ownerReferences": [
+                                    {
+                                        "kind": "Deployment",
+                                        "controller": True,
+                                        "uid": "chip-deployment-uid",
+                                    }
+                                ],
+                            }
+                        }
+                    ]
+                }
+            )
+        if "pods" in args:
+            if state["candidatePodsMissing"] and state["image"] == IMAGE:
+                return json.dumps({"items": []})
+            return json.dumps(
+                {
+                    "items": [
+                        {
+                            "metadata": {
+                                "deletionTimestamp": (
+                                    "2026-10-15T00:00:00Z"
+                                    if state["terminatingPods"]
+                                    else None
+                                ),
+                                "ownerReferences": [
+                                    {
+                                        "kind": "ReplicaSet",
+                                        "controller": True,
+                                        "uid": (
+                                            "unrelated-rs"
+                                            if state["unrelatedPod"]
+                                            else "chip-rs-uid"
+                                        ),
+                                    }
+                                ],
+                            },
                             "spec": {
                                 "containers": [
-                                    {"name": "koreone-chip", "image": ROLLBACK}
+                                    {"name": "koreone-chip", "image": state["image"]}
                                 ]
                             },
                             "status": {
@@ -188,12 +243,14 @@ def controlled(modules, monkeypatch):
                                     {
                                         "name": "koreone-chip",
                                         "ready": True,
-                                        "imageID": "docker-pullable://" + ROLLBACK,
+                                        "imageID": "docker-pullable://"
+                                        + state["image"],
                                     }
                                 ],
                             },
                         }
                     ]
+                    * 3
                 }
             )
         if "patch" in args:
@@ -364,6 +421,19 @@ def test_identity_collation_cannot_silently_fold_distinct_records(modules):
         sql.inspect(fixture)
 
 
+def test_existing_schema_without_unique_event_identity_is_rejected(modules):
+    sql, _ = modules
+    fixture = SqlFixture(sql)
+    fixture.missing_event_unique_key = True
+    with pytest.raises(sql.SqlPreparationError, match="unique key"):
+        sql.prepare(
+            fixture, sql.approved_scripts(ROOT, sql.artifact_hashes(ROOT)), execute=True
+        )
+    assert not any(
+        "CREATE TABLE dbo." in statement for statement, _ in fixture.statements
+    )
+
+
 def test_sql_only_path_has_no_legacy_runtime_or_retired_imports():
     script = (ROOT / "Scripts" / "rb_koreone_chip_rollout_001.py").read_text()
     helper = (ROOT / "Scripts" / "koreone_chip_sql_server.py").read_text()
@@ -395,3 +465,40 @@ def test_registration_and_proposal_use_same_fixed_target():
     assert "'default/koreone-chip'" in mapping
     assert "'RB-KOREONE-CHIP-ROLLOUT-001'" in mapping
     assert "'DEPLOY_KOREONE_CHIP_SQL_ONLY'" in mapping
+
+
+@pytest.mark.parametrize("flag", ["unrelatedPod", "terminatingPods"])
+def test_unrelated_or_terminating_pods_cannot_attest_rollback(
+    modules, controlled, flag
+):
+    _, runbook = modules
+    state, connection = controlled
+    state[flag] = True
+    code, result = runbook.run(
+        parameters(modules, execute=True),
+        ROOT,
+        "corr",
+        connect=lambda: pytest.fail(
+            "SQL must not open before rollback ownership is verified"
+        ),
+    )
+    assert code != 0 and result["sqlMutationAttempted"] is False
+    assert not state["patches"]
+
+
+def test_deployment_counters_without_owned_candidate_pods_fail_and_roll_back(
+    modules, controlled
+):
+    _, runbook = modules
+    state, connection = controlled
+    state["candidatePodsMissing"] = True
+    code, result = runbook.run(
+        parameters(modules, execute=True),
+        ROOT,
+        "corr",
+        connect=lambda: (connection, None),
+    )
+    assert code != 0
+    assert state["image"] == ROLLBACK
+    assert result["rollbackError"] is None
+    assert "corroborated" in result["reason"]
