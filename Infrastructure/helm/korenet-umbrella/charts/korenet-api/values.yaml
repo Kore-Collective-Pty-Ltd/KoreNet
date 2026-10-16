@@ -790,9 +790,9 @@ env:
   - name: FABRIC_GRPC_URL
     value: http://fabric-data.default.svc.cluster.local:8080
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
