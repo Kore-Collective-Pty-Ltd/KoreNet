@@ -58,6 +58,10 @@ def normalize_dsn(dsn: str) -> str:
         if option.strip("{}").lower() not in allowed:
             raise ValueError("Unsafe SQL Server connection option")
         options[key] = {"true": "yes", "false": "no"}.get(option.strip("{}").lower(), option)
+    if "authentication" in options:
+        # .NET SqlClient spells Entra modes with spaces ("Active Directory
+        # Service Principal"); ODBC Driver 18 only accepts the unspaced form.
+        options["authentication"] = re.sub(r"\s+", "", options["authentication"].strip("{}"))
     if not options.get("server") or not options.get("database"):
         raise ValueError("Explicit SQL Server and database are required")
     return ";".join(f"{key}={option}" for key, option in options.items()) + ";"
