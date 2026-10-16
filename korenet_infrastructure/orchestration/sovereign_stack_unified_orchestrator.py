@@ -1012,8 +1012,7 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE st
                     SET status            = 'SETTLED',
                         settlement_status = 'SETTLED',
-                        settled_at        = SYSUTCDATETIME(),
-                        rail              = 'INTERNAL_VAULT_TO_VAULT'
+                        settled_at        = SYSUTCDATETIME()
                     OUTPUT inserted.id
                     FROM fabric.settlement_transactions st
                     WHERE st.status = 'PENDING_SETTLEMENT'
