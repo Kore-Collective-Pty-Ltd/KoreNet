@@ -326,7 +326,7 @@ namespace KoreNet.API.Services
                 || string.IsNullOrWhiteSpace(request.BeneficiaryAccountNumber))
                 throw new InvalidOperationException("sender treasury, beneficiary name, BIC and account are required");
 
-            if (!decimal.TryParse(request.Amount, System.Globalization.NumberStyles.None,
+            if (!decimal.TryParse(request.Amount, System.Globalization.NumberStyles.AllowDecimalPoint,
                     System.Globalization.CultureInfo.InvariantCulture, out var amount) || amount <= 0)
                 throw new InvalidOperationException("amount must be a positive decimal value");
 
