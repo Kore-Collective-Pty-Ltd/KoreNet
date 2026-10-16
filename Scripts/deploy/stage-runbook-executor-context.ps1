@@ -53,6 +53,12 @@ Copy-RepoPath "Tools/runbook-executor/package-lock.json"
 Copy-RepoPath "Tools/runbook-executor/tsconfig.json"
 Copy-RepoPath "Tools/runbook-executor/Dockerfile"
 Copy-RepoPath "Tools/runbook-executor/src" -Recurse
+Copy-RepoPath "Scripts" -Recurse
+Copy-RepoPath "runbooks" -Recurse
+Copy-RepoPath "config/runbooks" -Recurse
+Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_mcp_redis_rollout_001.py"
@@ -296,7 +302,6 @@ Copy-RepoPath "korenet_infrastructure/services/scaffold_persistence.py"
 Copy-RepoPath "korenet_infrastructure/services/scaffold_redis_cache.py"
 Copy-RepoPath "korenet_infrastructure/services/sovereign_stack_orchestrator.py"
 Copy-RepoPath "korenet_infrastructure/persistence/__init__.py"
-Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "korenet_infrastructure/persistence/sync_ledger_schema.py"
 Copy-RepoPath "korenet_infrastructure/middleware/event_bus_singleton.py"
 Copy-RepoPath "korenet_infrastructure/uetr.py"
