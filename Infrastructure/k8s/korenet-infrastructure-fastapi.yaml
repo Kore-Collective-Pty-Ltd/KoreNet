@@ -82,10 +82,10 @@ spec:
       serviceAccountName: korenet-infra-fastapi-wi
       containers:
       - name: korenet-infrastructure-fastapi
-        # Pinned to the 77.7.12-uetrsearch build (ACR run df90y): carries
-        # intel_snapshot_router plus the UETR-search lookup fix (accepts legacy
-        # UUID-v5 UETRs on read paths; queries fabric.settlement_transactions).
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6a7985c52692c6a949b295e0ba4fc878ce7a05667c0d98bc49fb2c4d4292830c
+        # Pinned to the 77.7.13-sqlinit-retry build (ACR run df94g): carries
+        # the UETR-search fix plus once-per-process schema init with transient
+        # 08S01 retry — earlier images crash-looped here on mid-init SQL drops.
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:933db01c9423c9d0fcff321f2ce2e4574774d38335202bfadf61872265acb8b8
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
