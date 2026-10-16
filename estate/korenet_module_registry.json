@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-16T02:26:55.266202+00:00",
+ "generated": "2026-10-16T04:37:32.709096+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -18427,7 +18427,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 3022,
-   "sizeBytes": 19404629,
+   "sizeBytes": 19590677,
    "sourceExtCounts": {
     ".yaml": 2570,
     ".exe": 1,
@@ -46602,7 +46602,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 154,
-   "sizeBytes": 1127372,
+   "sizeBytes": 1127745,
    "sourceExtCounts": {
     ".md": 12,
     ".sh": 1,
@@ -594708,7 +594708,7 @@
    "category": "test",
    "family": null,
    "files": 795,
-   "sizeBytes": 10944897,
+   "sizeBytes": 10944880,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
