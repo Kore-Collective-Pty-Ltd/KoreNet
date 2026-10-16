@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-16T01:45:44.745591+00:00",
+ "generated": "2026-10-16T02:09:56.371004+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -18426,10 +18426,10 @@
    "path": "Infrastructure/helm",
    "category": "infrastructure",
    "family": null,
-   "files": 3021,
-   "sizeBytes": 19342921,
+   "files": 3022,
+   "sizeBytes": 19404629,
    "sourceExtCounts": {
-    ".yaml": 2569,
+    ".yaml": 2570,
     ".exe": 1,
     ".md": 10,
     "": 5,
@@ -18723,7 +18723,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 267,
-   "sizeBytes": 3083409,
+   "sizeBytes": 3084842,
    "sourceExtCounts": {
     ".md": 5,
     ".yaml": 245,
@@ -21346,7 +21346,7 @@
    "category": "platform",
    "family": "AFRA",
    "files": 2980,
-   "sizeBytes": 249533685,
+   "sizeBytes": 249538910,
    "sourceExtCounts": {
     ".md": 640,
     ".png": 239,
@@ -44653,13 +44653,13 @@
    "path": "KoreNet.Blockchain",
    "category": "platform",
    "family": "KoreNet",
-   "files": 526,
-   "sizeBytes": 32173455,
+   "files": 527,
+   "sizeBytes": 32189127,
    "sourceExtCounts": {
     "": 4,
     ".deployer": 1,
     ".json": 316,
-    ".pdf": 50,
+    ".pdf": 51,
     ".csv": 2,
     ".md": 5,
     ".conf": 1,
@@ -44913,7 +44913,7 @@
    "category": "platform",
    "family": "KoreNet",
    "files": 247,
-   "sizeBytes": 1481386,
+   "sizeBytes": 1481427,
    "sourceExtCounts": {
     ".cs": 242,
     ".csproj": 1,
@@ -49562,10 +49562,10 @@
    "path": "KoreOps.PNR.Module",
    "category": "operations-support",
    "family": "Kore Operations",
-   "files": 36,
-   "sizeBytes": 212730,
+   "files": 37,
+   "sizeBytes": 213584,
    "sourceExtCounts": {
-    ".cs": 34,
+    ".cs": 35,
     ".csproj": 1,
     ".json": 1
    },
@@ -49605,7 +49605,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 34
+      ".cs": 35
      }
     },
     "BUILDABLE": {
@@ -49673,7 +49673,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": false,
-   "realSrc": 34,
+   "realSrc": 35,
    "contractLib": false,
    "contractFiles": [
     "KoreOps.PNR.Module/Controllers/CampaignsController.cs",
@@ -49708,6 +49708,7 @@
     "KoreOps.PNR.Module/Services/PnrGoLiveStatePersistence.cs",
     "KoreOps.PNR.Module/Services/PnrGoLiveStateStore.cs",
     "KoreOps.PNR.Module/Services/PnrKillSwitchService.cs",
+    "KoreOps.PNR.Module/Services/PnrReadiness.cs",
     "KoreOps.PNR.Module/Services/PnrShadowAttestationValidator.cs",
     "KoreOps.PNR.Module/Services/PnrTopicRegistry.cs"
    ],
@@ -49739,13 +49740,13 @@
    "path": "KoreOps.PNR.StandaloneHost",
    "category": "operations-support",
    "family": "Kore Operations",
-   "files": 5,
-   "sizeBytes": 5582,
+   "files": 6,
+   "sizeBytes": 34355,
    "sourceExtCounts": {
     "": 1,
     ".csproj": 1,
     ".cs": 1,
-    ".json": 1,
+    ".json": 2,
     ".py": 1
    },
    "buildManifests": [
@@ -54040,7 +54041,7 @@
    "category": "banking",
    "family": "KoreNet",
    "files": 22,
-   "sizeBytes": 233381,
+   "sizeBytes": 234023,
    "sourceExtCounts": {
     ".cs": 16,
     "": 1,
@@ -63753,13 +63754,13 @@
    "path": "Scripts",
    "category": "utility",
    "family": null,
-   "files": 1559,
-   "sizeBytes": 19498087,
+   "files": 1563,
+   "sizeBytes": 19522294,
    "sourceExtCounts": {
     "": 4,
     ".ps1": 251,
     ".md": 17,
-    ".py": 1121,
+    ".py": 1125,
     ".sh": 109,
     ".sql": 12,
     ".csv": 2,
@@ -63807,7 +63808,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".ps1": 251,
-      ".py": 1121,
+      ".py": 1125,
       ".sh": 109,
       ".sql": 12,
       ".js": 7
@@ -63819,7 +63820,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 1121,
+     "compiledFiles": 1125,
      "checker": "python compile() \u2014 syntax verification"
     },
     "DEPLOY_CONFIG_PRESENT": {
@@ -63862,7 +63863,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1497,
+   "realSrc": 1501,
    "contractLib": false,
    "contractFiles": [
     "Scripts/Add-SwaggerDocs.ps1",
@@ -63999,6 +64000,7 @@
     "Scripts/_tmp_graph_catalog.ps1",
     "Scripts/_tmp_ncd_merge_full_registry.py",
     "Scripts/_tmp_preserve_retry.py",
+    "Scripts/_token_sql.py",
     "Scripts/_widen_currency.py",
     "Scripts/acr-parallel-build-push.ps1",
     "Scripts/action_all_eth_withdrawal.py",
@@ -64153,6 +64155,7 @@
     "Scripts/check_runbook_handlers_present.py",
     "Scripts/check_test_ratchet.py",
     "Scripts/check_welcome_email_delivery.py",
+    "Scripts/chip_application_evidence.py",
     "Scripts/chip_sql_migration.py",
     "Scripts/ci/check_no_plaintext_k8s_secrets.py",
     "Scripts/ci/render-k8s-manifest.sh",
@@ -64981,6 +64984,7 @@
     "Scripts/rb_mcp_bob_first_deploy_001.py",
     "Scripts/rb_mcp_fleet_digest_rollout_001.py",
     "Scripts/rb_mcp_golive_preflight_config_repair_001.py",
+    "Scripts/rb_mcp_redis_rollout_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/rb_missing_image_remediation_001.py",
     "Scripts/rb_mtls_rotate_001.py",
@@ -65163,6 +65167,7 @@
     "Scripts/run_four_bank_full_repair.py",
     "Scripts/run_four_bank_sovereign_override_approvals.py",
     "Scripts/run_full_sovereign_bank_onboarding_all.py",
+    "Scripts/run_funding_wrapper.py",
     "Scripts/run_generate.ps1",
     "Scripts/run_generate_kip_reports.py",
     "Scripts/run_global_banks_sovereign_parallel.py",
@@ -71794,8 +71799,8 @@
    "path": "Tools",
    "category": "utility",
    "family": null,
-   "files": 2068,
-   "sizeBytes": 33018861,
+   "files": 2078,
+   "sizeBytes": 33078387,
    "sourceExtCounts": {
     ".csproj": 8,
     ".cs": 8,
@@ -71804,11 +71809,11 @@
     ".sh": 7,
     "": 184,
     ".json": 487,
-    ".ts": 1141,
+    ".ts": 1146,
     ".yaml": 6,
-    ".cjs": 17,
+    ".cjs": 19,
     ".kql": 1,
-    ".js": 13,
+    ".js": 14,
     ".txt": 13,
     ".ps1": 8,
     ".env": 1,
@@ -71819,7 +71824,7 @@
     ".sql": 17,
     ".rb": 1,
     ".chip-sql-sync": 1,
-    ".dockerignore": 1,
+    ".dockerignore": 2,
     ".corridor-overlay": 1,
     ".csrbmssql-overlay": 1,
     ".csrbmssql8-overlay": 1,
@@ -71829,6 +71834,7 @@
     ".fnb-worker-local-runner": 1,
     ".freeze-removal-overlay": 1,
     ".inspectorgadget-registration": 1,
+    ".merged": 1,
     ".overlay": 1,
     ".pnr-hardened-integration": 1,
     ".pnr-route-repair": 1,
@@ -71888,8 +71894,8 @@
       ".cs": 8,
       ".py": 98,
       ".sh": 7,
-      ".ts": 1141,
-      ".js": 13,
+      ".ts": 1146,
+      ".js": 14,
       ".ps1": 8,
       ".sql": 17
      }
@@ -71946,7 +71952,7 @@
    },
    "fileUnit": false,
    "hasEntrypoint": true,
-   "realSrc": 1254,
+   "realSrc": 1260,
    "contractLib": false,
    "contractFiles": [
     "Tools/BicDirectoryDump/Program.cs",
@@ -72317,6 +72323,7 @@
     "Tools/mcp-reconciliation-server/src/toolFailureResult.ts",
     "Tools/mcp-redis-server/src/index.ts",
     "Tools/mcp-redis-server/src/toolFailureResult.ts",
+    "Tools/mcp-redis-server/test/httpTransport.test.js",
     "Tools/mcp-regreporting-intelligence-server/src/index.ts",
     "Tools/mcp-regreporting-intelligence-server/src/toolFailureResult.ts",
     "Tools/mcp-release-intelligence-server/src/index.ts",
@@ -72894,6 +72901,7 @@
     "Tools/runbook-executor/src/defaultKoreNetApiRolloutRbac.test.ts",
     "Tools/runbook-executor/src/defaultKoreNetApiRolloutRunbook.test.ts",
     "Tools/runbook-executor/src/defaultKoreNetApiRolloutRunbook.ts",
+    "Tools/runbook-executor/src/dexLiquiditySeedSpecification.test.ts",
     "Tools/runbook-executor/src/dualApproval.test.ts",
     "Tools/runbook-executor/src/dualApproval.ts",
     "Tools/runbook-executor/src/eibTenantDnsRegistration.test.ts",
@@ -72915,6 +72923,8 @@
     "Tools/runbook-executor/src/executorPnrDnsRepairPlan.ts",
     "Tools/runbook-executor/src/executorPnrDnsRepairRunbook.test.ts",
     "Tools/runbook-executor/src/executorPnrDnsRepairRunbook.ts",
+    "Tools/runbook-executor/src/executorReadiness.test.ts",
+    "Tools/runbook-executor/src/executorReadiness.ts",
     "Tools/runbook-executor/src/executorSqlCutoverVerification.test.ts",
     "Tools/runbook-executor/src/executorSqlCutoverVerification.ts",
     "Tools/runbook-executor/src/executorSqlDeployment.test.ts",
@@ -73114,6 +73124,8 @@
     "Tools/runbook-executor/src/portalDeploymentRolloutRunbook.test.ts",
     "Tools/runbook-executor/src/portalDeploymentRolloutRunbook.ts",
     "Tools/runbook-executor/src/pregenesisReadinessRolloutRegistration.test.ts",
+    "Tools/runbook-executor/src/prepareExecutorRollout.test.ts",
+    "Tools/runbook-executor/src/prepareExecutorRollout.ts",
     "Tools/runbook-executor/src/prepareFnbR1Eft.ts",
     "Tools/runbook-executor/src/prologisTenantProvisionRunbook.test.ts",
     "Tools/runbook-executor/src/promotedSpecRunbooksRegistration.test.ts",
@@ -85922,12 +85934,12 @@
    "path": "config",
    "category": "platform",
    "family": null,
-   "files": 951,
-   "sizeBytes": 56559822,
+   "files": 953,
+   "sizeBytes": 56563660,
    "sourceExtCounts": {
     ".md": 32,
-    ".json": 153,
-    ".yaml": 694,
+    ".json": 154,
+    ".yaml": 695,
     ".ps1": 2,
     ".pdf": 11,
     ".code-workspace": 1,
@@ -86441,12 +86453,12 @@
    "path": "deliverables",
    "category": "platform",
    "family": null,
-   "files": 5576,
-   "sizeBytes": 2143510637,
+   "files": 5843,
+   "sizeBytes": 2544571251,
    "sourceExtCounts": {
-    ".json": 1918,
+    ".json": 1926,
     ".md": 105,
-    ".pdf": 3004,
+    ".pdf": 3263,
     "": 1,
     ".txt": 41,
     ".docx": 34,
@@ -86614,7 +86626,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 813,
-   "sizeBytes": 31850315,
+   "sizeBytes": 31850552,
    "sourceExtCounts": {
     ".yaml": 459,
     "": 4,
@@ -91836,7 +91848,7 @@
    "category": "banking",
    "family": null,
    "files": 22,
-   "sizeBytes": 195680,
+   "sizeBytes": 195828,
    "sourceExtCounts": {
     ".md": 2,
     ".sh": 2,
@@ -111893,7 +111905,7 @@
    "category": "platform",
    "family": "Continental Bridge",
    "files": 1,
-   "sizeBytes": 3875,
+   "sizeBytes": 4180,
    "sourceExtCounts": {
     ".py": 1
    },
@@ -578616,7 +578628,7 @@
    "category": "platform",
    "family": "KoreOne",
    "files": 22,
-   "sizeBytes": 215707,
+   "sizeBytes": 216699,
    "sourceExtCounts": {
     ".xml": 2,
     "": 1,
@@ -591822,10 +591834,10 @@
    "path": "KoreOps.PNR.Module.Tests",
    "category": "test",
    "family": "Kore Operations",
-   "files": 7,
-   "sizeBytes": 84883,
+   "files": 8,
+   "sizeBytes": 86729,
    "sourceExtCounts": {
-    ".cs": 5,
+    ".cs": 6,
     ".csproj": 1,
     ".json": 1
    },
@@ -591863,7 +591875,7 @@
    "evidence": {
     "SOURCE_VERIFIED": {
      "files": {
-      ".cs": 5
+      ".cs": 6
      }
     },
     "BUILDABLE": {
@@ -591902,14 +591914,15 @@
    },
    "fileUnit": false,
    "hasEntrypoint": false,
-   "realSrc": 5,
+   "realSrc": 6,
    "contractLib": false,
    "contractFiles": [
     "KoreOps.PNR.Module.Tests/CampaignArmRequestMapperTests.cs",
     "KoreOps.PNR.Module.Tests/KrptSystemEmergencyStopAdapterTests.cs",
     "KoreOps.PNR.Module.Tests/PnrEmergencyPayrollOrchestratorApprovalTests.cs",
     "KoreOps.PNR.Module.Tests/PnrEmergencyPayrollPaymentRailExecutorTests.cs",
-    "KoreOps.PNR.Module.Tests/PnrErrorClassifierTests.cs"
+    "KoreOps.PNR.Module.Tests/PnrErrorClassifierTests.cs",
+    "KoreOps.PNR.Module.Tests/PnrReadinessTests.cs"
    ],
    "extra": {},
    "moduleId": "KORE-MOD-06646",
@@ -594694,15 +594707,15 @@
    "path": "tests",
    "category": "test",
    "family": null,
-   "files": 791,
-   "sizeBytes": 10921842,
+   "files": 795,
+   "sizeBytes": 10944897,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
     ".json": 6,
     ".txt": 12,
     ".trx": 1,
-    ".py": 732,
+    ".py": 736,
     ".mjs": 1,
     ".ex": 1,
     "": 1,
@@ -594766,7 +594779,7 @@
     "SOURCE_VERIFIED": {
      "files": {
       ".cs": 27,
-      ".py": 732,
+      ".py": 736,
       ".sh": 2
      }
     },
@@ -594779,7 +594792,7 @@
      ]
     },
     "SYNTAX_VERIFIED": {
-     "compiledFiles": 732,
+     "compiledFiles": 736,
      "checker": "python compile() \u2014 syntax verification"
     },
     "CONNECTED": {

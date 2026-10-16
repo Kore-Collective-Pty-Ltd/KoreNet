@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-16T01:33:43.107669+00:00",
+ "generated": "2026-10-16T02:09:56.371004+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -28,7 +28,7 @@
   "Build": {
    "buildableManifests": 518,
    "syntaxVerified": 10568,
-   "pythonFilesChecked": 14914,
+   "pythonFilesChecked": 14922,
    "pythonFilesFailed": 1
   },
   "Documentation": {
