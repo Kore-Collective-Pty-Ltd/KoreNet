@@ -1,6 +1,6 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-15T23:12:34.144221+00:00",
+ "generated": "2026-10-16T01:33:43.107669+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
@@ -47,7 +47,7 @@
  "integrityFindings": [],
  "integrityFindingCount": 0,
  "syntaxFailures": {
-  "gfo_probe.sh": "C:/Users/BryanMaiden/.copilot/session-state/891e278f-5488-499d-ae08-ebfb364792c8/files/sql-cutover-focused/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
+  "gfo_probe.sh": "/home/runner/work/KoreNet/KoreNet/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
  },
  "syntaxFailureCount": 1,
  "coveragePct": {
