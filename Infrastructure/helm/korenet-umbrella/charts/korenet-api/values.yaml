@@ -793,6 +793,8 @@ env:
     value: http://korechain-api.korenet.svc:8080
   - name: KoreChain__Endpoint
     value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc:80/api/v1/korechain
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
