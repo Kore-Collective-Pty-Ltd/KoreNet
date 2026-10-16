@@ -176,6 +176,21 @@ and reconciles observed state before rollback. Additive SQL objects are retained
 after application rollback. Deployment health does not prove ledger/mesh consumer
 application or a bank acknowledgement.
 
+Rollback attestation follows Pod -> ReplicaSet -> Deployment controller UIDs;
+unrelated label-matching or terminating pods cannot establish the rollback image.
+Completion requires both converged deployment counters and the desired count of
+owned, non-terminating Ready pods at the exact target digest. A historical
+`NewReplicaSetAvailable` condition alone is not readiness evidence.
+Existing SQL schema is also checked for the unfiltered unique event-ID key;
+primary-key and column presence alone cannot prove event-identity integrity.
+
+If the live executor's source revision cannot be established, an older compiled
+controller must not be substituted. Obtain its source/build provenance and
+reconcile live-only functionality before preparing another approval packet.
+Secret-reference metadata does not establish the actual runtime database target;
+that target and its execution identity's permissions require authorized runtime
+diagnostic evidence without disclosing the connection string.
+
 Offline validation:
 
 ```powershell

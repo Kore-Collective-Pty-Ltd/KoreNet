@@ -1,5 +1,6 @@
 const DNS_LABEL = /^[a-z0-9](?:[-a-z0-9]{0,61}[a-z0-9])?$/;
 const EXECUTOR_IMAGE = /^korenetsacr\.azurecr\.io\/mcp\/runbook-executor@sha256:[a-f0-9]{64}$/;
+const PREVIOUS_EXECUTOR_IMAGE = /^korenetsacr\.azurecr\.io\/(?:mcp\/runbook-executor|mcp-runbook-executor)@sha256:[a-f0-9]{64}$/;
 
 export type SelfRolloutJobInput = {
   correlationId: string;
@@ -137,7 +138,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
   assertDnsLabel(input.namespace, 'namespace');
   assertDnsLabel(input.deployment, 'deployment');
   assertDnsLabel(input.container, 'container');
-  if (!EXECUTOR_IMAGE.test(input.previousImage)) {
+  if (!PREVIOUS_EXECUTOR_IMAGE.test(input.previousImage)) {
     throw new Error('previousImage must be an immutable runbook-executor digest');
   }
   if (!EXECUTOR_IMAGE.test(input.targetImage)) {

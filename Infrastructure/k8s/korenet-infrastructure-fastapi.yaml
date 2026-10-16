@@ -13,6 +13,22 @@ metadata:
     app: korenet-infrastructure-fastapi
     azure.workload.identity/use: "true"
 ---
+# Workload-identity SA mapped to korenet-fastapi-uami (client
+# 5db5cd27-8b50-47f1-a4d8-50865a0d6016) via federated credential
+# fc-korenet-infra-fastapi-wi-korenet. This identity holds the KoreNetProd
+# SQL grants; the legacy SA above federates to the node identity
+# (akskoreneet-agentpool) which carries CONNECT only.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: korenet-infra-fastapi-wi
+  namespace: korenet
+  annotations:
+    azure.workload.identity/client-id: 5db5cd27-8b50-47f1-a4d8-50865a0d6016
+  labels:
+    app: korenet-infrastructure-fastapi
+    azure.workload.identity/use: "true"
+---
 apiVersion: v1
 kind: Service
 metadata:
@@ -63,13 +79,13 @@ spec:
         app.kubernetes.io/part-of: korenet-api
         azure.workload.identity/use: "true"
     spec:
-      serviceAccountName: korenet-infrastructure-fastapi
+      serviceAccountName: korenet-infra-fastapi-wi
       containers:
       - name: korenet-infrastructure-fastapi
-        # Must carry intel_snapshot_router (added in d1107e8ca9); d01b2017e461 is
-        # the verified production build. The previous pin (77.7.7@683c5c23)
-        # predates the router and 404'd /api/v1/intel/snapshots on rollout.
-        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi:d01b2017e461@sha256:4259c1b232f101847c671ab9e18d1dea1219d5889b022530c5403c3fb97ac645
+        # Pinned to the 77.7.12-uetrsearch build (ACR run df90y): carries
+        # intel_snapshot_router plus the UETR-search lookup fix (accepts legacy
+        # UUID-v5 UETRs on read paths; queries fabric.settlement_transactions).
+        image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6a7985c52692c6a949b295e0ba4fc878ce7a05667c0d98bc49fb2c4d4292830c
         imagePullPolicy: IfNotPresent
         ports:
         - containerPort: 8000
@@ -218,7 +234,9 @@ spec:
             port: 8000
           initialDelaySeconds: 10
           periodSeconds: 10
-          failureThreshold: 36
+          # App init (rail-connector fail-gates + ~9k route imports) takes
+          # ~15-20 min; 36x10s killed pods mid-boot. 120x10s = 20 min budget.
+          failureThreshold: 120
           timeoutSeconds: 10
         securityContext:
           runAsNonRoot: true

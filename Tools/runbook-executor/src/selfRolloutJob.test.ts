@@ -18,6 +18,23 @@ function build() {
 }
 
 describe('executor self-rollout Job', () => {
+  it('can retain the observed legacy repository digest for exact rollback without allowing it as a new target', () => {
+    const previousImage = `korenetsacr.azurecr.io/mcp-runbook-executor@sha256:${'c'.repeat(64)}`;
+    const input = {
+      correlationId: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+      namespace: 'korenet-copilot', deployment: 'mcp-runbook-executor',
+      container: 'mcp-runbook-executor', previousImage,
+      previousRestartMarker: '', targetImage: DIGEST_B,
+    };
+    const job = buildSelfRolloutJob(input);
+    const document = JSON.stringify(job);
+    expect(document).toContain(previousImage);
+    expect(() => buildSelfRolloutJob({ ...input, targetImage: previousImage })).toThrow();
+    expect(() => buildSelfRolloutJob({
+      ...input, previousImage: `outside.example/mcp-runbook-executor@sha256:${'c'.repeat(64)}`,
+    })).toThrow();
+  });
+
   it('treats a created detached rollout Job as an accepted handoff', () => {
     const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
     expect(source).toContain("if (!['ACCEPTED', 'COMPLETED'].includes(dispatched.status))");
