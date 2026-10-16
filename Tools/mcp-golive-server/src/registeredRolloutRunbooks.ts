@@ -3,9 +3,16 @@ export interface RegisteredRolloutRunbook {
   requestedAction: string;
   migrationSha256?: readonly string[];
   maximumHealthTimeoutSeconds?: number;
+  parameterProfile?: 'redis-mcp';
 }
 
 export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRolloutRunbook>> = {
+  'korenet-copilot/mcp-redis': {
+    runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
+    requestedAction: 'ROLLOUT_MCP_REDIS_IMAGE',
+    maximumHealthTimeoutSeconds: 300,
+    parameterProfile: 'redis-mcp',
+  },
   'default/korenet-korenet-api': {
     runbookId: 'RB-DEFAULT-KORENET-API-ROLLOUT-001',
     requestedAction: 'DEPLOY_DEFAULT_KORENET_API',
@@ -28,3 +35,28 @@ export const REGISTERED_ROLLOUT_RUNBOOKS: Readonly<Record<string, RegisteredRoll
     ],
   },
 };
+
+export function createRedisRolloutTemplate(image: string) {
+  if (!/^korenetsacr\.azurecr\.io\/mcp\/redis@sha256:[a-f0-9]{64}$/.test(image)) {
+    throw new Error('Redis rollout proposal requires an immutable Redis MCP digest');
+  }
+  return {
+    executable: false,
+    parameters: {
+      image,
+      sourceSha: null,
+      verificationReceiptSha256: null,
+      expectedCurrentImage: null,
+      expectedDeploymentUid: null,
+      expectedGeneration: null,
+      executionIntentObject: {
+        runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
+        requestedAction: 'ROLLOUT_MCP_REDIS_IMAGE',
+        movesMoney: false,
+        setsCustomerVisible: true,
+      },
+      execute: false,
+    },
+    note: 'Redis-only template, not executable. Verify the fixed-target dispatcher is live, supply attested source/receipt hashes and the exact current image, deployment UID and generation, then sign the complete parameters and obtain the exact runbook confirmation. No baseline or approval is inferred.',
+  };
+}

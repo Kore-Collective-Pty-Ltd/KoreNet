@@ -18,6 +18,8 @@ COPY korenet_infrastructure/services/scaffold_persistence.py korenet_infrastruct
 COPY korenet_infrastructure/sovereign/ledger_sync.py korenet_infrastructure/sovereign/ledger_sync.py
 COPY korenet_infrastructure/middleware/event_bus_singleton.py korenet_infrastructure/middleware/event_bus_singleton.py
 COPY korenet_infrastructure/middleware/event_bus_connector.py korenet_infrastructure/middleware/event_bus_connector.py
+COPY korenet_infrastructure/korenet_mtls_config.py korenet_infrastructure/korenet_mtls_config.py
+COPY korenet_mtls_config.py korenet_mtls_config.py
 
 # services/ and middleware/ __init__s eagerly import the whole platform —
 # stub them; submodule imports still resolve.
