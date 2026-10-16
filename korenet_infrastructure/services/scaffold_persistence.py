@@ -516,7 +516,7 @@ class ScaffoldPersistedDict(MutableMapping, Generic[T]):
         self._id_field = id_field
         self._lock = RLock()
         self._cache: Dict[str, T] = {}
-        self._hydrate()
+        self._hydrated = False
 
     def _hydrate(self) -> None:
         for payload in self._store.list_all():
@@ -524,36 +524,51 @@ class ScaffoldPersistedDict(MutableMapping, Generic[T]):
             if not item_id:
                 continue
             self._cache[item_id] = _record_from_dict(self._record_cls, payload)
+        self._hydrated = True
+
+    def _ensure_hydrated(self) -> None:
+        if self._hydrated:
+            return
+        with self._lock:
+            if not self._hydrated:
+                self._hydrate()
 
     def __getitem__(self, key: str) -> T:
         with self._lock:
+            self._ensure_hydrated()
             if key not in self._cache:
                 raise KeyError(key)
             return self._cache[key]
 
     def __setitem__(self, key: str, value: T) -> None:
         with self._lock:
+            self._ensure_hydrated()
             self._cache[key] = value
             self._store.upsert(key, _record_to_dict(value))
 
     def __delitem__(self, key: str) -> None:
         with self._lock:
+            self._ensure_hydrated()
             if key not in self._cache:
                 raise KeyError(key)
             del self._cache[key]
             self._store.delete(key)
 
     def __iter__(self) -> Iterator[str]:
+        self._ensure_hydrated()
         return iter(self._cache)
 
     def __len__(self) -> int:
+        self._ensure_hydrated()
         return len(self._cache)
 
     def values(self) -> Iterable[T]:  # type: ignore[override]
+        self._ensure_hydrated()
         return self._cache.values()
 
     def get(self, key: str, default: Optional[T] = None) -> Optional[T]:
         with self._lock:
+            self._ensure_hydrated()
             return self._cache.get(key, default)
 
 
@@ -571,14 +586,23 @@ class ScaffoldPersistedRecords(Generic[T]):
         self._id_field = id_field
         self._lock = RLock()
         self._records: List[T] = []
-        self._hydrate()
+        self._hydrated = False
 
     def _hydrate(self) -> None:
         for payload in self._store.list_all():
             self._records.append(_record_from_dict(self._record_cls, payload))
+        self._hydrated = True
+
+    def _ensure_hydrated(self) -> None:
+        if self._hydrated:
+            return
+        with self._lock:
+            if not self._hydrated:
+                self._hydrate()
 
     def append(self, record: T) -> None:
         with self._lock:
+            self._ensure_hydrated()
             item_id = str(getattr(record, self._id_field))
             existing = self.get_by_id(item_id)
             if existing is None:
@@ -592,6 +616,7 @@ class ScaffoldPersistedRecords(Generic[T]):
 
     def remove(self, record: T) -> None:
         with self._lock:
+            self._ensure_hydrated()
             item_id = str(getattr(record, self._id_field))
             if record in self._records:
                 self._records.remove(record)
@@ -599,15 +624,16 @@ class ScaffoldPersistedRecords(Generic[T]):
             self._store.append_audit("DELETE", item_id)
 
     def get_by_id(self, record_id: str) -> Optional[T]:
-        return next(
-            (r for r in self._records if getattr(r, self._id_field) == record_id), None
-        )
+        self._ensure_hydrated()
+        return next((r for r in self._records if getattr(r, self._id_field) == record_id), None)
 
     def list_all(self) -> List[T]:
+        self._ensure_hydrated()
         return list(self._records)
 
     def __len__(self) -> int:
         with self._lock:
+            self._ensure_hydrated()
             return len(self._records)
 
     def persist_update(self, record: T) -> None:
