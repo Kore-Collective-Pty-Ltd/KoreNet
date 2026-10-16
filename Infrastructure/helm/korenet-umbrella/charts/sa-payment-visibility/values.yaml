@@ -61,11 +61,7 @@ readinessProbe:
   failureThreshold: 3
 env:
   # Required by the SQL Server (SQL-port) image; it crashes on start without it.
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-sql-connection
-        key: KORENET_SQL_CONNECTION_STRING
+  # KORENET_SQL_CONNECTION_STRING is provided by the deployment template.
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
