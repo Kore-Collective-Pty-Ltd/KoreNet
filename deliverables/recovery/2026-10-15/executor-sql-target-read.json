@@ -13,4 +13,8 @@
     "historical_evidence",
     "migrations",
     "operation_claims",
- 
+    "runs",
+    "schema_version"
+  ],
+  "status": "READ_SUCCEEDED_RECONCILIATION_NOT_PERFORMED"
+}
