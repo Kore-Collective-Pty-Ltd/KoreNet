@@ -312,13 +312,13 @@ env:
         key: REDIS_CONNECTION_STRING
 healthCheck:
   liveness:
-    path: /health/live
+    path: /healthz
     port: 8080
     initialDelaySeconds: 30
     periodSeconds: 30
     timeoutSeconds: 5
   readiness:
-    path: /health/live
+    path: /healthz
     port: 8080
     initialDelaySeconds: 10
     periodSeconds: 10
