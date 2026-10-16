@@ -1,6 +1,6 @@
 # KoreOps.PNR.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-16T02:09:56.371004+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | test |
 | Family | Kore Operations |
 | Path | `KoreOps.PNR.Module.Tests` |
-| Files / size | 7 / 84883 B |
+| Files / size | 8 / 86729 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | koreops.pnr.module |
 | Academy families | observability-operations |
