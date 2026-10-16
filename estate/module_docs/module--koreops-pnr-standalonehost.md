@@ -1,6 +1,6 @@
 # KoreOps.PNR.StandaloneHost
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-16T02:09:56.371004+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | operations-support |
 | Family | Kore Operations |
 | Path | `KoreOps.PNR.StandaloneHost` |
-| Files / size | 5 / 5582 B |
+| Files / size | 6 / 34355 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | common.fabric, koreops.pnr.module |
 | Academy families | observability-operations |
