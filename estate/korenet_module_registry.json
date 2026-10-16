@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-15T23:12:34.144221+00:00",
+ "generated": "2026-10-16T01:33:43.107669+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -18427,7 +18427,7 @@
    "category": "infrastructure",
    "family": null,
    "files": 3021,
-   "sizeBytes": 19343676,
+   "sizeBytes": 19342921,
    "sourceExtCounts": {
     ".yaml": 2569,
     ".exe": 1,
@@ -87494,11 +87494,11 @@
    "path": "estate",
    "category": "platform",
    "family": null,
-   "files": 1124,
-   "sizeBytes": 91994317,
+   "files": 1139,
+   "sizeBytes": 92126197,
    "sourceExtCounts": {
     "": 1,
-    ".md": 929,
+    ".md": 944,
     ".txt": 1,
     ".json": 187,
     ".csv": 1,
@@ -87541,7 +87541,7 @@
     },
     "DOCUMENTED": {
      "readme": true,
-     "mdFiles": 929
+     "mdFiles": 944
     },
     "ACADEMY_COVERED": {
      "families": [
@@ -89048,7 +89048,7 @@
    "category": "platform",
    "family": null,
    "files": 41,
-   "sizeBytes": 441323,
+   "sizeBytes": 440985,
    "sourceExtCounts": {
     ".md": 2,
     ".ps1": 2,
@@ -594695,7 +594695,7 @@
    "category": "test",
    "family": null,
    "files": 791,
-   "sizeBytes": 10921439,
+   "sizeBytes": 10921842,
    "sourceExtCounts": {
     ".cs": 27,
     ".csproj": 7,
@@ -847973,7 +847973,7 @@
     "SYNTAX_ERRORS": [
      {
       "file": "gfo_probe.sh",
-      "error": "C:/Users/BryanMaiden/.copilot/session-state/891e278f-5488-499d-ae08-ebfb364792c8/files/sql-cutover-focused/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
+      "error": "/home/runner/work/KoreNet/KoreNet/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
      }
     ],
     "ACADEMY_COVERED": {
