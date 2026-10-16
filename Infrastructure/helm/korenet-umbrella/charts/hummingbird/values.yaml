@@ -60,7 +60,7 @@ resources:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /healthz
     port: 5020
   initialDelaySeconds: 20
   periodSeconds: 10
