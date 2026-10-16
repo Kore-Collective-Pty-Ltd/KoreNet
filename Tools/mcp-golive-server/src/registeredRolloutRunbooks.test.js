@@ -1,4 +1,4 @@
-const { REGISTERED_ROLLOUT_RUNBOOKS } = require('../dist/registeredRolloutRunbooks');
+const { REGISTERED_ROLLOUT_RUNBOOKS, createRedisRolloutTemplate } = require('../dist/registeredRolloutRunbooks');
 
 describe('fixed-target chip rollout mapping', () => {
   it('maps only the default chip deployment to its SQL-only dispatcher', () => {
@@ -18,5 +18,34 @@ describe('fixed-target chip rollout mapping', () => {
       .toBe('RB-DEFAULT-KORENET-API-ROLLOUT-001');
     expect(REGISTERED_ROLLOUT_RUNBOOKS['default/korenet-korenet-api'].migrationSha256)
       .toBeUndefined();
+  });
+});
+
+describe('fixed-target Redis MCP rollout proposal', () => {
+  const image = 'korenetsacr.azurecr.io/mcp/redis@sha256:' + 'a'.repeat(64);
+
+  it('maps only the exact Redis deployment and namespace', () => {
+    expect(REGISTERED_ROLLOUT_RUNBOOKS['korenet-copilot/mcp-redis']).toEqual({
+      runbookId: 'RB-MCP-REDIS-ROLLOUT-001', requestedAction: 'ROLLOUT_MCP_REDIS_IMAGE',
+      maximumHealthTimeoutSeconds: 300, parameterProfile: 'redis-mcp',
+    });
+    expect(REGISTERED_ROLLOUT_RUNBOOKS['default/mcp-redis']).toBeUndefined();
+    expect(REGISTERED_ROLLOUT_RUNBOOKS['korenet-copilot/mcp-graph']).toBeUndefined();
+  });
+
+  it('never invents baseline identity or provenance and stays non-executable', () => {
+    const template = createRedisRolloutTemplate(image);
+    expect(template.executable).toBe(false);
+    expect(template.parameters).toEqual({
+      image, sourceSha: null, verificationReceiptSha256: null, expectedCurrentImage: null,
+      expectedDeploymentUid: null, expectedGeneration: null, execute: false,
+      executionIntentObject: { runbookId: 'RB-MCP-REDIS-ROLLOUT-001', requestedAction: 'ROLLOUT_MCP_REDIS_IMAGE',
+        movesMoney: false, setsCustomerVisible: true },
+    });
+  });
+
+  it.each(['korenetsacr.azurecr.io/mcp/redis:latest',
+    'korenetsacr.azurecr.io/mcp/graph@sha256:' + 'a'.repeat(64)])('rejects an invalid image %s', value => {
+    expect(() => createRedisRolloutTemplate(value)).toThrow('immutable Redis MCP digest');
   });
 });

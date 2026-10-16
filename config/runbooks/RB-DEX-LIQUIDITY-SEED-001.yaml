@@ -77,7 +77,7 @@ phases:
   - id: PREFLIGHT
     steps:
       - PNR armed + 2-of-3 multisig approval envelope.
-      - Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC).
+      - "Verify quote-asset backing: ETH locked at EscrowVault (wETH) / Kraken ETH received (WETH) / KoreBTC peg-in evidence (wKBTC)."
       - Verify pair contracts live + reserves zero (or record current reserves).
       - "Confirm intended price: kusdAmount : quoteAmount ratio IS the opening price."
   - id: SEED_KORECHAIN
@@ -88,7 +88,7 @@ phases:
   - id: SEED_ETHEREUM
     steps:
       - Fund deployer with ~0.0005 ETH; createPair(KUSDv2, WETH) on UniV2 factory.
-      - From multisig (2-of-3): approve router, addLiquidityETH via UniV2 router 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D.
+      - "From multisig (2-of-3): approve router, addLiquidityETH via UniV2 router 0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D."
       - Verify pair reserves on getReserves().
   - id: EVIDENCE
     steps:
@@ -105,7 +105,7 @@ refuses:
 postConditions:
   - Target pool holds reserves in both assets; quote() returns a live rate.
   - LP position held by cosignatory multisig (2-of-3), not an EOA.
-  - Evidence pack: pool creation tx, addLiquidity tx, reserves, price, whitelist state.
+  - "Evidence pack: pool creation tx, addLiquidity tx, reserves, price, whitelist state."
 
 notThisRunbook:
   - Dragon Vault BTC -> Kraken -> ETH delivery (RB-DV-BTC-KRAKEN-ETH-001).
