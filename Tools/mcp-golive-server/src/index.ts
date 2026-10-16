@@ -95,7 +95,7 @@ const DEPLOYMENT_STATUS_SOURCE = deploymentStatusSource(
 // that owns that exact target. The executor rejects any runbookId that is not
 // registered with a dispatcher, so proposals MUST reference an id from this
 // map; unmapped targets produce a non-executable proposal.
-import { REGISTERED_ROLLOUT_RUNBOOKS } from './registeredRolloutRunbooks';
+import { REGISTERED_ROLLOUT_RUNBOOKS, createRedisRolloutTemplate } from './registeredRolloutRunbooks';
 
 for (const [name, value] of [
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
@@ -745,7 +745,9 @@ function createMcpServer(): McpServer {
           }
           rollbackImage = baseline[0].image;
         }
-        const parameters = {
+        const redisTemplate = registered.parameterProfile === 'redis-mcp'
+          ? createRedisRolloutTemplate(image) : undefined;
+        const parameters = redisTemplate?.parameters ?? {
           image,
           ...(registered.migrationSha256 ? {
             migrationSha256: [...registered.migrationSha256],
@@ -766,11 +768,11 @@ function createMcpServer(): McpServer {
         const proposal = {
           runbookId,
           action: 'deployment.rollout',
-          executable: true,
+          executable: redisTemplate?.executable ?? true,
           parameters,
-          confirmationPhrase: `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
+          confirmationPhrase: redisTemplate ? null : `CONFIRM RUNBOOK EXECUTION: ${runbookId}`,
           executor: 'runbook-executor',
-          note:
+          note: redisTemplate?.note ??
             'This is a PROPOSAL only. mcp-golive-server does not execute rollouts. ' +
             'Fill parameters.rollbackImage with the digest currently attested by a Ready pod, ' +
             'sign an approval envelope over the exact final parameters, then supply the ' +
