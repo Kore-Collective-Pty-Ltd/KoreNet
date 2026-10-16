@@ -3583,20 +3583,21 @@ ksscp-functions:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ksscp-functions
-    tag: "77.7.7"
+    tag: "sql-latest"
   service:
     type: ClusterIP
     port: 80
   ksscp:
     registryStore: mssql
     eventsTopic: ksscp-events
+    sqlTenantId: "686721e9-41c2-48f1-b6d4-bd58e2996d8f"
 
 ksscp-sidecar:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/ksscp-sidecar
-    tag: "77.7.7"
+    tag: "sql-latest"
   service:
     type: ClusterIP
     port: 8080
