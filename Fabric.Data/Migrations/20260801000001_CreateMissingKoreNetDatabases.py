@@ -75,9 +75,7 @@ def main() -> int:
         cur = conn.cursor()
         for configured_schema in REQUIRED_SCHEMAS:
             schema = _validate_schema(configured_schema)
-            cur.execute(
-                "SELECT 1 FROM sys.schemas WHERE name = ?", (schema,)
-            )
+            cur.execute("SELECT 1 FROM sys.schemas WHERE name = ?", (schema,))
             if cur.fetchone():
                 existing.append(schema)
                 continue

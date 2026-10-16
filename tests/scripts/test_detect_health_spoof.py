@@ -72,10 +72,17 @@ def test_no_masked_dotnet_build_steps(findings) -> None:
 
 
 def test_spoof_confined_to_known_files(findings) -> None:
-    """No file outside the owner-gated set may carry a spoof responder."""
+    """No deployable file outside the owner-gated set may carry a spoof responder."""
     offenders = {f.path for f in findings if f.check == "spoof-manifest"}
     new = sorted(offenders - KNOWN_SPOOF_FILES.keys())
     assert not new, f"spoof responder reintroduced in: {new}"
+
+
+def test_generated_deliverables_are_not_deployment_inputs() -> None:
+    assert not any(
+        path.startswith("deliverables/sovereign-certification/")
+        for path in detector.candidate_manifests(ROOT)
+    )
 
 
 def test_known_spoof_counts_only_decrease(findings) -> None:

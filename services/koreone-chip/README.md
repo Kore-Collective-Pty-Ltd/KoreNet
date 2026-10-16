@@ -37,7 +37,9 @@ Configure `KORENET_SQL_CONNECTION_STRING` (preferred) or `SQL_CONNECTION_STRING`
 with a SQL Server ODBC string containing an explicit server and database. ODBC
 Driver 18, encryption and certificate validation are enforced. Legacy PostgreSQL
 configuration cannot activate persistence or silently switch a configured store
-to memory. With no database configured, local development uses volatile memory.
+to memory. With no database configured, local development uses volatile memory;
+set `KORECHIP_REQUIRE_PERSISTENCE=true` (as the production manifest does) to
+refuse startup instead.
 
 Apply [`schema/V001__chip_events.sql`](schema/V001__chip_events.sql) through the
 existing authorized migration process before starting a SQL-backed instance.
