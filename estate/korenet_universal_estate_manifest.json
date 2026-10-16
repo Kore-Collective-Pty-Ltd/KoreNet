@@ -1,8 +1,8 @@
 {
  "schema": "korenet.universal-estate-manifest/v1",
- "generated": "2026-10-16T01:33:43.107669+00:00",
+ "generated": "2026-10-16T02:09:56.371004+00:00",
  "estate": {
-  "filesWalked": 75923,
+  "filesWalked": 76215,
   "archiveFilesExcluded": 6960,
   "canonicalUnits": 10821,
   "topLevelLooseFileExts": {
@@ -117,7 +117,7 @@
    "edge-nodes": 69,
    "executor-deploy-guard": 2,
    "fabric": 4,
-   "helm": 3021,
+   "helm": 3022,
    "identity": 11,
    "k8s": 267,
    "korechain-anchoring": 17,
