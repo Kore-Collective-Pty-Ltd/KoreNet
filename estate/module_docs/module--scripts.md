@@ -1,6 +1,6 @@
 # Scripts
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-16T02:09:56.371004+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
@@ -11,7 +11,7 @@
 | Category | utility |
 | Family | unclassified |
 | Path | `Scripts` |
-| Files / size | 1559 / 19498087 B |
+| Files / size | 1563 / 19522294 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
