@@ -22,6 +22,7 @@ import express from 'express';
 import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
+import { createExecutorReadiness } from './executorReadiness';
 import { startEvidenceSharePointSync } from './sharepointEvidence';
 import { spawn, spawnSync } from 'node:child_process';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
@@ -8358,6 +8359,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Adds one Benjii image-only Argo ignore rule, rolls one immutable image, verifies readiness and anti-reversion, and restores the prior image plus exact Argo arrays on failure.',
   },
   {
+    runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
+    title: 'Fixed-target Redis MCP immutable image rollout',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_MCP_REDIS_ROLLOUT', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_mcp_redis_rollout_001.py',
+    specPath: 'config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml',
+    requiredParams: ['image', 'sourceSha', 'verificationReceiptSha256', 'expectedCurrentImage', 'expectedDeploymentUid', 'expectedGeneration', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default; only korenet-copilot/mcp-redis, immutable digest and signed provenance inputs, atomic baseline fencing, public stateless MCP verification, and guarded rollback. No Redis writes or GitOps bypass.',
+  },
+  {
     runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
     title: 'Inspector Gadget canonical Benjii route repair',
     registered: true,
@@ -11029,6 +11052,23 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Exact-resource Argo ownership override, immutable image rollout, health gate, anti-reversion check, and dual rollback.',
+            },
+            {
+              runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
+              title: 'Fixed-target Redis MCP immutable image rollout',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_mcp_redis_rollout_001.py',
+              requiredParams: ['image', 'sourceSha', 'verificationReceiptSha256', 'expectedCurrentImage', 'expectedDeploymentUid', 'expectedGeneration', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-MCP-REDIS-ROLLOUT-001',
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              movesMoney: false,
+              setsCustomerVisible: true,
+              autoRollbackOnFailure: true,
+              risk: 'HIGH',
+              note: 'Dry-run by default; one fixed Redis deployment, atomic UID/version/generation/image tests, sessionless MCP health gate, and concurrency-fenced rollback.',
             },
             {
               runbookId: 'RB-INSPECTORGADGET-ROLLOUT-001',
@@ -15932,6 +15972,24 @@ function createMcpServer(): McpServer {
           `[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
       }
+    } else if (runbookId === 'RB-MCP-REDIS-ROLLOUT-001') {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        'Scripts/rb_mcp_redis_rollout_001.py', corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated Redis rollout diagnostics`);
+      }
     } else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId]) {
       const dispatched = dispatchSimplePythonRunbook(
         SCRIPT_RUNBOOK_SCRIPTS[runbookId]!,
@@ -16214,32 +16272,40 @@ app.get(['/health', '/healthz'], (_req, res) => {
   res.status(200).json({ status: 'ok', service: 'runbook-executor', timestamp: new Date().toISOString() });
 });
 
-app.get('/readyz', async (_req, res) => {
-  if (!SB_NAMESPACE_FQDN) {
-    return res.status(503).json({ status: 'not ready', reason: 'SERVICE_BUS_NAMESPACE_FQDN not set' });
-  }
-  try {
-    await getApprovalNonceStore().assertReady();
-  } catch (error: unknown) {
-    log(uuidv4(), 'CRITICAL', 'Approval replay store readiness check failed', {
-      error: errorMessage(error),
-    });
-    return res.status(503).json({ status: 'not ready', reason: 'approval replay store unavailable' });
-  }
-  try {
+const checkExecutorReadiness = createExecutorReadiness({
+  correlationId: uuidv4,
+  configuration: async () => {
+    if (!SB_NAMESPACE_FQDN) throw new Error('SERVICE_BUS_NAMESPACE_FQDN not set');
     z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
+  },
+  approvalReplay: async () => { await getApprovalNonceStore().assertReady(); },
+  persistence: async () => {
     await ensureExecutorSchema();
     await executorPersistence().assertReady();
-  } catch {
-    const correlationId = uuidv4();
-    log(correlationId, 'HIGH', 'Executor persistence readiness check failed', { kind: sharedExecutorPersistence?.kind });
-    await publishAuditEvent(correlationId, 'HIGH', 'korenet-infrastructure-errors', {
-      event: 'EXECUTOR_PERSISTENCE_NOT_READY',
-      message: 'Executor database configuration, connection or schema is unavailable.',
-    }).catch(() => log(correlationId, 'CRITICAL', 'Failed to publish executor persistence readiness failure'));
-    return res.status(503).json({ status: 'not ready', reason: 'executor database unavailable', correlationId });
-  }
-  return res.status(200).json({ status: 'ready', service: 'runbook-executor' });
+  },
+  reportFailure: async result => {
+    log(result.correlationId, 'HIGH', 'Executor readiness dependency failed', {
+      failedStage: result.failedStage, failure: result.failure,
+    });
+    await publishAuditEvent(result.correlationId, 'HIGH', 'korenet-infrastructure-errors', {
+      event: 'EXECUTOR_READINESS_FAILED', causationId: result.correlationId,
+      timestampUtc: new Date().toISOString(), failedStage: result.failedStage,
+      failure: result.failure, source: 'runbook-executor',
+    });
+  },
+  reportDeliveryFailure: result => {
+    log(result.correlationId, 'CRITICAL', 'Executor readiness error routing failed', {
+      failedStage: result.failedStage, failure: result.failure,
+    });
+  },
+});
+
+app.get('/readyz', async (_req, res) => {
+  const result = await checkExecutorReadiness();
+  return res.status(result.ready ? 200 : 503).json({
+    status: result.ready ? 'ready' : 'not ready', service: 'runbook-executor',
+    correlationId: result.correlationId, failedStage: result.failedStage, failure: result.failure,
+  });
 });
 
 // ---------------------------------------------------------------------------
