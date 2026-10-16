@@ -1,6 +1,6 @@
 {
  "schema": "korenet.universal-module-registry/v1",
- "generated": "2026-10-16T01:33:43.107669+00:00",
+ "generated": "2026-10-16T01:45:44.745591+00:00",
  "root": ".",
  "policy": {
   "truthStates": [
@@ -87495,7 +87495,7 @@
    "category": "platform",
    "family": null,
    "files": 1139,
-   "sizeBytes": 92126197,
+   "sizeBytes": 92125978,
    "sourceExtCounts": {
     "": 1,
     ".md": 944,
