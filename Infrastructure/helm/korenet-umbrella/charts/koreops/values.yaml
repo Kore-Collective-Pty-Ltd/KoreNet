@@ -260,7 +260,7 @@ livenessProbe: {}
 readinessProbe:
   httpGet:
     path: /healthz
-    port: http
+    port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
 resources:
