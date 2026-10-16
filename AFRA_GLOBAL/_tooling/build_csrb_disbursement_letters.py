@@ -28,6 +28,8 @@ import json
 import re
 from pathlib import Path
 
+import yaml
+
 import brand
 import build_investec_jv_binder as inv
 from reportlab.lib.colors import HexColor
@@ -36,7 +38,9 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 REPO = inv.REPO
-OUT = REPO / "deliverables/csrb-allocations/2026-09-26-v1.4"
+OUT = Path(
+    r"C:\Users\BryanMaiden\OneDrive - Kore Collective\Letters\csrb-allocations-2026-10-15-v1.21"
+)
 WIDTH, HEIGHT, MARGIN = inv.WIDTH, inv.HEIGHT, inv.MARGIN
 NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = (
     inv.NAVY,
@@ -50,6 +54,7 @@ NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = (
 
 REGISTER = REPO / "config/blockchain/csrb-allocation-register.v1.json"
 REGISTER_V11 = REPO / "config/blockchain/csrb-allocation-register.v1.1.json"
+PAIRING_MANIFEST = REPO / "config/vaults/csrb-currency-vault-pairing.v1.yaml"
 SIG_DIR = REPO / "assets/signatures"
 SIG_GOVERNOR = SIG_DIR / "bw_maiden_signature.png"
 SIG_INITIALS = SIG_DIR / "bw_initials.png"
@@ -190,6 +195,11 @@ def effective_allocations(
     by_id = {a["id"]: a for a in allocs}
     for layer in amend_layers or []:
         tag = str(layer.get("amendmentVersion") or layer.get("_layerName"))
+        for rem in layer.get("removals", []):
+            rid = rem.get("id") if isinstance(rem, dict) else rem
+            gone = by_id.pop(rid, None)
+            if gone is not None:
+                allocs[:] = [a for a in allocs if a["id"] != rid]
         for e in layer.get("amendments", []):
             if e.get("amendsAllocation") in by_id and e.get("field"):
                 by_id[e["amendsAllocation"]][e["field"]] = e.get("value")
@@ -214,6 +224,52 @@ def effective_allocations(
                 a.update(entry)
                 a["amendedBy"] = tag
     return allocs
+
+
+def load_pairings() -> dict[str, dict]:
+    """allocationId -> pairing leg from the sealed currency-vault pairing manifest."""
+    if not PAIRING_MANIFEST.is_file():
+        return {}
+    doc = yaml.safe_load(PAIRING_MANIFEST.read_text(encoding="utf-8")) or {}
+    return {p["allocationId"]: p for p in doc.get("pairings", []) if p.get("allocationId")}
+
+
+PAIRINGS = load_pairings()
+
+
+def _disbursement_block(
+    doc: "LetterBinder", alloc: dict, top: float, footer: str = "CONFIDENTIAL"
+) -> float:
+    """Render the disbursement-instruction block for one allocation."""
+    if top + 160 >= HEIGHT - 44:
+        doc.start(
+            "Disbursement instruction (continued)",
+            category="Grant award notification",
+            footer=footer,
+        )
+        top = 160
+    pair = PAIRINGS.get(alloc["id"])
+    top = doc.text("Disbursement instruction", 48, top + 6, 13, FOREST, "Arial-Bold") + 10
+    if pair is None:
+        return doc.text(
+            "- No vault pairing is recorded for this allocation in the sealed pairing "
+            "manifest yet; the runbook skips this entry fail-closed until a receiving "
+            "vault and route are bound.",
+            60,
+            top,
+            11.5,
+        ) + 8
+    rtn = pair.get("rtn") or {}
+    lines = [
+        f"Receiving vault: {pair.get('vaultId', 'UNPAIRED')}   |   State: {pair.get('state', 'UNKNOWN')}",
+        f"Route bank: {pair.get('bank', '-')}  (BIC {pair.get('bic', '-')})   |   Rail: {rtn.get('rail', '-')}   |   RTN node: {rtn.get('nodeId', 'UNROUTED')}",
+        "Execution: governed runbook RB-CSRB-DISBURSEMENT-001 (EXECUTE_CSRB_ALLOCATION_REGISTER) - "
+        "sealed-register + Block 07 genesis anchor + signed approval envelope required; "
+        "unresolved entries are skipped fail-closed.",
+    ]
+    for line in lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+    return top
 
 
 def register_amendment_suffix(register: dict) -> str:
@@ -671,8 +727,36 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
         "signature; no payment has been made and none is represented by this letter.",
     ] + grant["conditions"]
     for condition in conditions:
+        if top + 40 >= HEIGHT - 44:
+            doc.start(
+                "Conditions of award (continued)",
+                category="Grant award notification",
+                footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED",
+            )
+            top = 160
         top = doc.text(f"- {condition}", 60, top, 11.5) + 8
 
+    for a in allocs:
+        if len(allocs) > 1:
+            top = doc.text(
+                f"{a['id']} - {a['beneficiary']} ({format_amount(a)})",
+                48,
+                top + 6,
+                11.5,
+                NAVY,
+                "Arial-Bold",
+            )
+        top = _disbursement_block(
+            doc, a, top, footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED"
+        )
+
+    if top + 100 >= HEIGHT - 44:
+        doc.start(
+            "Grant award notification (continued)",
+            category="Grant award notification",
+            footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED",
+        )
+        top = 160
     top += 8
     doc.text(
         "We look forward to completing the receiving arrangements with you.\n\nRespectfully,\n"
@@ -820,6 +904,25 @@ def certificate_page(
         INK,
         "Arial",
     )
+    pair = PAIRINGS.get(alloc["id"]) if alloc.get("id") else None
+    if pair:
+        rtn = pair.get("rtn") or {}
+        top = _cline(
+            c,
+            f"Receiving vault: {pair.get('vaultId')}  ·  route {pair.get('bank')} (BIC {pair.get('bic')})",
+            top + 4,
+            9.5,
+            NAVY,
+            "Arial-Bold",
+        )
+        top = _cline(
+            c,
+            f"Rail {rtn.get('rail', '-')} via RTN node {rtn.get('nodeId', 'UNROUTED')}  ·  state {pair.get('state', '-')}",
+            top + 1,
+            9,
+            FOREST,
+            "Arial",
+        )
     top = _cline(
         c,
         "Provisioned - not yet disbursed. Payable on binding of receiving identifier, source pool,",
@@ -1008,7 +1111,32 @@ PAYSLIP_MANIFEST_0926 = REPO / "artifacts/payroll_payslips/2026-09/manifest.json
 PAYROLL_ROSTER_ENRICHED = (
     REPO / "artifacts/payroll_payslips/2026-09/roster-enriched.json"
 )
-PAYROLL_OUT = REPO / "deliverables/payroll-alloc-108/2026-09-26-v1.4"
+PAYROLL_OUT = Path(
+    r"C:\Users\BryanMaiden\OneDrive - Kore Collective\Letters\csrb-allocations-2026-10-15-v1.21\payroll-alloc-108"
+)
+
+
+def build_certificates(register: dict) -> list[Path]:
+    """Standalone CERTIFICATE_OF_GRANT PDF per allocation, in certificates/."""
+    out_dir = OUT / "certificates"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for alloc in register["allocations"]:
+        if MERGED_RE.match(str(alloc.get("amount", ""))):
+            continue
+        for name in alloc.get("letterNames") or [str(alloc["beneficiary"])]:
+            path = out_dir / f"CERTIFICATE_OF_GRANT_{alloc['id']}_{_slug(name)}.pdf"
+            doc = LetterBinder(path)
+            doc.canvas.setTitle(
+                f"KoreNation | Certificate of Grant {alloc['id']} | {name}"
+            )
+            doc.canvas.setAuthor(
+                "KoreNation / Commonwealth Sovereign Reserve Bank - certificate of grant"
+            )
+            certificate_page(doc, [alloc], alloc["id"], name, register)
+            doc.canvas.save()
+            paths.append(path)
+    return paths
 
 
 def load_payroll_roster() -> list[dict]:
@@ -1474,37 +1602,44 @@ def build_combined_summary(
     )
     for a in reg_v11.get("additions", []):
         line = f"{a['id']}  -  {a['beneficiary']}  -  {format_amount(a)}"
-        top = doc.text(line, 60, top, 11) + 8
-        if top > HEIGHT - 80:
+        if top + 15.4 > HEIGHT - 80:
             doc.start(
                 "v1.1 additions (continued)",
                 category="Combined summary",
                 footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
             )
             top = 160
+        top = doc.text(line, 60, top, 11) + 8
     top += 8
     for layer in amend_layers:
         lname = str(layer.get("amendmentVersion") or layer.get("_layerName"))
         for a in layer.get("allocations", []):
             line = f"{a['id']}  -  {a.get('beneficiary')}  -  {format_amount(a)}  [{lname}]"
-            top = doc.text(line, 60, top, 11) + 8
-            if top > HEIGHT - 80:
+            if top + 15.4 > HEIGHT - 80:
                 doc.start(
                     f"{lname} entries (continued)",
                     category="Combined summary",
                     footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
                 )
                 top = 160
+            top = doc.text(line, 60, top, 11) + 8
+        if top + 15 > HEIGHT - 80:
+            doc.start(
+                f"{lname} note (continued)",
+                category="Combined summary",
+                footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
+            )
+            top = 160
         top = doc.text(f"Layer note: {layer.get('note', '')}", 60, top, 9, FOREST) + 10
     for item in reg_v11.get("unresolved", []):
-        top = doc.text(f"Open: {item}", 60, top, 9.5, FOREST) + 6
-        if top > HEIGHT - 80:
+        if top + 15.4 > HEIGHT - 80:
             doc.start(
                 "Open items (continued)",
                 category="Combined summary",
                 footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
             )
             top = 160
+        top = doc.text(f"Open: {item}", 60, top, 9.5, FOREST) + 6
 
     # Payslip roster table
     header_h, row_h = 26, 20
@@ -1634,6 +1769,7 @@ def build():
     for grant in GRANTS:
         paths.append(build_grant_letter(register, grant))
     paths += build_remaining_letters(register)
+    paths += build_certificates(register)
 
     PAYROLL_OUT.mkdir(parents=True, exist_ok=True)
     roster = load_payroll_roster()
