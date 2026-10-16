@@ -2,6 +2,50 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## Merged live/repository candidate
+
+`Dockerfile.merged` builds a candidate from the exact live image digest and the
+current repository source, without claiming the unknown original live Git revision.
+`runtime/mergeLiveController.cjs` validates the live controller's reviewed SHA-256,
+parses both controllers, and recovers the four live-only runbook constants,
+registrations and dispatcher bodies into generated TypeScript. It rejects an
+unexpected live hash, unknown live-only symbols/functions/dispatchers, incomplete
+implementations, compiled import aliases, or an attempted duplicate recovery.
+
+The union preserves the live SWIFT signer repair, SWIFT canonical persistence
+wiring, bank legacy-authority revocation and vault-mirror reconciliation paths.
+Their registration expressions and bodies are retained; they still enter through
+the repository's existing signature/nonce/PNR/kill-switch checks. Shared conflicts
+use repository SQL Server persistence and bounded readiness, not legacy
+PostgreSQL persistence. Recovered paths are engineering capabilities, not execution
+permission or attestations that the old runbooks are production-certified.
+
+The final image inherits live-only runtime assets and overlays the freshly
+compiled merged controller, current script/specification assets, SQL schema and
+locked dependencies. PostgreSQL Node/Python drivers are pruned/uninstalled from
+the active runtime; historical source/assets in inherited layers are not a fallback.
+`/app/provenance/source-union.json` binds source hashes, the dispatcher union and
+the conflict policy. The original compiled controller and generated merged source
+remain under `/app/provenance` for review.
+
+Build from the repository root:
+
+```powershell
+docker build --build-arg REPOSITORY_REVISION=$(git rev-parse HEAD) `
+  --file Tools\runbook-executor\Dockerfile.merged `
+  --tag korenet-local/runbook-executor:merged .
+```
+
+The source revision label identifies the repository half, not the original live
+source. Dirty-worktree changes must additionally be bound by the manifest's
+repository source hash. This builds only; no signing, migration, deployment,
+financial instruction, or permission change is performed. Merged source must pass
+TypeScript compilation and offline merge/registration/asset tests before promotion.
+
+For isolated merge tests, point `EXECUTOR_LIVE_CONTROLLER_FIXTURE` to an extracted
+copy of the pinned live image's `/app/dist/index.js` and run
+`node --test Tools\runbook-executor\runtime\mergeLiveController.test.cjs`.
+
 ## Security Model
 
 **Every state-changing operation in KoreNet MUST go through this executor.**
