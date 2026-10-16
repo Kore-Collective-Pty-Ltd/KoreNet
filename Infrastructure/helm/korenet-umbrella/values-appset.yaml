@@ -869,6 +869,8 @@ escrow:
   - *id003
   image:
     tag: sql-latest
+    repository: korenetsacr.azurecr.io/escrow
+    digest: ''
 flashloan-service:
   env:
   - name: ConnectionStrings__SentinelDb
@@ -2334,11 +2336,11 @@ koreoracle:
     tag: sql-latest
 korequantum:
   image:
-    repository: korenetsacr.azurecr.io/korenet/korequantum
+    repository: korenetsacr.azurecr.io/korequantum
     tag: sql-latest
 kores2siban:
   image:
-    repository: korenetsacr.azurecr.io/kores2siban
+    repository: kores2siban
     tag: sql-latest
 ledger-truth:
   image:
@@ -2441,7 +2443,7 @@ compliance-policy:
     tag: sql-latest
 compliance-sa:
   image:
-    repository: korenetsacr.azurecr.io/korenet/compliance-sa
+    repository: korenetsacr.azurecr.io/korenet-api
     tag: sql-latest
   env:
   - name: ConnectionStrings__FabricSqlDb
@@ -2752,11 +2754,118 @@ kore-jpm-ledger-oracle:
   env:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
+  image:
+    repository: korenetsacr.azurecr.io/korenet/kore-jpm-ledger-oracle
+    tag: sql-latest
+    digest: ''
 mlg-anomaly-hunt:
   env:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
+  image:
+    repository: korenetsacr.azurecr.io/mlg-anomaly-hunt
+    tag: sql-latest
+    digest: ''
 sentinel-inbound-worker:
   env:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id004
+  image:
+    repository: korenetsacr.azurecr.io/sentinel-inbound-worker
+    tag: sql-latest
+    digest: ''
+treasury-sa:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+microsoftfabric-integration:
+  image:
+    repository: korenetsacr.azurecr.io/korenet/microsoftfabric-integration
+    tag: sql-latest
+    digest: ''
+banks:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: &id006
+      secretKeyRef:
+        name: korenet-secrets
+        key: sql-connection-string
+koreid:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+koretunnel:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+nostro-management:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+quantum-handshake:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+sa-payment-visibility:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+settlement-clearing:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+threat-defense:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+unified-account-view:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+uv:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
+vip-portal:
+  image:
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: sql-latest
+  env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom: *id006
