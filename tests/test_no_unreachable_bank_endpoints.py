@@ -96,6 +96,9 @@ EXCLUDED_DIRS = {
     "build-stage-edge",
     "build-stage-agent",
     "build-stage-fnb",
+    # Generated certification snapshots are immutable evidence, not active
+    # endpoint configuration. Canonical deployment sources are scanned above.
+    "deliverables",
 }
 
 SCANNED_SUFFIXES = {".json", ".csv", ".sql", ".py", ".cs", ".ts", ".yaml", ".yml"}
