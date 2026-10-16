@@ -237,11 +237,11 @@ serviceAccount:
   name: korenet-deploy
 probes:
   readiness:
-    path: /health/ready
+    path: /healthz
     initialDelaySeconds: 10
     periodSeconds: 10
   liveness:
-    path: /health/live
+    path: /healthz
     initialDelaySeconds: 30
     periodSeconds: 15
 secretProvider:
