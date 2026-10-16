@@ -73,6 +73,8 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: KORENET_SQL_CONNECTION_STRING
+            - name: KORECHIP_REQUIRE_PERSISTENCE
+              value: "true"
             # Boundary tokenization key (Key Vault via Workload Identity). With
             # KORECHIP_REQUIRE_TOKENIZATION_KEY=true the service refuses the dev
             # fallback key — fail-closed.

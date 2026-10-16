@@ -18,7 +18,10 @@ import pytest
 REPO = Path(__file__).resolve().parents[1]
 SQL_DATABASE = REPO / "korenet_infrastructure" / "persistence" / "sql_database.py"
 MIGRATION = (
-    REPO / "Fabric.Data" / "Migrations" / "20260801000001_CreateMissingKoreNetDatabases.py"
+    REPO
+    / "Fabric.Data"
+    / "Migrations"
+    / "20260801000001_CreateMissingKoreNetDatabases.py"
 )
 
 # Schemas that already existed in KoreNetProd and are therefore out of scope
@@ -35,14 +38,18 @@ PRE_EXISTING = {
 def _declared_schemas() -> set[str]:
     src = SQL_DATABASE.read_text(encoding="utf-8")
     return set(
-        re.findall(r'DB_[A-Z_]+\s*=\s*os\.environ\.get\("[^"]+",\s*"([a-z0-9_]+)"\)', src)
+        re.findall(
+            r'DB_[A-Z_]+\s*=\s*os\.environ\.get\("[^"]+",\s*"([a-z0-9_]+)"\)', src
+        )
     )
 
 
 def test_persistence_declares_the_expected_schema_set() -> None:
     declared = _declared_schemas()
     assert declared, "no DB_* defaults found in sql_database.py"
-    assert PRE_EXISTING <= declared, "a pre-existing schema vanished from sql_database.py"
+    assert (
+        PRE_EXISTING <= declared
+    ), "a pre-existing schema vanished from sql_database.py"
 
 
 def test_migration_covers_every_schema_not_already_present() -> None:
@@ -82,11 +89,15 @@ def test_migration_creates_no_tables() -> None:
 
 def test_migration_refuses_to_guess_credentials() -> None:
     migration = MIGRATION.read_text(encoding="utf-8")
-    assert "raise SystemExit" in migration, "migration must fail closed without an explicit conn string"
+    assert (
+        "raise SystemExit" in migration
+    ), "migration must fail closed without an explicit conn string"
 
 
 def test_migration_rejects_unsafe_schema_identifiers() -> None:
-    spec = importlib.util.spec_from_file_location("schema_bootstrap_migration", MIGRATION)
+    spec = importlib.util.spec_from_file_location(
+        "schema_bootstrap_migration", MIGRATION
+    )
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

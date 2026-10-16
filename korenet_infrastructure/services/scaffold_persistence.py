@@ -64,7 +64,9 @@ _SCHEMA_APPLOCK_RESOURCE = "korenet_scaffold_schema_5238410720260715"
 
 
 def _is_production() -> bool:
-    env = os.environ.get("ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")).lower()
+    env = os.environ.get(
+        "ASPNETCORE_ENVIRONMENT", os.environ.get("ENVIRONMENT", "")
+    ).lower()
     if env in ("production", "prod"):
         return True
     return os.environ.get("KORENET_PRODUCTION", "").lower() in ("1", "true", "yes")
@@ -253,7 +255,9 @@ class ScaffoldStore:
                         logger.info("Scaffold persistence schema ready on %s", DB_CRM)
                     _schema_ready = True
                     return
-                except Exception as exc:  # noqa: BLE001 - retried below; fail-closed after
+                except (
+                    Exception
+                ) as exc:  # noqa: BLE001 - retried below; fail-closed after
                     last_exc = exc
                     logger.warning(
                         "Scaffold schema init attempt %d/3 failed: %s", attempt + 1, exc
@@ -275,12 +279,17 @@ class ScaffoldStore:
             _schema_ready = True
 
     def _db(self):
-        from korenet_infrastructure.persistence.sql_database import DB_CRM, KoreNetSqlDatabase
+        from korenet_infrastructure.persistence.sql_database import (
+            DB_CRM,
+            KoreNetSqlDatabase,
+        )
 
         return KoreNetSqlDatabase(database=DB_CRM)
 
     def _mirror_redis(self):
-        from korenet_infrastructure.services.scaffold_redis_cache import ScaffoldRedisMirror
+        from korenet_infrastructure.services.scaffold_redis_cache import (
+            ScaffoldRedisMirror,
+        )
 
         return ScaffoldRedisMirror.shared()
 
@@ -310,7 +319,9 @@ class ScaffoldStore:
             logger.debug("Scaffold Redis mirror list skipped: %s", exc)
             return []
 
-    def upsert(self, item_id: str, payload: Dict[str, Any], tenant_id: str = "") -> None:
+    def upsert(
+        self, item_id: str, payload: Dict[str, Any], tenant_id: str = ""
+    ) -> None:
         db = self._db()
         _require_persistent_backend(db)
         if db.is_sql:
@@ -387,7 +398,9 @@ class ScaffoldStore:
                 for row in rows:
                     item_id = row[0]
                     payload = row[1]
-                    resolved = payload if isinstance(payload, dict) else json.loads(payload)
+                    resolved = (
+                        payload if isinstance(payload, dict) else json.loads(payload)
+                    )
                     out.append(resolved)
                     self._mirror_redis_upsert(str(item_id), resolved)
         else:
@@ -421,7 +434,9 @@ class ScaffoldStore:
         self._mirror_redis_delete(item_id)
         return deleted
 
-    def append_audit(self, action: str, item_id: str, payload: Optional[Dict[str, Any]] = None) -> None:
+    def append_audit(
+        self, action: str, item_id: str, payload: Optional[Dict[str, Any]] = None
+    ) -> None:
         entry = {
             "audit_id": str(uuid.uuid4()),
             "service_name": self.service_name,
@@ -472,8 +487,14 @@ class ScaffoldStore:
                         "service_name": r[1],
                         "item_id": r[2],
                         "action": action,
-                        "payload": r[4] if isinstance(r[4], dict) else json.loads(r[4] or "{}"),
-                        "created_at": r[5].isoformat() if hasattr(r[5], "isoformat") else str(r[5]),
+                        "payload": (
+                            r[4] if isinstance(r[4], dict) else json.loads(r[4] or "{}")
+                        ),
+                        "created_at": (
+                            r[5].isoformat()
+                            if hasattr(r[5], "isoformat")
+                            else str(r[5])
+                        ),
                     }
                     for r in rows
                     for action in [r[3]]
@@ -565,7 +586,9 @@ class ScaffoldPersistedRecords(Generic[T]):
             else:
                 self._records[self._records.index(existing)] = record
             self._store.upsert(item_id, _record_to_dict(record))
-            self._store.append_audit("CREATE" if existing is None else "UPDATE", item_id)
+            self._store.append_audit(
+                "CREATE" if existing is None else "UPDATE", item_id
+            )
 
     def remove(self, record: T) -> None:
         with self._lock:
@@ -576,7 +599,9 @@ class ScaffoldPersistedRecords(Generic[T]):
             self._store.append_audit("DELETE", item_id)
 
     def get_by_id(self, record_id: str) -> Optional[T]:
-        return next((r for r in self._records if getattr(r, self._id_field) == record_id), None)
+        return next(
+            (r for r in self._records if getattr(r, self._id_field) == record_id), None
+        )
 
     def list_all(self) -> List[T]:
         return list(self._records)
