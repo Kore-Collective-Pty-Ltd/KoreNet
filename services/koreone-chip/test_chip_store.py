@@ -103,6 +103,10 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
 def test_sql_connection_contract():
     assert "pwd={semi;brace}}value}" in normalize_dsn(
         "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}")
+    dotnet = normalize_dsn("Server=offline;Database=fixture;"
+                           "Authentication=Active Directory Service Principal;User Id=app;Password=x")
+    assert "authentication=ActiveDirectoryServicePrincipal" in dotnet
+    assert dotnet.startswith("server=offline;") and "driver={ODBC Driver 18 for SQL Server}" in dotnet
     for value in ("postgresql://offline/fixture", "Host=offline;Database=fixture",
                   "Server=offline", "Server=offline;Database=fixture;Encrypt=no",
                   "Server=offline;Database=fixture;TrustServerCertificate=yes",
