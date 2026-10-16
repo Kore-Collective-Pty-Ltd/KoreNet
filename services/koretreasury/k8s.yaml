@@ -85,6 +85,8 @@ spec:
               port: 8080
             initialDelaySeconds: 5
             periodSeconds: 10
+            # /readyz opens a SQL connection (Entra SP token, ~2.3s measured).
+            timeoutSeconds: 5
           volumeMounts:
             - name: tmp
               mountPath: /tmp
