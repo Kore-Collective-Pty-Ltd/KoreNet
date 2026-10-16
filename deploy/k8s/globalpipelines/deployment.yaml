@@ -26,9 +26,6 @@ spec:
           objectName: korenet-sql-connection-string
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
-          objectType: secret
-        - |
           objectName: Redis-ConnectionString
           objectType: secret
         - |
