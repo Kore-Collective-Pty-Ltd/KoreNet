@@ -63,7 +63,7 @@ stages:
   - stage: Validate
     displayName: Validate Teams Helm charts and manifests
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: HelmLint
         displayName: Lint Teams app charts
@@ -133,7 +133,7 @@ stages:
     dependsOn: Validate
     condition: and(succeeded('Validate'), eq('${{ parameters.skipBuild }}', 'false'))
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: BuildImages
         displayName: Build Teams app container images
