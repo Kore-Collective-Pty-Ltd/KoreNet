@@ -338,8 +338,9 @@ function createMcpServer(): McpServer {
               );
           if (sel.rowCount === 0) return null;
           const id = sel.rows[0]!['task_id'];
-          const upd = await c.query(`UPDATE ${TASKS} SET status = 'claimed', assignee = @p2, claimed_at = SYSUTCDATETIME() OUTPUT INSERTED.task_id, INSERTED.title, INSERTED.status, INSERTED.assignee, INSERTED.claimed_at WHERE task_id = @p1`, [id, agentId]);
-          return upd.rows[0];
+          const upd = await c.query(`UPDATE ${TASKS} SET status = 'claimed', assignee = @p2, claimed_at = SYSUTCDATETIME() WHERE task_id = @p1`, [id, agentId]);
+          if (upd.rowCount === 0) return undefined;
+          return (await c.query(`SELECT task_id, title, status, assignee, claimed_at FROM ${TASKS} WHERE task_id = @p1`, [id])).rows[0];
         });
         if (!claimed) return { correlationId: corrId, claimed: false, reason: 'no matching pending task available' };
         await publishCoordEvent({ eventType: 'TASK_CLAIMED', correlationId: corrId, agentId, detail: { taskId: claimed['task_id'] } });
@@ -357,12 +358,15 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return cTool('coord_updateTask', corrId, async () => {
         const terminal = status === 'done' || status === 'failed' || status === 'cancelled';
-        const res = await withTxn((c) => c.query(
-          `UPDATE ${TASKS} SET status = @p2, result = COALESCE(@p3, result), finished_at = CASE WHEN @p4 = 1 THEN SYSUTCDATETIME() ELSE finished_at END
-           OUTPUT INSERTED.task_id, INSERTED.status, INSERTED.assignee, INSERTED.finished_at
-           WHERE task_id = @p1`,
-          [taskId, status, result ? JSON.stringify(result) : null, terminal]
-        ));
+        const res = await withTxn(async (c) => {
+          const u = await c.query(
+            `UPDATE ${TASKS} SET status = @p2, result = COALESCE(@p3, result), finished_at = CASE WHEN @p4 = 1 THEN SYSUTCDATETIME() ELSE finished_at END
+             WHERE task_id = @p1`,
+            [taskId, status, result ? JSON.stringify(result) : null, terminal]
+          );
+          if (u.rowCount === 0) return u;
+          return c.query(`SELECT task_id, status, assignee, finished_at FROM ${TASKS} WHERE task_id = @p1`, [taskId]);
+        });
         if (res.rowCount === 0) throw new Error(`Task ${taskId} not found`);
         await publishCoordEvent({ eventType: 'TASK_UPDATED', correlationId: corrId, agentId, detail: { taskId, status } });
         return { correlationId: corrId, task: res.rows[0] };
