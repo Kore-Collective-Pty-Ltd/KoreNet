@@ -70,6 +70,11 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - script: |
               set -euo pipefail
               for SVC in korenet-msteams teams-approval-integration; do
@@ -88,6 +93,11 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - template: templates/omegafinal-validate.yml
 
       - job: ValidateManifests
@@ -95,6 +105,11 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - script: |
               set -euo pipefail
               MANIFEST_DIR="_publish_msteams_tmp/TeamsAgentManifests"
@@ -140,6 +155,11 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - task: AzureCLI@2
             displayName: Build Teams app images to ACR
             inputs:
