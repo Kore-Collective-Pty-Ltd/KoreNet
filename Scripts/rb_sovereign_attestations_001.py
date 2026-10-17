@@ -155,7 +155,8 @@ def main():
 
     new_txns, new_transitions, new_atts, posted_moves = [], [], [], []
     stats = {"matched": 0, "backfilled": 0, "att_sovereign": 0,
-             "att_demand": 0, "posted": 0, "skipped_existing": 0}
+             "att_demand": 0, "posted": 0, "skipped_existing": 0,
+             "advanced": 0}
 
     def add_transition(tx_id, kore_id, frm, to, etype, evidence, prev_hash, ts):
         data = f"{tx_id}|{frm}|{to}|{net_dt(ts)}|{kore_id}"
@@ -237,6 +238,48 @@ def main():
                 CreatedAt=NOW, UpdatedAt=NOW))
             stats["att_demand"] += 1
 
+    advances = []  # existing txns moved forward by a newer settlement row
+
+    def advance_tx(tx, target, evidence):
+        """Move an existing txn forward along the canonical chain."""
+        frm = tx.get("CurrentState")
+        if (
+            target is None
+            or target <= frm
+            or frm not in (INITIATED, ACKNOWLEDGED)
+        ):
+            return
+        txid = str(tx["Id"]).upper()
+        prev = tx.get("StateChainHash")
+        n = 0
+        for to in (ACKNOWLEDGED, SETTLED, POSTED):
+            if frm < to <= target:
+                prev = add_transition(txid, tx["KoreId"], frm, to,
+                                      "BACKFILL_RESYNC", evidence, prev, NOW)
+                frm = to
+                n += 1
+        if n:
+            tx["StateChainHash"] = prev
+            tx["CurrentState"] = target
+            advances.append({"id": txid, "from": tx.get("PreviousState") or INITIATED,
+                             "to": target, "n": n, "chain": prev})
+            stats["advanced"] += 1
+
+    def maybe_post(tx, internal):
+        """Queue SETTLED->POSTED when a CONFIRMED attestation already exists."""
+        txid = str(tx["Id"]).upper()
+        if (tx.get("CurrentState") == SETTLED and internal
+                and existing_att.get(txid) == ATT_CONFIRMED
+                and txid not in posted_moves):
+            h = add_transition(txid, tx["KoreId"], SETTLED, POSTED,
+                               "POSTING_ATTESTATION_CONFIRMED",
+                               f"Sovereign attestation confirmed posting; corr={CORRELATION_ID}",
+                               tx.get("StateChainHash"), NOW)
+            tx["StateChainHash"] = h
+            tx["CurrentState"] = POSTED
+            posted_moves.append(txid)
+            stats["posted"] += 1
+
     # --- phase 1: resync settlement rows into ledger_finality ---------------
     for s in settlements:
         meta, atomic = koreid_of(s["metadata"], s["payment_id"])
@@ -246,6 +289,15 @@ def main():
         if existing:
             stats["matched"] += 1
             tx = existing
+            target_m = {"SETTLED": SETTLED, "POSTED": POSTED,
+                        "PENDING_SETTLEMENT": INITIATED,
+                        "RAIL_DISPATCH_RETRY_REJECTED": REJECTED}.get(s["status"])
+            internal_m = is_internal(kore_id, s["rail"], s["receiver_bic"],
+                                     s["vault_id"], s["payment_id"])
+            advance_tx(tx, target_m,
+                       f"Resync {CORRELATION_ID}: fabric.settlement_transactions "
+                       f"{s['status']}; atomicSettlementId={atomic or 'n/a'}")
+            maybe_post(tx, internal_m)
         else:
             tx_id = det_uuid(f"settlement:{s['payment_id'] or s['id']}")
             status_map = {"SETTLED": SETTLED, "POSTED": POSTED,
@@ -305,6 +357,14 @@ def main():
         existing = (tx_by_uetr.get(uetr) if uetr else None) or tx_by_kore.get(kore_id)
         if existing:
             tx = existing
+            target_i = status_map_ins.get((ins["status"] or "").upper())
+            internal_i = is_internal(
+                kore_id, tx.get("RailType"), tx.get("ReceiverBankCode"), None,
+                ins.get("instruction_id"))
+            advance_tx(tx, target_i,
+                       f"Resync {CORRELATION_ID}: payments.payment_instructions "
+                       f"{ins['status']}")
+            maybe_post(tx, internal_i)
         else:
             tx_id = det_uuid(f"instruction:{ins['instruction_id'] or ins['idempotency_key']}")
             target = status_map_ins.get((ins["status"] or "").upper(), INITIATED)
@@ -367,6 +427,7 @@ def main():
     print(f"  attestations sovereign-CONFIRMED: {stats['att_sovereign']}")
     print(f"  demands PENDING (external banks): {stats['att_demand']}")
     print(f"  attested already (skipped): {stats['skipped_existing']}")
+    print(f"  existing txns advanced: {stats['advanced']}")
     print(f"  SETTLED->POSTED transitions: {stats['posted']}")
 
     if "--emit-plan" in sys.argv:
@@ -378,6 +439,7 @@ def main():
                     transitions=new_transitions,
                     attestations=new_atts,
                     posted_moves=posted_moves,
+                    advances=advances,
                     post_chain={tr["TransactionId"]: tr["TransitionHash"]
                                 for tr in new_transitions
                                 if tr["EvidenceType"] == "POSTING_ATTESTATION_CONFIRMED"},
@@ -519,8 +581,28 @@ def main():
             print(f"  ...attestations {at_ins}/{len(plan['attestations'])}", flush=True)
     wconn.commit()
 
-    # POSTED updates for txns that already existed (not in new_txns)
+    # state advances for matched existing txns (transitions already written)
     new_ids = {t["Id"] for t in plan["new_txns"]}
+    adv = 0
+    for a in plan.get("advances", []):
+        try:
+            ins.execute(
+                "UPDATE ledger_finality.transactions SET PreviousState=CurrentState, "
+                "CurrentState=?, StateVersion=StateVersion+?, "
+                "SettledAt=COALESCE(SettledAt, ?), "
+                "PostedAt=CASE WHEN ? >= 3 THEN COALESCE(PostedAt, ?) ELSE PostedAt END, "
+                "UpdatedAt=?, StateChainHash=?, "
+                "settlement_status=CASE WHEN ? >= 2 THEN 'SETTLED' ELSE settlement_status END "
+                "WHERE Id=? AND CurrentState NOT IN (2,3,4,5,6,7,8,9,10)",
+                a["to"], a["n"], NOW, a["to"], NOW, NOW, a["chain"], a["to"], a["id"])
+            adv += ins.rowcount
+        except Exception as e:
+            if "HYT00" not in str(e):
+                raise
+            print(f"  WARN: advance update blocked on {a['id'][:13]}", flush=True)
+    wconn.commit()
+
+    # POSTED updates for txns that already existed (not in new_txns)
     upd = 0
     for txid0 in plan["posted_moves"]:
         txid = _xlate(txid0)
@@ -538,7 +620,8 @@ def main():
                 print(f"  WARN: POSTED update blocked on {txid[:13]} — left SETTLED", flush=True)
     wconn.commit()
 
-    print(f"  APPLIED: txns={tx_ins} transitions={tr_ins} attestations={at_ins} posted_updates={upd}")
+    print(f"  APPLIED: txns={tx_ins} transitions={tr_ins} attestations={at_ins} "
+          f"advances={adv} posted_updates={upd}")
 
     rq = wconn.cursor()
     rq.execute("SELECT COUNT(*) FROM ledger_finality.transactions")

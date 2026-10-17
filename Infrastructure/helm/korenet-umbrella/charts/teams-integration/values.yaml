@@ -86,6 +86,10 @@ autoscaling:
 nodeSelector: {}
 tolerations: []
 affinity: {}
+approvalBridge:
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  audience: ec240c51-f030-4c33-8691-55d7a9dffb0b
+  scope: ApprovalDecision.Execute
 teams:
   enabled: true
   graph:

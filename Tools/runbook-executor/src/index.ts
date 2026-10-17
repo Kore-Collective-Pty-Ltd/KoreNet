@@ -11453,6 +11453,7 @@ function createMcpServer(): McpServer {
   [
     'Execute an approved KoreNet runbook.',
     'REQUIRES an RS256-signed approval envelope from an enabled authority in the trusted registry.',
+    'Runbooks whose spec declares contract.dualApprovalRequired: true additionally REQUIRE checkerApprovalEnvelope — a second RS256 envelope from a distinct enabled authority bound to the same runbookId, correlationId and parametersSha256.',
     'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
     'Every call — success or failure — emits an immutable audit event to Service Bus.',
     'HIGH/CRITICAL runbooks also post Teams alert.',
