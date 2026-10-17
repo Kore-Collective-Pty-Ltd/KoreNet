@@ -241,13 +241,16 @@ def main() -> None:
     naive_now = now.replace(tzinfo=None)
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
 
-    with connect_postgres(raw_connection) as connection:
+    with _sql_connect(raw_connection) as connection:
         connection.autocommit = False
         with connection.cursor() as cursor:
             cursor.execute(
-                'LOCK TABLE dbo."Vaults", dbo."BankAccountPairings", '
-                'public.linked_bank_accounts IN SHARE ROW EXCLUSIVE MODE'
-            )
+                "DECLARE @lk INT; EXEC @lk = sp_getapplock @Resource=?, "
+                "@LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=60000; "
+                "SELECT @lk AS lock_rc", (RUNBOOK_ID,))
+            _lk = cursor.fetchone()
+            if _lk is None or int(_lk[0]) < 0:
+                fail("could not acquire onboarding applock")
 
             cursor.execute('SELECT 1 FROM dbo."Vaults" WHERE "Id" = ?', (vault_id,))
             if cursor.fetchone():
@@ -255,7 +258,7 @@ def main() -> None:
 
             cursor.execute(
                 'SELECT "Id" FROM dbo."BankAccountPairings" '
-                'WHERE regexp_replace(COALESCE("AccountNumber", \'\'), \'\\D\', \'\', \'g\') = ?',
+                'WHERE "AccountNumber" = ?',
                 (account_number,),
             )
             if cursor.fetchone():
@@ -263,7 +266,7 @@ def main() -> None:
 
             cursor.execute(
                 "SELECT id FROM dbo.linked_bank_accounts "
-                "WHERE regexp_replace(COALESCE(account_number, ''), '\\D', '', 'g') = ?",
+                "WHERE account_number = ?",
                 (account_number,),
             )
             if cursor.fetchone():
@@ -287,12 +290,13 @@ def main() -> None:
                     "RegulatoryComplianceLevel","CreatedAt","LastModified","IsLocked",
                     "Currency","VaultName","OwnerId","OrganizationType",
                     "EnableInfinityFeatures","EnableDrawdownManagement",
-                          "EnableImmediateSettlement","Custodian","OwnershipTier","OwnershipEvidenceRef",
+                          "EnableImmediateSettlement","Custodian","SecondaryCustodians",
+                          "JointOwners","OwnershipTier","OwnershipEvidenceRef",
                           "PairedWallets","IssuedCards","IntegrationTags")
-                   VALUES (?,0,?,false,?,'{}',0,0,0,?,?,?,false,?,?,?,0,
-                              false,false,false,?,0,'','{}','{}','{}')''',
+                   VALUES (?,0,?,0,?,'{}',0,0,0,?,?,?,0,?,?,?,0,
+                              0,0,0,?,'[]','[]',0,'','{}','{}','{}')''',
                 (vault_id, VAULT_TYPE, MULTISIG_THRESHOLD, COMPLIANCE_LEVEL,
-                  now, now, currency, parameters["vaultName"], parameters["ownerId"], clean["custodian"]),
+                  naive_now, naive_now, currency, parameters["vaultName"], parameters["ownerId"], clean["custodian"]),
             )
 
             cursor.execute(
@@ -303,8 +307,8 @@ def main() -> None:
                     "CollateralAccountType","NostroAccountReference","EscrowEnabled",
                     "LedgerSyncEnabled","STPEnabled","MoneyCreationEnabled",
                     "GoldCertificatesEnabled","IsClientFacing")
-                   VALUES (?,?,?,?,'','',?,?,?,true,?,?,false,false,false,?,'',
-                           false,false,false,false,false,true)''',
+                   VALUES (?,?,?,?,'','',?,?,?,1,?,?,0,0,0,?,'',
+                           0,0,0,0,0,1)''',
                 (pairing_id, vault_id, parameters["bankName"], swift_code, account_number,
                  parameters.get("authorizedSigners", "bryan@korenet.cloud"),
                  parameters["jurisdiction"], naive_now, naive_now, f"{role}_ACCOUNT"),
@@ -315,10 +319,10 @@ def main() -> None:
                    (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,
                     currency,jurisdiction,available_balance,pending_balance,is_reconciled,
                     linked_at,linked_by)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,0,0,false,?,?)''',
+                   VALUES (?,?,?,?,?,?,?,?,?,?,0,0,0,?,?)''',
                 (link_id, vault_id, kore_id, role, parameters["accountHolder"],
                  parameters["bankName"], swift_code, account_number, currency,
-                 parameters["jurisdiction"], now,
+                 parameters["jurisdiction"], naive_now,
                  parameters.get("linkedBy", "bryan@korenet.cloud")),
             )
 
@@ -328,7 +332,7 @@ def main() -> None:
                 (vault_id,),
             )
             vault = cursor.fetchone()
-            if not vault or float(vault[0]) != 0.0 or vault[1] is not False or vault[2] != currency:
+            if not vault or float(vault[0]) != 0.0 or vault[1] not in (False, 0) or vault[2] != currency:
                 fail("created vault must be zero balance, unlocked, and the approved currency")
             if any(float(limit) != 0.0 for limit in vault[3:6]):
                 fail("created vault must carry zero movement limits")
@@ -337,7 +341,8 @@ def main() -> None:
                 'SELECT "OwnerId","Custodian" FROM dbo."Vaults" WHERE "Id" = ?',
                 (vault_id,),
             )
-            if cursor.fetchone() != (parameters["ownerId"], clean["custodian"]):
+            _vrow = cursor.fetchone()
+            if _vrow is None or (_vrow[0], _vrow[1]) != (parameters["ownerId"], clean["custodian"]):
                 fail("vault owner and custodian post-write verification failed")
 
             cursor.execute(
@@ -347,20 +352,22 @@ def main() -> None:
                 (pairing_id,),
             )
             pairing = cursor.fetchone()
-            if pairing != (vault_id, swift_code, account_number[-4:], True, False, False, False):
+            if pairing is None or (pairing[0], pairing[1], pairing[2], bool(pairing[3]),
+                                   bool(pairing[4]), bool(pairing[5]), bool(pairing[6])) != (
+                    vault_id, swift_code, account_number[-4:], True, False, False, False):
                 fail("pairing post-write verification failed")
 
             cursor.execute(
                 'SELECT vault_id,kore_id,swift_code,right(account_number,4),currency,'
-                'available_balance::text,pending_balance::text,is_reconciled '
-                'FROM dbo.linked_bank_accounts WHERE id = ?',
+                'CAST(available_balance AS nvarchar(50)),CAST(pending_balance AS nvarchar(50)),'
+                'is_reconciled FROM dbo.linked_bank_accounts WHERE id = ?',
                 (link_id,),
             )
             link = cursor.fetchone()
-            if not link or link[:5] != (vault_id, kore_id, swift_code,
-                                        account_number[-4:], currency):
+            if link is None or (link[0], link[1], link[2], link[3], link[4]) != (
+                    vault_id, kore_id, swift_code, account_number[-4:], currency):
                 fail("link post-write verification failed")
-            if link[5] != "0" or link[6] != "0" or link[7] is not False:
+            if float(link[5]) != 0.0 or float(link[6]) != 0.0 or link[7] not in (False, 0):
                 fail("link row must carry zero balances and remain unreconciled")
 
             cursor.execute(

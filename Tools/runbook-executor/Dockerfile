@@ -205,6 +205,7 @@ COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_00
 COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 COPY services/crm-portal/migrations/002_crm_prod_alignment.sql ./services/crm-portal/migrations/002_crm_prod_alignment.sql
 COPY services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql ./services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql
+COPY services/crm-portal/migrations/005_crm_oauth_ephemera.sql ./services/crm-portal/migrations/005_crm_oauth_ephemera.sql
 COPY Scripts/rb_crm_sql_cutover_resync_001.py ./Scripts/rb_crm_sql_cutover_resync_001.py
 COPY config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml ./config/runbooks/RB-CRM-SQL-CUTOVER-RESYNC-001.yaml
 COPY services/crm-portal/tools/crm_parity.py ./services/crm-portal/tools/crm_parity.py
@@ -436,9 +437,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 PyJWT reportlab pyodbc
-# psycopg 3 for the reviewed CRM parity reader (RB-CRM-SQL-CUTOVER-RESYNC-001).
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off "psycopg[binary]>=3.2,<4"
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).
@@ -450,7 +449,8 @@ RUN apt-get -o Acquire::Retries=5 update \
     > /etc/apt/sources.list.d/mssql-release.list \
   && apt-get -o Acquire::Retries=5 update \
   && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
-  && rm -rf /var/lib/apt/lists/*
+  && rm -rf /var/lib/apt/lists/* \
+  && python3 -c "import importlib.util; assert importlib.util.find_spec('psycopg') is None; assert importlib.util.find_spec('psycopg2') is None; import pyodbc"
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 

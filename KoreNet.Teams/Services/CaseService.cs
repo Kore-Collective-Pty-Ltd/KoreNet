@@ -77,8 +77,7 @@ public sealed class CaseService : ICaseService
         caseDto.CaseUrl = GetCaseUrl(caseId);
         await using (var transaction = await _database.Database.BeginTransactionAsync(cancellationToken))
         {
-            var lockKey = BitConverter.ToInt64(SHA256.HashData(eventDto.CorrelationId.ToByteArray()));
-            await _database.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({lockKey})", cancellationToken);
+            await TeamsSqlLock.AcquireAsync(_database.Database, $"teams:case:{eventDto.CorrelationId:D}", cancellationToken);
             var existing = await _database.Cases.AsNoTracking()
                 .SingleOrDefaultAsync(entry => entry.CorrelationId == eventDto.CorrelationId, cancellationToken);
             if (existing is not null)
