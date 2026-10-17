@@ -63,13 +63,13 @@ variables:
 # `az acr build`, so a hosted agent is sufficient; deploy/ingress/health stages
 # are gated by allowPipelineDeploy=false and skip on build-only runs.
 pool:
-  vmImage: ubuntu-latest
+  vmImage: ubuntu-24.04
 
 stages:
   - stage: ValidateOmegaFinal
     displayName: Validate OmegaFinal ecosystem contract
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: ValidateOmegaFinal
         steps:
