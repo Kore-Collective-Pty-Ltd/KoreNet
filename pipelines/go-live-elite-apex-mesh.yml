@@ -63,7 +63,7 @@ stages:
   - stage: Validate
     displayName: Validate Helm charts
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: HelmLint
         displayName: Lint and template Elite/Apex/Mesh charts
@@ -99,7 +99,7 @@ stages:
     dependsOn: Validate
     condition: and(succeeded('Validate'), eq('${{ parameters.skipBuild }}', 'false'))
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: BuildImages
         displayName: Build container images
