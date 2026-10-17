@@ -54,7 +54,7 @@ stages:
   - stage: ValidateOmegaFinal
     displayName: Validate OmegaFinal ecosystem contract
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: ValidateOmegaFinal
         steps:
