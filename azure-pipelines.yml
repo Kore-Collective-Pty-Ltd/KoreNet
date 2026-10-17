@@ -22,7 +22,7 @@ variables:
   - name: IMAGE_TAG
     value: '7.7.7'
 pool:
-  vmImage: 'ubuntu-latest'
+  vmImage: 'ubuntu-24.04'
 
 stages:
   - stage: Validate
