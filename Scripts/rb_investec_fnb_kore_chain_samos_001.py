@@ -3,8 +3,10 @@
 RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001 — instruction record handler.
 
 Records the authorised ZAR 7,777,777.77 disbursement instruction:
-  Investec nostro 50023258486 (kcsa_vault / PAIR-KCSA-INVESTEC-NOSTRO-58486)
+  Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR / PAIR-OMG777-SB-NOSTRO-001)
   -> Kore Chain (Pty) Ltd, FNB 63193784006 (FIRNZAJJ), via SAMOS RTGS.
+  Source switched Investec nostro -> Standard Bank nostro per owner
+  directive 2026-10-07 (see runbook spec scope).
 
 Settlement stack: ledger sync (railsync.canonical_payment) -> Universal
 Settlement (USETTLE) -> RTN (Rail Termination Node, bank-fnb-southafricanorth)
@@ -32,8 +34,8 @@ RUNBOOK = "RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK}"
 
 BOUND = {
-    "sourceVaultId": "kcsa_vault",
-    "sourceNostroAccount": "50023258486",
+    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
+    "sourceNostroAccount": "421058796",
     "amount": "7777777.77",
     "currency": "ZAR",
     "beneficiaryAccount": "63193784006",
@@ -72,10 +74,6 @@ def main() -> int:
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
-    if not conn_str:
-        fail("no Postgres connection string in environment")
-
     import sys as _sqle_sys, pathlib as _sqle_plib
     for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
         if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
@@ -83,9 +81,10 @@ def main() -> int:
     from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
                           try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
                           sql_errors as _sql_errors)  # noqa: E402
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+
+    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
+    if not conn_str:
+        fail("no Postgres connection string in environment")
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
@@ -94,20 +93,30 @@ def main() -> int:
     conn.autocommit = False
     try:
         with conn.dict_cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (RUNBOOK,))
+            cur.execute(
+                "DECLARE @lk INT; EXEC @lk = sp_getapplock @Resource=?, "
+                "@LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=60000; "
+                "SELECT @lk AS lock_rc", (RUNBOOK,))
+            _lk = cur.fetchone()
+            if _lk is None or int(_lk["lock_rc"]) < 0:
+                fail("could not acquire runbook applock")
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM dbo."BankAccountPairings"'
-                " WHERE \"Id\"='PAIR-KCSA-INVESTEC-NOSTRO-58486'")
+                " WHERE \"Id\"='PAIR-OMG777-SB-NOSTRO-001'")
             pairing = cur.fetchone()
             if not pairing or not pairing["IsActive"] or not pairing["IsNostroAccount"]:
-                fail("nostro pairing PAIR-KCSA-INVESTEC-NOSTRO-58486 missing/inactive")
+                fail("nostro pairing PAIR-OMG777-SB-NOSTRO-001 missing/inactive")
 
             cur.execute(
-                "SELECT id FROM dbo.linked_bank_accounts"
+                "SELECT id FROM fabric.beneficiaries"
                 " WHERE account_number='63193784006' AND swift_code='FIRNZAJJ'")
             if not cur.fetchone():
-                fail("beneficiary linked account 63193784006/FIRNZAJJ not onboarded")
+                cur.execute(
+                    "SELECT id FROM dbo.linked_bank_accounts"
+                    " WHERE account_number='63193784006' AND swift_code='FIRNZAJJ'")
+                if not cur.fetchone():
+                    fail("beneficiary 63193784006/FIRNZAJJ not onboarded")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
@@ -134,26 +143,26 @@ def main() -> int:
                    reconciliation_status, updated_at, metadata_json)
                 OUTPUT INSERTED.id VALUES
                   (NEWID(), 'KORE-CHAIN-PTY-LTD', %(uetr)s,
-                   'outbound', 'IVESZAJJ-FIRNZAJJ-ZA',
+                   'outbound', 'SBZAZAJJ-FIRNZAJJ-ZA',
                    7777777.77, 7777777.77, 'ZAR',
-                   'SOV-IVESZAJJ-50023258486', 'KCSA Institutional Vault',
-                   '50023258486', 'IVESZAJJ',
+                   'SOV-SBZAZAJJ-421058796', 'Standard Bank Sovereign Treasury',
+                   '421058796', 'SBZAZAJJ',
                    'BEN-FNB-63193784006', 'Kore Chain (Pty) Ltd',
                    '63193784006', 'FIRNZAJJ',
-                   '50023258486', '63193784006',
+                   '421058796', '63193784006',
                    SYSUTCDATETIME(), CURRENT_DATE,
-                   'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
-                   'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
-                   'SAMOS_RTGS', 'INVESTEC-NOSTRO-50023258486',
-                   false, false, false,
+                   'MANUAL_PLACEMENT_PENDING', 'DUAL_APPROVAL_REQUIRED',
+                   'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
+                   'SAMOS_RTGS', 'SBSA-NOSTRO-421058796',
+                   0, 0, 0,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,
-                    "pairingId": "PAIR-KCSA-INVESTEC-NOSTRO-58486",
-                    "sourceVaultId": "kcsa_vault",
+                    "pairingId": "PAIR-OMG777-SB-NOSTRO-001",
+                    "sourceVaultId": "STANDBANK_ZAR_CORRIDOR",
                     "bankInstructionSent": False,
-                    "placementMode": "manual-operator-at-investec",
+                    "placementMode": "manual-operator-at-standardbank",
                     "evidenceContract": "pacs002-required-before-credit",
                     "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
                     "rtnNode": "bank-fnb-southafricanorth",

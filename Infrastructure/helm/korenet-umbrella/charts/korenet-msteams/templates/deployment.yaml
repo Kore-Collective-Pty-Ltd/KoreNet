@@ -51,6 +51,12 @@ spec:
             {{- if and .Values.env (kindIs "slice" .Values.env) }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- end }}
+            - name: Teams__ApprovalBridge__TenantId
+              value: {{ required "approvalBridge.tenantId is required" .Values.approvalBridge.tenantId | quote }}
+            - name: Teams__ApprovalBridge__OAuthConnectionName
+              value: {{ required "approvalBridge.oauthConnectionName is required" .Values.approvalBridge.oauthConnectionName | quote }}
+            - name: Teams__ApprovalBridge__Endpoint
+              value: {{ required "approvalBridge.endpoint is required" .Values.approvalBridge.endpoint | quote }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
             # replaces the shared env list. Slot 100 is deliberately outside

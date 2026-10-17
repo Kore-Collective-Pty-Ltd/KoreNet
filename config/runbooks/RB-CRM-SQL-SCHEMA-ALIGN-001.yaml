@@ -24,6 +24,7 @@ requiredParameters:
 
 optionalParameters:
   - execute
+  - migration005Sha256 # exact file hash; requires executionIntentObject.includeOauthEphemera=true
   - sqlServer   # default korenet-sql-san-prod.database.windows.net; must match ^[a-z0-9-]+\.database\.windows\.net$
   - database    # default KoreNetProd
 
@@ -39,6 +40,11 @@ implementation:
     - services/crm-portal/migrations/002_crm_prod_alignment.sql
     - services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql
   migrationHashes: SHA-256 of the exact packaged file bytes; any mismatch is refused
+  optionalOauthMigration:
+    path: services/crm-portal/migrations/005_crm_oauth_ephemera.sql
+    optIn: executionIntentObject.includeOauthEphemera=true AND migration005Sha256 matches the packaged file
+    scope: create crm.auth_ephemera with scoped hashed keys, atomic one-time consumption and expiry index
+    rollback: preserve the additive OAuth table and any records; image rollback does not delete authentication state
   connectionBinding: KORENET_CRM_SQL_CONNECTION_STRING
   connectionBindingNote: optional and secret-free; when unset the DSN is built from sqlServer and database (Driver={ODBC Driver 18 for SQL Server} with fallback to 17, Encrypt=yes, TrustServerCertificate=no, Connection Timeout=30); when set its server and database must equal the parameters or execution is refused
   authentication: DefaultAzureCredential Entra token (executor Workload Identity) via SQL_COPT_SS_ACCESS_TOKEN; DSNs carrying PWD, Password, UID or Authentication are refused

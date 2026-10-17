@@ -8,6 +8,7 @@
     "start": "node dist/index.js",
     "dev": "ts-node src/index.ts",
     "invoke:runbook": "ts-node src/invokeRunbook.ts",
+    "prepare:dex": "ts-node src/prepareDexLiquiditySeedCli.ts",
     "sign:approval": "ts-node src/signApprovalEnvelope.ts",
     "lint": "eslint src --ext .ts --ignore-pattern \"**/*.test.ts\"",
     "test": "jest --passWithNoTests",
