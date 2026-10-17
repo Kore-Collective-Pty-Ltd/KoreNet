@@ -75,6 +75,11 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - template: templates/omegafinal-validate.yml
 
   # ---------------------------------------------------------------
@@ -91,6 +96,11 @@ stages:
             # self is the GitHub repository bound by RB-ADO-MCP-FLEET-PIPELINE-SETUP-001.
             fetchDepth: 1
 
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - task: AzureCLI@2
             displayName: Build MCP fleet images to ACR
             inputs:
@@ -205,6 +215,11 @@ stages:
                 - checkout: self
                   fetchDepth: 1
 
+                - bash: |
+                    df -h /
+                    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+                    df -h /
+                  displayName: Free hosted-agent disk space
                 - task: AzureCLI@2
                   displayName: Roll out MCP fleet deployments
                   inputs:
@@ -286,6 +301,11 @@ stages:
                 - checkout: self
                   fetchDepth: 1
 
+                - bash: |
+                    df -h /
+                    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+                    df -h /
+                  displayName: Free hosted-agent disk space
                 - task: AzureCLI@2
                   displayName: Apply MCP ingresses
                   inputs:
@@ -316,6 +336,11 @@ stages:
           - checkout: self
             fetchDepth: 1
 
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - task: AzureCLI@2
             displayName: Probe MCP health endpoints
             inputs:
