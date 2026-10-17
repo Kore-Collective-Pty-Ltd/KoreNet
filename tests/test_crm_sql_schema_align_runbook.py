@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -60,6 +61,37 @@ def test_rejects_hash_drift_for_each_migration() -> None:
     for key in ("migration002Sha256", "migration004Sha256"):
         with pytest.raises(module.ValidationError, match=key):
             module.validate_parameters(base_parameters(module, **{key: "0" * 64}), ROOT)
+
+
+def test_oauth_schema_is_explicitly_opt_in_and_hash_bound_before_connecting() -> None:
+    module = load_module()
+    assert module.validate_parameters(base_parameters(module), ROOT)["includeOauthEphemera"] is False
+    oauth_hash = module._sha256(ROOT / module.MIGRATION_005_PATH)
+    with pytest.raises(module.ValidationError, match="requires includeOauthEphemera"):
+        module.validate_parameters(base_parameters(module, migration005Sha256=oauth_hash), ROOT)
+    intent = {"runbookId": module.RUNBOOK_ID, "movesMoney": False, "includeOauthEphemera": True}
+    with pytest.raises(module.ValidationError, match="migration005Sha256"):
+        module.validate_parameters(base_parameters(module, executionIntentObject=intent), ROOT)
+    params = base_parameters(module, executionIntentObject=intent, migration005Sha256=oauth_hash)
+    config = module.validate_parameters(params, ROOT)
+    assert config["includeOauthEphemera"] is True
+    assert config["hashes"]["migration005Sha256"] == oauth_hash
+    params["migration005Sha256"] = "0" * 64
+    def unavailable(server, database):
+        raise AssertionError("must not connect for a bad migration hash")
+    code, event = module.run(params, ROOT, "fixture-oauth-hash", connect=unavailable)
+    assert code == 4
+    assert event["result"] == "REJECTED"
+
+
+def test_both_executor_catalogs_advertise_optional_oauth_migration_hash() -> None:
+    source = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
+    entries = re.findall(
+        r"runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,[\s\S]*?optionalParams: \[([^\]]+)\]",
+        source,
+    )
+    assert len(entries) == 2
+    assert all("'migration005Sha256'" in entry for entry in entries)
 
 
 def test_rejects_unknown_parameters_and_wrong_intent() -> None:
@@ -481,6 +513,49 @@ def test_localdb_dry_run_makes_no_changes(localdb) -> None:
         "SELECT OBJECT_ID(N'crm.crm_pnr_go_live_anchor', N'U'), "
         "OBJECT_ID(N'crm.crm_sql_schema_versions', N'U')"
     ).fetchone()) == (None, None)
+
+
+def test_localdb_oauth_migration_and_atomic_shared_store(localdb) -> None:
+    import sys
+    from concurrent.futures import ThreadPoolExecutor
+
+    sys.path.insert(0, str(ROOT / "services/crm-portal"))
+    from oauth_sql_store import SqlOAuthStore
+
+    module = load_module()
+    params = _params(module, localdb, False)
+    params["migration005Sha256"] = module._sha256(ROOT / module.MIGRATION_005_PATH)
+    params["executionIntentObject"]["includeOauthEphemera"] = True
+    code, event = module.run(params, ROOT, "fixture-oauth-dry", _factory(localdb))
+    assert code == 0, event
+    assert event["oauthEphemeraBefore"] == {"exists": False}
+    params["execute"] = True
+    code, event = module.run(params, ROOT, "fixture-oauth-apply", _factory(localdb))
+    assert code == 0, event
+    assert event["verification"]["oauthEphemera"]["scopeBoundPrimaryKey"] is True
+
+    def connect():
+        connection = localdb["connect"]()
+        connection.autocommit = False
+        return connection
+
+    store = SqlOAuthStore("fixture-tenant", "fixture-client", connect)
+    store.assert_ready()
+    key = "fixture-concurrent-state"
+    store.put("oauth-flow", key, {"state": key}, 900)
+    with ThreadPoolExecutor(max_workers=2) as workers:
+        consumed = list(workers.map(lambda _: SqlOAuthStore("fixture-tenant", "fixture-client", connect).take("oauth-flow", key), range(2)))
+    assert consumed.count({"state": key}) == 1
+    assert consumed.count(None) == 1
+    expired = "fixture-expired-login-ticket"
+    store.put("login-ticket", expired, {"sub": "fixture"}, 120)
+    connection = connect()
+    try:
+        connection.cursor().execute("UPDATE crm.auth_ephemera SET expires_at=DATEADD(second,-1,SYSUTCDATETIME()) WHERE scope_sha256=?", (store.scope,))
+        connection.commit()
+    finally:
+        connection.close()
+    assert store.take("login-ticket", expired) is None
 
 
 def test_localdb_rejects_unexpected_database(localdb) -> None:
