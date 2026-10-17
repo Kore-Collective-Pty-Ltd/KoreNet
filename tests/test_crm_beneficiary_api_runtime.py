@@ -246,6 +246,21 @@ def test_payroll_koreid_normalizer_is_bound_at_module_scope(monkeypatch):
     assert module.normalize_employee_kore_id is normalize_employee_kore_id
 
 
+def test_framework_http_errors_keep_status_and_headers_instead_of_becoming_500(monkeypatch):
+    monkeypatch.setenv("KORENET_CRM_SQL_CONNECTION_STRING", "Server=tcp:fixture.database.windows.net,1433;Database=Fixture;Encrypt=yes;")
+    monkeypatch.setenv("KORENET_CRM_TENANT_ID", "11111111-1111-4111-8111-111111111111")
+    module = _load_crm_module(monkeypatch)
+    client, headers = _build_client(module, FakeConn())
+    rejected = client.post("/auth/login", headers=headers)
+    assert rejected.status_code == 405
+    assert "GET" in rejected.headers["Allow"]
+    from werkzeug.exceptions import NotFound
+
+    with module.app.test_request_context("/fixture-missing"):
+        missing = module.handle_exception(NotFound())
+        assert missing.get_response().status_code == 404
+
+
 def test_payroll_dry_run_processes_canonical_koreid_without_writes(monkeypatch):
     module = _load_crm_module(monkeypatch)
     monkeypatch.setattr(module, "_publish_payroll_control_event", lambda _payload: None)
