@@ -7,7 +7,7 @@ const now = new Date('2026-10-16T00:00:00Z');
 
 function input() {
   const scope = { baselineImage: baseline, candidateImage: candidate };
-  const record = (extra: object) => ({
+  const record = <Extra extends object>(extra: Extra) => ({
     status: 'PASS', receiptId: 'fixture-receipt', sourceRef: 'fixture-source',
     observedAtUtc: '2026-10-15T23:59:00Z', scope, ...extra,
   });
@@ -25,7 +25,8 @@ function input() {
       status: { conditions: [{ type: 'Ready', status: 'True' }],
         containerStatuses: [{ name: 'mcp-runbook-executor', ready: true, imageID: baseline }] },
     }],
-    endpointSlices: [{ endpoints: [{ conditions: { ready: true }, targetRef: { kind: 'Pod', uid: 'pod' } }] }],
+    endpointSlices: [{ metadata: { namespace: 'korenet-copilot', labels: { 'kubernetes.io/service-name': 'mcp-runbook-executor' } },
+      endpoints: [{ conditions: { ready: true }, targetRef: { kind: 'Pod', uid: 'pod' } }] }],
     evidence: {
       artifact: record({ registryDigestVerified: true, sourceUnionVerified: true, sqlOnlyRuntimeVerified: true }),
       sqlTarget: record({
