@@ -9,13 +9,8 @@ param(
 $ErrorActionPreference = "Stop"
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "../..")).Path
 
-# Best-effort sweep of stale context dirs from earlier runs (older than 1 hour).
-# LastWriteTime guards against deleting a directory an in-flight build is still packing.
-$AcrDir = Join-Path $RepoRoot ".acr"
-if (Test-Path $AcrDir) {
-    Get-ChildItem -Path $AcrDir -Directory -Filter "runbook-executor-context*" -ErrorAction SilentlyContinue |
-        Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-1) } |
-        ForEach-Object { Remove-Item -Path $_.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+if (Test-Path -LiteralPath $StageRoot) {
+    throw "Build context already exists; choose a new StageRoot: $StageRoot"
 }
 
 function Copy-RepoPath {
@@ -43,10 +38,7 @@ function Copy-RepoPath {
     }
 }
 
-if (Test-Path $StageRoot) {
-    Remove-Item -Path $StageRoot -Recurse -Force
-}
-New-Item -ItemType Directory -Path $StageRoot -Force | Out-Null
+New-Item -ItemType Directory -Path $StageRoot | Out-Null
 
 Copy-RepoPath "Tools/runbook-executor/package.json"
 Copy-RepoPath "Tools/runbook-executor/package-lock.json"
@@ -78,7 +70,18 @@ Copy-RepoPath "Fabric.Data/Migrations/20260918000002_ShadowLedgerAmountNumeric.s
 Copy-RepoPath "config/runbooks/RB-FABRICDB-AMOUNT-MIGRATE-001.yaml"
 Copy-RepoPath "Tools/runbook-executor/runtime" -Recurse
 Copy-RepoPath "Tools/runbook-executor/deployments" -Recurse
-Copy-RepoPath "deployments/sovereign_evidence" -Recurse
+Copy-RepoPath "deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json"
+Copy-RepoPath "deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json"
 
 Copy-RepoPath "Scripts/rb_pipeline_treasury_init_001.py"
 Copy-RepoPath "Scripts/operations/export_executor_evidence.py"
@@ -364,6 +367,7 @@ Copy-RepoPath "Fabric.Data/Migrations/20260723021000_AddKoreIdForcedSettlementAt
 Copy-RepoPath "db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql"
 Copy-RepoPath "services/crm-portal/migrations/002_crm_prod_alignment.sql"
 Copy-RepoPath "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
+Copy-RepoPath "services/crm-portal/migrations/005_crm_oauth_ephemera.sql"
 Copy-RepoPath "services/crm-portal/tools/crm_parity.py"
 Copy-RepoPath "services/crm-portal/main_schema.py"
 Copy-RepoPath "services/crm-portal/main_schema_contract.json"
@@ -545,6 +549,7 @@ Copy-RepoPath "services/bank-node/k8s.yaml"
 Copy-RepoPath "services/fnb-agent-node/k8s.yaml"
 Copy-RepoPath "services/fnb-qa-harness/k8s.yaml"
 Copy-RepoPath "services/korekyc-register-sync/k8s.yaml"
+Copy-RepoPath "services/koreone-chip/schema" -Recurse
 Copy-RepoPath "services/payment-confirmation-fabric/k8s.yaml"
 Copy-RepoPath "services/swift-gpi-oracle/k8s.yaml"
 Copy-RepoPath "CardManagementPortal.Module/k8s.yaml"
