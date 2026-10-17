@@ -45,11 +45,25 @@ function log(correlationId: string, severity: Severity, message: string, data?: 
   process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
 }
 
+const ERROR_PUBLISH_MIN_INTERVAL_MS = parseInt(process.env['PRESENCE_ERROR_PUBLISH_MIN_INTERVAL_MS'] ?? '60000', 10);
+const lastErrorPublishAt = new Map<string, number>();
+const suppressedErrorCounts = new Map<string, number>();
+
 async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
   log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
   if (!serviceBusClient) return;
+  const now = Date.now();
+  if (now - (lastErrorPublishAt.get(errorCode) ?? 0) < ERROR_PUBLISH_MIN_INTERVAL_MS) {
+    const suppressed = (suppressedErrorCounts.get(errorCode) ?? 0) + 1;
+    suppressedErrorCounts.set(errorCode, suppressed);
+    if (suppressed % 100 === 0) log(correlationId, 'HIGH', 'Error routing suppressed (rate limit)', { errorCode, suppressed });
+    return;
+  }
+  lastErrorPublishAt.set(errorCode, now);
+  const suppressedSinceLast = suppressedErrorCounts.get(errorCode) ?? 0;
+  suppressedErrorCounts.set(errorCode, 0);
   const sender = serviceBusClient.createSender(ERROR_TOPIC);
-  try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
+  try { await sender.sendMessages({ body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context, suppressedSinceLast: suppressedSinceLast > 0 ? suppressedSinceLast : undefined }, contentType: 'application/json', correlationId, applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode } }); }
   catch (err: unknown) { log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) }); }
   finally { await sender.close(); }
 }
@@ -242,14 +256,17 @@ function createMcpServer(): McpServer {
       const corrId = args.correlationId ?? uuidv4();
       return pTool('presence_heartbeat', corrId, async () => {
         const res = await withTxn(async (c) => {
-          const r = await c.query(
+          await c.query(
             `MERGE ${PRESENCE} AS target
              USING (SELECT $1 AS agent_id, $2 AS state, $3 AS activity, $4 AS consciousness, $5 AS context, $6 AS mission) AS source
              ON target.agent_id = source.agent_id
              WHEN MATCHED THEN UPDATE SET state = source.state, activity = source.activity, consciousness = source.consciousness, context = source.context, mission = COALESCE(source.mission, target.mission), last_beat_at = SYSUTCDATETIME()
-             WHEN NOT MATCHED THEN INSERT (agent_id, state, activity, consciousness, context, mission, last_beat_at) VALUES (source.agent_id, source.state, source.activity, source.consciousness, source.context, source.mission, SYSUTCDATETIME())
-             OUTPUT INSERTED.agent_id, INSERTED.state, INSERTED.activity, INSERTED.consciousness, INSERTED.mission, INSERTED.last_beat_at;`,
+             WHEN NOT MATCHED THEN INSERT (agent_id, state, activity, consciousness, context, mission, last_beat_at) VALUES (source.agent_id, source.state, source.activity, source.consciousness, source.context, source.mission, SYSUTCDATETIME());`,
             [args.agentId, args.state, args.activity, args.consciousness, JSON.stringify(args.context), args.mission ?? null]
+          );
+          const r = await c.query(
+            `SELECT agent_id, state, activity, consciousness, mission, last_beat_at FROM ${PRESENCE} WHERE agent_id = $1`,
+            [args.agentId]
           );
           await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'HEARTBEAT', $2, $3)`, [args.agentId, JSON.stringify({ state: args.state, activity: args.activity }), corrId]);
           return r.rows[0];
@@ -269,8 +286,9 @@ function createMcpServer(): McpServer {
       const corrId = correlationId ?? uuidv4();
       return pTool('presence_setAttention', corrId, async () => {
         const res = await withTxn(async (c) => {
-          const r = await c.query(`UPDATE ${PRESENCE} SET attention_target = $2, last_beat_at = SYSUTCDATETIME() OUTPUT INSERTED.agent_id, INSERTED.attention_target WHERE agent_id = $1`, [agentId, attentionTarget]);
-          if (r.rowCount === 0) throw new Error(`Agent '${agentId}' has no presence record; send a heartbeat first`);
+          const u = await c.query(`UPDATE ${PRESENCE} SET attention_target = $2, last_beat_at = SYSUTCDATETIME() WHERE agent_id = $1`, [agentId, attentionTarget]);
+          if (u.rowCount === 0) throw new Error(`Agent '${agentId}' has no presence record; send a heartbeat first`);
+          const r = await c.query(`SELECT agent_id, attention_target FROM ${PRESENCE} WHERE agent_id = $1`, [agentId]);
           await c.query(`INSERT INTO ${EVENTS} (agent_id, event_type, detail, correlation_id) VALUES ($1, 'ATTENTION', $2, $3)`, [agentId, JSON.stringify({ attentionTarget }), corrId]);
           return r.rows[0];
         });
