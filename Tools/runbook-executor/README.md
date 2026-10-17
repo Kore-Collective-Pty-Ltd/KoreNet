@@ -2,6 +2,23 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## SQL-only production and CRM OAuth release
+
+The canonical and merged images exclude PostgreSQL Node and Python drivers.
+The manifest and lockfile must agree, and Python SQL-driver verification runs
+after the native ODBC libraries are installed. Legacy-source readers require
+separately reviewed isolated tooling; removing drivers does not migrate scripts.
+
+CRM migration 005 is packaged with the executor and advertised in both catalogs
+as optional `migration005Sha256`. It runs only with explicit
+`executionIntentObject.includeOauthEphemera=true` and the exact packaged hash.
+Existing requests retain migrations 002 and 004 only. No build applies SQL or
+authorizes a rollout, and rollback preserves the additive OAuth table and records.
+
+The PowerShell stager requires a new context directory and never deletes
+existing or other builds. It copies only Dockerfile-required historical evidence
+files and the reviewed signoff directory rather than the full archive.
+
 ## Merged live/repository candidate
 
 `Dockerfile.merged` builds a candidate from the exact live image digest and the
