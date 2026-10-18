@@ -137,7 +137,9 @@ jobs:
 
       # SARB RTGS / PASA clients must never promote funds on an ambiguous pacs.002, and the
       # PASA client must refuse to start without configured HTTPS participant endpoints.
+      # Runs even when an earlier, unrelated step fails, so these results are always reported.
       - name: SA rail clients fail closed (pacs.002 evidence, PASA endpoint config)
+        if: ${{ !cancelled() }}
         run: >-
           dotnet test RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
           --configuration Release
