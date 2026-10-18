@@ -17,12 +17,7 @@ from decimal import Decimal  # noqa: E402
 
 import pytest  # noqa: E402
 from aic.config import Settings  # noqa: E402
-from aic.models import (  # noqa: E402
-    Category,
-    IncidentSignal,
-    RawSeverity,
-    SignalBatch,
-)
+from aic.models import Category, IncidentSignal, RawSeverity, SignalBatch  # noqa: E402
 from aic.security import LickSigner  # noqa: E402
 
 _BASE_TS = datetime(2026, 7, 12, 0, 0, 0)
