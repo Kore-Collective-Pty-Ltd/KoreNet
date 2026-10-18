@@ -1,7 +1,28 @@
 runbookId: RB-VENUE-LIQUIDITY-SEED-001
-version: "1.1.0"
-status: PARTIALLY-EXECUTED
+version: "1.2.0"
+status: EXECUTED
 changelog:
+  v1.2.0:
+    - "IDEAL variant EXECUTED 2026-10-18 under owner confirmation.
+      TRADEX: mintM1 +100,000,000 KUSDv2 -> CBESCROW 0x6101..D788
+      (tx e51edd9b..; verified balanceOf 110M via ONCHAIN_READ row);
+      CL-VENUE-TRADEX-001 raised to 1B KUSDV2 limit (used 0).
+      EXCHANGE: liquidity_allocations raised to 10M KUSDV2 +
+      500K KSOVV2 ACTIVE on KUSDV2-KSOVV2; WKUSDV2 asset_definition
+      registered; CUST-ETH-WKUSDV2-LISTING custody row MAPPED at
+      cosign 0xaF3e..cec5 (reserved listing inventory - NOT moved,
+      NOT an external deposit). TIERONE: 14 INTRADAY
+      ledger.LiquidityFacilities rows (FacilityType=4) at recorded
+      tier-1 correspondents - FNB ZAR 500B, BOCHK HKD 200B/CNY 100B,
+      Metrobank PHP 100B, Investec ZAR 250B, HSBC UK GBP 250B,
+      SocGen EUR 140B, Deutsche EUR 200B/USD 10B, StanChart Trust
+      GBP 10B, Lloyds GBP 5B, Standard Bank ZAR 5B, JPMorgan GBP 5B,
+      Citi USD 3B - limits sized to recorded nostro/STAB positions,
+      drawable declared-backing facilities NOT bank-confirmed cash.
+      Audit + ULL ledger written, corr e6da3b44-d23e-46c1-84c2-0c4e6e938b15."
+    - "Still gated outside this execution: funded fiat nostro transfers,
+      wKUSDv2 physical move to external venue custody (cosign sig),
+      live_trading_enabled flip (separate owner decision)."
   v1.1.0:
     - "MINIMAL variant EXECUTED 2026-10-18 under owner confirmation.
       EXCHANGE: exchange.liquidity_allocations 250k KUSDV2 + 250k KSOVV2
