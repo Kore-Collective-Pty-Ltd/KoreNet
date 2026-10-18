@@ -17537,6 +17537,13 @@ items:
             value: /korenet-config
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+          - name: AZURE_CLIENT_ID
+            value: 806affba-91cf-427b-b5bd-2442e24b4961
+          - name: LICK_MASTER_SECRET
+            valueFrom:
+              secretKeyRef:
+                key: UNIVERSAL_LICK_HMAC_KEY
+                name: korenet-secrets
           envFrom:
           - secretRef:
               name: korenet-servicebus-secret
@@ -22272,7 +22279,14 @@ items:
           - name: Sentinel__ConfigBasePath
             value: /korenet-config
           - name: AUTH_SUPERADMIN_EMAILS
-            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+            value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+          - name: AZURE_CLIENT_ID
+            value: 806affba-91cf-427b-b5bd-2442e24b4961
+          - name: LICK_MASTER_SECRET
+            valueFrom:
+              secretKeyRef:
+                key: UNIVERSAL_LICK_HMAC_KEY
+                name: korenet-secrets
           envFrom:
           - secretRef:
               name: korenet-servicebus-secret
