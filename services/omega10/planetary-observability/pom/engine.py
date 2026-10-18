@@ -22,11 +22,7 @@ from .models import (
     RegionProfile,
     RegionSignal,
 )
-from .runbooks import (
-    build_recommendations,
-    propose_failovers,
-    propose_traffic_shifts,
-)
+from .runbooks import build_recommendations, propose_failovers, propose_traffic_shifts
 from .security import LickSigner, new_correlation_id
 from .slo import compute_slo_burn
 
