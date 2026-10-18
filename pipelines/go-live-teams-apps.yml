@@ -54,7 +54,7 @@ variables:
   CHART_PATH: Infrastructure/helm/korenet-umbrella
 
 pool:
-  name: KoreNet-Private
+  vmImage: ubuntu-24.04
 
 stages:
   # ---------------------------------------------------------------
@@ -250,6 +250,11 @@ stages:
                 - checkout: self
                   fetchDepth: 1
 
+                - bash: |
+                    df -h /
+                    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+                    df -h /
+                  displayName: Free hosted-agent disk space
                 - task: AzureCLI@2
                   displayName: Deploy Teams apps via Helm
                   inputs:
@@ -300,6 +305,11 @@ stages:
           - checkout: self
             fetchDepth: 1
 
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - task: AzureCLI@2
             displayName: Publish Teams agent packages
             inputs:
@@ -341,6 +351,11 @@ stages:
           - checkout: self
             fetchDepth: 1
 
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - task: AzureCLI@2
             displayName: Probe health endpoints
             inputs:
