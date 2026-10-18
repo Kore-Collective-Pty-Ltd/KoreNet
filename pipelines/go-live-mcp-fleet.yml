@@ -91,6 +91,7 @@ stages:
     jobs:
       - job: BuildMcpImages
         displayName: Build MCP fleet container images
+        timeoutInMinutes: 360
         steps:
           - checkout: self
             # self is the GitHub repository bound by RB-ADO-MCP-FLEET-PIPELINE-SETUP-001.
