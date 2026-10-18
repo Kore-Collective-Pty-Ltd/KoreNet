@@ -1,6 +1,6 @@
 runbookId: RB-DEX-LIQUIDITY-SEED-001
-version: "2.0.0"
-status: DRAFT-PROPOSED
+version: "2.1.0"
+status: PARTIALLY-EXECUTED
 title: Seed DEX liquidity - KoreChain private AMM + Ethereum (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
 risk: CRITICAL
@@ -8,6 +8,21 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001"
 supersedes: RB-DEX-LIQUIDITY-SEED-001 v1.0.0
 
 changelog:
+  v2.1.0:
+    - "EXECUTED 2026-10-18 under owner confirmation phrase, Route B
+      monetary-layer provisioning, M0 restated to 30Q (partial recognition
+      of POR-20261017-002 attested reserves): adjustM0Reserves 1b05b3e6..,
+      mintM1 250k KUSDv2 9832a7d8.., KSOVv2 grants d6d00290/75e4b398/
+      a45e6ed5.., KSOVv2.mint 250k 88698ad7.., approvals 1b488ba5/0756511b..,
+      addLiquidity dde97527.., CONTROLLER revoke 09dc1aef.."
+    - "Verified post-state: pair 0x0348..0E0FC reserves 250,000 KUSDv2 /
+      250,000 KSOVv2, live quote 1 KUSDv2 = 0.996996 KSOVv2; KUSDv2 supply
+      5,000,021,000,250,000; KSOVv2 supply 750,000; M0 30Q; reserve coverage
+      ~6:1. POL-20261018-002 attests NONZERO-LIQUIDITY, anchored
+      korechain-23cf0fcb4bae8147."
+    - "Route A (custody transfers) no longer required for the KC seed leg.
+      Ethereum pair leg remains PENDING - ETH-side KSOVv2 unminted; UniV2
+      KUSDv2/wKUSDv2 pair still the alternative."
   v2.0.0:
     - "Split into two funded variants - MINIMAL (existing holdings only)
       and IDEAL (full collateral-backed depth)."
