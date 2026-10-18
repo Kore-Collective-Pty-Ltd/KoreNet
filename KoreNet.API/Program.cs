@@ -3974,6 +3974,12 @@ app.MapHealthChecks("/health/lick", new HealthCheckOptions
 {
     Predicate = _ => false
 }).AllowAnonymous();
+// Legacy probe path: the korenet-api deployment's startup/readiness/liveness
+// probes all target /healthz; keep a liveness-style alias so rollouts pass.
+app.MapHealthChecks("/healthz", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
