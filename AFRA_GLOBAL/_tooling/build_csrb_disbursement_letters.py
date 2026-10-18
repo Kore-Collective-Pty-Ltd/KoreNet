@@ -1985,8 +1985,15 @@ def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) 
 
     # --- page 2: attestation + valuation -----------------------------------
     _att_and_valuation_page(
-        doc, alloc, att, child_atts, child_legs, evidence.get("fx") or {},
-        want, vault, footer,
+        doc,
+        alloc,
+        att,
+        child_atts,
+        child_legs,
+        evidence.get("fx") or {},
+        want,
+        vault,
+        footer,
     )
 
 
@@ -2016,13 +2023,17 @@ def _att_and_valuation_page(
     )
     if att is None and child_atts:
         n_ok = sum(1 for _, a in child_atts if a.get("status") == "CONFIRMED")
-        att_lines = [
-            f"Attested via {len(child_atts)} split legs "
-            f"({n_ok}/{len(child_atts)} CONFIRMED sovereign attestations):",
-        ] + [
-            f"  {k}: {a['status']} - {(a.get('statement') or '-')[:90]}"
-            for k, a in child_atts[:12]
-        ] + (["  …"] if len(child_atts) > 12 else [])
+        att_lines = (
+            [
+                f"Attested via {len(child_atts)} split legs "
+                f"({n_ok}/{len(child_atts)} CONFIRMED sovereign attestations):",
+            ]
+            + [
+                f"  {k}: {a['status']} - {(a.get('statement') or '-')[:90]}"
+                for k, a in child_atts[:12]
+            ]
+            + (["  …"] if len(child_atts) > 12 else [])
+        )
     elif att is None:
         att_lines = [
             "No posting-attestation record exists for this allocation in "
