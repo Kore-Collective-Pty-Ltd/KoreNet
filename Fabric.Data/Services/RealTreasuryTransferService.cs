@@ -54,9 +54,9 @@ namespace Fabric.Data.Services
             {
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 var lickChainSignatures = await GenerateFullLickChainSignaturesAsync(request, transferId, koreId, uetr, timestamp);
-                
+
                 _logger.LogInformation("LICK CHAIN: Generated 4 signatures - Standard, Universal, Sovereign, Omega Omega Prime Infinity++");
-                
+
                 await _auditTrail.LogAsync("LickChainSignaturesGenerated", new
                 {
                     transferId,
@@ -87,9 +87,9 @@ namespace Fabric.Data.Services
         }
 
         private async Task<LickChainSignatures> GenerateFullLickChainSignaturesAsync(
-            RealTreasuryTransferRequest request, 
-            string transferId, 
-            string koreId, 
+            RealTreasuryTransferRequest request,
+            string transferId,
+            string koreId,
             string uetr,
             long timestamp)
         {
@@ -110,13 +110,13 @@ namespace Fabric.Data.Services
             }, new JsonSerializerOptions { PropertyNamingPolicy = JsonNamingPolicy.CamelCase });
 
             var standardLick = _lickSigner.Sign(payloadJson, timestamp);
-            
+
             var universalPayload = $"UNIVERSAL:{payloadJson}";
             var universalLick = _lickSigner.Sign(universalPayload, timestamp);
-            
+
             var sovereignPayload = $"SOVEREIGN:KORENET:{payloadJson}";
             var sovereignLick = _lickSigner.Sign(sovereignPayload, timestamp);
-            
+
             var omegaPayload = $"OMEGA_OMEGA_PRIME_INFINITY_PLUS_PLUS:UV:{payloadJson}";
             var omegaOmegaPrimeInfinityPlusPlusLick = _lickSigner.Sign(omegaPayload, timestamp);
 
@@ -302,7 +302,7 @@ namespace Fabric.Data.Services
             _logger.LogInformation("PRODUCTION: Generating dry run validation result (no fund movement, no blockchain hash)");
             var mt103Message = GenerateMT103Message(request, transferId, koreId, providerReference, uetr);
             var mt103Base64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(mt103Message));
-            
+
             var timestamp = DateTime.UtcNow;
 
             return new RealTreasuryTransferResult
