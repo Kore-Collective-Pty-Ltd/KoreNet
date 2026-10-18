@@ -120,7 +120,7 @@ stages:
                 ALL_SERVERS=(
                   korenet graph eventbus runbook-executor
                   atomic-settlement control-plane payments settlement
-                  ull koreoracle postgres redis fabric-proxy
+                  ull koreoracle sql redis fabric-proxy
                   github devin escrow-smart-contracts foundry-toolkit
                   golive
                 )
@@ -247,7 +247,7 @@ stages:
                       ALL_SERVERS=(
                         korenet graph eventbus runbook-executor
                         atomic-settlement control-plane payments settlement
-                        ull koreoracle postgres redis fabric-proxy
+                        ull koreoracle sql redis fabric-proxy
                         github devin escrow-smart-contracts foundry-toolkit
                         golive
                       )
