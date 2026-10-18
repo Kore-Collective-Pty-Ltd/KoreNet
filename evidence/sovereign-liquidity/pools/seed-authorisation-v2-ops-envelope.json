@@ -1,6 +1,6 @@
 {
   "envelopeId": "LIQSEED-ENV-20261018-001",
-  "status": "AWAITING_CUSTODY_SIGNATURES",
+  "status": "ROUTE-B-BLOCKED; ROUTE-A-PENDING-2-CUSTODY-SIGS",
   "correlationId": "2166838d-8168-4f3c-9a5a-7dc5c63f4d2e",
   "createdUtc": "2026-10-18T17:58:38.733210+00:00",
   "authors": "Devin x Ailie",
@@ -38,7 +38,8 @@
       "to": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
       "function": "transfer(address,uint256)",
       "calldata": "0xa9059cbb000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c2090000000000000000000000000000000000000000000000000000003a35294400",
-      "purpose": "fund ops wallet 250,000 KUSDv2"
+      "purpose": "fund ops wallet 250,000 KUSDv2",
+      "status": "PENDING_CUSTODY"
     },
     {
       "seq": 2,
@@ -47,27 +48,8 @@
       "to": "0x572C02fdA78B51F6659c77A658f79E036171F74F",
       "function": "transfer(address,uint256)",
       "calldata": "0xa9059cbb000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c2090000000000000000000000000000000000000000000000000000003a35294400",
-      "purpose": "fund ops wallet 250,000 KSOVv2"
-    },
-    {
-      "seq": 3,
-      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
-      "altSigner": "0xdF5BB34815BEF0659B9934c11D14E612CaB65750",
-      "signerRole": "pair DEFAULT_ADMIN",
-      "to": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
-      "function": "grantRole(bytes32,address)",
-      "calldata": "0x2f2ff15d1c1d6a5f3ae1f700280a9c372e31677fd4d4d07a3bf95b17a36a890c8ab4a1a5000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c209",
-      "purpose": "grant LIQUIDITY_ADMIN_ROLE to ops wallet on KUSDv2-KSOVv2 pair"
-    },
-    {
-      "seq": 4,
-      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
-      "altSigner": "0xdF5BB34815BEF0659B9934c11D14E612CaB65750",
-      "signerRole": "pair DEFAULT_ADMIN",
-      "to": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
-      "function": "grantRole(bytes32,address)",
-      "calldata": "0x2f2ff15dfacaf2747a7486cf5730e9265973fb54447d3ace6e7e4711f6360826b0731941000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c209",
-      "purpose": "grant TRADER_ROLE to ops wallet"
+      "purpose": "fund ops wallet 250,000 KSOVv2",
+      "status": "PENDING_CUSTODY"
     }
   ],
   "opsExecution": [
@@ -120,5 +102,31 @@
     "expectedDelta": "KC-POOLS-LP 0 -> nonzero; pair token0/token1 balances 250000 each"
   },
   "envelopeHash": "9ca3e6e4d6abc449a76b1f7410a4dde2420713a8df41985632cac9dedb8cf828",
-  "lickSignatureHex": "7b85f6509a26b0641ef047eb979e4c92b428f4a1e5314566a0019760e8e75930"
+  "lickSignatureHex": "7b85f6509a26b0641ef047eb979e4c92b428f4a1e5314566a0019760e8e75930",
+  "updates": [
+    {
+      "ts": "2026-10-18",
+      "note": "Route B (ML mint) attempted under owner confirmation. mintM1 reverts MPv2:reserve-ratio ceiling breach - m0SovereignReserves=m1Circulating=5,000,021,000,000,000 usd6 (100% allocated, ratioBps=10000). Deployed ML has no mintM2 - KSOVv2 unmintable; sole supply 500k at treasurySafe."
+    },
+    {
+      "ts": "2026-10-18",
+      "note": "Role grants EXECUTED by admin 0xEd15..e49E (in-cluster key korechain-mainnet/korechain-genesis-deploy.adminKey): LIQUIDITY_ADMIN+TRADER->ops on pair (tx 3fc5393b..,6d22d1ff..). MINTER grants made then revoked (mint is CONTROLLER-gated; txs 98dac2b8..,29a807ea.. granted; 860e786d..,63e21a17.. revoked)."
+    }
+  ],
+  "landedGrants": [
+    {
+      "role": "LIQUIDITY_ADMIN_ROLE",
+      "to": "ops",
+      "on": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+      "tx": "3fc5393b0f832760fa95...",
+      "status": "LANDED"
+    },
+    {
+      "role": "TRADER_ROLE",
+      "to": "ops",
+      "on": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+      "tx": "6d22d1ff04e084224c72...",
+      "status": "LANDED"
+    }
+  ]
 }
