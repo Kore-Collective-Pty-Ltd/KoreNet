@@ -52,11 +52,12 @@ SQL metadata identified `korenet-sql-san-prod.database.windows.net/KoreNetProd`;
 ## Governed Release Sequence
 
 1. Review and publish the scoped source changes. The production build workflow
-   requires a commit on `origin/main`; no commit authorization was supplied when
-   requested. Do not label this workspace candidate as that reviewed-source build.
+   requires a commit on `origin/main`. The owner authorized a scoped CRM/executor
+   PR; the unrelated broader branch is not the release source. Do not label the
+   earlier workspace candidate as a reviewed-source build.
 2. Ship the updated executor schema handler/catalog and packaged migration 005
-   through its existing approved rollout path. The inspected live schema catalog
-   did not yet advertise `migration005Sha256`.
+   through its existing approved rollout path. Both repository catalogs advertise
+   `migration005Sha256`; verify the deployed catalogs after executor rollout.
 3. Use `RB-CRM-SQL-SCHEMA-ALIGN-001` with a fresh signed request, first dry-run then
    separately approved execution. Set `executionIntentObject.includeOauthEphemera`
    to `true`, retain `movesMoney: false`, and bind all three migration hashes below.

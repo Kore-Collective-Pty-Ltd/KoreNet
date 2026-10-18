@@ -3999,6 +3999,8 @@ glcontrol-sa:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: sql-latest
 globalmesh:
+  ingress:
+    enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: sql-latest
@@ -8747,6 +8749,8 @@ uv:
   - name: ConnectionStrings__FabricSqlDb
     valueFrom: *id007
 vip-portal:
+  ingress:
+    enabled: false
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: sql-latest
