@@ -25,9 +25,9 @@ except ImportError:  # pragma: no cover
     sql_driver = None  # type: ignore[assignment]
     _SQL_DRIVER_AVAILABLE = False
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[drreadiness_readiness_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[drreadiness_readiness_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.drreadiness_readiness_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.drreadiness_readiness_report (correlation_id, generated_at, resource_count, all_resources_ready, failing_count, proposal_count, report, lick_signature) VALUES (@p1, CAST(@p2 AS DATETIMEOFFSET(7)), @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.drreadiness_readiness_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.drreadiness_readiness_report (correlation_id, generated_at, resource_count, all_resources_ready, failing_count, proposal_count, report, lick_signature) VALUES (@p1, CAST(@p2 AS DATETIMEOFFSET(7)), @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
