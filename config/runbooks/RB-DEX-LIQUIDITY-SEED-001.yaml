@@ -77,15 +77,17 @@ variants:
             KSOVv2 supply 500k). Opens a live quote at negligible cost.
       ethereum:
         - pool: deployed pair 0xF655502509fEC2D7D15bf7a361F990A037850a28
-          rationale: >-
-            Pair already deployed; both legs (KUSDv2, wKUSDv2) sit in
-            cosignatory custody - seeding is a transfer not a mint.
-          kusdSource: cosignatory multisig (holds ~10B KUSDv2 + 10B wKUSDv2)
-          suggestedSize: 1,000,000 KUSDv2 + 1,000,000 wKUSDv2
+          verifiedComposition: >-
+            token0 KUSDv2 / token1 KSOVv2 (verified via token0()/token1()
+            2026-10-18). NOT a wKUSDv2 pair - ETH-side KSOVv2 supply is
+            0, so this pair cannot be seeded without a KSOVv2 mint.
+          status: >-
+            DEFERRED in MINIMAL - requires cosign MINTER_ROLE mint on ETH
+            KSOVv2, OR creation of a UniV2 KUSDv2/wKUSDv2 pair (both
+            tokens sit at cosign 0xA177...ea27).
           gasRequirement: >-
-            0.002-0.01 ETH to cosign/deployer - funded via Kraken ETH
-            corridor (RB-DV-BTC-KRAKEN-ETH-001). This is the ONLY new
-            spend in the minimal variant.
+            ~0.005-0.01 ETH to cosign - funded via Kraken ETH corridor
+            (RB-DV-BTC-KRAKEN-ETH-001).
     expenditure: "~0.01 ETH gas only; all seeded tokens already exist."
     outcome: >-
       KoreChain pool shows real KUSDv2/KSOVv2 reserves + LP; Ethereum pair
@@ -134,22 +136,40 @@ topology:
       KUSDv2-wKBTC: "0x8326446c5914b16eAB7FCFe7Cd6030C2a5e92187"
       KUSDv2-KSOVv2: "0x034855030BaB3694d53f828edb5D384990b0E0FC"
     quoteAssets:
-      wETH:  "0x0b2987E86263593e72bAa18D80366D0cB8bE8eAe"
-      wKBTC: "0x1E402cBA54301C85e8A00c00240909A2D8dFdC8A"
-      KSOVv2: live supply 500,000 (POL-20261018-001)
+      wETH:  "0x0b2987E86263593e72bAa18D80366D0cB8bE8eAe"   # pair token0 (verified)
+      wKBTC: "0x1E402cBA54301C85e8A00c00240909A2D8dFdC8A"   # pair token0 (verified)
+      KSOVv2: "0x572C02fdA78B51F6659c77A658f79E036171F74F" # pair token1 (verified)
+    gasModel: >-
+      Besu PoA, gasPrice=0 baseFee=0 (verified 2026-10-18). NO gas
+      funding needed on KoreChain - signing authority is the only
+      requirement.
+    custody:
+      ksovHolder: "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"  # treasurySafe - sole holder of all 500k KSOVv2
+      kusdSource: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70"  # economyFloat (permitted)
+      pairAdmins: >-
+        0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E and
+        0xdF5BB34815BEF0659B9934c11D14E612CaB65750 hold
+        DEFAULT_ADMIN/LIQUIDITY_ADMIN on all three pairs (RoleGranted
+        events verified on-chain).
     governance:
       pairAdmin: cosignatory multisig 0xA17772be51a9dBcF83BA48C0ba8f60b1d61ea27e (2-of-3)
       liquidityAdmin: LIQUIDITY_ADMIN_ROLE - add/remove reserves
       traders: TRADER_ROLE whitelist - multisig + relayer
+      opsWallet: >-
+        0xFA10523EAf718E075C0B6A7837A487bb80F8c209 - dedicated
+        liquidity-ops wallet created 2026-10-18; key sealed in k8s
+        secret default/liquidity-ops-wallet; funded/authorised via
+        custody envelope LIQSEED-ENV-20261018-001.
     custodyNote: >-
       NO agent-reachable funded signer exists on-cluster (verified
-      POL-20261018-001). Seeding requires owner-side custody release via
-      Key Vault or paired-wallet-service - the runbook cannot self-sign.
+      POL-20261018-001). Seeding requires the four custody signatures
+      in LIQSEED-ENV-20261018-001 (evidence/sovereign-liquidity/pools/
+      seed-authorisation-v2-ops-envelope.json).
   ethereum:
     chainId: 1
     kusdv2: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"    # supply 10.0005B, ~all cosign
     wkusdv2: "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810"   # 10B at cosign
-    deployedPair: "0xF655502509fEC2D7D15bf7a361F990A037850a28"  # zero reserves
+    deployedPair: "0xF655502509fEC2D7D15bf7a361F990A037850a28"  # KUSDv2/KSOVv2 pair (verified), zero reserves
     univ2Factory: "0x5C69bEe701ef814a2B6a3EDD4B1652CB9cc5aA6f"
     univ2Router: "0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D"
     monetaryLayer: "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3"  # reads REVERT today
