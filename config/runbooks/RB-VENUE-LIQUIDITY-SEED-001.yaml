@@ -1,6 +1,19 @@
 runbookId: RB-VENUE-LIQUIDITY-SEED-001
-version: "1.0.0"
-status: DRAFT-PROPOSED
+version: "1.1.0"
+status: PARTIALLY-EXECUTED
+changelog:
+  v1.1.0:
+    - "MINIMAL variant EXECUTED 2026-10-18 under owner confirmation.
+      EXCHANGE: exchange.liquidity_allocations 250k KUSDV2 + 250k KSOVV2
+      ACTIVE on market KUSDV2-KSOVV2 (evidence = seeded on-chain pairs),
+      market + pair -> ACTIVE (order gate left closed). TRADEX: mintM1
+      10,000,000 KUSDv2 -> CBESCROW 0x6101..D788 (tx f4c70414..) +
+      CL-VENUE-TRADEX-001 100M KUSDV2 book credit. TIERONE:
+      CL-VENUE-TIERONE-001 R100B ZAR desk line drawn on declared FNB
+      stabilisation rows (encumbrance-linked on STAB-FIRNZAJJ-*). Audit +
+      ULL ledger written, corr 9ec35fb3-8489-4bd6-8b3a-67c87a87e9e0."
+    - "IDEAL variants remain DRAFT - funded nostro floats, MM inventory,
+      external venue custody deposits all require treasury execution."
 title: Seed venue liquidity - TradeX, exchange venues, TierOne desk (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
 risk: CRITICAL
