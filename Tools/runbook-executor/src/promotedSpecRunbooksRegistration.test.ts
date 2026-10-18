@@ -60,6 +60,35 @@ describe('Inspector Gadget rollout registration', () => {
   });
 });
 
+describe('KoreOne CHIP executor enablement candidate', () => {
+  test('preserves the current immutable base and changes only the approved CHIP eligibility flag', () => {
+    const dockerfile = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile.koreone-chip-enable'), 'utf8');
+    const instructions = dockerfile.trim().split(/\r?\n/);
+    expect(instructions).toEqual([
+      'ARG EXECUTOR_BASE_IMAGE',
+      'FROM ${EXECUTOR_BASE_IMAGE}',
+      'ENV RUNBOOK_DISABLE_KOREONE_CHIP_ROLLOUT=false',
+    ]);
+    expect(dockerfile).not.toContain('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC');
+    expect(dockerfile).not.toContain('RUNBOOK_DISABLE_ZERO_REPLICA_PIN_SCALE');
+  });
+
+  test('build helper seals and passes the staged Dockerfile by explicit path', () => {
+    const helper = readFileSync(resolve(ROOT, 'Scripts/deploy/build_chip_enablement_candidate.ps1'), 'utf8');
+    expect(helper).toContain('[switch]$ValidateOnly');
+    expect(helper).toContain('--file $dockerfile');
+    expect(helper).toContain('Get-FileHash -LiteralPath $dockerfile');
+    expect(helper).toContain('Staged candidate hash differs from the reviewed recipe.');
+    expect(helper).toContain('get deployment mcp-runbook-executor -n korenet-copilot -o json');
+    expect(helper).toContain('Refusing a stale build.');
+    expect(helper).toContain("--build-arg ('EXECUTOR_BASE_IMAGE=' + $BaseImage)");
+    expect(helper).toContain("status = 'VERIFIED_NOT_DEPLOYED'");
+    expect(helper).toContain('Candidate filesystem differs from the live base.');
+    expect(helper).toContain('Candidate changes unrelated runtime configuration.');
+    expect(helper).not.toMatch(/kubectl\s+(patch|apply|set|delete|scale)\b/);
+  });
+});
+
 interface Leg {
   runbookId: string;
   specPath: string;
