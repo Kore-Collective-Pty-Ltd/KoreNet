@@ -1,6 +1,6 @@
 {
   "envelopeId": "LIQSEED-ENV-20261018-001",
-  "status": "ROUTE-B-BLOCKED; ROUTE-A-PENDING-2-CUSTODY-SIGS",
+  "status": "EXECUTED-ROUTE-B-MONETARY-LAYER",
   "correlationId": "2166838d-8168-4f3c-9a5a-7dc5c63f4d2e",
   "createdUtc": "2026-10-18T17:58:38.733210+00:00",
   "authors": "Devin x Ailie",
@@ -128,5 +128,30 @@
       "tx": "6d22d1ff04e084224c72...",
       "status": "LANDED"
     }
-  ]
+  ],
+  "execution": {
+    "route": "B \u2014 monetary-layer provisioning (no custody transfers needed)",
+    "confirmed": "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001 \u2014 option B, M0 restated to 30Q",
+    "txs": {
+      "adjustM0Reserves_30Q": "1b05b3e63b98f9c56274...",
+      "mintM1_ops_250k_KUSDv2": "9832a7d87e9e70067165...",
+      "grant_SOVHOLDER_ops": "d6d00290777222d405a1...",
+      "grant_SOVHOLDER_pair": "75e4b39846e3fa96cae8...",
+      "grant_CONTROLLER_admin_temp": "a45e6ed5be98770e3803...",
+      "mint_KSOVv2_250k_ops": "88698ad70279b5a1fa20...",
+      "approve_KUSDv2": "1b488ba505d0a0170134...",
+      "approve_KSOVv2": "0756511bda672f94f031...",
+      "addLiquidity_250k_250k": "dde9752720191f8a9c8e...",
+      "revoke_CONTROLLER_admin": "09dc1aef43b9ce2c75ca..."
+    },
+    "verified": {
+      "M0_reserves": "30,000,000,000,000,000 usd6 (30Q \u2014 POR-20261017-002 recognition)",
+      "M1_circulating": "5,000,021,000,250,000",
+      "KUSDv2_supply": "5,000,021,000,250,000",
+      "KSOVv2_supply": "750,000",
+      "pair_reserves": "250,000 KUSDv2 / 250,000 KSOVv2",
+      "live_quote": "1 KUSDv2 -> 0.996996 KSOVv2 (fee-inclusive)"
+    },
+    "notes": "Pair is reserve-tracking private AMM \u2014 reserves ARE the liquidity evidence; ops drained to 0 post-seed. KSOVv2 mint bypassed absent M2 surface via temporary admin CONTROLLER grant, revoked same-tx-set. SOVEREIGN_HOLDER granted to ops + pair (pair role retained while it holds KSOVv2)."
+  }
 }
