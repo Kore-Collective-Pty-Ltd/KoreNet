@@ -1,9 +1,14 @@
 replicaCount: 1
+# Upstream Bitcoin Core image. The custom korebtc-node image digest
+# (sha256:2f660dd…) no longer exists in ACR, and the tag-only
+# korebtc-node:27.0-1.0.3-reproducible build exits immediately with no logs
+# (broken entrypoint). bitcoin/bitcoin:27.0 is the proven image already serving
+# bitcoin-core-0 in the bitcoin-core namespace.
 image:
-  repository: korenetsacr.azurecr.io/korebtc-node
+  repository: bitcoin/bitcoin
   pullPolicy: IfNotPresent
-  tag: ""
-  digest: "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+  tag: "27.0"
+  digest: ""
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
@@ -13,31 +18,22 @@ serviceAccount:
   annotations: {}
   name: ''
 podAnnotations: {}
+# The upstream entrypoint must start as root: it runs usermod/chown on the
+# datadir, then drops to the bitcoin user via su-exec before exec'ing bitcoind.
+# Forcing runAsUser=1000 makes its usermod fail ("cannot lock /etc/passwd").
 podSecurityContext:
-  runAsUser: 1000
-  runAsGroup: 1000
-  runAsNonRoot: false
   fsGroup: 1000
-  runAsNonRoot: false
 securityContext:
-  # Capabilities required for datadir/file ownership ops; patched live 2026-09-26,
-  # codified here so Argo converges without stripping them.
   allowPrivilegeEscalation: true
-  capabilities:
-    add:
-    - SETUID
-    - SETGID
-    - CHOWN
-    - FOWNER
-    - DAC_OVERRIDE
-    drop:
-    - ALL
   readOnlyRootFilesystem: false
-  runAsNonRoot: true
-  runAsUser: 1000
-  runAsGroup: 1000
   seccompProfile:
     type: RuntimeDefault
+
+# Renders $BITCOIN_DATA/bitcoin.conf from the -conf ConfigMap + secret-backed
+# RPC credentials before bitcoind starts (replaces the retired korebtc-node
+# image's docker-entrypoint.sh behaviour).
+renderConf:
+  enabled: true
 service:
   type: ClusterIP
   rpcPort: 8332
