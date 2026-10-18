@@ -134,7 +134,7 @@ spec:
       automountServiceAccountToken: false
       containers:
         - name: block07-module
-          image: korenetsacr.azurecr.io/block07-module:77.7.38
+          image: korenetsacr.azurecr.io/block07-module:sql-20261016@sha256:b6e3482e54eaecab29a9a6dec3b7976efebff235586c8e7fa4aff5d49128aed7
           imagePullPolicy: Always
           ports: [{ containerPort: 8080 }]
           securityContext: { readOnlyRootFilesystem: true, allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
@@ -142,8 +142,14 @@ spec:
           env:
             - { name: ASPNETCORE_ENVIRONMENT, value: Production }
             - { name: ASPNETCORE_URLS, value: "http://+:8080" }
+            - { name: KORE_DB_PROVIDER, value: sqlserver }
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: KORENET_SQL_CONNECTION_STRING } }
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom: { secretKeyRef: { name: korenet-secrets, key: SERVICEBUS_CONNECTION_STRING } }
           livenessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 15, periodSeconds: 30 }
-          readinessProbe: { httpGet: { path: /health, port: 8080 }, initialDelaySeconds: 5, periodSeconds: 10 }
+          # /health/ready checks SQL connectivity; /health is liveness-only.
+          readinessProbe: { httpGet: { path: /health/ready, port: 8080 }, initialDelaySeconds: 10, periodSeconds: 10, timeoutSeconds: 5 }
           volumeMounts: [{ name: tmp, mountPath: /tmp }, { name: logs, mountPath: /app/logs }]
       volumes: [{ name: tmp, emptyDir: {} }, { name: logs, emptyDir: {} }]
 ---
