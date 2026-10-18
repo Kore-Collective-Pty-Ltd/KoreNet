@@ -2,27 +2,22 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
-## SQL-only production runtime
+## SQL-only production and CRM OAuth release
 
-Both the canonical `Dockerfile` and `Dockerfile.merged` exclude PostgreSQL
-Node and Python drivers. The production dependency manifest and lockfile must
-agree; `src/productionSqlOnly.test.ts` checks this boundary and the separation
-of historical-copy adapters from production compilation.
+The canonical and merged images exclude PostgreSQL Node and Python drivers.
+The manifest and lockfile must agree, and Python SQL-driver verification runs
+after the native ODBC libraries are installed. Legacy-source readers require
+separately reviewed isolated tooling; removing drivers does not migrate scripts.
 
-Legacy-source reads and historical-copy validation belong in the isolated
-[executor persistence copy tooling](../mssql-migration/executor-persistence-copy/README.md),
-not in the serving executor. Legacy scripts requiring PostgreSQL drivers are
-not made SQL-compatible by removing their drivers and must not be dispatched
-from a SQL-only image without a separately reviewed migration. Offline test
-success does not attest source/target parity, writer quiescence, replay-store
-continuity or authorize a live copy or deployment.
+CRM migration 005 is packaged with the executor and advertised in both catalogs
+as optional `migration005Sha256`. It runs only with explicit
+`executionIntentObject.includeOauthEphemera=true` and the exact packaged hash.
+Existing requests retain migrations 002 and 004 only. No build applies SQL or
+authorizes a rollout, and rollback preserves the additive OAuth table and records.
 
-`Scripts/deploy/stage-runbook-executor-context.ps1` prepares a minimal build
-context in a new directory. An existing `StageRoot` is rejected without changing
-it, and other build contexts are never swept or deleted. Supply a unique path
-for each candidate build; retain its input hashes for dirty-worktree provenance.
-Only the Dockerfile-required historical evidence files and signoff directory are
-staged, rather than the entire historical evidence archive.
+The PowerShell stager requires a new context directory and never deletes
+existing or other builds. It copies only Dockerfile-required historical evidence
+files and the reviewed signoff directory rather than the full archive.
 
 ## Merged live/repository candidate
 
@@ -612,72 +607,6 @@ already authorized ref and reviewed artifact; do not broaden federation or
 substitute credentials to get past the failure.
 
 ## Local Dev
-
-### Non-submitting DEX preparation CLI
-
-From `Tools/runbook-executor`, the operator can now run the preparation and
-chain-read verification together. This command does **not** start the executor,
-register a runbook, sign an approval, submit transactions or change controls.
-
-```powershell
-npm run --silent prepare:dex -- --mode prepare --input C:\review\proposal.json
-npm run --silent prepare:dex -- --mode verify --input C:\review\proposal.json --rpc-config C:\review\rpc.json
-```
-
-If a PowerShell/npm shim consumes forwarded flags, bypass the shim:
-
-```powershell
-node .\node_modules\ts-node\dist\bin.js .\src\prepareDexLiquiditySeedCli.ts --mode verify --input C:\review\proposal.json --rpc-config C:\review\rpc.json
-```
-
-`proposal.json` is the strict input accepted by `prepareDexLiquiditySeed`
-(`src/prepareDexLiquiditySeed.ts`): correlation/causation/tenant UUIDs, one shared
-`kusdBudget` decimal string, and explicit per-pool assets, amounts, source,
-encumbrances, backing references, block observations, gas caps and deadlines.
-No amount, network, venue, funding evidence or approval is inferred from an
-earlier conversation. Quantities and base units must be strings, not floating
-point JSON numbers. Observations must be no older than 60 seconds; deadlines
-must be within the next ten minutes. The existing test fixtures are synthetic,
-not live proposals or evidence.
-
-`rpc.json` maps only the required chain IDs to operator-reviewed HTTPS RPCs:
-
-```json
-{"1": "https://ethereum-rpc.example.invalid", "7777": "https://korechain-rpc.example.invalid"}
-```
-
-Those example URLs are deliberately non-operational. No default production
-endpoint or credential is loaded. URLs must not contain user-info, queries or
-fragments; do not put credentials in URL paths either. Redirects are rejected;
-each request has a ten-second timeout and a 1 MiB response limit. The transport
-allows only `eth_chainId`, `eth_getBlockByNumber`, `eth_getCode` and `eth_call`.
-An authenticated RPC requiring secret retrieval needs a separately reviewed
-transport; this CLI does not fetch secrets or bypass authentication.
-
-stdout contains one JSON review bundle: unsigned calldata, plan hash and (only
-in `verify` mode) matching pinned-block receipts and remaining checks. Offline
-mode is explicitly `OFFLINE_UNVERIFIED_REVIEW_ONLY`. Verification errors never
-fall back to offline success: exit status is 1, no review bundle is emitted, and
-stderr contains a structured failure with the validated context and failing
-stage. Diagnostics omit remote bodies and sensitive exception values.
-Local stderr is **not** EventBus/Teams delivery; `auditDelivery` states that no
-delivery was attempted. Operators must route failures through their approved
-audit channel, preserving correlation/causation/tenant IDs.
-
-Both modes always return `signed: false`, `submitted: false` and
-`executionAuthorized: false`. Chain observations do not establish CSRB backing,
-USD custody, encumbrance truth, audited bytecode or signer/channel binding.
-There is no USD/CEX funding allocation or deposit adapter in this workflow;
-the shared KUSDv2 budget is not a second USD budget or a per-chain allowance.
-Live CSRB disable controls and draft runbook status remain unchanged.
-
-Targeted checks:
-
-```powershell
-node .\node_modules\jest\bin\jest.js --runInBand --runTestsByPath src/prepareDexLiquiditySeed.test.ts src/verifyDexLiquiditySeed.test.ts src/dexLiquiditySeedWorkflow.test.ts src/dexLiquiditySeedSpecification.test.ts
-npm run typecheck
-npm run lint
-```
 
 ```bash
 npm install
