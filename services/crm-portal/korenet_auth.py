@@ -49,11 +49,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -237,6 +237,7 @@ def _superadmin_emails_from_env() -> set[str]:
     return _parse_email_set(
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
+
 
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
@@ -659,18 +660,45 @@ def register_auth(
             client_secret = _env_first(secret_name)
             break
     store_factory = app.config.get("KORENET_OAUTH_STORE_FACTORY")
-    oauth_store = store_factory(tenant_id, client_id) if store_factory and tenant_id and client_id else None
+    oauth_store = (
+        store_factory(tenant_id, client_id)
+        if store_factory and tenant_id and client_id
+        else None
+    )
     auth_observer = None
 
     def auth_storage_failure(operation):
-        correlation_id = request.headers.get("X-Correlation-ID") or secrets.token_hex(16)
-        context = {"correlationId": correlation_id, "severity": "HIGH", "source": "crm-portal",
-            "timestamp": datetime.now(timezone.utc).isoformat()}
+        correlation_id = request.headers.get("X-Correlation-ID") or secrets.token_hex(
+            16
+        )
+        context = {
+            "correlationId": correlation_id,
+            "severity": "HIGH",
+            "source": "crm-portal",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
         if auth_observer is not None:
-            auth_observer.logger.error("OAuth SQL storage unavailable", operation=operation,
-                category="infrastructure", **context)
+            # severity/message/operation are positional in _entry() and must not
+            # travel through **ctx or the call raises TypeError and masks the
+            # original storage failure.
+            obs_context = {k: v for k, v in context.items() if k != "severity"}
+            auth_observer.logger.error(
+                "OAuth SQL storage unavailable",
+                operation=operation,
+                category="infrastructure",
+                **obs_context,
+            )
         else:
-            log.error(json.dumps({"eventType": "crm.oauth.storage.failed", "operation": operation, **context}))
+            log.error(
+                json.dumps(
+                    {
+                        "eventType": "crm.oauth.storage.failed",
+                        "operation": operation,
+                        **context,
+                    }
+                )
+            )
+
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
@@ -747,9 +775,7 @@ def register_auth(
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -772,9 +798,7 @@ def register_auth(
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -828,7 +852,9 @@ def register_auth(
 
         try:
             msal_app = _build_msal_app(tenant_id, client_id, client_secret)
-            browser_binding = secrets.token_urlsafe(32) if oauth_store is not None else None
+            browser_binding = (
+                secrets.token_urlsafe(32) if oauth_store is not None else None
+            )
             session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
             callback_url = _get_callback_url(request)
@@ -846,16 +872,32 @@ def register_auth(
             # works if the browser drops the cross-site cookie (third-party
             # cookie blocking). See _store_oauth_flow.
             if oauth_store is not None:
-                oauth_store.put("oauth-flow", flow["state"],
-                    {"flow": flow, "next": session["auth_next"],
-                        "browser_binding_sha256": hashlib.sha256(browser_binding.encode()).hexdigest()}, _OAUTH_FLOW_TTL)
+                oauth_store.put(
+                    "oauth-flow",
+                    flow["state"],
+                    {
+                        "flow": flow,
+                        "next": session["auth_next"],
+                        "browser_binding_sha256": hashlib.sha256(
+                            browser_binding.encode()
+                        ).hexdigest(),
+                    },
+                    _OAUTH_FLOW_TTL,
+                )
                 session.pop("auth_code_flow", None)
             else:
                 _store_oauth_flow(flow.get("state", ""), flow)
             response = redirect(flow["auth_uri"])
             if browser_binding is not None:
-                response.set_cookie("__Host-crm-oauth", browser_binding, max_age=_OAUTH_FLOW_TTL,
-                    secure=True, httponly=True, samesite="Lax", path="/")
+                response.set_cookie(
+                    "__Host-crm-oauth",
+                    browser_binding,
+                    max_age=_OAUTH_FLOW_TTL,
+                    secure=True,
+                    httponly=True,
+                    samesite="Lax",
+                    path="/",
+                )
             return response
         except Exception as exc:
             auth_storage_failure("m365-login-initialize")
@@ -885,10 +927,17 @@ def register_auth(
                 stored = None
             except Exception:
                 auth_storage_failure("m365-flow-recovery")
-                return redirect(url_for("korenet_auth.login_page", error="Sign-in storage temporarily unavailable"))
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
             flow = stored.get("flow") if stored else None
             next_url = stored.get("next", "/") if stored else "/"
-            browser_binding_sha256 = stored.get("browser_binding_sha256") if stored else None
+            browser_binding_sha256 = (
+                stored.get("browser_binding_sha256") if stored else None
+            )
         elif not flow:
             # Cookie was dropped on the cross-site return (third-party cookie
             # blocking). Recover the flow from the server-side store using the
@@ -962,12 +1011,25 @@ def register_auth(
         ticket = secrets.token_urlsafe(32)
         if oauth_store is not None:
             try:
-                oauth_store.put("login-ticket", ticket, {"identity": identity, "next": next_url,
-                    "browser_binding_sha256": browser_binding_sha256}, _LOGIN_TICKET_TTL)
+                oauth_store.put(
+                    "login-ticket",
+                    ticket,
+                    {
+                        "identity": identity,
+                        "next": next_url,
+                        "browser_binding_sha256": browser_binding_sha256,
+                    },
+                    _LOGIN_TICKET_TTL,
+                )
             except Exception:
                 session.pop("user", None)
                 auth_storage_failure("m365-handoff-persist")
-                return redirect(url_for("korenet_auth.login_page", error="Sign-in storage temporarily unavailable"))
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
         else:
             _store_login_ticket(ticket, identity)
         finalize_url = "/auth/finalize?" + urlencode({"t": ticket, "next": next_url})
@@ -985,13 +1047,23 @@ def register_auth(
                 stored = None
             except Exception:
                 auth_storage_failure("m365-handoff-recovery")
-                return redirect(url_for("korenet_auth.login_page", error="Sign-in storage temporarily unavailable"))
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
             identity = stored.get("identity") if stored else None
             next_url = stored.get("next", "/") if stored else "/"
             browser_binding = request.cookies.get("__Host-crm-oauth", "")
             expected_binding = stored.get("browser_binding_sha256") if stored else None
-            if not browser_binding or not isinstance(expected_binding, str) or not hmac.compare_digest(
-                hashlib.sha256(browser_binding.encode()).hexdigest(), expected_binding
+            if (
+                not browser_binding
+                or not isinstance(expected_binding, str)
+                or not hmac.compare_digest(
+                    hashlib.sha256(browser_binding.encode()).hexdigest(),
+                    expected_binding,
+                )
             ):
                 identity = None
         else:
@@ -1009,7 +1081,9 @@ def register_auth(
         next_url = _safe_ui_next_url(next_url)
         response = redirect(next_url)
         if oauth_store is not None:
-            response.delete_cookie("__Host-crm-oauth", path="/", secure=True, httponly=True, samesite="Lax")
+            response.delete_cookie(
+                "__Host-crm-oauth", path="/", secure=True, httponly=True, samesite="Lax"
+            )
         return response
 
     @auth_bp.route("/jwt", methods=["POST"])
@@ -1071,7 +1145,9 @@ def register_auth(
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -1172,13 +1248,25 @@ def register_auth(
     # ── Before-request enforcement ────────────────────────────────────────────
     @app.before_request
     def auth_sql_readiness():
-        if oauth_store is not None and request.path in {"/health", "/health/ready", "/ready"}:
+        if oauth_store is not None and request.path in {
+            "/health",
+            "/health/ready",
+            "/ready",
+        }:
             try:
                 oauth_store.assert_ready()
             except Exception:
                 auth_storage_failure("m365-sql-readiness")
-                return jsonify({"status": "unhealthy", "serviceName": "crm-portal",
-                    "dependencies": {"oauth_sql": "unavailable"}}), 503
+                return (
+                    jsonify(
+                        {
+                            "status": "unhealthy",
+                            "serviceName": "crm-portal",
+                            "dependencies": {"oauth_sql": "unavailable"},
+                        }
+                    ),
+                    503,
+                )
 
     @app.before_request
     def enforce_auth():
@@ -1200,7 +1288,9 @@ def register_auth(
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
         identity = (
-            None if path == "/auth/ingress" else _parse_mtls_identity(cert_dn, cert_verify)
+            None
+            if path == "/auth/ingress"
+            else _parse_mtls_identity(cert_dn, cert_verify)
         )
         if identity:
             g._auth_user = identity
@@ -1272,9 +1362,11 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path == "/auth/ingress" or path.startswith(
-            "/api/"
-        ) or "application/json" in request.headers.get("Accept", "")
+        _want_json = (
+            path == "/auth/ingress"
+            or path.startswith("/api/")
+            or "application/json" in request.headers.get("Accept", "")
+        )
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
