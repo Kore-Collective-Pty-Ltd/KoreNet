@@ -1,0 +1,124 @@
+{
+  "envelopeId": "LIQSEED-ENV-20261018-001",
+  "status": "AWAITING_CUSTODY_SIGNATURES",
+  "correlationId": "2166838d-8168-4f3c-9a5a-7dc5c63f4d2e",
+  "createdUtc": "2026-10-18T17:58:38.733210+00:00",
+  "authors": "Devin x Ailie",
+  "runbooks": [
+    "RB-DEX-LIQUIDITY-SEED-001 v2.0.0 variant=MINIMAL venue=KORECHAIN_PRIVATE",
+    "RB-VENUE-LIQUIDITY-SEED-001 v1.0.0"
+  ],
+  "opsWallet": {
+    "address": "0xFA10523EAf718E075C0B6A7837A487bb80F8c209",
+    "keyStore": "k8s secret default/liquidity-ops-wallet",
+    "custody": "cluster-sealed; KV migration pending"
+  },
+  "chain": {
+    "korechain": {
+      "chainId": 7777,
+      "rpc": "https://rpc.korenet.cloud",
+      "gasPrice": 0,
+      "note": "PoA zero-gas; signing authority is the only requirement"
+    }
+  },
+  "seedSpec": {
+    "pair": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+    "token0": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+    "token1": "0x572C02fdA78B51F6659c77A658f79E036171F74F",
+    "amount0": 250000000000,
+    "amount1": 250000000000,
+    "openingPrice": "1:1"
+  },
+  "custodySignatures": [
+    {
+      "seq": 1,
+      "signer": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
+      "signerRole": "economyFloat (permitted KUSDv2 source)",
+      "altSigner": "0xA17772be51a9dBcF83BA48C0ba8f60b1d61ea27e",
+      "to": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+      "function": "transfer(address,uint256)",
+      "calldata": "0xa9059cbb000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c2090000000000000000000000000000000000000000000000000000003a35294400",
+      "purpose": "fund ops wallet 250,000 KUSDv2"
+    },
+    {
+      "seq": 2,
+      "signer": "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+      "signerRole": "treasurySafe (sole KSOVv2 holder, 500k)",
+      "to": "0x572C02fdA78B51F6659c77A658f79E036171F74F",
+      "function": "transfer(address,uint256)",
+      "calldata": "0xa9059cbb000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c2090000000000000000000000000000000000000000000000000000003a35294400",
+      "purpose": "fund ops wallet 250,000 KSOVv2"
+    },
+    {
+      "seq": 3,
+      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "altSigner": "0xdF5BB34815BEF0659B9934c11D14E612CaB65750",
+      "signerRole": "pair DEFAULT_ADMIN",
+      "to": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+      "function": "grantRole(bytes32,address)",
+      "calldata": "0x2f2ff15d1c1d6a5f3ae1f700280a9c372e31677fd4d4d07a3bf95b17a36a890c8ab4a1a5000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c209",
+      "purpose": "grant LIQUIDITY_ADMIN_ROLE to ops wallet on KUSDv2-KSOVv2 pair"
+    },
+    {
+      "seq": 4,
+      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "altSigner": "0xdF5BB34815BEF0659B9934c11D14E612CaB65750",
+      "signerRole": "pair DEFAULT_ADMIN",
+      "to": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+      "function": "grantRole(bytes32,address)",
+      "calldata": "0x2f2ff15dfacaf2747a7486cf5730e9265973fb54447d3ace6e7e4711f6360826b0731941000000000000000000000000fa10523eaf718e075c0b6a7837a487bb80f8c209",
+      "purpose": "grant TRADER_ROLE to ops wallet"
+    }
+  ],
+  "opsExecution": [
+    {
+      "seq": 5,
+      "by": "0xFA10523EAf718E075C0B6A7837A487bb80F8c209",
+      "to": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb",
+      "function": "approve(address,uint256)",
+      "args": [
+        "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+        250000000000
+      ]
+    },
+    {
+      "seq": 6,
+      "by": "0xFA10523EAf718E075C0B6A7837A487bb80F8c209",
+      "to": "0x572C02fdA78B51F6659c77A658f79E036171F74F",
+      "function": "approve(address,uint256)",
+      "args": [
+        "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+        250000000000
+      ]
+    },
+    {
+      "seq": 7,
+      "by": "0xFA10523EAf718E075C0B6A7837A487bb80F8c209",
+      "to": "0x034855030BaB3694d53f828edb5D384990b0E0FC",
+      "function": "addLiquidity / addReserves (pair ABI)",
+      "args": [
+        250000000000,
+        250000000000
+      ],
+      "note": "executes seed; LP to ops, then transferable to cosign"
+    }
+  ],
+  "deferred": [
+    {
+      "item": "Ethereum deployed pair 0xF655502509fEC2D7D15bf7a361F990A037850a28",
+      "reason": "pair is KUSDv2/KSOVv2; ETH KSOVv2 supply=0 requires MINTER_ROLE mint by cosign, plus ~0.005 ETH gas via Kraken corridor",
+      "unblock": "cosign mints ETH KSOVv2 OR creates UniV2 KUSDv2/wKUSDv2 pair (both held at cosign)"
+    }
+  ],
+  "revocation": [
+    "after seeding: transfer remaining balances to cosign",
+    "revokeRole(LIQUIDITY_ADMIN_ROLE/TRADER_ROLE, ops)",
+    "rotate/delete liquidity-ops-wallet secret"
+  ],
+  "verification": {
+    "polReattest": "Scripts/rb_sovereign_pol_011.py",
+    "expectedDelta": "KC-POOLS-LP 0 -> nonzero; pair token0/token1 balances 250000 each"
+  },
+  "envelopeHash": "9ca3e6e4d6abc449a76b1f7410a4dde2420713a8df41985632cac9dedb8cf828",
+  "lickSignatureHex": "7b85f6509a26b0641ef047eb979e4c92b428f4a1e5314566a0019760e8e75930"
+}
