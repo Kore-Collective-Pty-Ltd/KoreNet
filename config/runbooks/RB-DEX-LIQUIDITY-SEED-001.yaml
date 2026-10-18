@@ -1,6 +1,6 @@
 runbookId: RB-DEX-LIQUIDITY-SEED-001
-version: "2.1.0"
-status: PARTIALLY-EXECUTED
+version: "2.2.0"
+status: EXECUTED
 title: Seed DEX liquidity - KoreChain private AMM + Ethereum (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
 risk: CRITICAL
@@ -8,6 +8,18 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001"
 supersedes: RB-DEX-LIQUIDITY-SEED-001 v1.0.0
 
 changelog:
+  v2.2.0:
+    - "ETH leg EXECUTED 2026-10-18 under owner confirmation, Route B:
+      ML-ETH 0xb28c..01D3 adjustM0Reserves -> 30Q (aa194e66..), mintM1 250k
+      KUSDv2 (e358afbd..), KSOVv2-ETH mint 250k (928a4225..), SHR grants
+      f426dcde/86797aac.., pair grants 75e48099/22882210.., addLiquidity
+      caaddee5.. Pair 0xF655..850a28 now holds 250,000/250,000, quote
+      1 KUSDv2 = 0.996996 KSOVv2. POL-20261018-003 anchored
+      korechain-cf198ef43c37426b. Signers all in-cluster (Ed15/moneysupply/
+      deployer/ops); gas ~0.002 ETH funded by deployer."
+    - "Both DEX pools now live: KoreChain 0x0348..0E0FC and Ethereum
+      0xF655..850a28 each 250k KUSDv2 / 250k KSOVv2. MINIMAL variant
+      complete on both chains."
   v2.1.0:
     - "EXECUTED 2026-10-18 under owner confirmation phrase, Route B
       monetary-layer provisioning, M0 restated to 30Q (partial recognition
