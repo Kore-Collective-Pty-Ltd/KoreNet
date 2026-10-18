@@ -166,7 +166,7 @@ def read_chains():
 def main():
     now = datetime.now(timezone.utc)
     stamp = now.strftime("%Y%m%d")
-    attn_no = f"POL-{stamp}-001"
+    attn_no = f"POL-{stamp}-{os.environ.get('POL_SEQ', '001')}"
     corr = str(uuid.uuid4())
     db = m.get_database(m.DB_FABRIC)
 
