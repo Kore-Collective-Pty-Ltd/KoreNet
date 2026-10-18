@@ -10398,6 +10398,8 @@ items:
             value: .korenet.cloud
           - name: AUTH_SESSION_COOKIE_SAMESITE
             value: Lax
+          - name: AZURE_CLIENT_ID
+            value: 806affba-91cf-427b-b5bd-2442e24b4961
           envFrom:
           - secretRef:
               name: korenet-secrets
