@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import re
 import uuid
 from pathlib import Path
 
@@ -81,6 +82,16 @@ def test_oauth_schema_is_explicitly_opt_in_and_hash_bound_before_connecting() ->
     code, event = module.run(params, ROOT, "fixture-oauth-hash", connect=unavailable)
     assert code == 4
     assert event["result"] == "REJECTED"
+
+
+def test_both_executor_catalogs_advertise_optional_oauth_migration_hash() -> None:
+    source = (ROOT / "Tools/runbook-executor/src/index.ts").read_text(encoding="utf-8")
+    entries = re.findall(
+        r"runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,[\s\S]*?optionalParams: \[([^\]]+)\]",
+        source,
+    )
+    assert len(entries) == 2
+    assert all("'migration005Sha256'" in entry for entry in entries)
 
 
 def test_rejects_unknown_parameters_and_wrong_intent() -> None:
