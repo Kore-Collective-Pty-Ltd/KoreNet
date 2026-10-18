@@ -85,9 +85,7 @@ def compute_global_health(
             else:
                 healthy += 1
 
-        weighted_health = (
-            weighted_sum / total_weight if total_weight > 0.0 else 0.0
-        )
+        weighted_health = weighted_sum / total_weight if total_weight > 0.0 else 0.0
         results.append(
             GlobalHealth(
                 service=service,

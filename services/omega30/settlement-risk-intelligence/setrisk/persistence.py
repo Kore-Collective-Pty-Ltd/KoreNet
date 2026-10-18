@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import RiskReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[setrisk_risk_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[setrisk_risk_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.setrisk_risk_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.setrisk_risk_report (correlation_id, generated_at, obligation_count, all_clear, herstatt_count, cls_gap_count, at_risk_count, critical_count, total_herstatt_exposure, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.setrisk_risk_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.setrisk_risk_report (correlation_id, generated_at, obligation_count, all_clear, herstatt_count, cls_gap_count, at_risk_count, critical_count, total_herstatt_exposure, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, @p12)"
 
 
 class ReportStore:
@@ -41,6 +41,7 @@ class ReportStore:
                 await self._pool.close()
             self._pool = None
             raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()
