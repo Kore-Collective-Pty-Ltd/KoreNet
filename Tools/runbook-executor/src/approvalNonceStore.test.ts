@@ -114,6 +114,49 @@ describe('AzureTableApprovalNonceStore', () => {
     });
   });
 
+  it('filters at the server before unrelated rows exhaust the scan budget', async () => {
+    const entity = {
+      partitionKey: 'approval-envelope-v1',
+      rowKey: claim.nonceSha256,
+      ...sealApprovalProvenanceClaim(claim),
+    };
+    const unrelated = { ...entity, correlationId: '4a89d3bd-4214-4bb5-9542-409c84311f06' };
+    const listEntities = jest.fn((options: { queryOptions: { filter: string } }) => (
+      async function* () {
+        if (!options.queryOptions.filter.includes(`correlationId eq '${claim.correlationId}'`)) {
+          for (let index = 0; index < 1200; index++) yield unrelated;
+        }
+        yield entity;
+      }
+    )());
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+
+    const result = await store.query({
+      correlationId: claim.correlationId, runbookId: claim.runbookId,
+      authorityId: claim.authorityId, limit: 10,
+    });
+
+    expect(result).toMatchObject({ scanned: 1, scanComplete: true });
+    expect(result.records).toEqual([expect.objectContaining({
+      correlationId: claim.correlationId, integrityValid: true,
+    })]);
+    expect(listEntities).toHaveBeenCalledWith({ queryOptions: { filter:
+      `PartitionKey eq 'approval-envelope-v1' and correlationId eq '${claim.correlationId}'`
+      + ` and runbookId eq '${claim.runbookId}' and authorityId eq '${claim.authorityId}'`,
+    } });
+  });
+
+  it('escapes filter values instead of permitting an OData predicate injection', async () => {
+    const listEntities = jest.fn().mockReturnValue((async function* () {})());
+    const store = new AzureTableApprovalNonceStore({ listEntities } as unknown as TableClient);
+
+    await expect(store.query({ runbookId: "RB-' or PartitionKey ne 'blocked", limit: 10 }))
+      .resolves.toMatchObject({ records: [], scanned: 0, scanComplete: true });
+    expect(listEntities).toHaveBeenCalledWith({ queryOptions: {
+      filter: "PartitionKey eq 'approval-envelope-v1' and runbookId eq 'RB-'' or PartitionKey ne ''blocked'",
+    } });
+  });
+
   it('returns the newest records when more match than the limit, regardless of storage order', async () => {
     const at = (day: number): Record<string, unknown> => {
       const recordedAt = `2026-07-${String(day).padStart(2, '0')}T10:00:00.000Z`;

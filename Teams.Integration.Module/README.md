@@ -1,5 +1,23 @@
 # Durable Teams Approvals
 
+## Bot callback route convergence
+
+The fixed-target
+[`RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001`](../config/runbooks/RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001.yaml)
+adds the registered `msteams.korenet.cloud/api/messages` alias to the current
+bot ingress. Kubernetes accepting the patch does not establish that ingress
+controllers have finished reconciling it. The handler polls for up to 60 seconds,
+checking the captured ingress UID, expected spec and annotations before each
+probe. It requires GET 405 and unsigned empty POST 400/401/403 on both hosts,
+with TLS validation enabled and redirects rejected. Only transport failures and
+HTTP 404/502/503/504 are retried. Probes never send a valid approval activity.
+
+Each attempt records host, method and status. Deadline exhaustion or an unexpected
+response fails the run and attempts the existing concurrency-protected restoration
+of the captured ingress; independent changes are never overwritten. This is not
+an older-release or database restore. Route verification still does not establish
+human sign-in, approval persistence, payment dispatch or bank acknowledgement.
+
 Approval requests, decisions, cases, Teams thread references and audit records
 are persisted in PostgreSQL. Card nonce claims also use PostgreSQL; there is no
 production in-memory fallback. This implements decision persistence, not financial

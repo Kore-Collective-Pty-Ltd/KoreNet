@@ -7,6 +7,8 @@ import hashlib
 import json
 import os
 import subprocess
+import time
+import ssl
 import urllib.error
 import urllib.request
 import uuid
@@ -22,11 +24,24 @@ INGRESS = "korenet-comms-teams-bot"
 HOST = "teams-bot.korenet.cloud"
 CALLBACK_URL = f"https://{HOST}/api/messages"
 REGISTERED_HOST = "msteams.korenet.cloud"
+CONVERGENCE_SECONDS = 60
+POLL_SECONDS = 2
 REGISTERED_RULE = {
     "host": REGISTERED_HOST,
-    "http": {"paths": [{"path": "/api/messages", "pathType": "Exact", "backend": {
-        "service": {"name": "korenet-korenet-msteams", "port": {"number": 8080}}
-    }}]},
+    "http": {
+        "paths": [
+            {
+                "path": "/api/messages",
+                "pathType": "Exact",
+                "backend": {
+                    "service": {
+                        "name": "korenet-korenet-msteams",
+                        "port": {"number": 8080},
+                    }
+                },
+            }
+        ]
+    },
 }
 FORBIDDEN_ANNOTATIONS = {
     "nginx.ingress.kubernetes.io/auth-url",
@@ -102,7 +117,9 @@ def capture_ingress() -> tuple[str, dict[str, Any]]:
         raise RuntimeError("Ingress identity/version evidence is missing")
     for rule in ingress["spec"]["rules"]:
         if rule.get("host") == REGISTERED_HOST and rule != REGISTERED_RULE:
-            raise RuntimeError("Existing registered callback rule differs from fixed route")
+            raise RuntimeError(
+                "Existing registered callback rule differs from fixed route"
+            )
     return raw, ingress
 
 
@@ -127,7 +144,11 @@ def repair_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
     annotations = ingress.get("metadata", {}).get("annotations", {})
     operations = [
         {"op": "test", "path": "/metadata/uid", "value": ingress["metadata"]["uid"]},
-        {"op": "test", "path": "/metadata/resourceVersion", "value": ingress["metadata"]["resourceVersion"]},
+        {
+            "op": "test",
+            "path": "/metadata/resourceVersion",
+            "value": ingress["metadata"]["resourceVersion"],
+        },
         {"op": "test", "path": "/spec", "value": ingress["spec"]},
     ]
     for key in sorted(FORBIDDEN_ANNOTATIONS & set(annotations)):
@@ -164,37 +185,120 @@ def restore_ingress(raw: str) -> None:
     expected_annotations = dict(ingress.get("metadata", {}).get("annotations", {}))
     for key in FORBIDDEN_ANNOTATIONS:
         expected_annotations.pop(key, None)
-    if current["spec"] == ingress["spec"] and current["metadata"].get("annotations", {}) == ingress["metadata"].get("annotations", {}):
+    if current["spec"] == ingress["spec"] and current["metadata"].get(
+        "annotations", {}
+    ) == ingress["metadata"].get("annotations", {}):
         return
-    if current["spec"] != desired_spec(ingress) or current["metadata"].get("annotations", {}) != expected_annotations:
+    if (
+        current["spec"] != desired_spec(ingress)
+        or current["metadata"].get("annotations", {}) != expected_annotations
+    ):
         raise RuntimeError("Concurrent ingress change; refusing rollback overwrite")
     annotations = ingress.get("metadata", {}).get("annotations", {})
-    apply_patch([
-        {"op": "test", "path": "/metadata/uid", "value": current["metadata"]["uid"]},
-        {"op": "test", "path": "/metadata/resourceVersion", "value": current["metadata"]["resourceVersion"]},
-        {"op": "test", "path": "/spec", "value": current["spec"]},
-        {"op": "add", "path": "/metadata/annotations", "value": annotations},
-        {"op": "replace", "path": "/spec", "value": ingress["spec"]},
-    ])
+    apply_patch(
+        [
+            {
+                "op": "test",
+                "path": "/metadata/uid",
+                "value": current["metadata"]["uid"],
+            },
+            {
+                "op": "test",
+                "path": "/metadata/resourceVersion",
+                "value": current["metadata"]["resourceVersion"],
+            },
+            {"op": "test", "path": "/spec", "value": current["spec"]},
+            {"op": "add", "path": "/metadata/annotations", "value": annotations},
+            {"op": "replace", "path": "/spec", "value": ingress["spec"]},
+        ]
+    )
     _, restored = capture_ingress()
-    if restored["spec"] != ingress["spec"] or restored["metadata"].get("annotations", {}) != annotations:
+    if (
+        restored["spec"] != ingress["spec"]
+        or restored["metadata"].get("annotations", {}) != annotations
+    ):
         raise RuntimeError("Ingress restoration verification failed")
 
 
-def callback_reaches_application() -> tuple[bool, int, str]:
+class RejectCallbackRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise RuntimeError("Callback redirect is not permitted")
+
+
+def callback_reaches_application(
+    *, timeout: float = 20, observations: list[dict[str, Any]] | None = None
+) -> tuple[bool, int, str]:
+    opener = urllib.request.build_opener(RejectCallbackRedirect())
     for host in (HOST, REGISTERED_HOST):
-        request = urllib.request.Request(f"https://{host}/api/messages", method="GET")
-        try:
-            with urllib.request.urlopen(request, timeout=20) as response:
-                status = response.status
-                content_type = response.headers.get("Content-Type", "")
-        except urllib.error.HTTPError as error:
-            status = error.code
-            content_type = error.headers.get("Content-Type", "")
-            error.close()
-        if status != 405:
-            return False, status, content_type
+        for method in ("GET", "POST"):
+            request = urllib.request.Request(
+                f"https://{host}/api/messages",
+                method=method,
+                data=b"{}" if method == "POST" else None,
+                headers={"Content-Type": "application/json"},
+            )
+            try:
+                with opener.open(request, timeout=timeout) as response:
+                    status = response.status
+                    content_type = response.headers.get("Content-Type", "")
+            except urllib.error.HTTPError as error:
+                status = error.code
+                content_type = error.headers.get("Content-Type", "")
+                error.close()
+            if observations is not None:
+                observations.append(
+                    {"host": host, "method": method, "httpStatus": status}
+                )
+            accepted = status == 405 if method == "GET" else status in (400, 401, 403)
+            if not accepted:
+                return False, status, content_type
     return True, status, content_type
+
+
+def wait_for_callback(original: dict[str, Any], correlation_id: str) -> tuple[int, str]:
+    expected = desired_spec(original)
+    annotations = dict(original.get("metadata", {}).get("annotations", {}))
+    for key in FORBIDDEN_ANNOTATIONS:
+        annotations.pop(key, None)
+    deadline = time.monotonic() + CONVERGENCE_SECONDS
+    attempt = 0
+    while True:
+        _, current = capture_ingress()
+        if (
+            current["metadata"]["uid"] != original["metadata"]["uid"]
+            or current["spec"] != expected
+            or current["metadata"].get("annotations", {}) != annotations
+        ):
+            raise RuntimeError("Concurrent ingress change during callback convergence")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError("Callback convergence deadline exceeded")
+        attempt += 1
+        observations: list[dict[str, Any]] = []
+        try:
+            reached, status, content_type = callback_reaches_application(
+                timeout=min(5, remaining / 4), observations=observations
+            )
+        except (urllib.error.URLError, TimeoutError) as error:
+            if isinstance(getattr(error, "reason", None), ssl.SSLError):
+                raise
+            reached, status, content_type = False, 0, ""
+            observations.append({"transportErrorType": type(error).__name__})
+        emit(
+            "VERIFYING",
+            correlation_id,
+            "Callback convergence probe",
+            attempt=attempt,
+            observations=observations,
+        )
+        if reached and time.monotonic() <= deadline:
+            return status, content_type
+        if status not in (0, 404, 502, 503, 504):
+            raise RuntimeError(f"Callback rejected verification with HTTP {status}")
+        remaining = deadline - time.monotonic()
+        if remaining <= 0:
+            raise RuntimeError("Callback convergence deadline exceeded")
+        time.sleep(min(POLL_SECONDS, remaining))
 
 
 def execute_repair(correlation_id: str, execute: bool) -> int:
@@ -221,9 +325,7 @@ def execute_repair(correlation_id: str, execute: bool) -> int:
             raise RuntimeError(f"Forbidden annotations remain: {remaining}")
         if verified["spec"] != expected_spec:
             raise RuntimeError("Callback alias configuration did not converge")
-        reached, status, content_type = callback_reaches_application()
-        if not reached:
-            raise RuntimeError(f"Callback route check failed with HTTP {status}")
+        status, content_type = wait_for_callback(ingress, correlation_id)
     except Exception as exc:
         recovery_error = None
         try:
