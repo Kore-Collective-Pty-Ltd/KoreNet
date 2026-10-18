@@ -32480,7 +32480,9 @@ items:
         - env:
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
-          image: korenetsacr.azurecr.io/korenet-fx:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
+          - name: AZURE_CLIENT_ID
+            value: 806affba-91cf-427b-b5bd-2442e24b4961
+          image: korenetsacr.azurecr.io/korenet-api@sha256:8364e48c448c6ff6e2d59eda76db31db508b9f0fb06fae490392d87eee89fb6e
           imagePullPolicy: IfNotPresent
           name: fx
           resources:
