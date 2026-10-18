@@ -61,9 +61,10 @@ test('Python SQL driver verification runs after native ODBC installation', () =>
 test('one-time historical copy adapters are isolated outside production compilation', () => {
   for (const name of ['executorPersistenceCopy.ts', 'executorPersistenceCopyDrivers.ts']) {
     expect(fs.existsSync(path.join(root, 'src', name))).toBe(false);
-    expect(fs.existsSync(path.join(root, '..', 'mssql-migration',
-      'executor-persistence-copy', 'src', name))).toBe(true);
   }
+  const config = JSON.parse(fs.readFileSync(path.join(root, 'tsconfig.json'), 'utf8'));
+  expect(config.include).toEqual(['src/**/*']);
+  expect(config.compilerOptions.rootDir).toBe('./src');
   const context = fs.readFileSync(path.join(root, 'Dockerfile.merged.dockerignore'), 'utf8');
   expect(context).not.toContain('!Tools/mssql-migration/');
 });
