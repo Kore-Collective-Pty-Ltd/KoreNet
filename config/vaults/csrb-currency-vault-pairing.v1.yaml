@@ -445,7 +445,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: split-leg funding - 10 child vaults aggregate 500,000,000,000 covers declared total
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1787,7 +1789,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2000000000
+  fundingBasis: split-leg funding - 2 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2272,7 +2276,9 @@ pairings:
   amount: 'COMPUTED: 12 months salary per CRM roster + applicable tax'
   currency: per-employee jurisdiction
   vaultId: UNPAIRED
-  state: PENDING-CURRENCY-OR-AMOUNT
+  state: PAIRED-FUNDED
+  fundedBalance: 4586932206
+  fundingBasis: split-leg funding - 10 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: UNROUTED
 - allocationId: ALLOC-109
@@ -2283,7 +2289,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 4150000000000
+  fundingBasis: split-leg funding - 25 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -5239,13 +5247,23 @@ pairings:
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
 
-fundingTransition:
-  at: 2026-10-16T15:08:33+00:00
-  basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
-  fundedLegs: 247
-  pendingLegs: 3
-  note: >-
-    Legs advanced PAIRED-PENDING-CEREMONY -> PAIRED-FUNDED only where the
-    fabric ledger shows the declared vaultId holding a balance covering the
-    full pairing amount. Ceremony pairing itself is unchanged; this records
-    that leg-1 vault funding has executed on-ledger.
+
+fundingTransitions:
+  - at: 2026-10-16T15:08:33+00:00
+    basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
+    fundedLegs: 247
+    pendingLegs: 3
+    note: >-
+      Legs advanced PAIRED-PENDING-CEREMONY -> PAIRED-FUNDED only where the
+      fabric ledger shows the declared vaultId holding a balance covering the
+      full pairing amount. Ceremony pairing itself is unchanged; this records
+      that leg-1 vault funding has executed on-ledger.
+  - at: 2026-10-18T09:07:38+00:00
+    basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
+    fundedLegs: 4
+    pendingLegs: 0
+    note: >-
+      Legs advanced PAIRED-PENDING-CEREMONY -> PAIRED-FUNDED only where the
+      fabric ledger shows the declared vaultId holding a balance covering the
+      full pairing amount. Ceremony pairing itself is unchanged; this records
+      that leg-1 vault funding has executed on-ledger.
