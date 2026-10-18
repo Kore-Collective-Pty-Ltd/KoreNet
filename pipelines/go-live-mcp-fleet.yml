@@ -268,6 +268,17 @@ stages:
 
                         if kubectl get deployment "${DEP}" -n "${NS}" >/dev/null 2>&1; then
                           CONTAINER="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.template.spec.containers[0].name}')"
+                          if [ "${SERVER}" = "runbook-executor" ]; then
+                            echo "Updating ${NS}/${DEP} via governed digest-pin deployer -> ${IMAGE}"
+                            python3 Scripts/deploy/deploy_runbook_executor.py \
+                              --image "mcp/${SERVER}:${TAG}" \
+                              --namespace "${NS}" \
+                              --deployment "${DEP}" \
+                              --container "${CONTAINER}" \
+                              || { echo "WARN: governed deployer failed for ${DEP}"; FAILED=$((FAILED + 1)); }
+                            ROLLED=$((ROLLED + 1))
+                            continue
+                          fi
                           echo "Updating ${NS}/${DEP} -> ${IMAGE}"
                           kubectl set image "deployment/${DEP}" "${CONTAINER}=${IMAGE}" -n "${NS}"
                           kubectl rollout status "deployment/${DEP}" -n "${NS}" --timeout=300s \
