@@ -16,7 +16,6 @@ from datetime import datetime  # noqa: E402
 from decimal import Decimal  # noqa: E402
 
 import pytest  # noqa: E402
-
 from aic.config import Settings  # noqa: E402
 from aic.models import (  # noqa: E402
     Category,
