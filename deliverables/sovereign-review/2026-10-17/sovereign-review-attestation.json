@@ -1,0 +1,209 @@
+{
+  "eventType": "sovereign.review.evidence.prepared",
+  "timestampUtc": "2026-10-17T13:53:36.477049+00:00",
+  "correlationId": "d6e68ed4-fb7e-4aa8-96a3-28ca4cbd5b16",
+  "causationId": "9ba86222-b763-4b17-9012-925ab4065ae9",
+  "title": "Sovereign Review - Engineering Evidence Attestation Draft and Operational Demands",
+  "status": "UNSIGNED_FOR_INDEPENDENT_REVIEW",
+  "overallReadiness": "NOT_READY_FOR_FINANCIAL_SIGNING_OR_EXECUTION",
+  "sovereignAttestationIssued": false,
+  "certified": false,
+  "signature": null,
+  "legalDemandOrOpinion": false,
+  "scope": {
+    "requestedSource": "CSRB reserves",
+    "requestedBudget": {
+      "USD": "10000000000000",
+      "KUSDv2": "10000000000000"
+    },
+    "venues": [
+      "KoreExchange",
+      "KoreTradeX",
+      "Kraken",
+      "Uniswap"
+    ],
+    "budgetIsOwnerIntentNotVerifiedFunds": true,
+    "fundingEvidenceVerdict": "This cannot be determined from the available data."
+  },
+  "verifiedEngineering": {
+    "dexTestsPassed": 84,
+    "vaultAdapterTestsPassed": 63,
+    "totalTestsPassed": 147,
+    "failed": 0,
+    "dexTypecheckAndScopedLint": "PASS",
+    "vaultAdapterTypecheckAndResponseTestLint": "PASS",
+    "sourceFix": "Default list route changed from legacy vault-manager/list to canonical api/v1/vaults with strict paginated response handling and legacy override compatibility.",
+    "installedDependencies": "Restored unchanged lockfile with npm ci after test tooling was missing.",
+    "limits": "Scoped offline tests, not production deployment acceptance or reserve verification."
+  },
+  "liveObservations": {
+    "executor": {
+      "source": "Read-only kubectl deployment query and public /readyz probe in this task",
+      "uid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+      "generation": 1314,
+      "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:a90880bd017e290c8b8c3e9613092de792109451d1422637e2a3063ad6a79a04",
+      "replicas": {
+        "desired": 6,
+        "updated": 6,
+        "ready": 6,
+        "available": 6
+      },
+      "readyz": {
+        "status": "ready",
+        "service": "runbook-executor"
+      },
+      "observedNotDeployedByThisTask": true,
+      "fullExecutionPreflightVerified": false
+    },
+    "registry": {
+      "observedAtUtc": "2026-10-17T13:49:22.864025+00:00",
+      "correlationId": "d6e68ed4-fb7e-4aa8-96a3-28ca4cbd5b16",
+      "source": "Fresh standard HTTPS MCP initialize and read-only runbooks_listRegistered",
+      "entries": [
+        {
+          "runbookId": "RB-CSRB-DISBURSEMENT-001",
+          "registered": true,
+          "disabledForExecution": true,
+          "executable": true,
+          "requiredParams": [
+            "executionIntentObject"
+          ]
+        },
+        {
+          "runbookId": "RB-CSRB-INSTRUCTION-POSTING-001",
+          "registered": true,
+          "disabledForExecution": true,
+          "executable": true,
+          "requiredParams": [
+            "executionIntentObject",
+            "sourceCorrelationId"
+          ]
+        },
+        {
+          "runbookId": "RB-CSRB-PAIRED-WALLET-FUNDING-001",
+          "registered": true,
+          "disabledForExecution": true,
+          "executable": true,
+          "requiredParams": [
+            "executionIntentObject",
+            "sourceCorrelationId"
+          ]
+        }
+      ],
+      "poolSeedListed": false,
+      "executionSubmitted": false
+    },
+    "vaultLegacyList": {
+      "result": "HTTP 404",
+      "source": "korevaults_listVaults",
+      "balanceVerified": false
+    },
+    "vaultCanonicalProbe": {
+      "result": "HTTP 403",
+      "source": "Direct GET api/v1/vaults?owner=CSRB&page=1&pageSize=1",
+      "authenticationChanged": false
+    },
+    "collateral": {
+      "result": "MCP initialization transport failed",
+      "backingVerified": false
+    }
+  },
+  "demands": [
+    {
+      "id": "D-01",
+      "ownerRole": "Vault API and MCP service operator",
+      "action": "Review and deploy the canonical vault-list route correction through its approved build/rollout path; restore authorized access.",
+      "acceptance": "Authorized client reads a valid paginated /api/v1/vaults response with correlation trace. 401/403/404 remain explicit failures.",
+      "state": "SOURCE_FIX_TESTED_NOT_DEPLOYED"
+    },
+    {
+      "id": "D-02",
+      "ownerRole": "Stablecoin service operator and reserve custodian",
+      "action": "Restore the authenticated collateral read service and provide current underlying custody/backing evidence.",
+      "acceptance": "Successful source-linked collateral response with as-of time, asset units, custody reference, encumbrances and verification provenance.",
+      "state": "BLOCKED_COLLATERAL_READ_UNAVAILABLE"
+    },
+    {
+      "id": "D-03",
+      "ownerRole": "CSRB reserve custodian",
+      "action": "Identify exact permitted source accounts and provide authenticated USD and KUSDv2 spendable balances and reserve-release restrictions.",
+      "acceptance": "Source-specific available balances net of encumbrances, with distinct USD and KUSDv2 units; no substitution of DC, token capacity or allocation schedules for spendable funds.",
+      "state": "BLOCKED_FUNDING_EVIDENCE_MISSING"
+    },
+    {
+      "id": "D-04",
+      "ownerRole": "Runbook owner and authorized control reviewer",
+      "action": "Review the explicit CSRB disablement and select the exact-scope financial workflow. Do not automatically enable sealed-register bank disbursement as an exchange/pool adapter.",
+      "acceptance": "Recorded control decision, reviewed matching handler, isolated tests and approved registration/deployment; no shortcut around disabled controls.",
+      "state": "BLOCKED_CONTROL_REVIEW_REQUIRED"
+    },
+    {
+      "id": "D-05",
+      "ownerRole": "DEX and exchange integration engineering owners",
+      "action": "Complete reviewed production execution integration and per-exchange funding adapters using the tested unsigned preparation/read-only verification workflow.",
+      "acceptance": "Non-submitting success/rejection/duplicate/ambiguous-outcome tests; truthful bank/exchange finality; receipt reconciliation; no assumed KUSDv2 venue listing or support.",
+      "state": "PREPARATION_INTEGRATED_EXECUTION_NOT_APPROVED"
+    },
+    {
+      "id": "D-06",
+      "ownerRole": "Treasury allocation owner",
+      "action": "Finalize exact per-venue and per-pool instructions for owner review without duplicating either requested budget across networks.",
+      "acceptance": "Exact source/destination IDs, chain/token contracts, amounts/decimals, opening price, slippage, maximum fees, LP/controller recipient, deadline and idempotency key.",
+      "state": "BLOCKED_FINAL_PARAMETERS_MISSING"
+    },
+    {
+      "id": "D-07",
+      "ownerRole": "Trusted authority and independent approval reviewer",
+      "action": "Authenticate the approving human, current authority role, permitted source channel and versioned key binding only after exact parameters and runbook eligibility are established.",
+      "acceptance": "Independent approval evidence, fresh context-bound RS256 envelope through approved secure handoff, verified canonical parameter hash/nonce/expiry; no inferred quorum or self-certification.",
+      "state": "WITHHELD_PENDING_VERIFICATION"
+    },
+    {
+      "id": "D-08",
+      "ownerRole": "Database migration owner, if SQL cutover is proposed",
+      "action": "Verify the actual source/target bindings and reconcile stable tenant-scoped execution history before any persistence cutover.",
+      "acceptance": "Read-only consistent-snapshot equality and integrity evidence for runs, artifacts, operation_claims, evidence_exports and historical_evidence; unresolved executions preserved, not replayed.",
+      "state": "NOT_CLEARED_BY_CURRENT_ENGINEERING_TESTS"
+    }
+  ],
+  "demandSemantics": "Operational evidence/remediation requests for responsible owners. Not a legal notice, payment order, bank confirmation or imposed sovereign instruction. No deadlines or authority signatures invented.",
+  "actionsNotPerformed": [
+    "Financial approval signing",
+    "Token minting",
+    "Payment or pool funding",
+    "Runbook enablement",
+    "Identity/RBAC changes",
+    "Live deployment",
+    "Runbook execution"
+  ],
+  "sourceHashes": [
+    {
+      "repositoryPath": "Tools\\mcp-korevaults-server\\src\\index.ts",
+      "sha256": "d557839f6a4d67242e6cc3464a6d35d27ac79f94e3479e2dda1d98c7c12224d4"
+    },
+    {
+      "repositoryPath": "Tools\\mcp-korevaults-server\\src\\response.ts",
+      "sha256": "d15422bfe09232d6971a91dc1a8ab7a0d518febc36e503f68b61cb7d9b5bfb25"
+    },
+    {
+      "repositoryPath": "Tools\\mcp-korevaults-server\\src\\vaultListContract.test.ts",
+      "sha256": "2617187c5b6d9942982732357d3e2e07394edc21221d000f3951b758200b4129"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\prepareDexLiquiditySeed.ts",
+      "sha256": "80ab728f304cb2b252c56592e4e2be2f761bd00864453c2d731e44111c6b46b5"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\verifyDexLiquiditySeed.ts",
+      "sha256": "b62f7c00c78ec400df87d006633b471e05b0e7017fd1f64391a2aafc80354cb1"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\dexLiquiditySeedWorkflow.ts",
+      "sha256": "70213ff16ffba8d990e9317a37ec2b907298a8b05a6dfe6af8ff27091c4a38b2"
+    },
+    {
+      "repositoryPath": "Tools\\runbook-executor\\src\\prepareDexLiquiditySeedCli.ts",
+      "sha256": "8028eaaef51581279b40489c591b2e4f6d7cb677159b08cdffe32b7594be668b"
+    }
+  ]
+}

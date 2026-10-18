@@ -1,0 +1,47 @@
+{
+  "eventType": "exchange.liquidity.gate",
+  "timestampUtc": "2026-10-18T03:11:19.352632+00:00",
+  "runbookId": "RB-KOREEXCHANGE-LIQUIDITY-GATE-001",
+  "correlationId": "dce12946-a417-4649-be1e-1c5f0ff82022",
+  "causationId": "dce12946-a417-4649-be1e-1c5f0ff82022",
+  "status": "ARMING_PROPOSAL",
+  "reason": "liquidity gate evaluated \u2014 proposal only, nothing armed",
+  "movesMoney": false,
+  "generatesOrders": false,
+  "createsVolume": false,
+  "proposals": [
+    {
+      "marketId": "KUSDV2-KSOVV2",
+      "currentStatus": "UNFUNDED",
+      "legs": {
+        "base": {
+          "asset": "KUSDV2",
+          "verifiedBalance": "500000000000.000000000000000000",
+          "transferableBalance": "500000000000.000000000000000000",
+          "custodyConfirmed": true,
+          "openQuarantine": 1,
+          "ok": false
+        },
+        "quote": {
+          "asset": "KSOVV2",
+          "verifiedBalance": "500000000000.000000000000000000",
+          "transferableBalance": "500000000000.000000000000000000",
+          "custodyConfirmed": true,
+          "openQuarantine": 0,
+          "ok": true
+        }
+      },
+      "legsVerified": false,
+      "allocatedLiquidity": "0E-18",
+      "minNotional": "0E-18",
+      "definitionsVerified": true,
+      "eligible": false,
+      "requiredConfirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-KOREEXCHANGE-LIQUIDITY-GATE-001",
+      "requiresApprovalRef": true
+    }
+  ],
+  "transitioned": [],
+  "proposedAllocations": 0,
+  "approvalRef": null,
+  "activateTrading": false
+}

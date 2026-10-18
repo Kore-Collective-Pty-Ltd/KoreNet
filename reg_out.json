@@ -1,0 +1,1677 @@
+{
+  "eventType": "exchange.asset.balance.register",
+  "timestampUtc": "2026-10-18T03:11:04.608981+00:00",
+  "runbookId": "RB-KOREEXCHANGE-ASSET-REGISTER-001",
+  "correlationId": "6f7b57a8-9603-4898-9154-4389bde8604d",
+  "causationId": "6f7b57a8-9603-4898-9154-4389bde8604d",
+  "status": "COMPLETED",
+  "reason": "evidence-verified balances registered; unsupported claims quarantined",
+  "movesMoney": false,
+  "createsValue": false,
+  "written": {
+    "verifiedBalances": 2,
+    "custodyAccounts": 127,
+    "quarantined": 0,
+    "skippedDuplicateEvidence": 122,
+    "discoveredAssets": 0,
+    "quarantinesResolved": 2
+  },
+  "assets": [
+    {
+      "asset_id": "GOLD-GRANT-LEND-5Q",
+      "internal_ledger_balance": "5000000000000000.000000000000000000",
+      "verified_external_balance": "5000000000000000.000000000000000000",
+      "verified_balance": "5000000000000000.000000000000000000",
+      "transferable_balance": "5000000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:1EC8885F-A6D7-4A6A-8BED-0994A91125F8",
+        "POR-20261017-001:6a07ed46d977f6ca777920783714209ba26b9c83797e13980d4b1f35bbb8a941"
+      ]
+    },
+    {
+      "asset_id": "BURN-ALLOC-8Q5",
+      "internal_ledger_balance": "8500000000000000.000000000000000000",
+      "verified_external_balance": "8500000000000000.000000000000000000",
+      "verified_balance": "8500000000000000.000000000000000000",
+      "transferable_balance": "8500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D13DDF77-97FF-4827-982D-0E2D93882BEB",
+        "POR-20261017-001:6a07ed46d977f6ca777920783714209ba26b9c83797e13980d4b1f35bbb8a941"
+      ]
+    },
+    {
+      "asset_id": "M1-IN-USE-500T",
+      "internal_ledger_balance": "500000000000000.000000000000000000",
+      "verified_external_balance": "500000000000000.000000000000000000",
+      "verified_balance": "500000000000000.000000000000000000",
+      "transferable_balance": "500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D9B2818B-199F-4B9B-80B2-527B58D0F762",
+        "POR-20261017-001:6a07ed46d977f6ca777920783714209ba26b9c83797e13980d4b1f35bbb8a941"
+      ]
+    },
+    {
+      "asset_id": "M1-VAULT-HELD",
+      "internal_ledger_balance": "98500000000000000.000000000000000000",
+      "verified_external_balance": "98500000000000000.000000000000000000",
+      "verified_balance": "98500000000000000.000000000000000000",
+      "transferable_balance": "98500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3AA215CA-A992-4E9A-963D-87343CB06967",
+        "POR-20261017-001:6a07ed46d977f6ca777920783714209ba26b9c83797e13980d4b1f35bbb8a941"
+      ]
+    },
+    {
+      "asset_id": "MAGKOTA-RESIDUAL",
+      "internal_ledger_balance": "85500000000000000.000000000000000000",
+      "verified_external_balance": "85500000000000000.000000000000000000",
+      "verified_balance": "85500000000000000.000000000000000000",
+      "transferable_balance": "85500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:28162D41-006E-454D-B74E-F3B86F071739",
+        "POR-20261017-001:6a07ed46d977f6ca777920783714209ba26b9c83797e13980d4b1f35bbb8a941"
+      ]
+    },
+    {
+      "asset_id": "BURN-ALLOC-8Q5",
+      "internal_ledger_balance": "8500000000000000.000000000000000000",
+      "verified_external_balance": "8500000000000000.000000000000000000",
+      "verified_balance": "8500000000000000.000000000000000000",
+      "transferable_balance": "8500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3143A783-0265-467F-A57C-3BA2E0108B5A",
+        "POR-20261017-002:ad2dc2f2a3cc67dcc47e883bdaae91c45ef49e10cbc5fc0adc0ec45b8b2057a8"
+      ]
+    },
+    {
+      "asset_id": "M1-IN-USE-500T",
+      "internal_ledger_balance": "500000000000000.000000000000000000",
+      "verified_external_balance": "500000000000000.000000000000000000",
+      "verified_balance": "500000000000000.000000000000000000",
+      "transferable_balance": "500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:1E9AC4A7-A330-4BE8-8A07-74D37CD7027F",
+        "POR-20261017-002:ad2dc2f2a3cc67dcc47e883bdaae91c45ef49e10cbc5fc0adc0ec45b8b2057a8"
+      ]
+    },
+    {
+      "asset_id": "MAGKOTA-RESIDUAL",
+      "internal_ledger_balance": "85500000000000000.000000000000000000",
+      "verified_external_balance": "85500000000000000.000000000000000000",
+      "verified_balance": "85500000000000000.000000000000000000",
+      "transferable_balance": "85500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9F979FD2-F7A9-4076-BFC5-7CAA7E129F05",
+        "POR-20261017-002:ad2dc2f2a3cc67dcc47e883bdaae91c45ef49e10cbc5fc0adc0ec45b8b2057a8"
+      ]
+    },
+    {
+      "asset_id": "M1-VAULT-HELD",
+      "internal_ledger_balance": "98500000000000000.000000000000000000",
+      "verified_external_balance": "98500000000000000.000000000000000000",
+      "verified_balance": "98500000000000000.000000000000000000",
+      "transferable_balance": "98500000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:2719ADD3-0013-4375-B779-AA7686321DB2",
+        "POR-20261017-002:ad2dc2f2a3cc67dcc47e883bdaae91c45ef49e10cbc5fc0adc0ec45b8b2057a8"
+      ]
+    },
+    {
+      "asset_id": "GOLD-GRANT-LEND-5Q",
+      "internal_ledger_balance": "5000000000000000.000000000000000000",
+      "verified_external_balance": "5000000000000000.000000000000000000",
+      "verified_balance": "5000000000000000.000000000000000000",
+      "transferable_balance": "5000000000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:C66E1027-2952-438D-A917-AE734F6D6098",
+        "POR-20261017-002:ad2dc2f2a3cc67dcc47e883bdaae91c45ef49e10cbc5fc0adc0ec45b8b2057a8"
+      ]
+    },
+    {
+      "asset_id": "GHS",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:ECA67AFA-60D5-4518-9CA6-024502041932",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KUSD",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:75ABB6E8-2FBA-4423-A654-038FD765F2F4",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "XRP",
+      "internal_ledger_balance": "50000000.000000000000000000",
+      "verified_external_balance": "50000000.000000000000000000",
+      "verified_balance": "50000000.000000000000000000",
+      "transferable_balance": "50000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E4F6BA7F-AB9A-45CF-841A-0390A84E95DE",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BRL",
+      "internal_ledger_balance": "16000000000.000000000000000000",
+      "verified_external_balance": "16000000000.000000000000000000",
+      "verified_balance": "16000000000.000000000000000000",
+      "transferable_balance": "16000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:85B39CB2-E333-4B08-8655-07F5E6362A78",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "AOA",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:B99574DB-12F6-43CF-BA7C-0A3C5591C8A5",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PEN",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:28978278-6094-4D6C-94B4-0B5FDDAF2969",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "TWD",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:5A0FA395-9E44-43AA-825F-0B80462C7AB3",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "EUR",
+      "internal_ledger_balance": "1043721349198895.000000000000000000",
+      "verified_external_balance": "1043721349198895.000000000000000000",
+      "verified_balance": "1043721349198895.000000000000000000",
+      "transferable_balance": "1043721349198895.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:1B56D7F1-5257-49CD-A4BF-1103FFD78C01",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "UYU",
+      "internal_ledger_balance": "1000000000.000000000000000000",
+      "verified_external_balance": "1000000000.000000000000000000",
+      "verified_balance": "1000000000.000000000000000000",
+      "transferable_balance": "1000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:31735CB6-5E8E-4F29-8336-176F39B8B688",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "USD",
+      "internal_ledger_balance": "3587725456608303.000000000000000000",
+      "verified_external_balance": "3587725456608303.000000000000000000",
+      "verified_balance": "3587725456608303.000000000000000000",
+      "transferable_balance": "3587725456608303.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3B32E99D-2D47-450D-83A9-18F1722109B4",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "LKR",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:F3E6D4B1-8D5C-4F80-885D-1BA24545FB31",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "DKK",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:8147AE5D-3AFA-48FA-B5B5-1C5CB004C3E1",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PER",
+      "internal_ledger_balance": "0E-18",
+      "verified_external_balance": "0E-18",
+      "verified_balance": "0E-18",
+      "transferable_balance": "0E-18",
+      "asset_classification": "UNVERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:64628005-8E43-480B-A623-1F5716DFC4A0",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CNY",
+      "internal_ledger_balance": "296000000000.000000000000000000",
+      "verified_external_balance": "296000000000.000000000000000000",
+      "verified_balance": "296000000000.000000000000000000",
+      "transferable_balance": "296000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E99A003D-7EA1-45F9-A88A-21E261B5F35A",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MXN",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:52CACB40-D4FB-41ED-BC9C-273C68DA01D6",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "GMD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:40C0DD30-D6E1-461F-9765-2AD764A89A4F",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ADA",
+      "internal_ledger_balance": "100000000.000000000000000000",
+      "verified_external_balance": "100000000.000000000000000000",
+      "verified_balance": "100000000.000000000000000000",
+      "transferable_balance": "100000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:54CFB761-46F8-49C4-9277-2D94AD6DFE24",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PHP",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:C548BEF9-CC58-461E-A994-2E8C66A44DD8",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "THB",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:BCC95743-BDF9-44F8-9146-34274A1975F2",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CAD",
+      "internal_ledger_balance": "23405195112.000000000000000000",
+      "verified_external_balance": "23405195112.000000000000000000",
+      "verified_balance": "23405195112.000000000000000000",
+      "transferable_balance": "23405195112.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:23D12E43-3048-4E15-9290-35C4A529F54D",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KES",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:C961C1D6-9522-4DAE-AFC1-3789569105CC",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-KES",
+      "internal_ledger_balance": "850000000.000000000000000000",
+      "verified_external_balance": "850000000.000000000000000000",
+      "verified_balance": "850000000.000000000000000000",
+      "transferable_balance": "850000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D38F7A48-1948-4E05-B6F5-379AB5009FA9",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ZWL",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:964FE7DC-4377-4493-821D-3AD59CEA9363",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ZAR",
+      "internal_ledger_balance": "17937037905116.000000000000000000",
+      "verified_external_balance": "17937037905116.000000000000000000",
+      "verified_balance": "17937037905116.000000000000000000",
+      "transferable_balance": "17937037905116.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:7A383E84-A1FE-4158-9C2C-3B110322FB94",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SLL",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3C8119CC-670F-48BF-A394-3BEAD9AFAB5C",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ILS",
+      "internal_ledger_balance": "1000000000.000000000000000000",
+      "verified_external_balance": "1000000000.000000000000000000",
+      "verified_balance": "1000000000.000000000000000000",
+      "transferable_balance": "1000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:6F8CD9B9-8434-4E99-915F-40ADE9AEE00D",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "LYD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:DF38D01E-4841-4095-9369-45F33AD0C728",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "TND",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E7956B14-9DDD-45A9-A96A-52E99F478F84",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "LBP",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:50016531-FF25-4702-8239-530A5E588910",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SZL",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:170F2581-1A6B-4E35-AF32-531B8C3E3F70",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SAR",
+      "internal_ledger_balance": "109000000000.000000000000000000",
+      "verified_external_balance": "109000000000.000000000000000000",
+      "verified_balance": "109000000000.000000000000000000",
+      "transferable_balance": "109000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:EE93CA50-0EE6-483D-AD24-53EA8AAE0470",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NGN",
+      "internal_ledger_balance": "15000000000.000000000000000000",
+      "verified_external_balance": "15000000000.000000000000000000",
+      "verified_balance": "15000000000.000000000000000000",
+      "transferable_balance": "15000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:061DBFE5-9F06-4888-81D4-58196DCE2336",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NPR",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:BA3F522E-B68F-4304-8303-59996EB469B8",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "AUD",
+      "internal_ledger_balance": "17000000000.000000000000000000",
+      "verified_external_balance": "17000000000.000000000000000000",
+      "verified_balance": "17000000000.000000000000000000",
+      "transferable_balance": "17000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9E5868D4-F6EF-4F4C-9FBC-5AC0A37EB98A",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MVR",
+      "internal_ledger_balance": "0E-18",
+      "verified_external_balance": "0E-18",
+      "verified_balance": "0E-18",
+      "transferable_balance": "0E-18",
+      "asset_classification": "UNVERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:EA91B8CD-B603-4768-9BB3-5BD4C1918EB5",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PGK",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:27200E95-AB25-4E86-9A15-5F31198B4C42",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MNT",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:2068AEDE-9900-4BEC-B5A7-5F471ACF8A6C",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "WST",
+      "internal_ledger_balance": "1000000000.000000000000000000",
+      "verified_external_balance": "1000000000.000000000000000000",
+      "verified_balance": "1000000000.000000000000000000",
+      "transferable_balance": "1000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:4F34A63D-12A5-4E7C-A090-64F1A9BE2467",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MAD",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:50953B8E-2D59-490F-9188-6529E328EFC5",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "AVAX",
+      "internal_ledger_balance": "5000000.000000000000000000",
+      "verified_external_balance": "5000000.000000000000000000",
+      "verified_balance": "5000000.000000000000000000",
+      "transferable_balance": "5000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:46F1F352-6E44-421B-93B3-668EAFB02F20",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "LSL",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:6BDD8B5A-A472-4446-9C7C-691094B5F40C",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ARS",
+      "internal_ledger_balance": "7000000000.000000000000000000",
+      "verified_external_balance": "7000000000.000000000000000000",
+      "verified_balance": "7000000000.000000000000000000",
+      "transferable_balance": "7000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:81883CFE-0768-4009-85F9-6A23852ABD85",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SEK",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:365327CA-1E76-4DF0-9D33-6C10A871F76B",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MYR",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:BE4637C6-5896-4606-9349-6D7BD7802B7E",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "USAT",
+      "internal_ledger_balance": "1000000000.000000000000000000",
+      "verified_external_balance": "1000000000.000000000000000000",
+      "verified_balance": "1000000000.000000000000000000",
+      "transferable_balance": "1000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D7024FFC-3D74-4BFB-A1A0-6EF047EC2F73",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BNB",
+      "internal_ledger_balance": "350000.000000000000000000",
+      "verified_external_balance": "350000.000000000000000000",
+      "verified_balance": "350000.000000000000000000",
+      "transferable_balance": "350000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:DFDEA4E9-213D-423D-830B-6FC9874D7C1A",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ETB",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D3D50A3E-D48B-44EB-B39E-71BB02579176",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "QAR",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3EB614CB-962D-4337-8B9E-7451C3962F2B",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-CHF",
+      "internal_ledger_balance": "275600000000.000000000000000000",
+      "verified_external_balance": "275600000000.000000000000000000",
+      "verified_balance": "275600000000.000000000000000000",
+      "transferable_balance": "275600000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:83D4158F-733B-46AE-9D60-74D7547FE892",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CDF",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D7A7270F-1DF0-468E-87C0-75DF6F70ABE9",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-USD",
+      "internal_ledger_balance": "511319722222.229980468750000000",
+      "verified_external_balance": "511319722222.229980468750000000",
+      "verified_balance": "511319722222.229980468750000000",
+      "transferable_balance": "511319722222.229980468750000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:8EC845EC-2D40-4668-9509-76402FB9BEEA",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NAD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:571E0CDF-E3B0-4C6A-8FB1-76E5176489AB",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BDT",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:582094BB-3C15-4C90-B276-7B1C99863032",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "GBP",
+      "internal_ledger_balance": "1339774335952.000000000000000000",
+      "verified_external_balance": "1339774335952.000000000000000000",
+      "verified_balance": "1339774335952.000000000000000000",
+      "transferable_balance": "1339774335952.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:041C64E7-DA56-43D7-A9DA-8096BF9DD9AB",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "XOF",
+      "internal_ledger_balance": "8000000000.000000000000000000",
+      "verified_external_balance": "8000000000.000000000000000000",
+      "verified_balance": "8000000000.000000000000000000",
+      "transferable_balance": "8000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:BB31EA89-882B-424F-9C2E-86FBA91F8AEE",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-NGN",
+      "internal_ledger_balance": "2500000000.000000000000000000",
+      "verified_external_balance": "2500000000.000000000000000000",
+      "verified_balance": "2500000000.000000000000000000",
+      "transferable_balance": "2500000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:AFD6AE47-0F7A-4546-B2EA-8738573EB5F0",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "LRD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D5E5D8B6-436E-4081-951D-877F01583820",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "RUB",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:6091DBCB-A2CF-4E5D-82CE-87F49A267A8A",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "DZD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:43407033-6279-497D-9963-8A49D27EF6C9",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "VND",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:673EFC6D-A16C-4CA8-B5A9-93A5DA17CB98",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BGN",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:79AA9391-D86D-4174-980F-9624AF64D3C9",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SCR",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:AE9456F6-0251-4C1B-8E6E-9AD92A0A9474",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-EUR",
+      "internal_ledger_balance": "915278750000.000000000000000000",
+      "verified_external_balance": "915278750000.000000000000000000",
+      "verified_balance": "915278750000.000000000000000000",
+      "transferable_balance": "915278750000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:43BDE10D-0CAB-4BF4-9C10-9B031D61BDDA",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "INR",
+      "internal_ledger_balance": "13000000000.000000000000000000",
+      "verified_external_balance": "13000000000.000000000000000000",
+      "verified_balance": "13000000000.000000000000000000",
+      "transferable_balance": "13000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:4ABE48B3-02B2-44A5-996D-9E5640E322EB",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MUR",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:86C0296E-185F-4F1B-9738-A08CFBF0DBB6",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-ZAR",
+      "internal_ledger_balance": "635623229172.229980468750000000",
+      "verified_external_balance": "635623229172.229980468750000000",
+      "verified_balance": "635623229172.229980468750000000",
+      "transferable_balance": "635623229172.229980468750000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:2DF379CC-DAEE-4E1E-AE27-A3102E754715",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ZMW",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:B225D347-9A80-4091-A294-A45A9AE0AAF8",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CLP",
+      "internal_ledger_balance": "7000000000.000000000000000000",
+      "verified_external_balance": "7000000000.000000000000000000",
+      "verified_balance": "7000000000.000000000000000000",
+      "transferable_balance": "7000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:41DFF8B5-7109-4FEB-93E9-A6543FB0D950",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "HUF",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:C5407AA9-92E1-4D70-A9AC-A78006C7090B",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "UAH",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:7A015037-B6D7-4EDC-AE80-B18130660CFA",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "COP",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3BF58280-3C90-4B5B-B80C-B222C5706831",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "GEL",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:7375C1C2-F5A1-4543-8CD6-B2850A2CF578",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KZT",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:996E2386-17AA-432F-A4B0-B3EE261AEB00",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "TZS",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:10EC6C4A-BA27-4108-AE3B-B4DB01D1A732",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-PHP",
+      "internal_ledger_balance": "390500000000.000000000000000000",
+      "verified_external_balance": "390500000000.000000000000000000",
+      "verified_balance": "390500000000.000000000000000000",
+      "transferable_balance": "390500000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:92F44D5A-35EE-4306-8841-B63CB5D7F4D8",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-CNY",
+      "internal_ledger_balance": "440000000000.000000000000000000",
+      "verified_external_balance": "440000000000.000000000000000000",
+      "verified_balance": "440000000000.000000000000000000",
+      "transferable_balance": "440000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:213CB01E-9673-45F8-B513-B920335625FC",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SGD",
+      "internal_ledger_balance": "21000000000.000000000000000000",
+      "verified_external_balance": "21000000000.000000000000000000",
+      "verified_balance": "21000000000.000000000000000000",
+      "transferable_balance": "21000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:247C5802-6343-4071-A1DB-BC534FA6B05A",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "HRK",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9FFB80D7-70AB-4D0C-A50F-BF024DD382AF",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "OMR",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:FB78597F-ED16-43BB-83D3-BFBE67FEEFF6",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "TOP",
+      "internal_ledger_balance": "1000000000.000000000000000000",
+      "verified_external_balance": "1000000000.000000000000000000",
+      "verified_balance": "1000000000.000000000000000000",
+      "transferable_balance": "1000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:626D2BEE-E698-4681-A351-C392114867FB",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "RSD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E4144BF3-5A93-47CB-B51C-C3D6ACCC318D",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "JPY",
+      "internal_ledger_balance": "111000000000.000000000000000000",
+      "verified_external_balance": "111000000000.000000000000000000",
+      "verified_balance": "111000000000.000000000000000000",
+      "transferable_balance": "111000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:237228C1-D4C0-4F76-BC20-C69A990782D4",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-HKD",
+      "internal_ledger_balance": "1601000000000.000000000000000000",
+      "verified_external_balance": "1601000000000.000000000000000000",
+      "verified_balance": "1601000000000.000000000000000000",
+      "transferable_balance": "1601000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:518B8376-EB8F-4184-BFDB-C6D16C779357",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "UGX",
+      "internal_ledger_balance": "150003000000000.000000000000000000",
+      "verified_external_balance": "150003000000000.000000000000000000",
+      "verified_balance": "150003000000000.000000000000000000",
+      "transferable_balance": "150003000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3AE4183C-7FF0-4BFF-8440-CA81412AFA96",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NZD",
+      "internal_ledger_balance": "9000000000.000000000000000000",
+      "verified_external_balance": "9000000000.000000000000000000",
+      "verified_balance": "9000000000.000000000000000000",
+      "transferable_balance": "9000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:10C4E2E2-3CB1-46E5-B68B-CAE1C0A256CE",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "SOL",
+      "internal_ledger_balance": "800000.000000000000000000",
+      "verified_external_balance": "800000.000000000000000000",
+      "verified_balance": "800000.000000000000000000",
+      "transferable_balance": "800000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:33F9A6AE-9F8A-4B7A-B4A7-CB27A35CCF09",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "ETH",
+      "internal_ledger_balance": "85000.000000000000000000",
+      "verified_external_balance": "85000.000000000000000000",
+      "verified_balance": "85000.000000000000000000",
+      "transferable_balance": "85000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:B06B2283-AD01-496A-98E0-CB3F83CBC5D3",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "RWF",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9807CD40-1D31-424A-AEAF-D1D193262A21",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "IDR",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:41E2D2BB-8751-4EAF-917D-D42579DA6913",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "AED",
+      "internal_ledger_balance": "65500000000.000000000000000000",
+      "verified_external_balance": "65500000000.000000000000000000",
+      "verified_balance": "65500000000.000000000000000000",
+      "transferable_balance": "65500000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:2986ED26-CDEF-434B-8DEA-D482A6A504AA",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "USDT",
+      "internal_ledger_balance": "407933445799.000000000000000000",
+      "verified_external_balance": "407933445799.000000000000000000",
+      "verified_balance": "407933445799.000000000000000000",
+      "transferable_balance": "407933445799.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E42B1D2C-E003-4945-B223-D52F8C2350BA",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-GHS",
+      "internal_ledger_balance": "120000000.000000000000000000",
+      "verified_external_balance": "120000000.000000000000000000",
+      "verified_balance": "120000000.000000000000000000",
+      "transferable_balance": "120000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:8D23E1BE-A1D9-41BD-8A10-D63FBBC5D654",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "MZN",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:F172F0CF-0785-4384-B30E-D757C094A067",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "VES",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:12F084B5-E3CD-435A-98DC-E0064AE1C972",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "EGP",
+      "internal_ledger_balance": "7000000000.000000000000000000",
+      "verified_external_balance": "7000000000.000000000000000000",
+      "verified_balance": "7000000000.000000000000000000",
+      "transferable_balance": "7000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:91A89FA9-C592-40F5-99FF-E3227140B135",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "HKD",
+      "internal_ledger_balance": "188500000000.000000000000000000",
+      "verified_external_balance": "188500000000.000000000000000000",
+      "verified_balance": "188500000000.000000000000000000",
+      "transferable_balance": "188500000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:6C2F7F08-4995-469E-8503-E3D22BB3964F",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "USDC",
+      "internal_ledger_balance": "18000000000.000000000000000000",
+      "verified_external_balance": "18000000000.000000000000000000",
+      "verified_balance": "18000000000.000000000000000000",
+      "transferable_balance": "18000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:E036A544-B6C9-48E6-ADB2-E4007FE05BAC",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BTC",
+      "internal_ledger_balance": "13500.000000000000000000",
+      "verified_external_balance": "13500.000000000000000000",
+      "verified_balance": "13500.000000000000000000",
+      "transferable_balance": "13500.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:B12E0B8B-66E3-40B0-B212-E432A3509784",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOK",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:CDC5A93B-E368-41F3-885F-EB798A47833E",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PKR",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:1228771C-BD97-4924-A90F-ED4781CE9645",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CZK",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:D9D8117A-1B1A-4CD1-8931-EF83F4D7CF58",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BWP",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:BC4590FC-ABB3-4214-8E91-F2D9F3FA4846",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KRW",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9EF3FDC8-56A6-406A-BF78-F35A2B0AACC9",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-GBP",
+      "internal_ledger_balance": "571418250000.000000000000000000",
+      "verified_external_balance": "571418250000.000000000000000000",
+      "verified_balance": "571418250000.000000000000000000",
+      "transferable_balance": "571418250000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:1C17CE6D-5C0B-4D79-8EF9-F5996949E476",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "CHF",
+      "internal_ledger_balance": "607000000000.000000000000000000",
+      "verified_external_balance": "607000000000.000000000000000000",
+      "verified_balance": "607000000000.000000000000000000",
+      "transferable_balance": "607000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9188E834-89FF-4BFE-A9F4-F5A2E280097B",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "PLN",
+      "internal_ledger_balance": "5000000000.000000000000000000",
+      "verified_external_balance": "5000000000.000000000000000000",
+      "verified_balance": "5000000000.000000000000000000",
+      "transferable_balance": "5000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:9DC5126A-9B8A-416E-BA00-F782F4DE952F",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "FJD",
+      "internal_ledger_balance": "2000000000.000000000000000000",
+      "verified_external_balance": "2000000000.000000000000000000",
+      "verified_balance": "2000000000.000000000000000000",
+      "transferable_balance": "2000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:3E8EDC5B-170D-44C3-9286-FBFBD4C4CC0C",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "TRY",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:C9796C2E-958C-4745-98C8-FC199BB0CE78",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "NOSTRO-AUD",
+      "internal_ledger_balance": "81100000000.000000000000000000",
+      "verified_external_balance": "81100000000.000000000000000000",
+      "verified_balance": "81100000000.000000000000000000",
+      "transferable_balance": "81100000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:4792CD2D-7CBA-40FB-8F19-FC94DF7B158B",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KWD",
+      "internal_ledger_balance": "6000000000.000000000000000000",
+      "verified_external_balance": "6000000000.000000000000000000",
+      "verified_balance": "6000000000.000000000000000000",
+      "transferable_balance": "6000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:FA570AF5-BC5F-4B35-9857-FCEE1FDAD9DB",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "JOD",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:A54F0933-BEBF-4B69-B573-FD18B25BFD4E",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "RON",
+      "internal_ledger_balance": "3000000000.000000000000000000",
+      "verified_external_balance": "3000000000.000000000000000000",
+      "verified_balance": "3000000000.000000000000000000",
+      "transferable_balance": "3000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:378EE4B9-5B2F-43DB-AB5C-FD58565DAE3C",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "XXX",
+      "internal_ledger_balance": "0E-18",
+      "verified_external_balance": "0E-18",
+      "verified_balance": "0E-18",
+      "transferable_balance": "0E-18",
+      "asset_classification": "UNVERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:79ACA3EB-CC86-4AAF-8391-FDB3CB1FE17E",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "DOT",
+      "internal_ledger_balance": "10000000.000000000000000000",
+      "verified_external_balance": "10000000.000000000000000000",
+      "verified_balance": "10000000.000000000000000000",
+      "transferable_balance": "10000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:FBADEA99-1CCF-43A5-BED1-FDB6B1B1A5B6",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "BHD",
+      "internal_ledger_balance": "4000000000.000000000000000000",
+      "verified_external_balance": "4000000000.000000000000000000",
+      "verified_balance": "4000000000.000000000000000000",
+      "transferable_balance": "4000000000.000000000000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "POR_ASSET_LINE",
+      "provenance": [
+        "por-line:5B81AADA-AA53-4843-8069-FEDA22F5DE07",
+        "POR-20261016-001:0fcf33f36e6ab53d9544d3e140d43e3d4ddcd51ce5d63c104de73a96c487721f"
+      ]
+    },
+    {
+      "asset_id": "KUSDV2",
+      "internal_ledger_balance": "500000000000",
+      "verified_external_balance": "500000000000",
+      "verified_balance": "500000000000",
+      "transferable_balance": "500000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "EVIDENCE_ENVELOPE",
+      "provenance": [
+        "envelope:b2ce64256300906286abb7132531c8bf51a2654bbf0fb1ee0d32bee3093c6441",
+        26216585
+      ]
+    },
+    {
+      "asset_id": "KSOVV2",
+      "internal_ledger_balance": "500000000000",
+      "verified_external_balance": "500000000000",
+      "verified_balance": "500000000000",
+      "transferable_balance": "500000000000",
+      "asset_classification": "VERIFIED",
+      "verification_method": "EVIDENCE_ENVELOPE",
+      "provenance": [
+        "envelope:260f536e8cd8120c91a66e10e485be3beacf173de6597e0add56d13f88d083cc",
+        26216615
+      ]
+    }
+  ],
+  "notes": [
+    "settlement.vault_attributions / dbo.VaultBalances not present \u2014 VAULT_ATTRIBUTION path skipped",
+    "KBTC: registered (VERIFIED_DEFINITION) \u2014 no balance evidence found; no verified balance written",
+    "KKUSD: registered (VERIFIED_DEFINITION) \u2014 no balance evidence found; no verified balance written"
+  ]
+}

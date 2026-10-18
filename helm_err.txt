@@ -1,0 +1,3 @@
+Error: execution error at (korenet-umbrella/charts/microsoftfabric-integration/templates/serviceaccount.yaml:8:42): serviceAccount.workloadIdentityClientId is required
+
+Use --debug flag to render out invalid YAML

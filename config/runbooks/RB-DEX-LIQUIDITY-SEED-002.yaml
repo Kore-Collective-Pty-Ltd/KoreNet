@@ -1,0 +1,123 @@
+runbookId: RB-DEX-LIQUIDITY-SEED-002
+version: "0.1.0"
+status: DRAFT
+title: Seed DEX liquidity - sovereign gold/token and fiat legs (10T gold+tokens, 5T USD, 5T EUR, 5T ZAR)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-002"
+
+contract:
+  movesMoney: true
+  createsNonZeroBalance: true
+  unlocksVault: true            # draws on Royal Dragon / reserve custody
+  raisesLimits: false
+  idempotent: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+  notes: >-
+    Owner-requested liquidity seeding (2026-10-17): 10T of gold and tokens,
+    plus 5T USD, 5T EUR and 5T ZAR legs, into the DEX estate. This runbook is
+    a DRAFT specification: the requested denominations do NOT map onto the
+    pools defined in RB-DEX-LIQUIDITY-SEED-001 (KUSDv2/ETH, KUSDv2/wKBTC).
+    No execution is possible until every leg below is resolved to a real,
+    verifiable asset - contract address, chain, decimals, custodian, backing
+    evidence - and the opening price of each pair is confirmed. Fail-closed
+    until assetMapping.complete == true.
+
+requiredParameters:
+  - executionIntentObject
+  - venue               # KORECHAIN_PRIVATE | ETHEREUM_UNIV2 (extendable)
+  - legs                # array of liquidity legs, each resolved per assetSpec
+  - liquiditySource     # verified custody funding each leg
+optionalParameters: [execute, dryRunOnly, minPriceBps, traderWhitelist]
+
+executionIntent:
+  runbookId: RB-DEX-LIQUIDITY-SEED-002
+  requestedAction: SEED_DEX_LIQUIDITY
+
+requestedLiquidity:
+  # Owner instruction 2026-10-17. Amounts are stated, NOT yet asset-bound.
+  goldAndTokens: "10T"    # denomination + token contract(s) TBD
+  usd: "5T"
+  eur: "5T"
+  zar: "5T"
+
+assetSpec:                     # every leg MUST resolve these before arming
+  requiredPerLeg:
+    - tokenContract            # ERC-20/KoreChain address, or off-chain vault id
+    - chainId                  # 1 | 7777 | off-ledger
+    - decimals
+    - custodian                # vault/bank holding the backing
+    - backingEvidence          # on-chain balance / attestation id
+    - pairAsset                # what the leg pairs against (KUSDv2/DC/…)
+    - openingPrice             # ratio confirmed by owner before seeding
+  candidateMappings:           # proposals only - owner confirms or amends
+    fiatLegs:
+      option_a_dc_denominations: >-
+        USD/EUR/ZAR legs carried as DC reserve denominations paired against
+        KUSDv2 (consistent with Block-07 equal-allocation model:
+        76,930,836,923,076.92 DC per liquidity allocation).
+      option_b_stablecoins: >-
+        USD->USDT/USDC on Ethereum, EUR->EURC or bank-token, ZAR->ZAR
+        stablecoin - requires deployed contracts + funded custody; none
+        currently exist in the estate for EUR/ZAR at this scale.
+    goldAndTokens:
+      option_a_paxg_xaut: >-
+        Allocated gold (PAXG 0x45804880De22913dAFE09f4980848ECE6EcbAf78 /
+        XAUT 0x68749665FF0D8d0Bb1c13822C42Dfc0ce2D7B5b9d2) on Ethereum -
+        requires custody funding evidence.
+      option_b_wrapped_sovereign: >-
+        KoreNet WrappedAsset representing vaulted sovereign gold -
+        requires mint authority + vault attestation, no such contract
+        deployed today.
+
+pairedWalletSigning:
+  lpAuthority: cosignatory multisig 0xA1773235fF53DED0192C5405CD7DC4E73f62ea27 (2-of-3, KoreChain)
+  owners:
+    - "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"   # monetary-layer admin
+    - "0xfded8728b1FD7518Be6E0945F14beF342C242721"   # owner cosign (verified on-chain)
+    - "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+  ownerReadiness: >-
+    Owner wallet 0xfded…2721 is already an owner of the LP multisig and of the
+    Ethereum KUSDv2 multisig 0xaF3e…cec5 - no contract changes required to sign.
+    Signing payloads needed per leg: token.approve(router/pair) and
+    addLiquidity multisig submissions.
+  kusdSource: economyFloat 0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70 (verified ~500T KUSDv2 on-chain)
+
+phases:
+  - id: ASSET_MAPPING
+    steps:
+      - Resolve every requestedLeg to assetSpec fields; attach custody evidence.
+      - Confirm pool topology (which pairs, which venue, public vs private).
+      - Confirm opening price per pair (ratio IS the price).
+  - id: PREFLIGHT
+    steps:
+      - PNR armed + approval envelope + execution intent.
+      - Verify backing on-chain / attested per leg. No unbacked wraps.
+  - id: SEED
+    steps:
+      - Per leg: approve + addLiquidity via multisig; verify reserves.
+  - id: EVIDENCE
+    steps:
+      - Record tx hashes, reserves, LP holder, opening prices; anchor evidence.
+
+refuses:
+  - Any leg without resolved contract/chain/decimals/custodian.
+  - Minting wrapped assets without 1:1 verifiable custody evidence.
+  - Public UniV2 pair creation without explicit public-tradability confirmation.
+  - Price deviation >10% from confirmed quote without re-confirmation.
+
+notThisRunbook:
+  - KUSDv2/ETH + KUSDv2/wKBTC seeding -> RB-DEX-LIQUIDITY-SEED-001.
+  - Dragon Vault BTC -> Kraken -> ETH -> RB-DV-BTC-KRAKEN-ETH-001.
+
+implementation:
+  executionPath: TBD - pending ASSET_MAPPING phase
+  setupScript: KoreNet.Blockchain/scripts/setup-dex-pools.js (existing pools only)
+  snapshot: KoreNet.Blockchain/scripts/liquidity-backing-snapshot.js
+
+errorRouting:
+  vault: korenet-vault-errors
+  infrastructure: korenet-infrastructure-errors

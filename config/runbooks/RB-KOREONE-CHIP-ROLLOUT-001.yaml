@@ -23,8 +23,8 @@ parametersSchema:
   additionalProperties: false
   required: [image, rollbackImage, migrationSha256, executionIntentObject]
   properties:
-    image: {type: string, pattern: '^korenetsacr\.azurecr\.io/koreone-chip@sha256:[0-9a-f]{64}$'}
-    rollbackImage: {type: string, pattern: '^korenetsacr\.azurecr\.io/koreone-chip@sha256:[0-9a-f]{64}$'}
+    image: {type: string, pattern: '^korenetsacr\.azurecr\.io/koreone-chip(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$'}
+    rollbackImage: {type: string, pattern: '^korenetsacr\.azurecr\.io/koreone-chip(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$'}
     migrationSha256:
       type: array
       minItems: 2

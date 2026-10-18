@@ -1,0 +1,38 @@
+{
+  "observedAtUtc": "2026-10-17T13:49:22.864025+00:00",
+  "correlationId": "d6e68ed4-fb7e-4aa8-96a3-28ca4cbd5b16",
+  "source": "Fresh standard HTTPS MCP initialize and read-only runbooks_listRegistered",
+  "entries": [
+    {
+      "runbookId": "RB-CSRB-DISBURSEMENT-001",
+      "registered": true,
+      "disabledForExecution": true,
+      "executable": true,
+      "requiredParams": [
+        "executionIntentObject"
+      ]
+    },
+    {
+      "runbookId": "RB-CSRB-INSTRUCTION-POSTING-001",
+      "registered": true,
+      "disabledForExecution": true,
+      "executable": true,
+      "requiredParams": [
+        "executionIntentObject",
+        "sourceCorrelationId"
+      ]
+    },
+    {
+      "runbookId": "RB-CSRB-PAIRED-WALLET-FUNDING-001",
+      "registered": true,
+      "disabledForExecution": true,
+      "executable": true,
+      "requiredParams": [
+        "executionIntentObject",
+        "sourceCorrelationId"
+      ]
+    }
+  ],
+  "poolSeedListed": false,
+  "executionSubmitted": false
+}

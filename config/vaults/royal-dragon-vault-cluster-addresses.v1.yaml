@@ -1,0 +1,95 @@
+# Royal Dragon Vault Cluster — Bound Custody Addresses v1
+# Provisioned 2026-10-17 (owner directive) to give the 13-vault declaration
+# real, verifiable on-chain custody addresses. FAIL_CLOSED pairing rules of
+# royal-dragon-vault-cluster.yaml apply.
+#
+# SECURITY MODEL — read before relying on these addresses:
+#   * Keys were generated hot-side and sealed into Azure Key Vault
+#     (koreconfigsa) as web3-encrypted keystores, passphrase = hex-decoded
+#     form of the matching *-lick-key secret (same convention as the
+#     cosignatory keystores). Sufficient for attestation binding and
+#     small-value custody.
+#   * If physical bunker/HSM key material for these vaults exists elsewhere,
+#     THOSE keys are authoritative — import their xpubs/addresses and mark
+#     this provisioned set SUPERSEDED. Do not run two parallel custody sets.
+#   * All addresses currently hold ZERO balance. Funding must come from
+#     verifiable sources (Kraken withdrawal, external cold wallet, or
+#     documented reserve conversion) — declared DC reserve values are NOT
+#     on-chain evidence.
+version: "1.0.0"
+pairingId: ROYAL-DRAGON-VAULT-CLUSTER-001
+manifestOf: royal-dragon-vault-cluster.yaml
+provisionedAt: "2026-10-17"
+provisionedBy: devin-cli (owner-instructed)
+keyVault: koreconfigsa
+keystoreConvention: "web3-encrypted JSON in <name>-evm; passphrase = hex-decode(<name>-evm-lick-key)"
+
+vaults:
+  - vault_id: ROYAL-DRAGON-VAULT-I
+    mandate: Liquidity (t0_liquidity)
+    evm: "0x62B6A807f04b8f9494Cd2529c9E6362dFEAC6Dda"
+    keyRefs: [dragon-vault-i-evm, dragon-vault-i-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-II
+    mandate: Settlement (cross_kingdom_settlement)
+    evm: "0x3e34F8fAE506218B459B696Db4DE31fd6dba011D"
+    keyRefs: [dragon-vault-ii-evm, dragon-vault-ii-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-III
+    mandate: ZNCD (zero_coupon_collateral)
+    evm: "0x977D6Ce3597785D5a177C64e314b8178d5a55E55"
+    keyRefs: [dragon-vault-iii-evm, dragon-vault-iii-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-IV
+    mandate: Corporate (ecosystem_ncd)
+    evm: "0x25Eb0B8281f1D5A412AdA76838BAdE7958Af02C8"
+    keyRefs: [dragon-vault-iv-evm, dragon-vault-iv-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-V
+    mandate: Sovereign Banks (correspondent_ncd)
+    evm: "0x6ad8748d2b61e06798CC2FCAD81e9ca1D4959352"
+    keyRefs: [dragon-vault-v-evm, dragon-vault-v-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-VI
+    mandate: Bonds (surety_promissory)
+    evm: "0x89ea61E3f0CCd9D36134D4142cF7bA19FF0D4630"
+    keyRefs: [dragon-vault-vi-evm, dragon-vault-vi-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-VII
+    mandate: Bunker BTC (cold_btc_store)
+    evm: "0xE02beD62a4cE7C22695C09f42a83e67377119f82"
+    btc: "1KXotF9TEK6LPpza5hDptBrc6Nh8Be1f3R"          # P2PKH, compressed key
+    keyRefs: [dragon-vault-vii-evm, dragon-vault-vii-evm-lick-key, dragon-vault-vii-btc-key]
+    declaredReserve: "809,798.2834 BTC — DECLARED, not on-chain until funded"
+  - vault_id: ROYAL-DRAGON-VAULT-VIII
+    mandate: Bunker ETH (smart_contract_anchor)
+    evm: "0x03Dd457E8697CF633a11DA786835bdA0Cd424dbA"
+    keyRefs: [dragon-vault-viii-evm, dragon-vault-viii-evm-lick-key]
+    declaredReserve: "21,980,239.12 ETH — DECLARED, not on-chain until funded"
+  - vault_id: ROYAL-DRAGON-VAULT-IX
+    mandate: Bunker Stable (stablecoin_rails)
+    evm: "0x402Eb865AdF30CE7D752E8f31099416CF358662E"
+    keyRefs: [dragon-vault-ix-evm, dragon-vault-ix-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-X
+    mandate: Escrow (kingdom_escrow)
+    evm: "0x29d1cE1C01Fa2c1614c9Ff98352572eA0c749830"
+    keyRefs: [dragon-vault-x-evm, dragon-vault-x-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-XI
+    mandate: Insurance (collateral_wrap)
+    evm: "0x846Fea0e0A8832fF2D5199c51437B35D7f8cda16"
+    keyRefs: [dragon-vault-xi-evm, dragon-vault-xi-evm-lick-key]
+  - vault_id: ROYAL-DRAGON-VAULT-XII
+    mandate: Proof / Attestation (por_lick_anchor)
+    evm: "0x5500D76A0e79F02fb3f4E5eEF40e627eEf59DEA0"
+    keyRefs: [dragon-vault-xii-evm, dragon-vault-xii-evm-lick-key]
+    non_callable: true
+  - vault_id: ROYAL-DRAGON-VAULT-XIII
+    mandate: Contingency (crown_gated_buffer)
+    evm: "0x0B50565156636fC9465f3efF303a8cA0018a94af"
+    keyRefs: [dragon-vault-xiii-evm, dragon-vault-xiii-evm-lick-key]
+    crown_gated: true
+
+usage:
+  wethBackingPath: >-
+    VAULT-VIII (0x03Dd…4dbA) is the canonical source for DEX wETH backing:
+    fund it on Ethereum mainnet, then transfer 10 ETH to the working custody
+    wallet 0x276FD46d8E0684471b1d21C80E8208C72a4C7Df3 per
+    artifacts/dex-seed/SIGNING-SEQUENCE.md step A1.
+  btcPath: >-
+    VAULT-VII BTC address 1KXotF9TEK6LPpza5hDptBrc6Nh8Be1f3R is the
+    source-side binding RB-DV-BTC-KRAKEN-ETH-001 lacked. UTXOs appear once
+    funded; ceremony signs from dragon-vault-vii-btc-key.

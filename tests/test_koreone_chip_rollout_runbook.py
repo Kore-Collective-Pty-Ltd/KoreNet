@@ -5,6 +5,7 @@ from __future__ import annotations
 import copy
 import importlib
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -305,6 +306,28 @@ def test_schema_only_prepares_both_tables_without_image_change(modules, controll
     assert result["deploymentApplied"] is False
     assert connection.tables == set(sql.EXPECTED_COLUMNS)
     assert not state["patches"]
+
+
+@pytest.mark.parametrize("field", ["image", "rollbackImage"])
+def test_digest_pinned_tagged_images_preserve_read_only_preflight(modules, controlled, field):
+    _, runbook = modules
+    state, connection = controlled
+    original = IMAGE if field == "image" else ROLLBACK
+    tagged = original.replace("@sha256:", ":rectify-20261016@sha256:")
+    spec = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-KOREONE-CHIP-ROLLOUT-001.yaml").read_text()
+    )
+    assert re.fullmatch(spec["parametersSchema"]["properties"][field]["pattern"], tagged)
+    if field == "rollbackImage":
+        state["image"] = tagged
+    code, result = runbook.run(
+        parameters(modules, **{field: tagged}),
+        ROOT,
+        "corr",
+        connect=lambda: (connection, None),
+    )
+    assert code == 0 and result["mode"] == "READ_ONLY_PREFLIGHT"
+    assert state["patches"] == []
 
 
 def test_full_rollout_checks_sql_and_changes_image_only(modules, controlled):

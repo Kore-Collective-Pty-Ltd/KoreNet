@@ -17,7 +17,8 @@ CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 NAMESPACE = "default"
 DEPLOYMENT = "koreone-chip"
 IMAGE_PATTERN = re.compile(
-    r"^korenetsacr\.azurecr\.io/koreone-chip@sha256:[0-9a-f]{64}$"
+    r"^korenetsacr\.azurecr\.io/koreone-chip"
+    r"(?::[A-Za-z0-9_][A-Za-z0-9_.-]{0,127})?@sha256:[0-9a-f]{64}$"
 )
 
 
