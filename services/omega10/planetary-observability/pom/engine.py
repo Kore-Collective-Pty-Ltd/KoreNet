@@ -94,8 +94,10 @@ def _weight_for(
         return settings.default_capacity_weight
     if not profile.active:
         return 0.0
-    return profile.capacity_weight if profile.capacity_weight > 0.0 else (
-        settings.default_capacity_weight
+    return (
+        profile.capacity_weight
+        if profile.capacity_weight > 0.0
+        else (settings.default_capacity_weight)
     )
 
 
