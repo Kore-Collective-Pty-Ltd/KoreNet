@@ -42,6 +42,8 @@ service:
   type: ClusterIP
   rpcPort: 8332
   p2pPort: 8333
+# Sized for the dedicated bitcoincore pool (Standard_D16s_v3: 16 CPU / 64Gi).
+# Pool carries node label workload=bitcoin (set 2026-10-18 via ARM nodepool labels).
 resources:
   limits:
     cpu: 16000m
