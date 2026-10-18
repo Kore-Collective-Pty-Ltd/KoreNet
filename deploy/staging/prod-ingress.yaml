@@ -1551,9 +1551,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: enabled
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"cert-manager.io/cluster-issuer":"letsencrypt-prod","meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"creationTimestamp":"2026-04-16T14:44:44Z","generation":3,"labels":{"app.kubernetes.io/managed-by":"Helm"},"name":"cardportal","namespace":"default","resourceVersion":"653984328","uid":"aae0d639-2f2c-45ef-b5f2-9b5003eaacb2"},"spec":{"ingressClassName":"nginx","rules":[{"host":"cardportal.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"cardportal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["cardportal.korenet.cloud"],"secretName":"korenet-api-wildcard-tls"}]},"status":{"loadBalancer":{"ingress":[{"ip":"172.191.98.135"}]}}}
@@ -2472,9 +2473,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: disabled
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"korenet.cloud/zero-trust":"disabled","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/configuration-snippet":"modsecurity off;\nmore_set_headers \"Strict-Transport-Security: max-age=63072000; includeSubDomains; preload\";\nmore_set_headers \"X-Frame-Options: SAMEORIGIN\";\nmore_set_headers \"X-Content-Type-Options: nosniff\";\nmore_set_headers \"Referrer-Policy: strict-origin-when-cross-origin\";\nmore_set_headers \"X-XSS-Protection: 1; mode=block\";\n","nginx.ingress.kubernetes.io/enable-http2":"true","nginx.ingress.kubernetes.io/enable-modsecurity":"false","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/proxy-body-size":"50m","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"labels":{"korenet.cloud/ingress-tier":"portal-open"},"name":"customer-portal","namespace":"default"},"spec":{"ingressClassName":"nginx","rules":[{"host":"portal.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"customer-portal","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["portal.korenet.cloud"],"secretName":"wildcardcloudcert-fullchain"}]}}
@@ -6229,9 +6231,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: portal-m365
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"meta.helm.sh/release-name":"korenet","meta.helm.sh/release-namespace":"default","nginx.ingress.kubernetes.io/backend-protocol":"HTTP","nginx.ingress.kubernetes.io/enable-http2":"true","nginx.ingress.kubernetes.io/force-ssl-redirect":"true","nginx.ingress.kubernetes.io/rewrite-target":"/$2","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"creationTimestamp":"2026-04-22T02:43:33Z","generation":3,"labels":{"app.kubernetes.io/instance":"korenet","app.kubernetes.io/managed-by":"Helm","app.kubernetes.io/name":"admin-portal","app.kubernetes.io/version":"7.7.7","helm.sh/chart":"admin-portal-7.7.7"},"name":"korenet-admin-portal","namespace":"default","resourceVersion":"651695508","uid":"85094d6b-1556-4f25-bed8-6c99cc85f94c"},"spec":{"ingressClassName":"nginx","rules":[{"host":"adminportal.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"korenet-admin-portal","port":{"number":80}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["adminportal.korenet.cloud"],"secretName":"korenet-api-wildcard-tls"}]},"status":{"loadBalancer":{"ingress":[{"ip":"172.191.98.135"}]}}}
@@ -20243,9 +20246,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: enabled
       kubernetes.io/ingress.class: nginx
       meta.helm.sh/release-name: korenet
@@ -20419,9 +20423,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: enabled
       meta.helm.sh/release-name: korenet
       meta.helm.sh/release-namespace: default
@@ -22874,9 +22879,10 @@ items:
   kind: Ingress
   metadata:
     annotations:
-      charset: utf-8 always; add_header X-Content-Type-Options nosniff always; add_header
-        X-Frame-Options SAMEORIGIN always; add_header Referrer-Policy strict-origin-when-cross-origin
-        always;
+      nginx.ingress.kubernetes.io/configuration-snippet: |
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
       korenet.cloud/zero-trust: enabled
       kubectl.kubernetes.io/last-applied-configuration: |
         {"apiVersion":"networking.k8s.io/v1","kind":"Ingress","metadata":{"annotations":{"cert-manager.io/cluster-issuer":"letsencrypt-prod","nginx.ingress.kubernetes.io/ssl-redirect":"true"},"creationTimestamp":"2026-04-16T14:45:10Z","generation":2,"name":"verification-portal","namespace":"default","resourceVersion":"651694593","uid":"b0d624d8-fc44-4cbb-9253-2bab30b576d6"},"spec":{"ingressClassName":"nginx","rules":[{"host":"verification-portal.korenet.cloud","http":{"paths":[{"backend":{"service":{"name":"verification-portal","port":{"number":8080}}},"path":"/","pathType":"Prefix"}]}}],"tls":[{"hosts":["verification-portal.korenet.cloud"],"secretName":"korenet-api-wildcard-tls"}]},"status":{"loadBalancer":{"ingress":[{"ip":"172.191.98.135"}]}}}
