@@ -860,5 +860,97 @@ def main():
     print(f"  reconcile: txns lacking attestation={rq.fetchval()}")
 
 
+def broadcast_attestations() -> int:
+    """Publish every posting_attestation/demand to korenet-attestation-events.
+
+    Each row becomes one Service Bus message with a deterministic messageId
+    (the attestation Id) so replays dedupe; LICK signature and record hash
+    are embedded in the body. Fails closed if the bus or credential is
+    unavailable.
+    """
+    from azure.identity import DefaultAzureCredential
+    from azure.servicebus import ServiceBusClient, ServiceBusMessage
+
+    fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN") or (
+        "korenet-servicebus.servicebus.windows.net"
+    )
+    topic = os.environ.get("ATTESTATION_TOPIC", "korenet-attestation-events")
+
+    conn = pyodbc_connect(resolve_sql_connection_string())
+    cur = conn.cursor()
+    cur.execute(
+        "SELECT a.Id, a.TransactionId, a.BankCode, a.BankName, a.Status, "
+        "a.IssuerType, a.IssuerId, a.IssuerName, a.Statement, a.SlaDeadline, "
+        "a.RespondedAt, a.RecordHash, a.LickSignature, a.BankSignature, "
+        "t.KoreId, t.Uetr, t.AmountMinorUnits, t.Currency, t.RailType "
+        "FROM ledger_finality.posting_attestations a "
+        "LEFT JOIN ledger_finality.transactions t ON t.Id = a.TransactionId"
+    )
+    cols = [c[0] for c in cur.description]
+    rows = [
+        dict(zip(cols, [str(v) if v is not None else None for v in r])) for r in cur
+    ]
+    conn.close()
+    print(f"  broadcast: {len(rows)} attestation/demand rows to publish")
+
+    cred = DefaultAzureCredential()
+    sent = 0
+    with ServiceBusClient(fqdn, credential=cred) as client:
+        sender = client.get_topic_sender(topic)
+        with sender:
+            batch = sender.create_message_batch()
+            for r in rows:
+                body = {
+                    "type": "posting_attestation.emitted",
+                    "attestationId": r["Id"],
+                    "transactionId": r["TransactionId"],
+                    "koreId": r["KoreId"],
+                    "uetr": r["Uetr"],
+                    "bankCode": r["BankCode"],
+                    "bankName": r["BankName"],
+                    "status": int(r["Status"]),
+                    "kind": (
+                        "ATTESTATION" if r["Status"] == str(ATT_CONFIRMED) else "DEMAND"
+                    ),
+                    "issuer": {
+                        "id": r["IssuerId"],
+                        "name": r["IssuerName"],
+                        "type": r["IssuerType"],
+                    },
+                    "statement": r["Statement"],
+                    "amountMinorUnits": r["AmountMinorUnits"],
+                    "currency": r["Currency"],
+                    "railType": r["RailType"],
+                    "slaDeadline": r["SlaDeadline"],
+                    "respondedAt": r["RespondedAt"],
+                    "recordHash": r["RecordHash"],
+                    "lickSignature": r["LickSignature"],
+                    "bankSignature": r["BankSignature"],
+                    "correlationId": CORRELATION_ID,
+                    "emittedAt": NOW.isoformat() + "Z",
+                }
+                msg = ServiceBusMessage(
+                    json.dumps(body),
+                    message_id=r["Id"],
+                    subject="posting_attestation.emitted",
+                    correlation_id=CORRELATION_ID,
+                )
+                try:
+                    batch.add_message(msg)
+                except ValueError:
+                    sender.send_messages(batch)
+                    sent += len(batch)
+                    print(f"  ...broadcast {sent}/{len(rows)}", flush=True)
+                    batch = sender.create_message_batch()
+                    batch.add_message(msg)
+            if len(batch):
+                sender.send_messages(batch)
+                sent += len(batch)
+    print(f"  BROADCAST: {sent} messages -> {topic} ({fqdn})")
+    return 0
+
+
 if __name__ == "__main__":
+    if "--broadcast" in sys.argv:
+        sys.exit(broadcast_attestations())
     main()
