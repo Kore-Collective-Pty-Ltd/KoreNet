@@ -1,5 +1,5 @@
 runbookId: RB-DEX-LIQUIDITY-SEED-001
-version: "2.2.0"
+version: "2.3.0"
 status: EXECUTED
 title: Seed DEX liquidity - KoreChain private AMM + Ethereum (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
@@ -8,6 +8,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001"
 supersedes: RB-DEX-LIQUIDITY-SEED-001 v1.0.0
 
 changelog:
+  v2.3.0:
+    - "IDEAL depth EXECUTED 2026-10-19 under owner confirmation, option C
+      (50M/50M per chain). KC: mintM1 50M KUSDv2 (772136bc..), KSOVv2
+      CONTROLLER grant/mint 50M/revoke (c1595ec2/0cc54b40/ee4e0a44..),
+      ops approve x2 + addLiquidity (b25a544f..). ETH: mintM1 50M
+      (6d71ee0a.. block 26223135), KSOVv2 mint 50M (d9170452.. block
+      26223228 - first attempt dropped on stale-nonce collision with
+      mintM1; resent at nonce 51), approvals df9a8df1/33807f4e..,
+      addLiquidity de82ff75... Both pairs now 50,250,000 / 50,250,000,
+      quote 0.996999. KSOVv2 supply 750K -> 50.75M per chain (+6667%);
+      KUSDv2 KC supply 5,000,021,160,250,000 / ETH 10,060,750,000.
+      POL-20261019-005 anchored korechain-8d1639144a7102b9 (local hash
+      chain, externallyAnchored=false). ULL LIQSEED_EXECUTED_IDEAL_DEPTH
+      corr 4fa62294-574a-4691-863f-13f8bed0e06c."
   v2.2.0:
     - "ETH leg EXECUTED 2026-10-18 under owner confirmation, Route B:
       ML-ETH 0xb28c..01D3 adjustM0Reserves -> 30Q (aa194e66..), mintM1 250k
