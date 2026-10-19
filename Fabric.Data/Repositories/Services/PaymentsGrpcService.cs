@@ -228,7 +228,7 @@ TRANSACTION DETAILS
       KORENETVXXX
       KoreNet Financial Services
 
-:56A: Intermediary Institution  
+:56A: Intermediary Institution
       {request.SwiftBic}
       {request.BankName}
 
