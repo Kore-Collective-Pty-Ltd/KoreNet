@@ -417,6 +417,8 @@ const STANDARD_BANK_OPERATIONAL_TREASURY_H2H_INTRACOMPANY_LIQUIDITY_RUNBOOK_ID =
   'RB-STANDARD-BANK-OP-TREASURY-H2H-INTRACOMPANY-LIQUIDITY-6030000000-20260603';
 const STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID =
   'RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001';
+const STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_RUNBOOK_ID =
+  'RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR9500000-001';
 const INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID = 'RB-INGRESS-WAVE1-PARALLEL30-2026-06-02';
 const KCM_HOST_SWAP_RUNBOOK_ID = 'RB-KCM-HOST-SWAP-001';
 const ADMIN_CONTROLCENTRE_DEPLOY_RUNBOOK_ID = 'RB-ADMIN-CONTROLCENTRE-DEPLOY-001';
@@ -1171,6 +1173,43 @@ function dispatchStandardBankIntrabankBwMaidenRunbook(
     REPO_ROOT,
     'Scripts',
     'execute_standard_bank_intrabank_bw_maiden_zar7777777_001.py'
+  );
+
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      REPO_ROOT,
+      KORENET_SOVEREIGN_EVIDENCE_DIR: path.join(REPO_ROOT, 'deployments', 'sovereign_evidence'),
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      FOURONE7_DISPATCH_CHANNEL: 'STANDARD_BANK_H2H',
+    },
+  });
+
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-8000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchStandardBankIntrabankBwMaidenZar9500000Runbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(
+    REPO_ROOT,
+    'Scripts',
+    'execute_standard_bank_intrabank_bw_maiden_zar9500000_001.py'
   );
 
   assertHandlerPresent(scriptPath, runbookId);
@@ -5024,6 +5063,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     ),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
+  },
+  {
+    runbookId: STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_RUNBOOK_ID,
+    title: 'Standard Bank Intra-bank Book Transfer — BW Maiden ZAR 9,500,000.00 (live H2H pain.001)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(
+      'RUNBOOK_DISABLE_STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_001',
+      false
+    ),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['executionIntentObject', 'valueDate'],
+    optionalParams: ['transfers', 'sourceAccount', 'feeBearer', 'dryRun', 'skipDispatch', 'waitForAcks', 'ackTimeoutSeconds', 'pollIntervalSeconds'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Owner-directed T+0 payment. Bound to Scripts/execute_standard_bank_intrabank_bw_maiden_zar9500000_001.py. Single-leg live H2H pain.001 (PaymentType INTRA) from Standard Bank treasury (STANDBANK_ZAR_CORRIDOR, hash-locked *****8796) to BW Maiden Signature account (hash-locked *******5279). Amount byte-bound to ZAR 9,500,000.00 in the committed plan; raw accounts supplied only at execution and SHA-256 verified. Dry-run validates the plan only; live dispatch additionally requires STANDARD_BANK_ISO20022_LIVE=1 plus KoreNet.API Iso20022Live + H2H credentials — fail-closed at both layers. Outcome is authoritative only via pain.002/pacs.002.',
   },
   {
     runbookId: INGRESS_WAVE1_PARALLEL30_RUNBOOK_ID,
@@ -13103,6 +13165,38 @@ function createMcpServer(): McpServer {
         });
         throw new Error(
           `[RUNBOOK] ${STANDARD_BANK_INTRABANK_BW_MAIDEN_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`
+        );
+      }
+    } else if (runbookId === STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_RUNBOOK_ID) {
+      const dispatched = dispatchStandardBankIntrabankBwMaidenZar9500000Runbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(
+          STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_RUNBOOK_ID,
+          dispatched
+        ),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${STANDARD_BANK_INTRABANK_BW_MAIDEN_ZAR9500000_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review script stderr/stdout and evidence artifacts.`
         );
       }
