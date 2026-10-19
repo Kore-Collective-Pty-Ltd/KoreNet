@@ -53,8 +53,9 @@
     <Compile Include="Repositories/Dashboard/IEscalationEventRepository.cs" />
     <Compile Include="Repositories/Dashboard/TransactionCaseRepository.cs" />
     <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
-    <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
-    <!-- Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- Repositories/Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
+    <!-- Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
+    <!-- Program.cs, Endpoints/*, Extensions/*: the service host -> compiled by Fabric.Host -->
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
