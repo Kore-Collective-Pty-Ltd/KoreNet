@@ -63,8 +63,12 @@ STORAGE_TIB_KNOWN = {
 }
 STORAGE_TIB_BY_TIER = {"tier1": 4, "tier2": 2, "tier3": 1}
 
+# Rightsized 2026-10-19: the 4.5CPU/9Gi request shape left 82 of ~190
+# universal-core-mesh pods permanently Pending — westus2's universal-core
+# nodes carry ~250 allocatable vCPU total and regional quota is exhausted.
+# Measured usage across all running core pods is <500m CPU / <2Gi.
 CORE_POD_RESOURCES = {
-    "requests": {"cpu": "4.5", "memory": "9Gi"},
+    "requests": {"cpu": "1", "memory": "2Gi"},
     "limits": {"cpu": "8", "memory": "16Gi"},
 }
 VALIDATOR_POD_RESOURCES = {
