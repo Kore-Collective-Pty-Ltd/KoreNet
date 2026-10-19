@@ -496,6 +496,7 @@ const OMEGAFINAL_PRODUCT_FABRIC_CONSUMERS_ROLLOUT_RUNBOOK_ID =
   'RB-OMEGAFINAL-PRODUCT-FABRIC-CONSUMERS-ROLLOUT-001';
 const TREASURY_MIRROR_IMAGE_BUILD_RUNBOOK_ID = 'RB-TREASURY-MIRROR-IMAGE-BUILD-001';
 const TREASURY_MIRROR_ROLLOUT_RUNBOOK_ID = 'RB-TREASURY-MIRROR-ROLLOUT-001';
+const RESERVE_ATTESTATION_RUNBOOK_ID = 'RB-RESERVE-ATTESTATION-001';
 const KOREORACLE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREORACLE-IMAGE-BUILD-001';
 const KOREVAULTS_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREVAULTS-IMAGE-BUILD-001';
 const KOREVAULTS_ROLLOUT_RUNBOOK_ID = 'RB-KOREVAULTS-ROLLOUT-001';
@@ -7806,6 +7807,27 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: false,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Applies only the reviewed TOS ConfigMap, rolls three immutable digests, verifies Kubernetes health and the read-only mirror contract, and restores prior resources on failure.',
+  },
+  {
+    runbookId: RESERVE_ATTESTATION_RUNBOOK_ID,
+    title: 'Reserve Attestation Registry Registration',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_RESERVE_ATTESTATION', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_reserve_attestation_001.py',
+    requiredParams: ['attestationSetSha256', 'jobManifestSha256', 'executionIntentObject'],
+    optionalParams: ['rpcUrl', 'execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-RESERVE-ATTESTATION-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Applies a hash-bound Job in korechain-mainnet that grants ATTESTOR_ROLE to the monetary admin and registers the hash-bound reserve-attestation set on ReserveAttestationRegistry 0xdD83..., then re-verifies every attestation Active and totalActiveValueUsd6 by eth_call. movesMoney:false — chain registry mutation only; each entry carries a disclosed evidence basis (VERIFIED_ON_CHAIN / VERIFIED_TX / DECLARED*).',
   },
   {
     runbookId: KOREORACLE_IMAGE_BUILD_RUNBOOK_ID,
