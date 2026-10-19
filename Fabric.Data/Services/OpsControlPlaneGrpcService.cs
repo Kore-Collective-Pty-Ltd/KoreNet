@@ -23,7 +23,6 @@ namespace Fabric.Data.Services
     /// Per KoreNet Ops Control Plane specification.
     /// Provides operations for Sentinel state machine, SLA engine, approvals, and monitoring.
     /// </summary>
-    [AllowAnonymous]
     public class OpsControlPlaneGrpcService : OpsControlPlaneService.OpsControlPlaneServiceBase
     {
         private readonly ILogger<OpsControlPlaneGrpcService> _logger;
