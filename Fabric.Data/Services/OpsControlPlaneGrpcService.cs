@@ -2060,7 +2060,7 @@ namespace Fabric.Data.Services
 
         #region Helper Methods
 
-        private static bool IsValidTransition(string? fromState, string toState)
+        private bool IsValidTransition(string? fromState, string toState)
         {
             if (string.IsNullOrEmpty(fromState))
             {

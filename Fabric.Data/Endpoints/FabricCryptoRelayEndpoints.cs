@@ -27,12 +27,14 @@ public static class FabricCryptoRelayEndpoints
 
     public static IEndpointRouteBuilder MapFabricCryptoRelayEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapPost("/api/bitcoin/send", SendBitcoinAsync);
-        app.MapPost("/api/ethereum/send", SendEthereumAsync);
-        app.MapPost("/api/stablecoin/usdt/send", SendStablecoinAsync);
-        app.MapPost("/api/stablecoin/usdc/send", ctx => SendStablecoinAsync(ctx, "USDC"));
+        // Cast to Delegate so the returned IResult is written to the response; the RequestDelegate
+        // overload discards it and every call would return an empty 200.
+        app.MapPost("/api/bitcoin/send", (Delegate)SendBitcoinAsync);
+        app.MapPost("/api/ethereum/send", (Delegate)SendEthereumAsync);
+        app.MapPost("/api/stablecoin/usdt/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDT")));
+        app.MapPost("/api/stablecoin/usdc/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDC")));
         app.MapGet("/api/blockchain/withdrawal-status/{txId}", GetWithdrawalStatusAsync);
-        app.MapGet("/api/blockchain/readiness", GetRelayReadinessAsync);
+        app.MapGet("/api/blockchain/readiness", (Delegate)GetRelayReadinessAsync);
         return app;
     }
 
