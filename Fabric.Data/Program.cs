@@ -3,6 +3,8 @@ using Fabric.Data;
 using Fabric.Data.Data;
 using Fabric.Data.Endpoints;
 using Fabric.Data.Services;
+using Common.Fabric.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +33,16 @@ builder.Services.Configure<Common.Fabric.Auth.JwtValidationOptions>(builder.Conf
 
 builder.Services.AddCommonFabric(builder.Configuration);
 builder.Services.AddFabricData(builder.Configuration);
+
+// Deny by default: every endpoint needs a valid KoreNet JWT unless explicitly marked
+// anonymous (health/metrics probes only). Startup fails closed if no signing secret is set.
+builder.Services.AddKoreNetJwtAuthentication(builder.Configuration);
+builder.Services.AddAuthorization(options =>
+{
+    options.FallbackPolicy = new AuthorizationPolicyBuilder()
+        .RequireAuthenticatedUser()
+        .Build();
+});
 
 builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
@@ -115,6 +127,8 @@ catch (Exception ex)
 }
 
 app.UseRouting();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
@@ -126,7 +140,7 @@ app.MapGrpcReflectionService();
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
 logger.LogInformation("Fabric.Data startup: build=7.7.9, mapping=Vault+Payments+CardOps+OpsControlPlane");
 
-app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.");
+app.MapGet("/", () => "Communication with gRPC endpoints must be made through a gRPC client.").AllowAnonymous();
 
 // Enhanced health endpoints for production monitoring
 app.MapGet("/health", () => Results.Ok(new {
@@ -134,7 +148,7 @@ app.MapGet("/health", () => Results.Ok(new {
     service = "Fabric.Data",
     version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
-}));
+})).AllowAnonymous();
 
 app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory httpClientFactory) =>
 {
@@ -227,23 +241,23 @@ app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory
             timestamp = DateTime.UtcNow.ToString("o")
         }, statusCode: 503);
     }
-});
+}).AllowAnonymous();
 
 app.MapGet("/health/live", () => Results.Ok(new {
     status = "alive",
     service = "Fabric.Data",
     version = "7.7.7",
     timestamp = DateTime.UtcNow.ToString("o")
-}));
+})).AllowAnonymous();
 
 // Metrics endpoint for Prometheus scraping
 app.MapGet("/metrics", () => Results.Ok(new {
     service = "Fabric.Data",
     version = "7.7.7",
     uptime = Environment.TickCount64 / 1000,
-    grpcServicesCount = 5,
+    grpcServicesCount = 4,
     timestamp = DateTime.UtcNow.ToString("o")
-}));
+})).AllowAnonymous();
 
 // Cross-integration endpoint for Sentinel monitoring
 app.MapGet("/api/fabric/status", () => Results.Ok(new {
@@ -254,7 +268,6 @@ app.MapGet("/api/fabric/status", () => Results.Ok(new {
         vault = "active",
         payments = "active",
         cardOperations = "active",
-        database = "active",
         opsControlPlane = "active"
     },
     crossIntegration = new {
