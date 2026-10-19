@@ -155,6 +155,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-CBE-ESWATINI-EDGE-MSSQL-BOOTSTRAP-001': 'Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py',
   'RB-PREGENESIS-READINESS-ROLLOUT-001': 'Scripts/rb_pregenesis_readiness_rollout_001.py',
   'RB-PROLOGIS-TENANT-PROVISION-001': 'Scripts/rb_prologis_tenant_provision_001.py',
+  'RB-RESERVE-ATTESTATION-001': 'Scripts/rb_reserve_attestation_001.py',
   'RB-RESTORE-VAULT-ARRAY-NOTNULL': 'Scripts/rb_restore_vault_array_notnull.py',
   'RB-RTGS-PRIVATE-EGRESS-001': 'Scripts/rb_rtgs_private_egress_001.py',
   'RB-RUNBOOK-EXECUTOR-GRAPH-IDENTITY-001': 'Scripts/rb_runbook_executor_graph_identity_001.py',
