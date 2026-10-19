@@ -23,6 +23,12 @@ changelog:
     - "Still gated outside this execution: funded fiat nostro transfers,
       wKUSDv2 physical move to external venue custody (cosign sig),
       live_trading_enabled flip (separate owner decision)."
+    - "Post-execution attestation POL-20261019-004 NONZERO-LIQUIDITY
+      (hash 951b0dcf24abb95d.., anchor korechain-2268b01d611a7480,
+      local hash chain - not externally anchored). Captures KC KUSDv2
+      supply 5,000,021,110,250,000 (incl +110M venue float mints),
+      both pairs 250k/250k, ETH supplies KUSDv2 10,000,750,000 /
+      KSOVv2 750,000."
   v1.1.0:
     - "MINIMAL variant EXECUTED 2026-10-18 under owner confirmation.
       EXCHANGE: exchange.liquidity_allocations 250k KUSDV2 + 250k KSOVV2
