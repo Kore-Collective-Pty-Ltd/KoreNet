@@ -198,6 +198,12 @@ def dispatch_live(
             "STANDARD_BANK_ISO20022_LIVE=1 required for live H2H dispatch (fail-closed)."
         )
 
+    # Repo-root helpers live beside Scripts/ in the executor image; the script
+    # itself runs from <root>/Scripts, so make the root importable.
+    repo_root = Path(os.getenv("REPO_ROOT", Path(__file__).resolve().parents[1]))
+    if str(repo_root) not in sys.path:
+        sys.path.insert(0, str(repo_root))
+
     from execute_fnb_dossantos_300k_zar_system_ledger_deposit_production import (  # noqa: WPS433
         API_V1,
         api_post,
