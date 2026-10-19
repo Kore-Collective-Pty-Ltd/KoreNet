@@ -76,6 +76,8 @@ Copy-RepoPath "deployments/sovereign_evidence/standard_bank_operational_treasury
 Copy-RepoPath "deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json"
 Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json"
 Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_plan.json"
+Copy-RepoPath "deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_registration_request.json"
 Copy-RepoPath "deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json"
 Copy-RepoPath "deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json"
 Copy-RepoPath "deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json"
@@ -567,8 +569,21 @@ Copy-RepoPath "Infrastructure/helm/KoreNet-umbrella" -Recurse
 # is case-insensitive, so the tar would still pack the original spelling.
 $stagedUmbrella = Join-Path $StageRoot "Infrastructure/helm/KoreNet-umbrella"
 if (Test-Path $stagedUmbrella) {
-    Rename-Item $stagedUmbrella "korenet-umbrella-stagetmp"
-    Rename-Item (Join-Path $StageRoot "Infrastructure/helm/korenet-umbrella-stagetmp") "korenet-umbrella"
+    Get-ChildItem -Path $stagedUmbrella -Recurse -Force |
+        ForEach-Object { $_.Attributes = $_.Attributes -band (-bnot [IO.FileAttributes]::ReadOnly) }
+    $stagetmp = Join-Path $StageRoot "Infrastructure/helm/korenet-umbrella-stagetmp"
+    for ($attempt = 0; $attempt -lt 5; $attempt++) {
+        try {
+            if (Test-Path $stagedUmbrella) {
+                Rename-Item $stagedUmbrella "korenet-umbrella-stagetmp" -ErrorAction Stop
+            }
+            Rename-Item $stagetmp "korenet-umbrella" -ErrorAction Stop
+            break
+        } catch {
+            if ($attempt -eq 4) { throw }
+            Start-Sleep -Milliseconds 750
+        }
+    }
 }
 
 # The five previously known-not-in-image script handlers are staged via
