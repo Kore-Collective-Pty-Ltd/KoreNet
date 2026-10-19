@@ -53,6 +53,7 @@ ETH_TOKENS = {
     "KSOVv2": "0x5b61f82e9d8495dd33957D449746780348e3F50b",
 }
 ETH_PAIR = "0xF655502509fEC2D7D15bf7a361F990A037850a28"
+ETH_PUBLIC_PAIR = "0x4b98ba85a12db04aed507ad0172d8bd2b2d6a2f5"
 ETH_COSIGN = "0xA17772be51a9dBcF83BA48C0ba8f60b1d61ea27e"
 
 SIGNER_WALLETS = {
@@ -155,6 +156,14 @@ def read_chains():
         "tokenBalances": {n: balance_of(ETH_RPC, t, ETH_PAIR, 6)
                           for n, t in ETH_TOKENS.items()},
         "lpSupply": total_supply(ETH_RPC, ETH_PAIR, 18)}
+    # Public UniV2 pair (canonical factory 0x5C69..aA6f, created 2026-10-19)
+    # KUSDv2/KSOVv2 10M/10M - indexable by DEX aggregators; reserves read
+    # via getReserves() (uint112,uint112,uint32).
+    ev["ethereum"]["publicPair"] = {
+        "pair": ETH_PUBLIC_PAIR, "codeBytes": code_size(ETH_RPC, ETH_PUBLIC_PAIR),
+        "tokenBalances": {n: balance_of(ETH_RPC, t, ETH_PUBLIC_PAIR, 6)
+                          for n, t in ETH_TOKENS.items()},
+        "lpSupply": total_supply(ETH_RPC, ETH_PUBLIC_PAIR, 18)}
     ev["ethereum"]["cosignBalance"] = balance_of(
         ETH_RPC, ETH_TOKENS["KUSDv2"], ETH_COSIGN, 6)
     for tag, w in SIGNER_WALLETS.items():
@@ -183,9 +192,11 @@ def main():
     kc = ev["korechain"]
     et = ev["ethereum"]
     kc_liq = sum(p["kusdAtPair"] for p in kc["pairs"].values())
-    et_liq = sum(et["pair"]["tokenBalances"].values())
+    et_liq = (sum(et["pair"]["tokenBalances"].values())
+              + sum(et["publicPair"]["tokenBalances"].values()))
     all_lp_zero = (all(p["lpSupply"] == 0 for p in kc["pairs"].values())
-                   and et["pair"]["lpSupply"] == 0)
+                   and et["pair"]["lpSupply"] == 0
+                   and et["publicPair"]["lpSupply"] == 0)
     verdict = ("ZERO-DEX-LIQUIDITY" if kc_liq == 0 and et_liq == 0
                and all_lp_zero else "NONZERO-LIQUIDITY")
     print(f"VERDICT {verdict} kc_pair_kusd={kc_liq} eth_pair={et_liq}")

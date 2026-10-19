@@ -1,5 +1,5 @@
 runbookId: RB-DEX-LIQUIDITY-SEED-001
-version: "2.3.0"
+version: "2.4.0"
 status: EXECUTED
 title: Seed DEX liquidity - KoreChain private AMM + Ethereum (monetary-layer bridged)
 authors: Devin x Ailie (ALIE liquidity intelligence)
@@ -8,6 +8,20 @@ confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-DEX-LIQUIDITY-SEED-001"
 supersedes: RB-DEX-LIQUIDITY-SEED-001 v1.0.0
 
 changelog:
+  v2.4.0:
+    - "PUBLIC UniV2 pair EXECUTED 2026-10-19 under owner confirmation
+      (10M/10M): canonical UniswapV2Factory createPair f7d6e5e1.. (block
+      26226219) -> pair 0x4b98ba85a12db04aed507ad0172d8bd2b2d6a2f5;
+      SHR grant to pair 0236ed25..; mintM1 10M 70c03a4f.., KSOVv2 mint
+      10M 5808324a.., transfers 4ec4608c/bfe9b8d1.., pair.mint
+      7d42b576.. Reserves 10M KUSDv2 / 10M KSOVv2, LP 1e13 to ops
+      (1000 min-lock burned). Canonical UniV2 surface - indexable by
+      Dexscreener/CoinGecko-class aggregators. NOTE: KSOVv2 recipient
+      gating (SOVEREIGN_HOLDER_ROLE) means KSOV buys remain
+      institution-gated; price is publicly readable regardless.
+      POL-20261019-007 anchored korechain-3c496d852ca0ae8a; POL script
+      updated to include publicPair surface. ULL + audit
+      corr 6f3e651a-4376-4d77-8582-b708ccbe37d0."
   v2.3.0:
     - "IDEAL depth EXECUTED 2026-10-19 under owner confirmation, option C
       (50M/50M per chain). KC: mintM1 50M KUSDv2 (772136bc..), KSOVv2
