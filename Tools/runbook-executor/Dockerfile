@@ -570,6 +570,10 @@ COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
 # RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1 handler - fail-closed; live ops
 # still require exact confirmation phrase + dryRun=false inside the script.
 COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+# RB-TRUELAYER-PAYMENT-INITIATE-001 handler — dryRun defaults TRUE; the live leg
+# re-verifies the confirmation phrase, the kill-switch env, and the gate-issued
+# executionIntentObject.authorizationReference/approvedBy before signing.
+COPY Scripts/rb_truelayer_payment_initiate_001.py ./Scripts/rb_truelayer_payment_initiate_001.py
 # sovereign-liquidity-production-deploy-v1 handler + its phase scripts and the
 # KoreChain deployment manifests it wires the address registry from.
 COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py
