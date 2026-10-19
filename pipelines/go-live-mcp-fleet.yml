@@ -384,26 +384,58 @@ stages:
                   mcp-foundry-toolkit.korenet.cloud
                 )
 
+                # Two legs: (1) external TLS boundary — 200 for non-mTLS paths or the
+                # nginx mTLS rejection proves auth-tls-verify-client enforcement;
+                # (2) in-cluster readiness via the service — the authoritative
+                # health signal under the mTLS ingress posture.
                 PASSED=0
                 FAILED=0
                 for HOST in "${MCP_HOSTS[@]}"; do
-                  for ENDPOINT in /healthz /readyz; do
-                    CODE="$(curl -s -o /dev/null -w '%{http_code}' \
-                      --connect-timeout 10 --max-time 30 \
-                      "https://${HOST}${ENDPOINT}" || echo "000")"
-                    if [ "${CODE}" = "200" ]; then
-                      echo "OK  ${HOST}${ENDPOINT} -> ${CODE}"
-                      PASSED=$((PASSED + 1))
-                    else
-                      echo "FAIL ${HOST}${ENDPOINT} -> ${CODE}"
-                      echo "##vso[task.logissue type=warning]${HOST}${ENDPOINT} returned ${CODE}"
-                      FAILED=$((FAILED + 1))
-                    fi
-                  done
+                  BODY="$(curl -s --connect-timeout 10 --max-time 30 \
+                    "https://${HOST}/healthz" || echo "CURLFAIL")"
+                  if echo "${BODY}" | grep -q "No required SSL certificate was sent"; then
+                    echo "OK  ${HOST}/healthz -> mTLS boundary enforced"
+                    PASSED=$((PASSED + 1))
+                  elif echo "${BODY}" | grep -qiv "error\|bad request" && [ -n "${BODY}" ]; then
+                    echo "OK  ${HOST}/healthz -> responded"
+                    PASSED=$((PASSED + 1))
+                  else
+                    echo "FAIL ${HOST}/healthz -> unexpected response"
+                    echo "##vso[task.logissue type=warning]${HOST} boundary probe unexpected"
+                    FAILED=$((FAILED + 1))
+                  fi
+                done
+
+                CLUSTER="${{ parameters.clusterTarget }}"
+                if ! command -v kubelogin >/dev/null 2>&1; then
+                  curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                  unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                fi
+                az aks get-credentials -g "$(RESOURCE_GROUP)" -n "${CLUSTER}" --overwrite-existing
+                kubelogin convert-kubeconfig -l azurecli
+                NS="$(MCP_NAMESPACE)"
+
+                NOTREADY=0
+                for HOST in "${MCP_HOSTS[@]}"; do
+                  DEP="${HOST%%.korenet.cloud}"
+                  READY="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.status.readyReplicas}' 2>/dev/null || echo "0")"
+                  DESIRED="$(kubectl get deployment "${DEP}" -n "${NS}" -o jsonpath='{.spec.replicas}' 2>/dev/null || echo "0")"
+                  if [ -n "${READY}" ] && [ "${READY}" != "0" ] && [ "${READY}" = "${DESIRED}" ]; then
+                    echo "OK  ${NS}/${DEP} ready ${READY}/${DESIRED}"
+                    PASSED=$((PASSED + 1))
+                  else
+                    echo "FAIL ${NS}/${DEP} ready ${READY:-missing}/${DESIRED:-?}"
+                    NOTREADY=$((NOTREADY + 1))
+                    FAILED=$((FAILED + 1))
+                  fi
                 done
 
                 echo ""
                 echo "Health check summary: ${PASSED} passed, ${FAILED} failed"
+                if [ "${NOTREADY}" -gt 0 ]; then
+                  echo "##vso[task.logissue type=error]${NOTREADY} MCP deployment(s) not Ready in-cluster"
+                  exit 1
+                fi
                 if [ "${FAILED}" -gt 0 ]; then
-                  echo "##vso[task.logissue type=warning]${FAILED} MCP health probe(s) failed"
+                  echo "##vso[task.logissue type=warning]${FAILED} MCP probe(s) failed"
                 fi
