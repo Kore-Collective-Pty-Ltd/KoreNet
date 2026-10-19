@@ -2,6 +2,7 @@ using Common.Fabric.Messaging;
 using Fabric.Data;
 using Fabric.Data.Data;
 using Fabric.Data.Endpoints;
+using Fabric.Data.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
@@ -118,7 +119,7 @@ app.UseRouting();
 app.MapGrpcService<VaultGrpcService>();
 app.MapGrpcService<PaymentsGrpcService>();
 app.MapGrpcService<CardOperationsGrpcService>();
-app.MapGrpcService<DatabaseGrpcService>();
+// DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
 app.MapGrpcService<OpsControlPlaneGrpcService>();
 app.MapGrpcReflectionService();
 
@@ -204,7 +205,7 @@ app.MapGet("/health/ready", async (IServiceProvider services, IHttpClientFactory
                 version = "7.7.7",
                 database = "connected",
                 cryptoRelay = cryptoChecks,
-                grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "DatabaseGrpcService", "OpsControlPlaneGrpcService" },
+                grpcServices = new[] { "VaultGrpcService", "PaymentsGrpcService", "CardOperationsGrpcService", "OpsControlPlaneGrpcService" },
                 timestamp = DateTime.UtcNow.ToString("o")
             });
         }
