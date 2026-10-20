@@ -9,7 +9,9 @@ zeroTrust:
 # (AADSTS7000232), never reaching WorkloadIdentityCredential.
 workloadIdentity:
   enabled: true
-  clientId: ba42ea46-b325-423a-81c2-86312933808a
+  # Must equal the azure.workload.identity/client-id annotated on the pod's
+  # ServiceAccount (korenet-deploy -> f0970959-...) — the federated identity.
+  clientId: f0970959-e173-4e07-b8df-b48e2bf21460
 # Live SWIFT GPI tracker for RailSync (SwiftGpiExternalTracker). When disabled or
 # secret missing, tracker returns NOT_CONFIGURED — no simulated ACSC.
 swiftGpi:
