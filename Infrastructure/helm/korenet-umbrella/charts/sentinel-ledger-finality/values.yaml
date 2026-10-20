@@ -440,8 +440,7 @@ env:
         key: storage-connection-string
 livenessProbe: {}
 readinessProbe:
-  httpGet:
-    path: /healthz
+  tcpSocket:
     port: http
   initialDelaySeconds: 10
   periodSeconds: 5
