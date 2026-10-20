@@ -22,7 +22,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
     private readonly ILogger<AlieConfigRegistryService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IAlieConfigValidationService _validationService;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
     private readonly ConcurrentDictionary<string, List<AlieConfigVersion>> _configStore = new();
     private readonly SemaphoreSlim _stateLoadGate = new(1, 1);
     private static readonly object _registryLock = new();
@@ -40,7 +40,7 @@ public class AlieConfigRegistryService : IAlieConfigRegistryService
         _logger = logger;
         _auditTrail = auditTrail;
         _validationService = validationService;
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     public async Task<AlieConfigVersion> RegisterConfigAsync(

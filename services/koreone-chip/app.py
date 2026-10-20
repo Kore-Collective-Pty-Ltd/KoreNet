@@ -23,6 +23,8 @@ from __future__ import annotations
 import os
 import sys
 import uuid
+import asyncio
+from contextlib import asynccontextmanager
 from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -41,7 +43,32 @@ VERSION = "1.0.0"
 SERVICE = "koreone-chip"
 TERMINATE_RUNBOOK = "RB-CHIP-TERMINATE-001"
 
-app = FastAPI(title="KoreOne Chip", version=VERSION)
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    stop = asyncio.Event()
+
+    async def replay():
+        while not stop.is_set():
+            try:
+                await asyncio.to_thread(_chips.flush)
+            except Exception as exc:
+                emit_error("infrastructure", "SYNC_REPLAY_FAILED", type(exc).__name__,
+                           correlation_id=str(uuid.uuid4()))
+            try:
+                await asyncio.wait_for(stop.wait(), timeout=5)
+            except asyncio.TimeoutError:
+                continue
+
+    worker = asyncio.create_task(replay())
+    try:
+        yield
+    finally:
+        stop.set()
+        await worker
+        _publisher.close()
+
+
+app = FastAPI(title="KoreOne Chip", version=VERSION, lifespan=lifespan)
 
 _store = EventStore()
 _publisher = EventPublisher()
@@ -87,9 +114,20 @@ def healthz() -> Dict[str, str]:
 
 @app.get("/readyz")
 def readyz() -> Dict[str, Any]:
+    if os.getenv("KORECHIP_REQUIRE_SYNC", "false") == "true" and (
+        not _publisher.configured or not _store._sql_dsn
+    ):
+        emit_error("infrastructure", "SYNC_NOT_CONFIGURED", "Durable chip synchronization is not configured",
+                   correlation_id="readiness")
+        raise HTTPException(status_code=503, detail="Durable chip synchronization is not configured")
+    if os.getenv("KORECHIP_REQUIRE_SYNC", "false") == "true" and any(
+        _store.pending(topic, limit=1) for topic in _publisher.topics
+    ):
+        raise HTTPException(status_code=503, detail="Chip synchronization deliveries are pending")
     return {"status": "ready", "service": SERVICE, "executionMode": "propose-only",
             "attestationMode": _signer.mode, "attestationAlgorithm": _signer.algorithm,
-            "tokenizationMode": tokenization_key_mode(), "runbooks": [TERMINATE_RUNBOOK]}
+            "tokenizationMode": tokenization_key_mode(), "runbooks": [TERMINATE_RUNBOOK],
+            "syncTransport": "SERVICE_BUS" if _publisher.configured else "UNCONFIGURED"}
 
 
 # ================================================================= models
@@ -191,6 +229,12 @@ def get_chip(chip_id: str):
 def chip_audit(chip_id: str):
     _chip_or_404(chip_id)
     return {"chipId": chip_id, "events": _chips.audit_trail(chip_id)}
+
+
+@app.get("/api/v1/chips/{chip_id}/sync")
+def chip_sync(chip_id: str):
+    _chip_or_404(chip_id)
+    return {"chipId": chip_id, **_chips.sync_status(chip_id)}
 
 
 def _apply(chip_id: str, cid: str, mutate) -> Dict[str, Any]:

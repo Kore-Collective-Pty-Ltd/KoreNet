@@ -1,5 +1,75 @@
 # Inward Webhook Deployment Proposal
 
+## Lane 7 SQL Server Candidate (Not Deployed)
+
+Persistence now uses `ici.store.SqlServerStore` and `pyodbc==5.2.0`.
+The service image installs Microsoft ODBC Driver 18 on Debian 12; the driver
+and migration are packaged, but migrations are never run at application startup.
+No real evidence, payments or bank traffic were submitted by this change.
+
+Configuration mappings:
+
+| Previous | SQL Server candidate |
+|---|---|
+| `ICI_PG_CONNECTION_STRING` | `ICI_SQL_CONNECTION_STRING` |
+| `KORENET_PG_CONNECTION_STRING` fallback | `KORENET_SQL_CONNECTION_STRING` fallback |
+| `ICI_PG_TIMEOUT_S` | `ICI_SQL_TIMEOUT_S` (positive seconds, default 15) |
+| No tenant binding | `ICI_TENANT_ID` (required UUID for durable persistence) |
+| Implicit in-memory fallback | `ICI_ALLOW_IN_MEMORY=true` (development only) |
+
+Provide an approved connection-string reference with
+`Driver={ODBC Driver 18 for SQL Server};Encrypt=yes;TrustServerCertificate=no`
+and the approved database/authentication settings. This change creates no secret,
+identity, SQL permission or deployment reference outside this service directory.
+Old PostgreSQL variables are ignored, never reinterpreted as ODBC strings.
+
+Static migration: `db/migrations/001_inward_evidence_sqlserver.sql`.
+It uses guarded table creation, rerunnable triggers, one transaction and
+`XACT_ABORT`; use a GO-aware operator tool with stop-on-error (e.g. sqlcmd `-b`).
+Existing incompatible table shapes fail rather than being modified implicitly.
+Only this service's evidence tables and append-only audit are created. The
+existing `kore_control.autonomy_latch` is an external prerequisite and is not
+created, armed or changed here. The confirmation write retains its latch check.
+
+Keys are tenant scoped; statement entries have a composite tenant/header foreign
+key. `UPDLOCK,HOLDLOCK` reads plus unique constraints serialize duplicate keys;
+matching fingerprints append duplicate audit records, while changed-content
+replays roll back. Statement headers, lines and audit commit together. No UPDATE,
+DELETE, MERGE, payment-state mutation or automatic database retry is used.
+Money/source dates remain strings (no SQL decimal conversion or rounding), raw
+payload hashes are checked when payloads are present, and unknown/null outcomes
+are not converted to credit confirmation. Fingerprints exclude only capture time
+so identical redelivery can be recognized without modifying the original record.
+
+Before release, operators must verify the target database, Driver 18/TLS and
+approved identity, schema application and second-run behavior, latch compatibility,
+least-privilege SELECT/INSERT grants, concurrent duplicate/replay behavior,
+rollback after a failed line/audit write, and an approved data-transfer/reconciliation
+plan for historical PostgreSQL evidence. No historical data was transferred.
+Use a separate tenant-bound instance/channel for each tenant; this does not add
+per-request tenant authentication, RLS or timestamp/nonce webhook replay protection.
+Existing unauthenticated evidence reads remain a partner-release blocker.
+Image build and live SQL Server execution are unverified.
+
+Offline verification (2026-10-11, Python 3.13): run from this service directory
+with `ICI_ALLOW_IN_MEMORY=true` for endpoint tests and no production credentials.
+
+```powershell
+python -m pytest -c pytest.ini --confcutdir=tests tests/test_service.py -k "sql or persistence_error" -q
+python -m pytest -c pytest.ini --confcutdir=tests tests -q
+```
+
+Focused persistence tests: 13 passed. Full service tests: 129 passed, 2 failed.
+The failures are the existing `test_capture_telemetry_excludes_bank_details`
+bank.api cases (signed/unsigned): their expected metadata omits the existing
+messageType/channel/entryCount fields. That telemetry code and those expectations
+were not changed by this migration. No unrelated repair was made.
+The fake driver verifies SQL parameter counts, tenant predicates, transaction
+rollback/close, exact money/null/UNKNOWN values, and replay outcomes. The static
+migration test checks structure only; it does not prove SQL Server compilation
+or concurrent locking. Editor diagnostics report no errors in modified production
+Python files and an unresolved pytest import in the editor's selected environment.
+
 Status: HANDLER_REGISTERED_IN_LOCAL_SOURCE; EXECUTOR_RELEASE_PENDING.
 Owner approved adding the scoped handler in this conversation. No image build,
 executor deployment, ingestor deployment or payment execution was performed here.

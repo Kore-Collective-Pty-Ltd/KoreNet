@@ -159,6 +159,13 @@ jobs:
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: actions/checkout@v4
       - name: Compute tag
         id: tag
@@ -291,7 +298,7 @@ jobs:
           # The runner's system interpreter is PEP 668 externally managed, so pip refuses to install into it.
           python3 -m venv "${RUNNER_TEMP}/fnb-integration-report-venv"
           REPORT_PYTHON="${RUNNER_TEMP}/fnb-integration-report-venv/bin/python"
-          "$REPORT_PYTHON" -m pip install --quiet psycopg2-binary
+          "$REPORT_PYTHON" -m pip install --quiet pyodbc
           mkdir -p .artifacts
           "$REPORT_PYTHON" Scripts/fnb_integration_report.py --out .artifacts/fnb-integration-report.json
           "$REPORT_PYTHON" Scripts/fnb_integration_report.py --markdown

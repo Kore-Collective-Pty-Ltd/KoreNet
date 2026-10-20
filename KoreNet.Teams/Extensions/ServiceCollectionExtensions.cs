@@ -94,13 +94,12 @@ public static class ServiceCollectionExtensions
         => configuration.GetConnectionString("FabricDb")
             ?? configuration.GetConnectionString("FabricSqlDb")
             ?? configuration["KORENET_SQL_CONNECTION_STRING"]
-            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
-            ?? configuration["FABRIC_DB_CONNECTION_STRING"]
-            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"];
+
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
     {
-        services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.AddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
         services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
         if (persistenceConfigured)
@@ -130,7 +129,7 @@ public static class ServiceCollectionExtensions
     {
         var connection = ApprovalConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
-            throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
+            throw new InvalidOperationException("Teams approval persistence requires a configured Azure SQL connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
         options.UseKoreDb(connection, configuration);
     }

@@ -781,24 +781,55 @@ class LedgerEventStore:
 
     _KEY_FIELDS = ("uetr", "correlation_id", "payment_id", "instruction_id", "settlement_id", "external_reference")
 
-    def __init__(self, writer: Optional[Callable[[LedgerEvent], bool]] = None, max_events: int = 200_000):
+    def __init__(self, writer: Optional[Callable[[LedgerEvent], bool]] = None, max_events: int = 200_000, reader=None):
         self._lock = threading.RLock()
         self._events: Dict[str, LedgerEvent] = {}
         self._index: Dict[Tuple[str, str], List[str]] = {}
         self._by_ref: Dict[Tuple[str, str, str], str] = {}
         self._balances: Dict[Tuple[str, str, str], Tuple[str, Optional[str]]] = {}
         self._writer = writer
+        self._reader = reader
         self._max = max_events
 
     @property
     def persistence(self) -> str:
         return "MSSQL" if self._writer else "MEMORY_ONLY"
 
+    @property
+    def durable_reader_configured(self) -> bool:
+        return self._reader is not None
+
+    def _duplicate(self, event: LedgerEvent, original: LedgerEvent) -> IngestResult:
+        identity = ("ledger_event_id", "payload_hash", "tenant_id", "source_system", "source_id",
+                    "evidence_type", "event_type", "source_authority_level", "claimed_authority_level",
+                    "institution_id", "uetr", "instruction_id", "payment_id", "settlement_id",
+                    "external_reference", "account_id", "ledger_id", "ledger_type", "currency", "asset",
+                    "debit_credit_indicator")
+        if any(getattr(event, field) != getattr(original, field) for field in identity):
+            raise RuntimeError("Ledger event identity reused with conflicting evidence")
+        for field in ("amount", "balance_before", "balance_after", "available_balance", "booked_balance"):
+            current = getattr(event, field)
+            stored = getattr(original, field)
+            if current is None or stored is None:
+                if current != stored:
+                    raise RuntimeError("Ledger event identity reused with conflicting financial values")
+            elif Decimal(current) != Decimal(stored):
+                raise RuntimeError("Ledger event identity reused with conflicting financial values")
+        return IngestResult(False, True, original)
+
     def ingest(self, event: LedgerEvent) -> IngestResult:
+        tenant = getattr(self._reader, "tenant_id", None)
+        if tenant is not None and event.tenant_id != tenant:
+            raise ValueError("Ledger evidence tenant does not match configured SQL storage")
         with self._lock:
             if event.ledger_event_id in self._events:
-                return IngestResult(False, True, self._events[event.ledger_event_id])
+                return self._duplicate(event, self._events[event.ledger_event_id])
             if self._writer is not None and not self._writer(event):
+                if self._reader is not None:
+                    original = self.get(event.ledger_event_id)
+                    if original is None:
+                        raise RuntimeError("SQL duplicate ledger evidence could not be recovered")
+                    return self._duplicate(event, original)
                 return IngestResult(False, True, event)
             conflict = None
             if event.evidence_reference:
@@ -836,6 +867,8 @@ class LedgerEventStore:
         }
 
     def related(self, **keys: Optional[str]) -> List[LedgerEvent]:
+        if self._reader is not None:
+            return self._reader(**keys)
         with self._lock:
             ids: List[str] = []
             seen = set()
@@ -849,6 +882,11 @@ class LedgerEventStore:
             return [self._events[i] for i in ids]
 
     def get(self, event_id: str) -> Optional[LedgerEvent]:
+        if self._reader is not None:
+            events = self._reader(ledger_event_id=event_id)
+            if len(events) > 1:
+                raise RuntimeError("Persisted ledger event identity is not unique")
+            return events[0] if events else None
         return self._events.get(event_id)
 
     def __len__(self) -> int:
@@ -859,7 +897,8 @@ class LedgerEventStore:
         for e in self._events.values():
             n = AuthorityLevel(e.source_authority_level).name
             by_level[n] = by_level.get(n, 0) + 1
-        return {"events": len(self._events), "persistence": self.persistence, "byAuthority": by_level}
+        return {"events": len(self._events), "persistence": self.persistence, "byAuthority": by_level,
+            "readThrough": self.durable_reader_configured, "countScope": "PROCESS_CACHE"}
 
 
 def lineage(event: LedgerEvent, registry: SourceRegistry) -> Dict[str, Any]:

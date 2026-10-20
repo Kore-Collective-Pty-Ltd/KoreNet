@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Bootstrap env for Pappas $1B GFO-36: KV secrets, beneficiary SSI, LICK, PG."""
+"""Bootstrap env for Pappas $1B GFO-36: KV secrets, beneficiary SSI, LICK, SQL."""
 from __future__ import annotations
 
 import json
@@ -8,6 +8,13 @@ import subprocess
 import sys
 from pathlib import Path
 from typing import Dict, Optional
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 PREP_PARAMS = (
@@ -21,10 +28,10 @@ AZ_CLI = os.environ.get(
 )
 
 KV_MAP = {
-    "KORENET_PG_CONNECTION_STRING": (
-        "pg-connection-string",
-        "KORENET-PG-CONNECTION-STRING",
-        "ADO-PG-CONNECTION-STRING",
+    "KORENET_SQL_CONNECTION_STRING": (
+        "sql-connection-string",
+        "KORENET-SQL-CONNECTION-STRING",
+        "ADO-SQL-CONNECTION-STRING",
     ),
     "MORGAN_STANLEY_CLIENT_ID": (
         "MORGAN-STANLEY-CLIENT-ID",
@@ -88,22 +95,23 @@ def _az_secret(vault: str, name: str) -> Optional[str]:
     return None
 
 
-def _pg_connection_usable(value: str) -> bool:
+def _sql_connection_usable(value: str) -> bool:
     v = value.strip()
-    if len(v) < 80:
+    if len(v) < 20:
         return False
     lower = v.lower()
     return (
-        "host=" in lower
-        or "server=" in lower
-        or v.startswith("postgresql://")
-        or v.startswith("postgres://")
+        "server=" in lower
+        or "data source=" in lower
+        or "host=" in lower
+        or lower.startswith("driver=")
+        or lower.startswith("dsn=")
     )
 
 
 def _load_kv(env_key: str, names: tuple[str, ...]) -> Optional[str]:
     existing = os.environ.get(env_key, "").strip()
-    if existing and (env_key != "KORENET_PG_CONNECTION_STRING" or _pg_connection_usable(existing)):
+    if existing and (env_key != "KORENET_SQL_CONNECTION_STRING" or _sql_connection_usable(existing)):
         return existing
     for name in names:
         val = _az_secret(VAULT, name)
@@ -169,27 +177,20 @@ def _arm_sovereign_mtls() -> None:
     os.environ.setdefault("MORGAN_STANLEY_MTLS_REQUIRED", "1")
 
 
-def _rewrite_pg_host_for_cluster() -> None:
-    """Optional: route PG via in-cluster proxy only when explicitly requested."""
+def _rewrite_sql_host_for_cluster() -> None:
+    """Optional: route SQL via in-cluster proxy only when explicitly requested."""
     if not os.environ.get("KUBERNETES_SERVICE_HOST", "").strip():
         return
-    cluster_host = os.environ.get("KORENET_PG_CLUSTER_HOST", "").strip()
+    cluster_host = os.environ.get("KORENET_SQL_CLUSTER_HOST", "").strip()
     if not cluster_host:
         return
-    pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if not pg:
+    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    if not conn:
         return
-    public_host = "korenetprog.postgres.database.azure.com"
-    if public_host in pg:
-        pg = pg.replace(public_host, cluster_host)
-    lower = pg.lower()
-    if "pgbouncer" in lower and "ssl mode=require" in lower.replace("_", " "):
-        pg = (
-            pg.replace("SSL Mode=Require;", "SSL Mode=Disable;")
-            .replace("SSL Mode=require;", "SSL Mode=disable;")
-            .replace("sslmode=require", "sslmode=disable")
-        )
-    os.environ["KORENET_PG_CONNECTION_STRING"] = pg
+    public_host = "korenet-sql-san-prod.database.windows.net"
+    if public_host in conn:
+        conn = conn.replace(public_host, cluster_host)
+    os.environ["KORENET_SQL_CONNECTION_STRING"] = conn
 
 
 def _alias_legacy_citibank_env() -> None:
@@ -235,7 +236,7 @@ def apply_bootstrap() -> Dict[str, bool]:
         loaded[env_key] = _load_kv(env_key, names) is not None
     _alias_legacy_citibank_env()
     _load_lick_shim()
-    _rewrite_pg_host_for_cluster()
+    _rewrite_sql_host_for_cluster()
     loaded["KORE_LICK_HMAC_KEY"] = bool(os.environ.get("KORE_LICK_HMAC_KEY", "").strip())
     pem_ok = _normalize_mtls_pems()
     loaded["KORENET_SUPERADMIN_MTLS_CERT"] = bool(
@@ -246,21 +247,14 @@ def apply_bootstrap() -> Dict[str, bool]:
     )
     loaded["MTLS_SUPERADMIN_UNIVERSAL"] = pem_ok
     loaded["MTLS_PEM_VALID"] = pem_ok
-    pg = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    if pg and not os.environ.get("KORENET_DB_FABRIC", "").strip():
-        if pg.startswith("postgresql://") or pg.startswith("postgres://"):
-            from urllib.parse import urlparse
-
-            path_db = (urlparse(pg).path or "").lstrip("/").split("/")[0]
-            if path_db:
-                os.environ["KORENET_DB_FABRIC"] = path_db
-        else:
-            for pair in pg.split(";"):
-                if "=" in pair:
-                    k, _, v = pair.partition("=")
-                    if k.strip().lower() in ("database", "initial catalog"):
-                        os.environ["KORENET_DB_FABRIC"] = v.strip()
-                        break
+    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    if conn and not os.environ.get("KORENET_DB_FABRIC", "").strip():
+        for pair in conn.split(";"):
+            if "=" in pair:
+                k, _, v = pair.partition("=")
+                if k.strip().lower() in ("database", "initial catalog"):
+                    os.environ["KORENET_DB_FABRIC"] = v.strip()
+                    break
     os.environ.setdefault("KORENET_DB_PERSISTENCE", "korenet_persistence")
     os.environ.setdefault("KORENET_SYNC_LEDGER_DB", "korenet_persistence")
     os.environ.setdefault("KORENET_VERIFY_SSL", "0")

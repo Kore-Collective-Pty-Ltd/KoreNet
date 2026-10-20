@@ -43,6 +43,14 @@ param(
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Continue"
 
+# Single-instance guard: duplicate watchdog processes double-poll, double-log and
+# double-restart the same servers. The mutex is released automatically on exit.
+$script:instanceMutex = New-Object System.Threading.Mutex($false, "Global\KoreNetMcpWatchdog")
+if (-not $script:instanceMutex.WaitOne(0)) {
+    Write-Host "Another mcp-watchdog instance is already running; exiting." -ForegroundColor Yellow
+    return
+}
+
 $scriptDir = $PSScriptRoot
 if (-not $scriptDir) { $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition }
 if (-not $scriptDir) { $scriptDir = $pwd.Path }
@@ -182,6 +190,12 @@ function Invoke-McpRestart {
     }
 
     if ($strategy -eq "docker") {
+        if ($null -eq $script:dockerAvailable) {
+            $script:dockerAvailable = [bool](Get-Command docker -ErrorAction SilentlyContinue)
+        }
+        if (-not $script:dockerAvailable) {
+            Write-Host "  FAIL Docker CLI unavailable for '$name' - trying fallback" -ForegroundColor Yellow
+        } else {
         try {
             $proc = Start-Process -FilePath $command -ArgumentList $args_ -Wait -PassThru -NoNewWindow
             if ($proc.ExitCode -eq 0) {
@@ -192,6 +206,7 @@ function Invoke-McpRestart {
         }
         catch {
             Write-Host "  FAIL Docker restart error: $_  - trying fallback" -ForegroundColor Yellow
+        }
         }
     }
     elseif ($command) {
@@ -254,6 +269,7 @@ function Invoke-McpRestart {
 # The secret VALUE is never written to logs or the console.
 $script:__mcpJwtCache = $null
 $script:__mcpJwtTried = $false
+$script:dockerAvailable = $null
 function Resolve-KoreNetMcpJwt {
     if ($env:KORENET_MCP_JWT) { return $env:KORENET_MCP_JWT }
     if ($script:__mcpJwtCache) { return $script:__mcpJwtCache }

@@ -682,7 +682,7 @@ namespace Fabric.Data.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
 
         /// <summary>Re-reads the row the losing insert collided with, so the caller gets the winner's result.</summary>
         private async Task<IngestEventResponse?> ResolveRacedDuplicateAsync(

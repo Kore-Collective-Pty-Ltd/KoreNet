@@ -13,9 +13,14 @@
  * Auth: DefaultAzureCredential (Workload Identity in-cluster) → Graph scope.
  * Fail-soft by design: a sync failure logs MEDIUM and retries next cycle —
  * evidence shipping must never break a runbook execution path.
+ *
+ * Event-loop safety: every filesystem call is async AND individually
+ * time-bounded, each cycle has a wall-clock budget, and the first cycle is
+ * deferred past startup. The evidence root is a CIFS/Azure Files mount that
+ * has been observed to stall readdir indefinitely; a synchronous walk there
+ * blocked the readiness probe and took the executor out of service.
  */
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { readdir, stat } from 'node:fs/promises';
+import { access, readdir, readFile, stat } from 'node:fs/promises';
 import { join, relative, sep } from 'node:path';
 import { DefaultAzureCredential } from '@azure/identity';
 
@@ -24,13 +29,23 @@ const GRAPH_SCOPE = 'https://graph.microsoft.com/.default';
 const DEFAULT_DRIVE_ID = 'b!B1K151hwgEqC3t9-nygmFrwAbwhQWIpGggNgta5O8S7_jxULDnAuTK8x1sA9QtDX';
 const DEFAULT_SP_FOLDER = '07 - Operations/Runbooks/Evidence';
 const DEFAULT_INTERVAL_MS = 60_000;
+const FIRST_CYCLE_DELAY_MS = 15_000;
 // Simple PUT /content upload limit; evidence artifacts are JSON/log sized.
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const MAX_UPLOADS_PER_CYCLE = 200;
+// Bound each cycle so a stalled directory can never wedge the loop for long.
+const DEFAULT_CYCLE_BUDGET_MS = 45_000;
+const FS_OP_TIMEOUT_MS = 10_000;
 const SKIP_SUFFIXES = new Set(['.lock', '.tmp', '.part']);
+// Never mirror credential/runtime material that happens to live under the
+// evidence mount (the deployment points KUBECONFIG / PYTHONPATH there).
+const SKIP_NAMES = new Set(['kubeconfig', 'pylibs', 'node_modules', '__pycache__', '.git']);
+const SECRET_SUFFIXES = new Set(['.pem', '.key', '.pfx', '.p12', '.crt', '.env']);
 
 export type EvidenceSyncLogger = (severity: 'LOW' | 'MEDIUM' | 'HIGH', message: string, data?: unknown) => void;
 
 type SyncRoot = { local: string; remotePrefix: string };
+export type SyncResult = { uploaded: number; skipped: number; errors: number; stalled: number };
 
 function isEnabled(): boolean {
   return (process.env['KORENET_EVIDENCE_SP_SYNC'] ?? 'true').toLowerCase() !== 'false';
@@ -44,18 +59,34 @@ function spFolder(): string {
   return process.env['KORENET_EVIDENCE_SP_FOLDER'] ?? DEFAULT_SP_FOLDER;
 }
 
-export function sharepointEvidenceRoots(repoRoot: string): SyncRoot[] {
-  const roots: SyncRoot[] = [];
+function suffixOf(name: string): string {
+  const i = name.lastIndexOf('.');
+  return i < 0 ? '' : name.slice(i).toLowerCase();
+}
+
+function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+    p.then(v => { clearTimeout(t); resolve(v); }, e => { clearTimeout(t); reject(e); });
+  });
+}
+
+export async function sharepointEvidenceRoots(repoRoot: string): Promise<SyncRoot[]> {
+  const candidates: SyncRoot[] = [];
   const envDir = process.env['KORENET_SOVEREIGN_EVIDENCE_DIR'];
-  if (envDir && existsSync(envDir)) {
-    roots.push({ local: envDir, remotePrefix: 'evidence' });
-  }
+  if (envDir) candidates.push({ local: envDir, remotePrefix: 'evidence' });
   // Legacy writers (payroll dispatch / signoff scripts) resolve evidence under
   // REPO_ROOT/deployments — on the pod that is the image filesystem, so these
   // files only reach durable storage through this sync.
-  const repoDeployments = join(repoRoot, 'deployments');
-  if (existsSync(repoDeployments)) {
-    roots.push({ local: repoDeployments, remotePrefix: 'deployments' });
+  candidates.push({ local: join(repoRoot, 'deployments'), remotePrefix: 'deployments' });
+  const roots: SyncRoot[] = [];
+  for (const c of candidates) {
+    try {
+      await withTimeout(access(c.local), 5_000, `access ${c.local}`);
+      roots.push(c);
+    } catch {
+      // Missing or stalled root — skipped this cycle.
+    }
   }
   return roots;
 }
@@ -121,11 +152,12 @@ export class SharePointEvidenceSync {
   }
 
   async uploadFile(localPath: string, remoteRelPath: string): Promise<void> {
-    const stat = statSync(localPath);
-    if (stat.size > MAX_UPLOAD_BYTES) {
-      this.logger('MEDIUM', `Evidence file exceeds simple-upload limit; skipped`, { localPath, size: stat.size });
+    const fileStat = await withTimeout(stat(localPath), FS_OP_TIMEOUT_MS, `stat ${localPath}`);
+    if (fileStat.size > MAX_UPLOAD_BYTES) {
+      this.logger('MEDIUM', `Evidence file exceeds simple-upload limit; skipped`, { localPath, size: fileStat.size });
       return;
     }
+    const body = await withTimeout(readFile(localPath), 2 * FS_OP_TIMEOUT_MS, `read ${localPath}`);
     const remotePath = `${spFolder()}/${remoteRelPath.split(sep).join('/')}`;
     let token = await this.accessToken();
     const attempt = async (): Promise<Response> => {
@@ -133,7 +165,7 @@ export class SharePointEvidenceSync {
       return fetch(`${GRAPH}/drives/${driveId()}/root:/${encoded}:/content`, {
         method: 'PUT',
         headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/octet-stream' },
-        body: readFileSync(localPath),
+        body,
         signal: AbortSignal.timeout(30_000),
       });
     };
@@ -153,58 +185,58 @@ export class SharePointEvidenceSync {
     this.logger('LOW', `Evidence mirrored to SharePoint`, { localPath, remotePath });
   }
 
-  async syncOnce(roots: SyncRoot[]): Promise<{ uploaded: number; skipped: number; errors: number }> {
-    let uploaded = 0;
-    let skipped = 0;
-    let errors = 0;
+  async syncOnce(roots: SyncRoot[], budgetMs = DEFAULT_CYCLE_BUDGET_MS): Promise<SyncResult> {
+    const result: SyncResult = { uploaded: 0, skipped: 0, errors: 0, stalled: 0 };
+    const deadline = Date.now() + budgetMs;
+    const overBudget = (): boolean => Date.now() > deadline;
     for (const root of roots) {
       const pending: Array<{ local: string; remote: string; signature: string }> = [];
       const walk = async (dir: string): Promise<void> => {
-        // Async fs calls keep the event loop responsive even when the backing
-        // mount (CIFS/Azure Files) stalls — readdirSync here froze the whole
-        // process including the readiness probe.
+        if (overBudget()) return;
         let entries;
         try {
-          entries = await readdir(dir, { withFileTypes: true });
+          entries = await withTimeout(readdir(dir, { withFileTypes: true }), FS_OP_TIMEOUT_MS, `readdir ${dir}`);
         } catch {
+          result.stalled += 1;
           return;
         }
         for (const entry of entries) {
+          if (overBudget()) return;
+          if (SKIP_NAMES.has(entry.name)) continue;
           const full = join(dir, entry.name);
           try {
             if (entry.isDirectory()) {
               await walk(full);
-            } else if (entry.isFile() && !SKIP_SUFFIXES.has(entry.name.slice(entry.name.lastIndexOf('.')))) {
-              const fileStat = await stat(full);
+            } else if (entry.isFile()) {
+              const suffix = suffixOf(entry.name);
+              if (SKIP_SUFFIXES.has(suffix) || SECRET_SUFFIXES.has(suffix)) continue;
+              const fileStat = await withTimeout(stat(full), FS_OP_TIMEOUT_MS, `stat ${full}`);
               const rel = `${root.remotePrefix}/${relative(root.local, full).split(sep).join('/')}`;
               pending.push({ local: full, remote: rel, signature: `${fileStat.size}:${fileStat.mtimeMs}` });
             }
           } catch {
-            // File vanished or became unreadable mid-walk — next cycle retries.
+            // File vanished, unreadable, or stalled mid-walk — next cycle retries.
           }
         }
       };
-      try {
-        await walk(root.local);
-      } catch {
-        continue;
-      }
+      await walk(root.local);
       for (const item of pending) {
+        if (overBudget() || result.uploaded >= MAX_UPLOADS_PER_CYCLE) break;
         if (this.seen.get(item.remote) === item.signature) {
-          skipped += 1;
+          result.skipped += 1;
           continue;
         }
         try {
           await this.uploadFile(item.local, item.remote);
           this.seen.set(item.remote, item.signature);
-          uploaded += 1;
+          result.uploaded += 1;
         } catch (err) {
-          errors += 1;
+          result.errors += 1;
           this.logger('MEDIUM', `Evidence SharePoint sync failed for ${item.remote}: ${err instanceof Error ? err.message : String(err)}`);
         }
       }
     }
-    return { uploaded, skipped, errors };
+    return result;
   }
 
   async runCycle(roots: SyncRoot[]): Promise<void> {
@@ -213,7 +245,7 @@ export class SharePointEvidenceSync {
     try {
       if (roots.length === 0) return;
       const result = await this.syncOnce(roots);
-      if (result.uploaded > 0 || result.errors > 0) {
+      if (result.uploaded > 0 || result.errors > 0 || result.stalled > 0) {
         this.logger(result.errors > 0 ? 'MEDIUM' : 'LOW', `SharePoint evidence sync cycle`, result);
       }
     } catch (err) {
@@ -238,15 +270,17 @@ export function startEvidenceSharePointSync(
   }
   const intervalMs = Number.parseInt(process.env['KORENET_EVIDENCE_SP_INTERVAL_MS'] ?? '', 10);
   const sync = new SharePointEvidenceSync(logger);
-  let timer: NodeJS.Timeout | undefined;
 
-  const cycle = (): Promise<void> => sync.runCycle(sharepointEvidenceRoots(repoRoot));
+  const cycle = async (): Promise<void> => sync.runCycle(await sharepointEvidenceRoots(repoRoot));
 
-  void cycle();
-  timer = setInterval(() => void cycle(), Number.isFinite(intervalMs) && intervalMs >= 5_000 ? intervalMs : DEFAULT_INTERVAL_MS);
+  // Defer the first cycle so startup / readiness is never contended by the walk.
+  const first = setTimeout(() => void cycle(), FIRST_CYCLE_DELAY_MS);
+  first.unref();
+  const timer = setInterval(() => void cycle(), Number.isFinite(intervalMs) && intervalMs >= 5_000 ? intervalMs : DEFAULT_INTERVAL_MS);
   timer.unref();
   logger('LOW', `SharePoint evidence sync started`, { folder: spFolder(), driveId: driveId() });
   return () => {
-    if (timer) clearInterval(timer);
+    clearTimeout(first);
+    clearInterval(timer);
   };
 }

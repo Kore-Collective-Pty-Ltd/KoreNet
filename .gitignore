@@ -174,3 +174,6 @@ nul
 
 # Verification scratch worktree (full repo copy + evidence dumps) - never commit
 _verify_main/
+
+# Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
+.acr-*

@@ -1,6 +1,12 @@
 """Read-only probe of the Postgres estate for executor persistence + SAMOS finality correlation."""
 import subprocess
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 val = subprocess.check_output(
     ['az.cmd', 'keyvault', 'secret', 'show', '--vault-name', 'koreconfigsa',
@@ -9,7 +15,7 @@ kv = {k.strip().lower(): v for k, _, v in (s.partition('=') for s in val.split('
 
 
 def con(db):
-    return psycopg2.connect(host=kv['server'], dbname=db, user=kv['user id'],
+    return _sql_connect(host=kv['server'], dbname=db, user=kv['user id'],
                             password=kv['password'], port=kv.get('port', '5432'),
                             sslmode='require', connect_timeout=10)
 
@@ -35,7 +41,7 @@ def main():
                  "WHERE table_name='dispatch_history' ORDER BY ordinal_position")
     cols = [r[0] for r in cur2.fetchall()]
     print('cols:', cols)
-    cur2.execute("SELECT * FROM dispatch_history ORDER BY 1 DESC LIMIT 3")
+    cur2.execute("SELECT TOP 3 * FROM dispatch_history ORDER BY 1 DESC ")
     dcols = [d[0] for d in cur2.description]
     for r in cur2.fetchall():
         print(dict(zip(dcols, [str(v)[:300] for v in r])))

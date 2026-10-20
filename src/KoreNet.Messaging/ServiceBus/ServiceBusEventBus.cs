@@ -116,49 +116,65 @@ public class ServiceBusEventBus : IEventBus
 
     public async Task PublishBatchAsync<T>(IEnumerable<T> events, CancellationToken cancellationToken = default) where T : KoreNetEvent
     {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        cancellationToken.ThrowIfCancellationRequested();
         var eventsByTopic = events.GroupBy(e => e.Topic);
 
         foreach (var group in eventsByTopic)
         {
-            if (!IsConnected || _client == null)
-            {
-                _logger.LogWarning("ServiceBusEventBus: Not connected, skipping batch publish to topic: {Topic}", group.Key);
-                continue;
-            }
-
             try
             {
+                if (_client == null)
+                    throw new InvalidOperationException("ServiceBusEventBus: Cannot publish a batch without a configured client.");
+
                 var sender = _senders.GetOrAdd(group.Key, t => _client.CreateSender(t));
-                using var messageBatch = await sender.CreateMessageBatchAsync(cancellationToken);
+                ServiceBusMessageBatch? messageBatch = await sender.CreateMessageBatchAsync(cancellationToken);
 
-                foreach (var @event in group)
+                try
                 {
-                    var messageBody = _serializer.Serialize(@event);
-
-                    if (_encryptor != null && _options.EnableEncryption)
+                    foreach (var @event in group)
                     {
-                        messageBody = await _encryptor.EncryptAsync(messageBody, cancellationToken);
+                        cancellationToken.ThrowIfCancellationRequested();
+                        var messageBody = _serializer.Serialize(@event);
+
+                        if (_encryptor != null && _options.EnableEncryption)
+                        {
+                            messageBody = await _encryptor.EncryptAsync(messageBody, cancellationToken);
+                        }
+
+                        var message = new ServiceBusMessage(messageBody)
+                        {
+                            MessageId = @event.EventId,
+                            Subject = @event.EventType,
+                            ContentType = "application/json",
+                            CorrelationId = @event.CorrelationId ?? @event.KoreId
+                        };
+
+                        if (!messageBatch.TryAddMessage(message))
+                        {
+                            if (messageBatch.Count == 0)
+                                throw new InvalidOperationException("ServiceBusEventBus: Message is too large for an empty batch.");
+
+                            await sender.SendMessagesAsync(messageBatch, cancellationToken);
+                            _logger.LogDebug("ServiceBusEventBus: Sent batch of {Count} messages to topic {Topic}", messageBatch.Count, group.Key);
+                            messageBatch.Dispose();
+                            messageBatch = null;
+                            messageBatch = await sender.CreateMessageBatchAsync(cancellationToken);
+
+                            if (!messageBatch.TryAddMessage(message))
+                                throw new InvalidOperationException("ServiceBusEventBus: Message is too large for an empty batch.");
+                        }
                     }
 
-                    var message = new ServiceBusMessage(messageBody)
-                    {
-                        MessageId = @event.EventId,
-                        Subject = @event.EventType,
-                        ContentType = "application/json",
-                        CorrelationId = @event.CorrelationId ?? @event.KoreId
-                    };
-
-                    if (!messageBatch.TryAddMessage(message))
+                    if (messageBatch.Count > 0)
                     {
                         await sender.SendMessagesAsync(messageBatch, cancellationToken);
-                        _logger.LogDebug("ServiceBusEventBus: Sent batch of {Count} messages to topic {Topic}", messageBatch.Count, group.Key);
+                        _logger.LogDebug("ServiceBusEventBus: Sent final batch of {Count} messages to topic {Topic}", messageBatch.Count, group.Key);
                     }
                 }
-
-                if (messageBatch.Count > 0)
+                finally
                 {
-                    await sender.SendMessagesAsync(messageBatch, cancellationToken);
-                    _logger.LogDebug("ServiceBusEventBus: Sent final batch of {Count} messages to topic {Topic}", messageBatch.Count, group.Key);
+                    messageBatch?.Dispose();
                 }
             }
             catch (Exception ex)

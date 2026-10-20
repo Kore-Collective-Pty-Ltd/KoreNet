@@ -7,6 +7,88 @@ const ROOT = resolve(__dirname, '..', '..', '..');
 const index = readFileSync(resolve(__dirname, 'index.ts'), 'utf8');
 const registry = readFileSync(resolve(__dirname, 'scriptRunbookRegistry.ts'), 'utf8');
 
+describe('Inspector Gadget rollout registration', () => {
+  const runbookId = 'RB-INSPECTORGADGET-ROLLOUT-001';
+  const script = 'Scripts/rb_inspectorgadget_rollout_001.py';
+  const specPath = `config/runbooks/${runbookId}.yaml`;
+
+  test('binds an active registration to the shared gated Python dispatcher', () => {
+    expect(registry).toContain(`'${runbookId}': '${script}'`);
+    const start = index.indexOf(`runbookId: '${runbookId}'`);
+    expect(start).toBeGreaterThan(-1);
+    const registration = index.slice(start, index.indexOf('\n  },', start));
+    for (const field of ['registered: true', 'eligibleOnlyAfterArming: true',
+      'executionIntentRequired: true', 'pnrPreflightRequired: true',
+      'approvalEnvelopeRequired: true', "registrationStatus: 'ACTIVE'",
+      "implementationStatus: 'READY'", 'RUNBOOK_DISABLE_INSPECTORGADGET_ROLLOUT']) {
+      expect(registration).toContain(field);
+    }
+    expect(index).toContain('} else if (SCRIPT_RUNBOOK_SCRIPTS[runbookId])');
+    expect(index).toContain(`CONFIRM RUNBOOK EXECUTION: ${runbookId}`);
+  });
+
+  test('packages the real handler and spec in the runtime image', () => {
+    const dockerfile = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile'), 'utf8');
+    const stager = readFileSync(resolve(ROOT, 'Scripts/deploy/stage-runbook-executor-context.ps1'), 'utf8');
+    expect(existsSync(resolve(ROOT, script))).toBe(true);
+    expect(dockerfile).toContain(`COPY ${script} ./${script}`);
+    expect(dockerfile).toContain(`COPY ${specPath} ./${specPath}`);
+    expect(stager).toContain(`Copy-RepoPath "${script}"`);
+    expect(stager).toContain(`Copy-RepoPath "${specPath}"`);
+    const spec = parse(readFileSync(resolve(ROOT, specPath), 'utf8'));
+    expect(spec.runbookId).toBe(runbookId);
+    expect(spec.status).toBe('ACTIVE');
+    expect(spec.implementation.scriptPath).toBe(script);
+    expect(spec.contract.dryRunByDefault).toBe(true);
+    expect(spec.contract.pnrPreflightRequired).toBe(true);
+    expect(spec.contract.rs256ApprovalEnvelopeRequired).toBe(true);
+    expect(spec.target.deployment).toBe('inspectorgadget');
+    expect(spec.target.namespace).toBe('default');
+  });
+
+  test('additive recovery preserves the base executor and restores only approved assets', () => {
+    const recovery = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile.inspectorgadget-registration'), 'utf8');
+    expect(recovery).toContain('FROM ${EXECUTOR_BASE_IMAGE} AS registration');
+    const runtime = recovery.slice(recovery.lastIndexOf('FROM ${EXECUTOR_BASE_IMAGE}'));
+    expect(runtime).not.toContain('USER root');
+    expect(runtime).not.toContain('ENTRYPOINT');
+    expect(runtime).not.toContain('CMD ');
+    expect(recovery).toContain('Runbook registry conflict');
+    expect(recovery).toContain('fs.appendFileSync');
+    expect(recovery).toContain(`COPY ${script} /app/${script}`);
+    expect(recovery).toContain(`COPY ${specPath} /app/${specPath}`);
+  });
+});
+
+describe('KoreOne CHIP executor enablement candidate', () => {
+  test('preserves the current immutable base and changes only the approved CHIP eligibility flag', () => {
+    const dockerfile = readFileSync(resolve(ROOT, 'Tools/runbook-executor/Dockerfile.koreone-chip-enable'), 'utf8');
+    const instructions = dockerfile.trim().split(/\r?\n/);
+    expect(instructions).toEqual([
+      'ARG EXECUTOR_BASE_IMAGE',
+      'FROM ${EXECUTOR_BASE_IMAGE}',
+      'ENV RUNBOOK_DISABLE_KOREONE_CHIP_ROLLOUT=false',
+    ]);
+    expect(dockerfile).not.toContain('RUNBOOK_DISABLE_KOREONE_CHIP_SQL_SYNC');
+    expect(dockerfile).not.toContain('RUNBOOK_DISABLE_ZERO_REPLICA_PIN_SCALE');
+  });
+
+  test('build helper seals and passes the staged Dockerfile by explicit path', () => {
+    const helper = readFileSync(resolve(ROOT, 'Scripts/deploy/build_chip_enablement_candidate.ps1'), 'utf8');
+    expect(helper).toContain('[switch]$ValidateOnly');
+    expect(helper).toContain('--file $dockerfile');
+    expect(helper).toContain('Get-FileHash -LiteralPath $dockerfile');
+    expect(helper).toContain('Staged candidate hash differs from the reviewed recipe.');
+    expect(helper).toContain('get deployment mcp-runbook-executor -n korenet-copilot -o json');
+    expect(helper).toContain('Refusing a stale build.');
+    expect(helper).toContain("--build-arg ('EXECUTOR_BASE_IMAGE=' + $BaseImage)");
+    expect(helper).toContain("status = 'VERIFIED_NOT_DEPLOYED'");
+    expect(helper).toContain('Candidate filesystem differs from the live base.');
+    expect(helper).toContain('Candidate changes unrelated runtime configuration.');
+    expect(helper).not.toMatch(/kubectl\s+(patch|apply|set|delete|scale)\b/);
+  });
+});
+
 interface Leg {
   runbookId: string;
   specPath: string;
@@ -225,9 +307,15 @@ describe('promoted spec runbooks — real executors, no PENDING shadow', () => {
       expect(block).toContain('disabledForExecution: true');
       expect(block).toContain('directExecutionSupported: false');
     }
-    // PENDING_SPEC_RUNBOOKS is now empty — every spec is either bound to a
-    // real executor or authored inert by design.
-    expect(pendingBlock).not.toContain('RB-');
+    const pendingIds = pendingBlock.match(/RB-[A-Z0-9-]+/g) ?? [];
+    expect([...new Set(pendingIds)]).toEqual(['RB-DC10-AUTHORITY-CUTOVER-001']);
+    const cutover = parse(readFileSync(resolve(ROOT, 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'), 'utf8'));
+    expect(cutover.registration).toMatchObject({
+      executable: false,
+      disabledForExecution: true,
+      directExecutionSupported: false,
+      executionApproved: false,
+    });
   });
 
   test('orchestrators require lane/child phrases and never fabricate child phrases', () => {
