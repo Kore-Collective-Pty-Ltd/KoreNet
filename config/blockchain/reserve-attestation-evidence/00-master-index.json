@@ -1,0 +1,61 @@
+{
+  "attestationIdScheme": "0x + sha256('KORENET-RESERVE-ATTESTATION-V1:' + slug)",
+  "attestor": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E (MONETARY_ADMIN; ATTESTOR_ROLE granted by governed grantAttestor tx in same job)",
+  "canonicalEthAttestation": {
+    "attestationId": "0x31ecb2692ec2",
+    "block": 26212592,
+    "por": "POR-20261017-002",
+    "registry": "0x7E6382B65e6C799d9302881aE7643e52F2B89DCA",
+    "state": "Active",
+    "valueUsd6": "99000000000000000000000"
+  },
+  "canonicalModel": "99Q declared M1 backing = 85.5Q Magkota residual + 8.5Q burn allocation + 5Q gold grant lending (POR-20261016-002 / POR-20261017-002)",
+  "chain": {
+    "chainId": 7777,
+    "network": "korechain",
+    "rpc": "https://rpc.korenet.cloud"
+  },
+  "disclosures": [
+    "This set registers the CANONICAL declared reserve decomposition on the KoreChain registry, matching the 99Q SovereignTreasury attestation already Active on the Ethereum mainnet registry (POR-20261017-002, verified on-chain 2026-10-19).",
+    "M0 = 30Q on KoreChain MonetaryLayerV2 is documented as PARTIAL recognition of the 99Q attested reserves (owner-confirmed Route B, commit 9465736963).",
+    "All three entries are DECLARED basis - owner-declared reserve composition; bank-side custody, gold assay, and burn-cycle evidence remain outstanding. Declared in ZAR terms, valueUsd6 at declared par consistent with POR-20261017-002.",
+    "reserve-attestation-schema.v1.json remains 'DRAFT - owner ruling pending on tier weights'; this set does not amend it.",
+    "Registration on-chain requires ATTESTOR_ROLE - granted to the monetary admin by governed grantAttestor tx inside the same job (admin already holds DEFAULT_ADMIN_ROLE + SLASHER_ROLE)."
+  ],
+  "entries": [
+    {
+      "basis": "DECLARED_CANONICAL",
+      "kind": "SovereignTreasury",
+      "pack": "config/blockchain/reserve-attestation-evidence/sovt-magkota-residual-85q5.json",
+      "packSha256": "32744eca9b14248160b41e55466e3aacd24469a8714454cc97450050e425475d",
+      "slug": "sovt-magkota-residual-85q5",
+      "valueUsd": "85500000000000000"
+    },
+    {
+      "basis": "DECLARED_CANONICAL",
+      "kind": "SovereignTreasury",
+      "pack": "config/blockchain/reserve-attestation-evidence/sovt-burn-allocation-8q5.json",
+      "packSha256": "b316e513b9815bf02891878493f89db384bde42234aa2ece0bfe90314b126e3f",
+      "slug": "sovt-burn-allocation-8q5",
+      "valueUsd": "8500000000000000"
+    },
+    {
+      "basis": "DECLARED_CANONICAL",
+      "kind": "SovereignTreasury",
+      "pack": "config/blockchain/reserve-attestation-evidence/sovt-gold-grant-lending-5q.json",
+      "packSha256": "eab8a25bdf92de28c020c4956bb509874bd77ba4ae283943ce6fb6a9b8e4ebf0",
+      "slug": "sovt-gold-grant-lending-5q",
+      "valueUsd": "5000000000000000"
+    }
+  ],
+  "expiresAtEpoch": 1823779820,
+  "expiresAtNote": "Same expiry as canonical ETH attestation POR-20261017-002 (2027-10-17T13:30:20Z)",
+  "generatedUtc": "2026-10-19T00:00:00Z",
+  "m0RecognizedUsd": "30000000000000000",
+  "monetaryLayer": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79",
+  "registry": "0xdD83410759485F0890D5F8b82093ae69700f69CE",
+  "setId": "reserve-attestation-v1",
+  "setType": "KORENET_RESERVE_ATTESTATION_SET",
+  "setVersion": "1.0.0",
+  "totalDeclaredUsd": "99000000000000000"
+}

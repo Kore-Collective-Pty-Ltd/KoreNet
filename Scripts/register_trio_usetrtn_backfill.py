@@ -32,30 +32,21 @@ Safety:
   * ackStage PRE_ACK until a bank-issued ack lands on
     rail_sync_ledger.last_ack_at; ack is never assumed or minted locally.
 
-Modes:
-  (default)   dry run — report what would be inserted / already in sync
-  --execute   perform the inserts
+Mode:
+  (default)   report the evidence-backed registration plan
 
-Requires: kubectl access to akskoreneet (korenet-sql-connection secret) and
-a usable Azure AD token (DefaultAzureCredential) for the SQL endpoint.
+Direct execution is intentionally unavailable. Apply the plan only through a
+registered, approval-gated runbook with PNR preflight.
 """
 from __future__ import annotations
 
-import base64
 import json
-import struct
-import subprocess
 import sys
 import uuid
-from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 EVIDENCE_DIR = REPO / "deployments" / "sovereign_evidence"
-
-NS = "default"
-SECRET = "korenet-sql-connection"
-KEY = "KORENET_SQL_CONNECTION_STRING"
 
 LEGS = [
     {
@@ -98,41 +89,13 @@ LEGS = [
 ]
 
 
-def conn_string() -> str:
-    b64 = subprocess.run(
-        ["kubectl", "--context", "akskoreneet", "-n", NS, "get", "secret",
-         SECRET, f"-o", f"jsonpath={{.data.{KEY}}}"],
-        capture_output=True, text=True, check=True).stdout
-    raw = base64.b64decode(b64).decode()
-    out = []
-    for seg in raw.split(";"):
-        if not seg.strip():
-            continue
-        k = seg.split("=", 1)[0].strip().lower()
-        if k == "authentication":
-            continue
-        if k == "encrypt":
-            seg = "Encrypt=yes"
-        if k == "trustservercertificate":
-            seg = "TrustServerCertificate=no"
-        out.append(seg)
-    return ("DRIVER={ODBC Driver 17 for SQL Server};"
-            + ";".join(out).replace("Server=tcp:", "Server="))
-
-
-def connect():
-    import pyodbc
-    from azure.identity import DefaultAzureCredential
-    tok = DefaultAzureCredential().get_token(
-        "https://database.windows.net/.default").token
-    attrs = {1256: struct.pack("=i", len(tok) * 2) + tok.encode("utf-16-le")}
-    return pyodbc.connect(conn_string(), attrs_before=attrs, timeout=15)
-
-
 def find_evidence(runbook: str) -> dict | None:
     """Locate the newest sealed evidence JSON for a runbook's recorded instruction."""
-    candidates = sorted(EVIDENCE_DIR.glob(f"{runbook}-*.json"),
-                        key=lambda f: f.stat().st_mtime, reverse=True)
+    candidates = sorted(
+        EVIDENCE_DIR.glob(f"{runbook}-*.json"),
+        key=lambda f: f.stat().st_mtime,
+        reverse=True,
+    )
     for f in candidates:
         try:
             doc = json.loads(f.read_text(encoding="utf-8"))
@@ -146,7 +109,6 @@ def find_evidence(runbook: str) -> dict | None:
 def main() -> int:
     execute = "--execute" in sys.argv
     corr = str(uuid.uuid4())
-    now = datetime.now(timezone.utc)
 
     plan = []
     for leg in LEGS:
@@ -158,82 +120,39 @@ def main() -> int:
             if ev:
                 uetr = ev["uetr"]
                 payment_id = ev.get("canonicalPaymentId")
-        plan.append({**leg, "uetr": uetr, "payment_id": payment_id,
-                     "evidence": bool(ev)})
+        plan.append(
+            {**leg, "uetr": uetr, "payment_id": payment_id, "evidence": bool(ev)}
+        )
 
-    print(json.dumps({"dryRun": not execute, "correlationId": corr,
-                      "legs": [{"runbook": p["runbook"], "uetr": p["uetr"],
-                                "evidenceSealed": p["evidence"]}
-                               for p in plan]}, indent=2))
-    if not execute:
-        return 0
-
-    conn = connect()
-    inserted, skipped, missing = [], [], []
-    try:
-        cur = conn.cursor()
-        for leg in plan:
-            if not leg["uetr"]:
-                missing.append(leg["runbook"])
-                continue
-            cur.execute("SELECT 1 FROM fabric.TreasuryTransfers WHERE TransferId=?",
-                        leg["uetr"])
-            if cur.fetchone():
-                skipped.append(leg["runbook"])
-                continue
-            cheque = leg["method"] == "KORENET_CHEQUE"
-            meta = {
-                "canonicalPaymentId": leg["payment_id"],
-                "koreId": leg["kore_id"],
-                "uetr": leg["uetr"],
-                "runbookId": leg["runbook"],
-                "placementMode": ("korenet-cheque-issuance" if cheque
-                                 else "manual-operator-at-bank"),
-                "ackStage": "PRE_ACK",
-                "ackRecordedAt": "rail_sync_ledger.last_ack_at",
-                "settlementStack": "LEDGER_SYNC->USETTLE->RTN->QGM_ANCHOR",
-                "rtnNode": leg["rtn_node"],
-                "meshRelay": leg["mesh_relay"],
-                "registrationCorrelationId": corr,
-                "backfilled": True,
-            }
-            cur.execute(
-                """INSERT INTO fabric.TreasuryTransfers
-                   (TransferId, FromVaultId, ToRecipientCode, Amount, Currency,
-                    TransferType, Status, Provider, Method, DestinationDetails,
-                    Metadata, ProviderReference, Uetr, CreatedAt, InitiatedBy,
-                    AttemptCount, MovementStatus)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-                leg["uetr"], leg["from_vault"], leg["to_recipient"],
-                7777777.77, "ZAR",
-                "KORENET_CHEQUE_ISSUANCE" if cheque else "MANUAL_BANK_PLACEMENT",
-                "PENDING",
-                "KORENET_UNIVERSAL_SETTLEMENT" if cheque else "MANUAL_OPERATOR",
-                leg["method"], leg["destination"],
-                json.dumps(meta), leg["runbook"], leg["uetr"],
-                now, leg["runbook"], 0, "PENDING_APPROVAL")
-            if leg.get("supersedes") and leg["payment_id"]:
-                cur.execute(
-                    """INSERT INTO kore_control.settlement_supersession
-                       (duplicate_id, authoritative_id, uetr, currency, amount,
-                        reason, recorded_at_utc, recorded_by)
-                       VALUES (?,?,?,?,?,?,?,?)""",
-                    leg["supersedes"],
-                    leg["payment_id"],
-                    leg["uetr"], "ZAR", 7777777.77,
-                    "SOURCE_REBIND_TO_ABSA_OMG777_KORENET_CHEQUE_2026-10-10",
-                    now, "register_trio_usetrtn_backfill")
-            inserted.append(leg["runbook"])
-        conn.commit()
-    except Exception:
-        conn.rollback()
-        raise
-    finally:
-        conn.close()
-
-    print(json.dumps({"inserted": inserted, "alreadyRegistered": skipped,
-                      "awaitingInstructionRecord": missing,
-                      "correlationId": corr}, indent=2))
+    print(
+        json.dumps(
+            {
+                "dryRun": True,
+                "correlationId": corr,
+                "legs": [
+                    {
+                        "runbook": p["runbook"],
+                        "uetr": p["uetr"],
+                        "evidenceSealed": p["evidence"],
+                    }
+                    for p in plan
+                ],
+            },
+            indent=2,
+        )
+    )
+    if execute:
+        print(
+            json.dumps(
+                {
+                    "error": "direct execution disabled",
+                    "requiredPath": "registered runbook with approval and PNR preflight",
+                    "correlationId": corr,
+                }
+            ),
+            file=sys.stderr,
+        )
+        return 2
     return 0
 
 

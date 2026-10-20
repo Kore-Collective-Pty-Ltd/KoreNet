@@ -327,6 +327,29 @@ spec:
               value: "/var/lib/runbook-executor/evidence"
             - name: KORENET_EVIDENCE_SP_SYNC
               value: "true"
+            # RB-KORECHAIN-MONETARY-REDEPLOY-001 eligibility. "false" ENABLES
+            # ELIGIBILITY ONLY (disabledForExecution=false). movesMoney:true —
+            # deploys/binds the M1 monetary contract and executes genesis mints
+            # per the hash-bound supply schedule. Execution STILL requires:
+            # (1) executionIntentObject REDEPLOY_KORECHAIN_MONETARY movesMoney,
+            # (2) signed RS256 approval envelope, (3) PNR preflight (GO-LIVE
+            # Armed, kill-switch clear), (4) exact confirmation phrase,
+            # (5) hash-bound evidence (supply schedule + DEPLOY_JOB manifest),
+            # (6) sovereign window gates — fail-closed at head >= block 7 when
+            # windowCritical. Present on the live deployment (rbe-deploy.json)
+            # but previously undeclared here, so a kubectl apply could have
+            # removed it and silently re-disabled the runbook; this codifies
+            # existing state rather than changing it.
+            - name: RUNBOOK_DISABLE_KORECHAIN_MONETARY_REDEPLOY
+              value: "false"
+            # ELIGIBILITY ONLY. movesMoney:false — registers the hash-bound
+            # reserve-attestation set on ReserveAttestationRegistry via a
+            # korechain-mainnet Job (grantAttestor + registerAttestation x9,
+            # eth_call post-verify). Execution still requires the intent
+            # object, RS256 approval envelope, PNR preflight, kill-switch
+            # clear, exact phrase, and both sha256 bindings.
+            - name: RUNBOOK_DISABLE_RESERVE_ATTESTATION
+              value: "false"
 
           securityContext:
             allowPrivilegeEscalation: false

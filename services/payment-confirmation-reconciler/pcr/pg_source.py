@@ -106,6 +106,7 @@ def _pg_query_sync(
 ) -> List[Dict[str, Any]]:
     """Execute only one of the static SELECT contracts; always rollback and close."""
     import json
+
     import pyodbc
 
     if sql == _PENDING_SQL:
@@ -118,7 +119,8 @@ def _pg_query_sync(
     else:
         raise ValueError("Only registered read-only source queries are permitted")
     conn = pyodbc.connect(
-        _normalize_conn(conn_string), autocommit=False,
+        _normalize_conn(conn_string),
+        autocommit=False,
         timeout=max(1, (timeout_ms + 999) // 1000),
     )
     try:
@@ -142,8 +144,13 @@ def _normalize_conn(conn_string: str) -> str:
     cs = (conn_string or "").strip()
     if not cs or cs.lower().startswith(("postgres://", "postgresql://")):
         raise ValueError("A SQL Server ODBC connection string is required")
-    aliases = {"data source": "server", "initial catalog": "database",
-               "user id": "uid", "username": "uid", "password": "pwd"}
+    aliases = {
+        "data source": "server",
+        "initial catalog": "database",
+        "user id": "uid",
+        "username": "uid",
+        "password": "pwd",
+    }
     options = {}
     pattern = re.compile(r"\s*([^;=]+?)\s*=\s*(\{(?:[^}]|}})*\}|[^;{}]*)(?:;|$)")
     position = 0
@@ -157,7 +164,11 @@ def _normalize_conn(conn_string: str) -> str:
         options[key] = match[2].strip()
         position = match.end()
     for key, allowed, default in (
-        ("driver", {"odbc driver 18 for sql server"}, "{ODBC Driver 18 for SQL Server}"),
+        (
+            "driver",
+            {"odbc driver 18 for sql server"},
+            "{ODBC Driver 18 for SQL Server}",
+        ),
         ("encrypt", {"yes", "true", "mandatory", "strict"}, "yes"),
         ("trustservercertificate", {"no", "false"}, "no"),
         ("applicationintent", {"readonly"}, "ReadOnly"),
@@ -165,7 +176,9 @@ def _normalize_conn(conn_string: str) -> str:
         value = options.get(key, default)
         if value.strip("{}").lower() not in allowed:
             raise ValueError("Unsafe SQL Server connection option")
-        options[key] = {"true": "yes", "false": "no"}.get(value.strip("{}").lower(), value)
+        options[key] = {"true": "yes", "false": "no"}.get(
+            value.strip("{}").lower(), value
+        )
     if not options.get("server") or not options.get("database"):
         raise ValueError("Explicit SQL Server and database are required")
     return ";".join(f"{key}={value}" for key, value in options.items()) + ";"

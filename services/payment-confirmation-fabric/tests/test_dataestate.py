@@ -33,6 +33,10 @@ def test_image_packages_authority_registry_and_source_revision():
     assert "COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml" in dockerfile
     assert "ARG SOURCE_SHA" in dockerfile
     assert "LABEL org.opencontainers.image.revision=${SOURCE_SHA}" in dockerfile
+    assert "groupadd --gid 1000 korenet" in dockerfile
+    assert "useradd --uid 1000 --gid korenet" in dockerfile
+    assert "USER 1000:1000" in dockerfile
+    assert dockerfile.index("USER 1000:1000") < dockerfile.index('CMD ["uvicorn"')
     assert Path(CFG).is_file()
 
 

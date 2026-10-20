@@ -1,12 +1,12 @@
 # fnb-qa-harness
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06509 |
+| Module ID | KORE-MOD-06524 |
 | Kind | service-app |
 | Category | test |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `services/fnb-qa-harness`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06509` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06524` for the full
 evidence map backing every truth state above.
