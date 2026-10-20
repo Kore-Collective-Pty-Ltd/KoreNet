@@ -422,6 +422,10 @@ ARG SOURCE_SHA
 ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
 LABEL org.opencontainers.image.description="KoreNet Runbook Executor — Gated State-Change API"
+LABEL org.korenet.delivery.profile="omegafinal"
+LABEL org.korenet.branding.profile="omega_full"
+LABEL org.korenet.brand="KoreNet"
+LABEL org.korenet.sovereignty="sovereign"
 
 ARG HELM_VERSION=v4.3.0
 ARG HELM_SHA256=86584a54def73570558f66f5111cc53dfed56689637ae32c1201205d494f54fb
