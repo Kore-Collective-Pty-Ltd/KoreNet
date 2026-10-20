@@ -26,6 +26,7 @@ COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 COPY ["KoreNet.Config/KoreNet.Config.csproj", "KoreNet.Config/"]
 COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
 COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
 COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 
@@ -42,4 +43,5 @@ RUN dotnet publish "Teams.Integration.Module.csproj" -c Release -o /app/publish
 FROM base AS final
 WORKDIR /app
 COPY --from=publish /app/publish .
+USER $APP_UID
 ENTRYPOINT ["dotnet", "Teams.Integration.Module.dll"]

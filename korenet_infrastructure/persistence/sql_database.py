@@ -485,6 +485,7 @@ class KoreNetSqlDatabase:
         normalises them to T-SQL at the boundary (same role KoreDb.Sql plays
         in .NET): paramstyle, upserts, LIMIT->TOP, RETURNING->OUTPUT.
         """
+        self._pending_select = None
         s = sql.replace("%s", "?")
         # Reserved-ish column names need brackets.
         s = self._RESERVED_RE.sub(lambda m: "[" + m.group(1) + "]", s)
@@ -503,21 +504,22 @@ class KoreNetSqlDatabase:
                     r"(?i)^\s*SELECT\b", "SELECT TOP (" + m.group(1) + ") ", s, count=1
                 )
 
-        # INSERT ... ON CONFLICT -> MERGE.
+        # INSERT ... ON CONFLICT -> MERGE. RETURNING is hoisted off the tail
+        # first so both DO NOTHING and DO UPDATE forms translate.
+        returning = re.search(r"(?is)\bRETURNING\s+(\w+)\s*;?\s*$", s)
+        s_stripped = s[: returning.start()].rstrip() if returning else s
         ins = re.search(
             r"(?is)INSERT\s+INTO\s+(\w+)\s*\(([^)]+)\)\s*VALUES\s*\(([^)]+)\)"
             r"\s*ON\s+CONFLICT\s*\(([^)]+)\)\s*DO\s+(NOTHING|UPDATE\s+SET\s+(.*?))\s*$",
-            s,
+            s_stripped,
         )
         if ins:
+            s = s_stripped
             table = ins.group(1)
             cols = [c.strip() for c in ins.group(2).split(",")]
             ncols = len(cols)
             keys = [k.strip() for k in ins.group(4).split(",")]
             action = ins.group(5)
-            returning = re.search(r"(?is)\bRETURNING\s+(\w+)\s*$", action or "")
-            if returning:
-                action = action[: returning.start()].rstrip()
             using = "SELECT " + ", ".join("? AS " + c for c in cols)
             on = " AND ".join("t." + k + " = s." + k for k in keys)
             parts = [
@@ -551,7 +553,25 @@ class KoreNetSqlDatabase:
                 + ", ".join("s." + c for c in cols)
                 + ")"
             )
-            if returning:
+            if returning and all(k in cols for k in keys):
+                # Bare OUTPUT is rejected on tables with enabled triggers.
+                # Post-MERGE SELECT by conflict keys is equivalent for
+                # DO UPDATE; for DO NOTHING it must stay empty on conflict,
+                # which _exec enforces via rowcount.
+                key_params = tuple(params[cols.index(k)] for k in keys)
+                self._pending_select = (
+                    "SELECT "
+                    + returning.group(1)
+                    + " FROM "
+                    + self._schema
+                    + "."
+                    + table
+                    + " WHERE "
+                    + " AND ".join(k + " = ?" for k in keys),
+                    key_params,
+                    (action or "").strip().upper().startswith("NOTHING"),
+                )
+            elif returning:
                 parts.append("OUTPUT INSERTED." + returning.group(1))
             s = " ".join(parts) + ";"
 
@@ -569,7 +589,15 @@ class KoreNetSqlDatabase:
 
     def _exec(self, cur: Any, sql: str, params: Any = ()) -> Any:
         tsql, tparams = self._tsql(sql, params)
-        return cur.execute(tsql, tparams)
+        cur.execute(tsql, tparams)
+        post = self._pending_select
+        if post:
+            sel, sel_params, only_if_inserted = post
+            if only_if_inserted and cur.rowcount == 0:
+                cur.execute(sel + " AND 1 = 0", sel_params)
+            else:
+                cur.execute(sel, sel_params)
+        return cur
 
     def save_audit(
         self, action: str, entity_id: str, details: str, module: str = ""

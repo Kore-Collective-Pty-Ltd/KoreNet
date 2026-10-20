@@ -27,7 +27,7 @@ steps:
 
   - script: |
       set -euo pipefail
-      python -m pip install --disable-pip-version-check --no-cache-dir pyyaml pytest
+      python -m pip install --disable-pip-version-check --no-cache-dir pyyaml pytest flask
       python Scripts/verify_omegafinal_product_fabric.py
       python -m pytest -q \
         tests/test_korebank_payroll_release.py \

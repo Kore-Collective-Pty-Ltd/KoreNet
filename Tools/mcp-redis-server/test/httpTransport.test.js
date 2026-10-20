@@ -2,6 +2,7 @@ const { spawn } = require('node:child_process');
 const net = require('node:net');
 const path = require('node:path');
 const readline = require('node:readline');
+const { assertAzureManagedRedisUrl } = require('../dist/redisEndpointPolicy.js');
 
 jest.setTimeout(90000);
 
@@ -112,4 +113,39 @@ test.each(['GET', 'DELETE'])('%s cannot open or delete a retained HTTP session',
   const response = await fetch(urls[0], { method, headers, signal: AbortSignal.timeout(5000) });
   expect(response.status).toBe(405);
   expect((await response.json()).error).toBeDefined();
+});
+
+test.each([
+  'rediss://approved-cache.redis.cache.windows.net:6380',
+  'rediss://approved-cache.redis.azure.net:10000/0',
+])('permits an Azure-managed TLS Redis endpoint %s', value => {
+  expect(() => assertAzureManagedRedisUrl(value)).not.toThrow();
+});
+
+test.each([
+  'redis://approved-cache.redis.cache.windows.net:6379',
+  'redis://localhost:6379',
+  'rediss://127.0.0.1:6380',
+  'rediss://redis.default.svc.cluster.local:6379',
+  'rediss://redis-master:6379',
+  'rediss://approved-cache.redis.cache.windows.net.example.com:6380',
+  'rediss://nested.cache.redis.cache.windows.net:6380',
+  'rediss://redis.azure.net:10000',
+  'rediss://approved-cache.redis.azure.net:10000?tls=false',
+  'rediss://approved-cache.redis.azure.net:10000/#fragment',
+  'invalid-value',
+])('rejects a self-hosted, non-TLS or ambiguous Redis endpoint %s', value => {
+  expect(() => assertAzureManagedRedisUrl(value)).toThrow('Azure-managed TLS endpoint');
+});
+
+test('endpoint validation never discloses embedded credentials', () => {
+  const value = 'rediss://test-user:synthetic-secret@localhost:6380';
+  try {
+    assertAzureManagedRedisUrl(value);
+    throw new Error('Expected invalid backend rejection');
+  } catch (error) {
+    expect(error.message).toContain('Azure-managed TLS endpoint');
+    expect(error.message).not.toContain('synthetic-secret');
+    expect(error.message).not.toContain('test-user');
+  }
 });

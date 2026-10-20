@@ -50,7 +50,7 @@ CREATE TABLE teams.teams_approval_outbox (
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'IX_teams_approval_outbox_pending' AND object_id = OBJECT_ID(N'teams.teams_approval_outbox'))
     CREATE INDEX [IX_teams_approval_outbox_pending]
         ON teams.teams_approval_outbox(next_attempt_at)
-        WHERE bus_delivered = 0 OR teams_delivered = 0;
+        INCLUDE (bus_delivered, teams_delivered);
 
 IF COL_LENGTH(N'teams.teams_approval_outbox', N'is_error') IS NULL
     ALTER TABLE teams.teams_approval_outbox ADD is_error BIT NOT NULL CONSTRAINT DF_teams_approval_outbox_is_error DEFAULT 0;

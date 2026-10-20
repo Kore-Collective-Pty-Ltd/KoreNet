@@ -54,18 +54,23 @@ variables:
   azureServiceConnection: korenet-azure-connection
 
 pool:
-  name: KoreNet-Private
+  vmImage: ubuntu-24.04
 
 stages:
   - stage: ValidateOmegaFinal
     displayName: Validate OmegaFinal ecosystem contract
     pool:
-      vmImage: ubuntu-latest
+      vmImage: ubuntu-24.04
     jobs:
       - job: ValidateOmegaFinal
         steps:
           - checkout: self
             fetchDepth: 1
+          - bash: |
+              df -h /
+              sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+              df -h /
+            displayName: Free hosted-agent disk space
           - template: templates/omegafinal-validate.yml
 
   - stage: Deploy
@@ -81,6 +86,11 @@ stages:
                 - checkout: self
                   fetchDepth: 1
 
+                - bash: |
+                    df -h /
+                    sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift /usr/local/graalvm /usr/lib/jvm /usr/local/share/vcpkg /usr/local/share/powershell || true
+                    df -h /
+                  displayName: Free hosted-agent disk space
                 - task: AzureCLI@2
                   displayName: ACR build FastAPI image
                   condition: eq('${{ parameters.skipBuild }}', 'false')
