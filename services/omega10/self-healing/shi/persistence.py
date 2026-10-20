@@ -16,7 +16,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import HealthReport
 
-_SCHEMA = 'SELECT TOP (0) * FROM dbo.[shi_health_report];\nSELECT TOP (0) * FROM dbo.[shi_service_health];'
+_SCHEMA = "SELECT TOP (0) * FROM dbo.[shi_health_report];\nSELECT TOP (0) * FROM dbo.[shi_service_health];"
 
 
 class Repository:
@@ -77,7 +77,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 report_id = await conn.fetchval(
-                    'INSERT INTO dbo.shi_health_report (correlation_id, generated_at, overall_score, overall_state, unhealthy_count, remediation_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)',
+                    "INSERT INTO dbo.shi_health_report (correlation_id, generated_at, overall_score, overall_state, unhealthy_count, remediation_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)",
                     report.correlation_id,
                     report.generated_at,
                     report.overall_score,
@@ -93,7 +93,7 @@ class Repository:
                 )
                 if report.services:
                     await conn.executemany(
-                        'INSERT INTO dbo.shi_service_health (report_id, service, namespace, score, state, crash_looping, requires_attention) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7)',
+                        "INSERT INTO dbo.shi_service_health (report_id, service, namespace, score, state, crash_looping, requires_attention) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7)",
                         [
                             (
                                 report_id,
@@ -124,7 +124,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    'SELECT TOP (@p1) report FROM dbo.shi_health_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                    "SELECT TOP (@p1) report FROM dbo.shi_health_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                     limit,
                 )
             return [json.loads(r["report"]) for r in rows]
@@ -151,7 +151,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    'SELECT TOP (@p2) service, namespace, score, state, crash_looping, requires_attention, generated_at FROM dbo.shi_service_health WHERE service = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                    "SELECT TOP (@p2) service, namespace, score, state, crash_looping, requires_attention, generated_at FROM dbo.shi_service_health WHERE service = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                     service,
                     limit,
                 )

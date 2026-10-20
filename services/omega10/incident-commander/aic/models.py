@@ -129,9 +129,7 @@ class IncidentReport(_Base):
     incidents: List[Incident] = Field(default_factory=list)
     open_count: int = Field(default=0, alias="openCount")
     sev1_count: int = Field(default=0, alias="sev1Count")
-    total_value_at_risk: Decimal = Field(
-        default=Decimal("0"), alias="totalValueAtRisk"
-    )
+    total_value_at_risk: Decimal = Field(default=Decimal("0"), alias="totalValueAtRisk")
     reviews: List["PostIncidentReview"] = Field(default_factory=list)
     lick_signature: Optional[Dict[str, str]] = Field(
         default=None, alias="lickSignature"
