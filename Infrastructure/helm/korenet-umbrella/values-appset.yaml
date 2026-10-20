@@ -1,5 +1,15 @@
 benjii-allocation:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -42,6 +52,16 @@ benjii-allocation:
     tag: "77.7.7"
 benjii-commandcenter:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -74,6 +94,16 @@ benjii-commandcenter:
     tag: "77.7.7"
 binance:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -106,6 +136,16 @@ binance:
     tag: "77.7.7"
 bridge-deployment:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -138,6 +178,16 @@ bridge-deployment:
     tag: "77.7.7"
 chain-deployment:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -170,6 +220,21 @@ chain-deployment:
     tag: "77.7.7"
 clearing-sa:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -386,6 +451,21 @@ clearing-sa:
     repository: korenetsacr.azurecr.io/korenet-api
 compliance-dashboard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -407,6 +487,21 @@ compliance-dashboard:
     tag: "77.7.7"
 credit-settlement:
   env:
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__GenesisDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
@@ -697,6 +792,21 @@ credit-settlement:
     repository: korenetsacr.azurecr.io/korenet-api
 escrow:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -913,6 +1023,16 @@ escrow:
     digest: ''
 flashloan-service:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -945,6 +1065,16 @@ flashloan-service:
     tag: "77.7.7"
 governance:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -983,6 +1113,21 @@ governance:
     tag: "77.7.7"
 governance-dashboard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1009,6 +1154,21 @@ governance-dashboard:
     tag: "77.7.7"
 gssc:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1241,6 +1401,21 @@ gssc:
     tag: "77.7.7"
 koreaudit:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1478,6 +1653,16 @@ koreaudit:
     repository: korenetsacr.azurecr.io/koreaudit
 korechain-orchestration:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1510,6 +1695,11 @@ korechain-orchestration:
     tag: "77.7.7"
 korecrm:
   env:
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__GenesisDb
   - name: VECTOR_ZULU_JWT_SECRET
     valueFrom:
       secretKeyRef:
@@ -1702,6 +1892,21 @@ koreone-card-issuance:
     repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1711,6 +1916,21 @@ koreone-card-issuance:
     valueFrom: *id004
 koresettlement:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1925,6 +2145,21 @@ koresettlement:
     tag: "77.7.7"
 koretradex:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1946,6 +2181,16 @@ koretradex:
     tag: "77.7.7"
 kraken:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1978,6 +2223,16 @@ kraken:
     tag: "77.7.7"
 nft:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2010,6 +2265,16 @@ nft:
     tag: "77.7.7"
 okx:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2077,6 +2342,21 @@ okx:
     tag: "77.7.7"
 one-dashboard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2098,6 +2378,21 @@ one-dashboard:
     tag: "77.7.7"
 sentinel-dashboard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2119,6 +2414,21 @@ sentinel-dashboard:
     tag: "77.7.7"
 sentinel-persona:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2148,6 +2458,21 @@ sentinel-persona:
     repository: korenetsacr.azurecr.io/korenet-api
 settlement-authority:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2421,6 +2746,21 @@ settlement-authority:
     tag: "77.7.7"
 settlements-dashboard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2442,6 +2782,16 @@ settlements-dashboard:
     tag: "77.7.7"
 smart-contract-deployment:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2509,6 +2859,16 @@ smart-contract-deployment:
     tag: "77.7.7"
 sovereign-escrow:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2541,6 +2901,16 @@ sovereign-escrow:
     tag: "77.7.7"
 supersonic:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2573,6 +2943,16 @@ supersonic:
     tag: "77.7.7"
 token-launch:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2605,6 +2985,21 @@ token-launch:
     tag: "77.7.7"
 universal-settlement:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2862,6 +3257,16 @@ universal-settlement:
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2894,6 +3299,21 @@ usa:
     tag: "77.7.7"
 bank-onboarding:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2904,6 +3324,21 @@ bank-onboarding:
     tag: "77.7.7"
 admin-portal:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2914,6 +3349,21 @@ admin-portal:
     tag: "77.7.7"
 blockchainmonitor:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2924,6 +3374,21 @@ blockchainmonitor:
     tag: "77.7.7"
 central-orchestration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2934,6 +3399,21 @@ central-orchestration:
     tag: "77.7.7"
 koreoracle:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2944,6 +3424,21 @@ koreoracle:
     tag: "77.7.7"
 korequantum:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2954,16 +3449,46 @@ korequantum:
     tag: "77.7.7"
 kores2siban:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
   image:
-    repository: korenetsacr.azurecr.io/korenet/kores2siban
+    repository: korenet/kores2siban
     tag: "77.7.7"
 ledger-truth:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2974,6 +3499,21 @@ ledger-truth:
     tag: "77.7.7"
 optimization-engine:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2984,6 +3524,21 @@ optimization-engine:
     tag: "77.7.7"
 post-genesis-verification:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2994,6 +3549,21 @@ post-genesis-verification:
     tag: "77.7.7"
 sentinel-enforce:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3004,6 +3574,21 @@ sentinel-enforce:
     tag: "77.7.7"
 genesis-reconcile:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3016,6 +3601,21 @@ bank-onboarding-enhanced:
     repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3223,6 +3823,21 @@ bank-onboarding-enhanced:
     valueFrom: *id004
 blockchain-monitor:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3233,6 +3848,21 @@ blockchain-monitor:
     tag: "77.7.7"
 configmap-governance:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3246,6 +3876,16 @@ credit-reconciler:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3524,6 +4164,21 @@ frontend-server:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3729,6 +4384,21 @@ kore-jpm-simulator-multiverse:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3955,6 +4625,21 @@ kore-jpm-simulator-multiverse:
     valueFrom: *id004
 korechain-validators:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3965,6 +4650,21 @@ korechain-validators:
     tag: "77.7.7"
 korenet:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3975,6 +4675,21 @@ korenet:
     tag: "77.7.7"
 apikoremesh:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3985,6 +4700,21 @@ apikoremesh:
     tag: "77.7.7"
 approvals:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3995,6 +4725,21 @@ approvals:
     tag: "77.7.7"
 azureeventgrid-integration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4005,6 +4750,21 @@ azureeventgrid-integration:
     tag: "77.7.7"
 balkc-ledger:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4015,6 +4775,21 @@ balkc-ledger:
     tag: "77.7.7"
 bankserv-sa:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4025,6 +4800,21 @@ bankserv-sa:
     tag: "77.7.7"
 blockchainswiftbridge:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4035,6 +4825,21 @@ blockchainswiftbridge:
     tag: "77.7.7"
 cases:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4045,6 +4850,21 @@ cases:
     tag: "77.7.7"
 channel-sa:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4055,6 +4875,21 @@ channel-sa:
     tag: "77.7.7"
 compliance-policy:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4068,6 +4903,21 @@ compliance-sa:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4278,6 +5128,21 @@ corridor-management:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4319,6 +5184,21 @@ corridor-management:
     valueFrom: *id004
 devinai-integration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4329,6 +5209,21 @@ devinai-integration:
     tag: "77.7.7"
 fiatbridge:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4339,6 +5234,21 @@ fiatbridge:
     tag: "77.7.7"
 fx:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4349,6 +5259,21 @@ fx:
     tag: "77.7.7"
 glcontrol-sa:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4359,6 +5284,21 @@ glcontrol-sa:
     tag: "77.7.7"
 globalmesh:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4371,6 +5311,21 @@ globalmesh:
     tag: "77.7.7"
 governance-audit:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4381,6 +5336,21 @@ governance-audit:
     tag: "77.7.7"
 hummingbird:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4391,6 +5361,21 @@ hummingbird:
     tag: "77.7.7"
 keymanagement:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4404,6 +5389,21 @@ kore-orch:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4642,6 +5642,21 @@ kore-orch:
     valueFrom: *id006
 kore-reconcile:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4652,6 +5667,21 @@ kore-reconcile:
     tag: "77.7.7"
 koredoctor:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4662,6 +5692,21 @@ koredoctor:
     tag: "77.7.7"
 koreguard:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4675,6 +5720,21 @@ koreops:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4907,6 +5967,21 @@ koreops:
     valueFrom: *id004
 korepay:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4917,6 +5992,21 @@ korepay:
     tag: "77.7.7"
 korepayx:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4930,6 +6020,21 @@ korerouter:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5170,6 +6275,21 @@ korerouter:
     valueFrom: *id004
 koresshdelivery:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5180,6 +6300,21 @@ koresshdelivery:
     tag: "77.7.7"
 korevalues:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5190,6 +6325,21 @@ korevalues:
     tag: "77.7.7"
 korevault-ledger:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5200,6 +6350,21 @@ korevault-ledger:
     tag: "77.7.7"
 korevault-master:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5210,6 +6375,21 @@ korevault-master:
     tag: "77.7.7"
 korevaultdao:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5220,6 +6400,21 @@ korevaultdao:
     tag: "77.7.7"
 ledger-core:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5230,6 +6425,21 @@ ledger-core:
     tag: "77.7.7"
 ledger-layers:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5243,6 +6453,21 @@ node-management:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5284,6 +6509,21 @@ node-management:
     valueFrom: *id004
 omnibridge:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5294,6 +6534,21 @@ omnibridge:
     tag: "77.7.7"
 omnifinal-mx:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5304,6 +6559,21 @@ omnifinal-mx:
     tag: "77.7.7"
 payment-diagnostics:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5314,6 +6584,21 @@ payment-diagnostics:
     tag: "77.7.7"
 paymentreconciliation:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5324,6 +6609,21 @@ paymentreconciliation:
     tag: "77.7.7"
 payments:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5334,6 +6634,21 @@ payments:
     tag: "77.7.7"
 playbook-service:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5344,6 +6659,21 @@ playbook-service:
     tag: "77.7.7"
 quest:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5357,6 +6687,21 @@ rails:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5398,6 +6743,21 @@ rails:
     valueFrom: *id004
 reconciliation-cron:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5408,6 +6768,21 @@ reconciliation-cron:
     tag: "77.7.7"
 risk-engine:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5418,6 +6793,21 @@ risk-engine:
     tag: "77.7.7"
 satellite-feed:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5431,6 +6821,21 @@ security:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5637,6 +7042,21 @@ security:
     valueFrom: *id004
 security-enforcement:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5650,6 +7070,21 @@ sentinel:
     repository: korenetsacr.azurecr.io/korenet/sentinel
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5892,6 +7327,21 @@ sentinel:
     valueFrom: *id004
 sentinel-ledger-finality:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5902,6 +7352,21 @@ sentinel-ledger-finality:
     tag: "77.7.7"
 shadow-balancing:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5912,6 +7377,21 @@ shadow-balancing:
     tag: "77.7.7"
 signalr-integration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5925,6 +7405,21 @@ smartcontract:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6133,6 +7628,21 @@ smartcontract:
     valueFrom: *id004
 sniffsniff:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6143,6 +7653,21 @@ sniffsniff:
     tag: "77.7.7"
 sovereignbridge:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6153,6 +7678,21 @@ sovereignbridge:
     tag: "77.7.7"
 teams-integration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6163,6 +7703,21 @@ teams-integration:
     tag: "77.7.7"
 unify:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6173,6 +7728,21 @@ unify:
     tag: "77.7.7"
 validation-gate:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6183,6 +7753,21 @@ validation-gate:
     tag: "77.7.7"
 visibility-engine-sa:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6193,6 +7778,21 @@ visibility-engine-sa:
     tag: "77.7.7"
 workflow-job:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6203,6 +7803,21 @@ workflow-job:
     tag: "77.7.7"
 korenet-data:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6213,6 +7828,21 @@ korenet-data:
     tag: "77.7.7"
 koreswiftnet:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6227,6 +7857,11 @@ ledger-dashboard:
     tag: "77.7.7"
     digest: ''
   env:
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6361,6 +7996,21 @@ ledger-dashboard:
     valueFrom: *id004
 module-registry:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6374,6 +8024,21 @@ omegaomega-korenet-portal:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6576,6 +8241,21 @@ omegaomega-korenet-portal:
     valueFrom: *id004
 onboarding-portal:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6590,6 +8270,16 @@ orchestration:
     tag: "77.7.7"
     digest: ''
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6831,6 +8521,21 @@ orchestration:
     valueFrom: *id004
 rail-maturity-scoring:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6841,6 +8546,21 @@ rail-maturity-scoring:
     tag: "77.7.7"
 rails-provisioning:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6854,6 +8574,21 @@ regulatory-gateway:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7058,6 +8793,21 @@ regulatory-gateway:
     valueFrom: *id004
 reporting-platform:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7068,6 +8818,21 @@ reporting-platform:
     tag: "77.7.7"
 sentinel-chat:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7078,6 +8843,21 @@ sentinel-chat:
     tag: "77.7.7"
 sentinelcli:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7088,6 +8868,21 @@ sentinelcli:
     tag: "77.7.7"
 sre-monitoring:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7098,6 +8893,21 @@ sre-monitoring:
     tag: "77.7.7"
 tenant-identity:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7108,6 +8918,21 @@ tenant-identity:
     tag: "77.7.7"
 tenant-provisioning:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7118,6 +8943,21 @@ tenant-provisioning:
     tag: "77.7.7"
 kore-jpm-ledger-oracle:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7365,6 +9205,21 @@ kore-jpm-ledger-oracle:
     digest: ''
 mlg-anomaly-hunt:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7587,6 +9442,21 @@ mlg-anomaly-hunt:
     digest: ''
 sentinel-inbound-worker:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7840,6 +9710,21 @@ treasury-sa:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8051,6 +9936,21 @@ treasury-sa:
         key: sql-connection-string
 microsoftfabric-integration:
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8065,6 +9965,21 @@ banks:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8112,6 +10027,21 @@ koreid:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8355,6 +10285,21 @@ koretunnel:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8566,6 +10511,21 @@ nostro-management:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8610,6 +10570,21 @@ quantum-handshake:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8823,6 +10798,16 @@ sa-payment-visibility:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9040,6 +11025,21 @@ settlement-clearing:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9084,6 +11084,21 @@ threat-defense:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9291,6 +11306,21 @@ unified-account-view:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9335,6 +11365,21 @@ uv:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9544,6 +11589,21 @@ vip-portal:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9754,6 +11814,21 @@ global-restriction-revocation:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__SentinelDb
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__PostgresConnection
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__Redis
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
