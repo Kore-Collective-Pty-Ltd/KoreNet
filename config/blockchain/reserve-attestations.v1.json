@@ -1,0 +1,67 @@
+{
+ "version": "1.0.0",
+ "setId": "reserve-attestation-v1",
+ "generatedUtc": "2026-10-20T00:00:00Z",
+ "chainId": 7777,
+ "registryAddress": "0x05c632E2693038B8f2D659E0FFb4547717dAC8bD",
+ "monetaryLayerAddress": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f",
+ "attestorAddress": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+ "attestationIdScheme": "KORENET-RESERVE-ATTESTATION-V1:<slug> (sha256, 0x-prefixed)",
+ "expiresAt": 1823779820,
+ "canonicalEthAttestation": {
+  "por": "POR-20261017-002",
+  "registry": "0x7E6382B65e6C799d9302881aE7643e52F2B89DCA",
+  "attestationIdPrefix": "0x31ecb2692ec2",
+  "valueUsd6": "99000000000000000000000"
+ },
+ "masterIndex": {
+  "file": "config/blockchain/reserve-attestation-evidence/00-master-index.json",
+  "sha256": "beef834744845bdee105c4d7b2bad13ca768873453f8e10885a183943c325e49"
+ },
+ "entries": [
+  {
+   "slug": "sovt-magkota-residual-85q5",
+   "attestationId": "0xd0fc3cf0f8fe753546c6718bbb4d297fed2df104aabc2e8b4f9afca940eed81d",
+   "kind": "SovereignTreasury",
+   "kindIndex": 3,
+   "valueUsd6": "85500000000000000000000",
+   "expiresAt": 1823779820,
+   "evidenceHash": "0x32744eca9b14248160b41e55466e3aacd24469a8714454cc97450050e425475d",
+   "evidencePack": "config/blockchain/reserve-attestation-evidence/sovt-magkota-residual-85q5.json",
+   "basis": "DECLARED_CANONICAL"
+  },
+  {
+   "slug": "sovt-burn-allocation-8q5",
+   "attestationId": "0x77f5d3c5c10259b0852d3875e150bcd1d14256d311da71887610145ca0fb950c",
+   "kind": "SovereignTreasury",
+   "kindIndex": 3,
+   "valueUsd6": "8500000000000000000000",
+   "expiresAt": 1823779820,
+   "evidenceHash": "0xb316e513b9815bf02891878493f89db384bde42234aa2ece0bfe90314b126e3f",
+   "evidencePack": "config/blockchain/reserve-attestation-evidence/sovt-burn-allocation-8q5.json",
+   "basis": "DECLARED_CANONICAL"
+  },
+  {
+   "slug": "sovt-gold-grant-lending-5q",
+   "attestationId": "0xd5d671ed0cca326274d268063c97fcb727326507cbbea8503dad7b2c002d796d",
+   "kind": "SovereignTreasury",
+   "kindIndex": 3,
+   "valueUsd6": "5000000000000000000000",
+   "expiresAt": 1823779820,
+   "evidenceHash": "0xeab8a25bdf92de28c020c4956bb509874bd77ba4ae283943ce6fb6a9b8e4ebf0",
+   "evidencePack": "config/blockchain/reserve-attestation-evidence/sovt-gold-grant-lending-5q.json",
+   "basis": "DECLARED_CANONICAL"
+  }
+ ],
+ "totals": {
+  "totalValueUsd6": "99000000000000000000000",
+  "byKind": {
+   "NCD": "0",
+   "SuretyBond": "0",
+   "NostroBalance": "0",
+   "SovereignTreasury": "99000000000000000000000",
+   "PhysicalBullion": "0"
+  },
+  "entryCount": 3
+ }
+}

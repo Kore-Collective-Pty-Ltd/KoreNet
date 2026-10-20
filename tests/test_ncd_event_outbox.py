@@ -124,7 +124,7 @@ def test_portal_cannot_enable_outbox_with_file_registry(
     function = next(
         node
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_pg_registry_enabled"
+        if isinstance(node, ast.FunctionDef) and node.name == "_sql_registry_enabled"
     )
     namespace = {"os": os}
     exec(
@@ -132,7 +132,7 @@ def test_portal_cannot_enable_outbox_with_file_registry(
         namespace,
     )
     with pytest.raises(RuntimeError, match="authoritative MSSQL"):
-        namespace["_pg_registry_enabled"]()
+        namespace["_sql_registry_enabled"]()
 
 
 @pytest.mark.parametrize("limit", [0, 101, True, 1.5, "20"])
@@ -340,10 +340,16 @@ def database(monkeypatch):
 
     assert "127.0.0.1" in dsn or "localhost" in dsn.lower()
     assert "ncd_outbox_test" in dsn
-    admin = pyodbc.connect(dsn, autocommit=True)
+    admin = pyodbc.connect(dsn, autocommit=True, timeout=30)
+    admin.timeout = 60
+    monkeypatch.delenv("NCD_SQL_WRITER_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
 
+    # Bounded login/query timeouts make a lock wait fail loudly instead of hanging CI.
     def connect():
-        return pyodbc.connect(dsn)
+        connection = pyodbc.connect(dsn, timeout=30)
+        connection.timeout = 60
+        return connection
 
     monkeypatch.setattr(store, "_connect", connect)
     monkeypatch.setattr(store, "_SCHEMA_READY", False)
@@ -361,7 +367,9 @@ def database(monkeypatch):
         try:
             cursor = connection.cursor()
             cursor.execute(statement, parameters or ())
-            rows = cursor.fetchall() if cursor.description else []
+            rows = (
+                [tuple(row) for row in cursor.fetchall()] if cursor.description else []
+            )
             connection.commit()
             return rows
         finally:
@@ -382,6 +390,9 @@ def database(monkeypatch):
             cursor.execute(
                 f"IF OBJECT_ID(N'dbo.{table}', 'U') IS NOT NULL DROP TABLE dbo.{table}"
             )
+        # Under unixODBC connection pooling a "closed" connection keeps its
+        # session, so release the DROP locks explicitly before returning it.
+        cursor.execute("IF @@TRANCOUNT > 0 COMMIT")
         admin.close()
 
 
@@ -437,8 +448,9 @@ def test_sql_outbox_failure_rolls_back_instrument_and_revision(database, operati
                 expected_kore_id=RECORD["instrument_kore_id"],
                 expected_isin=RECORD["isin"],
             )
-    assert query("SELECT instrument FROM ncd_instrument_registry") == (
-        [] if operation == "INSERT" else [(RECORD,)]
+    rows = query("SELECT instrument FROM ncd_instrument_registry")
+    assert [json.loads(row[0]) for row in rows] == (
+        [] if operation == "INSERT" else [RECORD]
     )
     assert query("SELECT count(*) FROM ncd_instrument_revisions") == [(0,)]
 
@@ -480,7 +492,9 @@ def test_sql_expired_lease_can_retry_but_stale_worker_cannot_ack(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     first = outbox._claim(connect, TENANT)
-    query("UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())")
+    query(
+        "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+    )
     second = outbox._claim(connect, TENANT)
     assert first[0] == second[0] and first[3] != second[3]
     with pytest.raises(RuntimeError, match="lease lost"):
@@ -493,7 +507,9 @@ def test_sql_repeated_crash_exhaustion_becomes_visible_dead_letter(database):
     store.insert_instrument(RECORD, position=0)
     for _ in range(outbox.MAX_ATTEMPTS):
         assert outbox._claim(connect, TENANT) is not None
-        query("UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())")
+        query(
+            "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+        )
     alerts = []
     result = outbox.relay_batch(
         connect, lambda _: pytest.fail("Budget exhausted"), alerts.append

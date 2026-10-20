@@ -8,8 +8,8 @@ graph projection — never KoreNet domain state.
 
 from __future__ import annotations
 
-import json
 import asyncio
+import json
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -67,8 +67,12 @@ class Repository:
             return 0
         try:
             async with self._pool.acquire() as conn:
-                node_rows = await conn.fetch("SELECT id,type,name,labels,properties,source FROM dbo.ekg_node")
-                edge_rows = await conn.fetch("SELECT id,type,source_id,target_id,weight,properties FROM dbo.ekg_edge")
+                node_rows = await conn.fetch(
+                    "SELECT id,type,name,labels,properties,source FROM dbo.ekg_node"
+                )
+                edge_rows = await conn.fetch(
+                    "SELECT id,type,source_id,target_id,weight,properties FROM dbo.ekg_edge"
+                )
             for r in node_rows:
                 graph.upsert_node(
                     Node(
@@ -131,31 +135,64 @@ class Repository:
             return False
         try:
             async with self._pool.acquire() as conn:
-                nodes = [(node.id, node.type.value, node.name, json.dumps(node.labels),
-                          json.dumps(node.properties, default=str), node.source) for node in graph.all_nodes()]
-                edges = [(edge.id, edge.type.value, edge.source_id, edge.target_id, edge.weight,
-                          json.dumps(edge.properties, default=str)) for edge in graph.all_edges()]
+                nodes = [
+                    (
+                        node.id,
+                        node.type.value,
+                        node.name,
+                        json.dumps(node.labels),
+                        json.dumps(node.properties, default=str),
+                        node.source,
+                    )
+                    for node in graph.all_nodes()
+                ]
+                edges = [
+                    (
+                        edge.id,
+                        edge.type.value,
+                        edge.source_id,
+                        edge.target_id,
+                        edge.weight,
+                        json.dumps(edge.properties, default=str),
+                    )
+                    for edge in graph.all_edges()
+                ]
 
                 def persist():
                     cursor = conn.connection.cursor()
                     conn.connection.timeout = 30
                     try:
-                        cursor.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;")
+                        cursor.execute(
+                            "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;"
+                        )
                         for identity, kind, name, labels, properties, source in nodes:
                             values = (kind, name, labels, properties, source, identity)
-                            cursor.execute("""UPDATE dbo.ekg_node WITH (UPDLOCK, HOLDLOCK)
+                            cursor.execute(
+                                """UPDATE dbo.ekg_node WITH (UPDLOCK, HOLDLOCK)
                                 SET type=?, name=?, labels=?, properties=?, source=?, updated_at=SYSUTCDATETIME()
                                 WHERE id=?;
                                 IF @@ROWCOUNT=0 INSERT dbo.ekg_node (type,name,labels,properties,source,id)
-                                VALUES (?,?,?,?,?,?);""", values + values)
+                                VALUES (?,?,?,?,?,?);""",
+                                values + values,
+                            )
                             while cursor.nextset():
                                 pass
                         for identity, kind, source, target, weight, properties in edges:
-                            values = (kind, source, target, weight, properties, identity)
-                            cursor.execute("""UPDATE dbo.ekg_edge WITH (UPDLOCK, HOLDLOCK)
+                            values = (
+                                kind,
+                                source,
+                                target,
+                                weight,
+                                properties,
+                                identity,
+                            )
+                            cursor.execute(
+                                """UPDATE dbo.ekg_edge WITH (UPDLOCK, HOLDLOCK)
                                 SET type=?, source_id=?, target_id=?, weight=?, properties=? WHERE id=?;
                                 IF @@ROWCOUNT=0 INSERT dbo.ekg_edge (type,source_id,target_id,weight,properties,id)
-                                VALUES (?,?,?,?,?,?);""", values + values)
+                                VALUES (?,?,?,?,?,?);""",
+                                values + values,
+                            )
                             while cursor.nextset():
                                 pass
                         conn.connection.commit()

@@ -1,0 +1,365 @@
+import importlib.util
+import json
+from copy import deepcopy
+from pathlib import Path
+
+import pytest
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+spec = importlib.util.spec_from_file_location(
+    "ingress_atomic_rollout",
+    ROOT / "Scripts" / "rb_ingress_nginx_atomic_rollout_001.py",
+)
+assert spec and spec.loader
+RB = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(RB)
+
+UID = "e8cb9ff8-bea2-4696-9187-4ef1ca9f1bd4"
+BASE = "registry.k8s.io/ingress-nginx/controller@sha256:" + "a" * 64
+TARGET = "korenetsacr.azurecr.io/ingress-nginx/controller@sha256:" + "b" * 64
+
+
+def params(execute=False):
+    return {
+        "image": TARGET,
+        "expectedCurrentImage": BASE,
+        "rollbackImage": BASE,
+        "expectedDeploymentUid": UID,
+        "expectedGeneration": 123,
+        "verificationReceiptSha256": "c" * 64,
+        "execute": execute,
+        "executionIntentObject": dict(RB.EXPECTED_INTENT),
+    }
+
+
+def deployment(image=BASE):
+    return {
+        "metadata": {
+            "name": RB.DEPLOYMENT,
+            "namespace": RB.NAMESPACE,
+            "uid": UID,
+            "resourceVersion": "100",
+            "generation": 123,
+        },
+        "spec": {
+            "replicas": 2,
+            "template": {
+                "metadata": {"labels": {"app": "ingress"}},
+                "spec": {
+                    "serviceAccountName": "preserve",
+                    "containers": [
+                        {
+                            "name": "controller",
+                            "image": image,
+                            "env": [{"name": "CONFIG", "value": "preserve"}],
+                        }
+                    ],
+                },
+            },
+        },
+        "status": {
+            "observedGeneration": 123,
+            "replicas": 2,
+            "readyReplicas": 2,
+            "availableReplicas": 2,
+            "updatedReplicas": 2,
+        },
+    }
+
+
+def fixture(monkeypatch, execute=False):
+    original = deployment()
+    monkeypatch.setattr(RB, "assert_permissions", lambda: None)
+    monkeypatch.setattr(RB, "deployment", lambda: deepcopy(original))
+    monkeypatch.setattr(RB, "owned_ready_pods", lambda *a: [])
+    monkeypatch.setattr(
+        RB, "apply_image", lambda *a: pytest.fail("Unexpected production write")
+    )
+    return original, params(execute)
+
+
+def test_dry_run_never_writes(monkeypatch):
+    _, p = fixture(monkeypatch)
+    assert RB.execute(p)["status"] == "PREPARED"
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("namespace", "default"),
+        ("image", "repo:latest"),
+        ("expectedGeneration", True),
+        ("execute", "true"),
+        ("rollbackImage", "registry.k8s.io/ingress-nginx/controller:v1.13.2"),
+    ],
+)
+def test_strict_contract_rejects_unbound_input(key, value):
+    p = params()
+    p[key] = value
+    with pytest.raises(ValueError):
+        RB.validate(p)
+
+
+def test_execution_intent_rejects_numeric_false_proxy():
+    p = params()
+    p["executionIntentObject"]["movesMoney"] = 0
+    with pytest.raises(ValueError, match="intent"):
+        RB.validate(p)
+
+
+@pytest.mark.parametrize(
+    "mutation", ["uid", "generation", "unready", "one-replica", "gitops"]
+)
+def test_changed_or_unsafe_baseline_fails_before_patch(monkeypatch, mutation):
+    original, p = fixture(monkeypatch, True)
+    if mutation == "uid":
+        original["metadata"]["uid"] = "00000000-0000-0000-0000-000000000000"
+    elif mutation == "generation":
+        p["expectedGeneration"] += 1
+    elif mutation == "unready":
+        original["status"]["readyReplicas"] = 1
+    elif mutation == "one-replica":
+        original["spec"]["replicas"] = 1
+    else:
+        original["metadata"]["labels"] = {"argocd.argoproj.io/instance": "owner"}
+    with pytest.raises(ValueError):
+        RB.execute(p)
+
+
+def test_patch_only_replaces_image_and_tests_entire_template():
+    item = deployment()
+    patch = RB.image_patch(item, TARGET)
+    assert [p["op"] for p in patch[:-1]] == ["test"] * 5
+    assert patch[-3] == {
+        "op": "test",
+        "path": "/spec/template",
+        "value": item["spec"]["template"],
+    }
+    assert patch[-2] == {"op": "test", "path": "/spec", "value": item["spec"]}
+    assert patch[-1] == {
+        "op": "replace",
+        "path": "/spec/template/spec/containers/0/image",
+        "value": TARGET,
+    }
+
+
+def test_success_uses_bound_target_and_reports_limited_acceptance(monkeypatch):
+    original, p = fixture(monkeypatch, True)
+    calls = []
+    monkeypatch.setattr(RB, "apply_image", lambda item, image: calls.append(image))
+    monkeypatch.setattr(RB, "wait_rollout", lambda *args: {"image": args[2]})
+    result = RB.execute(p)
+    assert calls == [TARGET]
+    assert result["status"] == "COMPLETED"
+    assert result["productionConfigAcceptanceFullyEstablished"] is False
+    assert (
+        original["spec"]["template"]["spec"]["containers"][0]["env"][0]["value"]
+        == "preserve"
+    )
+
+
+def test_failed_verification_rolls_back_only_our_template(monkeypatch):
+    original, p = fixture(monkeypatch, True)
+    target = deployment(TARGET)
+    target["metadata"]["generation"] = 124
+    reads = iter([original, target])
+    monkeypatch.setattr(RB, "deployment", lambda: next(reads))
+    writes = []
+    monkeypatch.setattr(RB, "apply_image", lambda item, image: writes.append(image))
+
+    def verify(parameters, template, image, since):
+        if image == TARGET:
+            raise ValueError("fixture verification failure")
+        return {"image": image}
+
+    monkeypatch.setattr(RB, "wait_rollout", verify)
+    result = RB.execute(p)
+    assert result["status"] == "FAILED"
+    assert result["rollback"] == "VERIFIED"
+    assert writes == [TARGET, BASE]
+
+
+def test_concurrent_template_change_refuses_rollback(monkeypatch):
+    original, p = fixture(monkeypatch, True)
+    changed = deployment(TARGET)
+    changed["spec"]["template"]["metadata"]["labels"]["independent"] = "change"
+    reads = iter([original, changed])
+    monkeypatch.setattr(RB, "deployment", lambda: next(reads))
+    writes = []
+    monkeypatch.setattr(RB, "apply_image", lambda item, image: writes.append(image))
+    monkeypatch.setattr(
+        RB, "wait_rollout", lambda *a: (_ for _ in ()).throw(ValueError("fixture"))
+    )
+    result = RB.execute(p)
+    assert result["rollback"] == "REFUSED_CONCURRENT_CHANGE"
+    assert writes == [TARGET]
+
+
+def test_rollback_failure_is_explicit(monkeypatch):
+    original, p = fixture(monkeypatch, True)
+    reads = iter([original, deployment(TARGET)])
+    monkeypatch.setattr(RB, "deployment", lambda: next(reads))
+    monkeypatch.setattr(RB, "apply_image", lambda *a: None)
+    monkeypatch.setattr(
+        RB, "wait_rollout", lambda *a: (_ for _ in ()).throw(ValueError("fixture"))
+    )
+    assert RB.execute(p)["rollback"] == "FAILED"
+
+
+def test_owned_pods_reject_unrelated_ready_digest(monkeypatch):
+    pods = {
+        "items": [
+            {
+                "metadata": {
+                    "uid": "foreign",
+                    "ownerReferences": [
+                        {"kind": "ReplicaSet", "controller": True, "uid": "unrelated"},
+                    ],
+                },
+                "status": {
+                    "conditions": [{"type": "Ready", "status": "True"}],
+                    "containerStatuses": [
+                        {"name": "controller", "ready": True, "imageID": BASE}
+                    ],
+                },
+            }
+        ]
+    }
+
+    def run(*args):
+        if args[1] == "replicasets":
+            return json.dumps({"items": []})
+        return json.dumps(pods)
+
+    monkeypatch.setattr(RB, "command", run)
+    with pytest.raises(ValueError, match="pod count"):
+        RB.owned_ready_pods(deployment(), BASE)
+
+
+@pytest.mark.parametrize(
+    "message",
+    [
+        'nginx: [emerg] unknown directive "proxy_cooie_domain"',
+        "pread() returned only 665 bytes instead of 4083",
+        "Error reloading NGINX",
+    ],
+)
+def test_replica_parse_errors_fail_acceptance(monkeypatch, message):
+    monkeypatch.setattr(
+        RB, "command", lambda *args: "ok" if args[0] == "get" else message
+    )
+    with pytest.raises(ValueError, match="parse/reload"):
+        RB.verify_pod_health(
+            [{"metadata": {"name": "replica"}}], "2026-10-18T00:00:00Z"
+        )
+
+
+def test_disabled_adapter_does_not_access_cluster(monkeypatch, capsys):
+    monkeypatch.setenv("KORENET_CORRELATION_ID", UID)
+    monkeypatch.setenv("KORENET_RUNBOOK_ID", RB.RUNBOOK_ID)
+    monkeypatch.setenv(
+        "KORENET_CONFIRMATION_PHRASE", f"CONFIRM RUNBOOK EXECUTION: {RB.RUNBOOK_ID}"
+    )
+    monkeypatch.delenv("RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT", raising=False)
+    monkeypatch.setattr(
+        RB, "command", lambda *a: pytest.fail("Must not access cluster")
+    )
+    assert RB.main() == 1
+    assert "disabled pending reviewed registration" in capsys.readouterr().out
+
+
+def test_timeout_diagnostic_does_not_echo_patch_arguments(monkeypatch):
+    def timeout(*args, **kwargs):
+        raise RB.subprocess.TimeoutExpired(
+            ["kubectl", "sensitive-template-marker"], 660
+        )
+
+    monkeypatch.setattr(RB.subprocess, "run", timeout)
+    with pytest.raises(RuntimeError, match="timed out") as error:
+        RB.command("patch", "sensitive-template-marker")
+    assert "sensitive-template-marker" not in str(error.value)
+
+
+def test_concurrent_replica_change_refuses_rollback(monkeypatch):
+    original, p = fixture(monkeypatch, True)
+    changed = deployment(TARGET)
+    changed["spec"]["replicas"] = 3
+    reads = iter([original, changed])
+    monkeypatch.setattr(RB, "deployment", lambda: next(reads))
+    writes = []
+    monkeypatch.setattr(RB, "apply_image", lambda item, image: writes.append(image))
+    monkeypatch.setattr(
+        RB, "wait_rollout", lambda *a: (_ for _ in ()).throw(ValueError("fixture"))
+    )
+    assert RB.execute(p)["rollback"] == "REFUSED_CONCURRENT_CHANGE"
+    assert writes == [TARGET]
+
+
+def test_permission_preflight_uses_actual_identity_and_only_required_verbs(monkeypatch):
+    calls = []
+    monkeypatch.setattr(RB, "command", lambda *args: calls.append(args) or "yes\n")
+    RB.assert_permissions()
+    assert len(calls) == 8
+    assert all(
+        call[:2] == ("auth", "can-i")
+        and call[-2:] == ("-n", "ingress-nginx")
+        and "--as" not in call
+        for call in calls
+    )
+    assert ("auth", "can-i", "get", "pods/proxy", "-n", "ingress-nginx") in calls
+
+
+@pytest.mark.parametrize("answer", ["no", "", "unknown"])
+def test_permission_denial_stops_before_deployment_read(monkeypatch, answer):
+    monkeypatch.setattr(RB, "command", lambda *args: answer)
+    monkeypatch.setattr(
+        RB, "deployment", lambda: pytest.fail("Must not read or patch deployment")
+    )
+    with pytest.raises(ValueError, match="permission denied"):
+        RB.execute(params(True))
+
+
+def test_permission_transport_failure_is_not_treated_as_access(monkeypatch):
+    def unavailable(*args):
+        raise RuntimeError("fixture timeout")
+
+    monkeypatch.setattr(RB, "command", unavailable)
+    with pytest.raises(ValueError, match="not established"):
+        RB.assert_permissions()
+
+
+def test_permission_proposal_is_namespace_only_incremental_and_not_automatically_applied():
+    proposal = (
+        ROOT
+        / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml"
+    )
+    role, binding = list(yaml.safe_load_all(proposal.read_text()))
+    assert role["kind"] == "Role"
+    assert binding["kind"] == "RoleBinding"
+    assert (
+        role["metadata"]["namespace"]
+        == binding["metadata"]["namespace"]
+        == "ingress-nginx"
+    )
+    assert role["rules"] == [
+        {"apiGroups": ["apps"], "resources": ["replicasets"], "verbs": ["list"]},
+        {"apiGroups": [""], "resources": ["pods/log"], "verbs": ["get"]},
+        {"apiGroups": [""], "resources": ["pods/proxy"], "verbs": ["get"]},
+    ]
+    assert binding["subjects"] == [
+        {
+            "kind": "ServiceAccount",
+            "name": "mcp-runbook-executor-sa",
+            "namespace": "korenet-copilot",
+        }
+    ]
+    assert binding["roleRef"] == {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": role["metadata"]["name"],
+    }
+    for file in proposal.parent.glob("kustomization.y*ml"):
+        assert proposal.name not in file.read_text()
+    script = (ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py").read_text()
+    assert "kubectl apply" not in script

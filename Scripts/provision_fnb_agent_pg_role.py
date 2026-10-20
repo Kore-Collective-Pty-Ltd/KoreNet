@@ -36,20 +36,25 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import pathlib
+import pathlib as _sqle_plib
 import re
 import secrets
 import string
 import subprocess
 import sys
+import sys as _sqle_sys
 from typing import Dict, List, Tuple
 
-import sys as _sqle_sys, pathlib as _sqle_plib
 for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 DATABASE = "korenet_fabric"
 ROLE = "fnb_agent_node"
@@ -66,10 +71,10 @@ MUTABLE_SHADOW_COLUMNS = (
 )
 
 GRANTS: List[str] = [
-    f'GRANT SELECT ON OBJECT::[dbo].[Vaults] TO [{ROLE}]',
-    f'GRANT SELECT ON OBJECT::[dbo].[VaultBalances] TO [{ROLE}]',
-    f'GRANT SELECT ON OBJECT::[dbo].[ShadowLedgerEntries] TO [{ROLE}]',
-    f'GRANT SELECT ON OBJECT::[dbo].[LedgerEntries] TO [{ROLE}]',
+    f"GRANT SELECT ON OBJECT::[dbo].[Vaults] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[VaultBalances] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[ShadowLedgerEntries] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[LedgerEntries] TO [{ROLE}]",
     f"GRANT SELECT ON OBJECT::[dbo].[linked_bank_accounts] TO [{ROLE}]",
     f"GRANT SELECT, INSERT ON OBJECT::[railsync].[bank_shadow_ledger] TO [{ROLE}]",
     f"GRANT UPDATE ON OBJECT::[railsync].[bank_shadow_ledger] "
@@ -190,15 +195,14 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
     conn.set_session(readonly=True)  # advisory; the verification is SELECT-only
     try:
         cur = conn.cursor()
-        cur.execute(
-            "SELECT USER_NAME(), IS_SRVROLEMEMBER('sysadmin')"
-        )
+        cur.execute("SELECT USER_NAME(), IS_SRVROLEMEMBER('sysadmin')")
         identity = cur.fetchone()
         if (
             not identity
             or len(identity) != 2
             or identity[0] != ROLE
-            or int(identity[1] or 0) != 0
+            or not isinstance(identity[1], int)
+            or int(identity[1]) != 0
         ):
             raise RuntimeError("Unexpected or privileged verification identity")
 
@@ -266,7 +270,7 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
             ("readCanonicalLedger", "dbo.LedgerEntries", None, "SELECT", True),
             (
                 "readLinkedBankAccounts",
-                "public.linked_bank_accounts",
+                "dbo.linked_bank_accounts",
                 None,
                 "SELECT",
                 True,
@@ -331,9 +335,7 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
             if can_create
             else "denied (effective privilege)"
         )
-        is_owner = read_privilege(
-            "SELECT IS_MEMBER('db_owner')", ()
-        )
+        is_owner = read_privilege("SELECT IS_MEMBER('db_owner')", ())
         results["dropTrigger"] = (
             "ALLOWED - PRIVILEGE TOO BROAD" if is_owner else "denied (not owner)"
         )
@@ -374,13 +376,9 @@ def main() -> int:
             # alphabet contains no quote characters, but escape defensively.
             safe_password = password.replace("'", "''")
             if before["loginExists"]:
-                cur.execute(
-                    f"ALTER LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'"
-                )
+                cur.execute(f"ALTER LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'")
             else:
-                cur.execute(
-                    f"CREATE LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'"
-                )
+                cur.execute(f"CREATE LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'")
             if not before["roleExists"]:
                 cur.execute(f"CREATE USER [{ROLE}] FOR LOGIN [{ROLE}]")
 
