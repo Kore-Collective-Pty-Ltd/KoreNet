@@ -472,8 +472,6 @@ carbon-credits:
   enabled: false
 cardcorrespondence:
   enabled: false
-cardportal:
-  enabled: false
 cardprocessor:
   enabled: false
 cardtokenvault:
@@ -567,8 +565,6 @@ kore-praetor:
 kore-veritas:
   enabled: false
 korebtc-node:
-  enabled: false
-korecard:
   enabled: false
 korecardgateway:
   enabled: false

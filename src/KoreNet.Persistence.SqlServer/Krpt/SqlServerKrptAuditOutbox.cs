@@ -80,7 +80,7 @@ public sealed class SqlServerKrptAuditOutbox
         await using var transaction = await connection.BeginTransactionAsync(ct);
         var claimSql = $"""
         SELECT TOP 1 id, CAST(payload AS nvarchar(max)), correlation_id, topic, idempotency_key, retry_count
-        FROM {_table} WITH (UPDLOCK, READPAST, HOLDLOCK)
+        FROM {_table} WITH (UPDLOCK, READPAST)
         WHERE tenant_id = @p1 AND event_type = @p2 AND topic = @p3 AND status = 'pending'
         ORDER BY created_at, id
         """;
