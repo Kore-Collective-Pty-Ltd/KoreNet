@@ -81,10 +81,6 @@ def main() -> int:
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
-    if not conn_str:
-        fail("no Postgres connection string in environment")
-
     import sys as _sqle_sys, pathlib as _sqle_plib
     for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
         if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
@@ -92,9 +88,10 @@ def main() -> int:
     from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
                           try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
                           sql_errors as _sql_errors)  # noqa: E402
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+
+    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
+    if not conn_str:
+        fail("no Postgres connection string in environment")
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
@@ -104,7 +101,13 @@ def main() -> int:
     conn.autocommit = False
     try:
         with conn.dict_cursor() as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (RUNBOOK,))
+            cur.execute(
+                "DECLARE @lk INT; EXEC @lk = sp_getapplock @Resource=?, "
+                "@LockMode='Exclusive', @LockOwner='Transaction', @LockTimeout=60000; "
+                "SELECT @lk AS lock_rc", (RUNBOOK,))
+            _lk = cur.fetchone()
+            if _lk is None or int(_lk["lock_rc"]) < 0:
+                fail("could not acquire runbook applock")
 
             cur.execute(
                 'SELECT "Id","IsActive","IsNostroAccount" FROM dbo."BankAccountPairings"'
@@ -114,10 +117,14 @@ def main() -> int:
                 fail("nostro pairing PAIR-OMG777-ABSAZA-12345 missing/inactive")
 
             cur.execute(
-                "SELECT id FROM dbo.linked_bank_accounts"
+                "SELECT id FROM fabric.beneficiaries"
                 " WHERE account_number='1053597150' AND swift_code='CABLZAJJ'")
             if not cur.fetchone():
-                fail("beneficiary linked account 1053597150/CABLZAJJ not onboarded")
+                cur.execute(
+                    "SELECT id FROM dbo.linked_bank_accounts"
+                    " WHERE account_number='1053597150' AND swift_code='CABLZAJJ'")
+                if not cur.fetchone():
+                    fail("beneficiary 1053597150/CABLZAJJ not onboarded")
 
             cur.execute(
                 "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
@@ -152,10 +159,10 @@ def main() -> int:
                    '1053597150', 'CABLZAJJ',
                    '4078012345', '1053597150',
                    SYSUTCDATETIME(), CURRENT_DATE,
-                   'CHEQUE_ISSUANCE_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
-                   'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
+                   'CHEQUE_ISSUANCE_PENDING', 'DUAL_APPROVAL_REQUIRED',
+                   'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
                    'KORENET_CHEQUE', 'ABSA-NOSTRO-4078012345',
-                   false, false, false,
+                   0, 0, 0,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({
                     "runbookId": RUNBOOK,
