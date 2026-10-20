@@ -106,7 +106,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: ledger-finality-db-connection
+                  key: postgres-connection-string
                   optional: true
             - name: ENCRYPTION_KEY
               valueFrom:

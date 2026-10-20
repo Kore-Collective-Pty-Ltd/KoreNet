@@ -17,10 +17,11 @@ spec:
     spec:
       containers:
         - name: korenet-infrastructure-fastapi
-          # Pinned digest — 77.7.12-uetrsearch (ACR run df90y). Mutable tags
-          # (e.g. sql-latest) get re-pointed by concurrent builds; the digest
-          # is immutable.
-          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:6a7985c52692c6a949b295e0ba4fc878ce7a05667c0d98bc49fb2c4d4292830c
+          # Pinned digest — lazyhyd-20261016 build (carries UETR-search fix +
+          # once-per-process schema init with transient 08S01 retry). Mutable
+          # tags (e.g. sql-latest) get re-pointed by concurrent builds; the
+          # digest is immutable.
+          image: korenetsacr.azurecr.io/korenet/korenet-infrastructure-fastapi@sha256:8af8d1fd37617e010ff7558ab1e1837129cf7e067af588b676f849d166831d6a
           env:
             # KoreNet.API upstream — required by the current image's startup
             # fail-gate (korenet_api_proxy.validate_proxy_configuration). The
