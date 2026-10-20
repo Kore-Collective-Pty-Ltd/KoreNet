@@ -180,7 +180,7 @@ resource "azurerm_role_assignment" "executor_cluster_user" {
 resource "azurerm_role_definition" "executor_namespace_rollout" {
   name        = uuidv5("url", "https://korenet.cloud/roles/sa-bank-edge-observer-rollout")
   scope       = data.azurerm_resource_group.sa_banks.id
-  description = "Namespace-scoped rollout access for SA bank edge observers; excludes Kubernetes Secrets and RBAC mutation."
+  description = "Namespace-scoped rollout access for SA bank edge observers; read-only Secrets for prereq verification, no RBAC mutation."
 
   permissions {
     actions = [
@@ -201,6 +201,7 @@ resource "azurerm_role_definition" "executor_namespace_rollout" {
       "Microsoft.ContainerService/managedClusters/networking.k8s.io/networkpolicies/*",
       "Microsoft.ContainerService/managedClusters/pods/read",
       "Microsoft.ContainerService/managedClusters/policy/poddisruptionbudgets/*",
+      "Microsoft.ContainerService/managedClusters/secrets/read",
       "Microsoft.ContainerService/managedClusters/serviceaccounts/*",
       "Microsoft.ContainerService/managedClusters/services/*",
     ]
@@ -213,6 +214,20 @@ resource "azurerm_role_assignment" "executor_namespace_rollout" {
   for_each = local.banks
 
   scope              = "${data.azurerm_kubernetes_cluster.sa_banks.id}/namespaces/${each.value.namespace}"
+  role_definition_id = azurerm_role_definition.executor_namespace_rollout.role_definition_resource_id
+  principal_id       = var.runbook_executor_principal_id
+  principal_type     = "ServicePrincipal"
+}
+
+# The rollout script's server-side dry-run applies to the kubeconfig context
+# namespace, which inside the executor pod resolves to the pod serviceaccount
+# namespace ("korenet-copilot"); grant the same rollout scope on both that
+# namespace and default so the gate can run. Server-side dry-run persists
+# nothing.
+resource "azurerm_role_assignment" "executor_default_namespace_rollout" {
+  for_each = toset(["default", "korenet-copilot"])
+
+  scope              = "${data.azurerm_kubernetes_cluster.sa_banks.id}/namespaces/${each.value}"
   role_definition_id = azurerm_role_definition.executor_namespace_rollout.role_definition_resource_id
   principal_id       = var.runbook_executor_principal_id
   principal_type     = "ServicePrincipal"

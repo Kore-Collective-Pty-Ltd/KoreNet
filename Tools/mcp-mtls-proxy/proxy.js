@@ -14,7 +14,7 @@
 // Env:
 //   KORENET_MTLS_PORT      listen port          (default 8787)
 //   KORENET_MTLS_BIND      bind address         (default 127.0.0.1)
-//   KORENET_MTLS_CERT      client cert PEM      (default %USERPROFILE%\.korenet-mtls\devin-agent-mtls.crt)
+//   KORENET_MTLS_CERT      client cert PEM      (default %USERPROFILE%\.korenet-mtls\devin-agent-mtls-chain.pem)
 //   KORENET_MTLS_KEY       client key PEM       (default %USERPROFILE%\.korenet-mtls\devin-agent-mtls.key)
 //   KORENET_MTLS_UPSTREAM  upstream suffix      (default .korenet.cloud)
 
@@ -27,7 +27,7 @@ const os = require('os');
 const PORT = parseInt(process.env.KORENET_MTLS_PORT || '8787', 10);
 const BIND = process.env.KORENET_MTLS_BIND || '127.0.0.1';
 const CERT_DIR = path.join(os.homedir(), '.korenet-mtls');
-const CERT = process.env.KORENET_MTLS_CERT || path.join(CERT_DIR, 'devin-agent-mtls.crt');
+const CERT = process.env.KORENET_MTLS_CERT || path.join(CERT_DIR, 'devin-agent-mtls-chain.pem');
 const KEY = process.env.KORENET_MTLS_KEY || path.join(CERT_DIR, 'devin-agent-mtls.key');
 const UPSTREAM_SUFFIX = process.env.KORENET_MTLS_UPSTREAM || '.korenet.cloud';
 const PUBLIC_BASE = `http://127.0.0.1:${PORT}`;
@@ -43,6 +43,13 @@ const agent = new https.Agent({
   cert: fs.readFileSync(CERT),
   key: fs.readFileSync(KEY),
 });
+
+// Affinity jar: the ingress replicas hand out Set-Cookie affinity tokens, but
+// MCP clients that don't persist cookies lose pod affinity and get 404s on
+// session-bound calls. The proxy pins each upstream host to the last affinity
+// cookie it observed and re-sends it when the client doesn't supply one.
+const affinityCookies = new Map(); // upstreamHost -> "name=value"
+const AFFINITY_COOKIE_RE = /affinity|ingr/i;
 
 const server = http.createServer((clientReq, clientRes) => {
   const url = new URL(clientReq.url, PUBLIC_BASE);
@@ -73,6 +80,17 @@ const server = http.createServer((clientReq, clientRes) => {
   }
   headers.host = upstreamHost;
 
+  const affinity = affinityCookies.get(upstreamHost);
+  if (affinity) {
+    const affinityName = affinity.slice(0, affinity.indexOf('='));
+    const clientCookie = headers.cookie;
+    const alreadySent = clientCookie
+      && clientCookie.split(';').some((c) => c.trim().startsWith(affinityName + '='));
+    if (!alreadySent) {
+      headers.cookie = clientCookie ? `${clientCookie}; ${affinity}` : affinity;
+    }
+  }
+
   const upstreamReq = https.request(
     {
       host: upstreamHost,
@@ -83,6 +101,16 @@ const server = http.createServer((clientReq, clientRes) => {
       servername: upstreamHost,
     },
     (upstreamRes) => {
+      const setCookies = upstreamRes.headers['set-cookie'];
+      if (Array.isArray(setCookies)) {
+        for (const sc of setCookies) {
+          const pair = sc.split(';', 1)[0].trim();
+          const eq = pair.indexOf('=');
+          if (eq > 0 && AFFINITY_COOKIE_RE.test(pair.slice(0, eq))) {
+            affinityCookies.set(upstreamHost, pair);
+          }
+        }
+      }
       const resHeaders = {};
       for (const [k, v] of Object.entries(upstreamRes.headers)) {
         resHeaders[k] = typeof v === 'string'
