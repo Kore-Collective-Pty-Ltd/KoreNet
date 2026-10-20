@@ -10,8 +10,11 @@ Register sources merged by ID, latest file wins:
   csrb-allocation-register.v1.1.json         (additions, SEALED v1.1)
   csrb-allocation-register.v1.1-amendments.json (amendments, SEALED)
 
-Nothing here disburses — letters are declarative notices; execution runs
-only under RB-CSRB-DISBURSEMENT-001.
+Disbursement status is joined from the authoritative EXECUTE-mode run of
+RB-CSRB-DISBURSEMENT-001 (correlation csrb-disburse-20261005-vault2vault,
+233 allocations posted, 9 skipped, emitted 2026-10-05T11:26:53Z, plan
+evidence 8e47dba2315931d7…). Letters show the posted receiving vault and
+paired wallet per allocation; skipped allocations show the skip reason.
 """
 from __future__ import annotations
 
@@ -50,6 +53,43 @@ W, H = A4
 BASE_REGISTER = "csrb-allocation-register.v1.json"
 V11_FILE = "csrb-allocation-register.v1.1.json"
 
+DISBURSEMENT_EVIDENCE = [
+    REPO / "deployments" / "sovereign_evidence"
+    / "8e47dba2315931d78f93821f78a9580da5ab1ba5b6cec0577047cac723d281b6.json",
+    # 2026-10-11 supplementary posting — 9 legs committed to
+    # fabric.vault_forced_credits under correlation
+    # csrb-disburse-20261011-supplementary (posted=9, replayed=0).
+    REPO / "deployments" / "sovereign_evidence"
+    / "73791bf8d1e5b52e5daf7a5973846002e0bbdfbebb6eb689b5b152f51bdd6a21.json",
+]
+
+
+def load_disbursement() -> tuple[dict, dict, dict]:
+    """Posted plan + skip list from the EXECUTE-mode disbursement runs."""
+    posted, skipped, metas = {}, {}, []
+    for path in DISBURSEMENT_EVIDENCE:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        run_meta = {
+            "runbook": doc.get("runbook"),
+            "correlationId": doc.get("correlationId"),
+            "emittedAt": doc.get("emittedAt"),
+            "executed": doc.get("executableAllocations"),
+            "skippedCount": doc.get("skippedAllocations"),
+            "evidence": path.name[:8],
+            "date": (doc.get("emittedAt") or "")[:10],
+        }
+        metas.append(run_meta)
+        for p in doc.get("plan", []):
+            entry = dict(p)
+            entry["_run"] = run_meta
+            posted[p["allocationId"]] = entry
+        for s in doc.get("skipped", []):
+            skipped.setdefault(s["id"], s.get("reason", "skipped"))
+    dmeta = metas[0].copy()
+    dmeta["runs"] = metas
+    dmeta["executedTotal"] = len(posted)
+    return posted, skipped, dmeta
+
 
 def register_files() -> list[str]:
     amendments = sorted(
@@ -67,6 +107,8 @@ def load_register() -> tuple[list[dict], dict]:
     def _merge(entries, source):
         for e in entries:
             if not e.get("id"):
+                if e.get("amendsAllocation") in merged and e.get("field"):
+                    merged[e["amendsAllocation"]][e["field"]] = e.get("value")
                 continue
             if e["id"] in merged:
                 merged[e["id"]].update(e)
@@ -85,7 +127,10 @@ def load_register() -> tuple[list[dict], dict]:
             "status": seal.get("status", ""),
         })
         for block in doc.get("amendments", []):
-            _merge(block.get("entries", []), name)
+            if "entries" in block:
+                _merge(block.get("entries", []), name)
+            elif block.get("amendsAllocation"):
+                _merge([block], name)
         _merge(doc.get("allocations", []) + doc.get("additions", []), name)
 
     allocs = sorted(merged.values(), key=lambda e: e["id"])
@@ -137,9 +182,13 @@ def _header(c: Canvas, subtitle: str) -> None:
     c.drawCentredString(mid, H - 120, "Kore Society  |  KCSA Master Vault  |  Omega777 Sovereign  |  custodian: Standard Bank")
 
 
-def letter_pdf(c: Canvas, a: dict, meta: dict, today: str) -> None:
+def letter_pdf(c: Canvas, a: dict, meta: dict, today: str,
+               posted: dict, skipped: dict, dmeta: dict) -> None:
     _frame(c)
     _header(c, "OFFICIAL ALLOCATION NOTICE")
+
+    post = posted.get(a["id"])
+    skip_reason = skipped.get(a["id"])
 
     y = H - 168
     c.setFont("Helvetica", 8.5)
@@ -184,9 +233,27 @@ def letter_pdf(c: Canvas, a: dict, meta: dict, today: str) -> None:
     y -= 92
 
     # detail rows
+    if post:
+        status_val = f"DISBURSED {post['_run']['date']} — RB-CSRB-DISBURSEMENT-001 (EXECUTE)"
+        vault_val = post.get("receivingVault")
+        extra = [
+            ("Vault bank", post.get("vaultBank")),
+            ("Paired wallet", post.get("pairedWallet")),
+            ("Disbursement correlation", post["_run"]["correlationId"]),
+        ]
+    elif skip_reason is not None:
+        status_val = f"SKIPPED — not disbursed ({skip_reason})"
+        vault_val = a.get("vault") or a.get("destinationBank")
+        extra = []
+    else:
+        status_val = "DECLARED — not yet posted by a disbursement run"
+        vault_val = a.get("vault") or a.get("destinationBank")
+        extra = []
     details = [
         ("Allocation ID", a.get("id")),
-        ("Vault / destination", a.get("vault") or a.get("destinationBank")),
+        ("Status", status_val),
+        ("Receiving vault", vault_val),
+        *extra,
         ("KYC / conditions", a.get("kyc")),
         ("Priority", a.get("priority")),
         ("Notes", a.get("notes")),
@@ -214,12 +281,28 @@ def letter_pdf(c: Canvas, a: dict, meta: dict, today: str) -> None:
     y = max(y - 6, 150)
     c.setFont("Helvetica", 8.6)
     c.setFillColor(INK)
-    for line in (
-        "This notice records a sovereign allocation declared in the sealed CSRB allocation register held by the",
-        "Commonwealth Sovereign Reserve Bank under Kore Society. It is a declaration of allocation only — it is",
-        "not a disbursement, settlement, or bank instruction. Execution occurs solely under governed runbook",
-        "RB-CSRB-DISBURSEMENT-001 with vault pairing, funding attestation and owner approval.",
-    ):
+    if post:
+        decl = (
+            "This notice records a sovereign allocation declared in the sealed CSRB allocation register held by the",
+            f"Commonwealth Sovereign Reserve Bank under Kore Society, and DISBURSED on {post['_run']['date']} under governed",
+            "runbook RB-CSRB-DISBURSEMENT-001 (EXECUTE mode) — posted to the receiving vault shown above.",
+            f"Disbursement correlation {post['_run']['correlationId']} · plan evidence {post['_run']['evidence']}….",
+        )
+    elif skip_reason is not None:
+        decl = (
+            "This notice records a sovereign allocation declared in the sealed CSRB allocation register held by the",
+            "Commonwealth Sovereign Reserve Bank under Kore Society. This allocation was SKIPPED in the 2026-10-05",
+            f"EXECUTE run of RB-CSRB-DISBURSEMENT-001 ({skip_reason}) and was NOT disbursed.",
+            f"Disbursement correlation {dmeta.get('correlationId')} · plan evidence 8e47dba2….",
+        )
+    else:
+        decl = (
+            "This notice records a sovereign allocation declared in the sealed CSRB allocation register held by the",
+            "Commonwealth Sovereign Reserve Bank under Kore Society. It is a declaration of allocation only — it is",
+            "not a disbursement, settlement, or bank instruction. Execution occurs solely under governed runbook",
+            "RB-CSRB-DISBURSEMENT-001 with vault pairing, funding attestation and owner approval.",
+        )
+    for line in decl:
         c.drawString(48, y, line)
         y -= 11.5
 
@@ -229,8 +312,13 @@ def letter_pdf(c: Canvas, a: dict, meta: dict, today: str) -> None:
     c.setFont("Helvetica-Bold", 7.5)
     c.setFillColor(NAVY)
     seals = meta["files"]
-    tags = "  |  ".join(f"{s['file'].split('register.')[1].replace('.json','')} {s['seal'][:12]}…" for s in seals)
-    c.drawString(46, 68, f"Register seals:  {tags}")
+    tags = "  |  ".join(
+        f"{s['file'].split('register.')[1].replace('-amendments','-am').replace('.json','')} {s['seal'][:8]}…"
+        for s in seals)
+    line = f"Register seals:  {tags}"
+    if len(line) > 118:
+        line = line[:115] + "…"
+    c.drawString(46, 68, line)
     c.setFont("Helvetica", 7)
     c.setFillColor(MUTED)
     c.drawString(46, 56, "KoreNation · Commonwealth Sovereign Reserve Bank · KoreChain chain ID 7777 · Genesis Block 07 anchor")
@@ -239,7 +327,8 @@ def letter_pdf(c: Canvas, a: dict, meta: dict, today: str) -> None:
     c.showPage()
 
 
-def cover_page(c: Canvas, meta: dict, today: str) -> None:
+def cover_page(c: Canvas, meta: dict, today: str,
+               posted_count: int = 0, skipped_count: int = 0) -> None:
     c.setFillColor(NAVY)
     c.rect(0, 0, W, H, stroke=0, fill=1)
     c.setFillColor(GOLD)
@@ -273,14 +362,15 @@ def cover_page(c: Canvas, meta: dict, today: str) -> None:
     c.drawCentredString(W / 2, 150, "CONFIDENTIAL — GOVERNANCE DOCUMENT")
     c.setFont("Helvetica", 8)
     c.setFillColor(HexColor("#d8d2c2"))
-    c.drawCentredString(W / 2, 134, "Declared, not disbursed — execution only under RB-CSRB-DISBURSEMENT-001")
+    c.drawCentredString(W / 2, 134, f"RB-CSRB-DISBURSEMENT-001 EXECUTED 2026-10-05 + 2026-10-11 — {posted_count} posted / {skipped_count} skipped")
     c.showPage()
 
 
-def summary_pdf(path: Path, allocs: list[dict], meta: dict, today: str) -> None:
+def summary_pdf(path: Path, allocs: list[dict], meta: dict, today: str,
+                posted: dict, skipped: dict) -> None:
     c = Canvas(str(path), pagesize=A4)
     c.setTitle("KoreNation - CSRB Master Allocation Schedule")
-    cover_page(c, meta, today)
+    cover_page(c, meta, today, len(posted), len([k for k in skipped if k not in posted]))
 
     page_no = 1
     i = 0
@@ -310,6 +400,7 @@ def summary_pdf(path: Path, allocs: list[dict], meta: dict, today: str) -> None:
         c.drawString(110, y, "BENEFICIARY")
         c.drawString(330, y, "AMOUNT")
         c.drawString(470, y, "CURRENCY")
+        c.drawRightString(W - 52, y, "STATUS")
         y -= 20
         for _ in range(26):
             if i >= len(allocs):
@@ -326,7 +417,16 @@ def summary_pdf(path: Path, allocs: list[dict], meta: dict, today: str) -> None:
             amt = fmt_amount(a.get("amount"))
             c.drawRightString(430, y, amt[:22])
             c.setFont("Helvetica", 8)
-            c.drawString(470, y, str(a.get("currency") or "")[:14])
+            c.drawString(470, y, str(a.get("currency") or "")[:10])
+            if a["id"] in posted:
+                st, scol = "POSTED", GOLD_DEEP
+            elif a["id"] in skipped:
+                st, scol = "SKIPPED", HexColor("#8a2b2b")
+            else:
+                st, scol = "DECLARED", MUTED
+            c.setFont("Helvetica-Bold", 6.5)
+            c.setFillColor(scol)
+            c.drawRightString(W - 52, y, st)
             c.setStrokeColor(LINE)
             c.setLineWidth(0.4)
             c.line(48, y - 5, W - 48, y - 5)
@@ -341,8 +441,10 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     allocs, meta = load_register()
+    posted, skipped, dmeta = load_disbursement()
 
-    manifest = {"generated": {}, "count": 0, "registerSeals": meta["files"]}
+    manifest = {"generated": {}, "count": 0, "registerSeals": meta["files"],
+                "disbursement": dmeta}
     letters_dir = OUT / "letters"
     letters_dir.mkdir(exist_ok=True)
 
@@ -351,10 +453,14 @@ def main() -> int:
         pdf = letters_dir / f"{a['id']}_{ben}_Allocation_Notice.pdf"
         c = Canvas(str(pdf), pagesize=A4)
         c.setTitle(f"CSRB Allocation Notice - {a['id']} {a.get('beneficiary','')}")
-        letter_pdf(c, a, meta, today)
+        letter_pdf(c, a, meta, today, posted, skipped, dmeta)
         c.save()
         digest = hashlib.sha256(pdf.read_bytes()).hexdigest()
         manifest["generated"][a["id"]] = {
+            "status": ("POSTED" if a["id"] in posted else
+                       "SKIPPED" if a["id"] in skipped else "DECLARED"),
+            "receivingVault": posted.get(a["id"], {}).get("receivingVault"),
+            "pairedWallet": posted.get(a["id"], {}).get("pairedWallet"),
             "file": str(pdf.relative_to(REPO)),
             "beneficiary": a.get("beneficiary"),
             "amount": a.get("amount"),
@@ -365,7 +471,7 @@ def main() -> int:
         manifest["count"] += 1
 
     summ = OUT / "CSRB_Master_Allocation_Schedule.pdf"
-    summary_pdf(summ, allocs, meta, today)
+    summary_pdf(summ, allocs, meta, today, posted, skipped)
     manifest["summary"] = {
         "file": str(summ.relative_to(REPO)),
         "sha256": hashlib.sha256(summ.read_bytes()).hexdigest(),

@@ -34,7 +34,7 @@ const config: StdbankBwMaidenConfig = {
   apiToken: 'test-token',
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 30000,
-  jwtSecretFile: '/not-used-with-test-token',
+  jwtSigningKeyFile: '/not-used-with-test-token',
 };
 
 describe('executeStdbankBwMaidenR7_7m', () => {

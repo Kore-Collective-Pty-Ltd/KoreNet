@@ -110,7 +110,7 @@ public class CreateApiKeyRequest
 public class PaymentSignature
 {
     public string SignerId { get; set; } = string.Empty;
-    public byte[] Value { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SIGNATURE_VALUE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Value { get; set; } = Array.Empty<byte>();
     public string Algorithm { get; set; } = "RS384";
     public bool IsLickKey { get; set; }
 }
@@ -147,7 +147,7 @@ public class Signature
 {
     public string Id { get; set; } = string.Empty;
     public bool IsValid { get; set; }
-    public byte[] Value { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SIGNATURE_VALUE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Value { get; set; } = Array.Empty<byte>();
     public string Algorithm { get; set; } = string.Empty;
 }
 
@@ -161,7 +161,7 @@ public class KeyWeight
 public class ValidateLICKRequest
 {
     [Required]
-    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_LICK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     
     [Required]
     public string SignerId { get; set; } = string.Empty;

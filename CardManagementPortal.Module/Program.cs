@@ -459,9 +459,8 @@ var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardMa
     ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
-    options.UseKoreDb(cardMgmtConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt"), sqlserver: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
+    options.UseKoreDb(cardMgmtConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();

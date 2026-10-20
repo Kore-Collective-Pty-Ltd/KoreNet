@@ -22,7 +22,7 @@ public sealed class SentinelApiService : ISentinelApiService
         _baseUrl = config.SentinelBaseUrl.TrimEnd('/');
     }
 
-    /// <summary>Verified 200 — full dependency detail (postgres/redis, production mode).</summary>
+    /// <summary>Verified 200 — full dependency detail (Azure SQL/redis, production mode).</summary>
     public Task<ApiResult<JsonElement>> GetHealthAsync(CancellationToken cancellationToken = default) =>
         _client.GetAsync<JsonElement>($"{_baseUrl}/health", cancellationToken);
 

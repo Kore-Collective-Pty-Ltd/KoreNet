@@ -246,6 +246,11 @@ class ExamEngine:
         )
 
     # ---------------------------------------------------------------- grading
+    def get_form(self, form_id: str) -> Optional[Dict]:
+        get_form = getattr(self._attempts, "get_form", None)
+        form = get_form(form_id) if callable(get_form) else None
+        return form if form is not None else self._forms.get(form_id)
+
     def grade(
         self,
         form_id: str,
@@ -254,8 +259,7 @@ class ExamEngine:
         correlation_id: Optional[str] = None,
         candidate: Optional[str] = None,
     ) -> Dict:
-        get_form = getattr(self._attempts, "get_form", None)
-        form = get_form(form_id) if callable(get_form) else self._forms.get(form_id)
+        form = self.get_form(form_id)
         if form is None:
             raise KeyError(f"unknown form {form_id}")
         if candidate is not None and form.get("candidate") != candidate:

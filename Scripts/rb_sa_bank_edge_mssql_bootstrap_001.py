@@ -3,7 +3,7 @@
 
 MSSQL conversion of the retired PostgreSQL bootstrap. Per bank it creates the
 approved logical database (if absent), an Entra database user pinned to the
-managed-identity object ID (``CREATE USER ... WITH SID, TYPE = E``), an
+managed-identity client ID (``CREATE USER ... WITH SID, TYPE = E``), an
 append-only ``observer.observation_events`` ledger, and SELECT/INSERT grants
 with DENY UPDATE/DELETE (append-only enforced by permission, no trigger).
 """
@@ -77,9 +77,12 @@ def _quote_ident(name: str) -> str:
     return f"[{name}]"
 
 
-def _guid_to_sid_literal(object_id: str) -> str:
-    """Entra object ID -> SQL Server binary SID literal (little-endian)."""
-    return "0x" + uuid.UUID(object_id).bytes_le.hex()
+def _guid_to_sid_literal(client_id: str) -> str:
+    """Managed-identity client ID -> SQL Server binary SID literal
+    (little-endian). Azure SQL matches ``idtyp=app`` access tokens to
+    ``WITH SID`` users via the token's ``appid`` claim, which carries the
+    managed identity's client ID — not its principal/object ID."""
+    return "0x" + uuid.UUID(client_id).bytes_le.hex()
 
 
 def validate_parameters(
@@ -97,7 +100,7 @@ def validate_parameters(
             "identities must contain exactly the seven approved bank slugs"
         )
 
-    required = {"database", "roleName", "objectId"}
+    required = {"database", "roleName", "clientId"}
     validated: dict[str, dict[str, str]] = {}
     for bank, identity in identities.items():
         if not isinstance(identity, dict) or set(identity) != required:
@@ -123,8 +126,8 @@ def validate_parameters(
             raise ValidationError(
                 f"{bank} roleName does not match the approved mapping"
             )
-        if not GUID_RE.fullmatch(values["objectId"]):
-            raise ValidationError(f"{bank} objectId is not a GUID")
+        if not GUID_RE.fullmatch(values["clientId"]):
+            raise ValidationError(f"{bank} clientId is not a GUID")
         validated[bank] = values
 
     return host.strip(), validated, params.get("execute") is True
@@ -160,9 +163,9 @@ def _ensure_database(admin_connection: Any, database: str) -> str:
     return "CREATED"
 
 
-def _ensure_principal(connection: Any, role_name: str, object_id: str) -> str:
+def _ensure_principal(connection: Any, role_name: str, client_id: str) -> str:
     ident = _quote_ident(role_name)
-    expected_sid = _guid_to_sid_literal(object_id)
+    expected_sid = _guid_to_sid_literal(client_id)
     cur = connection.cursor()
     cur.execute(
         "SELECT CONVERT(varchar(258), sid, 1) FROM sys.database_principals "
@@ -174,9 +177,9 @@ def _ensure_principal(connection: Any, role_name: str, object_id: str) -> str:
         cur.execute(f"CREATE USER {ident} WITH SID = {expected_sid}, TYPE = E")
         return "CREATED"
     if row[0].lower() != expected_sid.lower():
-        raise RuntimeError(
-            f"SQL user {role_name} is mapped to a different Entra object"
-        )
+        cur.execute(f"DROP USER {ident}")
+        cur.execute(f"CREATE USER {ident} WITH SID = {expected_sid}, TYPE = E")
+        return "REMEDIATED"
     return "EXISTING"
 
 
@@ -280,7 +283,7 @@ def bootstrap(
                     principal_status = _ensure_principal(
                         database_connection,
                         identity["roleName"],
-                        identity["objectId"],
+                        identity["clientId"],
                     )
                     schema_status = _ensure_observer_schema(
                         database_connection,
@@ -295,7 +298,7 @@ def bootstrap(
                         "bank": bank,
                         "database": identity["database"],
                         "roleName": identity["roleName"],
-                        "objectId": identity["objectId"],
+                        "clientId": identity["clientId"],
                         "databaseStatus": database_status,
                         "principalStatus": principal_status,
                         "schemaStatus": schema_status,
@@ -330,7 +333,7 @@ def main() -> int:
             "bank": bank,
             "database": identity["database"],
             "roleName": identity["roleName"],
-            "objectId": identity["objectId"],
+            "clientId": identity["clientId"],
             "schema": "observer",
         }
         for bank, identity in identities.items()

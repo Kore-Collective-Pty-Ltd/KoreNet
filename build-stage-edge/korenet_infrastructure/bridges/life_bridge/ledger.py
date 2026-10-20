@@ -6,7 +6,7 @@ Every value-bearing settlement posts a balanced debit+credit pair into each of
 the five layers. The batch is hash-chained and committed as a single
 append-only event (all-or-nothing) into the production audit-trail event store
 (``persist_event`` - PostgreSQL, with the AGENTS.md dev-volatile fallback when
-``KORENET_PG_CONNECTION_STRING`` is unset). Reversals are *compensating
+``KORENET_SQL_CONNECTION_STRING`` is unset). Reversals are *compensating
 entries*, never mutations.
 """
 

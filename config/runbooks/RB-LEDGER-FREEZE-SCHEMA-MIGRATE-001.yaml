@@ -73,8 +73,8 @@ target:
   subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
   resourceGroup: korenetprod
   server: korenetprog
-  host: korenetprog.postgres.database.azure.com
-  port: 5432
+  host: korenet-sql-san-prod.database.windows.net
+  port: 1433
   database: korenet_fabric
   provider: PostgreSQL
 artifact:
@@ -103,7 +103,7 @@ parametersSchema:
   required: [host, database, migrationPath, migrationSha256, sourceCommit, expectedSchemaSha256, recoveryEvidenceSha256, azureAcceptanceEvidenceSha256, roleReviewEvidenceSha256, quiescenceEvidenceSha256, correlationId, idempotencyKey, execute]
   properties:
     host:
-      const: korenetprog.postgres.database.azure.com
+      const: korenet-sql-san-prod.database.windows.net
     database:
       const: korenet_fabric
     migrationPath:

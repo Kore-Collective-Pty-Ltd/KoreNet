@@ -25,14 +25,90 @@ namespace KoreReconcile.Core.Validation
         private static readonly Regex UuidRegex = new(
             @"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
             RegexOptions.Compiled);
-        
+
+        // 32-char continuous hex — the dashless UETR form the ledger and
+        // payment packs carry. Equivalent to the dashed UUID form.
+        private static readonly Regex HexUetrRegex = new(
+            @"^[0-9a-fA-F]{32}$",
+            RegexOptions.Compiled);
+
+        private const string UrnUuidPrefix = "urn:uuid:";
+
         private static readonly Regex TruncatedUuidRegex = new(
             @"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{11}$",
             RegexOptions.Compiled);
-        
+
         private static readonly Regex PartialUuidRegex = new(
             @"^[0-9a-fA-F-]{20,35}$",
             RegexOptions.Compiled);
+
+        /// <summary>
+        /// Strips the urn:uuid: wrapper (case-insensitive) and converts the
+        /// 32-hex dashless form into the canonical dashed representation.
+        /// Returns null when the value cannot be canonicalized.
+        /// </summary>
+        private static string? Canonicalize(string trimmed)
+        {
+            var v = trimmed;
+            if (v.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                v = v.Substring(UrnUuidPrefix.Length).Trim();
+            }
+
+            if (HexUetrRegex.IsMatch(v))
+            {
+                v = $"{v.Substring(0, 8)}-{v.Substring(8, 4)}-{v.Substring(12, 4)}-{v.Substring(16, 4)}-{v.Substring(20, 12)}";
+            }
+
+            return UuidRegex.IsMatch(v) ? v.ToLowerInvariant() : null;
+        }
+
+        /// <summary>
+        /// Canonical comparison key for a UETR: strips the urn:uuid: envelope and
+        /// dashes, lowercases. Equivalent representations (dashed UUID, 32-hex,
+        /// urn:uuid:) map to one key. Non-UUID identifiers (e.g. KORE-INT-UETR-*)
+        /// fall through to lowercase-raw matching.
+        /// </summary>
+        public static string? CanonicalKey(string? raw)
+        {
+            if (string.IsNullOrWhiteSpace(raw)) return null;
+            var v = raw.Trim();
+            if (v.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+                v = v.Substring(UrnUuidPrefix.Length).Trim();
+            var hex = v.Replace("-", "");
+            return hex.Length == 32 ? hex.ToLowerInvariant() : v.ToLowerInvariant();
+        }
+
+        /// <summary>
+        /// All persisted spellings a supplied UETR may take in the ledger, for
+        /// SQL-translatable matching (stored Uetr values are dashless hex,
+        /// dashed UUID, urn:uuid: wrapped, or internal identifiers).
+        /// </summary>
+        public static List<string> MatchForms(string? raw)
+        {
+            var forms = new List<string>();
+            if (string.IsNullOrWhiteSpace(raw)) return forms;
+            var v = raw.Trim();
+            forms.Add(v);
+            forms.Add(v.ToLowerInvariant());
+            if (v.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                v = v.Substring(UrnUuidPrefix.Length).Trim();
+                forms.Add(v);
+                forms.Add(v.ToLowerInvariant());
+            }
+            var hex = v.Replace("-", "");
+            if (hex.Length == 32)
+            {
+                forms.Add(hex);
+                forms.Add(hex.ToLowerInvariant());
+                forms.Add(hex.ToUpperInvariant());
+                var dashed = $"{hex.Substring(0, 8)}-{hex.Substring(8, 4)}-{hex.Substring(12, 4)}-{hex.Substring(16, 4)}-{hex.Substring(20)}";
+                forms.Add(dashed);
+                forms.Add(dashed.ToLowerInvariant());
+            }
+            return forms.Distinct().ToList();
+        }
 
         public UetrValidator(ILogger<UetrValidator> logger)
         {
@@ -59,38 +135,45 @@ namespace KoreReconcile.Core.Validation
             var trimmed = uetr.Trim();
             result.TrimmedValue = trimmed;
 
-            if (trimmed.Length != 36)
+            var canonical = Canonicalize(trimmed);
+            if (canonical is not null)
             {
-                if (trimmed.Length == 35)
-                {
-                    result.IsValid = false;
-                    result.IsTruncated = true;
-                    result.ErrorCode = UetrErrorCode.Truncated;
-                    result.ErrorMessage = $"UETR is truncated (35 chars instead of 36): {trimmed}";
-                    _logger.LogWarning("UETR validation failed: truncated UETR {Uetr}", trimmed);
-                    return result;
-                }
-
-                result.IsValid = false;
-                result.ErrorCode = UetrErrorCode.InvalidLength;
-                result.ErrorMessage = $"UETR must be 36 characters, got {trimmed.Length}";
-                _logger.LogWarning("UETR validation failed: invalid length {Length} for {Uetr}", trimmed.Length, trimmed);
+                result.IsValid = true;
+                result.NormalizedValue = canonical;
+                result.ErrorCode = UetrErrorCode.None;
+                _logger.LogDebug("UETR validation successful: {Uetr} -> {Normalized}", trimmed, result.NormalizedValue);
                 return result;
             }
 
-            if (!UuidRegex.IsMatch(trimmed))
+            // Unwrap urn:uuid: before the length checks so the observed length
+            // is that of the UETR itself, not the envelope.
+            var bare = trimmed.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase)
+                ? trimmed.Substring(UrnUuidPrefix.Length).Trim()
+                : trimmed;
+
+            if (bare.Length == 35 && TruncatedUuidRegex.IsMatch(bare))
+            {
+                result.IsValid = false;
+                result.IsTruncated = true;
+                result.ErrorCode = UetrErrorCode.Truncated;
+                result.ErrorMessage = $"UETR is truncated (35 chars instead of 36): {trimmed}";
+                _logger.LogWarning("UETR validation failed: truncated UETR {Uetr}", trimmed);
+                return result;
+            }
+
+            if (bare.Length == 36 || bare.Length == 32)
             {
                 result.IsValid = false;
                 result.ErrorCode = UetrErrorCode.InvalidFormat;
-                result.ErrorMessage = $"UETR does not match UUID format (8-4-4-4-12): {trimmed}";
+                result.ErrorMessage = $"UETR does not match UUID format (8-4-4-4-12 or 32-hex): {trimmed}";
                 _logger.LogWarning("UETR validation failed: invalid format {Uetr}", trimmed);
                 return result;
             }
 
-            result.IsValid = true;
-            result.NormalizedValue = trimmed.ToLowerInvariant();
-            result.ErrorCode = UetrErrorCode.None;
-            _logger.LogDebug("UETR validation successful: {Uetr} -> {Normalized}", trimmed, result.NormalizedValue);
+            result.IsValid = false;
+            result.ErrorCode = UetrErrorCode.InvalidLength;
+            result.ErrorMessage = $"UETR must be a 36-char UUID or 32-hex value, got {bare.Length} characters";
+            _logger.LogWarning("UETR validation failed: invalid length {Length} for {Uetr}", bare.Length, trimmed);
             return result;
         }
 
@@ -101,13 +184,13 @@ namespace KoreReconcile.Core.Validation
                 throw new ArgumentException("UETR cannot be null or empty", nameof(uetr));
             }
 
-            var trimmed = uetr.Trim();
-            if (!UuidRegex.IsMatch(trimmed))
+            var canonical = Canonicalize(uetr.Trim());
+            if (canonical is null)
             {
-                throw new ArgumentException($"UETR does not match UUID format: {trimmed}", nameof(uetr));
+                throw new ArgumentException($"UETR does not match UUID format: {uetr.Trim()}", nameof(uetr));
             }
 
-            return trimmed.ToLowerInvariant();
+            return canonical;
         }
 
         public string GenerateUetr()
@@ -124,7 +207,13 @@ namespace KoreReconcile.Core.Validation
                 return false;
             }
 
-            return UuidRegex.IsMatch(uetr.Trim());
+            var trimmed = uetr.Trim();
+            if (trimmed.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                trimmed = trimmed.Substring(UrnUuidPrefix.Length).Trim();
+            }
+
+            return UuidRegex.IsMatch(trimmed) || HexUetrRegex.IsMatch(trimmed);
         }
 
         public bool IsTruncated(string? uetr)
@@ -135,6 +224,10 @@ namespace KoreReconcile.Core.Validation
             }
 
             var trimmed = uetr.Trim();
+            if (trimmed.StartsWith(UrnUuidPrefix, StringComparison.OrdinalIgnoreCase))
+            {
+                trimmed = trimmed.Substring(UrnUuidPrefix.Length).Trim();
+            }
             return trimmed.Length == 35 && TruncatedUuidRegex.IsMatch(trimmed);
         }
 

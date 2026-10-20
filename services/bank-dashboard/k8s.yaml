@@ -51,6 +51,12 @@ spec:
         env:
         - name: KORENET_API_URL
           value: "http://korenet-api.default.svc.cluster.local:8080"
+        - name: BANK_DASHBOARD_SQL_CONNECTION_STRING
+          valueFrom:
+            secretKeyRef:
+              name: bank-dashboard-sql
+              key: SQL_CONNECTION_STRING
+              optional: true
         # Shared Flask portal session secret. All replicas MUST sign the
         # session cookie with the same key so the OAuth `auth_state`
         # round-trip survives load-balanced delivery. korenet_auth.py

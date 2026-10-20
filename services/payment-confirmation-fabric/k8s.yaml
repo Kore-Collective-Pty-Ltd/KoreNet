@@ -66,7 +66,18 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: PCF_LEDGER_SQL_WRITER_CONNECTION_STRING
-                  optional: true
+            - name: PCF_STATE_SQL_WRITER_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PCF_STATE_SQL_WRITER_CONNECTION_STRING
+            - name: PCF_STATE_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: PCF_STATE_TENANT_ID
+            - name: PCF_STATE_SQL_DATABASE
+              value: KoreNetProd
             - name: PCF_LEDGER_SOURCES_CONFIG
               value: /etc/pcf/ledger-live-sources.yaml
             # Fan-out onto estate-canonical topics (bank ledger-sync + ops subscribers)

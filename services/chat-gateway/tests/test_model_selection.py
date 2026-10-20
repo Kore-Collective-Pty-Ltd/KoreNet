@@ -51,7 +51,12 @@ def test_default_chains_are_fable_opus_then_router_astra(
 ):
     client = LlmClient(_settings(monkeypatch))
     assert client._anthropic_chain(None) == ("claude-fable-5-1", "claude-opus-5-5")
-    assert client._azure_chain(None) == ("model-router", "gpt-6-astra", "gpt-5.5")
+    assert client._azure_chain(None) == (
+        "model-router",
+        "gpt-6.1-sol",
+        "gpt-6-astra",
+        "gpt-5.5",
+    )
     assert client.status()["selection"] == "auto"
     assert client.status()["primary"]["chain"] == [
         "claude-fable-5-1",

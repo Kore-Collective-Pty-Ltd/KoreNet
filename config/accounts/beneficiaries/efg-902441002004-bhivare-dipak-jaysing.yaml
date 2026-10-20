@@ -7,8 +7,20 @@
 # Everything below is recorded AS SUPPLIED. None of it is verified.
 
 beneficiaryId: BEN-EFG-902441002004
-status: PENDING_VERIFICATION
+status: OWNER_ATTESTED
 approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+# Owner attestation — Bryan Maiden asserted on 2026-10-10 that "the account
+# is correct" and instructed action. Recorded as the owner's decision. This
+# does NOT constitute bank-side verification: the source document's
+# inconsistencies stand, and the submit runbook's
+# BENEFICIARY_INDEPENDENTLY_VERIFIED precondition still requires bank-issued
+# confirmation (or explicit owner waiver of that precondition).
+ownerAttestation:
+  attestedAt: "2026-10-10"
+  attestedBy: "Bryan Maiden (owner)"
+  statement: "the account is correct and it is a 10m payment i am making; the other docs were provided to substantiate the account"
+  bankSideVerification: OUTSTANDING
 
 accountHolder:
   fullName: "BHIVARE DIPAK JAYSING"

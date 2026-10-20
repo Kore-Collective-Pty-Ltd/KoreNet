@@ -67,13 +67,71 @@ RTN_UETR_NS = uuid.uuid5(uuid.NAMESPACE_URL, "https://korenet.cloud/rtn/csrb")
 # "USD declared, paid MVR as koregrants" settle on the LEADING code; a leading
 # token outside this set (e.g. "SPLIT", "PENDING") fails closed.
 KNOWN_CCY = {
-    "USD", "EUR", "ZAR", "GBP", "CAD", "CHF", "UGX", "SAR", "JPY", "CNY",
-    "HKD", "AED", "SGD", "AUD", "NZD", "KES", "NGN", "MUR", "BWP", "NAD",
-    "ZMW", "ZWG", "GHS", "CDF", "AOA", "MZN", "MVR", "PHP", "LKR", "SSP",
-    "EGP", "KWD", "QAR", "BHD", "OMR", "JOD", "ILS", "TRY", "INR", "BRL",
-    "MXN", "NOK", "SEK", "DKK", "PLN", "CZK", "HUF", "RON", "THB", "MYR",
-    "IDR", "VND", "PKR", "BDT", "USDT", "USDC", "KUSDv2",
-    "BTC", "ETH", "BNB", "SOL", "XRP", "ADA", "DOT", "AVAX",
+    "USD",
+    "EUR",
+    "ZAR",
+    "GBP",
+    "CAD",
+    "CHF",
+    "UGX",
+    "SAR",
+    "JPY",
+    "CNY",
+    "HKD",
+    "AED",
+    "SGD",
+    "AUD",
+    "NZD",
+    "KES",
+    "NGN",
+    "MUR",
+    "BWP",
+    "NAD",
+    "ZMW",
+    "ZWG",
+    "GHS",
+    "CDF",
+    "AOA",
+    "MZN",
+    "MVR",
+    "PHP",
+    "LKR",
+    "SSP",
+    "EGP",
+    "KWD",
+    "QAR",
+    "BHD",
+    "OMR",
+    "JOD",
+    "ILS",
+    "TRY",
+    "INR",
+    "BRL",
+    "MXN",
+    "NOK",
+    "SEK",
+    "DKK",
+    "PLN",
+    "CZK",
+    "HUF",
+    "RON",
+    "THB",
+    "MYR",
+    "IDR",
+    "VND",
+    "PKR",
+    "BDT",
+    "USDT",
+    "USDC",
+    "KUSDv2",
+    "BTC",
+    "ETH",
+    "BNB",
+    "SOL",
+    "XRP",
+    "ADA",
+    "DOT",
+    "AVAX",
 }
 
 
@@ -100,11 +158,22 @@ def _load_register() -> dict:
     def _merge(entries):
         for a in entries:
             if not a.get("id"):
+                if a.get("amendsAllocation") in merged and a.get("field"):
+                    merged[a["amendsAllocation"]][a["field"]] = a.get("value")
                 continue
             if a["id"] in merged:
                 merged[a["id"]].update(a)
             else:
                 merged[a["id"]] = dict(a)
+
+    def _merge_layer(doc):
+        # Field-level amendments (amendsAllocation/field/value), entry-level
+        # allocations, and explicit removals — latest layer wins.
+        for rem in doc.get("removals", []):
+            rid = rem.get("id") if isinstance(rem, dict) else rem
+            merged.pop(rid, None)
+        _merge(doc.get("amendments", []))
+        _merge(doc.get("allocations", []) + doc.get("additions", []))
 
     merged = {a["id"]: a for a in reg.get("allocations", []) if a.get("id")}
 
@@ -137,7 +206,7 @@ def _load_register() -> dict:
             raise SystemExit(
                 f"FAIL-CLOSED: {amend_path.name} does not reference this register seal"
             )
-        _merge(amend.get("allocations", []))
+        _merge_layer(amend)
         reg.setdefault("appliedAmendments", {})[amend_path.name] = (
             amend.get("seal") or {}
         ).get("sha256")
@@ -211,6 +280,15 @@ def main() -> int:
                     "id": entry.get("id"),
                     "beneficiary": entry.get("beneficiary"),
                     "reason": f"pairing revoked ({pairing['state']})",
+                }
+            )
+            continue
+        if pairing is not None and "FUNDED" in str(pairing.get("state", "")):
+            skipped.append(
+                {
+                    "id": entry.get("id"),
+                    "beneficiary": entry.get("beneficiary"),
+                    "reason": f"vault already funded on-ledger ({pairing['state']})",
                 }
             )
             continue

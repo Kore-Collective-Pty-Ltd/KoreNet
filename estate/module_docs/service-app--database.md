@@ -1,22 +1,22 @@
 # database
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06501 |
+| Module ID | KORE-MOD-06510 |
 | Kind | service-app |
 | Category | data |
 | Family | unclassified |
 | Path | `services/database` |
-| Files / size | 5 / 99165 B |
-| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
+| Files / size | 11 / 123094 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
-| OmegaFinal mechanism | indexed-only |
-| Completion | 100.0% |
+| OmegaFinal mechanism | deployable — image/helm path present |
+| Completion | 93.8% |
 
 ## Purpose
 
@@ -26,5 +26,5 @@ Implementation lives at `services/database`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06501` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06510` for the full
 evidence map backing every truth state above.

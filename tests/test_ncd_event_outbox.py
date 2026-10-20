@@ -49,7 +49,7 @@ def test_staging_preserves_source_and_redacts_event_payload():
     message_id, tenant, serialized = parameters
     payload = json.loads(serialized)
     assert record == original
-    assert "VALUES (%s, %s, %s::jsonb)" in statement
+    assert "VALUES (?, ?, ?)" in statement
     assert str(uuid.UUID(message_id)) == payload["messageId"]
     assert tenant == payload["tenantId"] == TENANT
     assert payload["correlationId"] == payload["causationId"] == "test-correlation"
@@ -97,6 +97,7 @@ def test_invalid_staging_cannot_enqueue(record):
 
 
 def test_bulk_replacement_refuses_before_connect(monkeypatch):
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
     monkeypatch.setattr(store, "_connect", lambda: pytest.fail("Unexpected connection"))
     with pytest.raises(RuntimeError, match="Bulk registry replacement"):
         store.save_registry([RECORD])
@@ -111,28 +112,27 @@ def test_portal_image_declares_managed_identity_dependency():
     assert "COPY korenet_infrastructure/ /app/korenet_infrastructure/" in dockerfile
 
 
-@pytest.mark.parametrize("configured, disabled", [(False, False), (True, True)])
+@pytest.mark.parametrize("persistence_test_mode", ["true", "false"])
 def test_portal_cannot_enable_outbox_with_file_registry(
-    monkeypatch, configured, disabled
+    monkeypatch, persistence_test_mode
 ):
-    monkeypatch.setenv(
-        "KORENET_PG_CONNECTION_STRING", "TEST-ONLY" if configured else ""
-    )
-    monkeypatch.setenv("KORENET_NCD_PG_REGISTRY", "0" if disabled else "1")
+    monkeypatch.delenv("NCD_SQL_WRITER_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", persistence_test_mode)
+    monkeypatch.setenv("NCD_EVENT_OUTBOX_ENABLED", "true")
     path = Path(__file__).resolve().parents[1] / "services/ncd-portal/app.py"
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
     function = next(
         node
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_pg_registry_enabled"
+        if isinstance(node, ast.FunctionDef) and node.name == "_sql_registry_enabled"
     )
     namespace = {"os": os}
     exec(
         compile(ast.Module(body=[function], type_ignores=[]), str(path), "exec"),
         namespace,
     )
-    with pytest.raises(RuntimeError, match="authoritative PostgreSQL"):
-        namespace["_pg_registry_enabled"]()
+    with pytest.raises(RuntimeError, match="authoritative MSSQL"):
+        namespace["_sql_registry_enabled"]()
 
 
 @pytest.mark.parametrize("limit", [0, 101, True, 1.5, "20"])
@@ -335,29 +335,29 @@ def test_sdk_restricts_topics_and_preserves_error_causation(broker_sdk):
 def database(monkeypatch):
     dsn = os.environ.get("NCD_OUTBOX_TEST_DSN")
     if not dsn:
-        pytest.skip("Set NCD_OUTBOX_TEST_DSN to an isolated local PostgreSQL instance")
-    import psycopg2
-    from psycopg2 import sql
-    from psycopg2.extensions import parse_dsn
+        pytest.skip("Set NCD_OUTBOX_TEST_DSN to an isolated local SQL Server instance")
+    import pyodbc
 
-    settings = parse_dsn(dsn)
-    assert settings.get("host") in ("127.0.0.1", "localhost")
-    assert settings.get("dbname") == "ncd_outbox_test"
-    schema = "test_" + uuid.uuid4().hex
-    admin = psycopg2.connect(dsn)
-    admin.autocommit = True
-    with admin.cursor() as cursor:
-        cursor.execute(sql.SQL("CREATE SCHEMA {}").format(sql.Identifier(schema)))
+    assert "127.0.0.1" in dsn or "localhost" in dsn.lower()
+    assert "ncd_outbox_test" in dsn
+    admin = pyodbc.connect(dsn, autocommit=True, timeout=30)
+    admin.timeout = 60
+    monkeypatch.delenv("NCD_SQL_WRITER_CONNECTION_STRING", raising=False)
+    monkeypatch.setenv("NCD_PERSISTENCE_TEST_MODE", "true")
 
+    # Bounded login/query timeouts make a lock wait fail loudly instead of hanging CI.
     def connect():
-        return psycopg2.connect(dsn, options=f"-c search_path={schema}")
+        connection = pyodbc.connect(dsn, timeout=30)
+        connection.timeout = 60
+        return connection
 
     monkeypatch.setattr(store, "_connect", connect)
     monkeypatch.setattr(store, "_SCHEMA_READY", False)
     connection = connect()
     try:
-        with connection, connection.cursor() as cursor:
-            store.ensure_schema(cursor)
+        cursor = connection.cursor()
+        store.ensure_schema(cursor)
+        connection.commit()
     finally:
         connection.close()
     outbox.provision(connect)
@@ -365,19 +365,34 @@ def database(monkeypatch):
     def query(statement, parameters=None):
         connection = connect()
         try:
-            with connection, connection.cursor() as cursor:
-                cursor.execute(statement, parameters)
-                return cursor.fetchall() if cursor.description else []
+            cursor = connection.cursor()
+            cursor.execute(statement, parameters or ())
+            rows = (
+                [tuple(row) for row in cursor.fetchall()] if cursor.description else []
+            )
+            connection.commit()
+            return rows
         finally:
             connection.close()
 
     try:
         yield connect, query
     finally:
-        with admin.cursor() as cursor:
+        cursor = admin.cursor()
+        for table in (
+            "ncd_event_outbox",
+            "ncd_event_inbox",
+            "ncd_instrument_revisions",
+            "ncd_instrument_registry",
+            "persistence_schema_migrations",
+            "test_projection",
+        ):
             cursor.execute(
-                sql.SQL("DROP SCHEMA {} CASCADE").format(sql.Identifier(schema))
+                f"IF OBJECT_ID(N'dbo.{table}', 'U') IS NOT NULL DROP TABLE dbo.{table}"
             )
+        # Under unixODBC connection pooling a "closed" connection keeps its
+        # session, so release the DROP locks explicitly before returning it.
+        cursor.execute("IF @@TRANCOUNT > 0 COMMIT")
         admin.close()
 
 
@@ -392,7 +407,7 @@ def update(record):
     )
 
 
-def test_pg_mutations_atomically_stage_change_notifications(database):
+def test_sql_mutations_atomically_stage_change_notifications(database):
     _, query = database
     assert store.insert_instrument(RECORD, position=0) == 1
     assert update(RECORD) == 1
@@ -408,20 +423,20 @@ def test_pg_mutations_atomically_stage_change_notifications(database):
     )
     assert query("SELECT count(*) FROM ncd_instrument_registry") == [(0,)]
     rows = query(
-        "SELECT payload->>'operation' FROM ncd_event_outbox ORDER BY created_at"
+        "SELECT JSON_VALUE(payload, '$.operation') FROM ncd_event_outbox ORDER BY created_at"
     )
     assert rows == [("INSERT",), ("UPDATE",), ("DELETE",)]
 
 
 @pytest.mark.parametrize("operation", ["INSERT", "UPDATE", "DELETE"])
-def test_pg_outbox_failure_rolls_back_instrument_and_revision(database, operation):
+def test_sql_outbox_failure_rolls_back_instrument_and_revision(database, operation):
     _, query = database
     if operation != "INSERT":
         store.insert_instrument(RECORD, position=0)
     query("DROP TABLE ncd_event_outbox")
-    import psycopg2
+    import pyodbc
 
-    with pytest.raises(psycopg2.errors.UndefinedTable):
+    with pytest.raises(pyodbc.ProgrammingError):
         if operation == "INSERT":
             store.insert_instrument(RECORD, position=0)
         elif operation == "UPDATE":
@@ -433,13 +448,14 @@ def test_pg_outbox_failure_rolls_back_instrument_and_revision(database, operatio
                 expected_kore_id=RECORD["instrument_kore_id"],
                 expected_isin=RECORD["isin"],
             )
-    assert query("SELECT instrument FROM ncd_instrument_registry") == (
-        [] if operation == "INSERT" else [(RECORD,)]
+    rows = query("SELECT instrument FROM ncd_instrument_registry")
+    assert [json.loads(row[0]) for row in rows] == (
+        [] if operation == "INSERT" else [RECORD]
     )
     assert query("SELECT count(*) FROM ncd_instrument_revisions") == [(0,)]
 
 
-def test_pg_concurrent_claims_do_not_share_a_lease(database):
+def test_sql_concurrent_claims_do_not_share_a_lease(database):
     connect, _ = database
     store.insert_instrument(RECORD, position=0)
     with ThreadPoolExecutor(max_workers=2) as pool:
@@ -447,7 +463,7 @@ def test_pg_concurrent_claims_do_not_share_a_lease(database):
     assert sum(claim is not None for claim in claims) == 1
 
 
-def test_pg_retry_preserves_message_id_and_does_not_repeat_registry_write(database):
+def test_sql_retry_preserves_message_id_and_does_not_repeat_registry_write(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     before = query("SELECT instrument, updated_at FROM ncd_instrument_registry")
@@ -459,7 +475,7 @@ def test_pg_retry_preserves_message_id_and_does_not_repeat_registry_write(databa
 
     assert outbox.relay_batch(connect, rejected, alerts.append)["pending"] == 1
     assert "TEST-PRIVATE-ERROR" not in json.dumps(alerts)
-    query("UPDATE ncd_event_outbox SET available_at = NOW()")
+    query("UPDATE ncd_event_outbox SET available_at = SYSUTCDATETIME()")
 
     def acknowledged(payload):
         seen.append(payload["messageId"])
@@ -472,11 +488,13 @@ def test_pg_retry_preserves_message_id_and_does_not_repeat_registry_write(databa
     assert outbox.relay_batch(connect, acknowledged, alerts.append)["dispatched"] == 0
 
 
-def test_pg_expired_lease_can_retry_but_stale_worker_cannot_ack(database):
+def test_sql_expired_lease_can_retry_but_stale_worker_cannot_ack(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     first = outbox._claim(connect, TENANT)
-    query("UPDATE ncd_event_outbox SET lease_until = NOW() - INTERVAL '1 second'")
+    query(
+        "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+    )
     second = outbox._claim(connect, TENANT)
     assert first[0] == second[0] and first[3] != second[3]
     with pytest.raises(RuntimeError, match="lease lost"):
@@ -484,12 +502,14 @@ def test_pg_expired_lease_can_retry_but_stale_worker_cannot_ack(database):
     outbox._finish(connect, TENANT, second[0], second[3], second[2])
 
 
-def test_pg_repeated_crash_exhaustion_becomes_visible_dead_letter(database):
+def test_sql_repeated_crash_exhaustion_becomes_visible_dead_letter(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     for _ in range(outbox.MAX_ATTEMPTS):
         assert outbox._claim(connect, TENANT) is not None
-        query("UPDATE ncd_event_outbox SET lease_until = NOW() - INTERVAL '1 second'")
+        query(
+            "UPDATE ncd_event_outbox SET lease_until = DATEADD(second, -1, SYSUTCDATETIME())"
+        )
     alerts = []
     result = outbox.relay_batch(
         connect, lambda _: pytest.fail("Budget exhausted"), alerts.append
@@ -499,7 +519,7 @@ def test_pg_repeated_crash_exhaustion_becomes_visible_dead_letter(database):
     assert query("SELECT status FROM ncd_event_outbox") == [("DEAD",)]
 
 
-def test_pg_tenant_cannot_claim_another_tenants_event(database, monkeypatch):
+def test_sql_tenant_cannot_claim_another_tenants_event(database, monkeypatch):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     monkeypatch.setenv("NCD_EVENT_TENANT_ID", str(uuid.UUID(int=2)))
@@ -513,10 +533,10 @@ def test_pg_tenant_cannot_claim_another_tenants_event(database, monkeypatch):
     assert query("SELECT status, attempts FROM ncd_event_outbox") == [("PENDING", 0)]
 
 
-def test_pg_inbox_deduplicates_and_rejects_changed_content(database):
+def test_sql_inbox_deduplicates_and_rejects_changed_content(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
-    payload = query("SELECT payload FROM ncd_event_outbox")[0][0]
+    payload = json.loads(query("SELECT payload FROM ncd_event_outbox")[0][0])
     calls = []
     handler = lambda cursor, event: calls.append(event["messageId"])
     assert outbox.consume_once(connect, "test-consumer", payload, handler) is True
@@ -529,14 +549,14 @@ def test_pg_inbox_deduplicates_and_rejects_changed_content(database):
     assert outbox.consume_once(connect, "different-consumer", payload, handler) is True
 
 
-def test_pg_inbox_rolls_back_dedup_record_and_handler_writes_together(database):
+def test_sql_inbox_rolls_back_dedup_record_and_handler_writes_together(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
-    payload = query("SELECT payload FROM ncd_event_outbox")[0][0]
-    query("CREATE TABLE test_projection (message_id UUID PRIMARY KEY)")
+    payload = json.loads(query("SELECT payload FROM ncd_event_outbox")[0][0])
+    query("CREATE TABLE test_projection (message_id UNIQUEIDENTIFIER PRIMARY KEY)")
 
     def fails_after_write(cursor, event):
-        cursor.execute("INSERT INTO test_projection VALUES (%s)", (event["messageId"],))
+        cursor.execute("INSERT INTO test_projection VALUES (?)", (event["messageId"],))
         raise RuntimeError("Test consumer failure")
 
     with pytest.raises(RuntimeError, match="Test consumer failure"):
@@ -548,7 +568,7 @@ def test_pg_inbox_rolls_back_dedup_record_and_handler_writes_together(database):
     )
 
 
-def test_pg_routing_failure_is_visible_without_losing_retry(database, caplog):
+def test_sql_routing_failure_is_visible_without_losing_retry(database, caplog):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
 
@@ -562,7 +582,7 @@ def test_pg_routing_failure_is_visible_without_losing_retry(database, caplog):
     assert "TEST-SECRET-MUST-NOT-LEAK" not in caplog.text
 
 
-def test_pg_queue_status_is_read_only_and_tenant_scoped(database, monkeypatch):
+def test_sql_queue_status_is_read_only_and_tenant_scoped(database, monkeypatch):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     before = query("SELECT payload, status, attempts FROM ncd_event_outbox")
@@ -575,14 +595,14 @@ def test_pg_queue_status_is_read_only_and_tenant_scoped(database, monkeypatch):
     assert outbox.queue_status(connect)["counts"]["PENDING"] == 0
 
 
-def test_pg_negative_ack_eventually_dead_letters(database):
+def test_sql_negative_ack_eventually_dead_letters(database):
     connect, query = database
     store.insert_instrument(RECORD, position=0)
     alerts = []
     for attempt in range(outbox.MAX_ATTEMPTS):
         result = outbox.relay_batch(connect, lambda _: False, alerts.append)
         assert result["dead" if attempt == outbox.MAX_ATTEMPTS - 1 else "pending"] == 1
-        query("UPDATE ncd_event_outbox SET available_at = NOW()")
+        query("UPDATE ncd_event_outbox SET available_at = SYSUTCDATETIME()")
     assert query("SELECT status, attempts FROM ncd_event_outbox") == [("DEAD", 5)]
     assert len(alerts) == outbox.MAX_ATTEMPTS
 

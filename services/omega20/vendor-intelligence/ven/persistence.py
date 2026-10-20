@@ -1,4 +1,4 @@
-"""Optional PostgreSQL persistence for vendor-spend reports (append-only audit sink)."""
+"""Optional SQL Server persistence for vendor-spend reports (append-only audit sink)."""
 
 from __future__ import annotations
 
@@ -8,29 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import VendorSpendReport
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS vendorspend;
-CREATE TABLE IF NOT EXISTS vendorspend.spend_report (
-    correlation_id        UUID PRIMARY KEY,
-    generated_at          TIMESTAMPTZ NOT NULL,
-    license_count         INTEGER NOT NULL,
-    all_licenses_healthy  BOOLEAN NOT NULL,
-    failing_count         INTEGER NOT NULL,
-    proposal_count        INTEGER NOT NULL,
-    report                JSONB NOT NULL,
-    lick_signature        JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_vendorspend_report_generated_at
-    ON vendorspend.spend_report (generated_at DESC);
-"""
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[vendorspend_spend_report];"
 
-_INSERT = """
-INSERT INTO vendorspend.spend_report (
-    correlation_id, generated_at, license_count, all_licenses_healthy,
-    failing_count, proposal_count, report, lick_signature
-) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.vendorspend_spend_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.vendorspend_spend_report (correlation_id, generated_at, license_count, all_licenses_healthy, failing_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)"
 
 
 class ReportStore:
@@ -46,18 +26,22 @@ class ReportStore:
         if not self.enabled or self._pool is not None:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
 
         except Exception:  # noqa: BLE001 - persistence must not crash startup
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
+            raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

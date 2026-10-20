@@ -81,7 +81,7 @@ public sealed class ForcedSettlementExecutionGuard(FabricDbContext db) : IForced
             WHERE idempotency_key = @idempotency_key
               AND correlation_id = @correlation_id
               AND status = 'STARTED'
-            RETURNING attempt_id;
+            OUTPUT INSERTED.attempt_id;
             """, null, null));
         command.AddParam("idempotency_key", idempotencyKey);
         command.AddParam("correlation_id", correlationId);

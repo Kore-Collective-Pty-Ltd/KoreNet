@@ -19,8 +19,7 @@ namespace KoreNet.GenesisFinalization.Infrastructure.Evidence;
 /// </remarks>
 public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
 {
-    private const string PostgresTableName = "public.\"ShadowLedgerEntries\"";
-    private const string SqlServerTableName = "[fabric].[ShadowLedgerEntries]";
+    private const string TableName = "[fabric].[ShadowLedgerEntries]";
 
     private readonly GenesisDbContext _db;
     private readonly ILogger<ShadowLedgerEvidenceProvider> _logger;
@@ -44,21 +43,11 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 opened = true;
             }
 
-            var sqlServer = IsSqlServer(connection);
-            var tableName = sqlServer ? SqlServerTableName : PostgresTableName;
-            var entryHashCol = sqlServer ? "[EntryHash]" : "\"EntryHash\"";
-            var previousEntryHashCol = sqlServer ? "[PreviousEntryHash]" : "\"PreviousEntryHash\"";
+            const string tableName = TableName;
+            const string entryHashCol = "[EntryHash]";
+            const string previousEntryHashCol = "[PreviousEntryHash]";
 
             await using var snapshot = await connection.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
-            if (!sqlServer)
-            {
-                // PostgreSQL-only read-only guard; SQL Server has no per-transaction
-                // READ ONLY mode, and every statement below is a SELECT anyway.
-                await using var readOnly = connection.CreateCommand();
-                readOnly.Transaction = snapshot;
-                readOnly.CommandText = "SET TRANSACTION READ ONLY";
-                await readOnly.ExecuteNonQueryAsync(ct);
-            }
 
             var entryCount = await ScalarIntAsync(connection, snapshot, $"SELECT COUNT(*) FROM {tableName};", ct);
 
@@ -99,13 +88,6 @@ public sealed class ShadowLedgerEvidenceProvider : IGenesisLedgerEvidence
                 await _db.Database.CloseConnectionAsync();
             }
         }
-    }
-
-    private static bool IsSqlServer(DbConnection connection)
-    {
-        var ns = connection.GetType().FullName ?? string.Empty;
-        return ns.StartsWith("Microsoft.Data.SqlClient", StringComparison.Ordinal)
-            || ns.StartsWith("System.Data.SqlClient", StringComparison.Ordinal);
     }
 
     private static async Task<int> ScalarIntAsync(DbConnection connection, DbTransaction snapshot, string sql, CancellationToken ct)

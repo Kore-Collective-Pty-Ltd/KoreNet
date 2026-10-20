@@ -29,7 +29,7 @@ class FakeDatabase:
     def __init__(self) -> None:
         self.events: list[tuple] = []
 
-    def connect(self, _dsn: str):
+    def connect(self, _dsn: str, **_kwargs):
         return FakeConnection(self)
 
 
@@ -46,24 +46,27 @@ class FakeConnection:
     def commit(self) -> None:
         return None
 
+    def close(self) -> None:
+        pass
+
     def execute(self, query: str, parameters=()):
         normalized = " ".join(query.split()).lower()
-        if normalized.startswith("create table") or "pg_advisory_xact_lock" in normalized:
+        if normalized.startswith("select top (0)") or normalized.startswith("set xact_abort"):
             return FakeResult()
-        if normalized.startswith("select coalesce(max(version)"):
+        if normalized.startswith("select count(*)"):
             aggregate_id = parameters[0]
             versions = [row[1] for row in self.database.events if row[0] == aggregate_id]
-            return FakeResult(row=(max(versions) if versions else 0,))
-        if normalized.startswith("insert into trade_events"):
+            return FakeResult(row=(len(versions), max(versions) if versions else 0))
+        if normalized.startswith("insert dbo.trade_events"):
             self.database.events.append(tuple(parameters))
             return FakeResult()
-        if normalized.startswith("select envelope from trade_events"):
+        if normalized.startswith("select version,envelope from dbo.trade_events"):
             aggregate_id = parameters[0]
             rows = sorted(
                 ((row[1], row[6]) for row in self.database.events if row[0] == aggregate_id),
                 key=lambda item: item[0],
             )
-            return FakeResult(rows=[(envelope,) for _, envelope in rows])
+            return FakeResult(rows=rows)
         if normalized.startswith("select distinct aggregate_id"):
             return FakeResult(rows=[(value,) for value in sorted({row[0] for row in self.database.events})])
         raise AssertionError(f"unexpected SQL: {normalized}")
@@ -89,10 +92,11 @@ def test_event_envelope_round_trip_preserves_domain_type():
     assert restored == event
 
 
-def test_postgres_is_authoritative_across_store_instances(monkeypatch):
+def test_sql_is_authoritative_across_store_instances(monkeypatch):
     database = FakeDatabase()
-    monkeypatch.setitem(sys.modules, "psycopg", SimpleNamespace(connect=database.connect))
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://unit-test")
+    import sql_event_store
+    monkeypatch.setattr(sql_event_store.pyodbc, "connect", database.connect)
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "nonsecret-test-setting")
     monkeypatch.setenv("KORETRADEX_REQUIRE_PERSISTENCE", "true")
 
     writer = EventStore()
