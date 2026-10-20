@@ -26,22 +26,22 @@
   },
   "principals": {
     "MONETARY_ADMIN": { "address": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E", "description": "Sole admin of the deployed estate; deployer renounced all roles post-handover (estate-deploy-evidence.admin)" },
-    "MONETARY_LAYER_V2": { "address": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79", "description": "M0 controller; CONTROLLER_ROLE holder on M1 and M2" },
-    "KORE_TIMELOCK": { "address": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8", "description": "Royal-vault lock address holding the 2Q LOCKED_SOVEREIGN_RESERVE token leg" },
+    "MONETARY_LAYER_V2": { "address": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f", "description": "M0 controller; CONTROLLER_ROLE holder on M1 and M2" },
+    "KORE_TIMELOCK": { "address": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad", "description": "Royal-vault lock address holding the 2Q LOCKED_SOVEREIGN_RESERVE token leg" },
     "FLOAT_OPS": { "address": "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70", "description": "ECONOMY_FLOAT holder (estate-deploy-evidence.floatOps)" },
     "AFRICA_ALLOCATION": { "address": "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad", "description": "500T Africa (CSRB) allocation beneficiary" },
     "BANK_VAULT_SEEDING": { "address": "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De", "description": "2Q bank-vault seeding beneficiary" }
   },
   "onChainBindings": [
-    { "contract": "MonetaryLayerV2", "address": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "MonetaryLayerV2", "address": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79", "role": "POLICY_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "MonetaryLayerV2", "address": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79", "role": "OPERATOR_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "KoreStableV2", "address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "KoreStableV2", "address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb", "role": "CONTROLLER_ROLE", "holder": "MONETARY_LAYER_V2" },
-    { "contract": "KoreSovereignV2", "address": "0x572C02fdA78B51F6659c77A658f79E036171F74F", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "KoreSovereignV2", "address": "0x572C02fdA78B51F6659c77A658f79E036171F74F", "role": "CONTROLLER_ROLE", "holder": "MONETARY_LAYER_V2" },
-    { "contract": "KoreTimelock", "address": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8", "role": "PROPOSER_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "KoreTimelock", "address": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8", "role": "EXECUTOR_ROLE", "holder": "MONETARY_ADMIN" },
-    { "contract": "KoreBond", "address": "0xc8029d1E47ddc0d531499e5366592E0f86C59a77", "role": "ISSUER_ROLE", "holder": "MONETARY_ADMIN" }
+    { "contract": "MonetaryLayerV2", "address": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "MonetaryLayerV2", "address": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f", "role": "POLICY_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "MonetaryLayerV2", "address": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f", "role": "OPERATOR_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "KoreStableV2", "address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "KoreStableV2", "address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9", "role": "CONTROLLER_ROLE", "holder": "MONETARY_LAYER_V2" },
+    { "contract": "KoreSovereignV2", "address": "0x3f32D6a4142AEB910e7c2B915080d0CA5A3b4fa6", "role": "DEFAULT_ADMIN_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "KoreSovereignV2", "address": "0x3f32D6a4142AEB910e7c2B915080d0CA5A3b4fa6", "role": "CONTROLLER_ROLE", "holder": "MONETARY_LAYER_V2" },
+    { "contract": "KoreTimelock", "address": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad", "role": "PROPOSER_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "KoreTimelock", "address": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad", "role": "EXECUTOR_ROLE", "holder": "MONETARY_ADMIN" },
+    { "contract": "KoreBond", "address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25", "role": "ISSUER_ROLE", "holder": "MONETARY_ADMIN" }
   ]
 }

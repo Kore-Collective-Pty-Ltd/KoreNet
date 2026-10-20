@@ -1,7 +1,6 @@
 import asyncio
 
 import pytest
-
 from pom import omega_sql
 from pom.config import Settings
 from pom.models import PlanetaryReport
@@ -44,8 +43,15 @@ def test_report_save_is_parameterized_and_startup_probes_schema(monkeypatch):
     async def check():
         store = ReportStore(Settings(sql_connection_string="nonsecret-test-setting"))
         await store.start()
-        await store.save(PlanetaryReport(correlationId="report-test", generatedAt="2026-10-11T00:00:00Z",
-                                         overallHealth=0.95, regionCount=2, serviceCount=3))
+        await store.save(
+            PlanetaryReport(
+                correlationId="report-test",
+                generatedAt="2026-10-11T00:00:00Z",
+                overallHealth=0.95,
+                regionCount=2,
+                serviceCount=3,
+            )
+        )
         await store.stop()
 
     asyncio.run(check())
