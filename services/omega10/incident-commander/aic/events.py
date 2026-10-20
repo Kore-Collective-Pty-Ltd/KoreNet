@@ -64,7 +64,12 @@ class EventPublisher:
             )
         except Exception as exc:
             self._log_raw(
-                {"korenet_event": {"eventType": "aic.bus.unavailable", "reason": str(exc)}}
+                {
+                    "korenet_event": {
+                        "eventType": "aic.bus.unavailable",
+                        "reason": str(exc),
+                    }
+                }
             )
             self._event_sender = None
             self._error_sender = None
@@ -93,7 +98,9 @@ class EventPublisher:
             }
         }
         self._log_raw(envelope)
-        self._publish(self._event_sender, event_type, correlation_id, envelope, severity)
+        self._publish(
+            self._event_sender, event_type, correlation_id, envelope, severity
+        )
 
     def route_error(
         self,

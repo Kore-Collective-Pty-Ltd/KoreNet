@@ -6,6 +6,7 @@ and the upstream fail-closed path.
 from __future__ import annotations
 
 import pytest
+
 from api.config import Settings
 from api.contract import assess_contract, compare_operation
 from api.engine import ContractEngine
