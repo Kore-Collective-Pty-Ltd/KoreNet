@@ -318,12 +318,11 @@ function createMcpServer(): McpServer {
                  ORDER BY COALESCE(last_accessed_at, created_at) ASC OFFSET 0 ROWS FETCH NEXT $2 ROWS ONLY
                )
                UPDATE m SET confidence = GREATEST(0, m.confidence * $3)
-               OUTPUT INSERTED.id, INSERTED.confidence
                FROM ${MEMORIES} m JOIN target ON m.id = target.id`,
               [args.olderThanDays, args.limit, args.decayFactor]
             );
             const forgot = await client.query<{ id: string }>(
-              `UPDATE ${MEMORIES} SET status = 'forgotten' OUTPUT INSERTED.id WHERE status = 'active' AND confidence < $1`,
+              `UPDATE ${MEMORIES} SET status = 'forgotten' WHERE status = 'active' AND confidence < $1`,
               [args.forgetBelow]
             );
             // Anchor the maintenance in the memory audit trail too.
