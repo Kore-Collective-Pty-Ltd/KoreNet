@@ -13,7 +13,7 @@ public sealed class DesignTimeCorrespondentDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<CorrespondentDbContext>();
 
-        var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING");
 

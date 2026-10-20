@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for LedgerAccountEntity.
     /// </summary>
-    public class LedgerAccountConfiguration(bool isSqlServer) : IEntityTypeConfiguration<LedgerAccountEntity>
+    public class LedgerAccountConfiguration() : IEntityTypeConfiguration<LedgerAccountEntity>
     {
         public void Configure(EntityTypeBuilder<LedgerAccountEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.AccountId)
                 .IsUnique();
@@ -41,7 +41,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("PENDING");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.CreditLimit)
                 .HasPrecision(38, 8);

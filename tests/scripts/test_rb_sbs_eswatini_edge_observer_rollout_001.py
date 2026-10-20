@@ -9,9 +9,13 @@ from urllib.request import Request
 import pytest
 
 MODULE_PATH = (
-    Path(__file__).parents[2] / "Scripts" / "rb_sbs_eswatini_edge_observer_rollout_001.py"
+    Path(__file__).parents[2]
+    / "Scripts"
+    / "rb_sbs_eswatini_edge_observer_rollout_001.py"
 )
-SPEC = importlib.util.spec_from_file_location("sbs_eswatini_observer_runbook", MODULE_PATH)
+SPEC = importlib.util.spec_from_file_location(
+    "sbs_eswatini_observer_runbook", MODULE_PATH
+)
 RUNBOOK = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
 SPEC.loader.exec_module(RUNBOOK)
@@ -24,8 +28,8 @@ def valid_parameters():
             "workloadIdentityClientId": f"00000000-0000-4000-8000-{index:012d}",
             "bankServerWorkloadIdentityClientId": f"10000000-0000-4000-8000-{index:012d}",
             "sarbLicenseReference": f"BANK-VERIFIED-{bank.upper()}",
-            "postgresHost": "korenet-edge-sa.postgres.database.azure.com",
-            "postgresUsername": f"edge-{bank.replace('_', '-')}-observer",
+            "sqlServerFqdn": "korenet-sql-san-prod.database.windows.net",
+            "sqlUsername": f"edge-{bank.replace('_', '-')}-observer",
             "mtlsClientCaSecret": f"{bank.replace('_', '-')}-client-ca",
             "tlsSecret": f"{bank.replace('_', '-')}-edge-tls",
             "bankApiTokenSecret": f"{bank.replace('_', '-')}-bank-api-token",
@@ -78,8 +82,8 @@ def test_rejects_missing_bank_binding():
     [
         ("sarbLicenseReference", "PENDING_BANK_CAPTURE", "not verified"),
         ("sarbLicenseReference", "THISISATESTVALUE", "not verified"),
-        ("postgresHost", "localhost", "Azure PostgreSQL"),
-        ("postgresUsername", "THISISATESTVALUE", "not verified"),
+        ("sqlServerFqdn", "localhost", "Azure SQL"),
+        ("sqlUsername", "THISISATESTVALUE", "not verified"),
         ("workloadIdentityClientId", "not-a-guid", "not a GUID"),
     ],
 )

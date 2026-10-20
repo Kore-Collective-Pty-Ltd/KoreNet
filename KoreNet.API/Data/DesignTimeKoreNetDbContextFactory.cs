@@ -11,7 +11,7 @@ namespace KoreNet.API.Data
             var optionsBuilder = new DbContextOptionsBuilder<KoreNetDbContext>();
             var connectionString = Environment.GetEnvironmentVariable("KORENET_API_DB_CONNECTION")
                 ?? KoreDb.ResolveConnectionString(null, "KoreNetDbSqlServer")
-                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING for the legacy pg arm) for EF migrations.");
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
             optionsBuilder.UseKoreDb(connectionString);
             return new KoreNetDbContext(optionsBuilder.Options);
         }

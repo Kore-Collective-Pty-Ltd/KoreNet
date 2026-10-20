@@ -1,3 +1,8 @@
+"""SUPERSEDED POST-CUTOVER (2026-10): PG-era CRM verification probe.
+Retained for audit history — do not re-run.
+"""
+raise RuntimeError('RETIRED: PostgreSQL-era probe — superseded by Azure SQL (KoreNetProd)')
+
 import os, asyncio, asyncpg, urllib.parse as up
 
 raw = (

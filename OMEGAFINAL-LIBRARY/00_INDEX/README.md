@@ -29,7 +29,7 @@ be verified carry `DISCOVERED`, `UNVERIFIED`, `BLOCKED` or `MISSING` status.
 | Agents | `.github/agents/*.agent.md` (64 defs) + Teams org catalog (53 published @ 77777.7.8) |
 | MCP | `config/fleet/mcp-hub.json` tiers + `.vscode/mcp.json` (183 entries) |
 | Contracts | `deployments/sovereign_evidence/stage10/deployed-contracts-map.json` + on-chain verification |
-| Instruments | `postgres:korenetprog/korenet_fabric.public.instrument_registry` (1,077 rows, 38 bound) |
+| Instruments | `sql:KoreNetProd/fabric.instrument_registry` (migrated from postgres korenet_fabric — quarantined) |
 | Services | live AKS snapshot — 1,553 deployments, `25_OPERATIONS/service-fleet-inventory.json` |
 | Evidence | `deployments/sovereign_evidence/` — sealed packs |
 

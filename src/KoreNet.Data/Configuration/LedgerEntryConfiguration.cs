@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for LedgerEntryEntity.
     /// </summary>
-    public class LedgerEntryConfiguration(bool isSqlServer) : IEntityTypeConfiguration<LedgerEntryEntity>
+    public class LedgerEntryConfiguration() : IEntityTypeConfiguration<LedgerEntryEntity>
     {
         public void Configure(EntityTypeBuilder<LedgerEntryEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.EntryId)
                 .IsUnique();
@@ -52,7 +52,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("USD");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.Amount)
                 .HasPrecision(38, 8);

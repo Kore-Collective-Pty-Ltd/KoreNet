@@ -1,17 +1,17 @@
 # korecollateral
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06531 |
+| Module ID | KORE-MOD-06541 |
 | Kind | service-app |
 | Category | platform |
 | Family | KoreNet |
 | Path | `services/korecollateral` |
-| Files / size | 11 / 82996 B |
+| Files / size | 13 / 90840 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | custody-treasury |
@@ -26,5 +26,5 @@ Implementation lives at `services/korecollateral`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06531` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06541` for the full
 evidence map backing every truth state above.

@@ -1,26 +1,21 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
-using Npgsql;
-
 namespace KoreLedger.Core.Services;
 
 /// <summary>
-/// Provider-neutral connection source for KoreLedger.
-/// SqlServer is the production default (WO-2026-1005); the PostgreSQL arm is
-/// retained for the transitional window via KORENET_DB_PROVIDER/DB_PROVIDER.
+/// SQL Server connection source for KoreLedger.
+/// Azure SQL (KoreNetProd) is the only supported provider (PD-1 MSSQL-only
+/// owner decision); any configured provider value other than
+/// sqlserver/mssql/azuresql fails closed.
 /// </summary>
 public sealed class LedgerDb
 {
     private readonly string _connectionString;
-    private readonly NpgsqlDataSource? _pgDataSource;
 
     public LedgerDb(string connectionString)
     {
         _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
-        if (!IsSqlServer)
-        {
-            _pgDataSource = new NpgsqlDataSourceBuilder(connectionString).Build();
-        }
+        _ = IsSqlServer;
     }
 
     public static bool IsSqlServer
@@ -28,10 +23,16 @@ public sealed class LedgerDb
         get
         {
             var p = (Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
-                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
                 ?? "sqlserver").Trim().ToLowerInvariant();
-            return p is not ("postgres" or "postgresql" or "npgsql");
+            return p switch
+            {
+                "sqlserver" or "mssql" or "azuresql" => true,
+                _ => throw new InvalidOperationException(
+                    "[LedgerDb] Unsupported database provider '" + p + "'. Only sqlserver, mssql or azuresql are supported.")
+            };
         }
     }
 
@@ -39,21 +40,17 @@ public sealed class LedgerDb
 
     public async Task<DbConnection> OpenConnectionAsync(CancellationToken ct = default)
     {
-        if (IsSqlServer)
+        var connection = new SqlConnection(_connectionString);
+        try
         {
-            var connection = new SqlConnection(_connectionString);
-            try
-            {
-                await connection.OpenAsync(ct);
-                return connection;
-            }
-            catch
-            {
-                await connection.DisposeAsync();
-                throw;
-            }
+            await connection.OpenAsync(ct);
+            return connection;
         }
-        return await _pgDataSource!.OpenConnectionAsync(ct);
+        catch
+        {
+            await connection.DisposeAsync();
+            throw;
+        }
     }
 }
 
@@ -62,7 +59,9 @@ internal static class LedgerDbCommandExtensions
     public static DbParameter AddParam(this DbCommand command, string name, object? value)
     {
         var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
+        parameter.ParameterName = name.StartsWith('@') || name.StartsWith(':') || name.StartsWith('?')
+            ? name
+            : "@" + name;
         parameter.Value = value ?? DBNull.Value;
         command.Parameters.Add(parameter);
         return parameter;

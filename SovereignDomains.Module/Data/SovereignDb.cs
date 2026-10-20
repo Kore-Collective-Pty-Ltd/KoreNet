@@ -8,7 +8,7 @@ namespace SovereignDomains.Module.Data;
 /// Shared database access for the sovereign-domain services. Resolves the
 /// connection string from configuration, lazily opens a pooled data source,
 /// and owns per-domain schema initialization. Provider is selected by KoreDb
-/// (PostgreSQL or consolidated Azure SQL). Fail-closed: services report
+/// (consolidated Azure SQL). Fail-closed: services report
 /// not-ready and return 503 on writes when no connection is configured.
 /// </summary>
 public sealed class SovereignDb
@@ -28,10 +28,10 @@ public sealed class SovereignDb
             var provider = KoreDb.Provider(config);
             var cs = KoreDb.IsSqlServer(provider)
                 ? KoreDb.ResolveConnectionString(config, null, provider)
-                : config.GetConnectionString("Postgres")
+                : config.GetConnectionString("Sql")
                      ?? config.GetConnectionString("Default")
-                     ?? config["KORENET_PG_CONNECTION_STRING"]
-                     ?? config["Postgres__ConnectionString"];
+                     ?? config["KORENET_SQL_CONNECTION_STRING"]
+                     ?? config["KORENET_SQL_CONNECTION_STRING"];
             if (string.IsNullOrWhiteSpace(cs))
             {
                 _log.LogWarning("[SOVEREIGN-DB] no {Provider} connection string configured; domain writes fail closed", provider);
@@ -96,7 +96,7 @@ public sealed class SovereignDb
     }
 }
 
-/// <summary>Real readiness probe: Postgres connectivity via SELECT 1.</summary>
+/// <summary>Real readiness probe: Azure SQL connectivity via SELECT 1.</summary>
 public sealed class SovereignDbHealthCheck : IHealthCheck
 {
     private readonly SovereignDb _db;
@@ -106,7 +106,7 @@ public sealed class SovereignDbHealthCheck : IHealthCheck
         HealthCheckContext context, CancellationToken ct = default)
     {
         if (!_db.Configured)
-            return HealthCheckResult.Degraded("postgres-not-configured");
+            return HealthCheckResult.Degraded("sql-not-configured");
         try
         {
             await _db.QueryAsync("SELECT 1", ct);
@@ -114,7 +114,7 @@ public sealed class SovereignDbHealthCheck : IHealthCheck
         }
         catch (Exception ex)
         {
-            return HealthCheckResult.Unhealthy("postgres-unreachable", ex);
+            return HealthCheckResult.Unhealthy("sql-unreachable", ex);
         }
     }
 }

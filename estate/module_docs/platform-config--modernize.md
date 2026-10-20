@@ -1,12 +1,12 @@
 # modernize
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00673 |
+| Module ID | KORE-MOD-00678 |
 | Kind | platform-config |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `.github/modernize`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00673` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00678` for the full
 evidence map backing every truth state above.

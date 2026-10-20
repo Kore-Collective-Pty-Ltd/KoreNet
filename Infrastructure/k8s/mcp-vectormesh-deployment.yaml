@@ -71,11 +71,11 @@ spec:
                   name: korenet-secrets
                   key: vectormesh-db-url
                   optional: true
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
                   optional: true
             - name: VECTORMESH_SCHEMA
               value: "public"

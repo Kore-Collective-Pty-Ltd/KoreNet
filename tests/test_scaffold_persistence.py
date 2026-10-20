@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 from dataclasses import dataclass, field
+
+import pytest
 
 from korenet_infrastructure.services.scaffold_persistence import (
     ScaffoldPersistedDict,
@@ -45,7 +46,9 @@ def test_scaffold_persisted_dict_roundtrip():
 
 
 def test_scaffold_persisted_records_append_and_get():
-    records = ScaffoldPersistedRecords("test_scaffold_records", SampleRecord, id_field="record_id")
+    records = ScaffoldPersistedRecords(
+        "test_scaffold_records", SampleRecord, id_field="record_id"
+    )
     rec = SampleRecord(record_id="rec-99", value=42.0)
     records.append(rec)
     found = records.get_by_id("rec-99")
@@ -68,16 +71,16 @@ def test_scaffold_records_length_tracks_replacement_and_removal():
     assert len(records) == len(records.list_all())
 
 
-def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
-    """Schema init must take a transaction-scoped advisory lock BEFORE any DDL.
+def test_ensure_schema_acquires_application_lock_before_ddl(monkeypatch):
+    """Schema init must take a transaction-scoped application lock before DDL.
 
     This serializes CREATE/ALTER across all pods/replicas and removes the
-    concurrent-DDL AccessExclusiveLock deadlock that wedged FastAPI startup.
+    concurrent-DDL schema-lock deadlock that wedged FastAPI startup.
     No live database is required: a fake connection records executed SQL.
     """
     import contextlib
 
-    import korenet_infrastructure.persistence.pg_database as pgdb
+    import korenet_infrastructure.persistence.sql_database as pgdb
     import korenet_infrastructure.services.scaffold_persistence as sp
 
     executed: list[tuple[str, object]] = []
@@ -103,7 +106,7 @@ def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
             pass
 
     class _FakeDB:
-        is_pg = True
+        is_sql = True
 
         def __init__(self, *args, **kwargs):
             pass
@@ -112,7 +115,7 @@ def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
         def _connect(self):
             yield _FakeConn()
 
-    monkeypatch.setattr(pgdb, "KoreNetPGDatabase", _FakeDB)
+    monkeypatch.setattr(pgdb, "KoreNetSqlDatabase", _FakeDB)
     monkeypatch.setattr(pgdb, "DB_CRM", "korenet_crm", raising=False)
     # Force a fresh schema-init pass (module global is a process-wide gate).
     monkeypatch.setattr(sp, "_schema_ready", False, raising=False)
@@ -123,16 +126,13 @@ def test_ensure_schema_acquires_advisory_lock_before_ddl(monkeypatch):
     assert executed, "expected schema-init SQL to be executed against the DB"
 
     lowered = [sql.lower() for sql, _ in executed]
-    lock_idx = next(
-        (i for i, s in enumerate(lowered) if "pg_advisory_xact_lock" in s), None
-    )
+    lock_idx = next((i for i, s in enumerate(lowered) if "sp_getapplock" in s), None)
     ddl_idx = next((i for i, s in enumerate(lowered) if "create table" in s), None)
 
-    assert lock_idx is not None, "advisory lock was never acquired"
+    assert lock_idx is not None, "application lock was never acquired"
     assert ddl_idx is not None, "schema DDL was never executed"
-    assert lock_idx < ddl_idx, "advisory lock must be acquired BEFORE schema DDL"
-    # The lock is the very first statement in the transaction.
-    assert lock_idx == 0, "advisory lock must be the first statement in the transaction"
-    # The lock key is passed as a bound parameter (no SQL injection surface).
-    assert executed[lock_idx][1] == (sp._SCHEMA_ADVISORY_LOCK_KEY,)
+    assert lock_idx < ddl_idx, "application lock must be acquired before schema DDL"
+    assert lock_idx == 0, "application lock must be the first statement"
+    assert "@lockowner = 'transaction'" in lowered[lock_idx]
+    assert executed[lock_idx][1] == (sp._SCHEMA_APPLOCK_RESOURCE,)
     assert sp._schema_ready is True

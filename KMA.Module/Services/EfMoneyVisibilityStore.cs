@@ -14,7 +14,7 @@ namespace KMA.Module.Services
     /// singleton KMA services as well as per-request controllers.
     ///
     /// Balance-bearing writes use single-statement conditional SQL
-    /// (INSERT ... ON CONFLICT / UPDATE ... WHERE Amount &gt;= amount) so
+    /// (MERGE ... WITH (HOLDLOCK) / UPDATE ... WHERE Amount &gt;= amount) so
     /// concurrent replicas cannot lose updates or overdraw — the durable
     /// equivalent of the old in-process lock-free mutations.
     /// </summary>
@@ -47,25 +47,13 @@ namespace KMA.Module.Services
             var db = await CreateDbAsync(scope, ct);
 
             // Atomic upsert-increment
-            if (db.Database.IsSqlServer())
-            {
-                await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    MERGE ""KmaUserBalances"" WITH (HOLDLOCK) AS t
-                    USING (SELECT {koreId} AS KoreId, {currency} AS Currency, {amount} AS Amt) AS s
-                    ON t.""KoreId"" = s.KoreId AND t.""Currency"" = s.Currency
-                    WHEN MATCHED THEN UPDATE SET ""Amount"" = t.""Amount"" + s.Amt, ""UpdatedAtUtc"" = SYSUTCDATETIME()
-                    WHEN NOT MATCHED THEN INSERT (""KoreId"", ""Currency"", ""Amount"", ""UpdatedAtUtc"")
-                        VALUES (s.KoreId, s.Currency, s.Amt, SYSUTCDATETIME());", ct);
-            }
-            else
-            {
-                await db.Database.ExecuteSqlInterpolatedAsync($@"
-                INSERT INTO ""KmaUserBalances"" (""KoreId"", ""Currency"", ""Amount"", ""UpdatedAtUtc"")
-                VALUES ({koreId}, {currency}, {amount}, NOW())
-                ON CONFLICT (""KoreId"", ""Currency"")
-                DO UPDATE SET ""Amount"" = ""KmaUserBalances"".""Amount"" + EXCLUDED.""Amount"",
-                              ""UpdatedAtUtc"" = NOW()", ct);
-            }
+            await db.Database.ExecuteSqlInterpolatedAsync($@"
+                MERGE ""KmaUserBalances"" WITH (HOLDLOCK) AS t
+                USING (SELECT {koreId} AS KoreId, {currency} AS Currency, {amount} AS Amt) AS s
+                ON t.""KoreId"" = s.KoreId AND t.""Currency"" = s.Currency
+                WHEN MATCHED THEN UPDATE SET ""Amount"" = t.""Amount"" + s.Amt, ""UpdatedAtUtc"" = SYSUTCDATETIME()
+                WHEN NOT MATCHED THEN INSERT (""KoreId"", ""Currency"", ""Amount"", ""UpdatedAtUtc"")
+                    VALUES (s.KoreId, s.Currency, s.Amt, SYSUTCDATETIME());", ct);
 
             // Companion update to the user's KoreSafe vault (preserve legacy semantics)
             var vault = await db.KmaLinkedAccounts
@@ -85,15 +73,10 @@ namespace KMA.Module.Services
             await using var scope = _scopeFactory.CreateAsyncScope();
             var db = await CreateDbAsync(scope, ct);
 
-            var affected = db.Database.IsSqlServer()
-                ? await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    UPDATE ""KmaUserBalances""
-                    SET ""Amount"" = ""Amount"" - {amount}, ""UpdatedAtUtc"" = SYSUTCDATETIME()
-                    WHERE ""KoreId"" = {koreId} AND ""Currency"" = {currency} AND ""Amount"" >= {amount}", ct)
-                : await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    UPDATE ""KmaUserBalances""
-                    SET ""Amount"" = ""Amount"" - {amount}, ""UpdatedAtUtc"" = NOW()
-                    WHERE ""KoreId"" = {koreId} AND ""Currency"" = {currency} AND ""Amount"" >= {amount}", ct);
+            var affected = await db.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE ""KmaUserBalances""
+                SET ""Amount"" = ""Amount"" - {amount}, ""UpdatedAtUtc"" = SYSUTCDATETIME()
+                WHERE ""KoreId"" = {koreId} AND ""Currency"" = {currency} AND ""Amount"" >= {amount}", ct);
 
             if (affected == 0)
                 return false;
@@ -390,19 +373,12 @@ namespace KMA.Module.Services
             var db = await CreateDbAsync(scope, ct);
 
             // Atomic conditional release — fails if not active or insufficient
-            var affected = db.Database.IsSqlServer()
-                ? await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    UPDATE ""KmaHoldingVaults""
-                    SET ""Balance"" = ""Balance"" - {amount},
-                        ""Status"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN 'released' ELSE ""Status"" END,
-                        ""ReleasedAtUtc"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN SYSUTCDATETIME() ELSE ""ReleasedAtUtc"" END
-                    WHERE ""HoldingVaultId"" = {holdingVaultId} AND ""Status"" = 'active' AND ""Balance"" >= {amount}", ct)
-                : await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    UPDATE ""KmaHoldingVaults""
-                    SET ""Balance"" = ""Balance"" - {amount},
-                        ""Status"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN 'released' ELSE ""Status"" END,
-                        ""ReleasedAtUtc"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN NOW() ELSE ""ReleasedAtUtc"" END
-                    WHERE ""HoldingVaultId"" = {holdingVaultId} AND ""Status"" = 'active' AND ""Balance"" >= {amount}", ct);
+            var affected = await db.Database.ExecuteSqlInterpolatedAsync($@"
+                UPDATE ""KmaHoldingVaults""
+                SET ""Balance"" = ""Balance"" - {amount},
+                    ""Status"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN 'released' ELSE ""Status"" END,
+                    ""ReleasedAtUtc"" = CASE WHEN ""Balance"" - {amount} <= 0 THEN SYSUTCDATETIME() ELSE ""ReleasedAtUtc"" END
+                WHERE ""HoldingVaultId"" = {holdingVaultId} AND ""Status"" = 'active' AND ""Balance"" >= {amount}", ct);
 
             if (affected == 0)
                 return false;
@@ -458,25 +434,13 @@ namespace KMA.Module.Services
         {
             await using var scope = _scopeFactory.CreateAsyncScope();
             var db = await CreateDbAsync(scope, ct);
-            if (db.Database.IsSqlServer())
-            {
-                await db.Database.ExecuteSqlInterpolatedAsync($@"
-                    MERGE ""KmaPullAggregates"" WITH (HOLDLOCK) AS t
-                    USING (SELECT {sourceType} AS SourceType, {sourceId} AS SourceId, {currency} AS Currency, {amount} AS Amt) AS s
-                    ON t.""SourceType"" = s.SourceType AND t.""SourceId"" = s.SourceId AND t.""Currency"" = s.Currency
-                    WHEN MATCHED THEN UPDATE SET ""TotalPulled"" = t.""TotalPulled"" + s.Amt, ""LastPullAtUtc"" = SYSUTCDATETIME()
-                    WHEN NOT MATCHED THEN INSERT (""SourceType"", ""SourceId"", ""Currency"", ""TotalPulled"", ""LastPullAtUtc"")
-                        VALUES (s.SourceType, s.SourceId, s.Currency, s.Amt, SYSUTCDATETIME());", ct);
-            }
-            else
-            {
-                await db.Database.ExecuteSqlInterpolatedAsync($@"
-                INSERT INTO ""KmaPullAggregates"" (""SourceType"", ""SourceId"", ""Currency"", ""TotalPulled"", ""LastPullAtUtc"")
-                VALUES ({sourceType}, {sourceId}, {currency}, {amount}, NOW())
-                ON CONFLICT (""SourceType"", ""SourceId"", ""Currency"")
-                DO UPDATE SET ""TotalPulled"" = ""KmaPullAggregates"".""TotalPulled"" + EXCLUDED.""TotalPulled"",
-                              ""LastPullAtUtc"" = NOW()", ct);
-            }
+            await db.Database.ExecuteSqlInterpolatedAsync($@"
+                MERGE ""KmaPullAggregates"" WITH (HOLDLOCK) AS t
+                USING (SELECT {sourceType} AS SourceType, {sourceId} AS SourceId, {currency} AS Currency, {amount} AS Amt) AS s
+                ON t.""SourceType"" = s.SourceType AND t.""SourceId"" = s.SourceId AND t.""Currency"" = s.Currency
+                WHEN MATCHED THEN UPDATE SET ""TotalPulled"" = t.""TotalPulled"" + s.Amt, ""LastPullAtUtc"" = SYSUTCDATETIME()
+                WHEN NOT MATCHED THEN INSERT (""SourceType"", ""SourceId"", ""Currency"", ""TotalPulled"", ""LastPullAtUtc"")
+                    VALUES (s.SourceType, s.SourceId, s.Currency, s.Amt, SYSUTCDATETIME());", ct);
         }
 
         private async Task<decimal> GetPullAmountAsync(string sourceType, string sourceId, string currency, CancellationToken ct)

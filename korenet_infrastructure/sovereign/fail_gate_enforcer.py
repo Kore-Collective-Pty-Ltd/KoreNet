@@ -56,7 +56,7 @@ ALL_MODULES = [
 ]
 
 EXTRA_FAIL_GATED_MODULES = [
-    "korenet_infrastructure.persistence.pg_database",
+    "korenet_infrastructure.persistence.sql_database",
     "korenet_infrastructure.swift.swift_connector",
 ]
 

@@ -1,12 +1,12 @@
 # RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.py
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06469 |
+| Module ID | KORE-MOD-06478 |
 | Kind | runbook |
 | Category | smart-contract-dlt |
 | Family | KoreSafe |
@@ -26,5 +26,5 @@ Implementation lives at `runbooks/RB-KORESAFE-KUSD10K-ETH-USDC-SWAP-T0-20260612.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06469` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06478` for the full
 evidence map backing every truth state above.
