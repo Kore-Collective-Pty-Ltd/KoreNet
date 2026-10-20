@@ -107,7 +107,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: LEDGER_DB_CONNECTION_STRING
+        key: postgres-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:

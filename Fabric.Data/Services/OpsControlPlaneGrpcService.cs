@@ -23,7 +23,6 @@ namespace Fabric.Data.Services
     /// Per KoreNet Ops Control Plane specification.
     /// Provides operations for Sentinel state machine, SLA engine, approvals, and monitoring.
     /// </summary>
-    [AllowAnonymous]
     public class OpsControlPlaneGrpcService : OpsControlPlaneService.OpsControlPlaneServiceBase
     {
         private readonly ILogger<OpsControlPlaneGrpcService> _logger;
@@ -2060,7 +2059,7 @@ namespace Fabric.Data.Services
 
         #region Helper Methods
 
-        private static bool IsValidTransition(string? fromState, string toState)
+        private bool IsValidTransition(string? fromState, string toState)
         {
             if (string.IsNullOrEmpty(fromState))
             {
