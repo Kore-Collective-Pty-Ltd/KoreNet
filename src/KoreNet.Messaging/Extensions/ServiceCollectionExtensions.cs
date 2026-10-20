@@ -10,7 +10,7 @@ namespace KoreNet.Messaging.Extensions;
 /// <summary>
 /// PRODUCTION ENFORCEMENT: KoreNet on Azure uses Azure Service Bus as the sole event bus transport.
 /// No RabbitMQ (not deployed in-cluster). No Redis pub/sub for eventing (Azure-managed Redis is cache-only).
-/// No in-cluster Postgres for eventing. All event-driven communication goes through Azure Service Bus.
+/// No in-cluster relational store for eventing. All event-driven communication goes through Azure Service Bus.
 /// </summary>
 public static class ServiceCollectionExtensions
 {

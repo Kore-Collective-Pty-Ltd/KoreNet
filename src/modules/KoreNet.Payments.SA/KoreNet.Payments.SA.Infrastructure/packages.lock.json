@@ -479,24 +479,6 @@
         "resolved": "13.0.3",
         "contentHash": "HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ=="
       },
-      "Npgsql": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA==",
-        "dependencies": {
-          "Microsoft.Extensions.Logging.Abstractions": "10.0.0"
-        }
-      },
-      "Npgsql.EntityFrameworkCore.PostgreSQL": {
-        "type": "Transitive",
-        "resolved": "10.0.0",
-        "contentHash": "E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==",
-        "dependencies": {
-          "Microsoft.EntityFrameworkCore": "[10.0.0, 11.0.0)",
-          "Microsoft.EntityFrameworkCore.Relational": "[10.0.0, 11.0.0)",
-          "Npgsql": "10.0.0"
-        }
-      },
       "OpenTelemetry.Api": {
         "type": "Transitive",
         "resolved": "1.15.3",
@@ -611,20 +593,19 @@
           "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
       "korenet.bankserv.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.channel.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.common": {
@@ -636,21 +617,19 @@
           "Microsoft.Extensions.Configuration.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Diagnostics.HealthChecks": "[10.0.3, )",
-          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )"
+          "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )"
         }
       },
       "korenet.compliance.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.glcontrol.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.governance": {
@@ -664,7 +643,6 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Options": "[10.0.3, )",
-          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
@@ -678,7 +656,6 @@
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
@@ -700,7 +677,7 @@
       "korenet.payments.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.persistence.sqlserver": {
@@ -738,13 +715,13 @@
       "korenet.treasury.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       },
       "korenet.visibilityengine.sa.core": {
         "type": "Project",
         "dependencies": {
-          "KoreNet.Persistence.SqlServer": "[7.7.7, )"
+          "KoreNet.Persistence.SqlServer": "[7.7.8, )"
         }
       }
     }

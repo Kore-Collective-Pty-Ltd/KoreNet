@@ -4,12 +4,19 @@ Server-Side Release Script for 133M ZAR Transfer to ABSA for Marjorie Bingham
 Executes directly from bastion pod with internal service access
 """
 import os
+import sys
 import json
 import logging
 import datetime
-import psycopg2
 import requests
 from typing import Dict, Any, Optional
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent
+if str(_REPO_ROOT / "Scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "Scripts"))
+
+from _sql_env import connect, try_sql_connection_string  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
@@ -22,11 +29,14 @@ class BastionReleaseExecutor:
         self.fabric_service_url = (
             "http://fabric-data.korenet-prod.svc.cluster.local:8080"
         )
-        self.postgresql_host = os.environ.get("POSTGRESQL_HOST", "korenet-postgresql")
-        self.postgresql_port = os.environ.get("POSTGRESQL_PORT", "5432")
-        self.postgresql_db = os.environ.get("POSTGRESQL_DB", "korenet")
-        self.postgresql_user = os.environ.get("POSTGRESQL_USER", "korenetuser")
-        self.postgresql_password = os.environ.get("POSTGRESQL_PASSWORD", "p6aX7DbD85")
+        # SQL Server / Azure SQL only — resolved via Scripts/_sql_env.py.
+        # Postgres env vars (POSTGRESQL_*, POSTGRES_*) are intentionally ignored.
+        if not try_sql_connection_string():
+            raise RuntimeError(
+                "No SQL Server connection string resolvable — set "
+                "KORENET_SQL_CONNECTION_STRING / SQL_CONNECTION_STRING / "
+                "ConnectionStrings__*"
+            )
 
         self.transfer_amount = "133000000"  # 133M ZAR
         self.currency = "ZAR"
@@ -38,18 +48,12 @@ class BastionReleaseExecutor:
         os.makedirs(self.artifacts_dir, exist_ok=True)
 
     def get_db_connection(self):
-        """Get PostgreSQL connection for direct database operations"""
+        """Get SQL Server connection for direct database operations"""
         try:
-            conn = psycopg2.connect(
-                host=self.postgresql_host,
-                port=self.postgresql_port,
-                database=self.postgresql_db,
-                user=self.postgresql_user,
-                password=self.postgresql_password,
-            )
+            conn = connect()
             return conn
         except Exception as e:
-            logger.error(f"Failed to connect to PostgreSQL: {e}")
+            logger.error(f"Failed to connect to SQL Server: {e}")
             raise
 
     def initialize_schema(self):
@@ -61,63 +65,78 @@ class BastionReleaseExecutor:
             cursor = conn.cursor()
 
             schema_sql = """
-            CREATE TABLE IF NOT EXISTS vault_holds (
-                id SERIAL PRIMARY KEY,
-                transfer_id VARCHAR(255) NOT NULL,
+            IF OBJECT_ID(N'dbo.vault_holds', N'U') IS NULL
+            CREATE TABLE dbo.vault_holds (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                transfer_id NVARCHAR(255) NOT NULL,
                 amount DECIMAL(20, 2) NOT NULL,
-                currency VARCHAR(10) NOT NULL,
-                beneficiary_account VARCHAR(50) NOT NULL,
-                status VARCHAR(50) DEFAULT 'ACTIVE',
-                created_at TIMESTAMP DEFAULT NOW(),
-                released_at TIMESTAMP NULL,
-                released_by VARCHAR(100) NULL
+                currency NVARCHAR(10) NOT NULL,
+                beneficiary_account NVARCHAR(50) NOT NULL,
+                status NVARCHAR(50) DEFAULT 'ACTIVE',
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                released_at DATETIME2 NULL,
+                released_by NVARCHAR(100) NULL
             );
-            
-            CREATE TABLE IF NOT EXISTS vault_pairings (
-                id SERIAL PRIMARY KEY,
-                transfer_id VARCHAR(255) NOT NULL,
-                pairing_type VARCHAR(50) NOT NULL,
-                status VARCHAR(50) DEFAULT 'ACTIVE',
-                created_at TIMESTAMP DEFAULT NOW(),
-                dissolved_at TIMESTAMP NULL,
-                dissolved_by VARCHAR(100) NULL
+
+            IF OBJECT_ID(N'dbo.vault_pairings', N'U') IS NULL
+            CREATE TABLE dbo.vault_pairings (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                transfer_id NVARCHAR(255) NOT NULL,
+                pairing_type NVARCHAR(50) NOT NULL,
+                status NVARCHAR(50) DEFAULT 'ACTIVE',
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                dissolved_at DATETIME2 NULL,
+                dissolved_by NVARCHAR(100) NULL
             );
-            
-            CREATE TABLE IF NOT EXISTS ull_snapshots (
-                id SERIAL PRIMARY KEY,
-                transfer_id VARCHAR(255) NOT NULL,
+
+            IF OBJECT_ID(N'dbo.ull_snapshots', N'U') IS NULL
+            CREATE TABLE dbo.ull_snapshots (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                transfer_id NVARCHAR(255) NOT NULL,
                 amount DECIMAL(20, 2) NOT NULL,
-                currency VARCHAR(10) NOT NULL,
-                beneficiary_account VARCHAR(50) NOT NULL,
-                operation_type VARCHAR(50) NOT NULL,
-                status VARCHAR(50) NOT NULL,
-                created_at TIMESTAMP DEFAULT NOW(),
-                synced_at TIMESTAMP NULL
+                currency NVARCHAR(10) NOT NULL,
+                beneficiary_account NVARCHAR(50) NOT NULL,
+                operation_type NVARCHAR(50) NOT NULL,
+                status NVARCHAR(50) NOT NULL,
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+                synced_at DATETIME2 NULL
             );
-            
-            CREATE TABLE IF NOT EXISTS settlements (
-                id SERIAL PRIMARY KEY,
-                transfer_id VARCHAR(255) NOT NULL,
+
+            IF OBJECT_ID(N'dbo.settlements', N'U') IS NULL
+            CREATE TABLE dbo.settlements (
+                id INT IDENTITY(1,1) PRIMARY KEY,
+                transfer_id NVARCHAR(255) NOT NULL,
                 amount DECIMAL(20, 2) NOT NULL,
-                currency VARCHAR(10) NOT NULL,
-                beneficiary_name VARCHAR(255) NOT NULL,
-                beneficiary_account VARCHAR(50) NOT NULL,
-                beneficiary_bank VARCHAR(100) NOT NULL,
-                status VARCHAR(50) NOT NULL,
-                created_at TIMESTAMP DEFAULT NOW()
+                currency NVARCHAR(10) NOT NULL,
+                beneficiary_name NVARCHAR(255) NOT NULL,
+                beneficiary_account NVARCHAR(50) NOT NULL,
+                beneficiary_bank NVARCHAR(100) NOT NULL,
+                status NVARCHAR(50) NOT NULL,
+                created_at DATETIME2 DEFAULT SYSUTCDATETIME()
             );
-            
+
             -- Insert initial hold record for 133M ZAR transfer
-            INSERT INTO vault_holds (transfer_id, amount, currency, beneficiary_account, status)
-            VALUES ('133M_ZAR_4073903162', 133000000, 'ZAR', '4073903162', 'ACTIVE')
-            ON CONFLICT DO NOTHING;
-            
+            IF NOT EXISTS (
+                SELECT 1 FROM dbo.vault_holds WITH (UPDLOCK, HOLDLOCK)
+                WHERE transfer_id = '133M_ZAR_4073903162'
+            )
+            INSERT INTO dbo.vault_holds (transfer_id, amount, currency, beneficiary_account, status)
+            VALUES ('133M_ZAR_4073903162', 133000000, 'ZAR', '4073903162', 'ACTIVE');
+
             -- Insert initial pairing records
-            INSERT INTO vault_pairings (transfer_id, pairing_type, status)
-            VALUES 
-                ('133M_ZAR_4073903162', 'TEMPORARY', 'ACTIVE'),
-                ('133M_ZAR_4073903162', 'ESCROW', 'ACTIVE')
-            ON CONFLICT DO NOTHING;
+            IF NOT EXISTS (
+                SELECT 1 FROM dbo.vault_pairings WITH (UPDLOCK, HOLDLOCK)
+                WHERE transfer_id = '133M_ZAR_4073903162' AND pairing_type = 'TEMPORARY'
+            )
+            INSERT INTO dbo.vault_pairings (transfer_id, pairing_type, status)
+            VALUES ('133M_ZAR_4073903162', 'TEMPORARY', 'ACTIVE');
+
+            IF NOT EXISTS (
+                SELECT 1 FROM dbo.vault_pairings WITH (UPDLOCK, HOLDLOCK)
+                WHERE transfer_id = '133M_ZAR_4073903162' AND pairing_type = 'ESCROW'
+            )
+            INSERT INTO dbo.vault_pairings (transfer_id, pairing_type, status)
+            VALUES ('133M_ZAR_4073903162', 'ESCROW', 'ACTIVE');
             """
 
             cursor.execute(schema_sql)
@@ -142,25 +161,21 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                SELECT * FROM vault_holds 
+                SELECT * FROM dbo.vault_holds
                 WHERE amount = %s AND currency = %s AND beneficiary_account = %s
             """,
                 (self.transfer_amount, self.currency, self.beneficiary_account),
             )
 
             holds = cursor.fetchall()
+            columns = [desc[0] for desc in cursor.description] if holds else []
             cursor.close()
             conn.close()
 
             result = {
                 "holds_found": len(holds),
                 "holds_data": (
-                    [
-                        dict(zip([desc[0] for desc in cursor.description], hold))
-                        for hold in holds
-                    ]
-                    if holds
-                    else []
+                    [dict(zip(columns, hold)) for hold in holds] if holds else []
                 ),
                 "status": "success",
             }
@@ -186,9 +201,9 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                UPDATE vault_holds 
-                SET status = 'RELEASED', 
-                    released_at = NOW(),
+                UPDATE dbo.vault_holds
+                SET status = 'RELEASED',
+                    released_at = SYSUTCDATETIME(),
                     released_by = 'LICK_AUTO_RELEASE'
                 WHERE amount = %s AND currency = %s AND beneficiary_account = %s AND status = 'ACTIVE'
             """,
@@ -227,9 +242,9 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                UPDATE vault_pairings 
-                SET status = 'DISSOLVED', 
-                    dissolved_at = NOW(),
+                UPDATE dbo.vault_pairings
+                SET status = 'DISSOLVED',
+                    dissolved_at = SYSUTCDATETIME(),
                     dissolved_by = 'LICK_AUTO_DISSOLVE'
                 WHERE transfer_id = %s AND pairing_type != 'ESCROW' AND status = 'ACTIVE'
             """,
@@ -304,10 +319,10 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                INSERT INTO ull_snapshots (
+                INSERT INTO dbo.ull_snapshots (
                     transfer_id, amount, currency, beneficiary_account,
                     operation_type, status, created_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, NOW())
+                ) VALUES (%s, %s, %s, %s, %s, %s, SYSUTCDATETIME())
             """,
                 (
                     f"133M_ZAR_{self.beneficiary_account}",
@@ -351,10 +366,10 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                INSERT INTO settlements (
-                    transfer_id, amount, currency, beneficiary_name, 
+                INSERT INTO dbo.settlements (
+                    transfer_id, amount, currency, beneficiary_name,
                     beneficiary_account, beneficiary_bank, status, created_at
-                ) VALUES (%s, %s, %s, %s, %s, %s, %s, NOW())
+                ) VALUES (%s, %s, %s, %s, %s, %s, %s, SYSUTCDATETIME())
             """,
                 (
                     f"133M_ZAR_{self.beneficiary_account}",
@@ -404,8 +419,8 @@ class BastionReleaseExecutor:
 
             cursor.execute(
                 """
-                UPDATE ull_snapshots 
-                SET status = 'SYNCED', synced_at = NOW()
+                UPDATE dbo.ull_snapshots
+                SET status = 'SYNCED', synced_at = SYSUTCDATETIME()
                 WHERE transfer_id = %s
             """,
                 (f"133M_ZAR_{self.beneficiary_account}",),

@@ -1,12 +1,12 @@
 {
-  "generated_at": "2026-10-10T01:29:11.894507+00:00",
+  "generated_at": "2026-10-11T19:05:23.413183+00:00",
   "curriculum_version": "2026.10",
   "passed": true,
   "checks": [
     {
       "check": "modules_discovered",
       "status": "PASS",
-      "detail": "865 active modules"
+      "detail": "866 active modules"
     },
     {
       "check": "no_orphan_modules",
@@ -26,7 +26,7 @@
     {
       "check": "lesson_ids_unique",
       "status": "PASS",
-      "detail": "1338 lessons"
+      "detail": "1339 lessons"
     },
     {
       "check": "every_course_has_school",
@@ -41,7 +41,7 @@
     {
       "check": "answer_indices_valid",
       "status": "PASS",
-      "detail": "9338 questions"
+      "detail": "9346 questions"
     },
     {
       "check": "course_pools_meet_minimum",

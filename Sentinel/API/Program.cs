@@ -198,24 +198,15 @@ var looksSqlServer = connectionString.Contains("Data Source=", StringComparison.
     connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
 if (sentinelIsSql && !looksSqlServer)
     Console.WriteLine("⚠️ [DB-CONNECTION] Connection string does not appear to be SQL Server format - SqlClient may fail at runtime.");
-else if (!sentinelIsSql && looksSqlServer)
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is configured - Npgsql may fail at runtime.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

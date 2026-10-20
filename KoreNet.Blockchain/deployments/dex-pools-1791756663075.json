@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-11T22:11:02.740Z",
+  "dryRun": true,
+  "korechain": {
+    "weth": "0x0000000000000000000000000000000000000001",
+    "kusdv2WethPair": null,
+    "kusdv2WkbtcPair": null
+  },
+  "ethereum": {
+    "uniV2Pair": null,
+    "dry": true
+  }
+}

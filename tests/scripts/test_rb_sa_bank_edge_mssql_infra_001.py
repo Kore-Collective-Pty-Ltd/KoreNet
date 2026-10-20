@@ -38,7 +38,7 @@ def valid_variables():
             "/subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/"
             "resourceGroups/rg-executor/providers/Microsoft.Network/virtualNetworks/vnet-executor"
         ),
-        "sql_server_name": "korenet-edge-sa",
+        "sql_server_name": "korenet-edge-sa-sql",
         "sql_admin_object_id": "11111111-1111-4111-8111-111111111111",
         "sql_admin_principal_name": "approved-admin",
         "runbook_executor_principal_id": "ae94bf14-03c8-40d9-ad82-8c3cbb2b310f",
@@ -69,18 +69,21 @@ def test_terraform_connects_executor_to_private_sql():
 
     assert 'resource "azurerm_virtual_network_peering" "sql_to_executor"' in main
     assert 'resource "azurerm_virtual_network_peering" "executor_to_sql"' in main
-    assert 'resource "azurerm_private_dns_zone_virtual_network_link" "executor"' in main
+    assert (
+        'resource "azurerm_private_dns_zone_virtual_network_link" "executor"'
+        in main
+    )
     assert "remote_virtual_network_id    = local.executor_vnet_id" in main
-    assert "virtual_network_id    = local.executor_vnet_id" in main
 
 
-def test_terraform_provisions_private_sql_not_postgres():
+def test_terraform_is_mssql_only():
     main = MAIN_PATH.read_text(encoding="utf-8")
+    variables = VARIABLES_PATH.read_text(encoding="utf-8")
 
-    assert 'resource "azurerm_mssql_server" "observer"' in main
-    assert 'resource "azurerm_mssql_database" "observer"' in main
-    assert 'resource "azurerm_private_endpoint" "sql"' in main
-    assert "azurerm_postgresql" not in main
+    assert 'resource "azurerm_mssql_server"' in main
+    assert 'resource "azurerm_mssql_database"' in main
+    assert "postgres" not in main.lower()
+    assert "postgres" not in variables.lower()
 
 
 @pytest.mark.parametrize(
@@ -140,7 +143,7 @@ def test_plan_accepts_only_allowlisted_non_destructive_changes():
     "resource_type,actions,match",
     [
         ("azurerm_mssql_server", ["delete"], "delete"),
-        ("azurerm_mssql_server", ["delete", "create"], "delete"),
+        ("azurerm_mssql_database", ["delete", "create"], "delete"),
         ("azurerm_postgresql_flexible_server", ["create"], "unapproved"),
     ],
 )

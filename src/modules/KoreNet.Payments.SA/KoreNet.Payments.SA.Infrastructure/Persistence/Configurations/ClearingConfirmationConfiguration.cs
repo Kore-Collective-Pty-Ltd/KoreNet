@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace KoreNet.Payments.SA.Infrastructure.Persistence.Configurations;
 
-public sealed class ClearingConfirmationConfiguration(bool isSqlServer) : IEntityTypeConfiguration<ClearingConfirmation>
+public sealed class ClearingConfirmationConfiguration() : IEntityTypeConfiguration<ClearingConfirmation>
 {
     public void Configure(EntityTypeBuilder<ClearingConfirmation> builder)
     {
@@ -22,7 +22,7 @@ public sealed class ClearingConfirmationConfiguration(bool isSqlServer) : IEntit
         builder.Property(e => e.SwiftAckNak).HasColumnName("swift_ack_nak").HasMaxLength(16);
         builder.Property(e => e.ConfirmationTimestamp).HasColumnName("confirmation_timestamp").IsRequired();
         builder.Property(e => e.PayloadJson).HasColumnName("payload")
-            .HasColumnType(isSqlServer ? "nvarchar(max)" : "jsonb").IsRequired();
+            .HasColumnType("nvarchar(max)").IsRequired();
         builder.Property(e => e.ResponseCode).HasColumnName("response_code").HasMaxLength(16);
         builder.Property(e => e.ResponseMessage).HasColumnName("response_message").HasMaxLength(512);
         builder.Property(e => e.IsSuccessful).HasColumnName("is_successful").IsRequired();

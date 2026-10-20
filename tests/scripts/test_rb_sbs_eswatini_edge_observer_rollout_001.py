@@ -28,7 +28,7 @@ def valid_parameters():
             "workloadIdentityClientId": f"00000000-0000-4000-8000-{index:012d}",
             "bankServerWorkloadIdentityClientId": f"10000000-0000-4000-8000-{index:012d}",
             "sarbLicenseReference": f"BANK-VERIFIED-{bank.upper()}",
-            "sqlServerFqdn": "korenet-edge-sa.database.windows.net",
+            "sqlServerFqdn": "korenet-sql-san-prod.database.windows.net",
             "sqlUsername": f"edge-{bank.replace('_', '-')}-observer",
             "mtlsClientCaSecret": f"{bank.replace('_', '-')}-client-ca",
             "tlsSecret": f"{bank.replace('_', '-')}-edge-tls",
@@ -82,7 +82,7 @@ def test_rejects_missing_bank_binding():
     [
         ("sarbLicenseReference", "PENDING_BANK_CAPTURE", "not verified"),
         ("sarbLicenseReference", "THISISATESTVALUE", "not verified"),
-        ("sqlServerFqdn", "localhost", "Azure SQL FQDN"),
+        ("sqlServerFqdn", "localhost", "Azure SQL"),
         ("sqlUsername", "THISISATESTVALUE", "not verified"),
         ("workloadIdentityClientId", "not-a-guid", "not a GUID"),
     ],

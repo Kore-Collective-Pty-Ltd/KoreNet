@@ -64,40 +64,27 @@ namespace KoreNet.Data
             base.OnModelCreating(modelBuilder);
 
             // Apply entity configurations
-            modelBuilder.ApplyConfiguration(new GenesisAnchorConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new LedgerAccountConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new AccountBalanceConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new LiquidityStateConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new ForensicEventConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration(Database.IsSqlServer()));
-            modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration(Database.IsSqlServer()));
+            modelBuilder.ApplyConfiguration(new GenesisAnchorConfiguration());
+            modelBuilder.ApplyConfiguration(new LedgerAccountConfiguration());
+            modelBuilder.ApplyConfiguration(new LedgerEntryConfiguration());
+            modelBuilder.ApplyConfiguration(new AccountBalanceConfiguration());
+            modelBuilder.ApplyConfiguration(new LiquidityStateConfiguration());
+            modelBuilder.ApplyConfiguration(new ForensicEventConfiguration());
+            modelBuilder.ApplyConfiguration(new EvidenceBundleConfiguration());
+            modelBuilder.ApplyConfiguration(new GlobalBankStructureConfiguration());
 
-            ConfigurePostgresConcurrency<LedgerAccountEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<LedgerEntryEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<AccountBalanceEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<LiquidityStateEntity>(modelBuilder);
-            ConfigurePostgresConcurrency<EvidenceBundleEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LedgerAccountEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LedgerEntryEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<AccountBalanceEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<LiquidityStateEntity>(modelBuilder);
+            ConfigureSqlServerConcurrency<EvidenceBundleEntity>(modelBuilder);
         }
 
-        private void ConfigurePostgresConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
+        private void ConfigureSqlServerConcurrency<TEntity>(ModelBuilder modelBuilder) where TEntity : class
         {
             var entity = modelBuilder.Entity<TEntity>();
-            if (Database.IsSqlServer())
-            {
-                // SQL Server: native rowversion for optimistic concurrency.
-                // PostgresVersion/xmin is a Postgres MVCC concept and does not exist here.
-                entity.Property<byte[]>("RowVersion").IsRowVersion();
-                entity.Ignore("PostgresVersion");
-                return;
-            }
-            entity.Property<byte[]>("RowVersion")
-                .HasColumnType("bytea")
-                .ValueGeneratedNever()
-                .IsConcurrencyToken(false);
-            entity.Property<uint>("PostgresVersion")
-                .HasColumnName("xmin")
-                .IsRowVersion();
+            // SQL Server: native rowversion for optimistic concurrency.
+            entity.Property<byte[]>("RowVersion").IsRowVersion();
         }
 
         /// <summary>

@@ -1,0 +1,2017 @@
+def _crm_pg_dsn_from_env() -> Optional[str]:
+    """Normalize KORENET_CRM_PG_CONNECTION_STRING (ADO or libpq) for asyncpg."""
+    raw = os.environ.get("KORENET_CRM_PG_CONNECTION_STRING", "").strip()
+    if not raw:
+        return None
+    if raw.startswith(("postgresql://", "postgres://")):
+        return raw
+    from urllib.parse import quote_plus
+
+    params: dict[str, str] = {}
+    for pair in raw.split(";"):
+        pair = pair.strip()
+        if not pair or "=" not in pair:
+            continue
+        key, _, value = pair.partition("=")
+        params[key.strip().lower()] = value.strip()
+    host = params.get("host") or params.get("server", "")
+    user = params.get("username") or params.get("user id") or params.get("user", "")
+    password = params.get("password", "")
+    dbname = params.get("database") or params.get("dbname") or "korenet_crm"
+    port = params.get("port", "5432")
+    sslmode = (params.get("ssl mode") or params.get("sslmode") or "require").lower()
+    if not host or not user:
+        return raw
+    auth = (
+        f"{quote_plus(user)}:{quote_plus(password)}@"
+        if password
+        else f"{quote_plus(user)}@"
+    )
+    return f"postgresql://{auth}{host}:{port}/{dbname}?sslmode={sslmode}"
+
+def _parse_pg_connect_kwargs(
+    raw: str, *, database: str | None = None
+) -> Dict[str, str]:
+    """Parse ADO-style or libpq connection strings for asyncpg."""
+    from urllib.parse import parse_qs, unquote, urlparse
+
+    raw = (raw or "").strip()
+    params: Dict[str, str] = {}
+    if raw.startswith("postgresql://") or raw.startswith("postgres://"):
+        parsed = urlparse(raw)
+        if parsed.hostname:
+            params["host"] = parsed.hostname
+        params["port"] = str(parsed.port or 5432)
+        if parsed.username:
+            params["user"] = unquote(parsed.username)
+        if parsed.password is not None:
+            params["password"] = unquote(parsed.password)
+        path_db = (parsed.path or "").lstrip("/").split("/")[0]
+        if path_db:
+            params["dbname"] = path_db
+        qs = parse_qs(parsed.query)
+        if qs.get("sslmode"):
+            params["sslmode"] = qs["sslmode"][0]
+    else:
+        for pair in raw.split(";"):
+            pair = pair.strip()
+            if not pair or "=" not in pair:
+                continue
+            key, _, value = pair.partition("=")
+            key = key.strip().lower()
+            value = value.strip()
+            if key in ("server", "host"):
+                params["host"] = value
+            elif key in ("database", "initial catalog"):
+                params["dbname"] = value
+            elif key in ("username", "user id", "uid"):
+                params["user"] = value
+            elif key == "password":
+                params["password"] = value
+            elif key in ("ssl mode", "sslmode"):
+                params["sslmode"] = value.lower() if value else "require"
+            elif key == "port":
+                params["port"] = value
+    if database:
+        params["dbname"] = database
+    params.setdefault("sslmode", "require")
+    params.setdefault("port", "5432")
+    return params
+
+def _normalize_pg_dsn(raw: str, *, database: str | None = None) -> str:
+    """Convert ADO-style connection strings to asyncpg/libpq URIs."""
+    from urllib.parse import quote_plus
+
+    raw = (raw or "").strip()
+    if not raw:
+        return raw
+    kwargs = _parse_pg_connect_kwargs(raw, database=database)
+    host = kwargs.get("host", "")
+    user = kwargs.get("user", "")
+    password = kwargs.get("password", "")
+    dbname = kwargs.get("dbname", database or "korenet_crm")
+    port = kwargs.get("port", "5432")
+    sslmode = kwargs.get("sslmode", "require")
+    if host and user:
+        auth = (
+            f"{quote_plus(user)}:{quote_plus(password)}@"
+            if password
+            else f"{quote_plus(user)}@"
+        )
+        return f"postgresql://{auth}{host}:{port}/{dbname}?sslmode={sslmode}"
+    return raw
+
+_MIGRATION_TRACKING_DDL = """
+CREATE TABLE IF NOT EXISTS crm_schema_migrations (
+    id           BIGSERIAL PRIMARY KEY,
+    batch        TEXT NOT NULL,
+    stmt_index   INTEGER NOT NULL,
+    fingerprint  TEXT NOT NULL,
+    status       TEXT NOT NULL CHECK (status IN ('ok','skipped','failed')),
+    error_msg    TEXT,
+    applied_at   TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE UNIQUE INDEX IF NOT EXISTS crm_schema_migrations_fp_ux
+    ON crm_schema_migrations (batch, fingerprint);
+"""
+
+SCHEMA_SQL = """
+-- Contacts (CRM persons + orgs)
+CREATE TABLE IF NOT EXISTS crm_contacts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    email           TEXT,
+    phone           TEXT,
+    company         TEXT,
+    contact_type    TEXT DEFAULT 'INDIVIDUAL',
+    m365_user_id    TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Beneficiaries (loaded from BeneficiaryManager, cross-linked to contacts + accounts)
+-- Supports both COMPANY and INDIVIDUAL entity types with full registration details
+CREATE TABLE IF NOT EXISTS crm_beneficiaries (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    beneficiary_id          TEXT UNIQUE NOT NULL,
+    contact_id              UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    -- Display name (legal name for companies, full name for individuals)
+    name                    TEXT NOT NULL,
+    account_number          TEXT,
+    bic                     TEXT,
+    swift_code              TEXT,
+    bank_name               TEXT,
+    routing_number          TEXT,
+    branch_code             TEXT,
+    -- INDIVIDUAL | COMPANY | INSTITUTION | GOVERNMENT | TRUST | PARTNERSHIP | CRYPTO_WALLET | BANK_PROFILE | NOSTRO_ACCOUNT | LEDGER_ACCOUNT
+    beneficiary_type        TEXT DEFAULT 'INDIVIDUAL',
+    status                  TEXT DEFAULT 'ACTIVE',
+    country                 TEXT DEFAULT 'ZA',
+    currency                TEXT DEFAULT 'ZAR',
+    email                   TEXT,
+    phone                   TEXT,
+    reference               TEXT,
+    tenant_id               TEXT,
+    screening_status        TEXT DEFAULT 'CLEAR',
+    payment_count           INTEGER DEFAULT 0,
+    total_paid_zar          NUMERIC(20,2) DEFAULT 0,
+    last_payment_at         TIMESTAMPTZ,
+    -- ── Company / Institution fields ──────────────────────────────────────
+    legal_name              TEXT,           -- full legal/registered name
+    trading_name            TEXT,           -- DBA / trading name
+    registration_number     TEXT,           -- company registration (e.g. 09475253)
+    vat_number              TEXT,           -- VAT / GST / tax number
+    lei_code                TEXT,           -- Legal Entity Identifier (ISO 17442, 20 chars)
+    company_type            TEXT,           -- Ltd, PLC, LLC, PTY, Inc, GmbH, etc.
+    incorporation_country   TEXT,           -- country where incorporated
+    incorporation_date      DATE,
+    registered_address      TEXT,           -- full single-line registered address
+    registered_city         TEXT,
+    registered_postcode     TEXT,
+    registered_country      TEXT,
+    -- ── Individual fields ─────────────────────────────────────────────────
+    first_name              TEXT,
+    last_name               TEXT,
+    id_number               TEXT,           -- national ID / passport number
+    id_type                 TEXT,           -- PASSPORT | NATIONAL_ID | DRIVERS_LICENSE
+    date_of_birth           DATE,
+    nationality             TEXT,
+    -- ── Extended contact details ──────────────────────────────────────────
+    secondary_email         TEXT,
+    secondary_phone         TEXT,
+    website                 TEXT,
+    contact_person          TEXT,           -- primary contact name (for companies)
+    contact_person_email    TEXT,
+    contact_person_phone    TEXT,
+    contact_person_role     TEXT,
+    -- ── Timestamps ────────────────────────────────────────────────────────
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: add new columns to existing crm_beneficiaries tables
+DO $$ BEGIN
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS swift_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS routing_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficiary_account_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS sort_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS legal_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS trading_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registration_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS vat_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS lei_code TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS company_type TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS incorporation_country TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS incorporation_date DATE;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_address TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_city TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_postcode TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS registered_country TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS first_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS last_name TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS id_number TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS id_type TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS date_of_birth DATE;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS nationality TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS secondary_email TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS secondary_phone TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS website TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_email TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_phone TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS contact_person_role TEXT;
+    ALTER TABLE crm_beneficiaries ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
+END $$;
+
+-- Bank accounts linked to beneficiaries
+CREATE TABLE IF NOT EXISTS crm_accounts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    beneficiary_id  UUID REFERENCES crm_beneficiaries(id) ON DELETE CASCADE,
+    account_number  TEXT NOT NULL,
+    account_type    TEXT DEFAULT 'CURRENT',
+    currency        TEXT DEFAULT 'ZAR',
+    bank_entity_id  UUID,
+    iban            TEXT,
+    bic             TEXT,
+    routing_number  TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    is_primary      BOOLEAN DEFAULT FALSE,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Bank entities (financial institutions as CRM entities)
+CREATE TABLE IF NOT EXISTS crm_bank_entities (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    short_name      TEXT,
+    swift_bic       TEXT UNIQUE,
+    country         TEXT,
+    region          TEXT,
+    tier            TEXT,
+    license_number  TEXT,
+    regulatory_body TEXT,
+    correspondent_of TEXT,
+    entity_type     TEXT DEFAULT 'BANK',
+    rails           TEXT[],
+    status          TEXT DEFAULT 'ACTIVE',
+    contact_email   TEXT,
+    contact_phone   TEXT,
+    website         TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Add FK from crm_accounts to crm_bank_entities
+DO $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM information_schema.table_constraints
+        WHERE constraint_name = 'crm_accounts_bank_entity_fk'
+    ) THEN
+        ALTER TABLE crm_accounts
+        ADD CONSTRAINT crm_accounts_bank_entity_fk
+        FOREIGN KEY (bank_entity_id) REFERENCES crm_bank_entities(id) ON DELETE SET NULL;
+    END IF;
+END $$;
+
+-- Institutions (central banks, regulators, clearing houses)
+CREATE TABLE IF NOT EXISTS crm_institutions (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    institution_type TEXT DEFAULT 'CENTRAL_BANK',
+    country         TEXT,
+    region          TEXT,
+    website         TEXT,
+    contact_email   TEXT,
+    bic             TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Topology corridors linked to bank entities
+CREATE TABLE IF NOT EXISTS crm_corridor_links (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    corridor_id     TEXT UNIQUE NOT NULL,
+    source_region   TEXT NOT NULL,
+    dest_region     TEXT NOT NULL,
+    source_bank_id  UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    dest_bank_id    UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    correspondent_chain JSONB DEFAULT '[]',
+    corridor_status TEXT DEFAULT 'LIVE',
+    currency_pairs  TEXT[],
+    settlement_type TEXT DEFAULT 'RTGS',
+    cut_off_time    TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Financial instruments (bonds, derivatives, FX, etc.)
+CREATE TABLE IF NOT EXISTS crm_instruments (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    instrument_id           TEXT UNIQUE NOT NULL,
+    name                    TEXT NOT NULL,
+    instrument_type         TEXT NOT NULL,
+    issuer_entity_id        UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    owner_id                UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    beneficiary_id          UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    currency                TEXT DEFAULT 'ZAR',
+    face_value              NUMERIC(20,2),
+    maturity_date           DATE,
+    isin                    TEXT,
+    cusip                   TEXT,
+    cins                    TEXT,
+    okx_trading_symbol      TEXT,
+    okx_trading_pair        TEXT,
+    euroclear_isin          TEXT,
+    clearstream_isin        TEXT,
+    bloomberg_ticker        TEXT,
+    bloomberg_id            TEXT,
+    smart_contract_address  TEXT,
+    smart_contract_network  TEXT DEFAULT 'KoreNet EVM',
+    is_tokenised            BOOLEAN DEFAULT TRUE,
+    is_globally_searchable  BOOLEAN DEFAULT TRUE,
+    status                  TEXT DEFAULT 'ACTIVE',
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: add new columns to existing crm_instruments tables
+DO $$ BEGIN
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS owner_id UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cusip TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS cins TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_symbol TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS okx_trading_pair TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS euroclear_isin TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS clearstream_isin TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS bloomberg_ticker TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS bloomberg_id TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS smart_contract_address TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS smart_contract_network TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_tokenised BOOLEAN DEFAULT TRUE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_globally_searchable BOOLEAN DEFAULT TRUE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS coupon_rate NUMERIC(10,6);
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS issuer TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+    ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS is_archived BOOLEAN DEFAULT FALSE;
+END $$;
+
+-- Payments (every payment resolves to a beneficiary)
+CREATE TABLE IF NOT EXISTS crm_payments (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    payment_ref     TEXT UNIQUE NOT NULL,
+    beneficiary_id  UUID NOT NULL REFERENCES crm_beneficiaries(id) ON DELETE RESTRICT,
+    instrument_id   UUID REFERENCES crm_instruments(id) ON DELETE SET NULL,
+    corridor_id     UUID REFERENCES crm_corridor_links(id) ON DELETE SET NULL,
+    amount          NUMERIC(20,2) NOT NULL,
+    currency        TEXT DEFAULT 'ZAR',
+    status          TEXT DEFAULT 'PENDING',
+    payment_type    TEXT DEFAULT 'EFT',
+    value_date      DATE,
+    settlement_date DATE,
+    narrative       TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: add new columns to crm_payments
+DO $$ BEGIN
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS uetr TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS message_type TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS wrap_mt103 BOOLEAN DEFAULT FALSE;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_run_ref TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payroll_employee_id UUID;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS purpose_code TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS payslip_template TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS from_account TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS to_account TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS sovereign_registration_number TEXT;
+    ALTER TABLE crm_payments ADD COLUMN IF NOT EXISTS destination_kore_id TEXT;
+END $$;
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_run_ref_idx
+    ON crm_payments (payroll_run_ref);
+CREATE INDEX IF NOT EXISTS crm_payments_payroll_employee_id_idx
+    ON crm_payments (payroll_employee_id);
+
+-- CRM pipeline stages
+CREATE TABLE IF NOT EXISTS crm_pipeline_stages (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name            TEXT NOT NULL,
+    position        INTEGER NOT NULL DEFAULT 0,
+    stage_type      TEXT DEFAULT 'OPEN',
+    pipeline_name   TEXT DEFAULT 'DEFAULT',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- CRM pipeline deals
+CREATE TABLE IF NOT EXISTS crm_pipeline_deals (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    deal_ref        TEXT UNIQUE NOT NULL,
+    title           TEXT NOT NULL,
+    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    beneficiary_id  UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    stage_id        UUID NOT NULL REFERENCES crm_pipeline_stages(id),
+    value           NUMERIC(20,2) DEFAULT 0,
+    currency        TEXT DEFAULT 'ZAR',
+    probability     INTEGER DEFAULT 0,
+    expected_close  DATE,
+    owner_m365_id   TEXT,
+    status          TEXT DEFAULT 'OPEN',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Revenue records
+CREATE TABLE IF NOT EXISTS crm_revenue_records (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    revenue_ref     TEXT UNIQUE NOT NULL,
+    deal_id         UUID REFERENCES crm_pipeline_deals(id) ON DELETE SET NULL,
+    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    beneficiary_id  UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    amount          NUMERIC(20,2) NOT NULL,
+    currency        TEXT DEFAULT 'ZAR',
+    revenue_type    TEXT DEFAULT 'FEE',
+    period_start    DATE,
+    period_end      DATE,
+    recognition_date DATE,
+    status          TEXT DEFAULT 'RECOGNIZED',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- ESSL (Electronic Securities Settlement Lifecycle)
+CREATE TABLE IF NOT EXISTS crm_essl_records (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    essl_ref        TEXT UNIQUE NOT NULL,
+    instrument_id   UUID REFERENCES crm_instruments(id) ON DELETE SET NULL,
+    beneficiary_id  UUID NOT NULL REFERENCES crm_beneficiaries(id) ON DELETE RESTRICT,
+    corridor_id     UUID REFERENCES crm_corridor_links(id) ON DELETE SET NULL,
+    lifecycle_stage TEXT DEFAULT 'INITIATED',
+    settlement_type TEXT DEFAULT 'DVP',
+    trade_date      DATE,
+    settlement_date DATE,
+    amount          NUMERIC(20,2),
+    currency        TEXT DEFAULT 'ZAR',
+    counterparty_bic TEXT,
+    csd_reference   TEXT,
+    status          TEXT DEFAULT 'PENDING',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Intelligent liquidity positions
+CREATE TABLE IF NOT EXISTS crm_liquidity_positions (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    position_ref    TEXT UNIQUE NOT NULL,
+    bank_entity_id  UUID REFERENCES crm_bank_entities(id) ON DELETE SET NULL,
+    corridor_id     UUID REFERENCES crm_corridor_links(id) ON DELETE SET NULL,
+    beneficiary_id  UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+    currency        TEXT NOT NULL,
+    nostro_balance  NUMERIC(20,2) DEFAULT 0,
+    vostro_balance  NUMERIC(20,2) DEFAULT 0,
+    available_credit NUMERIC(20,2) DEFAULT 0,
+    intraday_limit  NUMERIC(20,2) DEFAULT 0,
+    utilization_pct NUMERIC(5,2) DEFAULT 0,
+    position_type   TEXT DEFAULT 'NOSTRO',
+    as_at           TIMESTAMPTZ DEFAULT NOW(),
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- M365 users synced from AAD
+CREATE TABLE IF NOT EXISTS crm_m365_users (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    m365_user_id    TEXT UNIQUE NOT NULL,
+    display_name    TEXT,
+    email           TEXT,
+    job_title       TEXT,
+    department      TEXT,
+    office_location TEXT,
+    account_enabled BOOLEAN DEFAULT TRUE,
+    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    synced_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- M365 sync log
+CREATE TABLE IF NOT EXISTS crm_m365_sync_log (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    sync_type   TEXT NOT NULL,
+    status      TEXT DEFAULT 'OK',
+    records_synced INTEGER DEFAULT 0,
+    error_msg   TEXT,
+    started_at  TIMESTAMPTZ DEFAULT NOW(),
+    finished_at TIMESTAMPTZ
+);
+
+-- Payroll employees
+CREATE TABLE IF NOT EXISTS crm_payroll_employees (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    employee_id     TEXT UNIQUE NOT NULL,
+    full_name       TEXT NOT NULL,
+    position        TEXT NOT NULL,
+    department      TEXT,
+    salary_usd      NUMERIC(12,2) NOT NULL DEFAULT 0,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    email           TEXT,
+    username        TEXT,
+    status          TEXT NOT NULL DEFAULT 'ACTIVE',
+    start_date      DATE,
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: add columns to crm_payroll_employees if table already existed
+DO $$ BEGIN
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS department TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS email TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS username TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS start_date DATE;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS notes TEXT;
+    -- Bank / payment details
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS account_number TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS bank_name TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS branch_code TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS swift_bic TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS iban TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficiary_id UUID;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS welcome_sent_at TIMESTAMPTZ;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS m365_object_id TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS recovery_email TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS physical_address TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_generated_at TIMESTAMPTZ;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS payslip_artifact_dir TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS beneficial_holder TEXT;
+    ALTER TABLE crm_payroll_employees ADD COLUMN IF NOT EXISTS kore_id TEXT;
+END $$;
+
+-- KoreID is the canonical payroll payee identity, so it must be unique per employee.
+CREATE UNIQUE INDEX IF NOT EXISTS crm_payroll_employees_kore_id_uidx
+    ON crm_payroll_employees (kore_id) WHERE kore_id IS NOT NULL;
+
+-- Emergency payroll sovereign cases (PNR orchestration anchor)
+CREATE TABLE IF NOT EXISTS crm_emergency_payroll_cases (
+    case_id          TEXT PRIMARY KEY,
+    ticket_id        TEXT UNIQUE NOT NULL,
+    correlation_id   TEXT,
+    payload          JSONB NOT NULL,
+    execution_status TEXT,
+    created_at       TIMESTAMPTZ DEFAULT NOW(),
+    updated_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Payroll runs (one row per payroll execution)
+CREATE TABLE IF NOT EXISTS crm_payroll_runs (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_ref         TEXT UNIQUE NOT NULL,
+    period_label    TEXT NOT NULL,        -- e.g. '2026-05'
+    value_date      DATE NOT NULL,
+    total_employees INTEGER DEFAULT 0,
+    total_paid_usd  NUMERIC(14,2) DEFAULT 0,
+    skipped         INTEGER DEFAULT 0,
+    status          TEXT NOT NULL DEFAULT 'COMPLETED',
+    run_by          TEXT DEFAULT 'system',
+    notes           TEXT,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Benefit scheme catalog
+CREATE TABLE IF NOT EXISTS crm_benefit_schemes (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    scheme_code     TEXT UNIQUE NOT NULL,
+    name            TEXT NOT NULL,
+    category        TEXT NOT NULL,        -- HEALTH | RETIREMENT | INSURANCE | ALLOWANCE | EQUITY | DEVELOPMENT | WELLNESS | BANKING | BONUS
+    description     TEXT,
+    value_type      TEXT NOT NULL DEFAULT 'FIXED_MONTHLY',  -- FIXED_MONTHLY | PCT_SALARY | ANNUAL_LUMP | SERVICE | TOKEN_GRANT
+    value_usd       NUMERIC(12,2) DEFAULT 0,     -- monthly USD equivalent (0 for non-cash/service)
+    pct_salary      NUMERIC(5,2)  DEFAULT 0,     -- used when value_type = PCT_SALARY
+    token_amount    NUMERIC(16,4) DEFAULT 0,     -- KORE tokens (annual grant)
+    eligibility     TEXT DEFAULT 'ALL',           -- ALL | C_SUITE | MANAGEMENT | CONSULTANT | OPERATIONS
+    taxable         BOOLEAN DEFAULT TRUE,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Employee ↔ benefit scheme assignment
+CREATE TABLE IF NOT EXISTS crm_employee_benefits (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    employee_id     TEXT NOT NULL REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE,
+    scheme_code     TEXT NOT NULL REFERENCES crm_benefit_schemes(scheme_code) ON DELETE CASCADE,
+    override_value  NUMERIC(12,2),    -- NULL = use scheme default
+    enrolled_at     TIMESTAMPTZ DEFAULT NOW(),
+    status          TEXT DEFAULT 'ACTIVE',
+    notes           TEXT,
+    UNIQUE (employee_id, scheme_code)
+);
+
+-- Migration: ensure FK exists if tables pre-existed
+DO $$ BEGIN
+    ALTER TABLE crm_employee_benefits DROP CONSTRAINT IF EXISTS crm_employee_benefits_employee_id_fkey;
+    ALTER TABLE crm_employee_benefits ADD CONSTRAINT crm_employee_benefits_employee_id_fkey
+        FOREIGN KEY (employee_id) REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE;
+EXCEPTION WHEN others THEN NULL;
+END $$;
+
+-- KoreOne Black card load ledger
+CREATE TABLE IF NOT EXISTS crm_card_loads (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    load_ref        TEXT UNIQUE NOT NULL,
+    employee_id     TEXT NOT NULL REFERENCES crm_payroll_employees(employee_id) ON DELETE CASCADE,
+    card_scheme     TEXT NOT NULL DEFAULT 'KOREONE-BLACK',
+    amount_usd      NUMERIC(18,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    load_type       TEXT NOT NULL DEFAULT 'CREDIT',   -- CREDIT | DEBIT | ADJUSTMENT
+    status          TEXT NOT NULL DEFAULT 'ACTIVE',
+    loaded_by       TEXT DEFAULT 'system',
+    notes           TEXT,
+    loaded_at       TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Case & Incident management (Ops / Treasury Ops / Support / Development desks)
+CREATE TABLE IF NOT EXISTS crm_cases (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    reference       TEXT UNIQUE NOT NULL,
+    kind            TEXT NOT NULL DEFAULT 'CASE',      -- CASE | INCIDENT
+    desk            TEXT NOT NULL DEFAULT 'SUPPORT',   -- OPS | TREASURY_OPS | SUPPORT | DEV
+    subject         TEXT NOT NULL,
+    description     TEXT,
+    category        TEXT,
+    priority        TEXT NOT NULL DEFAULT 'MEDIUM',    -- LOW|MEDIUM|HIGH|URGENT|CRITICAL
+    severity        TEXT,                              -- SEV1..SEV4 (incidents)
+    status          TEXT NOT NULL DEFAULT 'OPEN',      -- OPEN|IN_PROGRESS|ON_HOLD|RESOLVED|CLOSED|CANCELLED
+    contact_id      UUID REFERENCES crm_contacts(id) ON DELETE SET NULL,
+    requester_email TEXT,
+    requester_name  TEXT,
+    assignee_email  TEXT,
+    desk_email      TEXT,
+    correlation_id  TEXT,
+    source          TEXT DEFAULT 'PORTAL',
+    tags            TEXT[],
+    sla_due_at      TIMESTAMPTZ,
+    resolved_at     TIMESTAMPTZ,
+    closed_at       TIMESTAMPTZ,
+    created_by      TEXT DEFAULT 'system',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_cases_desk_status_ix ON crm_cases (desk, status);
+CREATE INDEX IF NOT EXISTS crm_cases_kind_ix ON crm_cases (kind);
+CREATE INDEX IF NOT EXISTS crm_cases_created_ix ON crm_cases (created_at DESC);
+CREATE INDEX IF NOT EXISTS crm_cases_assignee_ix ON crm_cases (assignee_email);
+
+-- Immutable per-case event timeline (audit, comments, workflow transitions)
+CREATE TABLE IF NOT EXISTS crm_case_events (
+    id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    case_id     UUID NOT NULL REFERENCES crm_cases(id) ON DELETE CASCADE,
+    event_type  TEXT NOT NULL,   -- CREATED|COMMENT|STATUS_CHANGE|ASSIGNMENT|DESK_CHANGE|ESCALATION|CLOSED|REOPENED|EMAIL
+    body        TEXT,
+    meta        JSONB,
+    actor       TEXT DEFAULT 'system',
+    created_at  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_case_events_case_ix ON crm_case_events (case_id, created_at);
+
+-- Seed default pipeline stages if empty
+INSERT INTO crm_pipeline_stages (name, position, stage_type, pipeline_name)
+SELECT * FROM (VALUES
+    ('Lead', 1, 'OPEN', 'DEFAULT'),
+    ('Qualified', 2, 'OPEN', 'DEFAULT'),
+    ('Proposal', 3, 'OPEN', 'DEFAULT'),
+    ('Negotiation', 4, 'OPEN', 'DEFAULT'),
+    ('Closed Won', 5, 'WON', 'DEFAULT'),
+    ('Closed Lost', 6, 'LOST', 'DEFAULT'),
+    ('Onboarding', 1, 'OPEN', 'BANKING'),
+    ('KYC Review', 2, 'OPEN', 'BANKING'),
+    ('Credit Assessment', 3, 'OPEN', 'BANKING'),
+    ('Approved', 4, 'WON', 'BANKING'),
+    ('Declined', 5, 'LOST', 'BANKING')
+) AS v(name, position, stage_type, pipeline_name)
+WHERE NOT EXISTS (SELECT 1 FROM crm_pipeline_stages LIMIT 1);
+"""
+
+SEED_BANKS_SQL = """
+INSERT INTO crm_bank_entities (name, short_name, swift_bic, country, region, tier, entity_type, rails, status)
+SELECT v.name, v.short_name, v.swift_bic, v.country, v.region, v.tier, v.entity_type, v.rails, 'ACTIVE'
+FROM (VALUES
+    ('First National Bank', 'FNB', 'FIRNZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['EFT','SWIFT','RTGS','SADC']),
+    ('Standard Bank of South Africa', 'Standard Bank', 'SBZAZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['EFT','SWIFT','RTGS','SADC']),
+    ('ABSA Bank', 'ABSA', 'ABSAZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['EFT','SWIFT','RTGS','SADC']),
+    ('Nedbank', 'Nedbank', 'NEDSZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['EFT','SWIFT','RTGS','SADC']),
+    ('Investec Bank', 'Investec', 'IVESZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_2', 'BANK', ARRAY['SWIFT','RTGS','EFT']),
+    ('Capitec Bank', 'Capitec', 'CABLZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_2', 'BANK', ARRAY['EFT','RTGS']),
+    ('Rand Merchant Bank', 'RMB', 'RMHAZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'INVESTMENT_BANK', ARRAY['SWIFT','RTGS']),
+    ('African Bank', 'African Bank', 'AFRCZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT']),
+    ('Bidvest Bank', 'Bidvest', 'BDVTZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT','SWIFT']),
+    ('TymeBank', 'TymeBank', 'TYMEZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_4', 'DIGITAL_BANK', ARRAY['EFT']),
+    ('Discovery Bank', 'Discovery', 'DISBZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_4', 'DIGITAL_BANK', ARRAY['EFT']),
+    ('Grindrod Bank', 'Grindrod', 'GNODZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT','SWIFT']),
+    ('Ithala Bank', 'Ithala', 'ITHLZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'DEVELOPMENT_BANK', ARRAY['EFT']),
+    ('Sasfin Bank', 'Sasfin', 'SASFZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT','SWIFT']),
+    ('Ubank', 'Ubank', 'UBANZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT']),
+    ('Mercantile Bank', 'Mercantile', 'MERCZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_3', 'BANK', ARRAY['EFT','SWIFT']),
+    ('HSBC South Africa', 'HSBC SA', 'HSBCZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['SWIFT','RTGS']),
+    ('Citibank South Africa', 'Citi SA', 'CITIZAJJ', 'ZA', 'SOUTH_AFRICA', 'TIER_1', 'BANK', ARRAY['SWIFT','RTGS']),
+    -- International banks
+    ('JPMorgan Chase', 'JPMorgan', 'CHASUS33', 'US', 'NORTH_AMERICA', 'TIER_1', 'BANK', ARRAY['SWIFT','FEDWIRE','ACH']),
+    ('HSBC UK', 'HSBC', 'MIDLGB22', 'GB', 'UK', 'TIER_1', 'BANK', ARRAY['SWIFT','CHAPS','SEPA']),
+    ('Deutsche Bank', 'Deutsche', 'DEUTDEDB', 'DE', 'EUROPE', 'TIER_1', 'BANK', ARRAY['SWIFT','SEPA','TARGET2']),
+    ('BNP Paribas', 'BNP', 'BNPAFRPP', 'FR', 'EUROPE', 'TIER_1', 'BANK', ARRAY['SWIFT','SEPA','TARGET2']),
+    ('ING Bank', 'ING', 'INGBNL2A', 'NL', 'EUROPE', 'TIER_1', 'BANK', ARRAY['SWIFT','SEPA']),
+    ('Barclays', 'Barclays', 'BARCGB22', 'GB', 'UK', 'TIER_1', 'BANK', ARRAY['SWIFT','CHAPS','SEPA']),
+    ('Lloyds Bank', 'Lloyds', 'LOYDGB2L', 'GB', 'UK', 'TIER_1', 'BANK', ARRAY['SWIFT','CHAPS']),
+    ('Santander', 'Santander', 'BSCHESMM', 'ES', 'EUROPE', 'TIER_1', 'BANK', ARRAY['SWIFT','SEPA']),
+    ('Wells Fargo', 'Wells Fargo', 'WFBIUS6S', 'US', 'NORTH_AMERICA', 'TIER_1', 'BANK', ARRAY['SWIFT','ACH','FEDWIRE']),
+    ('Bank of America', 'BofA', 'BOFAUS3N', 'US', 'NORTH_AMERICA', 'TIER_1', 'BANK', ARRAY['SWIFT','ACH','FEDWIRE']),
+    ('Standard Chartered', 'StanChart', 'SCBLHKHH', 'HK', 'ASIA_PACIFIC', 'TIER_1', 'BANK', ARRAY['SWIFT','RTGS']),
+    ('ABN AMRO', 'ABN AMRO', 'ABNANL2A', 'NL', 'EUROPE', 'TIER_1', 'BANK', ARRAY['SWIFT','SEPA']),
+    ('Revolut', 'Revolut', 'REVOGB21', 'GB', 'UK', 'TIER_4', 'DIGITAL_BANK', ARRAY['SWIFT','SEPA','ACH']),
+    ('Wise', 'Wise', 'TRWIGB22', 'GB', 'UK', 'TIER_4', 'FINTECH', ARRAY['SWIFT','SEPA','ACH'])
+) AS v(name, short_name, swift_bic, country, region, tier, entity_type, rails)
+WHERE NOT EXISTS (SELECT 1 FROM crm_bank_entities LIMIT 1);
+"""
+
+SEED_INSTITUTIONS_SQL = """
+INSERT INTO crm_institutions (name, institution_type, country, region, bic)
+SELECT v.name, v.institution_type, v.country, v.region, v.bic
+FROM (VALUES
+    ('South African Reserve Bank', 'CENTRAL_BANK', 'ZA', 'SOUTH_AFRICA', 'SARBZAJJ'),
+    ('Financial Sector Conduct Authority', 'REGULATOR', 'ZA', 'SOUTH_AFRICA', NULL),
+    ('Prudential Authority', 'REGULATOR', 'ZA', 'SOUTH_AFRICA', NULL),
+    ('STRATE (Pty) Ltd', 'CSD', 'ZA', 'SOUTH_AFRICA', NULL),
+    ('JSE Limited', 'EXCHANGE', 'ZA', 'SOUTH_AFRICA', NULL),
+    ('PASA', 'CLEARING_HOUSE', 'ZA', 'SOUTH_AFRICA', NULL),
+    ('European Central Bank', 'CENTRAL_BANK', 'EU', 'EUROPE', 'ECBFDEFF'),
+    ('Bank of England', 'CENTRAL_BANK', 'GB', 'UK', 'BKENGB2L'),
+    ('Federal Reserve', 'CENTRAL_BANK', 'US', 'NORTH_AMERICA', 'FRNYUS33'),
+    ('SWIFT', 'MESSAGING_NETWORK', 'BE', 'EUROPE', 'SWHQBEBB'),
+    ('Bank for International Settlements', 'INTERNATIONAL_ORG', 'CH', 'EUROPE', 'BISBCHBB')
+) AS v(name, institution_type, country, region, bic)
+WHERE NOT EXISTS (SELECT 1 FROM crm_institutions LIMIT 1);
+"""
+
+SEED_PAYROLL_SQL = """
+INSERT INTO crm_payroll_employees
+    (employee_id, full_name, position, department, salary_usd, currency, email, username, status, start_date)
+VALUES
+    ('EMP-001', 'Bryan Wayne Maiden',              'Chief Executive Officer',          'Executive',         40000.00, 'USD', 'bryan.maiden@korenet.cloud',           'bryan.maiden',           'ACTIVE', '2024-01-01'),
+    ('EMP-002', 'David Andrew Ford',               'Chief Operating Officer',          'Executive',         40000.00, 'USD', 'david.ford@korenet.cloud',             'david.ford',             'ACTIVE', '2024-01-01'),
+    ('EMP-003', 'Zaheer Mohammed Sheikh',          'Chief Finance Officer',            'Executive',         40000.00, 'USD', 'zaheer.sheikh@korenet.cloud',          'zaheer.sheikh',          'ACTIVE', '2024-01-01'),
+    ('EMP-004', 'Lara Lavi',                       'Chief Legal Officer',              'Legal',             40000.00, 'USD', 'lara.lavi@korenet.cloud',              'lara.lavi',              'ACTIVE', '2024-01-01'),
+    ('EMP-005', 'Guy R Vandal',                    'Chief Commercial Officer',         'Commercial',        40000.00, 'USD', 'guy.vandal@korenet.cloud',             'guy.vandal',             'ACTIVE', '2024-01-01'),
+    ('EMP-006', 'Thabiso Morrison Mokoena',        'Chief Compliance Officer',         'Compliance',        40000.00, 'USD', 'thabiso.mokoena@korenet.cloud',        'thabiso.mokoena',        'ACTIVE', '2024-01-01'),
+    ('EMP-007', 'Brett Riley',                     'Chief Strategic Officer',          'Strategy',          40000.00, 'USD', 'brett.riley@korenet.cloud',            'brett.riley',            'ACTIVE', '2024-01-01'),
+    ('EMP-008', 'Millicent E Bozeman',             'Head of Communications',           'Communications',    15000.00, 'USD', 'millicent.bozeman@korenet.cloud',      'millicent.bozeman',      'ACTIVE', '2024-01-01'),
+    ('EMP-009', 'Etienne Dundee Walters-Du Plooy', 'Head of Accounting',               'Finance',           10000.00, 'USD', 'etienne.walters@korenet.cloud',        'etienne.walters',        'ACTIVE', '2024-01-01'),
+    ('EMP-010', 'Robert Duran',                    'Marketing and Sales Consultant',   'Commercial',        20000.00, 'USD', 'robert.duran@korenet.cloud',           'robert.duran',           'ACTIVE', '2024-01-01'),
+    ('EMP-011', 'Albert P Vandal',                 'Treaty and Project Consultant',    'Projects',          20000.00, 'USD', 'albert.vandal@korenet.cloud',          'albert.vandal',          'ACTIVE', '2024-01-01'),
+    ('EMP-012', 'Robert Terhune III',              'Project Consultant',               'Projects',          20000.00, 'USD', 'robert.terhune@korenet.cloud',         'robert.terhune',         'ACTIVE', '2024-01-01'),
+    ('EMP-013', 'Sarah Thompson',                  'Project Office and Operations',    'Operations',        20000.00, 'USD', 'sarah.thompson@korenet.cloud',         'sarah.thompson',         'ACTIVE', '2024-01-01'),
+    ('EMP-014', 'Kris William Barrett',            'Project Office and Operations',    'Operations',        20000.00, 'USD', 'kris.barrett@korenet.cloud',           'kris.barrett',           'ACTIVE', '2024-01-01'),
+    ('EMP-015', 'Michael Joseph Iuliuicci',        'Project Office and Operations',    'Operations',        20000.00, 'USD', 'michael.iuliuicci@korenet.cloud',      'michael.iuliuicci',      'ACTIVE', '2024-01-01')
+ON CONFLICT (employee_id) DO NOTHING;
+
+UPDATE crm_payroll_employees
+   SET salary_usd = 40000.00
+ WHERE employee_id IN ('EMP-001','EMP-002','EMP-003','EMP-004','EMP-005','EMP-006','EMP-007')
+   AND salary_usd < 40000.00;
+"""
+
+PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL = """
+-- Smith Philip (CRM register: Smith Phillippus Lodewyk Jacobus, EMP-494692)
+UPDATE crm_payroll_employees
+   SET currency = 'USD',
+       account_number = '9030028229428',
+       bank_name = 'Stanbic Bank Uganda Limited',
+       swift_bic = 'SBICUGKX',
+       updated_at = NOW()
+ WHERE employee_id = 'EMP-494692'
+   AND (
+        currency IS DISTINCT FROM 'USD'
+        OR COALESCE(account_number, '') IS DISTINCT FROM '9030028229428'
+        OR COALESCE(swift_bic, '') IS DISTINCT FROM 'SBICUGKX'
+   );
+
+UPDATE crm_beneficiaries b
+   SET currency = 'USD',
+       account_number = '9030028229428',
+       bank_name = 'Stanbic Bank Uganda Limited',
+       bic = 'SBICUGKX',
+       updated_at = NOW()
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND b.id = e.beneficiary_id
+   AND (
+        b.currency IS DISTINCT FROM 'USD'
+        OR COALESCE(b.account_number, '') IS DISTINCT FROM '9030028229428'
+        OR COALESCE(b.bic, '') IS DISTINCT FROM 'SBICUGKX'
+   );
+
+-- Demote UGX linked accounts; USD 9030028229428 is sole primary payroll beneficiary account
+UPDATE crm_accounts a
+   SET is_primary = FALSE
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND a.beneficiary_id = e.beneficiary_id
+   AND upper(coalesce(a.currency, '')) = 'UGX';
+
+UPDATE crm_accounts a
+   SET is_primary = TRUE,
+       currency = 'USD',
+       account_number = '9030028229428',
+       status = 'ACTIVE'
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND a.beneficiary_id = e.beneficiary_id
+   AND a.account_number = '9030028229428';
+
+INSERT INTO crm_accounts (beneficiary_id, account_number, account_type, currency, status, is_primary)
+SELECT e.beneficiary_id, '9030028229428', 'CURRENT', 'USD', 'ACTIVE', TRUE
+  FROM crm_payroll_employees e
+ WHERE e.employee_id = 'EMP-494692'
+   AND e.beneficiary_id IS NOT NULL
+   AND NOT EXISTS (
+        SELECT 1 FROM crm_accounts a
+         WHERE a.beneficiary_id = e.beneficiary_id
+           AND a.account_number = '9030028229428'
+   );
+"""
+
+SEED_PAYROLL_USERS_SQL = """
+INSERT INTO crm_m365_users
+    (m365_user_id, display_name, email, job_title, department, account_enabled)
+VALUES
+    ('local-emp-001', 'Bryan Wayne Maiden',              'bryan.maiden@korenet.cloud',           'Chief Executive Officer',        'Executive',      TRUE),
+    ('local-emp-002', 'David Andrew Ford',               'david.ford@korenet.cloud',             'Chief Operating Officer',        'Executive',      TRUE),
+    ('local-emp-003', 'Zaheer Mohammed Sheikh',          'zaheer.sheikh@korenet.cloud',          'Chief Finance Officer',          'Executive',      TRUE),
+    ('local-emp-004', 'Lara Lavi',                       'lara.lavi@korenet.cloud',              'Chief Legal Officer',            'Legal',          TRUE),
+    ('local-emp-005', 'Guy R Vandal',                    'guy.vandal@korenet.cloud',             'Chief Commercial Officer',       'Commercial',     TRUE),
+    ('local-emp-006', 'Thabiso Morrison Mokoena',        'thabiso.mokoena@korenet.cloud',        'Chief Compliance Officer',       'Compliance',     TRUE),
+    ('local-emp-007', 'Brett Riley',                     'brett.riley@korenet.cloud',            'Chief Strategic Officer',        'Strategy',       TRUE),
+    ('local-emp-008', 'Millicent E Bozeman',             'millicent.bozeman@korenet.cloud',      'Head of Communications',         'Communications', TRUE),
+    ('local-emp-009', 'Etienne Dundee Walters-Du Plooy', 'etienne.walters@korenet.cloud',        'Head of Accounting',             'Finance',        TRUE),
+    ('local-emp-010', 'Robert Duran',                    'robert.duran@korenet.cloud',           'Marketing and Sales Consultant', 'Commercial',     TRUE),
+    ('local-emp-011', 'Albert P Vandal',                 'albert.vandal@korenet.cloud',          'Treaty and Project Consultant',  'Projects',       TRUE),
+    ('local-emp-012', 'Robert Terhune III',              'robert.terhune@korenet.cloud',         'Project Consultant',             'Projects',       TRUE),
+    ('local-emp-013', 'Sarah Thompson',                  'sarah.thompson@korenet.cloud',         'Project Office and Operations',  'Operations',     TRUE),
+    ('local-emp-014', 'Kris William Barrett',            'kris.barrett@korenet.cloud',           'Project Office and Operations',  'Operations',     TRUE),
+    ('local-emp-015', 'Michael Joseph Iuliuicci',        'michael.iuliuicci@korenet.cloud',      'Project Office and Operations',  'Operations',     TRUE)
+ON CONFLICT (m365_user_id) DO NOTHING;
+"""
+
+SEED_PAYROLL_CONTACTS_SQL = """
+INSERT INTO crm_contacts (name, email, company, contact_type, status)
+SELECT v.name, v.email, v.company, 'INDIVIDUAL', 'ACTIVE'
+FROM (VALUES
+    ('Bryan Wayne Maiden',              'bryan.maiden@korenet.cloud',           'KoreNet'),
+    ('David Andrew Ford',               'david.ford@korenet.cloud',             'KoreNet'),
+    ('Zaheer Mohammed Sheikh',          'zaheer.sheikh@korenet.cloud',          'KoreNet'),
+    ('Lara Lavi',                       'lara.lavi@korenet.cloud',              'KoreNet'),
+    ('Guy R Vandal',                    'guy.vandal@korenet.cloud',             'KoreNet'),
+    ('Thabiso Morrison Mokoena',        'thabiso.mokoena@korenet.cloud',        'KoreNet'),
+    ('Brett Riley',                     'brett.riley@korenet.cloud',            'KoreNet'),
+    ('Millicent E Bozeman',             'millicent.bozeman@korenet.cloud',      'KoreNet'),
+    ('Etienne Dundee Walters-Du Plooy', 'etienne.walters@korenet.cloud',        'KoreNet'),
+    ('Robert Duran',                    'robert.duran@korenet.cloud',           'KoreNet'),
+    ('Albert P Vandal',                 'albert.vandal@korenet.cloud',          'KoreNet'),
+    ('Robert Terhune III',              'robert.terhune@korenet.cloud',         'KoreNet'),
+    ('Sarah Thompson',                  'sarah.thompson@korenet.cloud',         'KoreNet'),
+    ('Kris William Barrett',            'kris.barrett@korenet.cloud',           'KoreNet'),
+    ('Michael Joseph Iuliuicci',        'michael.iuliuicci@korenet.cloud',      'KoreNet')
+) AS v(name, email, company)
+WHERE NOT EXISTS (
+    SELECT 1 FROM crm_contacts WHERE email = v.email
+);
+"""
+
+SEED_BENEFITS_SQL = """
+INSERT INTO crm_benefit_schemes
+    (scheme_code, name, category, description, value_type, value_usd, pct_salary, token_amount, eligibility, taxable, status)
+VALUES
+    -- Health & Wellness
+    ('MED-AID',     'Medical Aid',                  'HEALTH',       'Full employer-paid medical cover for employee and direct dependants (Discovery Health Executive Plan equivalent)',
+                    'FIXED_MONTHLY',    500.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('WELLNESS',    'Wellness Allowance',            'WELLNESS',     'Monthly allowance for gym, mental health, and wellness services',
+                    'FIXED_MONTHLY',    100.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('DENTAL-VIS',  'Dental & Vision Cover',         'HEALTH',       'Employer-paid dental and optical cover',
+                    'FIXED_MONTHLY',     80.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Retirement & Insurance
+    ('PENSION',     'Pension / Retirement Fund',     'RETIREMENT',   'Employer contribution to approved pension fund — 10% of gross monthly salary',
+                    'PCT_SALARY',         0.00, 10.0, 0,          'ALL',        FALSE, 'ACTIVE'),
+    ('LIFE-COVER',  'Group Life Insurance',          'INSURANCE',    '4× annual salary group life cover, employer-paid premium',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('DISABILITY',  'Disability Income Protection',  'INSURANCE',    'Income protection covering 75% of salary in event of disability, employer-paid',
+                    'FIXED_MONTHLY',    120.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Allowances
+    ('TECH-ALLOW',  'Technology Allowance',          'ALLOWANCE',    'Monthly allowance for home-office equipment, devices, and internet connectivity',
+                    'FIXED_MONTHLY',    150.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    ('TRAVEL',      'Travel Allowance',              'ALLOWANCE',    'Monthly travel allowance for business-related commute and client visits',
+                    'FIXED_MONTHLY',    500.00, 0,    0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    ('TRAVEL-STD',  'Travel Allowance (Standard)',   'ALLOWANCE',    'Standard monthly travel allowance',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    ('HOME-OFFICE', 'Home Office Allowance',         'ALLOWANCE',    'Monthly contribution toward home office setup and running costs',
+                    'FIXED_MONTHLY',    200.00, 0,    0,          'ALL',        TRUE,  'ACTIVE'),
+    -- Performance & Bonus
+    ('PERF-BONUS',  'Performance Bonus',             'BONUS',        'Discretionary quarterly performance bonus up to 20% of monthly salary',
+                    'PCT_SALARY',         0.00, 20.0, 0,          'ALL',        TRUE,  'ACTIVE'),
+    ('CSUITE-BONUS','C-Suite Annual Bonus',           'BONUS',        'Additional annual bonus for C-suite executives — up to 50% of annual salary',
+                    'PCT_SALARY',         0.00, 50.0, 0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    -- Equity & Token
+    ('KORE-TOKEN',  'KoreNet Token Grant',           'EQUITY',       'Annual grant of KORE sovereign tokens vesting over 3 years (cliff: 12 months)',
+                    'TOKEN_GRANT',        0.00, 0,    50000.0,    'ALL',        TRUE,  'ACTIVE'),
+    ('EQUITY-OPT',  'Share Options (ESOP)',          'EQUITY',       'Employee Share Option Plan — 1% equity pool allocated to C-suite and senior leadership',
+                    'SERVICE',            0.00, 0,    0,          'C_SUITE',    TRUE,  'ACTIVE'),
+    -- Development
+    ('TRAINING',    'Training & Development Budget', 'DEVELOPMENT',  'Annual budget for professional courses, certifications, and conferences',
+                    'ANNUAL_LUMP',      2000.00, 0,   0,          'ALL',        FALSE, 'ACTIVE'),
+    ('STUDY-AID',   'Study Aid Reimbursement',       'DEVELOPMENT',  'Employer reimbursement of approved tertiary study fees up to $5,000/year',
+                    'ANNUAL_LUMP',      5000.00, 0,   0,          'ALL',        FALSE, 'ACTIVE'),
+    -- Banking & Sovereign Perks
+    ('VIP-BANKING', 'KoreNet Elite Banking',         'BANKING',      'Full access to KoreNet Elite Bank — zero-fee SWIFT, private vault, FX at interbank rates, platinum card',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('VAULT-ACCESS','Sovereign Vault Access',        'BANKING',      'Personal sovereign vault allocation on the KoreNet S.A.T.O.S.H.I settlement layer',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('CRYPTO-WALLET','Institutional Crypto Wallet',  'BANKING',      'Managed multi-chain institutional-grade crypto wallet (BTC, ETH, KORE native chain)',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE'),
+    ('KOREONE-BLACK','Black Series Global KoreOne',  'BANKING',      'Exclusive KoreNet Black Series Global KoreOne card — world-wide acceptance, zero FX fees, unlimited SWIFT/SEPA, physical black titanium card, personal relationship manager, airport lounge access, concierge, and sovereign settlement privileges on the KoreNet network',
+                    'SERVICE',            0.00, 0,    0,          'ALL',        FALSE, 'ACTIVE')
+ON CONFLICT (scheme_code) DO NOTHING;
+"""
+
+SEED_CARD_LOADS_SQL = """
+INSERT INTO crm_card_loads (load_ref, employee_id, card_scheme, amount_usd, currency, load_type, status, loaded_by, notes)
+SELECT
+    'LOAD-INIT-' || e.employee_id,
+    e.employee_id,
+    'KOREONE-BLACK',
+    5000000.00,
+    'USD',
+    'CREDIT',
+    'ACTIVE',
+    'KoreNet Treasury',
+    'Initial $5,000,000 USD sovereign credit allocation — Black Series Global KoreOne'
+FROM crm_payroll_employees e
+WHERE e.status = 'ACTIVE'
+ON CONFLICT (load_ref) DO NOTHING;
+"""
+
+SEED_BENEFITS_ENROLLMENT_SQL = """
+-- Auto-enroll all employees in ALL-eligibility schemes
+INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+SELECT e.employee_id, s.scheme_code
+FROM crm_payroll_employees e
+CROSS JOIN crm_benefit_schemes s
+WHERE s.eligibility = 'ALL'
+  AND s.status = 'ACTIVE'
+  AND e.status = 'ACTIVE'
+ON CONFLICT (employee_id, scheme_code) DO NOTHING;
+
+-- Enroll C-suite (EMP-001 to EMP-007) in C_SUITE schemes
+INSERT INTO crm_employee_benefits (employee_id, scheme_code)
+SELECT e.employee_id, s.scheme_code
+FROM crm_payroll_employees e
+CROSS JOIN crm_benefit_schemes s
+WHERE s.eligibility = 'C_SUITE'
+  AND s.status = 'ACTIVE'
+  AND e.employee_id IN ('EMP-001','EMP-002','EMP-003','EMP-004','EMP-005','EMP-006','EMP-007')
+ON CONFLICT (employee_id, scheme_code) DO NOTHING;
+"""
+
+def _split_sql_statements(sql: str) -> list[str]:
+    """Split SQL on executable semicolons, not quoted or commented ones."""
+    statements: list[str] = []
+    buf: list[str] = []
+    i = 0
+    dollar_tag: str | None = None
+    in_single_quote = False
+    in_double_quote = False
+    in_line_comment = False
+    block_comment_depth = 0
+
+    while i < len(sql):
+        char = sql[i]
+        next_char = sql[i + 1] if i + 1 < len(sql) else ""
+
+        if in_line_comment:
+            buf.append(char)
+            if char == "\n":
+                in_line_comment = False
+            i += 1
+            continue
+
+        if block_comment_depth:
+            if char == "/" and next_char == "*":
+                block_comment_depth += 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            if char == "*" and next_char == "/":
+                block_comment_depth -= 1
+                buf.extend((char, next_char))
+                i += 2
+                continue
+            buf.append(char)
+            i += 1
+            continue
+
+        if dollar_tag is not None:
+            if sql.startswith(dollar_tag, i):
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                dollar_tag = None
+            else:
+                buf.append(char)
+                i += 1
+            continue
+
+        if in_single_quote:
+            buf.append(char)
+            if char == "'":
+                if next_char == "'":
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_single_quote = False
+            i += 1
+            continue
+
+        if in_double_quote:
+            buf.append(char)
+            if char == '"':
+                if next_char == '"':
+                    buf.append(next_char)
+                    i += 2
+                    continue
+                in_double_quote = False
+            i += 1
+            continue
+
+        if char == "-" and next_char == "-":
+            in_line_comment = True
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "/" and next_char == "*":
+            block_comment_depth = 1
+            buf.extend((char, next_char))
+            i += 2
+            continue
+        if char == "'":
+            in_single_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == '"':
+            in_double_quote = True
+            buf.append(char)
+            i += 1
+            continue
+        if char == "$":
+            tag_match = re.match(r"\$(?:[A-Za-z_][A-Za-z0-9_]*)?\$", sql[i:])
+            if tag_match:
+                dollar_tag = tag_match.group(0)
+                buf.append(dollar_tag)
+                i += len(dollar_tag)
+                continue
+
+        if char == ";":
+            buf.append(";")
+            stmt = "".join(buf).strip()
+            if stmt and stmt != ";":
+                statements.append(stmt)
+            buf = []
+        else:
+            buf.append(char)
+        i += 1
+
+    # Trailing statement without trailing semicolon
+    remainder = "".join(buf).strip()
+    if remainder:
+        statements.append(remainder)
+
+    return statements
+
+def _stmt_fingerprint(stmt: str) -> str:
+    """Stable 16-char hex fingerprint of a SQL statement (whitespace-normalised)."""
+    normalised = " ".join(stmt.split())
+    return _hashlib.sha256(normalised.encode()).hexdigest()[:16]
+
+async def _ensure_tracking_table(pool: asyncpg.Pool) -> None:
+    """Create crm_schema_migrations tracking table if it doesn't exist yet."""
+    for stmt in _split_sql_statements(_MIGRATION_TRACKING_DDL):
+        stripped = stmt.strip()
+        if not stripped:
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+        except Exception:
+            pass
+
+async def _record_migration(
+    pool: asyncpg.Pool,
+    batch: str,
+    idx: int,
+    stmt: str,
+    status: str,
+    error_msg: str | None = None,
+) -> None:
+    """Upsert a migration result row into crm_schema_migrations."""
+    fp = _stmt_fingerprint(stmt)
+    try:
+        async with pool.acquire() as conn:
+            await conn.execute(
+                """
+                INSERT INTO crm_schema_migrations
+                    (batch, stmt_index, fingerprint, status, error_msg, applied_at)
+                VALUES ($1, $2, $3, $4, $5, NOW())
+                ON CONFLICT (batch, fingerprint) DO UPDATE
+                    SET status    = EXCLUDED.status,
+                        error_msg = EXCLUDED.error_msg,
+                        applied_at = NOW()
+                """,
+                batch,
+                idx,
+                fp,
+                status,
+                error_msg,
+            )
+    except Exception as exc:
+        log.debug("Could not record migration state: %s", exc)
+
+async def _run_schema(pool: asyncpg.Pool) -> None:
+    """Execute every DDL/DML statement in the schema script independently.
+
+    Each statement is wrapped in its own transaction.  If a statement fails
+    (e.g. a column already exists with a different type, a constraint conflict,
+    or a partially-applied migration) the error is logged and execution
+    continues with the next statement — "repair on error" semantics.
+
+    All results are persisted to crm_schema_migrations for inspection via
+    GET /api/migrations.
+    """
+    log.info("Running CRM schema migrations (repair-on-error orchestrator)…")
+    await _ensure_tracking_table(pool)
+
+    batch = "core"
+    all_stmts = (
+        _split_sql_statements(SCHEMA_SQL)
+        + _split_sql_statements(SEED_BANKS_SQL)
+        + _split_sql_statements(SEED_INSTITUTIONS_SQL)
+        + _split_sql_statements(SEED_PAYROLL_SQL)
+        + _split_sql_statements(PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL)
+        + _split_sql_statements(SEED_PAYROLL_USERS_SQL)
+        + _split_sql_statements(SEED_PAYROLL_CONTACTS_SQL)
+        + _split_sql_statements(SEED_BENEFITS_SQL)
+        + _split_sql_statements(SEED_BENEFITS_ENROLLMENT_SQL)
+        + _split_sql_statements(SEED_CARD_LOADS_SQL)
+    )
+    ok = 0
+    skipped = 0
+    failed: list[str] = []
+
+    for idx, stmt in enumerate(all_stmts):
+        # Skip pure-comment / whitespace statements
+        stripped = "\n".join(
+            line for line in stmt.splitlines() if not line.strip().startswith("--")
+        ).strip()
+        if not stripped or stripped == ";":
+            skipped += 1
+            continue
+        try:
+            async with pool.acquire() as conn:
+                async with conn.transaction():
+                    await conn.execute(stmt)
+            ok += 1
+            await _record_migration(pool, batch, idx, stmt, "ok")
+        except asyncpg.exceptions.DuplicateTableError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "table already exists"
+            )
+        except asyncpg.exceptions.DuplicateColumnError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "column already exists"
+            )
+        except asyncpg.exceptions.UniqueViolationError:
+            ok += 1
+            await _record_migration(
+                pool, batch, idx, stmt, "skipped", "seed data already present"
+            )
+        except Exception as exc:
+            short = stmt.strip()[:120].replace("\n", " ")
+            log.warning(
+                "Migration stmt #%d failed (continuing): %s | stmt: %s", idx, exc, short
+            )
+            failed.append(f"[#{idx}] {exc}: {short}")
+            await _record_migration(pool, batch, idx, stmt, "failed", str(exc)[:500])
+
+    if failed:
+        log.warning(
+            "Schema migration completed with %d OK, %d skipped, %d errors:\n  %s",
+            ok,
+            skipped,
+            len(failed),
+            "\n  ".join(failed),
+        )
+    else:
+        log.info(
+            "Schema migration complete: %d statements OK, %d skipped.", ok, skipped
+        )
+
+def _fabric_dsn() -> Optional[str]:
+    if not KORENET_DSN:
+        return None
+    base_dsn = KORENET_DSN.rsplit("/", 1)[0]
+    if base_dsn.endswith("/postgres"):
+        base_dsn = base_dsn[: -len("/postgres")]
+    return base_dsn + "/korenet_fabric"
+
+NEW_SCHEMA_EXTENSIONS = """
+-- Add card_number and rail_type columns to crm_card_loads if missing
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS rail_type TEXT DEFAULT 'KOREONE';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS card_form TEXT DEFAULT 'PHYSICAL';
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS parent_load_ref TEXT;
+
+-- Sovereign card activation + CRM-sourced delivery address on crm_card_loads
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_address TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_city TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_postcode TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS delivery_country TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_card_loads ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
+-- Sovereign card activation + CRM-sourced billing address on crm_cards
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_address TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_city TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_postcode TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS billing_country TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_source TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS address_synced_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS activated_by TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_stack_ref TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS sovereign_lick_signature TEXT;
+
+-- Sovereign-rail PAN / CVV / expiry on crm_cards.  These are NOT real
+-- Visa/Mastercard credentials -- they are sovereign-rail credentials issued
+-- by KoreNet so that crm_cards rows can carry a usable card-number / CVV /
+-- expiry tuple inside the sovereign envelope.  Access is admin-gated.
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_number TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_cvv TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_expiry_mmyy TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_bin TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS card_issued_at TIMESTAMPTZ;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS employee_id TEXT;
+ALTER TABLE crm_cards ADD COLUMN IF NOT EXISTS payroll_load_ref TEXT;
+CREATE UNIQUE INDEX IF NOT EXISTS crm_cards_payroll_load_ref_uq
+    ON crm_cards (payroll_load_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_employee_id_idx ON crm_cards (employee_id);
+CREATE INDEX IF NOT EXISTS crm_card_loads_activated_at_idx ON crm_card_loads (activated_at);
+CREATE INDEX IF NOT EXISTS crm_card_loads_sovereign_stack_ref_idx ON crm_card_loads (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_activated_at_idx ON crm_cards (activated_at);
+CREATE INDEX IF NOT EXISTS crm_cards_sovereign_stack_ref_idx ON crm_cards (sovereign_stack_ref);
+CREATE INDEX IF NOT EXISTS crm_cards_card_bin_idx ON crm_cards (card_bin);
+
+-- Card fund settlements via PASA universal settlement rail.  One row per
+-- POST /api/cards/<id>/fund call: debits crm_vaults.balance, credits
+-- crm_cards.available_balance, captures UETR + settlement_ref + APO state
+-- progression (VISIBLE → DEPENDABLE → AVAILABLE → SPENDABLE), PASA node
+-- desk crossing, sovereign LICK signature, and KoreChain anchor.
+CREATE TABLE IF NOT EXISTS crm_card_fund_settlements (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    uetr                        TEXT UNIQUE NOT NULL,
+    settlement_ref              TEXT UNIQUE NOT NULL,
+    card_id                     UUID NOT NULL,
+    source_vault_id             UUID NOT NULL,
+    source_vault_ref            TEXT,
+    amount                      NUMERIC(24,8) NOT NULL,
+    currency                    TEXT NOT NULL,
+    pasa_rail_crossed           BOOLEAN NOT NULL DEFAULT FALSE,
+    pasa_crossing_timestamp     TIMESTAMPTZ,
+    node_desk_status            TEXT NOT NULL DEFAULT 'PENDING',
+    apo_state                   TEXT NOT NULL DEFAULT 'VISIBLE',
+    apo_visible_at              TIMESTAMPTZ,
+    apo_dependable_at           TIMESTAMPTZ,
+    apo_available_at            TIMESTAMPTZ,
+    apo_spendable_at            TIMESTAMPTZ,
+    sovereign_stack_ref         TEXT,
+    sovereign_lick_signature    TEXT,
+    korechain_anchor            TEXT,
+    correlation_id              TEXT,
+    actor                       TEXT,
+    notes                       TEXT,
+    metadata                    JSONB DEFAULT '{}'::jsonb,
+    created_at                  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_card_id_idx ON crm_card_fund_settlements (card_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_source_vault_id_idx ON crm_card_fund_settlements (source_vault_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_uetr_idx ON crm_card_fund_settlements (uetr);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_settlement_ref_idx ON crm_card_fund_settlements (settlement_ref);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_apo_state_idx ON crm_card_fund_settlements (apo_state);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_correlation_id_idx ON crm_card_fund_settlements (correlation_id);
+CREATE INDEX IF NOT EXISTS crm_card_fund_settlements_created_at_idx ON crm_card_fund_settlements (created_at);
+
+-- Relax employee_id FK on crm_card_loads to allow EXTERNAL pushes (Visa Direct / MC Send)
+-- We do this by dropping the FK constraint if present and not recreating it with RESTRICT.
+-- Postgres allows a column to just be TEXT with no FK if the constraint is removed.
+-- We use a safe DO block to avoid errors if the constraint doesn't exist.
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM information_schema.table_constraints tc
+        JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+        WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+          AND kcu.column_name = 'employee_id'
+    ) THEN
+        EXECUTE (
+            'ALTER TABLE crm_card_loads DROP CONSTRAINT ' ||
+            (SELECT tc.constraint_name FROM information_schema.table_constraints tc
+             JOIN information_schema.key_column_usage kcu ON tc.constraint_name = kcu.constraint_name
+             WHERE tc.table_name = 'crm_card_loads' AND tc.constraint_type = 'FOREIGN KEY'
+               AND kcu.column_name = 'employee_id' LIMIT 1)
+        );
+    END IF;
+END $$;
+
+-- Banking accounts (per-bank, all types)
+CREATE TABLE IF NOT EXISTS crm_banking_accounts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    account_number  TEXT NOT NULL,
+    iban            TEXT,
+    bank_id         UUID,
+    bank_name       TEXT,
+    account_type    TEXT DEFAULT 'CURRENT',
+    currency        TEXT DEFAULT 'USD',
+    balance         NUMERIC(24,8) DEFAULT 0,
+    swift_bic       TEXT,
+    beneficiary_id  TEXT,
+    purpose         TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Treasuries
+CREATE TABLE IF NOT EXISTS crm_treasuries (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    treasury_id         TEXT UNIQUE DEFAULT 'TREAS-' || gen_random_uuid()::text,
+    name                TEXT NOT NULL,
+    bank_id             UUID,
+    bank_name           TEXT,
+    treasury_type       TEXT DEFAULT 'OPERATING',
+    currency            TEXT DEFAULT 'USD',
+    total_value         NUMERIC(24,8) DEFAULT 0,
+    available_balance   NUMERIC(24,8) DEFAULT 0,
+    counterparty_bic    TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Payment Rails
+CREATE TABLE IF NOT EXISTS crm_rails (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    rail_id                 TEXT UNIQUE DEFAULT 'RAIL-' || gen_random_uuid()::text,
+    name                    TEXT NOT NULL,
+    rail_type               TEXT NOT NULL,
+    region                  TEXT DEFAULT 'GLOBAL',
+    settlement_type         TEXT DEFAULT 'GROSS',
+    supported_currencies    JSONB DEFAULT '[]',
+    cut_off_time            TEXT,
+    max_transaction_amount  NUMERIC(24,8),
+    fee_basis_points        INTEGER DEFAULT 0,
+    is_enabled              BOOLEAN DEFAULT TRUE,
+    is_live                 BOOLEAN DEFAULT FALSE,
+    created_at              TIMESTAMPTZ DEFAULT NOW(),
+    updated_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Feature Toggles
+CREATE TABLE IF NOT EXISTS crm_toggles (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    toggle_key          TEXT UNIQUE NOT NULL,
+    name                TEXT,
+    description         TEXT,
+    "group"             TEXT DEFAULT 'General',
+    affected_services   JSONB DEFAULT '[]',
+    is_on               BOOLEAN DEFAULT FALSE,
+    changed_by          TEXT,
+    changed_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Vaults (CRM view)
+CREATE TABLE IF NOT EXISTS crm_vaults (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    vault_id        TEXT UNIQUE DEFAULT 'VLT-' || gen_random_uuid()::text,
+    name            TEXT NOT NULL,
+    vault_type      TEXT DEFAULT 'VAULT_FIAT',
+    currency        TEXT NOT NULL,
+    balance         NUMERIC(24,8) DEFAULT 0,
+    instrument_id   UUID,
+    instrument_name TEXT,
+    beneficiary_id  TEXT,
+    paired_vault_id UUID,
+    is_tokenised    BOOLEAN DEFAULT FALSE,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Wallets (CRM view)
+CREATE TABLE IF NOT EXISTS crm_wallets (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    wallet_address  TEXT UNIQUE,
+    wallet_type     TEXT DEFAULT 'CRYPTO',
+    network         TEXT,
+    currency        TEXT,
+    balance         NUMERIC(30,12) DEFAULT 0,
+    beneficiary_id  TEXT,
+    label           TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Cards (CRM view)
+CREATE TABLE IF NOT EXISTS crm_cards (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    card_type       TEXT DEFAULT 'DEBIT',
+    network         TEXT DEFAULT 'VISA',
+    last_four       TEXT,
+    holder_name     TEXT,
+    beneficiary_id  TEXT,
+    account_id      UUID,
+    currency        TEXT DEFAULT 'USD',
+    credit_limit    NUMERIC(24,8) DEFAULT 0,
+    available_balance NUMERIC(24,8) DEFAULT 0,
+    expiry_month    INTEGER,
+    expiry_year     INTEGER,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Overdrafts
+CREATE TABLE IF NOT EXISTS crm_overdrafts (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    overdraft_ref   TEXT UNIQUE DEFAULT 'OD-' || gen_random_uuid()::text,
+    beneficiary_id  TEXT,
+    beneficiary_name TEXT,
+    account_id      UUID,
+    account_number  TEXT,
+    currency        TEXT DEFAULT 'USD',
+    approved_limit  NUMERIC(24,8) DEFAULT 0,
+    utilized_amount NUMERIC(24,8) DEFAULT 0,
+    interest_rate   NUMERIC(8,4),
+    review_date     DATE,
+    expiry_date     DATE,
+    notes           TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW(),
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Crypto Transactions
+CREATE TABLE IF NOT EXISTS crm_crypto_transactions (
+    id                      UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    tx_hash                 TEXT UNIQUE,
+    tx_type                 TEXT NOT NULL,
+    wallet_address          TEXT,
+    from_address            TEXT,
+    asset                   TEXT NOT NULL,
+    currency                TEXT,
+    amount                  NUMERIC(30,12) NOT NULL,
+    network                 TEXT,
+    counterparty_address    TEXT,
+    gas_fee                 NUMERIC(30,12),
+    block_number            BIGINT,
+    beneficiary_id          TEXT,
+    vault_id                UUID,
+    payment_ref             TEXT,
+    notes                   TEXT,
+    status                  TEXT DEFAULT 'PENDING',
+    confirmed_at            TIMESTAMPTZ,
+    created_at              TIMESTAMPTZ DEFAULT NOW()
+);
+
+DO $$ BEGIN
+    ALTER TABLE crm_crypto_transactions ADD COLUMN IF NOT EXISTS from_address TEXT;
+END $$;
+
+-- Nostro accounts (our accounts held at correspondent banks)
+CREATE TABLE IF NOT EXISTS crm_nostro_accounts (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    nostro_ref          TEXT UNIQUE NOT NULL,
+    account_number      TEXT NOT NULL,
+    bank_name           TEXT NOT NULL,
+    swift_bic           TEXT,
+    currency            TEXT NOT NULL,
+    balance             NUMERIC(24,8) DEFAULT 0,
+    credit_line         NUMERIC(24,8) DEFAULT 0,
+    account_type        TEXT DEFAULT 'NOSTRO',
+    correspondent_bank  TEXT,
+    beneficiary_id      TEXT,
+    bank_entity_id      UUID,
+    relationship_manager TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    notes               TEXT,
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Vostro accounts (accounts held at us by correspondent banks)
+CREATE TABLE IF NOT EXISTS crm_vostro_accounts (
+    id                  UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    vostro_ref          TEXT UNIQUE NOT NULL,
+    account_number      TEXT NOT NULL,
+    bank_name           TEXT NOT NULL,
+    swift_bic           TEXT,
+    currency            TEXT NOT NULL,
+    balance             NUMERIC(24,8) DEFAULT 0,
+    credit_line         NUMERIC(24,8) DEFAULT 0,
+    account_type        TEXT DEFAULT 'VOSTRO',
+    correspondent_bank  TEXT,
+    beneficiary_id      TEXT,
+    bank_entity_id      UUID,
+    relationship_manager TEXT,
+    status              TEXT DEFAULT 'ACTIVE',
+    notes               TEXT,
+    created_at          TIMESTAMPTZ DEFAULT NOW(),
+    updated_at          TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Migration: NCD import columns for crm_instruments
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS coupon_rate NUMERIC(10,6);
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS issuer TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS sovereign_certified BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS omega777_id TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS notes TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS kbond_token_address TEXT;
+
+-- Backfill: stamp the KoreBond token link on all pre-existing instruments.
+-- KBOND TOKEN-<40-hex> instrument IDs embed their own contract address —
+-- preserve it so duplicate/alternate KBOND deployments keep the correct link.
+UPDATE crm_instruments
+SET kbond_token_address = CASE
+        WHEN instrument_id ~ '^TOKEN-[0-9a-fA-F]{40}$'
+             AND (name ILIKE '%KBOND%' OR name ILIKE '%KoreBond%')
+            THEN '0x' || substring(instrument_id from 7)
+        ELSE '0x809d550fca64d94Bd9F66E60752A544199cfAC3D'
+    END,
+    updated_at = NOW()
+WHERE kbond_token_address IS NULL OR kbond_token_address = '';
+
+-- ── v20260511: Institution uniqueness + branches ─────────────────────────
+-- Step 1: remove duplicate institution rows, keeping the oldest per name
+DO $$ BEGIN
+    DELETE FROM crm_institutions
+    WHERE id IN (
+        SELECT id FROM (
+            SELECT id,
+                   ROW_NUMBER() OVER (PARTITION BY lower(name) ORDER BY created_at ASC) AS rn
+            FROM crm_institutions
+        ) sub
+        WHERE rn > 1
+    );
+END $$;
+
+-- Step 2: unique index on institution name (case-insensitive)
+CREATE UNIQUE INDEX IF NOT EXISTS crm_institutions_name_ux
+    ON crm_institutions (lower(name));
+
+-- Step 3: institution branches table
+CREATE TABLE IF NOT EXISTS crm_institution_branches (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    institution_id  UUID NOT NULL REFERENCES crm_institutions(id) ON DELETE CASCADE,
+    branch_name     TEXT NOT NULL,
+    branch_code     TEXT,
+    bic             TEXT,
+    country         TEXT,
+    address         TEXT,
+    contact_email   TEXT,
+    contact_phone   TEXT,
+    status          TEXT DEFAULT 'ACTIVE',
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Step 4: unique index on (institution, branch name) case-insensitive
+CREATE UNIQUE INDEX IF NOT EXISTS crm_institution_branches_ux
+    ON crm_institution_branches (institution_id, lower(branch_name));
+
+-- ── v20260512: Corporate NCD + Enterprise Sovereign NCD ──────────────────
+-- Add LICK class, UV variant, enterprise grade columns to crm_instruments
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_class TEXT DEFAULT 'STANDARD_LICK';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_variant TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_variant TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_grade TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_modifiers TEXT[];
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_enabled BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_enabled BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS lick_authentication_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS uv_authentication_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_entity TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_lei TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_jurisdiction TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS corporate_registration_number TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_korenet_integration BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_lick_full_stack BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_uv_full_stack BOOLEAN DEFAULT FALSE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_orchestration_ref TEXT;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_settlement_protocol TEXT DEFAULT 'SATOSHI_T0';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_clearing_protocol TEXT DEFAULT 'KORENET_SWIFT';
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_registry_sync BOOLEAN DEFAULT TRUE;
+ALTER TABLE crm_instruments ADD COLUMN IF NOT EXISTS enterprise_ncd_pack_version TEXT;
+
+-- Migrate existing NCD instruments that have a corporate issuer to CORPORATE_NCD
+UPDATE crm_instruments
+SET instrument_type = 'CORPORATE_NCD',
+    lick_class = 'STANDARD_LICK',
+    lick_enabled = TRUE,
+    uv_enabled = TRUE,
+    corporate_entity = issuer,
+    enterprise_grade = 'CORPORATE',
+    enterprise_modifiers = ARRAY['LICK_AUTHENTICATED','UV_SEALED','SWIFT_REGISTERED','KORENET_INTEGRATED'],
+    enterprise_korenet_integration = TRUE,
+    enterprise_registry_sync = TRUE,
+    enterprise_ncd_pack_version = 'Kore Nation Final NCD Pack v1.0',
+    updated_at = NOW()
+WHERE instrument_type = 'NCD'
+  AND issuer IS NOT NULL
+  AND issuer NOT IN ('', 'KORE NATION', 'KoreNet', 'Kore Nation')
+  AND (
+      issuer ILIKE '%LTD%'
+      OR issuer ILIKE '%LIMITED%'
+      OR issuer ILIKE '%CORP%'
+      OR issuer ILIKE '%CORPORATION%'
+      OR issuer ILIKE '%INC%'
+      OR issuer ILIKE '%PTY%'
+      OR issuer ILIKE '%GROUP%'
+      OR issuer ILIKE '%HOLDINGS%'
+      OR issuer ILIKE '%INVESTMENT%'
+      OR issuer ILIKE '%CAPITAL%'
+      OR issuer ILIKE '%FUND%'
+      OR issuer ILIKE '%BANK%'
+      OR issuer ILIKE '%FINANCE%'
+      OR issuer ILIKE '%FINANCIAL%'
+      OR issuer ILIKE '%ASSET%'
+      OR issuer ILIKE '%TRUST%'
+      OR issuer ILIKE '%VENTURES%'
+      OR issuer ILIKE '%PARTNERS%'
+      OR issuer ILIKE '%SECURITIES%'
+  );
+
+-- ── Enterprise Sovereign NCD table ───────────────────────────────────────
+-- Standalone enterprise NCD register for ENTERPRISE_SOVEREIGN_NCD type
+CREATE TABLE IF NOT EXISTS crm_enterprise_sovereign_ncd (
+    id                          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    instrument_id               TEXT UNIQUE NOT NULL,
+    instrument_type             TEXT NOT NULL DEFAULT 'ENTERPRISE_SOVEREIGN_NCD',
+
+    -- Core identifiers
+    name                        TEXT NOT NULL,
+    isin                        TEXT,
+    cusip                       TEXT,
+    cins                        TEXT,
+    omega777_id                 TEXT,
+    kore_id                     TEXT,
+
+    -- Issuer / holder
+    issuer                      TEXT,
+    issuer_lei                  TEXT,
+    issuer_bic                  TEXT,
+    holder                      TEXT,
+    holder_lei                  TEXT,
+    beneficiary_id              UUID REFERENCES crm_beneficiaries(id) ON DELETE SET NULL,
+
+    -- Corporate details
+    corporate_entity            TEXT,
+    corporate_lei               TEXT,
+    corporate_jurisdiction      TEXT,
+    corporate_registration_number TEXT,
+
+    -- Financials
+    currency                    TEXT DEFAULT 'USD',
+    face_value                  NUMERIC(24,8),
+    coupon_rate                 NUMERIC(10,6),
+    maturity_date               DATE,
+    issue_date                  DATE DEFAULT CURRENT_DATE,
+    status                      TEXT DEFAULT 'ACTIVE',
+
+    -- LICK full-stack: all 8 variants
+    lick_class                  TEXT DEFAULT 'ENTERPRISE_FULL_STACK',
+    lick_standard               BOOLEAN DEFAULT TRUE,
+    lick_uv                     BOOLEAN DEFAULT TRUE,
+    lick_omni_view              BOOLEAN DEFAULT TRUE,
+    lick_omega_celestial        BOOLEAN DEFAULT TRUE,
+    lick_omega_ultra_prime      BOOLEAN DEFAULT TRUE,
+    lick_sovereign              BOOLEAN DEFAULT TRUE,
+    lick_liquidity              BOOLEAN DEFAULT TRUE,
+    lick_settlement             BOOLEAN DEFAULT TRUE,
+    lick_authentication_ref     TEXT,
+    lick_hmac_key_ref           TEXT DEFAULT 'azure-key-vault://koreconfigsa/KORE-LICK-HMAC-KEY',
+
+    -- UV full-stack: all variants
+    uv_standard                 BOOLEAN DEFAULT TRUE,
+    uv_omni_view                BOOLEAN DEFAULT TRUE,
+    uv_quantum_global           BOOLEAN DEFAULT TRUE,
+    uv_omega_celestial          BOOLEAN DEFAULT TRUE,
+    uv_sovereign                BOOLEAN DEFAULT TRUE,
+    uv_authentication_ref       TEXT,
+    uv_seal_class               TEXT DEFAULT 'ENTERPRISE_FULL_UV',
+
+    -- Enterprise modifiers (all)
+    enterprise_grade            TEXT DEFAULT 'WORLD_EXPERT_ENTERPRISE',
+    enterprise_modifiers        TEXT[] DEFAULT ARRAY[
+        'LICK_FULL_STACK',
+        'UV_FULL_STACK',
+        'SWIFT_MT103_REGISTERED',
+        'SWIFT_PACS008_REGISTERED',
+        'SWIFT_MT950_RECONCILED',
+        'CLEARSTREAM_REGISTERED',
+        'EUROCLEAR_REGISTERED',
+        'BINANCE_REGISTERED',
+        'OKX_REGISTERED',
+        'BLOOMBERG_INDEXED',
+        'ISIN_REGISTERED',
+        'CUSIP_REGISTERED',
+        'TOKENISED_KORENET_EVM',
+        'SOVEREIGN_CERTIFIED',
+        'OMEGA777_STAMPED',
+        'OMEGA_INFINITY_SEALED',
+        'QUANTUM_COMPLIANCE_VERIFIED',
+        'ONEKORE_NETWORKED',
+        'SATOSHI_SETTLEMENT_ENABLED',
+        'T0_SETTLEMENT',
+        'KORENET_ORCHESTRATOR_INTEGRATED',
+        'SENTINEL_MONITORED',
+        'APEX_AUDIT_TRAIL',
+        'ENTERPRISE_PASSPORT_ISSUED',
+        'UNIVERSAL_SYMBOLIC_REGISTRY',
+        'GYRO_REBALANCER_LINKED',
+        'ULL_LIQUIDITY_ENGINE_LINKED',
+        'MASL_COMPLIANCE_ACTIVE',
+        'QCE_SIGMA_VERIFIED',
+        'NCD_PACK_V1_STANDARD',
+        'LEDGER_RECON_ACTIVE',
+        'NOSTRO_RECON_ACTIVE',
+        'LOCATION_OF_FUNDS_REGISTERED'
+    ],
+
+    -- Ecosystem integration
+    enterprise_korenet_integration      BOOLEAN DEFAULT TRUE,
+    enterprise_lick_full_stack          BOOLEAN DEFAULT TRUE,
+    enterprise_uv_full_stack            BOOLEAN DEFAULT TRUE,
+    enterprise_orchestration_ref        TEXT,
+    enterprise_settlement_protocol      TEXT DEFAULT 'SATOSHI_T0',
+    enterprise_clearing_protocol        TEXT DEFAULT 'KORENET_SWIFT',
+    enterprise_registry_sync            BOOLEAN DEFAULT TRUE,
+    enterprise_ncd_pack_version         TEXT DEFAULT 'Kore Nation Final NCD Pack v1.0',
+
+    -- Registration references
+    euroclear_isin              TEXT,
+    clearstream_isin            TEXT,
+    bloomberg_ticker            TEXT,
+    bloomberg_id                TEXT,
+    binance_account_id          TEXT,
+    okx_trading_symbol          TEXT,
+    smart_contract_address      TEXT,
+    smart_contract_network      TEXT DEFAULT 'KoreNet EVM',
+    is_tokenised                BOOLEAN DEFAULT TRUE,
+    is_globally_searchable      BOOLEAN DEFAULT TRUE,
+    sovereign_certified         BOOLEAN DEFAULT TRUE,
+
+    -- NCD Pack metadata
+    ncd_pack_long_form          BOOLEAN DEFAULT TRUE,
+    ncd_pack_ownership_cert     BOOLEAN DEFAULT TRUE,
+    ncd_pack_pacs008            BOOLEAN DEFAULT TRUE,
+    ncd_pack_mt103              BOOLEAN DEFAULT TRUE,
+    ncd_pack_mt950              BOOLEAN DEFAULT TRUE,
+    ncd_pack_balance_sheet      BOOLEAN DEFAULT TRUE,
+    ncd_pack_black_screen       BOOLEAN DEFAULT TRUE,
+    ncd_pack_isin               BOOLEAN DEFAULT TRUE,
+    ncd_pack_clearstream        BOOLEAN DEFAULT TRUE,
+    ncd_pack_euroclear          BOOLEAN DEFAULT TRUE,
+    ncd_pack_binance            BOOLEAN DEFAULT TRUE,
+    ncd_pack_tokenisation       BOOLEAN DEFAULT TRUE,
+    ncd_pack_pof                BOOLEAN DEFAULT TRUE,
+    ncd_pack_ledger_recon       BOOLEAN DEFAULT TRUE,
+    ncd_pack_nostro_recon       BOOLEAN DEFAULT TRUE,
+    ncd_pack_location_of_funds  BOOLEAN DEFAULT TRUE,
+
+    -- Audit
+    notes                       TEXT,
+    created_at                  TIMESTAMPTZ DEFAULT NOW(),
+    updated_at                  TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Index for fast lookup
+CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_status_idx
+    ON crm_enterprise_sovereign_ncd (status, instrument_type);
+CREATE INDEX IF NOT EXISTS crm_enterprise_sovereign_ncd_isin_idx
+    ON crm_enterprise_sovereign_ncd (isin) WHERE isin IS NOT NULL;
+
+-- Payroll payment dispatch audit log
+-- Records route audit artifacts (ZAR EFT or SWIFT MX/MT) before salary payments execute.
+CREATE TABLE IF NOT EXISTS crm_payroll_mt199_log (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    run_ref         TEXT NOT NULL,
+    employee_id     TEXT NOT NULL,
+    mt199_ref       TEXT UNIQUE NOT NULL,
+    sender_bic      TEXT NOT NULL,
+    receiver_bic    TEXT,
+    amount          NUMERIC(14,2) NOT NULL,
+    currency        TEXT NOT NULL DEFAULT 'USD',
+    value_date      DATE NOT NULL,
+    narrative       TEXT,
+    raw_mt199       TEXT,
+    api_status      TEXT,           -- 'SENT' | 'LOGGED_ONLY' | 'EFT_AUDITED' | 'FAILED'
+    api_response    TEXT,
+    sovereign_compensated BOOLEAN NOT NULL DEFAULT TRUE,
+    stubs_emitted   BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at      TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_employee_created_idx
+    ON crm_payroll_mt199_log (run_ref, employee_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_run_ref_idx
+    ON crm_payroll_mt199_log (run_ref);
+CREATE INDEX IF NOT EXISTS crm_payroll_mt199_log_employee_idx
+    ON crm_payroll_mt199_log (employee_id);
+
+-- Sovereign salary purpose code on payroll dispatch audit
+DO $$ BEGIN
+    ALTER TABLE crm_payroll_mt199_log ADD COLUMN IF NOT EXISTS purpose_code TEXT;
+END $$;
+
+-- Locked payroll policy (system config)
+CREATE TABLE IF NOT EXISTS crm_payroll_settings (
+    id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    config_key      TEXT UNIQUE NOT NULL,
+    config_value    TEXT NOT NULL,
+    locked          BOOLEAN NOT NULL DEFAULT TRUE,
+    updated_at      TIMESTAMPTZ DEFAULT NOW()
+);
+
+INSERT INTO crm_payroll_settings (config_key, config_value, locked)
+VALUES
+    ('payroll_config_locked', 'true', TRUE),
+    ('payroll_template_locked', 'true', TRUE),
+    ('sovereign_salary_purpose_code_locked', 'true', TRUE),
+    ('sovereign_salary_purpose_code', 'SOV-SALARY', TRUE),
+    ('payslip_template', 'Payslip_Template.docx', TRUE),
+    ('kore_sovereign_registration_number', 'SOV-REG-KC-2020/118214/07', TRUE)
+ON CONFLICT (config_key) DO UPDATE SET
+    config_value = EXCLUDED.config_value,
+    locked = EXCLUDED.locked,
+    updated_at = NOW()
+WHERE crm_payroll_settings.locked IS NOT TRUE
+   OR crm_payroll_settings.config_value IS NULL
+   OR crm_payroll_settings.config_value = '';
+
+-- Logical payroll payments view (crm_payments with payroll_run_ref)
+CREATE OR REPLACE VIEW crm_payroll_payments AS
+SELECT
+    id,
+    payment_ref,
+    beneficiary_id,
+    amount,
+    currency,
+    status,
+    payment_type,
+    value_date,
+    narrative,
+    uetr,
+    message_type,
+    payroll_run_ref,
+    payroll_employee_id,
+    COALESCE(purpose_code, 'SOV-SALARY') AS purpose_code,
+    COALESCE(payslip_template, 'Payslip_Template.docx') AS payslip_template,
+    from_account,
+    to_account,
+    sovereign_registration_number,
+    created_at,
+    updated_at
+FROM crm_payments
+WHERE payroll_run_ref IS NOT NULL;
+
+-- Backfill sovereign salary purpose + template on existing payroll payments
+UPDATE crm_payments
+   SET purpose_code = 'SOV-SALARY'
+ WHERE payroll_run_ref IS NOT NULL
+   AND (purpose_code IS NULL OR purpose_code = '');
+
+UPDATE crm_payments
+   SET payslip_template = 'Payslip_Template.docx'
+ WHERE payroll_run_ref IS NOT NULL
+   AND (payslip_template IS NULL OR payslip_template = '');
+
+UPDATE crm_payments p
+   SET sovereign_registration_number = 'SOV-REG-KC-2020/118214/07'
+ WHERE payroll_run_ref IS NOT NULL
+   AND sovereign_registration_number IS NULL;
+
+ALTER TABLE crm_payments
+    ALTER COLUMN purpose_code SET DEFAULT 'SOV-SALARY';
+
+-- EMP-001 (Bryan Wayne Maiden): KoreOne PHYSICAL/VIRTUAL under FIRNZAJJ sovereign signoff.
+-- Idempotent backfill when activate-all has not yet stamped sovereign_stack_ref.
+UPDATE crm_card_loads
+   SET status = 'ACTIVE',
+       activated_at = COALESCE(activated_at, NOW()),
+       activated_by = COALESCE(activated_by, 'sovereign-stack-backfill'),
+       sovereign_stack_ref = COALESCE(
+           sovereign_stack_ref, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525'),
+       sovereign_lick_signature = COALESCE(
+           sovereign_lick_signature, 'SOV-SIGNOFF-STACK-FIRNZAJJ-20260525')
+ WHERE employee_id = 'EMP-001'
+   AND load_ref IN ('PROV-PHYS-EMP-001', 'PROV-VIRT-EMP-001');
+"""
+
+def _run_schema_extensions() -> None:
+    """Execute every DDL statement in NEW_SCHEMA_EXTENSIONS independently.
+
+    Uses the same repair-on-error strategy as _run_schema — each statement
+    runs in its own transaction so a single failing CREATE TABLE / ALTER TABLE
+    does not abort the rest of the extension migrations.  Results are
+    recorded in crm_schema_migrations under batch='extensions'.
+    """
+
+    async def _do():
+        batch = "extensions"
+        stmts = _split_sql_statements(NEW_SCHEMA_EXTENSIONS)
+        ok = 0
+        skipped = 0
+        failed: list[str] = []
+
+        for idx, stmt in enumerate(stmts):
+            stripped = "\n".join(
+                line for line in stmt.splitlines() if not line.strip().startswith("--")
+            ).strip()
+            if not stripped or stripped == ";":
+                skipped += 1
+                continue
+            try:
+                async with _pool.acquire() as conn:
+                    async with conn.transaction():
+                        await conn.execute(stmt)
+                ok += 1
+                await _record_migration(_pool, batch, idx, stmt, "ok")
+            except asyncpg.exceptions.DuplicateTableError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "table already exists"
+                )
+            except asyncpg.exceptions.DuplicateColumnError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "column already exists"
+                )
+            except asyncpg.exceptions.UniqueViolationError:
+                ok += 1
+                await _record_migration(
+                    _pool, batch, idx, stmt, "skipped", "seed data already present"
+                )
+            except Exception as exc:
+                short = stmt.strip()[:120].replace("\n", " ")
+                log.warning(
+                    "Extension migration #%d failed (continuing): %s | stmt: %s",
+                    idx,
+                    exc,
+                    short,
+                )
+                failed.append(f"[#{idx}] {exc}: {short}")
+                await _record_migration(
+                    _pool, batch, idx, stmt, "failed", str(exc)[:500]
+                )
+
+        if failed:
+            log.warning(
+                "Schema extensions: %d OK, %d skipped, %d errors: %s",
+                ok,
+                skipped,
+                len(failed),
+                "; ".join(failed),
+            )
+        else:
+            log.info("Schema extensions: %d statements OK, %d skipped.", ok, skipped)
+
+    try:
+        f = asyncio.run_coroutine_threadsafe(asyncio.wait_for(_do(), timeout=90), _loop)
+        f.result(timeout=95)
+    except Exception as exc:
+        log.warning("Schema extensions orchestrator error: %s", exc)

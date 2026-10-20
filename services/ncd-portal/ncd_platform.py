@@ -302,7 +302,71 @@ class _Store:
         return True, None
 
 
-_STORE = _Store(_data_root())
+class _SqlStore(_Store):
+    def __init__(self, sql_store=None) -> None:
+        from contextvars import ContextVar
+        self._sql_store = sql_store
+        self._expected = ContextVar("ncd_platform_expected", default=None)
+
+    def _database(self):
+        if self._sql_store is None:
+            from ncd_sql_store import from_env
+            self._sql_store = from_env()
+        return self._sql_store
+
+    def list(self, collection: str) -> List[dict]:
+        from copy import deepcopy
+        records = self._database().records("platform-" + collection)
+        expected = dict(self._expected.get() or {})
+        expected.update({(collection, record["id"]): deepcopy(record) for record in records})
+        self._expected.set(expected)
+        return records
+
+    def get(self, collection: str, record_id: str) -> Optional[dict]:
+        from copy import deepcopy
+        record = self._database().get("platform-" + collection, record_id)
+        expected = dict(self._expected.get() or {})
+        expected[(collection, record_id)] = deepcopy(record)
+        self._expected.set(expected)
+        return record
+
+    def put(self, collection: str, record: dict) -> dict:
+        if collection not in ("instruments", "registry"):
+            raise ValueError("NCD platform SQL collection is not mutable")
+        record.setdefault("id", _new_id())
+        record.setdefault("created_at", _now_iso())
+        record["updated_at"] = _now_iso()
+        expected = dict(self._expected.get() or {})
+        previous = expected.get((collection, record["id"]))
+        self._database().change("platform-" + collection, record["id"], record,
+                                expected=previous, operation="UPDATE" if previous else "INSERT")
+        expected.pop((collection, record["id"]), None)
+        self._expected.set(expected)
+        return record
+
+    def append_audit(self, entry: dict) -> dict:
+        database = self._database()
+        with database.transaction() as cursor:
+            row = cursor.execute(
+                "SELECT TOP (1) Payload,Position FROM ncd.Documents WITH (UPDLOCK,HOLDLOCK) WHERE TenantId=? AND Collection='platform-audit' ORDER BY Position DESC",
+                database.tenant,
+            ).fetchone()
+            previous = json.loads(row[0])["entry_hash"] if row else "0" * 64
+            entry = dict(entry)
+            entry.update(seq=row[1] + 1 if row else 0, at=_now_iso(), prev_hash=previous)
+            body = json.dumps({key: entry[key] for key in sorted(entry) if key != "entry_hash"}, sort_keys=True, default=str)
+            entry["entry_hash"] = hashlib.sha256((previous + body).encode()).hexdigest()
+            cursor.execute(
+                "INSERT ncd.Documents (TenantId,Collection,RecordId,Payload,Version,Position) VALUES (?,'platform-audit',?,?,1,?)",
+                database.tenant, str(entry["seq"]), json.dumps(entry, default=str), entry["seq"],
+            )
+            return entry
+
+    def audit_log(self) -> List[dict]:
+        return self._database().records("platform-audit")
+
+
+_STORE = _Store(_data_root()) if os.environ.get("NCD_PERSISTENCE_TEST_MODE") == "true" else _SqlStore()
 
 
 # ---------------------------------------------------------------------------

@@ -34,10 +34,10 @@ public class SentinelDbContext : DbContext
             entity.HasIndex(e => e.CreatedAt);
             
             entity.Property(e => e.Id)
-                .UseIdentityAlwaysColumn();
+                .UseIdentityColumn();
             
             entity.Property(e => e.EvidenceRefs)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<EscalationEventLog>(entity =>
@@ -50,10 +50,10 @@ public class SentinelDbContext : DbContext
             entity.HasIndex(e => e.Channel);
             
             entity.Property(e => e.Id)
-                .UseIdentityAlwaysColumn();
+                .UseIdentityColumn();
             
             entity.Property(e => e.Payload)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
     }
 }

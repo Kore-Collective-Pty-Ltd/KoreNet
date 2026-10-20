@@ -799,7 +799,7 @@ all agents through the shared agent instruction
   The watchdog registry (`infra/mcp-watchdog/mcp-servers.json`) keeps each endpoint
   alive.
 - **Discover on demand:** an agent calls `tool_search` with a capability description
-  (e.g. "read settlement totals", "publish to eventbus", "query postgres") and the hub
+  (e.g. "read settlement totals", "publish to eventbus", "query sql") and the hub
   returns the matching **deferred** tool(s).
 - **Load + call:** the chosen tool is activated and invoked identically to an always-on
   tool; only the tools actually needed enter the active set (so the full ~1500-tool
@@ -838,11 +838,11 @@ export KORENET_ADMIN_PASSWORD=admin
 export KORENET_JWT_SECRET=dev-jwt-secret
 export KORENET_SIGNING_KEY=dev-signing-key-0123456789abcdef
 export KORENET_CORS_ORIGINS=http://localhost:3000
-# Do NOT set KORENET_PG_CONNECTION_STRING — the app falls back to a volatile in-memory store
+# Do NOT set KORENET_SQL_CONNECTION_STRING — the app falls back to a volatile in-memory store
 uvicorn korenet_infrastructure.api.app:app --host 0.0.0.0 --port 8000 --log-level info
 ```
 
-The in-memory mode is sufficient for development and testing without PostgreSQL.
+The in-memory mode is sufficient for development and testing without Azure SQL.
 
 ### Authentication
 

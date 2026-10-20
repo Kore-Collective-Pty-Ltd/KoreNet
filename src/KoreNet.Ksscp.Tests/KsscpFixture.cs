@@ -16,7 +16,7 @@ public sealed class KsscpFixture
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IKsscpEventSink>(Events);
-        services.AddKoreNetKsscp();
+        services.AddKoreNetKsscp(new KoreNet.Ksscp.Persistence.InMemoryKsscpRegistryFactory());
         Provider = services.BuildServiceProvider();
     }
 

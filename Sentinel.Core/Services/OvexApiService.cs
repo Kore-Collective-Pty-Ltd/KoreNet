@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Sentinel.Core.Models;
 using System.Security.Cryptography;
@@ -10,16 +11,18 @@ public class OvexApiService : IOvexApiService
 {
     private readonly HttpClient _httpClient;
     private readonly ILogger<OvexApiService> _logger;
+    private readonly IConfiguration _configuration;
     private readonly string _baseUrl = "https://www.ovex.io/api/v2";
     private readonly string _apiKey;
     private readonly string _apiSecret;
     private readonly string _jwtToken;
     private readonly string _webhookSecret;
 
-    public OvexApiService(HttpClient httpClient, ILogger<OvexApiService> logger)
+    public OvexApiService(HttpClient httpClient, ILogger<OvexApiService> logger, IConfiguration configuration)
     {
         _httpClient = httpClient;
         _logger = logger;
+        _configuration = configuration;
         
         // PRODUCTION: Require all OVEX API credentials - no placeholders allowed
         _apiKey = Environment.GetEnvironmentVariable("OVEX_API_KEY") 
@@ -38,11 +41,13 @@ public class OvexApiService : IOvexApiService
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
             
+            var resolvedAddress = ResolveDepositAddress(currency, walletAddress);
+
             var transferData = new OvexTransferResponse
             {
                 TransferId = $"OVEX_VAULT_TRANSFER_{timestamp}",
                 VaultId = vaultId,
-                WalletAddress = string.IsNullOrEmpty(walletAddress) ? "bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" : walletAddress,
+                WalletAddress = resolvedAddress,
                 Amount = amount,
                 Currency = currency,
                 Status = "processing",
@@ -62,6 +67,52 @@ public class OvexApiService : IOvexApiService
             _logger.LogError(ex, "OVEX vault-to-wallet transfer error for vault {VaultId}", vaultId);
             throw;
         }
+    }
+
+    private string ResolveDepositAddress(string currency, string walletAddress)
+    {
+        var normalized = (currency ?? string.Empty).Trim().ToUpperInvariant();
+        var address = walletAddress;
+
+        if (string.IsNullOrWhiteSpace(address))
+        {
+            address = _configuration[$"Ovex:DepositAddresses:{normalized}"];
+            if (string.IsNullOrWhiteSpace(address))
+            {
+                throw new InvalidOperationException(
+                    $"No destination address supplied for {normalized} and no Ovex:DepositAddresses:{normalized} configured. Refusing transfer rather than defaulting to an incompatible address.");
+            }
+        }
+
+        ValidateDestinationForCurrency(normalized, address);
+        return address;
+    }
+
+    private static void ValidateDestinationForCurrency(string currency, string address)
+    {
+        var valid = currency switch
+        {
+            "BTC" => address.StartsWith("bc1", StringComparison.OrdinalIgnoreCase)
+                     || address.StartsWith('1') || address.StartsWith('3'),
+            "TRC20" or "TRX" => address.StartsWith('T') && address.Length == 34,
+            "USDT" or "USDC" => IsEvmAddress(address) || (address.StartsWith('T') && address.Length == 34),
+            "ETH" or "BNB" or "BEP20" or "ERC20" => IsEvmAddress(address),
+            _ => false
+        };
+
+        if (!valid)
+        {
+            throw new InvalidOperationException(
+                $"Destination address is not valid for currency '{currency}'. Transfers fail closed: no cross-chain address defaulting is permitted.");
+        }
+    }
+
+    private static bool IsEvmAddress(string address)
+    {
+        if (!address.StartsWith("0x") || address.Length != 42) return false;
+        foreach (var c in address.AsSpan(2))
+            if (!char.IsAsciiHexDigit(c)) return false;
+        return true;
     }
 
     public async Task<OvexExchangeRatesResponse> GetExchangeRatesAsync()

@@ -25,14 +25,10 @@ if (string.IsNullOrEmpty(connectionString))
 
 builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
     options
-        .UseKoreDb(connectionString, builder.Configuration, npgsql: npgsql =>
+        .UseKoreDb(connectionString, builder.Configuration, sqlserver: sql =>
         {
-            npgsql.EnableRetryOnFailure(3);
-            npgsql.CommandTimeout(30);
-        }, sqlserver: npgsql =>
-        {
-            npgsql.EnableRetryOnFailure(3);
-            npgsql.CommandTimeout(30);
+            sql.EnableRetryOnFailure(3);
+            sql.CommandTimeout(30);
         })
         .AddInterceptors(new UpdatedAtInterceptor()));
 

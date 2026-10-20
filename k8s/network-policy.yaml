@@ -25,7 +25,7 @@ spec:
           app: korenet-db
     ports:
     - protocol: TCP
-      port: 5432
+      port: 1433
 
 ---
 # mTLS ingress annotations (to be added to your ingress resource)
