@@ -68,12 +68,15 @@ STORAGE_TIB_BY_TIER = {"tier1": 4, "tier2": 2, "tier3": 1}
 # nodes carry ~250 allocatable vCPU total and regional quota is exhausted.
 # Measured usage across all running core pods is <500m CPU / <2Gi.
 CORE_POD_RESOURCES = {
-    "requests": {"cpu": "1", "memory": "2Gi"},
+    "requests": {"cpu": "250m", "memory": "512Mi"},
     "limits": {"cpu": "8", "memory": "16Gi"},
 }
+# Rightsized 2026-10-20 (RB-AKS-POOL-CONSOLIDATION-001 W2): validators are
+# dormant placeholders — measured ~1m CPU / ~150Mi across all replicas.
+# The 500m/1Gi request shape wedged pool drains in quota-capped regions.
 VALIDATOR_POD_RESOURCES = {
-    "tier1": {"requests": {"cpu": "1", "memory": "2Gi"}, "limits": {"cpu": "4", "memory": "8Gi"}},
-    "default": {"requests": {"cpu": "500m", "memory": "1Gi"}, "limits": {"cpu": "2", "memory": "4Gi"}},
+    "tier1": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "4", "memory": "8Gi"}},
+    "default": {"requests": {"cpu": "100m", "memory": "256Mi"}, "limits": {"cpu": "2", "memory": "4Gi"}},
 }
 
 
