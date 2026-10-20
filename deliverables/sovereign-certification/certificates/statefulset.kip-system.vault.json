@@ -1,0 +1,31 @@
+{
+  "certificateId": "SC-AC35F59D5EC98081",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "statefulset",
+    "name": "vault",
+    "namespace": "kip-system"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "hashicorp/vault:1.15.0"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {}
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)",
+    "runAsNonRoot not asserted"
+  ],
+  "countersignatureRequired": true,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

@@ -5,7 +5,13 @@ export default defineConfig({
   plugins: [react()],
   server: {
     port: 5173,
-    host: true
+    host: true,
+    proxy: {
+      '/api/v1': {
+        target: 'https://gadget.korenet.cloud',
+        changeOrigin: true
+      }
+    }
   },
   build: {
     outDir: 'dist',

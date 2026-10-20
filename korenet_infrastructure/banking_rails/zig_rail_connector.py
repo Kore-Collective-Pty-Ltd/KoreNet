@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet ZIG Rail Connector — Zimbabwe Gold-backed currency (ZIG) + RTGS
 
 Implements connectivity to the Reserve Bank of Zimbabwe (RBZ) ZIG payment rail:

@@ -1,0 +1,14 @@
+{
+  "name": "omegafinal-certification-authority",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/omegafinal-certification-authority.agent.md",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": "sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb",
+  "verdict": "NO-MANIFEST",
+  "notes": "Candidate support agent: present only in teams-integration runtime-registry configmap (lifecycle=candidate, identityRegistered=false); absent from botAgents lists, BotAgents__ env wiring and live export; AGENTS.md candidate table = no provisioned live identity, not in 53-agent production quorum; digest from config/fleet/image-digests-77.7.7.json + live export, az lookup timed out. | Normalized: lifecycle=candidate/identityProvisioned=false is intentionally undeployable per AGENTS.md candidate tier \u2014 not a wave target."
+}

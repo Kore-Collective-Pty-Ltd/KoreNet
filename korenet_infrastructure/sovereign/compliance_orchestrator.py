@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Compliance Orchestrator — Sovereign Compliance Control Plane
 
 Orchestrates compliance checks across all KoreNet rails and services:

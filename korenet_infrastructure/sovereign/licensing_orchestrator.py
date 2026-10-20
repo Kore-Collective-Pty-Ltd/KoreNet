@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Licensing Orchestrator — Sovereign Rail License Management
 
 Manages licenses for all KoreNet sovereign rails and services:

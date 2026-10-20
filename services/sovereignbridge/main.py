@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
+from security import FleetSecurity, install_fleet_security
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -25,10 +26,33 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+    )
+    response.headers.setdefault(
+        "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+    )
+    return response
+
+
+# Bridge-transfer routes are fail-closed by default: JWT required.
+install_fleet_security(
+    app, FleetSecurity("sovereignbridge", "SOVEREIGNBRIDGE", enforce_default=True)
+)
+
+
 # ─── Models ───────────────────────────────────────────────────────
 class BridgeTransferRequest(BaseModel):
     transfer_id: str = Field(default_factory=lambda: str(uuid4()))
-    source_chain: str = Field(..., description="Source chain/rail (e.g. ETHEREUM, SWIFT, SARB)")
+    source_chain: str = Field(
+        ..., description="Source chain/rail (e.g. ETHEREUM, SWIFT, SARB)"
+    )
     destination_chain: str = Field(..., description="Destination chain/rail")
     amount: str = Field(..., description="Transfer amount (decimal string)")
     currency: str = Field(..., description="Currency/token symbol")

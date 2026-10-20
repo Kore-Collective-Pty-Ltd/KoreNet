@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "<AUTHORITY-ID from KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON>",
+  "authorityRole": "<ROLE listed under that authority>",
+  "sourceChannel": "<SOURCE-CHANNEL listed under that authority — 'pandora' is rejected>",
+  "runbookId": "RB-SWIFT-CONFIRMATION-ESCALATION-TX-001",
+  "correlationId": "d8797bde-3d51-4f7d-9eab-43e762b91170",
+  "parametersSha256": "<SHA256-HEX of canonicalized parameters object — 64 lowercase hex chars>",
+  "nonce": "<SINGLE-USE nonce, 16-128 chars [A-Za-z0-9_-]>",
+  "issuedAt": "<ISO-8601, e.g. 2026-10-03T09:00:00Z — within 30s of execution>",
+  "expiresAt": "<ISO-8601 — must be > issuedAt and <= issuedAt + 5 minutes>",
+  "signature": "<BASE64 RSA-PKCS1-SHA256 signature over canonical JSON of this object MINUS the signature field>"
+}

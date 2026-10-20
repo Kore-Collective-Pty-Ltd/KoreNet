@@ -1,0 +1,15 @@
+{{- if .Values.watcher.enabled }}
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "kbtcnode.fullname" . }}-fork-spec
+  namespace: {{ include "kbtcnode.namespace" . }}
+  labels:
+    {{- include "kbtcnode.labels" . | nindent 4 }}
+    korenet.io/component: korebtc-watcher
+data:
+  # Packaged copy of config/blockchain/korebtc-fork-spec.v1.json.
+  # The repository file remains the source of truth — update both together.
+  fork-spec.json: |
+    {{- .Files.Get "files/korebtc-fork-spec.v1.json" | nindent 4 }}
+{{- end }}

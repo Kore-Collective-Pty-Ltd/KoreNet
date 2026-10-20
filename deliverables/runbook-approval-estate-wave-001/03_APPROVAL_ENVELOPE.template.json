@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-ESTATE-DEPLOY-WAVE-001",
+  "correlationId": "<UUID generated at sign time>",
+  "parametersSha256": "ceb7aa4321bcef3933bb8754d3fa04766b6e69530e2d72c023ee57d96ad81ddf",
+  "nonce": "<16-128 chars [A-Za-z0-9_-], fresh, single-use>",
+  "issuedAt": "<ISO-8601, now>",
+  "expiresAt": "<issuedAt + <=300s>",
+  "signature": "<base64 RS256 over canonicalize(envelope minus signature)>"
+}

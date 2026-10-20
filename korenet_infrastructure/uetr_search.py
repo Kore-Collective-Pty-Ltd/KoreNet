@@ -1,6 +1,6 @@
 """
 UETR Search Module - Compulsory search across all KoreNet Python services.
-Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL).
+Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (Azure SQL).
 No stubs, no simulations, no fallbacks.
 """
 
@@ -15,21 +15,21 @@ import httpx
 logger = logging.getLogger(__name__)
 
 
-def _pg_connection_string() -> str:
-    raw = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip()
-    if raw:
-        return raw
-    if (os.getenv("KORE_ENVIRONMENT") or "").lower() == "production":
-        return ""
-    return (
-        "postgresql://bryanadmin@korenetprog.postgres.database.azure.com/korenet_persistence?sslmode=require"
+def _sql_connection_string() -> str:
+    """Resolve the canonical SQL connection string (fail-closed: '' = no DB)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
     )
 
+    return resolve_sql_connection_string()
 
-def _pg_database_name() -> str:
+
+def _sql_database_name() -> str:
     from korenet_infrastructure.persistence.sync_ledger_schema import sync_ledger_database_name
 
     return sync_ledger_database_name()
+
+
 GRAPH_API_ENDPOINT = os.getenv(
     "KORS_GRAPH_API_ENDPOINT", "http://localhost:8000/api/v1/graph"
 )
@@ -126,18 +126,25 @@ class SyncStatus:
         }
 
 
-async def _pg_connect():
-    """Single asyncpg connection (ADO-safe; avoids pool.close hangs)."""
-    from korenet_infrastructure.persistence.sync_ledger_schema import asyncpg_connect
+async def _sql_connect():
+    """Single pyodbc connection in a worker thread (ADO-safe; no pool)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
 
+    raw = _sql_connection_string()
+    if not raw:
+        raise RuntimeError(
+            "no SQL connection string configured (set "
+            "KORENET_SQL_CONNECTION_STRING or SQL_CONNECTION_STRING)"
+        )
     try:
-        return await asyncpg_connect(
-            _pg_connection_string(),
-            database=_pg_database_name(),
+        # sql_connect already returns the async wrapper; do not wrap it again.
+        return await sql_connect(
+            raw,
+            database=_sql_database_name(),
             timeout=60.0,
         )
     except Exception as ex:
-        logger.error("asyncpg connect failed (%s): %r", _pg_database_name(), ex)
+        logger.error("SQL connect failed (%s): %r", _sql_database_name(), ex)
         raise
 
 
@@ -176,17 +183,19 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
     Search by UETR across transaction store, Graph API, and EventBus.
     This is the compulsory UETR search function.
     """
-    from korenet_infrastructure.uetr import canonical_uetr
+    from korenet_infrastructure.uetr import lookup_uetr, uetr_lookup_forms
 
     try:
-        uetr = canonical_uetr(uetr)
+        # Read path: any UUID version the ledger stores must be findable.
+        # v4-strictness stays on emission (canonical_uetr), not on search.
+        uetr = lookup_uetr(uetr)
     except ValueError as exc:
         logger.error("%s SearchByUetr: invalid UETR %r: %s", source, uetr, exc)
         return UetrSearchResult(
             success=False,
             uetr=uetr or "",
             source=source,
-            additional_data={"error": str(exc), "reason": "invalid_uetr_uuidv4"},
+            additional_data={"error": str(exc), "reason": "invalid_uetr"},
         )
 
     logger.info("%s SearchByUetr: searching for UETR %s", source, uetr)
@@ -203,24 +212,33 @@ async def search_by_uetr(uetr: str, source: str = "engines_router") -> UetrSearc
         },
     )
 
-    # Query transaction store (Azure PostgreSQL)
+    # Query transaction store (Azure SQL)
     kore_id = core_status = kore_status = currency = None
     beneficiary_name = beneficiary_account = sender_bic = beneficiary_bic = None
     amount = None
     additional_data = {}
 
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
+            forms = uetr_lookup_forms(uetr)
+            placeholders = ", ".join("?" for _ in forms)
+            # Canonical store: fabric.settlement_transactions (Azure SQL).
+            # payment_id carries the KoreID; bank_swift is the beneficiary BIC;
+            # sender BIC lives in metadata JSON when present.
             row = await conn.fetchrow(
-                """SELECT kore_id, core_status, kore_status, amount, currency,
-                          beneficiary_name, beneficiary_account, sender_bic, beneficiary_bic
-                   FROM transactions
-                   WHERE uetr = $1
-                     AND core_status IN ('POSTED','SETTLED')
-                     AND kore_status IN ('SYNCED','ANCHORED','VERIFIED')
-                   LIMIT 1""",
-                uetr,
+                f"""SELECT TOP 1 payment_id AS kore_id, status AS core_status,
+                          settlement_status AS kore_status, amount, currency,
+                          customer_name AS beneficiary_name,
+                          account_number AS beneficiary_account,
+                          JSON_VALUE(metadata, '$.senderBic') AS sender_bic,
+                          bank_swift AS beneficiary_bic
+                   FROM fabric.settlement_transactions
+                   WHERE (CAST(uetr AS NVARCHAR(64)) IN ({placeholders})
+                      OR LOWER(REPLACE(CAST(uetr AS NVARCHAR(64)), '-', '')) = ?)
+                     AND status IN ('POSTED','SETTLED','SETTLED_CONFIRMED','FINAL_SETTLED')""",
+                *forms,
+                uetr.replace("-", "").lower(),
             )
             if row:
                 kore_id = row["kore_id"]
@@ -303,10 +321,12 @@ async def search_by_kore_id(
     """Search by KoreID, resolving to UETR first."""
     row = None
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
-                "SELECT uetr FROM transactions WHERE kore_id = $1 LIMIT 1", kore_id
+                "SELECT TOP 1 CAST(uetr AS NVARCHAR(64)) AS uetr "
+                "FROM fabric.settlement_transactions WHERE payment_id = ?",
+                kore_id,
             )
         finally:
             await conn.close()
@@ -330,15 +350,15 @@ async def batch_search_by_uetr(uetrs: list, source: str = "engines_router") -> l
 async def get_uetr_sync_status(service_name: str) -> SyncStatus:
     """Get UETR sync status from transaction store."""
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
                 """SELECT
-                    COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
-                    COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
-                    COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
-                    MAX(updated_at) as last_sync
-                   FROM uetr_sync_ledger WHERE service_name = $1""",
+                    SUM(CASE WHEN sync_status = 'SYNCED' THEN 1 ELSE 0 END) AS synced_count,
+                    SUM(CASE WHEN sync_status = 'PENDING' THEN 1 ELSE 0 END) AS pending_count,
+                    SUM(CASE WHEN sync_status = 'FAILED' THEN 1 ELSE 0 END) AS failed_count,
+                    MAX(updated_at) AS last_sync
+                   FROM uetr_sync_ledger WHERE service_name = ?""",
                 service_name,
             )
             if row:
@@ -367,14 +387,14 @@ async def get_uetr_sync_status(service_name: str) -> SyncStatus:
 async def get_uv_sync_status(service_name: str) -> dict:
     """Get UV sync status."""
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
                 """SELECT
                     COUNT(*) AS total_rows,
-                    COUNT(*) FILTER (WHERE current_state != 'SETTLED') AS pending,
-                    MAX(current_state) FILTER (WHERE current_state != 'SETTLED') AS blocking_state
-                   FROM uv_sync_ledger WHERE service_name = $1""",
+                    SUM(CASE WHEN current_state <> 'SETTLED' THEN 1 ELSE 0 END) AS pending,
+                    MAX(CASE WHEN current_state <> 'SETTLED' THEN current_state END) AS blocking_state
+                   FROM uv_sync_ledger WHERE service_name = ?""",
                 service_name,
             )
             if row and (row["total_rows"] or 0) > 0:
@@ -399,10 +419,10 @@ async def get_rail_sync_status(service_name: str) -> dict:
     """Get rail sync status."""
     rail_statuses = {}
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             rows = await conn.fetch(
-                "SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = $1",
+                "SELECT rail_name, is_synced FROM rail_sync_ledger WHERE service_name = ?",
                 service_name,
             )
             for row in rows:
@@ -424,11 +444,11 @@ async def get_rail_sync_status(service_name: str) -> dict:
 async def get_ledger_sync_status(service_name: str) -> dict:
     """Get ledger sync status."""
     try:
-        conn = await _pg_connect()
+        conn = await _sql_connect()
         try:
             row = await conn.fetchrow(
-                """SELECT drift_score, unreconciled_count FROM ledger_sync_status
-                   WHERE service_name = $1 ORDER BY updated_at DESC LIMIT 1""",
+                """SELECT TOP 1 drift_score, unreconciled_count FROM ledger_sync_status
+                   WHERE service_name = ? ORDER BY updated_at DESC""",
                 service_name,
             )
             if row:
@@ -497,7 +517,7 @@ async def validate_topology_sync(service_name: str) -> dict:
 
 
 async def search_by_uetr_with_failover(uetr: str, source: str = "engines_router") -> UetrSearchResult:
-    """Multi-tier UETR search: PG -> UV service -> bank-api -> evidence failover."""
+    """Multi-tier UETR search: SQL -> UV service -> bank-api -> evidence failover."""
     from korenet_infrastructure.persistence.uetr_uv_koreid_store import search_uetr_with_failover
 
     row = await search_uetr_with_failover(uetr, source=source)
@@ -534,7 +554,7 @@ async def persist_uetr_uv_bundle(
     beneficiary_name: str = "",
     beneficiary_account: str = "",
 ) -> dict:
-    """Persist UETR + UV + KoreID linkage with PG primary and evidence failover."""
+    """Persist UETR + UV + KoreID linkage with SQL primary and evidence failover."""
     from korenet_infrastructure.persistence.uetr_uv_koreid_store import persist_payment_bundle
 
     result = await persist_payment_bundle(

@@ -198,9 +198,9 @@ resources:
 
       memory: "4Gi"
 
-  
 
-  postgresql:
+
+  azureSql:
 
     requests:
 
@@ -214,7 +214,7 @@ resources:
 
       memory: "2Gi"
 
-  
+
 
   redis:
 
@@ -246,7 +246,7 @@ networking:
 
   serviceType: "LoadBalancer"
 
-  
+
 
 replication:
 
@@ -263,4 +263,3 @@ replication:
     - "westeurope"
 
     - "southafricanorth"
-

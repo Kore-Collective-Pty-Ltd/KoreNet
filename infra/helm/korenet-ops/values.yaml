@@ -6,13 +6,13 @@ global:
     vaultUri: "https://koreconfigsa.vault.azure.net"
 
 image:
-  registry: korenetsaacr.azurecr.io
+  registry: korenetsacr.azurecr.io
   pullPolicy: Always
   tag: "7.7.7"
 
 serviceAccount:
   create: false
-  name: "Korenet-deploy"
+  name: "korenet-deploy"
 
 api:
   enabled: true
@@ -65,7 +65,7 @@ config:
     enabled: "true"
     requireStepToken: "true"
     timeoutSeconds: "10"
-    apiBaseUrl: "https://orchestrator.korenet.cloud"
+    apiBaseUrl: "http://koreorchestrator.korenet.svc:80"
     degradedModeAllowedForMonitoring: "true"
   connectors:
     defaultMode: "DISABLED"
@@ -76,5 +76,5 @@ config:
     minRollingSlaScoreToStayExecutionEnabled: "90"
 
 serviceBus:
-  connectionStringSecretName: korenet-servicebus-connection
-  connectionStringSecretKey: connectionString
+  connectionStringSecretName: korenet-secrets
+  connectionStringSecretKey: ServiceBus__ConnectionString

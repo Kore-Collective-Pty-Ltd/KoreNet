@@ -57,9 +57,11 @@ serviceDomains:
   - name: messaging-trading
     services: [koremessages, koretradex, tier-one-trading]
   - name: agent-os-foundation
-    services: [korenet-prime, gadget-portal]
+    services: [korenet-prime, omegaprime, gadget-portal]
   - name: compliance-observability
     services: [event-compliance-monitor]
+  - name: sovereign-lifecycle
+    services: [golden-age-system]
 
 services:
   - key: koremessages
@@ -107,6 +109,25 @@ services:
         servicebus-consumer,
         compliance-fanout,
         silence-detection,
+      ]
+
+  - key: golden-age-system
+    aliases: [goldenage, gas, golden-age]
+    host: gas.korenet.cloud
+    namespace: default
+    domain: sovereign-lifecycle
+    expected:
+      root: 200
+      health: 200
+    adapterHints:
+      [
+        production-read-only,
+        evidence-verification,
+        genesis-lifecycle,
+        certification-gates,
+        mssql-durable,
+        servicebus-outbox,
+        fail-closed,
       ]
 
   - key: superadmin
@@ -564,9 +585,9 @@ services:
 
   # ─── MCP Server Fleet (new implementations) ───────────────────────────────
 
-  - key: mcp-postgres
-    aliases: [postgres-mcp]
-    host: mcp-postgres.korenet.cloud
+  - key: mcp-sql
+    aliases: [sql-mcp]
+    host: mcp-sql.korenet.cloud
     namespace: korenet-copilot
     domain: mcp-fleet
     expected:
@@ -634,6 +655,25 @@ services:
         command-centre,
         knowledge-graph,
         event-fabric,
+      ]
+
+  - key: omegaprime
+    aliases: [omegaprime-kernel, mission-registry, prime-continuity-kernel]
+    host: null
+    namespace: default
+    domain: agent-os-foundation
+    expected:
+      root: 404
+      health: 200
+    adapterHints:
+      [
+        internal-clusterip,
+        mssql-persistence,
+        durable-queue,
+        worker-leases,
+        mission-registry,
+        append-only-audit,
+        fail-closed,
       ]
 
   - key: gadget-portal

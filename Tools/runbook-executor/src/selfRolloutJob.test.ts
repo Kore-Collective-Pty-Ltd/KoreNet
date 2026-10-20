@@ -18,6 +18,23 @@ function build() {
 }
 
 describe('executor self-rollout Job', () => {
+  it('can retain the observed legacy repository digest for exact rollback without allowing it as a new target', () => {
+    const previousImage = `korenetsacr.azurecr.io/mcp-runbook-executor@sha256:${'c'.repeat(64)}`;
+    const input = {
+      correlationId: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+      namespace: 'korenet-copilot', deployment: 'mcp-runbook-executor',
+      container: 'mcp-runbook-executor', previousImage,
+      previousRestartMarker: '', targetImage: DIGEST_B,
+    };
+    const job = buildSelfRolloutJob(input);
+    const document = JSON.stringify(job);
+    expect(document).toContain(previousImage);
+    expect(() => buildSelfRolloutJob({ ...input, targetImage: previousImage })).toThrow();
+    expect(() => buildSelfRolloutJob({
+      ...input, previousImage: `outside.example/mcp-runbook-executor@sha256:${'c'.repeat(64)}`,
+    })).toThrow();
+  });
+
   it('treats a created detached rollout Job as an accepted handoff', () => {
     const source = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
     expect(source).toContain("if (!['ACCEPTED', 'COMPLETED'].includes(dispatched.status))");
@@ -36,7 +53,7 @@ describe('executor self-rollout Job', () => {
     );
     expect(job.spec).toMatchObject({
       backoffLimit: 0,
-      activeDeadlineSeconds: 600,
+      activeDeadlineSeconds: 2000,
       ttlSecondsAfterFinished: 600,
     });
     expect(spec).toMatchObject({
@@ -63,7 +80,15 @@ describe('executor self-rollout Job', () => {
     expect(script).toContain('sleep "$HANDOFF_DELAY_SECONDS"');
     expect(script).not.toContain('trap rollback ERR');
     expect(script).toContain('rollout_failed()');
-    expect(script).toContain('set image "deployment/$TARGET_DEPLOYMENT" "$TARGET_CONTAINER=$TARGET_IMAGE" || rollout_failed');
+    expect(script).toContain('apply_image "$TARGET_IMAGE" || rollout_failed');
+    expect(script).toContain('deploy.korenet/lock-holder');
+    expect(script).toContain('acquire_lease || { echo "deploy lock not acquired');
+    expect(script).toContain('wait_for_lease_visibility()');
+    expect(script).toContain('create_lease && wait_for_lease_visibility');
+    expect(script).toContain('claim_lease && wait_for_lease_visibility');
+    expect(script).toContain('LOCK_HOLDER="self-rollout:$CORRELATION_ID"');
+    expect(script).toContain('trap release_lease EXIT');
+    expect(script).toContain('apply_image "$PREVIOUS_IMAGE"');
     expect(script).toContain('korenet.cloud/self-rollout-id');
     expect(script).toContain('"$CORRELATION_ID"');
     expect(script).toContain('restore_restart_marker');
@@ -77,6 +102,24 @@ describe('executor self-rollout Job', () => {
     expect(container.env).toContainEqual({
       name: 'CORRELATION_ID',
       value: '5cfe564e-404c-4a19-b73e-421d8fb91758',
+    });
+    expect(container.env).toContainEqual({
+      name: 'DEPLOY_LOCK',
+      value: 'runbook-executor-deploy-lock',
+    });
+    expect(spec.affinity).toEqual({
+      podAffinity: {
+        requiredDuringSchedulingIgnoredDuringExecution: [{
+          labelSelector: {
+            matchExpressions: [{
+              key: 'app',
+              operator: 'In',
+              values: ['mcp-runbook-executor'],
+            }],
+          },
+          topologyKey: 'kubernetes.io/hostname',
+        }],
+      },
     });
   });
 

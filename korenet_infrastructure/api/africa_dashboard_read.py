@@ -19,7 +19,7 @@ Why a dedicated GET-only router instead of the external allowlist loader:
 
 Every handler here is read-only: ``live_ok`` / ``live_health`` /
 ``live_readiness`` resolve against a forced read-only PostgreSQL session, return
-real canonical ``public.transactions`` counts, fail closed with
+real canonical ``dbo.transactions`` counts, fail closed with
 ``ProductionLiveError`` in production, and fabricate nothing. Handler bodies
 mirror the GET handlers of ``api/fastapi/africa_dashboard_endpoints.py`` exactly.
 """

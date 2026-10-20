@@ -1,0 +1,38 @@
+{
+  "certificateId": "SC-2FF863D90A4E0EE9",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "lick-dashboard",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/lick-dashboard:77.7.7-lick@sha256:61cd6a818e9c015d085cae6ffedce7cd0aec5da284819d9363857622f050e57b",
+      "korenetsacr.azurecr.io/lick-dashboard:77.7.7-lick@sha256:61cd6a818e9c015d085cae6ffedce7cd0aec5da284819d9363857622f050e57b"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:61cd6a818e9c015d085cae6ffedce7cd0aec5da284819d9363857622f050e57b",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

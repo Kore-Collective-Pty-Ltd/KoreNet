@@ -18,16 +18,28 @@ SERVICE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 
 # services/ siblings each own a top-level config.py / app.py. In a combined pytest
 # session the first suite to import wins, so purge and re-prepend before ours.
-for _name in ("app", "config", "eventbus", "fnb_client", "fnb_qa_client", "fnb_transport", "qa_calendar"):
+for _name in (
+    "app",
+    "config",
+    "eventbus",
+    "fnb_client",
+    "fnb_qa_client",
+    "fnb_transport",
+    "qa_calendar",
+):
     sys.modules.pop(_name, None)
 while SERVICE_DIR in sys.path:
     sys.path.remove(SERVICE_DIR)
 sys.path.insert(0, SERVICE_DIR)
 
 import app as edge_app  # noqa: E402
-from config import ISSUED_GATEWAY_HOST, FnbEdgeConfig, load_config  # noqa: E402
 from fnb_client import FnbClient, FnbUpstreamError  # noqa: E402
-from fnb_transport import FnbTransportError, materialise_client_certificate  # noqa: E402
+from fnb_transport import (  # noqa: E402
+    FnbTransportError,
+    materialise_client_certificate,
+)
+
+from config import ISSUED_GATEWAY_HOST, FnbEdgeConfig, load_config  # noqa: E402
 
 
 def _config(**overrides) -> FnbEdgeConfig:
@@ -58,7 +70,9 @@ def test_certificate_alone_satisfies_transport():
 def test_trusted_topology_requires_both_flag_and_ap_number():
     assert _config(trusted_topology=True).transport_configured is False
     assert _config(ap_number="AS65000").transport_configured is False
-    assert _config(trusted_topology=True, ap_number="AS65000").transport_configured is True
+    assert (
+        _config(trusted_topology=True, ap_number="AS65000").transport_configured is True
+    )
 
 
 def test_ready_requires_transport_and_oauth():
@@ -66,7 +80,9 @@ def test_ready_requires_transport_and_oauth():
     assert transport_only.ready is False
     assert transport_only.oauth_credentials_present is False
 
-    full = _config(transport_cert_pfx_base64="TUlJ", client_id="id", client_secret="sec")
+    full = _config(
+        transport_cert_pfx_base64="TUlJ", client_id="id", client_secret="sec"
+    )
     assert full.ready is True
     assert full.unmet_requirements() == []
 
@@ -87,7 +103,9 @@ class _ExplodingClient:
 
 
 def test_forward_refuses_without_transport_and_makes_no_call():
-    client = FnbClient(_config(client_id="id", client_secret="sec"), client=_ExplodingClient())
+    client = FnbClient(
+        _config(client_id="id", client_secret="sec"), client=_ExplodingClient()
+    )
     with pytest.raises(FnbTransportError):
         client.forward("POST", "payments/v1/transfer", correlation_id="c-1")
 
@@ -103,7 +121,9 @@ def test_forward_refuses_without_oauth_and_makes_no_call():
 # -- corrupt certificate must not downgrade to plain TLS -------------------
 def test_corrupt_base64_raises_rather_than_downgrading():
     with pytest.raises(FnbTransportError):
-        materialise_client_certificate(_config(transport_cert_pfx_base64="not-base64!!"))
+        materialise_client_certificate(
+            _config(transport_cert_pfx_base64="not-base64!!")
+        )
 
 
 def test_valid_base64_but_not_pkcs12_raises():
@@ -120,12 +140,13 @@ def test_health_is_up_even_when_unprovisioned():
     assert response.json()["status"] == "ok"
 
 
-def test_readyz_fails_closed_and_names_the_gaps():
+def test_readyz_reports_degraded_and_names_the_gaps():
     edge_app._config = _config()
     response = TestClient(edge_app.app).get("/readyz")
-    assert response.status_code == 503
+    assert response.status_code == 200
     body = response.json()
-    assert body["status"] == "not-ready"
+    assert body["status"] == "degraded"
+    assert body["degraded"] is True
     assert body["transportConfigured"] is False
     assert body["transportMode"] == "none"
     assert body["unmetRequirements"]
@@ -147,6 +168,8 @@ def test_proxy_refuses_with_503_and_marks_not_forwarded():
     # a refusal must never look like a settled transfer
     assert "transferId" not in body
     assert "status" not in body
+    # and it must signal the universal-settlement reroute path
+    assert body["reroute"]["via"] == "universal-settlement"
 
 
 def test_load_config_defaults_are_failclosed(monkeypatch):

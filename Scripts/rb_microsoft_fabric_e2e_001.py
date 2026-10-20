@@ -25,8 +25,8 @@ WORKSPACE_ID = "f57e12c3-9665-42da-8de8-e3b19bf3dd35"
 CAPACITY_ID = "b580ed50-b31f-4401-8ab6-a14510f65b4c"
 LAKEHOUSE_ID = "751692aa-538d-4d4d-83da-84c00e47f016"
 SQL_ENDPOINT_ID = "a7bccf30-9293-4fd4-a21f-346dbf1a1d97"
-LEDGER_POSTGRES_HOST = "korenetprog.postgres.database.azure.com"
-LEDGER_POSTGRES_DATABASE = "korenet_fabric"
+LEDGER_SQL_HOST = "korenet-sql-san-prod.database.windows.net"
+LEDGER_SQL_DATABASE = "KoreNetProd"
 NAMESPACE = "default"
 DEPLOYMENT = "microsoftfabric-integration"
 SERVICE = "microsoftfabric-integration"
@@ -232,7 +232,7 @@ def preflight_authority() -> None:
         ) from error
 
 
-def verify_postgres_ledger_secret() -> dict[str, Any]:
+def verify_sql_ledger_secret() -> dict[str, Any]:
     result = run(
         [
             "kubectl",
@@ -245,31 +245,33 @@ def verify_postgres_ledger_secret() -> dict[str, Any]:
             "json",
         ]
     )
-    secret = json.loads(require(result, "PostgreSQL ledger secret preflight"))
-    encoded = secret.get("data", {}).get("LEDGER_DB_CONNECTION_STRING")
+    secret = json.loads(require(result, "SQL ledger secret preflight"))
+    encoded = secret.get("data", {}).get("database-connection-string")
     if not isinstance(encoded, str) or not encoded:
-        raise RunbookError("LEDGER_DB_CONNECTION_STRING is required")
+        raise RunbookError("database-connection-string is required")
     try:
         connection_string = base64.b64decode(encoded, validate=True).decode("utf-8")
     except (ValueError, UnicodeDecodeError) as error:
-        raise RunbookError("LEDGER_DB_CONNECTION_STRING is malformed") from error
+        raise RunbookError("database-connection-string is malformed") from error
     properties = {
         key.strip().lower(): value.strip()
         for item in connection_string.split(";")
         if "=" in item
         for key, value in [item.split("=", 1)]
     }
-    host = properties.get("host") or properties.get("server")
+    raw_host = properties.get("host") or properties.get("server") or ""
+    # ADO/ODBC form: "tcp:server.database.windows.net,1433"
+    host = raw_host.lower().removeprefix("tcp:").split(",", 1)[0].strip()
     database = properties.get("database") or properties.get("initial catalog")
-    if host != LEDGER_POSTGRES_HOST or database != LEDGER_POSTGRES_DATABASE:
+    if host != LEDGER_SQL_HOST or database != LEDGER_SQL_DATABASE:
         raise RunbookError(
-            "PostgreSQL ledger secret must target the approved Azure PostgreSQL database"
+            "SQL ledger secret must target the approved Azure SQL database"
         )
     return {
-        "provider": "AzurePostgreSQL",
+        "provider": "AzureSQL",
         "server": host,
         "database": database,
-        "secretKey": "LEDGER_DB_CONNECTION_STRING",
+        "secretKey": "database-connection-string",
     }
 
 
@@ -423,8 +425,8 @@ def main() -> int:
             "capacityId": CAPACITY_ID,
             "image": image,
             "workspaceRole": "Viewer",
-            "ledgerServer": LEDGER_POSTGRES_HOST,
-            "ledgerDatabase": LEDGER_POSTGRES_DATABASE,
+            "ledgerServer": LEDGER_SQL_HOST,
+            "ledgerDatabase": LEDGER_SQL_DATABASE,
             "ledgerAccess": "secret-backed read-only reconciliation",
         }
         if parameters.get("execute") is not True:
@@ -438,7 +440,7 @@ def main() -> int:
             return 0
 
         preflight_authority()
-        ledger_database_evidence = verify_postgres_ledger_secret()
+        ledger_database_evidence = verify_sql_ledger_secret()
         arm_deploy(root, what_if=True)
         deployment = arm_deploy(root, what_if=False)
         outputs = deployment["properties"]["outputs"]

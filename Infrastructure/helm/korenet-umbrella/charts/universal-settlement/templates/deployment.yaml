@@ -113,16 +113,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__GenesisDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
+                  key: ConnectionStrings__GenesisDb
+            - name: GENESIS_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: ConnectionStrings__GenesisDb
+            - name: ConnectionStrings__KoreNetDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
             - name: ENCRYPTION_KEY
               valueFrom:
                 secretKeyRef:
@@ -148,6 +158,20 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            - name: SwiftGpi__ApiKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: swift-gpi-api-key
+                  optional: true
+            - name: SwiftGpi__ApiSecret
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: swift-gpi-api-secret
+                  optional: true
+            - name: SwiftGpi__ApiUrl
+              value: "https://api.swift.com/swift-apitracker-frontend/v1"
           volumeMounts:
             - name: krpt-config
               mountPath: /config/krpt

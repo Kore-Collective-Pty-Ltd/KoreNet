@@ -1,0 +1,14 @@
+{
+  "name": "eternal-dragon-kingdom",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/eternal-dragon-kingdom.agent.md",
+  "manifestPath": "k8s/eternal-dragon",
+  "hasK8s": true,
+  "manifestSha256": "cbe927d5903f41af48a35895077f213ac1a722f18bcf04b29239f10c77ad209e",
+  "imageRef": [
+    "korenetsacr.azurecr.io/eternal-dragon:77.7.40"
+  ],
+  "imageDigest": "sha256:792809d3a23c541b2e8d981f9e208dede167d3d43acc6159c01790138a80c1a7",
+  "verdict": "WAVE-READY",
+  "notes": "Single-file dir: Deployment/Service/SA eternal-dragon in ns kore-continuity is the workload for this agent; digest resolved via az acr repository show-manifests (tag 77.7.40)."
+}

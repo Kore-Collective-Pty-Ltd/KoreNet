@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-BBE6A0686222C5D9",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "fabric-data",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/fabric-data:7.7.7-dc10@sha256:a819f76e01bdcc9eb5ef2309cc75538255fc7ea0e6a31064ab95cf930fc30622"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:a819f76e01bdcc9eb5ef2309cc75538255fc7ea0e6a31064ab95cf930fc30622",
+    "replicasDesired": 0,
+    "replicasReady": 0,
+    "labels": {
+      "app.kubernetes.io/instance": "fabric-data",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "fabric-data",
+      "app.kubernetes.io/version": "7.7.7"
+    }
+  },
+  "verdict": "PARKED",
+  "findings": [
+    "replicas=0 (scaled down)"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

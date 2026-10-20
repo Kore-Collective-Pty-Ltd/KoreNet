@@ -22,4 +22,3 @@
 ## International Banks
 - **Emirates Payments:** 3 (5M, 10M, 9B USD)
 - **Wise Payments:** 4 payments
-

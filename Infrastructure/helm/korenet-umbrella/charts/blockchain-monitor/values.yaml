@@ -300,6 +300,16 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__Redis
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
+  - name: Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: koreconfigsa
+        key: REDIS_CONNECTION_STRING
 healthCheck:
   liveness:
     path: /health/live

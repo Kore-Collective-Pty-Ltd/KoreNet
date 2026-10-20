@@ -1,0 +1,23 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# PayShap instant EFT — Bryan Wayne Maiden Standard Bank — R50 traceability test
+# PayShap is 24/7; placed at Investec as an instruction from nostro 50023258486
+# Reaches SBZA even though the Std Bank connector lacks creds — PayShap goes
+# bank-to-bank, not via our connector. Purpose: exercise the GPI evidence chain
+# end-to-end on a small live leg.
+
+runbookId: RB-PAYSHAP-STDBANK-BWMAIDEN-50-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYSHAP-STDBANK-BWMAIDEN-50-001"
+
+payment:
+  amount: "50"
+  currency: ZAR
+  rail: PAYSHAP
+  reference: "KORENET-DIST-PAYSHAP-50-BWM-SBZA"
+  sourceVault: kcsa_vault
+  sourceBank: "Citibank N.A. (nostro held at Investec)"
+  sourceBic: CITIUS33              # account owner — instruction channel is Citi
+  sourceHeldAtBic: IVESZAJJ       # account venue — Investec holds the account
+  sourceAccount: "50023258486"
+
+beneficiary:
+  beneficiaryId: BEN-SBZA-10277185279   # BW Maiden Std Bank Signature 10277185279

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Production Force Credit Operations for KoreNet
 Execute real force credit operations for Barclays 200M USD and Bank of China 100M USD

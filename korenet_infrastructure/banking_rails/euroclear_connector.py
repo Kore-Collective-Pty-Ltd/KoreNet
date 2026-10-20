@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Euroclear Connector — International Central Securities Depository (ICSD)
 
 Implements connectivity to Euroclear Bank (Brussels):
@@ -25,6 +25,7 @@ import hmac
 import json
 import logging
 import os
+import time
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -46,6 +47,27 @@ VERSION = "7.7.7"
 KILL_SWITCH_CODE = "EUROCLEAR-KILL-OVERRIDE-OMEGA"
 
 EUROCLEAR_BIC = "MGTCBEBEECL"
+
+# Rejection-event throttle. The orchestrator cycle builds a fresh
+# RailDispatcher (and thus a fresh connector) every few minutes, so the
+# state must live on the class, not the instance. First rejection emits
+# immediately; repeat rejections of the same signature are suppressed and
+# counted until the heartbeat interval elapses (default 1h, override via
+# EUROCLEAR_ERROR_HEARTBEAT_SECONDS). Fail-closed behaviour is unchanged —
+# connect() still returns False on every attempt.
+_REJECT_EMIT_HEARTBEAT_SECONDS = float(
+    os.environ.get("EUROCLEAR_ERROR_HEARTBEAT_SECONDS", "3600")
+)
+
+# Unprovisioned-status heartbeat. When NO Euroclear configuration exists at all
+# the rail is intentionally unprovisioned (instruments are registered in the
+# KoreNet registry but direct Open API connectivity was never onboarded), so
+# connect() must not attempt authentication and must not emit a HIGH error.
+# Instead it emits a heartbeat-throttled informational status so the blocked
+# state stays visible. Partial configuration is still a fail-closed error.
+_UNPROVISIONED_EMIT_HEARTBEAT_SECONDS = float(
+    os.environ.get("EUROCLEAR_STATUS_HEARTBEAT_SECONDS", "3600")
+)
 
 
 def rail_request_id(value: str) -> str:
@@ -71,6 +93,20 @@ except ImportError as _eb_import_err:
 
 
 class EuroclearConnector(BankingRailConnector):
+    # class-level so throttle state survives the fresh connector instance the
+    # orchestrator cycle creates each run
+    _reject_emit_state: Dict[str, Any] = {
+        "sig": None,
+        "last_emit": 0.0,
+        "suppressed": 0,
+    }
+    # class-level for the same reason as _reject_emit_state: survives the
+    # fresh connector instance the orchestrator cycle creates each run
+    _unprovisioned_emit_state: Dict[str, Any] = {
+        "last_emit": 0.0,
+        "suppressed": 0,
+    }
+
     """
     Euroclear Bank ICSD settlement connector.
 
@@ -101,6 +137,56 @@ class EuroclearConnector(BankingRailConnector):
         self._api_base = os.environ.get("EUROCLEAR_API_BASE", "").rstrip("/")
         self._client_cert_path = os.environ.get("EUROCLEAR_CLIENT_CERT_PATH", "")
         self._client_key_path = os.environ.get("EUROCLEAR_CLIENT_KEY_PATH", "")
+
+    def _is_unprovisioned(self) -> bool:
+        """True only when ZERO Euroclear configuration exists.
+
+        All six values empty means the rail was never onboarded — an
+        intentional state, not an outage. Any partial configuration is a
+        misconfiguration and must still fail closed with an error.
+        """
+        return not any(
+            str(v).strip()
+            for v in (
+                self._client_id,
+                self._client_secret,
+                self._auth_url,
+                self._api_base,
+                self._client_cert_path,
+                self._client_key_path,
+            )
+        )
+
+    def _emit_unprovisioned(self) -> None:
+        state = EuroclearConnector._unprovisioned_emit_state
+        now = time.monotonic()
+        if (now - state["last_emit"]) < _UNPROVISIONED_EMIT_HEARTBEAT_SECONDS:
+            state["suppressed"] += 1
+            return
+        suppressed = state["suppressed"]
+        state["suppressed"] = 0
+        state["last_emit"] = now
+        _eb_publish(
+            "korenet-infrastructure-events",
+            {
+                "eventType": "EUROCLEAR_RAIL_UNPROVISIONED",
+                "correlationId": rail_request_id("euroclear.unprovisioned"),
+                "causationId": "euroclear.connect",
+                "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                "severity": "WARNING",
+                "source": "euroclear-connector",
+                "bic": EUROCLEAR_BIC,
+                "connectivityStatus": "UNPROVISIONED",
+                "detail": (
+                    "No EUROCLEAR_* connectivity configured — instruments are "
+                    "registered in the KoreNet registry but direct Euroclear "
+                    "Open API access was never provisioned. Rail fail-closed "
+                    "until credentials are supplied; settlement continues via "
+                    "custodian/SWIFT path."
+                ),
+                "suppressedCount": suppressed,
+            },
+        )
 
     @staticmethod
     def _require_https(name: str, value: str) -> str:
@@ -362,6 +448,16 @@ class EuroclearConnector(BankingRailConnector):
                 credentials["euroclear_client_key_path"]
             ).strip()
 
+        if self._is_unprovisioned():
+            self._connected = False
+            self._connectivity_status = "UNPROVISIONED"
+            logger.info(
+                "Euroclear rail unprovisioned — skipping auth attempt "
+                "(instruments registered, connectivity pending)"
+            )
+            self._emit_unprovisioned()
+            return False
+
         try:
             self._authenticate()
             self._connected = True
@@ -382,18 +478,32 @@ class EuroclearConnector(BankingRailConnector):
             self._connected = False
             self._connectivity_status = "BLOCKED_AUTH_OR_TRANSPORT"
             logger.error("Euroclear connection refused: %s", exc)
-            _eb_publish(
-                "korenet-infrastructure-errors",
-                {
-                    "eventType": "EUROCLEAR_CONNECTION_REJECTED",
-                    "correlationId": rail_request_id(str(exc)),
-                    "causationId": "euroclear.connect",
-                    "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                    "severity": "HIGH",
-                    "source": "euroclear-connector",
-                    "error": str(exc),
-                },
-            )
+            state = EuroclearConnector._reject_emit_state
+            sig = rail_request_id(str(exc))
+            now = time.monotonic()
+            if (
+                state["sig"] != sig
+                or (now - state["last_emit"]) >= _REJECT_EMIT_HEARTBEAT_SECONDS
+            ):
+                state["sig"] = sig
+                state["last_emit"] = now
+                suppressed = state["suppressed"]
+                state["suppressed"] = 0
+                _eb_publish(
+                    "korenet-infrastructure-errors",
+                    {
+                        "eventType": "EUROCLEAR_CONNECTION_REJECTED",
+                        "correlationId": sig,
+                        "causationId": "euroclear.connect",
+                        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+                        "severity": "HIGH",
+                        "source": "euroclear-connector",
+                        "error": str(exc),
+                        "suppressedCount": suppressed,
+                    },
+                )
+            else:
+                state["suppressed"] += 1
             return False
 
     def initiate_payment(self, request: PaymentRequest) -> PaymentResponse:

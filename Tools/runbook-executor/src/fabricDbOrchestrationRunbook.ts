@@ -1,10 +1,10 @@
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient } from './sqlFacade';
 import { z } from 'zod';
 import { ledgerFreezePoolConfig } from './ledgerFreezePersistence';
 
 export const FABRIC_DB_ORCHESTRATION_ID = 'RB-FABRICDB-ORCHESTRATION-001';
-const host = 'korenetprog.postgres.database.azure.com';
-const database = 'korenet_fabric';
+const host = 'korenet-sql-san-prod.database.windows.net';
+const database = 'KoreNetProd';
 export const fabricDbOrchestrationSchema = z.object({
   tenantId: z.string().uuid(),
   mode: z.enum(['plan', 'verify']).default('plan'),
@@ -60,9 +60,9 @@ export async function dispatchFabricDbOrchestrationRunbook(
   });
   try {
     const config = ledgerFreezePoolConfig({ ...dependencies.env,
-      LEDGER_FREEZE_PG_HOST: host, LEDGER_FREEZE_PG_DATABASE: database });
-    if (!config.ssl || typeof config.ssl !== 'object' || config.ssl.rejectUnauthorized !== true)
-      throw new Error('Certificate-validated PostgreSQL TLS required');
+      LEDGER_FREEZE_SQL_SERVER: host, LEDGER_FREEZE_SQL_DATABASE: database });
+    if (config.options?.encrypt !== true || config.options?.trustServerCertificate !== false)
+      throw new Error('Certificate-validated Azure SQL TLS required');
     pool = new Pool({ ...config, max: 1, connectionTimeoutMillis: 15000,
       query_timeout: 20000, application_name: 'fabricdb-orchestration-readonly' });
     let poolFailed = false;
@@ -70,29 +70,32 @@ export async function dispatchFabricDbOrchestrationRunbook(
     client = await pool.connect();
     await client.query('BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
     began = true;
-    await client.query("SET LOCAL statement_timeout = '15s'");
-    await client.query("SET LOCAL lock_timeout = '5s'");
-    const identity = await client.query(`SELECT current_database() AS database,
-      current_setting('azure.server_name',true) AS server,
-      current_setting('transaction_read_only') AS read_only,
-      (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
+    const identity = await client.query(`SELECT DB_NAME() AS database,
+      CONVERT(nvarchar(256), SERVERPROPERTY('ServerName')) AS server,
+      (SELECT transaction_isolation_level FROM sys.dm_exec_sessions
+        WHERE session_id = @@SPID) AS isolation_level,
+      (SELECT CONVERT(bit, CASE WHEN encrypt_option = 'TRUE' THEN 1 ELSE 0 END)
+       FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
     const target = identity.rows[0];
-    if (target?.database !== database || target?.server !== 'korenetprog'
-      || target?.read_only !== 'on' || target?.tls !== true)
+    if (target?.database !== database || target?.server !== 'korenet-sql-san-prod'
+      || target?.isolation_level !== 3 || target?.tls !== true)
       throw new Error('FabricDb database identity or read-only posture mismatch');
-    const tables = await client.query(`SELECT to_regclass('public."__EFMigrationsHistory"')::text AS history,
-      to_regnamespace('ledger_freeze') IS NOT NULL AS freeze_schema_present,
-      to_regclass('ledger_freeze.migration_receipts') IS NOT NULL AS freeze_receipt_table_present`);
+    const tables = await client.query(`SELECT CASE WHEN OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NOT NULL
+        THEN N'dbo.__EFMigrationsHistory' ELSE NULL END AS history,
+      CONVERT(bit, CASE WHEN SCHEMA_ID(N'ledger_freeze') IS NOT NULL THEN 1 ELSE 0 END) AS freeze_schema_present,
+      CONVERT(bit, CASE WHEN OBJECT_ID(N'ledger_freeze.migration_receipts', N'U') IS NOT NULL THEN 1 ELSE 0 END)
+        AS freeze_receipt_table_present`);
     if (tables.rows.length !== 1) throw new Error('Schema observation missing');
     const observed = tables.rows[0];
     const history = observed.history ? await client.query(
-      'SELECT "MigrationId" FROM public."__EFMigrationsHistory" WHERE "MigrationId" = ANY($1::text[])',
-      [request.requiredMigrationIds]) : { rows: [] };
+      `SELECT MigrationId FROM dbo.__EFMigrationsHistory
+       WHERE MigrationId IN (SELECT value FROM STRING_SPLIT(@p1, ','))`,
+      [request.requiredMigrationIds.join(',')]) : { rows: [] };
     const applied = new Set(history.rows.map(row => row.MigrationId));
     const missing = request.requiredMigrationIds.filter(id => !applied.has(id));
     await client.query('ROLLBACK');
     began = false;
-    if (poolFailed) throw new Error('PostgreSQL pool failed during verification');
+    if (poolFailed) throw new Error('Azure SQL pool failed during verification');
     const verified = missing.length === 0;
     if (!verified) await dependencies.reportFailure(failure());
     return {

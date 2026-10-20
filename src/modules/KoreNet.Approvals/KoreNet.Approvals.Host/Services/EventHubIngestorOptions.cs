@@ -66,4 +66,15 @@ public sealed class EventHubIngestorOptions
 
     /// <summary>Number of events buffered before a checkpoint is written.</summary>
     public int CheckpointBatchSize { get; set; } = 20;
+
+    /// <summary>
+    /// How long a processor holds partition ownership before it must renew.
+    /// Must comfortably exceed the slowest observed load-balancing cycle —
+    /// observed ~103s cycles against the default ~90s ownership interval caused
+    /// repeated ownership churn warnings. Default 5 minutes.
+    /// </summary>
+    public TimeSpan PartitionOwnershipExpiration { get; set; } = TimeSpan.FromMinutes(5);
+
+    /// <summary>Cadence of the load-balancing cycle. Default 30 seconds.</summary>
+    public TimeSpan LoadBalancingUpdateInterval { get; set; } = TimeSpan.FromSeconds(30);
 }

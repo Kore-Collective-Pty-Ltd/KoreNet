@@ -1,0 +1,12 @@
+{
+  "name": "patch",
+  "kind": "module",
+  "registerPath": "patch",
+  "manifestPath": "patch/korenet/k8s",
+  "hasK8s": true,
+  "manifestSha256": "c0ffe03e89ec0a7b8c67954a1bbaf2a03b3fb02b260e191faf5e13a282c97780",
+  "imageRef": ["korenet:latest"],
+  "imageDigest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+  "verdict": "WAVE-READY",
+  "notes": "Authored manifests deploy 'korenet-ops' self-healing controller (Deployment+RBAC); image korenet:latest has no :latest tag in korenetsacr — digest is for repo's only manifest (tags 7.7.7/77.7.7)."
+}

@@ -57,4 +57,3 @@ spec:
             initialDelaySeconds: 5
 
             periodSeconds: 10
-

@@ -307,7 +307,7 @@ def test_verification_suite_and_omegafinal_cover_requested_reports() -> None:
     bob_source = (REPO / "Tools" / "mcp-bob-server" / "src" / "index.ts").read_text(
         encoding="utf-8"
     )
-    runner = (REPO / "scripts" / "Invoke-KoreNetVerificationSuite.ps1").read_text(
+    runner = (REPO / "Scripts" / "Invoke-KoreNetVerificationSuite.ps1").read_text(
         encoding="utf-8"
     )
     omegafinal = (AGENT_ROOT / "autonomous-operator.agent.md").read_text(

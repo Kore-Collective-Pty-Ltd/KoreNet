@@ -1,0 +1,20 @@
+{
+  "name": "KoreNet.JPM.Totality",
+  "kind": "module",
+  "registerPath": "KoreNet.JPM.Totality",
+  "manifestPath": "KoreNet.JPM.Totality/helm",
+  "hasK8s": true,
+  "manifestSha256": "2a820423bfca9aee0e085a0bfd04194e7fb85ded2951dcef20f5da4399863528",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet/kore-jpm-callback-unifier:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-gateway-v2:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-ledger-oracle:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-liquidity-turbine:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-regulator-hologram:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-simulator-multiverse:7.7.7.7.7",
+    "korenetsacr.azurecr.io/korenet/kore-jpm-visibility-godmode:7.7.7.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "WAVE-READY",
+  "notes": "Multi-service bundle: 7 authored kore-jpm-* helm charts hashed (56 files incl _helpers.tpl); same-named umbrella charts differ (in-path wins); opt-in SecretProviderClass at Infrastructure/keyvault/ not in set; az digest lookup timed out."
+}

@@ -81,7 +81,7 @@ const PNR_PREFLIGHT_URL = process.env['PNR_PREFLIGHT_URL'];
 const PNR_PREFLIGHT_DISABLED = process.env['PNR_PREFLIGHT_DISABLED'] === 'true';
 const PNR_PREFLIGHT_TOKEN = process.env['PNR_PREFLIGHT_TOKEN'];
 const KORENET_API_BASE_URL = process.env['KORENET_API_BASE_URL'];
-const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? (KORENET_API_BASE_URL ? `${KORENET_API_BASE_URL}/.default` : '');
+const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'] ?? '';
 const MAD_Z = Number(process.env['KORE_ORACLE_MAD_Z'] ?? '3.5');
 const MAX_STALENESS_S = Number(process.env['KORE_ORACLE_MAX_STALENESS_S'] ?? '60');
 const MIN_SAMPLES = Number(process.env['KORE_ORACLE_MIN_SAMPLES'] ?? '3');
@@ -94,6 +94,7 @@ for (const [name, value] of [
   ['KORE_ORACLE_ENDPOINT', KORE_ORACLE_ENDPOINT],
   ['KORE_LICK_HMAC_KEY', KORE_LICK_HMAC_KEY],
   ['KORENET_API_BASE_URL', KORENET_API_BASE_URL],
+  ['KORENET_API_SCOPE', KORENET_API_SCOPE],
 ]) {
   if (!value) {
     log('startup', 'CRITICAL', `${name} env var is required (fail-closed)`);

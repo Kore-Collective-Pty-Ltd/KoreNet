@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  labels:
+    app.kubernetes.io/managed-by: Helm
+  name: omnibridge
+  namespace: korenet
+spec:
+  externalName: omnibridge.default.svc.cluster.local
+  sessionAffinity: None
+  type: ExternalName

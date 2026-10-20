@@ -40,9 +40,9 @@ __all__ = [
 SOURCE = "koreone-chip"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _AID = re.compile(r"^[0-9A-F]{10,32}$")
-_CHIP_ID = re.compile(r"^KORE-CHIP-[0-9A-F]{16}$")
+_CHIP_ID = re.compile(r"^(?:KORE-)?CHIP-[0-9A-F]{16}$")
 _KORE_ID = re.compile(r"^KORE-ID-[0-9A-Z]{12}$")
-_CARD_ID = re.compile(r"^KORE-CRD-[0-9A-Za-z]{4,24}$")
+_CARD_ID = re.compile(r"^(?:KORE-)?CRD-[0-9A-Za-z]{4,24}$")
 _EID = re.compile(r"^[0-9]{32}$")
 _ISO3 = re.compile(r"^[A-Z]{3}$")
 
@@ -85,7 +85,7 @@ class AppletType(str, enum.Enum):
 
 
 def new_chip_id() -> str:
-    return f"KORE-CHIP-{secrets.token_hex(8).upper()}"
+    return f"CHIP-{secrets.token_hex(8).upper()}"
 
 
 # --------------------------------------------------------------------------- applet validation
@@ -109,7 +109,7 @@ def _opt_sha256(v: Any, name: str) -> Optional[str]:
 
 def _validate_payment(d: Mapping[str, Any]) -> Dict[str, Any]:
     card_id = str(d.get("cardId", "")).strip()
-    _require(bool(_CARD_ID.match(card_id)), "payment.cardId must match KORE-CRD-<4-24 alnum>")
+    _require(bool(_CARD_ID.match(card_id)), "payment.cardId must match CRD-<4-24 alnum> (legacy KORE-CRD- accepted)")
     scheme = str(d.get("scheme", "")).strip()
     _require(scheme in ("KOREONE-BLACK-VIRTUAL", "KOREONE-BLACK-PHYSICAL", "KOREONE-CLASSIC"),
              "payment.scheme invalid")
@@ -521,7 +521,7 @@ class Chip:
         if identity_hash:
             ih = _sha256(identity_hash, "identityHash")
         agg_id = aggregate_id or new_chip_id()
-        _require(bool(_CHIP_ID.match(agg_id)), "chipId must match KORE-CHIP-<16 hex upper>")
+        _require(bool(_CHIP_ID.match(agg_id)), "chipId must match CHIP-<16 hex upper> (legacy KORE-CHIP- accepted)")
         evt = ChipProvisioned(
             aggregate_id=agg_id, correlation_id=correlation_id, eid=str(eid).strip(),
             serial_number=str(serial_number)[:64], manufacturer=str(manufacturer)[:64],

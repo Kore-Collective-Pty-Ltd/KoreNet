@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreOracle — Sovereign Data Oracle Layer
 
 Provides authoritative sovereign data feeds:

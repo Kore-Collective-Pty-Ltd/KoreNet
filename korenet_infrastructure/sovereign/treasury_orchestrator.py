@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Treasury Orchestrator — Sovereign Treasury Position Management
 
 Manages KoreNet's sovereign treasury positions:

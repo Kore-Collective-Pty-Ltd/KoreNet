@@ -6,6 +6,7 @@ using KoreNet.SAPaymentVisibility.Module.Configuration;
 using KoreNet.SAPaymentVisibility.Module.Data;
 using KoreNet.SAPaymentVisibility.Module.Services;
 using KoreNet.SAPaymentVisibility.Module.Telemetry;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,10 +25,10 @@ if (string.IsNullOrEmpty(connectionString))
 
 builder.Services.AddDbContext<SAPaymentVisibilityDbContext>(options =>
     options
-        .UseNpgsql(connectionString, npgsql =>
+        .UseKoreDb(connectionString, builder.Configuration, sqlserver: sql =>
         {
-            npgsql.EnableRetryOnFailure(3);
-            npgsql.CommandTimeout(30);
+            sql.EnableRetryOnFailure(3);
+            sql.CommandTimeout(30);
         })
         .AddInterceptors(new UpdatedAtInterceptor()));
 

@@ -13,6 +13,7 @@ using FX.Module.Services;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services
@@ -57,11 +58,10 @@ builder.Services.AddCommonFabric(builder.Configuration);
 // FX persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var fxConnectionString = builder.Configuration.GetConnectionString("FXDb")
     ?? Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_fx;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<FXDbContext>(options =>
-    options.UseNpgsql(fxConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
+    options.UseKoreDb(fxConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx")));
 
 // FX service routes its money-movement (conversion execution) through Fabric — module isolation.
 builder.Services.AddScoped<IFXService, FXService>();

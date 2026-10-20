@@ -12,11 +12,9 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
       - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
       - AZURE_REDIS_CONNECTION_STRING=${AZURE_REDIS_CONNECTION_STRING}
-    depends_on:
-      - postgresql
     networks:
       - korenet-network
 
@@ -29,9 +27,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
     networks:
       - korenet-network
 
@@ -44,9 +40,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
     networks:
       - korenet-network
 
@@ -59,9 +53,7 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
-    depends_on:
-      - postgresql
+      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
     networks:
       - korenet-network
 
@@ -74,8 +66,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
     networks:
       - korenet-network
 
@@ -88,8 +78,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
     networks:
       - korenet-network
 
@@ -102,8 +90,6 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-    depends_on:
-      - postgresql
     networks:
       - korenet-network
 
@@ -116,25 +102,11 @@ services:
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - BLOCKCHAIN_MODE=PRODUCTION
-      - ConnectionStrings__FabricDb=Host=korenetprog.postgres.database.azure.com;Database=korenet_fabric;Username=bryanadmin;Password=${POSTGRES_PASSWORD};SSL Mode=Require;Trust Server Certificate=true
+      - ConnectionStrings__FabricDb=${SQL_CONNECTION_STRING}
       - AZURE_SERVICEBUS_CONNECTION_STRING=${AZURE_SERVICEBUS_CONNECTION_STRING}
-    depends_on:
-      - postgresql
     networks:
       - korenet-network
 
-  postgresql:
-    image: postgres:16-alpine
-    environment:
-      - POSTGRES_USER=bryanadmin
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - POSTGRES_DB=korenet_fabric
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgresql_data:/var/lib/postgresql/data
-    networks:
-      - korenet-network
 
   ethereum-node:
     image: ethereum/client-go:7.7.7
@@ -197,7 +169,7 @@ services:
       - BITCOIN_NODE_PORT=8332
       - BITCOIN_RPC_USER=${BITCOIN_RPC_USER:-bitcoin}
       - BITCOIN_RPC_PASSWORD=${BITCOIN_RPC_PASSWORD:-bitcoin123}
-      - DATABASE_URL=postgresql://bryanadmin:${POSTGRES_PASSWORD}@korenetprog.postgres.database.azure.com:5432/korenet
+      - DATABASE_URL=${SQL_CONNECTION_STRING}
       - JWT_SECRET=${JWT_SECRET:-korenet-bitcoin-service-secret}
       - ALLOWED_ORIGINS=http://localhost:3000,https://api.korenet.cloud/api
       - RATE_LIMIT_MAX=1000
@@ -207,9 +179,6 @@ services:
     networks:
       - korenet-network
 
-volumes:
-  postgresql_data:
-  bitcoin_data:
 networks:
   korenet-network:
     driver: bridge

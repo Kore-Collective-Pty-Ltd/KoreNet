@@ -18,17 +18,20 @@ namespace KoreNet.API.Controllers
         private readonly IBankDocumentationService _bankDocService;
         private readonly FabricDbContext _fabricDb;
         private readonly ILogger<SwiftDocumentationController> _logger;
+        private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
 
         public SwiftDocumentationController(
             ISwiftMessageService swiftService,
             IBankDocumentationService bankDocService,
             FabricDbContext fabricDb,
-            ILogger<SwiftDocumentationController> logger)
+            ILogger<SwiftDocumentationController> logger,
+            global::Common.Fabric.Services.IKoreIdService koreIdService)
         {
             _swiftService = swiftService;
             _bankDocService = bankDocService;
             _fabricDb = fabricDb;
             _logger = logger;
+            _koreIdService = koreIdService;
         }
 
         private static bool UpstreamSucceeded(object? result)
@@ -109,7 +112,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     status_code = 200,
                     documentType = "MT103_CONFIRMATION",
-                    documentId = $"KORE-DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
+                    documentId = _koreIdService.GenerateSpecialKoreId("DOC", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}"),
                     uetr,
                     transactionId = txnRef,
                     koreId,
@@ -216,7 +219,7 @@ namespace KoreNet.API.Controllers
                     success = true,
                     status_code = 200,
                     documentType = "MT910_CREDIT_NOTIFICATION",
-                    documentId = $"KORE-DOC-{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}",
+                    documentId = _koreIdService.GenerateSpecialKoreId("DOC", $"{DateTime.UtcNow:yyyyMMddHHmmss}-{uetr[..Math.Min(6, uetr.Length)].ToUpper()}"),
                     uetr,
                     transactionId = transactionId ?? uetr,
                     koreId,

@@ -1,6 +1,7 @@
 using Fabric.Data.Data;
 using KoreNet.API.Services.CorePlatform;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 
 static bool IsMissingOrPlaceholder(string? value)
 {
@@ -34,12 +35,13 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
 var fabricDbConnectionString = GetFirstReal(
     builder.Configuration.GetConnectionString("FabricDb"),
     builder.Configuration.GetConnectionString("KoreNetDb"),
+    KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb"),
     builder.Configuration["PostgreSQL:ConnectionString"],
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
     Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 
@@ -54,7 +56,7 @@ builder.Services.AddControllers();
 builder.Services.AddAuthorization();
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(fabricDbConnectionString));
+    options.UseKoreDb(fabricDbConnectionString, builder.Configuration));
 
 builder.Services.AddScoped<ICredentialLifecycleService, CredentialLifecycleService>();
 

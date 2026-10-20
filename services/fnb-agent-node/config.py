@@ -14,17 +14,32 @@ from __future__ import annotations
 
 import hashlib
 import os
+import re
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 SCHEMA_VERSION = "1.0.0"
 PROTOCOL_VERSION = "korenet.bank-rail/1"
 
-# Bank identity is FNB's, not ours to mint. FIRNZAJJ is FirstRand Bank Limited's
-# registered BIC; it is a public identifier, not a credential.
-BANK_ID = "FNB"
-BANK_NAME = "First National Bank (FirstRand Bank Limited)"
-BANK_SWIFT = "FIRNZAJJ"
+# Bank identity is the bank's, not ours to mint. FIRNZAJJ is FirstRand Bank
+# Limited's registered BIC; it is a public identifier, not a credential.
+# The worker is bank-parameterized: KORENET_BANK_ID/BANK_ID, KORENET_BANK_NAME
+# and KORENET_BANK_BIC select the rail this instance serves. Defaults keep the
+# module's original FNB identity so existing deployments are unaffected.
+BANK_ID = (
+    os.environ.get("KORENET_BANK_ID") or os.environ.get("BANK_ID") or "FNB"
+).strip().upper()
+BANK_NAME = (
+    os.environ.get("KORENET_BANK_NAME")
+    or os.environ.get("BANK_NAME")
+    or ("First National Bank (FirstRand Bank Limited)" if BANK_ID == "FNB" else BANK_ID)
+)
+BANK_SWIFT = (
+    os.environ.get("KORENET_BANK_BIC")
+    or os.environ.get("BANK_SWIFT")
+    or os.environ.get("BANK_BIC")
+    or ("FIRNZAJJ" if BANK_ID == "FNB" else "")
+)
 
 # Single-tenant: the KoreNet Entra tenant. Declared in
 # config/fleet/quantum-sovereign-mesh-topology.option3.yaml (fleet.posture.identity).
@@ -33,9 +48,28 @@ KORENET_TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
 _VALID_ENVIRONMENTS = ("production", "qa", "development")
 
 
+def _bank_prefix() -> str:
+    """Bank-scoped env prefix derived from the configured bank identity."""
+    return re.sub(r"[^A-Z0-9]", "_", BANK_ID.upper())
+
+
 def _env(*names: str, default: str = "") -> str:
-    """First non-empty value across accepted aliases."""
+    """First non-empty value across accepted aliases.
+
+    Every requested ``FNB_*`` name is also tried as ``{BANK}_*`` (bank-specific,
+    e.g. ``ABSA_SERVICE_BUS_SUBSCRIPTION``) and ``BANK_*`` (generic), in that
+    order. The literal name remains the final fallback so existing FNB
+    deployments keep working unchanged.
+    """
+    prefix = _bank_prefix()
+    expanded: List[str] = []
     for name in names:
+        if name.startswith("FNB_"):
+            rest = name[len("FNB_"):]
+            expanded.append(f"{prefix}_{rest}")
+            expanded.append(f"BANK_{rest}")
+        expanded.append(name)
+    for name in expanded:
         value = os.environ.get(name, "").strip()
         if value:
             return value
@@ -161,6 +195,31 @@ class FnbNodeConfig:
     production_enabled: bool
     vault_permissions: List[str] = field(default_factory=list)
 
+    # -- inbound confirmation forwarding ------------------------------------
+    # Accepted ledger events are additionally forwarded to the
+    # inward-confirmation-ingestor (BANK_API statement path) so the
+    # confirmation/payment-matching layer sees them. Optional: when the URL or
+    # the HMAC secret is absent the forward is skipped and reported, never
+    # silently attempted unsigned.
+    inward_confirmation_url: Optional[str] = None
+    ici_webhook_secret: Optional[str] = None
+
+    # -- RTN (rail termination node) evidence forwarding --------------------
+    # This node IS the RTN for the FNB rail. Accepted ledger observations are
+    # classified and emitted to universal-settlement's settlement-callback
+    # surface as typed evidence envelopes (RTN_CREDIT_EVIDENCE etc.) so the
+    # settlement leg can converge on bank-side truth. Optional by config, on by
+    # default posture: when disabled or unclassified, the observation is still
+    # stored and forwarded — evidence is never fabricated.
+    universal_settlement_url: Optional[str] = None
+    rtn_evidence_path: str = "/api/settlement/callback/rtn"
+    rtn_callback_enabled: bool = True
+    rtn_callback_token: Optional[str] = None
+    # Emits RTN_EARLY_ACK envelopes on accepted-for-settlement statuses so the
+    # escrow oracle can release before posting evidence arrives. Distinct from
+    # CREDIT_EVIDENCE — early ACK is not settlement finality.
+    rtn_early_ack_enabled: bool = True
+
     # ---------------------------------------------------------------- checks
     @property
     def oauth_credentials_present(self) -> bool:
@@ -249,6 +308,11 @@ class FnbNodeConfig:
             "enabled": self.enabled,
             "productionEnabled": self.production_enabled,
             "vaultPermissions": sorted(self.vault_permissions),
+            "rtn": {
+                "callbackEnabled": self.rtn_callback_enabled,
+                "evidencePath": self.rtn_evidence_path,
+                "universalSettlementUrl": self.universal_settlement_url,
+            },
         }
 
 
@@ -336,14 +400,15 @@ def load_config() -> FnbNodeConfig:
         service_bus_namespace=_env("SERVICE_BUS_NAMESPACE_FQDN"),
         service_bus_topic=_env("FNB_SERVICE_BUS_TOPIC", default="rail-events"),
         service_bus_subscription=_env(
-            "FNB_SERVICE_BUS_SUBSCRIPTION", default="fnb-ledger-sync"
+            "FNB_SERVICE_BUS_SUBSCRIPTION",
+            default=f"{BANK_ID.lower()}-ledger-sync",
         ),
         ledger_reference=_env(
-            "FNB_LEDGER_REFERENCE", default="korenet_fabric:public.LedgerEntries"
+            "FNB_LEDGER_REFERENCE", default="KoreNetProd:ledger.LedgerEntries"
         ),
         shadow_ledger_reference=_env(
             "FNB_SHADOW_LEDGER_REFERENCE",
-            default="korenet_fabric:railsync.bank_shadow_ledger",
+            default="KoreNetProd:railsync.bank_shadow_ledger",
         ),
         vault_reference=_env("FNB_VAULT_REFERENCE"),
         tenant_reference=_env("FNB_TENANT_REFERENCE", default="kore-collective"),
@@ -363,6 +428,24 @@ def load_config() -> FnbNodeConfig:
         reconciliation_interval_s=_int("FNB_RECONCILIATION_INTERVAL_S", default=900),
         heartbeat_interval_s=_int("FNB_HEARTBEAT_INTERVAL_S", default=60),
         max_clock_skew_s=_int("FNB_MAX_CLOCK_SKEW_S", default=120),
+        inward_confirmation_url=_env(
+            "FNB_INWARD_CONFIRMATION_URL",
+            default=(
+                "http://inward-confirmation-ingestor.default.svc.cluster.local"
+                "/api/v1/inward/bank-api/statement"
+            ),
+        ),
+        ici_webhook_secret=_env("ICI_WEBHOOK_SECRET"),
+        universal_settlement_url=_env(
+            "UNIVERSAL_SETTLEMENT_URL",
+            default="http://universal-settlement.korenet.svc.cluster.local",
+        ).rstrip("/"),
+        rtn_evidence_path=_env(
+            "RTN_EVIDENCE_PATH", default="/api/settlement/callback/rtn"
+        ),
+        rtn_callback_enabled=_flag("RTN_CALLBACK_ENABLED", default=True),
+        rtn_callback_token=_env("RTN_CALLBACK_TOKEN"),
+        rtn_early_ack_enabled=_flag("RTN_EARLY_ACK_ENABLED", default=True),
         enabled=_flag("FNB_NODE_ENABLED", default=True),
         production_enabled=_flag("FNB_PRODUCTION_ENABLED", default=False),
         vault_permissions=[

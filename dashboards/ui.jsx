@@ -1,4 +1,5 @@
 import React, { useMemo } from "react";
+import { useControlPlaneData } from "./controlPlaneClient";
 
 const palette = {
   bgA: "#f2efe8",
@@ -23,10 +24,30 @@ export default function SovereignControlPlaneDashboard({
   correlationId,
   cards = [],
   controls = [],
+  // Connectivity: when `endpoint` is provided the dashboard polls the
+  // KoreNet control-plane API (dashboards/controlPlaneClient.js) and
+  // renders live state; props act as the pre-connect fallback.
+  endpoint,
+  token,
+  refreshMs = 30000,
 }) {
+  const live = useControlPlaneData({
+    endpoint,
+    token,
+    correlationId,
+    refreshMs,
+    enabled: Boolean(endpoint),
+  });
+
+  const effectiveTitle = live.title || title;
+  const effectiveMode = live.mode || mode;
+  const effectiveCorrelationId = live.correlationId || correlationId;
+  const effectiveCards = live.cards || cards;
+  const effectiveControls = live.controls || controls;
+
   const renderedCards = useMemo(
     () =>
-      cards.map((card, index) => ({
+      effectiveCards.map((card, index) => ({
         id: card.id || `card-${index}`,
         label: card.label || "Unnamed Card",
         status: card.status || "UNKNOWN",
@@ -39,11 +60,25 @@ export default function SovereignControlPlaneDashboard({
     <div style={styles.page}>
       <div style={styles.backdrop} />
       <header style={styles.header}>
-        <h1 style={styles.title}>{title}</h1>
+        <h1 style={styles.title}>{effectiveTitle}</h1>
         <p style={styles.subtitle}>Control Plane Visibility and Operator Actions</p>
         <div style={styles.metaRow}>
-          <span style={styles.modePill}>{mode}</span>
-          <span style={styles.correlation}>Correlation: {correlationId || "N/A"}</span>
+          <span style={styles.modePill}>{effectiveMode}</span>
+          <span style={styles.correlation}>Correlation: {effectiveCorrelationId || "N/A"}</span>
+          {endpoint ? (
+            <span
+              style={{
+                ...styles.modePill,
+                color: live.state === "LIVE" ? palette.accent : palette.warn,
+                borderColor: live.state === "LIVE" ? palette.accent : palette.warn,
+              }}
+              title={live.lastError || live.lastFetchedAt || "connecting"}
+            >
+              {live.state === "LIVE" ? "CONNECTED" : live.state}
+            </span>
+          ) : (
+            <span style={styles.correlation}>STATIC PROPS</span>
+          )}
         </div>
       </header>
 
@@ -51,10 +86,10 @@ export default function SovereignControlPlaneDashboard({
         <section style={styles.panel}>
           <h2 style={styles.h2}>Control Toggles</h2>
           <div style={styles.list}>
-            {controls.length === 0 ? (
+            {effectiveControls.length === 0 ? (
               <p style={styles.empty}>No toggles provided.</p>
             ) : (
-              controls.map((control) => (
+              effectiveControls.map((control) => (
                 <div key={control.key} style={styles.controlRow}>
                   <div>
                     <div style={styles.controlName}>{control.label}</div>

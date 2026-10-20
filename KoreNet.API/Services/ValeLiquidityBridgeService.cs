@@ -56,6 +56,15 @@ namespace KoreNet.API.Services
                 ["boc"] = _configuration["Vale:BOCEndpoint"] 
                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Vale:BOCEndpoint must be configured.")
             };
+
+            // Supplementary bank endpoints — any bank configured under
+            // Vale:BankEndpoints:<slug> is bridged. Unconfigured banks fail
+            // closed at call time (no phantom corridor).
+            foreach (var ep in _configuration.GetSection("Vale:BankEndpoints").GetChildren())
+            {
+                if (!string.IsNullOrWhiteSpace(ep.Value))
+                    _bankEndpoints[ep.Key.ToLowerInvariant()] = ep.Value;
+            }
         }
 
         public async Task<ValeBridgeResult> RouteThroughLiquidityBridgeAsync(string fromVaultId, double amount, string currency)

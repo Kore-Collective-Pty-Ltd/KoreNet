@@ -15,10 +15,14 @@ from korenet_infrastructure.banking_rails.rail_dispatcher import RailDispatcher
 
 @pytest.fixture
 def captured_errors(monkeypatch):
-    from korenet_infrastructure.banking_rails import bank_ledger_ingestion
+    from korenet_infrastructure.banking_rails import (
+        bank_ledger_ingestion,
+        rail_dispatcher,
+    )
 
     events = []
     monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", lambda topic, payload: events.append((topic, payload)))
+    monkeypatch.setattr(rail_dispatcher, "_STATEMENT_FAIL_EMIT", {})
     return events
 
 

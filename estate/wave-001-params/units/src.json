@@ -1,0 +1,14 @@
+{
+  "name": "src",
+  "kind": "module",
+  "registerPath": "src",
+  "manifestPath": "src/KoreNet",
+  "hasK8s": true,
+  "manifestSha256": "1aeefbb72c6894baaf7e23e3a8855c0c9f12c85ca43f0d9acf576ece7ecce23f",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-military-grade:7.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "AMBIGUOUS",
+  "notes": "Register path is the whole .NET source tree, not a single deployable unit; hashed the src/KoreNet k8s-*.yaml set (Deployment korenet-new) but rival sets exist: src/KoreNet.AzureSql.Host/k8s (korenet-azuresql-host, digest-pinned) and src/modules/KoreNet.Workspace/KoreNet.Workspace.Host/k8s.yaml (workspace-host); ACR has no tag 7.7.7 for korenet-military-grade (only 77.7.7) so digest unresolved."
+}

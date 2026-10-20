@@ -1,8 +1,8 @@
 replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/korenet/approvals-host
-  # Populated only from a validated RB-TEAMS-APPROVALS-IMAGE-BUILD-001 receipt.
-  digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+  # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
+  digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
   tag: "77.7.7"
   pullPolicy: Always
 serviceAccount:
@@ -43,11 +43,11 @@ env:
     value: teams-approval-integration
   - name: ApprovalsConsumer__RequireLickSignature
     value: "true"
-  - name: POSTGRES_CONNECTION_STRING
+  - name: KORENET_SQL_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: teams-approval-integration-secrets
-        key: POSTGRES_CONNECTION_STRING
+        key: KORENET_SQL_CONNECTION_STRING
   - name: APPROVALS_SERVICEBUS_CONNECTION_STRING
     valueFrom:
       secretKeyRef:

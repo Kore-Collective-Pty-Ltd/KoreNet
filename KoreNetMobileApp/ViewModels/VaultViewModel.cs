@@ -76,7 +76,7 @@ public partial class VaultViewModel : ObservableObject
             var startDate = DateTime.UtcNow.AddMonths(-1);
             var endDate = DateTime.UtcNow;
 
-            var pdfPath = await _pdfService.GenerateVaultStatementPdfAsync(SelectedVault, startDate, endDate);
+            var pdfPath = await _pdfService.GenerateVaultSummaryPdfAsync(SelectedVault, startDate, endDate);
             
             if (!string.IsNullOrEmpty(pdfPath))
             {
@@ -104,11 +104,9 @@ public partial class VaultViewModel : ObservableObject
         await LoadVaults();
     }
 
-    private async Task ShowAlert(string message)
+    private static Task ShowAlert(string message)
     {
-        if (Application.Current?.MainPage != null)
-        {
-            await Application.Current.MainPage.DisplayAlert("Vaults", message, "OK");
-        }
+        var page = Application.Current?.Windows.FirstOrDefault()?.Page;
+        return page is null ? Task.CompletedTask : page.DisplayAlertAsync("Vaults", message, "OK");
     }
 }

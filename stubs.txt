@@ -267,5 +267,3 @@ C:\Code\KoreNetFinal\KoreNet\production_compliance_audit.py                     
 C:\Code\KoreNetFinal\KoreNet\production_compliance_audit.py                                                               591             "FIXME",
 C:\Code\KoreNetFinal\KoreNet\realtime_integration_hub.py                                                                  495             # TODO: Load cert/key files for production
 C:\Code\KoreNetFinal\KoreNet\run_all_payments_omega_lick_uv.py                                                             73         pass  # Skip files that can't be parsed
-
-

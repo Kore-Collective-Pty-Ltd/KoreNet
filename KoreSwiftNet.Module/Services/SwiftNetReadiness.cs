@@ -67,10 +67,14 @@ public static class SwiftNetReadiness
     public static string? ResolvePersistenceConnectionString(IConfiguration configuration)
     {
         return FirstConfigured(
-            configuration["KORENET_PG_CONNECTION_STRING"],
-            configuration["POSTGRES_CONNECTION_STRING"],
-            configuration["ConnectionStrings:PostgresConnection"],
-            configuration["AZURE_POSTGRESQL_CONNECTION_STRING"],
+            configuration["KORENET_SQL_CONNECTION_STRING"],
+            configuration["AZURE_SQL_CONNECTION_STRING"],
+            configuration["ConnectionStrings:FabricSqlDb"],
+            configuration["ConnectionStrings:KoreNetDbSqlServer"],
+            configuration["KORENET_SQL_CONNECTION_STRING"],
+            configuration["KORENET_SQL_CONNECTION_STRING"],
+            configuration["ConnectionStrings:FabricSqlDb"],
+            configuration["AZURE_SQL_CONNECTION_STRING"],
             configuration["DATABASE_CONNECTION_STRING"]);
     }
 

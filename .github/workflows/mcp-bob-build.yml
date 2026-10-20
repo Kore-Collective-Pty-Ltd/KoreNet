@@ -33,7 +33,7 @@ env:
 
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     defaults:
       run:
         working-directory: Tools/mcp-bob-server
@@ -51,8 +51,15 @@ jobs:
   build-and-push:
     needs: validate
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: actions/checkout@v4
       - name: Stage verification suite in Docker build context
         shell: bash
@@ -99,7 +106,7 @@ jobs:
   deployment-gate:
     needs: build-and-push
     if: github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Record gated handoff
         shell: bash
