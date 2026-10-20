@@ -4636,6 +4636,34 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to Scripts/rb_truelayer_payment_initiate_001.py. dryRun defaults TRUE — the handler re-verifies the confirmation phrase, RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE, and executionIntentObject.authorizationReference/approvedBy (the TrueLayerPaymentAuthorization contract) before any HTTP call. Live leg sends POST /v3/payments with Tl-Signature ES512 to api.truelayer.com using CSI/secretKeyRef-mounted TRUELAYER-* credentials; Idempotency-Key is caller-supplied. A 2xx without id/status and an unparseable body are UNKNOWN, never success; post-submission audit failure exits 3 to forbid blind retry.',
   },
   {
+    runbookId: 'RB-ABNAMRO-SWIFT-INITIATE-001',
+    title: 'ABN AMRO SWIFT Cross-Border Initiation (EUR to ZA corridor)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_abnamro_swift_initiate_001.py',
+    requiredParams: [
+      'amountInMinor', 'currency', 'beneficiaryName', 'beneficiaryAccountNumber',
+      'beneficiaryBic', 'reference', 'idempotencyKey', 'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'execute', 'correlationId'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-SWIFT-INITIATE-001',
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-abnamro-swift-initiate-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_abnamro_swift_initiate_001.py — real handler, no stub. Builds a deterministic pain.001.001.03 instruction for the bound corridor (ABNANL2A / SOV-ABNANL2A-487256901234 -> SBZAZAJJ); dryRun defaults TRUE and emits the exact wire document + sha256 with no network call. Live leg re-verifies phrase, RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE, and executionIntentObject.authorizationReference/approvedBy, then requires the bank-issued mTLS PFX + ABN_AMRO_API_BASE_URL — absent credentials fail closed before any transmission. A 2xx without a recognisable bank reference is UNKNOWN, never success; post-submission audit failure exits 3 to forbid blind retry.',
+  },
+  {
     runbookId: 'RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
     title: 'Capitec to ABSA 1B SAMOS T0',
     registered: true,
@@ -8757,8 +8785,6 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
     ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
       'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
-    ['RB-ABNAMRO-SWIFT-INITIATE-001', 'ABN AMRO SWIFT Cross-Border Initiation (EUR to ZA corridor)',
-      'CRITICAL', 'config/runbooks/rb-abnamro-swift-initiate-001.yaml'],
   ] as [string, string, Severity, string][]
 ).map(([runbookId, title, risk, specPath]) => ({
   runbookId,

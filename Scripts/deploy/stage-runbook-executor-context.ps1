@@ -601,8 +601,13 @@ Copy-RepoPath "config/runbooks/rb-truelayer-payment-initiate-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-secretproviderclass.yaml"
 Copy-RepoPath "deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-deployment-patch.yaml"
 
-# RB-ABNAMRO-SWIFT-INITIATE-001 registration-only spec (no handler — blocked
-# on bank-issued credential; fail-closed until implementation lands)
+# RB-ABNAMRO-SWIFT-INITIATE-001 — real handler (pain.001 build + mTLS
+# transport; live leg fails closed until the bank-issued cert is provisioned),
+# its spec, and the credential mount manifests (patch is applied only once the
+# bank-issued PFX exists in the vault).
+Copy-RepoPath "Scripts/rb_abnamro_swift_initiate_001.py"
 Copy-RepoPath "config/runbooks/rb-abnamro-swift-initiate-001.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/abnamro-swift-initiate-deployment-patch.yaml"
 
 Write-Output $StageRoot
