@@ -1,0 +1,186 @@
+# RB-EMERGENCY-DISBURSE-50M-001 — Emergency 75M disbursement (revised from 50M)
+# Owner instruction 2026-10-11 ("emergency measures"; +25M Manny leg same date).
+#
+# Seven legs, ~74,777,777.77 total value, three rail types:
+#   A1  7,777,777.77 USD  -> MLG IOLTA Wells Fargo   (Dreaming In Colour, ALLOC-006)
+#   A2  17,000,000.00 USD -> MLG IOLTA Wells Fargo   (Kore Collective purpose)
+#   B1  5,000,000 ZAR     -> Kore Collective FNB     (VERIFIED beneficiary)
+#   B2  5,000,000 USD     -> Kore Collective Capitec (VERIFIED, USD-equivalent)
+#   B3  5,000,000 USDT    -> BW Maiden Binance ERC20 (owner-verified wallet)
+#   B4  10,000,000 USDT   -> NEW KoreSafe wallet     (keygen-bound, owner-sealed)
+#   C1  25,000,000 USDT   -> Manny — "for the funds" (destination PENDING)
+#
+# STAGED — FAILS CLOSED. Preflight refuses until every leg's blockers clear:
+#   (1) funding source per leg verified funded (declaration is not funding)
+#   (2) NEW KoreSafe wallet keygen -> Key Vault -> bound + owner-sealed
+#   (3) destination currency confirmed for B1-B3 (ZAR vs USD-equivalent)
+#   (4) MLG IOLTA wire confirmation — CLIENT_TRUST_SEGREGATED account;
+#       two purpose-bound credits into attorney trust need attorney sign-off
+#   (5) signed approval envelope + exact confirmation phrase
+runbookId: RB-EMERGENCY-DISBURSE-50M-001
+title: Emergency 75M Disbursement — IOLTA + SA Banks + KoreSafe + Manny USDT
+version: "1.0.0"
+status: STAGED
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-EMERGENCY-DISBURSE-50M-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: true
+  directExecutionSupported: true
+  implementationStatus: STAGED
+  preparationApproved: false
+  executionApproved: false
+  production: true
+  blockedReason: >-
+    Real money movement across bank + custody rails — irreversible once
+    released. Staged pending: per-leg funding verification, new KoreSafe
+    wallet keygen + seal, destination currency ruling (B1-B3), MLG IOLTA
+    attorney confirmation, owner confirmation phrase + PNR + kill-switch clear.
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true      # ledger contra entries per leg
+  ingressMutation: false
+
+legs:
+  - legId: A1-IOLTA-DREAMING
+    amount: 7777777.77
+    currency: USD
+    purpose: "Dreaming In Colour — first draw against ALLOC-006 (100B USD CSRB allocation)"
+    destination:
+      beneficiaryRef: config/beneficiaries/mlg-iolta-beneficiary.yaml
+      bank: Wells Fargo Bank N.A.
+      account: "2861998850"
+      wireRouting: "121000248"
+      swift: WFBIUS6S
+      accountClass: CLIENT_TRUST_SEGREGATED
+      caveat: "attorney trust account — attorney sign-off required before release"
+    rail: USD_WIRE
+    status: PENDING_FUNDING
+
+  - legId: A2-IOLTA-KORECOLLECTIVE
+    amount: 17000000.00
+    currency: USD
+    purpose: "Kore Collective — IOLTA-held disbursement"
+    destination:
+      beneficiaryRef: config/beneficiaries/mlg-iolta-beneficiary.yaml
+      bank: Wells Fargo Bank N.A.
+      account: "2861998850"
+      wireRouting: "121000248"
+      swift: WFBIUS6S
+      accountClass: CLIENT_TRUST_SEGREGATED
+    rail: USD_WIRE
+    status: PENDING_FUNDING
+
+  - legId: B1-KC-FNB
+    amount: 5000000
+    currency: ZAR                   # owner ruling 2026-10-11: 5M ZAR flat
+    destination:
+      beneficiaryRef: config/accounts/beneficiaries/fnb-63193789155-kore-collective.yaml
+      bank: First National Bank
+      account: "63193789155"
+      swift: FIRNZAJJ
+      verificationStatus: VERIFIED
+    rail: SA_BANK_TRANSFER
+    status: PENDING_FUNDING
+
+  - legId: B2-KC-CAPITEC
+    amount: 5000000
+    currency: USD                   # owner ruling 2026-10-11: USD-equivalent (~87M ZAR at attested FX)
+    destination:
+      beneficiaryRef: config/accounts/beneficiaries/capitec-1053597150-kore-collective.yaml
+      bank: Capitec Bank Limited
+      account: "1053597150"
+      swift: CABLZAJJ
+      branchCode: "470010"
+      verificationStatus: VERIFIED
+    rail: SA_BANK_TRANSFER
+    status: PENDING_FUNDING
+
+  - legId: B3-BWM-BINANCE
+    amount: 5000000
+    currency: USDT
+    purpose: "Owner personal leg — USDT ERC20 per owner instruction 2026-10-11"
+    destination:
+      beneficiaryRef: config/beneficiaries/binance-bw-maiden-erc20-5d0.yaml
+      chain: ethereum-mainnet
+      contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+      address: "0x189e68461cde198755291c35933a2191ac7915d0"
+      venue: BINANCE
+      verificationStatus: OWNER_VERIFIED_ADDRESS_SUPPLIED
+    rail: ERC20_USDT
+    status: PENDING_FUNDING
+
+  - legId: B4-KORESAFE-NEW
+    amount: 10000000
+    currency: USDT
+    destination:
+      wallet: KORESAFE-WALLET-B4-20261011
+      address: "0x85DE8b1885eE9C2D3e8096dA9A861102A14d13A1"   # provisioned + sealed 2026-10-11
+      keyRef: "koreconfigsa secret KORESAFE-WALLET-B4-20261011-evm (non-exportable)"
+      sealEvidence: deployments/sovereign_evidence/koresafe-b4-wallet-seal-20261011.json
+    rail: ERC20_USDT
+    status: PENDING_FUNDING
+
+  - legId: C1-MANNY
+    amount: 25000000
+    currency: USDT
+    purpose: "for the funds — owner instruction 2026-10-11"
+    destination:
+      beneficiaryRef: config/beneficiaries/manny-usdt-erc20.yaml
+      wallet: "MANNY-HELD — beneficiary provisions own ERC20 address (pending)"
+      requiredBeforeExecution: "beneficiary wallet address + KYC/screening CLEAR (passport received 2026-10-11, verification pending)"
+    rail: ERC20_USDT
+    status: BLOCKED_WALLET_ADDRESS_AND_SCREENING
+
+funding:
+  rule: "Each leg requires a verified funded source. Declaration is not funding."
+  selectedRail: DEUTSCHE_BANK_CUSTODIAN          # owner directive 2026-10-11
+  sources:
+    usdLegs_A1_A2:
+      primary: "Deutsche Bank custodian desk — USD wire from DB-custodied fiat/stable position"
+      vaults: ["KORE-USDT-VAULT-20B-DEUTSCHE", "KORE-USDT-DB-8D00FCAF", "KORE-USDT-DB-B82B8226"]
+      mechanism: "custodian instruction -> DB desk wire (WFBIUS6S) or USDT->USD conversion then wire"
+    zarLegs_B1_B2:
+      primary: "Deutsche Bank desk -> ZAR payout (FX at attested rate) to FIRNZAJJ/CABLZAJJ"
+      alternative: "ZAR vault leg (T0, 1.6T ZAR across 70 vaults) direct SA transfer"
+    usdtLegs_B3_B4:
+      primary: "Deutsche Bank -> Kraken institutional rail -> destination ERC20 address"
+      limits: "KORE-USDT-VAULT-20B-DEUTSCHE perTx 490M / daily 2B — 15M total fits one tx"
+  preflightEvidence: "DB desk confirmation of available position covering total 49,777,777.77 + FX quotes for ZAR legs"
+
+phases:
+  preflight:
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - signed_approval_envelope
+      - per_leg_funding_verified
+      - koresafe_wallet_keygen_sealed
+      - destination_whitelisted
+      - iolta_attorney_signoff_recorded
+  execute:
+    note: >
+      Legs execute sequentially with independent evidence. Any leg failure
+      halts remaining legs — no partial-retry without new envelope.
+      Bank legs: wire/transfer instruction + bank confirmation reference.
+      KoreSafe leg: ERC20 transfer signed via Key Vault or vault-internal
+      credit depending on wallet type.
+  postflight:
+    emits:
+      - per_leg_receipt
+      - ledger_contra_entries
+      - evidence_pack
+      - audit_event              # korenet-vault-errors on any failure
+
+environment:
+  auditTopic: korenet-vault-errors
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence

@@ -21,17 +21,17 @@ public sealed class TokenRegistryService
     };
 
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS asset_registry;
-        CREATE TABLE IF NOT EXISTS asset_registry.assets(
-            asset_id uuid PRIMARY KEY,
-            asset_class text NOT NULL,
-            symbol text NOT NULL,
-            issuer text NOT NULL,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'asset_registry') EXEC('CREATE SCHEMA asset_registry');
+        IF OBJECT_ID(N'asset_registry.assets') IS NULL CREATE TABLE asset_registry.assets(
+            asset_id uniqueidentifier PRIMARY KEY,
+            asset_class nvarchar(max) NOT NULL,
+            symbol nvarchar(max) NOT NULL,
+            issuer nvarchar(max) NOT NULL,
             quantity numeric(38,6) NOT NULL,
-            unit text NOT NULL,
-            payload text NOT NULL DEFAULT '{}',
+            unit nvarchar(max) NOT NULL,
+            payload nvarchar(max) NOT NULL DEFAULT '{}',
             evidence_sha256 char(64) NOT NULL,
-            issued_utc timestamptz NOT NULL DEFAULT now(),
+            issued_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
             UNIQUE(asset_class,symbol,issuer));";
 
     private readonly SovereignDb _db;
@@ -75,7 +75,7 @@ public sealed class TokenRegistryService
     {
         await _db.EnsureSchemaAsync("asset_registry", Ddl, ct);
         var rows = await _db.QueryAsync(
-            @"SELECT asset_id,asset_class,symbol,issuer,quantity::text AS quantity_text,payload::text AS payload_text,evidence_sha256
+            @"SELECT asset_id,asset_class,symbol,issuer,quantity(max) AS quantity_text,payload(max) AS payload_text,evidence_sha256
               FROM asset_registry.assets WHERE asset_id=@i",
             ct, ("i", assetId));
         if (rows.Count == 0) return null;
@@ -96,25 +96,25 @@ public sealed class TokenRegistryService
 public sealed class DiamondCertService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS diamond_cert;
-        CREATE TABLE IF NOT EXISTS diamond_cert.certificates(
-            cert_id uuid PRIMARY KEY,
-            stone_ref text NOT NULL UNIQUE,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'diamond_cert') EXEC('CREATE SCHEMA diamond_cert');
+        IF OBJECT_ID(N'diamond_cert.certificates') IS NULL CREATE TABLE diamond_cert.certificates(
+            cert_id uniqueidentifier PRIMARY KEY,
+            stone_ref nvarchar(max) NOT NULL UNIQUE,
             carat numeric(8,3) NOT NULL,
-            colour text NOT NULL,
-            clarity text NOT NULL,
-            cut text NOT NULL,
-            origin text NULL,
+            colour nvarchar(max) NOT NULL,
+            clarity nvarchar(max) NOT NULL,
+            cut nvarchar(max) NOT NULL,
+            origin nvarchar(max) NULL,
             cert_sha256 char(64) NOT NULL,
-            issued_utc timestamptz NOT NULL DEFAULT now());
-        CREATE TABLE IF NOT EXISTS diamond_cert.verifications(
+            issued_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+        IF OBJECT_ID(N'diamond_cert.verifications') IS NULL CREATE TABLE diamond_cert.verifications(
             verification_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            cert_id uuid NOT NULL REFERENCES diamond_cert.certificates(cert_id),
-            verifier text NOT NULL,
-            result text NOT NULL,
+            cert_id uniqueidentifier NOT NULL REFERENCES diamond_cert.certificates(cert_id),
+            verifier nvarchar(max) NOT NULL,
+            result nvarchar(max) NOT NULL,
             prev_hash char(64) NULL,
             chain_hash char(64) NOT NULL,
-            at_utc timestamptz NOT NULL DEFAULT now());";
+            at_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public DiamondCertService(SovereignDb db) => _db = db;
@@ -143,14 +143,14 @@ public sealed class DiamondCertService
         var certId = (Guid)cert[0]["cert_id"]!;
         var certHash = (string)cert[0]["cert_sha256"]!;
         var prev = await _db.QueryAsync(
-            "SELECT chain_hash FROM diamond_cert.verifications WHERE cert_id=@c ORDER BY verification_id DESC LIMIT 1",
+            "SELECT chain_hash FROM diamond_cert.verifications WHERE cert_id=@c ORDER BY verification_id DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY",
             ct, ("c", certId));
         var prevHash = prev.Count > 0 ? (string)prev[0]["chain_hash"]! : certHash;
         var chain = Convert.ToHexString(SHA256.HashData(
             Encoding.UTF8.GetBytes($"{prevHash}|{verifier}|{DateTimeOffset.UtcNow:O}"))).ToLowerInvariant();
         var rows = await _db.QueryAsync(
             @"INSERT INTO diamond_cert.verifications(cert_id,verifier,result,prev_hash,chain_hash)
-              VALUES(@c,@v,'verified',@p,@h) RETURNING verification_id",
+              OUTPUT INSERTED.verification_id VALUES(@c,@v,'verified',@p,@h)",
             ct, ("c", certId), ("v", verifier), ("p", prevHash), ("h", chain));
         return Convert.ToInt64(rows[0]["verification_id"]);
     }
@@ -171,15 +171,15 @@ public sealed class DiamondCertService
 public sealed class PhysicalStorageService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS physical_storage;
-        CREATE TABLE IF NOT EXISTS physical_storage.nodes(
-            node_id uuid PRIMARY KEY,
-            site_code text NOT NULL,
-            kind text NOT NULL,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'physical_storage') EXEC('CREATE SCHEMA physical_storage');
+        IF OBJECT_ID(N'physical_storage.nodes') IS NULL CREATE TABLE physical_storage.nodes(
+            node_id uniqueidentifier PRIMARY KEY,
+            site_code nvarchar(max) NOT NULL,
+            kind nvarchar(max) NOT NULL,
             capacity_units numeric(38,6) NOT NULL,
             used_units numeric(38,6) NOT NULL DEFAULT 0,
-            attested boolean NOT NULL DEFAULT false,
-            registered_utc timestamptz NOT NULL DEFAULT now());";
+            attested bit NOT NULL DEFAULT false,
+            registered_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public PhysicalStorageService(SovereignDb db) => _db = db;
@@ -221,17 +221,17 @@ public sealed class PhysicalStorageService
 public sealed class IotRfidService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS iot_rfid;
-        CREATE TABLE IF NOT EXISTS iot_rfid.tags(
-            tag_id text PRIMARY KEY,
-            asset_ref text NOT NULL,
-            registered_utc timestamptz NOT NULL DEFAULT now());
-        CREATE TABLE IF NOT EXISTS iot_rfid.reads(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'iot_rfid') EXEC('CREATE SCHEMA iot_rfid');
+        IF OBJECT_ID(N'iot_rfid.tags') IS NULL CREATE TABLE iot_rfid.tags(
+            tag_id nvarchar(max) PRIMARY KEY,
+            asset_ref nvarchar(max) NOT NULL,
+            registered_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+        IF OBJECT_ID(N'iot_rfid.reads') IS NULL CREATE TABLE iot_rfid.reads(
             read_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            tag_id text NOT NULL REFERENCES iot_rfid.tags(tag_id),
-            reader_site text NOT NULL,
-            rssi integer NULL,
-            at_utc timestamptz NOT NULL DEFAULT now());";
+            tag_id nvarchar(max) NOT NULL REFERENCES iot_rfid.tags(tag_id),
+            reader_site nvarchar(max) NOT NULL,
+            rssi int NULL,
+            at_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public IotRfidService(SovereignDb db) => _db = db;
@@ -240,12 +240,10 @@ public sealed class IotRfidService
     {
         await _db.EnsureSchemaAsync("iot_rfid", Ddl, ct);
         await _db.ExecuteAsync(
-            _db.IsSqlServer
-                ? @"MERGE iot_rfid.tags WITH (HOLDLOCK) AS T
+            @"MERGE iot_rfid.tags WITH (HOLDLOCK) AS T
                     USING (SELECT @t AS tag_id) S ON T.tag_id = S.tag_id
                     WHEN MATCHED THEN UPDATE SET asset_ref = @a
-                    WHEN NOT MATCHED THEN INSERT (tag_id, asset_ref) VALUES (@t, @a);"
-                : "INSERT INTO iot_rfid.tags(tag_id,asset_ref) VALUES(@t,@a) ON CONFLICT(tag_id) DO UPDATE SET asset_ref=@a",
+                    WHEN NOT MATCHED THEN INSERT (tag_id, asset_ref) VALUES (@t, @a);",
             ct, ("t", tagId), ("a", assetRef));
     }
 
@@ -253,7 +251,7 @@ public sealed class IotRfidService
     {
         await _db.EnsureSchemaAsync("iot_rfid", Ddl, ct);
         var rows = await _db.QueryAsync(
-            "INSERT INTO iot_rfid.reads(tag_id,reader_site,rssi) VALUES(@t,@s,@r) RETURNING read_id",
+            "INSERT INTO iot_rfid.reads(tag_id,reader_site,rssi) OUTPUT INSERTED.read_id VALUES(@t,@s,@r)",
             ct, ("t", tagId), ("s", readerSite), ("r", rssi));
         return Convert.ToInt64(rows[0]["read_id"]);
     }
@@ -264,7 +262,7 @@ public sealed class IotRfidService
         var tag = await _db.QueryAsync("SELECT * FROM iot_rfid.tags WHERE tag_id=@t", ct, ("t", tagId));
         if (tag.Count == 0) return null;
         var reads = await _db.QueryAsync(
-            "SELECT reader_site,rssi,at_utc FROM iot_rfid.reads WHERE tag_id=@t ORDER BY at_utc DESC LIMIT 50",
+            "SELECT reader_site,rssi,at_utc FROM iot_rfid.reads WHERE tag_id=@t ORDER BY at_utc DESC OFFSET 0 ROWS FETCH NEXT 50 ROWS ONLY",
             ct, ("t", tagId));
         return new Dictionary<string, object?> { ["tag"] = tag[0], ["reads"] = reads };
     }

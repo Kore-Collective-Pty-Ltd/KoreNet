@@ -293,10 +293,14 @@ VALUES
         string instructionId,
         CancellationToken ct)
     {
-        var koreId = ReadMetadata(transfer.Metadata, "koreId") ?? $"KORE-US-{transfer.TransferId}";
+        var koreId = ReadMetadata(transfer.Metadata, "koreId");
 
         try
         {
+            if (string.IsNullOrWhiteSpace(koreId))
+                throw new InvalidOperationException(
+                    "Universal Settlement finality requires a canonical KoreID in transfer metadata.");
+
             var existing = await _finality.GetPaymentFinalityAsync(koreId, ct);
 
             if (existing is null)
@@ -419,6 +423,11 @@ VALUES
             amount = transfer.Amount,
             currency = transfer.Currency,
             valueDate = DateTime.UtcNow.ToString("yyyy-MM-dd"),
+            // The bank-agent canonicaliser (forward.build_statement_doc) reads
+            // top-level account/direction to shape the BANK_API statement doc
+            // for the ingestor — nested creditor.account alone is not enough.
+            account = recipient.AccountIdentifier,
+            direction = "CREDIT",
             debtor = new { account = transfer.FromVaultId, vault = transfer.FromVaultId },
             creditor = new
             {

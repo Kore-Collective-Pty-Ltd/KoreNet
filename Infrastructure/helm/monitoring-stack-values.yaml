@@ -103,9 +103,9 @@ prometheus:
       - job_name: 'fabric-data'
         static_configs:
         - targets: ['fabric-data:50051']
-      - job_name: 'postgresql'
+      - job_name: 'azuresql'
         static_configs:
-        - targets: ['korenetprog.postgres.database.azure.com:5432']
+        - targets: ['korenet-sql-san-prod.database.windows.net:1433']
       - job_name: 'redis'
         static_configs:
         - targets: ['korenet-redis.redis.cache.windows.net:6380']

@@ -1,4 +1,4 @@
-"""Optional PostgreSQL persistence for collective reports (audit trail).
+"""Optional SQL Server persistence for collective reports (audit trail).
 
 Stores each authoritative CollectiveReport for later reconciliation and audit.
 Persistence is optional: when no connection string is configured the store is a
@@ -15,31 +15,9 @@ from typing import Optional
 from .config import Settings
 from .models import CollectiveReport
 
-_CREATE_SCHEMA = """
-CREATE SCHEMA IF NOT EXISTS cci;
-CREATE TABLE IF NOT EXISTS cci.collective_report (
-    correlation_id     UUID PRIMARY KEY,
-    generated_at       TIMESTAMPTZ NOT NULL,
-    overall_confidence NUMERIC(6,5) NOT NULL,
-    consensus_count    INTEGER NOT NULL,
-    cluster_count      INTEGER NOT NULL,
-    route_count        INTEGER NOT NULL,
-    proposal_count     INTEGER NOT NULL,
-    report             JSONB NOT NULL,
-    lick_signature     JSONB
-);
-CREATE INDEX IF NOT EXISTS ix_cci_report_generated_at
-    ON cci.collective_report (generated_at DESC);
-"""
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[cci_collective_report];"
 
-_INSERT_REPORT = """
-INSERT INTO cci.collective_report (
-    correlation_id, generated_at, overall_confidence,
-    consensus_count, cluster_count, route_count, proposal_count,
-    report, lick_signature
-) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-ON CONFLICT (correlation_id) DO NOTHING;
-"""
+_INSERT_REPORT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.cci_collective_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.cci_collective_report (correlation_id, generated_at, overall_confidence, consensus_count, cluster_count, route_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)"
 
 
 class ReportStore:
@@ -55,18 +33,22 @@ class ReportStore:
         if not self.enabled or self._pool is not None:
             return
         try:
-            import asyncpg
+            from . import omega_sql as sql_driver
 
-            self._pool = await asyncpg.create_pool(
-                dsn=self._settings.pg_connection_string,
-                min_size=self._settings.pg_min_pool,
-                max_size=self._settings.pg_max_pool,
+            self._pool = await sql_driver.create_pool(
+                dsn=self._settings.sql_connection_string,
+                min_size=self._settings.sql_min_pool,
+                max_size=self._settings.sql_max_pool,
             )
             async with self._pool.acquire() as conn:
                 await conn.execute(_CREATE_SCHEMA)
 
         except Exception:  # noqa: BLE001 - persistence must not crash startup
+            if self._pool is not None:
+                await self._pool.close()
             self._pool = None
+            raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

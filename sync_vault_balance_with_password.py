@@ -3,6 +3,8 @@
 Sync MASTER-WALLET-PROD-20250923 balance to PostgreSQL database
 Uses discovered PostgreSQL password to update vault balance
 """
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import os
 import sys
@@ -11,7 +13,7 @@ from datetime import datetime, timezone
 
 VAULT_ID = "MASTER-WALLET-PROD-20250923"
 BTC_BALANCE = 11111.11
-POSTGRES_PASSWORD = "amxDBSEiEW"
+POSTGRES_PASSWORD = "<REDACTED>"
 POSTGRES_USER = "postgres"
 POSTGRES_DB = "fabricdb"
 

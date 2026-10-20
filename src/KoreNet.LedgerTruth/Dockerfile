@@ -11,7 +11,7 @@ COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
 COPY ["RailSync.Module/RailSync.Module.csproj", "RailSync.Module/"]
 COPY ["src/KoreNet.Messaging/KoreNet.Messaging.csproj", "src/KoreNet.Messaging/"]
 COPY ["src/KoreNet.Config/KoreNet.Config.csproj", "src/KoreNet.Config/"]
-COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
 COPY ["src/modules/", "src/modules/"]
 RUN dotnet restore "src/KoreNet.LedgerTruth/KoreNet.LedgerTruth.csproj"
 

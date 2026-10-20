@@ -61,18 +61,14 @@ builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 var connectionString = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb or POSTGRES_CONNECTION_STRING.");
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("SentinelDb connection string is not configured. Set ConnectionStrings__SentinelDb.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
     {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
-        npgsqlOptions.EnableRetryOnFailure(3);
-    }, sqlserver: npgsqlOptions =>
-    {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
-        npgsqlOptions.EnableRetryOnFailure(3);
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "sentinel");
+        sqlOptions.EnableRetryOnFailure(3);
     }));
 
 // Register services

@@ -23,7 +23,6 @@ namespace Fabric.Data.Services
     /// Per KoreNet Ops Control Plane specification.
     /// Provides operations for Sentinel state machine, SLA engine, approvals, and monitoring.
     /// </summary>
-    [AllowAnonymous]
     public class OpsControlPlaneGrpcService : OpsControlPlaneService.OpsControlPlaneServiceBase
     {
         private readonly ILogger<OpsControlPlaneGrpcService> _logger;
@@ -682,7 +681,7 @@ namespace Fabric.Data.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
 
         /// <summary>Re-reads the row the losing insert collided with, so the caller gets the winner's result.</summary>
         private async Task<IngestEventResponse?> ResolveRacedDuplicateAsync(
@@ -2060,7 +2059,7 @@ namespace Fabric.Data.Services
 
         #region Helper Methods
 
-        private static bool IsValidTransition(string? fromState, string toState)
+        private bool IsValidTransition(string? fromState, string toState)
         {
             if (string.IsNullOrEmpty(fromState))
             {

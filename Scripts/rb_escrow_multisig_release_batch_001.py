@@ -18,7 +18,7 @@ Flags:
   --external-only      refuse rows lacking bank evidence (no internal leg)
   --no-internal-leg    same as --external-only
 
-Env: KORENET_PG_CONNECTION_STRING, SVC_SECRET (platform JWT HMAC secret).
+Env: KORENET_SQL_CONNECTION_STRING, SVC_SECRET (platform JWT HMAC secret).
 Run inside the runbook-executor pod.
 """
 import base64
@@ -34,8 +34,16 @@ import urllib.parse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 _ADO_MAP = {"host": "host", "server": "host", "port": "port",
             "database": "dbname", "username": "user", "user id": "user",
@@ -73,11 +81,11 @@ EVIDENCE_DIR = "/var/lib/runbook-executor/evidence/payroll_settlement"
 WORKERS = 8
 
 _EVIDENCE_SQL = {
-    "bank_ack": "SELECT 1 FROM settlement.bank_ack WHERE payment_id::text=%(u)s LIMIT 1",
-    "settlement_confirmation": "SELECT 1 FROM settlement.settlement_confirmation WHERE payment_id::text=%(u)s LIMIT 1",
-    "inward_confirmations": "SELECT 1 FROM settlement.inward_confirmations WHERE uetr::text=%(u)s LIMIT 1",
+    "bank_ack": "SELECT TOP 1 1 FROM settlement.bank_ack WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id)=%(u)s ",
+    "settlement_confirmation": "SELECT TOP 1 1 FROM settlement.settlement_confirmation WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id)=%(u)s ",
+    "inward_confirmations": "SELECT TOP 1 1 FROM settlement.inward_confirmations WHERE TRY_CONVERT(NVARCHAR(MAX), uetr)=%(u)s ",
     "statement_entries": ("SELECT 1 FROM settlement.inward_statement_entries "
-                          "WHERE uetr::text=%(u)s OR narrative ILIKE %(l)s LIMIT 1"),
+                          "WHERE TRY_CONVERT(NVARCHAR(MAX), uetr)=%(u)s OR narrative LIKE %(l)s "),
 }
 
 
@@ -137,7 +145,7 @@ def mint_token(secret: str) -> str:
 def release_one(tok: str, row: dict, dsn: str, allow_internal_leg: bool) -> dict:
     base = {"escrowId": row["EscrowId"], "amount": float(row["Amount"]),
             "currency": row["Currency"], "purpose": (row["Purpose"] or "")[:80]}
-    conn = psycopg2.connect(_normalize_dsn(dsn), options="-c default_transaction_read_only=on")
+    conn = _sql_connect(_normalize_dsn(dsn), options="-c default_transaction_read_only=on")
     try:
         evidence = bank_evidence(row["Uetr"] or "", conn)
     finally:
@@ -188,9 +196,9 @@ def main():
     execute = "--execute" in sys.argv
     allow_internal_leg = not (
         "--external-only" in sys.argv or "--no-internal-leg" in sys.argv)
-    dsn = os.environ["KORENET_PG_CONNECTION_STRING"]
-    conn = psycopg2.connect(_normalize_dsn(dsn))
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    dsn = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
+    conn = _sql_connect(_normalize_dsn(dsn))
+    cur = conn.dict_cursor()
     cur.execute(
         '''SELECT "EscrowId","Amount","Currency","Purpose","Uetr",
                   "BeneficiaryBankName","BeneficiaryAccountNumber","BankInstructionReference"

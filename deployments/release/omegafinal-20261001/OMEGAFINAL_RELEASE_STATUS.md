@@ -272,3 +272,32 @@ Build/deploy evidence:
 Remaining: ~48 other mcp-* deployments still run patched-source-unbuilt images at replicas:1 (stable, working). Their `77.7.8` rebuild + replicas:2 restore goes through the normal image pipeline — replicas:1 manifests remain safe meanwhile.
 
 External (not repo defects): swagger + ramp need owner OAuth sign-in (account provisioning in progress); microsoft-365-directory/teams blocked by upstream RFC 9728 `resource`-field omission on `*.devin.ai` — /bug report drafted for owner submission.
+
+## RB-PAYROLL-STATUTORY-REMITTANCE-SARS-LABOUR-V1 — LIVE execution completed (2026-10-10)
+
+September 2026 statutory remittance executed through the full governed chain —
+owner-instructed, owner-signed, no gate bypassed.
+
+### Pre-execution remediations (all committed/deployed)
+
+- `a38fa101e3` — `IVaultEntitlementStore` DI registration (controller 500s)
+- `15babe2c3c` — `korenet_fabric` schema map for entitlement/beneficiary reads
+- `b657849b75` — SQL Server tx + boolean-predicate compatibility in the store
+- `91cceea304` — handler reads `KORENET_PAYROLL_DISPATCH_JWT`
+- API image `77.7.70-entitlement-tx` @ `sha256:fa1228b6…` rolled out (2/2)
+- Executor image `mcp/runbook-executor:91cceea304` @ `sha256:19a834e3…` rolled out via `deploy_runbook_executor.py` (DeployGuard lease path)
+- `payroll-dispatch-jwt` re-minted tenant-bound (`tenant:korenet-production`) and pod recycled — secret env vars only inject at pod start
+- Entitlement + beneficiary allowlist provisioned (Azure SQL `fabric.*`, tenant `korenet-production`, evidence-stamped `approvals_summary_20260929`); Postgres `public.*` mirror aligned
+- SARS + Labour recipients registered (`ID-20261010015623`, `ID-20261010015624`); ISO UETRs registered PDNG on koreiso (`598508df…`, `78ef8da6…`)
+- Maker-bound approvals created + voted (evidence refs = the 2026-09-29 email approvals): SARS `a096f354` 3-vote (CHECKER/RELEASER-2/COMPLIANCE), Labour `4131acba` 1-vote (CHECKER)
+- Service Bus repair: `approval.requested`/`payment.approved`/`payment.rejected` topics created; API managed identity granted SB Data Sender + Data Receiver
+
+### Execution chain (all green)
+
+1. Gate-chain probe — auth, tenant binding, recipient, entitlement (Azure SQL `fabric`), beneficiary allowlist, maker-bound approval: all clean, zero HTTP 500
+2. DRY-RUN via `runbooks_execute` — RS256 envelope (`rb-approval-bryan-maiden`, Key Vault non-exportable sign), PNR Armed + killSwitch=false, roster-derived aggregation: SARS R49,198,836.02 / Labour R75,453.12, LICK-sealed evidence, COMPLETED
+3. LIVE via `runbooks_execute` — fresh envelope (corr `9eae1a37-ff85-40e5-9955-c6dfec2c86a1`), same gates, both legs dispatched: **SARS HTTP 202 → `BANK-8D772E645FFEC2BFBB68F62CBD34C28C34A83E84AB55C`** (ZAR 49,198,836.02), **Labour HTTP 202 → `BANK-AC7BA1503C6C182E65F903103CCF35897654CA667A2FE`** (ZAR 75,453.12). Both approvals consumed (Status=Executed, non-replayable). Evidence sealed on executor PVC.
+
+### Honest status
+
+Transfers are `PENDING` in the governed movement pipeline (`providerReference`/`uetr`/`glPosted` unset until the Movement Orchestrator picks them up). SUBMITTED ≠ bank-posted — downstream dispatch + beneficiary credit evidence remains the next gate. First attempt (`778df5ff`) failed closed at entitlement (stale `tenant:default` token in pod env) — no partial dispatch occurred.

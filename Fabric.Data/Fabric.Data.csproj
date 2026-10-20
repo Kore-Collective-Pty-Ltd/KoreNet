@@ -53,8 +53,9 @@
     <Compile Include="Repositories/Dashboard/IEscalationEventRepository.cs" />
     <Compile Include="Repositories/Dashboard/TransactionCaseRepository.cs" />
     <Compile Include="Repositories/Dashboard/EscalationEventRepository.cs" />
-    <!-- Repositories/Services/*: all use Common.Fabric → EXCLUDED -->
-    <!-- Services/*: all use Common.Fabric → EXCLUDED -->
+    <!-- Repositories/Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
+    <!-- Services/*: all use Common.Fabric -> compiled by Fabric.Host -->
+    <!-- Program.cs, Endpoints/*, Extensions/*: the service host -> compiled by Fabric.Host -->
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Grpc.AspNetCore" Version="2.66.0" />
@@ -62,7 +63,6 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
