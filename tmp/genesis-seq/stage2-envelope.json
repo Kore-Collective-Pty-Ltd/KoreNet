@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-KORENET-OMEGAFINAL-MIGRATION-001",
+  "correlationId": "45bdd6ba-db7a-4546-8348-6dbf6281ef92",
+  "parametersSha256": "7d1f476b422ca253edf541b8dc0f5dd6550880382eec9f55ce3aa2e6094f96b1",
+  "nonce": "BUfyf8m7VpE8WNJwi10qZH4obd-_m4vj",
+  "issuedAt": "2026-10-19T12:26:40.981Z",
+  "expiresAt": "2026-10-19T12:31:40.981Z",
+  "signature": "KH5eelW0hpdQUNx48sPyI7RQgG9wPUB7cSxontIw9fbcNcmUTtxJjRG5CKnqqveG8lIQKCuwohEaOWK+Huo03o0NHAleorMsQfP5Y4v2XVtD/UKMeNyV9Id7HhKGzjVFnyrckmVvdIf+KrGKNRxAeICByAvR4RI2OqIuw7zyxEuZYg0hEiNra5zOAWGrz2GJj5cH2VUjrXLE/r/tCOH719BXJAmyouT7kQCNqErfGLbv+RTpkzdZ0LMQjto7RwyzrJVQXaLFlC6VCKdqR3U9nDfwyoL+fX0CJhLihHbNWT8684hcLbbJofnZopFTT1DU9kgOMWi/oO6yj+wTWaDqBzMDWWbhCtwjPuxf46hpvTfXroJzvt9iWusonyMae0zn7Nu1sxOLuPtFMxBzumkeKjWZ9wW97UTOoP/VC0xUecYA1qGt+hazG/mToi/tk0MBWTMAQpmzQoiV5gE8TrZoiCmj7X9aCjvIYUSTARQ9zY8Wp+1zHOhM3vtaoF4dJr3l"
+}

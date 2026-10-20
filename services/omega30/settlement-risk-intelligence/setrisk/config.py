@@ -129,8 +129,12 @@ class Settings:
         ).strip()
         or None
     )
-    sql_min_pool: int = field(default_factory=lambda: _get_int("SETRISK_SQL_MIN_POOL", 1))
-    sql_max_pool: int = field(default_factory=lambda: _get_int("SETRISK_SQL_MAX_POOL", 8))
+    sql_min_pool: int = field(
+        default_factory=lambda: _get_int("SETRISK_SQL_MIN_POOL", 1)
+    )
+    sql_max_pool: int = field(
+        default_factory=lambda: _get_int("SETRISK_SQL_MAX_POOL", 8)
+    )
 
     # ---- Risk tuning -----------------------------------------------------
     # Herstatt principal exposure (in the sold currency) at/above which an
