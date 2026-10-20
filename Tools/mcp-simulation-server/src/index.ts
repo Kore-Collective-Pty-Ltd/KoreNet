@@ -270,15 +270,15 @@ function createMcpServer(): McpServer {
         // Fail-closed: reject a scenario that cannot run (validates vars/ops/decimals).
         runScenario(args.initialState, args.steps, DEFAULT_SCALE);
         const res = await withTxn(async (c) => {
-          const r = await c.query(
+          await c.query(
             `MERGE ${SCENARIOS} AS target
              USING (SELECT $1 AS name, $2 AS description, $3 AS initial_state, $4 AS steps, $5 AS agent_id) AS source
              ON target.name = source.name
              WHEN MATCHED THEN UPDATE SET description = source.description, initial_state = source.initial_state, steps = source.steps, updated_at = SYSUTCDATETIME()
-             WHEN NOT MATCHED THEN INSERT (name, description, initial_state, steps, agent_id) VALUES (source.name, source.description, source.initial_state, source.steps, source.agent_id)
-             OUTPUT INSERTED.scenario_id, INSERTED.name, INSERTED.created_at, INSERTED.updated_at;`,
+             WHEN NOT MATCHED THEN INSERT (name, description, initial_state, steps, agent_id) VALUES (source.name, source.description, source.initial_state, source.steps, source.agent_id);`,
             [args.name, args.description, JSON.stringify(args.initialState), JSON.stringify(args.steps), args.agentId]
           );
+          const r = await c.query(`SELECT scenario_id, name, created_at, updated_at FROM ${SCENARIOS} WHERE name = $1`, [args.name]);
           // steps is always replaced/written wholesale, so the returned step count is known here.
           return { ...(r.rows[0] as Record<string, unknown>), step_count: args.steps.length };
         });

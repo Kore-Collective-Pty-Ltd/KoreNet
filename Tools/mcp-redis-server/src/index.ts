@@ -23,6 +23,7 @@ import Redis from 'ioredis';
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
 import { createToolFailureResult } from './toolFailureResult.js';
+import { assertAzureManagedRedisUrl } from './redisEndpointPolicy.js';
 
 type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 
@@ -143,6 +144,7 @@ function redisConfigured(): boolean {
 function getRedis(): Redis {
   if (redisClient) return redisClient;
   if (!REDIS_URL) throw new Error('REDIS_URL (or KORENET_REDIS_URL) is not configured');
+  assertAzureManagedRedisUrl(REDIS_URL);
   redisClient = new Redis(REDIS_URL, {
     ...(REDIS_PASSWORD ? { password: REDIS_PASSWORD } : {}),
     connectTimeout: REDIS_TIMEOUT_MS,
