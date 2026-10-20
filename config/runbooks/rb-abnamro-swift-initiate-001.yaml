@@ -1,0 +1,107 @@
+runbookId: RB-ABNAMRO-SWIFT-INITIATE-001
+title: ABN AMRO SWIFT Cross-Border Initiation (EUR -> ZA corridor)
+version: 1
+risk: CRITICAL
+corridor: abnamro-swift-eu-za
+provider: ABN AMRO Bank N.V.
+
+# ---------------------------------------------------------------------------
+# SCOPED 2026-10-20. Sending money from the ABN AMRO sovereign account to a
+# Standard Bank SA (SBZAZAJJ) beneficiary is a cross-border SWIFT wire — NOT a
+# PSD2 payment. TrueLayer cannot reach ZA: its rail covers UK/EEA accounts
+# only (EUR/GBP, SEPA/Faster Payments). This runbook registers the correct
+# channel so the wire path is governed and testable the moment bank-issued
+# credentials land.
+#
+# NO BANK-issued outbound credential exists for ABN AMRO today:
+#   - No H2H/corporate-API mTLS (QWAC) certificate in any vault — verified by
+#     secret-name sweep of koreconfigsa / korenet-kv / kv-korenet-bffkoudglinj2.
+#   - koreconfigsa holds only ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN, an
+#     upload placeholder; no portal username/password and no client cert.
+#
+# Fail-closed by construction: until a transport credential is provisioned AND
+# a reviewed handler is bound, this runbook cannot execute — registration-only.
+# ---------------------------------------------------------------------------
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  # REGISTRATION-ONLY: spec is catalogued so the corridor is governed and
+  # testable, but there is no reviewed executor handler and no bank-issued
+  # transport credential. Execution stays disabled and unsupported until a
+  # separate implementation, tests, governance review and executor rollout
+  # complete — the same posture as Standard Bank H2H.
+  implementationStatus: PENDING
+  executable: false
+  disabledForExecution: true
+  directExecutionSupported: false
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-SWIFT-INITIATE-001"
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE
+
+outputContract:
+  executionStatus: NOT_EXECUTED
+  instructionStatus: NOT_SUBMITTED
+  bankInstructionSent: false
+  paymentOrSettlementTriggered: false
+
+channel:
+  # ABN AMRO corporate channels for cross-border payment files:
+  #   - ABN AMRO API Channel (ISO 20022 pain.001.001.03) — needs mTLS + onboarding
+  #   - ABN AMRO Internet Banking / portal file upload — needs portal credentials
+  # The exact channel + message spec is bound by the bank's onboarding pack;
+  # the handler validates against whichever contract is issued. No fallback
+  # channel: a payment instruction only ever travels on the bank-authorised path.
+  senderAccount: SOV-ABNANL2A-487256901234
+  senderBic: ABNANL2A
+  beneficiaryBankBic: SBZAZAJJ
+  destinationCountry: ZA
+  destinationCurrency: ZAR
+  messageFamily: SWIFT_MT103_or_pain001_per_bank_onboarding
+
+authorizationContract:
+  required:
+    - authorizationReference
+    - runbookId
+    - approvedBy
+    - correlationId
+  selfIssuanceProhibited: true
+
+credentials:
+  vault: koreconfigsa
+  required:
+    - name: ABN-AMRO-H2H-TRANSPORT-CERT-PFX
+      provisioned: false
+      note: Bank-issued mTLS/QWAC for the corporate API channel. Absent —
+        verified by vault sweep 2026-10-20. Alternative channel is portal
+        credentials; neither exists.
+    - name: ABN-AMRO-PORTAL-CREDENTIALS
+      provisioned: false
+      note: Only ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN (an upload
+        placeholder) exists in the vault; no actual credential material.
+  placeholderPresent:
+    - name: ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN
+      note: Upload path reserved; not a credential.
+
+safety:
+  idempotencyKeyRequired: true
+  idempotencyKeySource: caller
+  amountRepresentation: integer_minor_units
+  successInferenceProhibited: true
+  # A wire is irreversible once accepted by the bank. A non-2xx, a missing
+  # bank reference, and an unparseable acknowledgement are all UNKNOWN —
+  # reconcile against the bank's own status report, never infer success.
+  ambiguousResponseMeansUnknown: true
+
+openQuestions:
+  - Which ABN channel will the bank onboard — API Channel (pain.001) or
+    portal file upload? The handler binds to the issued contract only.
+  - Mandate/PSU authorisation flow for the sovereign account — who signs at ABN.
+  - "EUR->ZAR conversion point: ABN converts (then sends ZAR) or SBZA converts
+    on receipt (EUR wire)? Charges option (OUR/SHA/BEN) to be bound in spec v2."
+  - Regulatory basis for outbound cross-border from the sovereign account.
