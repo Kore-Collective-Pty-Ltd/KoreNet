@@ -1,8 +1,11 @@
-"""SQL Server connections must normalize to the canonical Azure SQL host."""
+"""Legacy database endpoints must normalize to the KoreNet Azure SQL host."""
+
 from __future__ import annotations
 
 import sys
 from pathlib import Path
+
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
@@ -15,7 +18,9 @@ from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: E40
 
 
 def test_normalize_legacy_pgbouncer_host():
-    assert normalize_sql_host("pgbouncer.kip-system.svc.cluster.local") == KORENET_SQL_HOST
+    assert (
+        normalize_sql_host("pgbouncer.kip-system.svc.cluster.local") == KORENET_SQL_HOST
+    )
 
 
 def test_normalize_private_ip():
@@ -34,16 +39,14 @@ def test_normalize_ado_connection_string():
 
 def test_normalize_edge_pg_host():
     assert (
-        normalize_sql_host("pg-korenet-edge-absa-bank-uganda.postgres.database.azure.com")
+        normalize_sql_host(
+            "pg-korenet-edge-absa-bank-uganda.postgres.database.azure.com"
+        )
         == KORENET_SQL_HOST
     )
 
 
-def test_postgresql_url_connection_string_is_rejected():
-    # Fail-closed: postgres:// inputs are no longer normalized — they are refused.
+def test_reject_postgresql_url_connection_string():
     raw = "postgresql://user:pass@postgres-primary.kip-system:5432/korenet_fabric?sslmode=require"
-    try:
+    with pytest.raises(ValueError, match="PostgreSQL connection strings are retired"):
         normalize_sql_connection_string(raw)
-    except ValueError:
-        return
-    raise AssertionError("postgresql:// connection string must be rejected")

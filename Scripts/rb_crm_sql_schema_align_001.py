@@ -38,6 +38,7 @@ MIGRATION_002_PATH = Path("services/crm-portal/migrations/002_crm_prod_alignment
 MIGRATION_004_PATH = Path(
     "services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql"
 )
+MIGRATION_005_PATH = Path("services/crm-portal/migrations/005_crm_oauth_ephemera.sql")
 DEFAULT_EXPECTED_DATABASE = "KoreNetProd"
 DEFAULT_EXPECTED_SERVER = "korenet-sql-san-prod.database.windows.net"
 ODBC_DRIVER_PREFERENCE = ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
@@ -64,6 +65,7 @@ EXPECTED_ANCHOR_COLUMNS = {
 ALLOWED_PARAMETERS = {
     "migration002Sha256",
     "migration004Sha256",
+    "migration005Sha256",
     "executionIntentObject",
     "execute",
     "sqlServer",
@@ -223,6 +225,13 @@ def validate_parameters(params: object, root: Path) -> dict[str, Any]:
             "executionIntentObject does not match the non-financial runbook"
         )
     expected = migration_hashes(root)
+    include_oauth = intent.get("includeOauthEphemera", False)
+    if type(include_oauth) is not bool:
+        raise ValidationError("includeOauthEphemera must be a boolean")
+    if include_oauth:
+        expected["migration005Sha256"] = _sha256(root / MIGRATION_005_PATH)
+    elif "migration005Sha256" in params:
+        raise ValidationError("migration005Sha256 requires includeOauthEphemera=true intent")
     for key, digest in expected.items():
         if params.get(key) != digest:
             raise ValidationError(f"{key} does not match the packaged migration")
@@ -242,6 +251,7 @@ def validate_parameters(params: object, root: Path) -> dict[str, Any]:
         "sqlServer": sql_server,
         "database": database,
         "hashes": expected,
+        "includeOauthEphemera": include_oauth,
     }
 
 
@@ -737,6 +747,36 @@ def rollback(
     }
 
 
+def oauth_table_evidence(connection: Any, required: bool = False) -> dict[str, object]:
+    if not _table_exists(connection, "auth_ephemera"):
+        if required:
+            raise ValidationError("CRM SQL OAuth table is missing after migration")
+        return {"exists": False}
+    expected = {
+        "scope_sha256": {"type": "char(64)", "nullable": False},
+        "kind": {"type": "varchar(16)", "nullable": False},
+        "key_sha256": {"type": "char(64)", "nullable": False},
+        "payload_json": {"type": "nvarchar(max)", "nullable": False},
+        "expires_at": {"type": "datetime2(7)", "nullable": False},
+        "created_at": {"type": "datetime2(7)", "nullable": False},
+    }
+    if _columns(connection, "auth_ephemera") != expected:
+        raise ValidationError("Existing CRM SQL OAuth table shape differs from migration 005")
+    key = _scalar(connection, """SELECT STRING_AGG(CONVERT(nvarchar(max), c.name), ',')
+        WITHIN GROUP (ORDER BY ic.key_ordinal)
+        FROM sys.indexes i JOIN sys.index_columns ic ON ic.object_id=i.object_id AND ic.index_id=i.index_id
+        JOIN sys.columns c ON c.object_id=ic.object_id AND c.column_id=ic.column_id
+        WHERE i.object_id=OBJECT_ID(N'crm.auth_ephemera') AND i.is_primary_key=1 AND ic.key_ordinal>0""")
+    if key != "scope_sha256,kind,key_sha256":
+        raise ValidationError("Existing CRM SQL OAuth primary key is not scope-bound")
+    checks = _scalar(connection, """SELECT COUNT_BIG(*) FROM sys.check_constraints
+        WHERE parent_object_id=OBJECT_ID(N'crm.auth_ephemera') AND is_disabled=0 AND is_not_trusted=0
+        AND name IN (N'CK_crm_auth_ephemera_kind', N'CK_crm_auth_ephemera_payload')""")
+    if checks != 2:
+        raise ValidationError("Existing CRM SQL OAuth constraints are missing or untrusted")
+    return {"exists": True, "shapeVerified": True, "scopeBoundPrimaryKey": True, "trustedChecks": True}
+
+
 def execute_migrations(
     connection: Any, migrations: dict[str, object], before: dict[str, Any]
 ) -> dict[str, Any]:
@@ -746,7 +786,11 @@ def execute_migrations(
     try:
         _run_batch(connection, str(migrations["sql002"]))
         _run_batch(connection, str(migrations["sql004"]))
-        return verify(connection, before, columns)  # type: ignore[arg-type]
+        verification = verify(connection, before, columns)  # type: ignore[arg-type]
+        if "sql005" in migrations:
+            _run_batch(connection, str(migrations["sql005"]))
+            verification["oauthEphemera"] = oauth_table_evidence(connection, required=True)
+        return verification
     except Exception as exc:
         raise ExecutionFailed(str(exc), rollback(connection, before, columns)) from exc  # type: ignore[arg-type]
 
@@ -763,6 +807,14 @@ def run(
     try:
         config = validate_parameters(params, root)
         migrations = inspect_migrations(root)
+        if config["includeOauthEphemera"]:
+            sql005 = _read_sql(root / MIGRATION_005_PATH)
+            upper = _strip_comments(sql005).upper()
+            if _GO_RE.search(sql005) or any(token in upper for token in FORBIDDEN_MIGRATION_TOKENS):
+                raise ValidationError("OAuth migration must be additive and contain no GO separators")
+            if "CREATE TABLE CRM.AUTH_EPHEMERA" not in upper or "SET XACT_ABORT ON" not in upper:
+                raise ValidationError("OAuth migration does not create the reviewed table transactionally")
+            migrations["sql005"] = sql005
     except (OSError, UnicodeDecodeError, ValidationError) as exc:
         return 4, emit(
             "FAIL", correlation_id, str(exc), result="REJECTED",
@@ -793,6 +845,8 @@ def run(
             target = verify_target(connection, config["sqlServer"], config["database"])
             access = check_permissions(connection)
             before = preflight(connection, columns)  # type: ignore[arg-type]
+            if config["includeOauthEphemera"]:
+                before["oauthEphemera"] = oauth_table_evidence(connection)
         except MissingPermissionError as exc:
             return 4, emit(
                 "FAIL", correlation_id, str(exc), result="REJECTED", mode=mode,
@@ -810,6 +864,8 @@ def run(
             "migrationHashes": config["hashes"],
             "before": _summary(before),
         }
+        if config["includeOauthEphemera"]:
+            common["oauthEphemeraBefore"] = before["oauthEphemera"]
         if not config["execute"]:
             return 0, emit(
                 "PASS",
@@ -833,7 +889,8 @@ def run(
         return 0, emit(
             "PASS",
             correlation_id,
-            "CRM migrations 002 and 004 applied and verified",
+            "CRM migrations 002, 004 and 005 applied and verified" if config["includeOauthEphemera"]
+            else "CRM migrations 002 and 004 applied and verified",
             result="COMPLETED",
             verification=verification,
             **common,

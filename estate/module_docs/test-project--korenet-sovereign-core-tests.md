@@ -1,17 +1,17 @@
 # KoreNet.Sovereign.Core.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-08T18:53:52.230387+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06618 |
+| Module ID | KORE-MOD-06640 |
 | Kind | test-project |
 | Category | sovereign |
 | Family | KoreNet |
 | Path | `KoreNet.Sovereign.Core.Tests` |
-| Files / size | 16 / 122590 B |
+| Files / size | 16 / 121796 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | korenet.sovereign.core |
 | Academy families | core-platform, compliance-enforcement-sovereignty |
@@ -26,5 +26,5 @@ Implementation lives at `KoreNet.Sovereign.Core.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06618` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06640` for the full
 evidence map backing every truth state above.
