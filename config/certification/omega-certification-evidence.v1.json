@@ -1,27 +1,27 @@
 {
   "schema": "korenet.omega-certification-evidence/v1",
-  "releaseId": "rel-2026-10-18-fleet-24ea63e56bff",
+  "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
   "checks": {
     "BUILD": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/build-digest-map.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/build-digest-map.json"
       ],
-      "detail": "Run 58 built all 18 fleet images to ACR with resolved sha256 digests (mcp-image-digests artifact)."
+      "detail": "Run 63 built all 18 fleet images with required org.korenet.* branding labels; digest-bound map."
     },
     "UNIT": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/unit-tests.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/unit-tests.json"
       ],
-      "detail": "Omega truth suite 10/10 passed in run 61 (Omega.MasterStateMachine.Tests, net10.0)."
+      "detail": "Omega truth suite 10/10 passed (runs 63/64)."
     },
     "INTEGRATION": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/integration-validation.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/integration-validation.json"
       ],
-      "detail": "OmegaFinal product/fleet/fabric contract validation passed in run 61."
+      "detail": "OmegaFinal product/fleet/fabric contract validation passed in run 64."
     },
     "SECURITY": {
       "status": "NOT_RUN",
@@ -66,30 +66,30 @@
     "SBOM": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/sbom-manifest.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/sbom-manifest.json"
       ],
-      "detail": "CycloneDX SBOMs generated for all 18 release images via trivy 0.76.0 (8391 components). Raw SBOMs under evidence/sboms/."
+      "detail": "CycloneDX SBOMs for all 18 labeled images (8391 components), trivy 0.76.0."
     },
     "CONTAINER_SCAN": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/container-scan-summary.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/container-scan-summary.json"
       ],
-      "detail": "Trivy vuln scans executed on all 18 digest-pinned images. Real findings: 33 CRITICAL, 688 HIGH, 1003 MEDIUM, 882 LOW \u2014 disclosed, not suppressed; remediation is owner triage."
+      "detail": "Trivy scans on all 18 deployed labeled images. Real findings disclosed: 33 CRITICAL / 688 HIGH / 1003 MEDIUM / 882 LOW / 7 UNKNOWN."
     },
     "DEPLOYMENT": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/deployment-receipt.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/deployment-receipt.json"
       ],
-      "detail": "Run 61 rolled all 17 fleet deployments to tag 24ea63e56bff; runbook-executor deployed via governed digest-pin deployer under deploy-lock lease."
+      "detail": "Run 64 rolled all 17 fleet deployments to c6d03ceb7f07; runbook-executor via governed digest-pin deployer; 19 ingresses applied."
     },
     "POST_DEPLOYMENT": {
       "status": "PASS",
       "evidence": [
-        "config/certification/evidence/rel-2026-10-18-fleet-24ea63e56bff/post-deployment-health.json"
+        "config/certification/evidence/rel-2026-10-20-fleet-c6d03ceb7f07/post-deployment-health.json"
       ],
-      "detail": "17/17 fleet deployments Ready in-cluster; 17/17 external boundaries enforce client mTLS (nginx 400 cert-required)."
+      "detail": "17/17 deployments Ready in-cluster; 17/17 external boundaries enforce client mTLS."
     },
     "AUDIT": {
       "status": "NOT_RUN",
@@ -98,24 +98,24 @@
     }
   },
   "expectedImages": [
-    "korenetsacr.azurecr.io/mcp/atomic-settlement@sha256:bce5f7a369fb49d59783412f69b7672d74ce88f73b84d84ae3595d2e1743dbfb",
-    "korenetsacr.azurecr.io/mcp/control-plane@sha256:059b30cbe3edefdc09629db1e24eb8311232526a3fe808eacf6331ff1efec025",
-    "korenetsacr.azurecr.io/mcp/devin@sha256:318f644961ee12cacd4df9e9443d4b3c8ec1e314bdbc4703089d46db18796f49",
-    "korenetsacr.azurecr.io/mcp/escrow-smart-contracts@sha256:4fd1b557f5f653af3ebbb015b116add4b6d1297dc7d7329dbab22ee325f08730",
-    "korenetsacr.azurecr.io/mcp/eventbus@sha256:196522af6a37163e0ccbcbe5519d582c97d63e7254a8b8c3f428227b587f4241",
-    "korenetsacr.azurecr.io/mcp/fabric-proxy@sha256:1fb4a491926056ac31da533f69361f116206dc856984a6bea9ad2e71fea666ce",
-    "korenetsacr.azurecr.io/mcp/foundry-toolkit@sha256:02a782e94746d1f4a539b45e19d9500660afbb5a1095a81f4e0f89a78f44b08f",
-    "korenetsacr.azurecr.io/mcp/github@sha256:e64a3020f8f16184cc0c91657aedcb960c49ef99cd26ba02a4e177af4d46ee39",
-    "korenetsacr.azurecr.io/mcp/golive@sha256:9a755a89ea60819c7449534f362b3b12a91605fc8a72c44c29ebcbb07b026fe3",
-    "korenetsacr.azurecr.io/mcp/graph@sha256:fa18019ebea33b779028ffa16fecdd4820bf5f37db12a5671415304ee994de8c",
-    "korenetsacr.azurecr.io/mcp/korenet@sha256:a3ce693459eac292e2a4beb056db0ab923ea96c3e80ef1a1d0ddbfa6d1dcba0a",
-    "korenetsacr.azurecr.io/mcp/koreoracle@sha256:265f0a4e8a5e1c98852f7f2b64f77d4e1eb2e58077061674f6a4100f4d41a6fa",
-    "korenetsacr.azurecr.io/mcp/payments@sha256:b15a3c9ad284e1cece85f1c6f229ae72a17eb1fcb9ab79114ace95719cc7ba3e",
-    "korenetsacr.azurecr.io/mcp/redis@sha256:5a76501dc3fe8de070720d867349726ef3a623d03c99e4dc4503aa96c7d3669c",
-    "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:9d7a3d8c0cc31551753d4ca61de34806e142b239610e560f853aeb2ff891e7ca",
-    "korenetsacr.azurecr.io/mcp/settlement@sha256:ca63c34e32a20926e8d19ad3a00c8787cf4c2dde7d18ea51306551331f11948f",
-    "korenetsacr.azurecr.io/mcp/sql@sha256:b07bc870194bac5447b3fdc30af942fb9b440260f41a3db68b4096cada2ee67d",
-    "korenetsacr.azurecr.io/mcp/ull@sha256:57fa222f0aea48c2f1e0a697b05f26a9ba705b3514d027097ffff30254d7a8e3"
+    "korenetsacr.azurecr.io/mcp/atomic-settlement@sha256:b55921824e097549b6eb40882d34c55992376494d7c50763b017aa3859c6fe77",
+    "korenetsacr.azurecr.io/mcp/control-plane@sha256:4e460c1e0929ebd7d501e633e8f5f82a6d95d8faf2cc0e646224448fe07c4150",
+    "korenetsacr.azurecr.io/mcp/devin@sha256:6d82d2dead71e23bdd61b53725ea3d9b68088d10b2e1ad5ab900d065882d022a",
+    "korenetsacr.azurecr.io/mcp/escrow-smart-contracts@sha256:c09e233f26894e59a57f5aa530ae2a3d7208a8d55b2b3f54c18962f04ef078c9",
+    "korenetsacr.azurecr.io/mcp/eventbus@sha256:8d2af3de68cdbbfb13242b1540fb5bfc3efa004ab8006b92e9ef753af30e6ce6",
+    "korenetsacr.azurecr.io/mcp/fabric-proxy@sha256:edb8acbfec8810207cfd9725c9d3453ba3fdeca1118ae01dbbaf82c6828f6822",
+    "korenetsacr.azurecr.io/mcp/foundry-toolkit@sha256:1d4e0e4f3a0f2c1873e60cf21064d57cefe9de099de6928932573ef1a80f8d11",
+    "korenetsacr.azurecr.io/mcp/github@sha256:5058dfe9104912ca60fb3376e8924271a21fc9c231a11296618548ae4a30726b",
+    "korenetsacr.azurecr.io/mcp/golive@sha256:0a3a0eaf9e0437960a7cc8a1cecd18360c67d2b71c1ececb8c05c5b1367806fe",
+    "korenetsacr.azurecr.io/mcp/graph@sha256:16f8a056c8adc0a9473192629e421f567db8740777adb345165bdbc12a0c9afe",
+    "korenetsacr.azurecr.io/mcp/korenet@sha256:56573cb9ea2f3d198c8d98faefd91dbcf19eae96fad98a913ee4b3b3b67417ad",
+    "korenetsacr.azurecr.io/mcp/koreoracle@sha256:53640cb1b8f2cbe5b6063086b86e2f21f985a90eadfc88ccf88b8bb77842e206",
+    "korenetsacr.azurecr.io/mcp/payments@sha256:1ac70a0e27c2999e5461cf50001374ba85ccbb0c97f1de85916707478ff68fdf",
+    "korenetsacr.azurecr.io/mcp/redis@sha256:7a80bee3e35a0ba58e5b5b762346d77936fe6468bc18f1e2c2a6b6f873859d25",
+    "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:64abadce05a917323e2911bf1319f6b4511478f1415d212b0bd240c371ce182f",
+    "korenetsacr.azurecr.io/mcp/settlement@sha256:8dac637b2579e19b585d8b3a9e1ae42f745baabb7e66956a301d7b8fe5637621",
+    "korenetsacr.azurecr.io/mcp/sql@sha256:c49194309e224c2aa86dc3a10308171264a2f74e8ba5574396e2bea25d38a7dc",
+    "korenetsacr.azurecr.io/mcp/ull@sha256:2c3bb8c3095e4936021afe30849a7a0a421061663c1b2ceebacc47539b162bf6"
   ],
   "images": []
 }

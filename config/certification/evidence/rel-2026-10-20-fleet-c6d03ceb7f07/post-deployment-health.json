@@ -1,0 +1,165 @@
+{
+ "schema": "korenet.certification-evidence/v1",
+ "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
+ "gate": "POST_DEPLOYMENT",
+ "collectedAt": "2026-10-20T17:26:34.053072+00:00",
+ "source": "live probes on release c6d03ceb7f07: external mTLS boundary + in-cluster readiness",
+ "externalBoundary": {
+  "mcp-eventbus": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-graph": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-korenet": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-runbook-executor": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-atomic-settlement": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-control-plane": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-payments": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-settlement": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-ull": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-koreoracle": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-sql": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-redis": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-fabric-proxy": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-github": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-devin": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-escrow-smart-contracts": {
+   "externalHealthz": "mtls-enforced"
+  },
+  "mcp-foundry-toolkit": {
+   "externalHealthz": "mtls-enforced"
+  }
+ },
+ "inClusterReadiness": {
+  "mcp-eventbus": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/eventbus:c6d03ceb7f07"
+  },
+  "mcp-graph": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/graph:c6d03ceb7f07"
+  },
+  "mcp-korenet": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/korenet:c6d03ceb7f07"
+  },
+  "mcp-runbook-executor": {
+   "readyReplicas": 6,
+   "desired": 6,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:42a277357d36dbbced07bb41050315e5d3df9336390075fc1352405470677cd8"
+  },
+  "mcp-atomic-settlement": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/atomic-settlement:c6d03ceb7f07"
+  },
+  "mcp-control-plane": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/control-plane:c6d03ceb7f07"
+  },
+  "mcp-payments": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/payments:c6d03ceb7f07"
+  },
+  "mcp-settlement": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/settlement:c6d03ceb7f07"
+  },
+  "mcp-ull": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/ull:c6d03ceb7f07"
+  },
+  "mcp-koreoracle": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/koreoracle:c6d03ceb7f07"
+  },
+  "mcp-sql": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/sql:c6d03ceb7f07"
+  },
+  "mcp-redis": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/redis:c6d03ceb7f07"
+  },
+  "mcp-fabric-proxy": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/fabric-proxy:c6d03ceb7f07"
+  },
+  "mcp-github": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/github:c6d03ceb7f07"
+  },
+  "mcp-devin": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/devin:c6d03ceb7f07"
+  },
+  "mcp-escrow-smart-contracts": {
+   "readyReplicas": 1,
+   "desired": 1,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/escrow-smart-contracts:c6d03ceb7f07"
+  },
+  "mcp-foundry-toolkit": {
+   "readyReplicas": 2,
+   "desired": 2,
+   "ready": true,
+   "image": "korenetsacr.azurecr.io/mcp/foundry-toolkit:c6d03ceb7f07"
+  }
+ },
+ "passed": true
+}
