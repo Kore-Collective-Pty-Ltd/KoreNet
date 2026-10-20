@@ -1,0 +1,15 @@
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+: keepalive
+
+event: message
+data: {"result":{"content":[{"type":"text","text":"{\"status\":\"FAILED\",\"runbookId\":\"RB-KORECHAIN-MONETARY-REDEPLOY-001\",\"correlationId\":\"4ef0cd97-2e12-4009-9bba-188817a38b58\",\"severity\":\"HIGH\",\"message\":\"[RUNBOOK] RB-KORECHAIN-MONETARY-REDEPLOY-001 failed: kubectl --context failed: error: timed out waiting for the condition on jobs/m1-genesis-deploy\\n\",\"error\":{\"name\":\"Error\",\"message\":\"[RUNBOOK] RB-KORECHAIN-MONETARY-REDEPLOY-001 failed: kubectl --context failed: error: timed out waiting for the condition on jobs/m1-genesis-deploy\\n\"},\"innerError\":null,\"innerExceptionChain\":[]}"}],"isError":true},"jsonrpc":"2.0","id":22}
+
