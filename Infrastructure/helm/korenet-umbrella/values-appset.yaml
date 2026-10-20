@@ -758,7 +758,7 @@ credit-settlement:
   - name: ConnectionStrings__LedgerFinalityDb
     valueFrom:
       secretKeyRef:
-        key: ConnectionStrings__LedgerFinalityDb
+        key: postgres-connection-string
         name: korenet-secrets
   - name: ConnectionStrings__FabricDb
     valueFrom:
@@ -4146,7 +4146,7 @@ credit-reconciler:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: ConnectionStrings__LedgerFinalityDb
+        key: postgres-connection-string
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
@@ -8967,7 +8967,7 @@ kore-jpm-ledger-oracle:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: LEDGER_DB_CONNECTION_STRING
+        key: postgres-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
