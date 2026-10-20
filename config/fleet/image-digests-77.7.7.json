@@ -1151,9 +1151,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet-api": {
-   "digest": "sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb",
+   "digest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
    "tag": "77.7.7",
-   "resolvedFrom": "e286b73b1e2fab089ab6c3251d775e9372257e4d"
+   "resolvedFrom": "korenetsacr live 2026-10-05 (tag re-pushed after 6340e88e pull)"
   },
   "korenet-api-client": {
    "digest": "sha256:e6755c0a335062edb00d3f569f9ce7c8ee2d3d5838b887b218c1d851faa72632",
@@ -1346,9 +1346,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet/approvals-host": {
-   "digest": "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10",
+   "digest": "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a",
    "tag": "77.7.7",
-   "resolvedFrom": "b18b74948a69a57220f60f7492168e4f2df4c31a"
+   "resolvedFrom": "7.7.8-actor-fix (ACR run df88f)"
   },
   "korenet/artifact-writer": {
    "digest": "sha256:75cb9344a1df28f0bf1dd8ed81dc416441fd40d991a47eb8d5d2a89031583bc7",
@@ -2936,9 +2936,9 @@
    "resolvedFrom": "777"
   },
   "mcp/runbook-executor": {
-   "digest": "sha256:14902ad052c771f9909a608b4eb3e848cd92376cc25b2fa8e41a3cf30e820db3",
-   "tag": "77.7.7",
-   "resolvedFrom": "rebuilt-runbook-executor"
+   "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+   "tag": "7.7.7-genesis.12",
+   "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
   },
   "mcp/sentinel": {
    "digest": "sha256:93fb1b3a8321b0316c72bb4333a6fa614ff8c7b8c5b50bdce535cd80ab922b5f",
@@ -4453,5 +4453,10 @@
    "error": "HTTP Error 404: Not Found",
    "status": "BLOCKED"
   }
+ },
+ "mcp/runbook-executor": {
+  "digest": "sha256:c1e98da3bf46ec4e18aa132bca122d3e7509c79b765be9315d83195c803b9d77",
+  "tag": "7.7.7-genesis.12",
+  "resolvedFrom": "payroll-repair-genesis12-detached-dispatch"
  }
 }

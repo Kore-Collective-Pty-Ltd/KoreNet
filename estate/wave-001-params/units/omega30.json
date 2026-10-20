@@ -1,0 +1,33 @@
+{
+  "name": "omega30",
+  "kind": "service-app",
+  "registerPath": "services/omega30",
+  "manifestPath": "deploy/omega30",
+  "hasK8s": true,
+  "manifestSha256": "381a42862063d3772e8925ad4798e8d51b01e933a714cfa48d9735d6d40ebb31",
+  "imageRef": [
+    "korenetsacr.azurecr.io/omega30-aml-intelligence:77.7.7@sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985",
+    "korenetsacr.azurecr.io/mcp-aml-intelligence-server:77.7.7@sha256:8219594ddb7283124906aa4a330a5f051f7a8d41a877fd634619d9c2cda4246e",
+    "korenetsacr.azurecr.io/omega30-counterparty-intelligence:77.7.7@sha256:d4b01665cf1029400ead7242d6a25cc88feca9af17c2145cfd28a3347d826417",
+    "korenetsacr.azurecr.io/mcp-counterparty-intelligence-server:77.7.7@sha256:b112684872239e4ace287fcc7bd6261233b9b9379634904e1c7ae247c55a6437",
+    "korenetsacr.azurecr.io/omega30-fraud-intelligence:77.7.7@sha256:e4cf302b168e55e8ec3b1ca9e4a71a764ac5c368157961f004e7c74274088b31",
+    "korenetsacr.azurecr.io/mcp-fraud-intelligence-server:77.7.7@sha256:7f55364ae4d5fa267b5c22eb3fa687ba930f42bc6d3829a350c86ba6abc3e2c5",
+    "korenetsacr.azurecr.io/omega30-kyc-intelligence:77.7.7@sha256:cdf88741f81779eda4458b62f6d92868ee434da02657e1721b25f3ab502c8554",
+    "korenetsacr.azurecr.io/mcp-kyc-intelligence-server:77.7.7@sha256:b228109dae479f0d896cf9977a1902ea6b357458f88875f8953eacd3fd4a009e",
+    "korenetsacr.azurecr.io/omega30-liquidity-intelligence:77.7.7@sha256:a9b473ced3c46668f759651c7405d93b299b43997e98d7f17c45ee549bdfcdb5",
+    "korenetsacr.azurecr.io/mcp-liquidity-intelligence-server:77.7.7@sha256:f114575ff2c017d4161d60a8393b8939729ff6828e05b2f985ef85a3c77c303d",
+    "korenetsacr.azurecr.io/omega30-recon-intelligence:77.7.7@sha256:f63f27486ab3e9775c6f46c317b9c5489f996a1aa47f231151ed9f9d8fd3152b",
+    "korenetsacr.azurecr.io/mcp-recon-intelligence-server:77.7.7@sha256:7842ac54c5024f85b71311fa55fa5764702acc8b20e094ba9b7624a62f9b2a76",
+    "korenetsacr.azurecr.io/omega30-regreporting-intelligence:77.7.7@sha256:f02d87f8733a537b0141120e40446d7c9aedb5519f33ce27780dd2010fc23e1e",
+    "korenetsacr.azurecr.io/mcp-regreporting-intelligence-server:77.7.7@sha256:0cf58d477784319e16109ada88010a10abef6bbaa5ed03f3c7993b68e7336aca",
+    "korenetsacr.azurecr.io/omega30-sanctions-intelligence:77.7.7@sha256:cf3b597b7446fc73e0bf85a4a42837ebf7f99ecbedef16a1dfe3b1a285ed6ee3",
+    "korenetsacr.azurecr.io/mcp-sanctions-intelligence-server:77.7.7@sha256:3c03fb1181e35ceb9ff84372bb21f660ce1d1f0ea8a443f0fa1d320f084b547e",
+    "korenetsacr.azurecr.io/omega30-settlement-risk-intelligence:77.7.7@sha256:bcdc0718a703575887ca87c310d9d375ad7d5390afd23bc3555385a79c1de260",
+    "korenetsacr.azurecr.io/mcp-settlement-risk-intelligence-server:77.7.7@sha256:bcd0225a14363d98ef4b52d5b9ee46d3630cabf004e09426ca4e44f29bb10257",
+    "korenetsacr.azurecr.io/omega30-surveillance-intelligence:77.7.7@sha256:920456287f89e589c2afbbe10baebe5fd7e1994c0a5fd8cbbe6452aa8da9cfd2",
+    "korenetsacr.azurecr.io/mcp-surveillance-intelligence-server:77.7.7@sha256:652f75f43aa18e27db4a222e4c537540540738bcbfc9a45e24e822798af7e07e"
+  ],
+  "imageDigest": "sha256:cf6aa8bfd8757ce5e4baae69bc39b68c14b015ef1e241539415ff35cfa5de985",
+  "verdict": "WAVE-READY",
+  "notes": "sha256 over 20 k8s manifests (10x k8s.yaml + 10x ingress.yaml) under deploy/omega30 covering all 10 services/omega30 sub-services; all 20 images digest-pinned; ACR-resolved omega30-aml-intelligence:77.7.7 matches pinned digest"
+}

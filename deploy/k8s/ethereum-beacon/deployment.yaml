@@ -1,0 +1,140 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ethereum-beacon-data
+  namespace: default
+spec:
+  accessModes: [ReadWriteOnce]
+  storageClassName: managed-csi-premium
+  resources:
+    requests:
+      storage: 400Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ethereum-beacon
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ethereum-beacon
+    app.kubernetes.io/instance: ethereum-beacon
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ethereum-beacon
+      app.kubernetes.io/instance: ethereum-beacon
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ethereum-beacon
+        app.kubernetes.io/instance: ethereum-beacon
+    spec:
+      containers:
+        - name: lighthouse
+          image: korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3
+          imagePullPolicy: IfNotPresent
+          args:
+            - lighthouse
+            - bn
+            - --network
+            - mainnet
+            - --datadir
+            - /data/lighthouse
+            - --checkpoint-sync-url
+            - https://mainnet-checkpoint-sync.stakely.io
+            - --execution-endpoint
+            - http://ethereum-node.default.svc.cluster.local:8551
+            - --execution-jwt
+            - /etc/engine/jwtsecret
+            - --http
+            - --http-address
+            - 0.0.0.0
+            - --http-port
+            - "5052"
+            - --http-allow-origin
+            - "*"
+            - --metrics
+            - --metrics-address
+            - 0.0.0.0
+            - --metrics-port
+            - "5054"
+            - --listen-address
+            - 0.0.0.0
+            - --port
+            - "9000"
+          ports:
+            - name: http
+              containerPort: 5052
+              protocol: TCP
+            - name: metrics
+              containerPort: 5054
+              protocol: TCP
+            - name: p2p
+              containerPort: 9000
+              protocol: TCP
+          volumeMounts:
+            - name: beacon-data
+              mountPath: /data/lighthouse
+            - name: engine-jwt
+              mountPath: /etc/engine
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /eth/v1/node/health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 10
+          livenessProbe:
+            tcpSocket:
+              port: 5052
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 500m
+              memory: 4Gi
+            limits:
+              cpu: "4"
+              memory: 8Gi
+      volumes:
+        - name: beacon-data
+          persistentVolumeClaim:
+            claimName: ethereum-beacon-data
+        - name: engine-jwt
+          secret:
+            secretName: ethereum-engine-jwt
+            items:
+              - key: jwtsecret
+                path: jwtsecret
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-beacon
+  namespace: default
+  labels:
+    app.kubernetes.io/name: ethereum-beacon
+    app.kubernetes.io/instance: ethereum-beacon
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: ethereum-beacon
+    app.kubernetes.io/instance: ethereum-beacon
+  ports:
+    - name: http
+      port: 5052
+      targetPort: http
+      protocol: TCP
+    - name: metrics
+      port: 5054
+      targetPort: metrics
+      protocol: TCP
+    - name: p2p
+      port: 9000
+      targetPort: p2p
+      protocol: TCP

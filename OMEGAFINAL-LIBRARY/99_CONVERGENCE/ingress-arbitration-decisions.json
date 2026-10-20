@@ -1,0 +1,2691 @@
+{
+ "winners": {
+  "activation.korenet.cloud /": "default/korenet-activation(1ep)",
+  "auth.korenet.cloud /": "korenet/korenet-akskoreneet-auth(1ep)",
+  "cards.korenet.cloud /": "korenet/cards-portal(2ep)",
+  "unified.korenet.cloud /": "korenet/korenet-akskoreneet-unify(1ep)",
+  "alie-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-alie(1ep)",
+  "liquidity-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-alie(1ep)",
+  "apikoremesh.korenet.cloud /": "korenet/korenet-akskoreneet-apikoremesh(1ep)",
+  "atomicswap.korenet.cloud /": "default/atomicswap(2ep)",
+  "banking.korenet.cloud /": "korenet/korenet-akskoreneet-banking(10ep)",
+  "bitcoin-node.korenet.cloud /": "korenet/korenet-akskoreneet-bitcoin-node(1ep)",
+  "btc.korenet.cloud /": "korenet/korenet-akskoreneet-cryptohost-service(2ep)",
+  "blockchainmonitor.korenet.cloud /": "korenet/korenet-akskoreneet-blockchainmonitor(1ep)",
+  "bullion-backed-carbon.korenet.cloud /": "korenet/korenet-akskoreneet-bullion-backed-carbon(1ep)",
+  "carbon-credits.korenet.cloud /": "korenet/korenet-akskoreneet-carbon-credits(1ep)",
+  "cardprocessor.korenet.cloud /": "korenet/korenet-akskoreneet-cardprocessor(10ep)",
+  "cardtokenvault.korenet.cloud /": "korenet/korenet-akskoreneet-cardtokenvault(10ep)",
+  "certifications.korenet.cloud /": "korenet/korenet-akskoreneet-certifications(1ep)",
+  "command.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "ops.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "community-projects-tax.korenet.cloud /": "korenet/korenet-akskoreneet-community-projects-tax(1ep)",
+  "celestial.korenet.cloud /": "korenet/cqo(2ep)",
+  "celestial-grpc.korenet.cloud /": "korenet/cqo(2ep)",
+  "crypto.korenet.cloud /": "korenet/korenet-akskoreneet-crypto(1ep)",
+  "cryptohostservice.korenet.cloud /": "korenet/korenet-akskoreneet-cryptohostservice(2ep)",
+  "cryptohostservice.module.korenet.cloud /": "korenet/cryptohostservice-module(1ep)",
+  "portal.korenet.cloud /": "korenet/korenet-akskoreneet-customer-portal(2ep)",
+  "elite.korenet.cloud /": "korenet/korenet-akskoreneet-elite-bank(2ep)",
+  "fnb.korenet.cloud /": "korenet/elite-bank(2ep)",
+  "escrow.korenet.cloud /": "korenet/korenet-akskoreneet-escrow(1ep)",
+  "etherscan.korenet.cloud /": "korenet/korenet-akskoreneet-explorer-frontend(3ep)",
+  "exchange.korenet.cloud /": "korenet/koreexchange(1ep)",
+  "exchangeliquidity.korenet.cloud /": "default/exchangeliquidity(1ep)",
+  "flashloan.korenet.cloud /": "default/flashloan(1ep)",
+  "flashmint.korenet.cloud /": "korenet/korenet-akskoreneet-flashmint(1ep)",
+  "admin.korenet.cloud /": "korenet/korenet-akskoreneet-admin-portal(2ep)",
+  "superadmin.korenet.cloud /": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)",
+  "fx.korenet.cloud /": "korenet/korenet-akskoreneet-fx(10ep)",
+  "genesisblock07.korenet.cloud /": "default/genesisblock07(1ep)",
+  "globalmesh.korenet.cloud /": "korenet/korenet-akskoreneet-globalmesh(1ep)",
+  "globalmesh-dashboard.korenet.cloud /": "korenet/korenet-akskoreneet-globalmesh-dashboard(1ep)",
+  "governance-dashboard.korenet.cloud /": "korenet/korenet-akskoreneet-governance-dashboard(1ep)",
+  "hummingbird.korenet.cloud /": "korenet/korenet-akskoreneet-hummingbird(1ep)",
+  "isdo.korenet.cloud /": "default/isdo(1ep)",
+  "keymanager.korenet.cloud /": "default/korenet-api(2ep)",
+  "kip.korenet.cloud /": "korenet/korenet-akskoreneet-kip(1ep)",
+  "kore-orch.korenet.cloud /": "korenet/korenet-akskoreneet-kore-orch(10ep)",
+  "korecard.korenet.cloud /": "korenet/korenet-akskoreneet-korecard(7ep)",
+  "korecard-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-korecard-grpc(7ep)",
+  "koreglobal.korenet.cloud /": "korenet/korenet-akskoreneet-koreglobal(3ep)",
+  "koreglobal-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-koreglobal(3ep)",
+  "korehq-backend.korenet.cloud /": "default/korehq(1ep)",
+  "koreid.korenet.cloud /": "korenet/korenet-akskoreneet-koreid(1ep)",
+  "ledger.korenet.cloud /": "default/ledger-dashboard(1ep)",
+  "korenation.korenet.cloud /": "korenet/korenet-akskoreneet-korenation(1ep)",
+  "accounts.korenet.cloud /": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)",
+  "accounts-orchestrator.korenet.cloud /": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)",
+  "accounts-orchestrator-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-accounts-orchestrator(1ep)",
+  "adminportal.korenet.cloud /": "korenet/korenet-akskoreneet-admin-portal(2ep)",
+  "approvals.korenet.cloud /": "korenet/korenet-akskoreneet-admin-portal(2ep)",
+  "afri-commodity-nexus.korenet.cloud /": "korenet/korenet-akskoreneet-afri-commodity-nexus(1ep)",
+  "afri-token.korenet.cloud /": "korenet/korenet-akskoreneet-afri-token(1ep)",
+  "koredoctor.korenet.cloud /": "korenet/korenet-akskoreneet-koredoctor(1ep)",
+  "alie.korenet.cloud /": "korenet/korenet-akskoreneet-alie(1ep)",
+  "liquidity.korenet.cloud /": "korenet/korenet-akskoreneet-alie(1ep)",
+  "api.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "openbanking.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "boa.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "dstar.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "nvc.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "bhb.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "jpm.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "barclays.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "eib.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "fidelity.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "jpmorgan.bank.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "korenet-api-client.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-api-client(1ep)",
+  "atomic-settlement.korenet.cloud /": "korenet/korenet-akskoreneet-atomic-settlement(1ep)",
+  "settlement-atomic.korenet.cloud /": "korenet/korenet-akskoreneet-atomic-settlement(1ep)",
+  "atomic-settlement-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-atomic-settlement(1ep)",
+  "atomic-settlement-service.korenet.cloud /": "korenet/korenet-akskoreneet-atomic-settlement-service(1ep)",
+  "autoheal-monitoring.korenet.cloud /": "korenet/korenet-akskoreneet-autoheal-monitoring(1ep)",
+  "azureaifoundry.korenet.cloud /": "korenet/korenet-akskoreneet-azureaifoundry(1ep)",
+  "azureeventgrid-integration.korenet.cloud /": "korenet/korenet-akskoreneet-azureeventgrid-integration(1ep)",
+  "balkc-ledger.korenet.cloud /": "korenet/korenet-akskoreneet-balkc-ledger(1ep)",
+  "benjii-allocation.korenet.cloud /": "korenet/korenet-akskoreneet-benjii-allocation(1ep)",
+  "benjii-commandcenter.korenet.cloud /": "korenet/korenet-akskoreneet-benjii-commandcenter(1ep)",
+  "benjii-frontend.korenet.cloud /": "korenet/korenet-akskoreneet-benjii-frontend(1ep)",
+  "binance.korenet.cloud /": "korenet/korenet-akskoreneet-binance(1ep)",
+  "bitcoinservice.korenet.cloud /": "korenet/korenet-akskoreneet-bitcoinservice(2ep)",
+  "blockchain-monitor-grpc.korenet.cloud /": "korenet/blockchain-monitor(1ep)",
+  "blockchainswiftbridge.korenet.cloud /": "korenet/korenet-akskoreneet-blockchainswiftbridge(1ep)",
+  "bonds.korenet.cloud /": "korenet/korenet-akskoreneet-bonds(1ep)",
+  "bridge-bsc-polygon.korenet.cloud /": "korenet/korenet-akskoreneet-bridge-bsc-polygon(1ep)",
+  "bridge-deployment.korenet.cloud /": "korenet/korenet-akskoreneet-bridge-deployment(1ep)",
+  "bridge-eth-btc.korenet.cloud /": "korenet/korenet-akskoreneet-bridge-eth-btc(1ep)",
+  "bridge-tron-eth.korenet.cloud /": "korenet/korenet-akskoreneet-bridge-tron-eth(1ep)",
+  "btc-rpc.korenet.cloud /": "korenet/korenet-akskoreneet-korebtc-node(1ep)",
+  "cardorchestrator.korenet.cloud /": "korenet/korecardorchestrator(3ep)",
+  "chain-deployment.korenet.cloud /": "korenet/korenet-akskoreneet-chain-deployment(1ep)",
+  "teams.korenet.cloud /": "korenet/korenet-akskoreneet-teams-teams-integration(2ep)",
+  "corridor.korenet.cloud /": "korenet/korenet-akskoreneet-corridor-management(1ep)",
+  "cryptohost.korenet.cloud /": "korenet/korenet-akskoreneet-cryptohost(2ep)",
+  "deploy-job.korenet.cloud /": "korenet/korenet-akskoreneet-deploy-job(1ep)",
+  "devinai-integration.korenet.cloud /": "korenet/korenet-akskoreneet-devinai-integration(1ep)",
+  "diamond-certification.korenet.cloud /": "korenet/korenet-akskoreneet-diamond-certification(1ep)",
+  "digitalbridge.korenet.cloud /": "korenet/korenet-akskoreneet-digitalbridge(1ep)",
+  "energy-credits.korenet.cloud /": "korenet/korenet-akskoreneet-energy-credits(1ep)",
+  "enterprise-orchestration.korenet.cloud /": "korenet/korenet-akskoreneet-enterprise-orchestration(1ep)",
+  "ethereum-node.korenet.cloud /": "korenet/korenet-akskoreneet-ethereum-node(1ep)",
+  "explorer.korenet.cloud /": "korenet/korenet-akskoreneet-explorer-frontend(3ep)",
+  "extensions.korenet.cloud /": "korenet/korenet-akskoreneet-extensions(1ep)",
+  "fabric.korenet.cloud /": "korenet/korenet-akskoreneet-fabric-data(1ep)",
+  "fabric-data.korenet.cloud /": "korenet/korenet-akskoreneet-fabric-data(1ep)",
+  "financialdataproviders.korenet.cloud /": "korenet/korenet-akskoreneet-financialdataproviders(1ep)",
+  "gfv-tokens.korenet.cloud /": "korenet/korenet-akskoreneet-gfv-tokens(1ep)",
+  "grafana.korenet.cloud /": "korenet/korenet-akskoreneet-grafana-dashboard(1ep)",
+  "green-bonds.korenet.cloud /": "korenet/korenet-akskoreneet-green-bonds(1ep)",
+  "gssc.korenet.cloud /": "korenet/korenet-akskoreneet-gssc(1ep)",
+  "stability.korenet.cloud /": "korenet/korenet-akskoreneet-gssc(1ep)",
+  "gssc-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-gssc(1ep)",
+  "stability-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-gssc(1ep)",
+  "ifich.korenet.cloud /": "korenet/korenet-akskoreneet-ifich(1ep)",
+  "integrations.korenet.cloud /": "korenet/korenet-akskoreneet-integrations(1ep)",
+  "iot-rfid-tracking.korenet.cloud /": "korenet/korenet-akskoreneet-iot-rfid-tracking(1ep)",
+  "genesis.korenet.cloud /": "korenet/korenet-akskoreneet-jpm-genesis(1ep)",
+  "genesis-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-jpm-genesis(1ep)",
+  "kcsa.korenet.cloud /": "korenet/korenet-akskoreneet-kcsa(10ep)",
+  "kesf.korenet.cloud /": "korenet/korenet-akskoreneet-kesf(1ep)",
+  "kore-orch-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-kore-orch(10ep)",
+  "reconcile.korenet.cloud /": "korenet/korenet-akskoreneet-kore-reconcile(1ep)",
+  "korebridge.korenet.cloud /": "korenet/korenet-akskoreneet-korebridge(1ep)",
+  "korechain-api.korenet.cloud /": "korenet/korenet-akskoreneet-korechain-api(1ep)",
+  "korechain-listener.korenet.cloud /": "korenet/korenet-akskoreneet-korechain-listener(1ep)",
+  "korechain-orchestration.korenet.cloud /": "korenet/korenet-akskoreneet-korechain-orchestration(1ep)",
+  "korechain-rpc.kore.korenet.cloud /": "default/korechain-rpc(1ep)",
+  "koredex.korenet.cloud /": "korenet/korenet-akskoreneet-koredex(1ep)",
+  "koreexchange.korenet.cloud /": "korenet/korenet-akskoreneet-koreexchange(1ep)",
+  "korefleet.korenet.cloud /": "korenet/korenet-akskoreneet-korefleet(1ep)",
+  "koreguard.korenet.cloud /": "korenet/korenet-akskoreneet-koreguard(1ep)",
+  "koremesh.korenet.cloud /": "korenet/korenet-akskoreneet-koremesh(2ep)",
+  "msteams.korenet.cloud /": "korenet/korenet-akskoreneet-korenet-msteams(1ep)",
+  "korenext.korenet.cloud /": "korenet/korenet-akskoreneet-korenext(1ep)",
+  "korepaymentmirror.korenet.cloud /": "korenet/korenet-akskoreneet-korepaymentmirror(1ep)",
+  "koresettlement.korenet.cloud /": "korenet/korenet-akskoreneet-koresettlement(1ep)",
+  "koresettlement-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-koresettlement(1ep)",
+  "koretradex.korenet.cloud /": "korenet/korenet-akskoreneet-koretradex(1ep)",
+  "koretunnel.korenet.cloud /": "korenet/korenet-akskoreneet-koretunnel(1ep)",
+  "korevaultdao.korenet.cloud /": "korenet/korenet-akskoreneet-korevaultdao(1ep)",
+  "ledger-core.korenet.cloud /": "korenet/korenet-akskoreneet-ledger-core(2ep)",
+  "messagingrail-adapters.korenet.cloud /": "korenet/korenet-akskoreneet-messagingrail-adapters(1ep)",
+  "onofframp.korenet.cloud /": "korenet/korenet-akskoreneet-onofframp(1ep)",
+  "oracle.korenet.cloud /": "korenet/korenet-akskoreneet-koreoracle(1ep)",
+  "paylocksx.korenet.cloud /": "korenet/korenet-akskoreneet-paylocksx(2ep)",
+  "paymentdiagnostics.korenet.cloud /": "korenet/korenet-akskoreneet-paymentdiagnostics(1ep)",
+  "paymentreconciliation.korenet.cloud /": "korenet/korenet-akskoreneet-paymentreconciliation(1ep)",
+  "payments.korenet.cloud /": "korenet/korenet-akskoreneet-payments(1ep)",
+  "payments-sa.korenet.cloud /": "korenet/korenet-akskoreneet-payments-sa(1ep)",
+  "quantumhandshake.korenet.cloud /": "korenet/korenet-akskoreneet-quantumhandshake(1ep)",
+  "quest.korenet.cloud /": "korenet/korenet-akskoreneet-quest(1ep)",
+  "regulatory.korenet.cloud /": "korenet/korenet-akskoreneet-regulatory-gateway(1ep)",
+  "rrr.korenet.cloud /": "korenet/korenet-akskoreneet-rrr(1ep)",
+  "sa-visibility.korenet.cloud /": "korenet/korenet-akskoreneet-sa-payment-visibility(6ep)",
+  "satellitemesh.korenet.cloud /": "korenet/korenet-akskoreneet-satellitemesh(1ep)",
+  "sentinel.korenet.cloud /": "korenet/korenet-akskoreneet-sentinel(1ep)",
+  "sentinel-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-sentinel(1ep)",
+  "sentinel-persona.korenet.cloud /": "korenet/korenet-akskoreneet-sentinel-persona(1ep)",
+  "settlement-authority.korenet.cloud /": "korenet/korenet-akskoreneet-settlement-authority(1ep)",
+  "settlement-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-settlement-authority(1ep)",
+  "settlement-clearing.korenet.cloud /": "korenet/korenet-akskoreneet-settlement-clearing(1ep)",
+  "sovereign-core.korenet.cloud /": "korenet/korenet-akskoreneet-sovereign-core(2ep)",
+  "kore-nation.korenet.cloud /": "korenet/korenet-akskoreneet-sovereign-core(2ep)",
+  "sovereignbridge.korenet.cloud /": "korenet/korenet-akskoreneet-sovereignbridge(1ep)",
+  "spot-commodity-exchange.korenet.cloud /": "korenet/korenet-akskoreneet-spot-commodity-exchange(1ep)",
+  "stripe-injector.korenet.cloud /": "default/korenet-stripe-webhook-injector(1ep)",
+  "admin-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-superadmin-dashboard(1ep)",
+  "togglemanagement.korenet.cloud /": "korenet/korenet-akskoreneet-togglemanagement(1ep)",
+  "tokenization.korenet.cloud /": "korenet/korenet-akskoreneet-tokenization(10ep)",
+  "topology.korenet.cloud /": "korenet/korenet-akskoreneet-topology(1ep)",
+  "transaction-gate.korenet.cloud /": "korenet/korenet-akskoreneet-transaction-gate(1ep)",
+  "treasury-assert.korenet.cloud /": "korenet/korenet-akskoreneet-treasury-assert(1ep)",
+  "treasury-override.korenet.cloud /": "korenet/korenet-akskoreneet-treasury-assert(1ep)",
+  "ucc.korenet.cloud /": "korenet/korenet-akskoreneet-ucc(10ep)",
+  "ull.korenet.cloud /": "korenet/ull(1ep)",
+  "vip.korenet.cloud /": "korenet/korenet-akskoreneet-vip-portal(1ep)",
+  "workflow-job.korenet.cloud /": "korenet/korenet-akskoreneet-workflow-job(1ep)",
+  "workflow.korenet.cloud /": "korenet/korenet-akskoreneet-workflow-job(1ep)",
+  "korenow.korenet.cloud /": "default/korenow(1ep)",
+  "korequantum.korenet.cloud /": "korenet/korenet-akskoreneet-korequantum(3ep)",
+  "swiftnet.korenet.cloud /": "default/koreswiftnet(3ep)",
+  "credit-recon.korenet.cloud /": "korenet/korenet-akskoreneet-korevault-credit-reconciliation(1ep)",
+  "korevault-ledger.korenet.cloud /": "korenet/korenet-akskoreneet-korevault-ledger(1ep)",
+  "korevault.korenet.cloud /": "korenet/korenet-akskoreneet-korevault-master(1ep)",
+  "ledger-truth.korenet.cloud /": "korenet/korenet-akskoreneet-ledger-truth(1ep)",
+  "ledger-truth-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-ledger-truth(1ep)",
+  "lick.korenet.cloud /": "korenet/korenet-akskoreneet-lick(1ep)",
+  "m1tokendeployment.korenet.cloud /": "default/m1tokendeployment(1ep)",
+  "moneysupply.korenet.cloud /": "default/moneysupply(1ep)",
+  "nts.korenet.cloud /": "korenet/korenet-akskoreneet-network-token-service(2ep)",
+  "banks.korenet.cloud /": "korenet/korenet-akskoreneet-banks(1ep)",
+  "one.korenet.cloud /": "korenet/one-dashboard(1ep)",
+  "orchestrator.korenet.cloud /": "korenet/korenet-akskoreneet-koreorchestrator(2ep)",
+  "posting.korenet.cloud /": "default/korenet-posting(1ep)",
+  "quantum-handshake.korenet.cloud /": "korenet/korenet-akskoreneet-quantum-handshake(1ep)",
+  "koretreasury.korenet.cloud /": "default/treasury(1ep)",
+  "treasury-grpc.korenet.cloud /": "default/treasury(1ep)",
+  "koretreasury-grpc.korenet.cloud /": "default/treasury(1ep)",
+  "unify.korenet.cloud /": "korenet/korenet-akskoreneet-unify(1ep)",
+  "vault.korenet.cloud /": "korenet/korenet-akskoreneet-korevault-master(1ep)",
+  "wise.korenet.cloud /": "korenet/korenet-akskoreneet-wise(1ep)",
+  "sahara.korenet.cloud /": "korenet/korenet-akskoreneet-sahara(1ep)",
+  "africa.korenet.cloud /": "korenet/korenet-akskoreneet-africa-dashboard(1ep)",
+  "control.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "koreops.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "partners.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "assets.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "entitires.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "entities.korenet.cloud /": "korenet/korenet-akskoreneet-controlcenter-frontend(1ep)",
+  "credential-lifecycle.korenet.cloud /": "korenet/korenet-akskoreneet-credential-lifecycle(2ep)",
+  "form-43-101.korenet.cloud /": "korenet/korenet-akskoreneet-form-43-101(1ep)",
+  "fux-token.korenet.cloud /": "korenet/korenet-akskoreneet-fux-token(1ep)",
+  "gold-tourism.korenet.cloud /": "korenet/korenet-akskoreneet-gold-tourism(1ep)",
+  "help-token.korenet.cloud /": "korenet/korenet-akskoreneet-help-token(1ep)",
+  "koreai-integration.korenet.cloud /": "korenet/korenet-akskoreneet-koreai-integration(1ep)",
+  "koreaudit.korenet.cloud /": "korenet/korenet-akskoreneet-koreaudit(2ep)",
+  "koreaudit-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-koreaudit(2ep)",
+  "doctor.korenet.cloud /": "korenet/korenet-akskoreneet-koredoctor(1ep)",
+  "deployment-orchestrator.korenet.cloud /": "korenet/korenet-akskoreneet-deployment-orchestrator(1ep)",
+  "explorer.korenet.cloud /api": "korenet/korenet-akskoreneet-explorer-backend(3ep)",
+  "explorer.korenet.cloud /graphql": "korenet/korenet-akskoreneet-explorer-backend(3ep)",
+  "explorer.korenet.cloud /socket": "korenet/korenet-akskoreneet-explorer-backend(3ep)",
+  "explorer.korenet.cloud /token-icons": "korenet/korenet-akskoreneet-explorer-backend(3ep)",
+  "explorer.korenet.cloud /metadata": "korenet/korenet-akskoreneet-explorer-backend(3ep)",
+  "flashloan-service.korenet.cloud /": "korenet/korenet-akskoreneet-flashloan(2ep)",
+  "governance.korenet.cloud /": "korenet/korenet-akskoreneet-governance(2ep)",
+  "vector-api.korenet.cloud /api/v1/vector-zulu/proposals": "korenet/korenet-akskoreneet-korenet-api(2ep)",
+  "koreoracle.korenet.cloud /": "korenet/korenet-akskoreneet-koreoracle(1ep)",
+  "korepay.korenet.cloud /": "korenet/korenet-akskoreneet-korepay(1ep)",
+  "korequantum-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-korequantum(3ep)",
+  "korerouter.korenet.cloud /": "korenet/korenet-akskoreneet-korerouter(1ep)",
+  "sshdelivery.korenet.cloud /": "korenet/korenet-akskoreneet-koresshdelivery(1ep)",
+  "sshdelivery-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-koresshdelivery(1ep)",
+  "korevalues.korenet.cloud /": "korenet/korenet-akskoreneet-korevalues(1ep)",
+  "liquiditycard.korenet.cloud /": "korenet/korenet-akskoreneet-liquiditycard(1ep)",
+  "microsoftfabric-integration.korenet.cloud /": "korenet/korenet-akskoreneet-microsoftfabric-integration(1ep)",
+  "migration-runner.korenet.cloud /": "korenet/korenet-akskoreneet-migration-runner(0ep)",
+  "monitoring.korenet.cloud /": "korenet/korenet-akskoreneet-monitoring(1ep)",
+  "morrison.korenet.cloud /": "korenet/korenet-akskoreneet-morrison(1ep)",
+  "nomfc-community.korenet.cloud /": "korenet/korenet-akskoreneet-nomfc-community(1ep)",
+  "nvidiaaifoundry-integration.korenet.cloud /": "korenet/korenet-akskoreneet-nvidiaaifoundry-integration(1ep)",
+  "omnifinal.korenet.cloud /": "korenet/korenet-akskoreneet-omnifinal-mx(1ep)",
+  "one-korenet.korenet.cloud /": "korenet/korenet-akskoreneet-one-korenet(1ep)",
+  "physical-storage-network.korenet.cloud /": "korenet/korenet-akskoreneet-physical-storage-network(1ep)",
+  "prometheus.korenet.cloud /": "korenet/korenet-akskoreneet-prometheus(1ep)",
+  "reconciliation-cron.korenet.cloud /": "korenet/korenet-akskoreneet-reconciliation-cron(1ep)",
+  "satellite-verification.korenet.cloud /": "korenet/korenet-akskoreneet-satellite-verification(1ep)",
+  "ledger-finality.korenet.cloud /": "korenet/korenet-akskoreneet-sentinel-ledger-finality(1ep)",
+  "shadow-balancing.korenet.cloud /": "korenet/korenet-akskoreneet-shadow-balancing(1ep)",
+  "signalr-integration.korenet.cloud /": "korenet/korenet-akskoreneet-signalr-integration(1ep)",
+  "skr-issuance.korenet.cloud /": "korenet/korenet-akskoreneet-skr-issuance(1ep)",
+  "sniffsniff.korenet.cloud /": "korenet/korenet-akskoreneet-sniffsniff(1ep)",
+  "stablecoin.korenet.cloud /": "korenet/korenet-akskoreneet-stablecoin(1ep)",
+  "sustainable-gold.korenet.cloud /": "korenet/korenet-akskoreneet-sustainable-gold(1ep)",
+  "teams-grpc.korenet.cloud /": "korenet/korenet-akskoreneet-teams-integration(2ep)",
+  "treasury-dashboard-build.korenet.cloud /": "korenet/korenet-akskoreneet-treasury-dashboard-build(0ep)",
+  "ual.korenet.cloud /": "korenet/korenet-akskoreneet-ual(1ep)",
+  "ufg.korenet.cloud /": "korenet/korenet-akskoreneet-ufg(10ep)",
+  "vale.korenet.cloud /": "korenet/korenet-akskoreneet-vale(1ep)",
+  "validation.korenet.cloud /": "korenet/korenet-akskoreneet-validation(1ep)",
+  "watchdog.korenet.cloud /": "korenet/korenet-akskoreneet-watchdog(1ep)"
+ },
+ "losers": [
+  [
+   "default",
+   "korenet-cryptohost",
+   "cryptohost.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korebridge",
+   "korebridge.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "bitcoinservice",
+   "bitcoinservice.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-quest",
+   "quest.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "bhb.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "entitires.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-ethereum-node",
+   "ethereum-node.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "certifications",
+   "certifications.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/socket"
+  ],
+  [
+   "korenet",
+   "korenet-api-vector-zulu",
+   "vector-api.korenet.cloud",
+   "/api/v1/vector-zulu/proposals"
+  ],
+  [
+   "korenet",
+   "form-43-101",
+   "form-43-101.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-payments-sa",
+   "payments-sa.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "exchange-dashboard",
+   "exchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "globalmesh-dashboard",
+   "globalmesh-dashboard.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korechain-listener",
+   "korechain-listener.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-corridor-management",
+   "corridor.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-gssc",
+   "gssc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-togglemanagement",
+   "togglemanagement.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sovereign-core",
+   "sovereign-core.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-activation",
+   "activation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "community-projects-tax",
+   "community-projects-tax.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-digitalbridge",
+   "digitalbridge.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-genesisblock07",
+   "genesisblock07.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-fx",
+   "fx.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-api-client",
+   "korenet-api-client.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-enterprise-orchestration",
+   "enterprise-orchestration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-exchangeliquidity",
+   "exchangeliquidity.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-atomic-settlement-grpc",
+   "atomic-settlement-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-kcsa",
+   "kcsa.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "unify-commandcenter",
+   "unify.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "fx",
+   "fx.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-blockchainswiftbridge",
+   "blockchainswiftbridge.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "fidelity.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "signalr-integration",
+   "signalr-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "prometheus",
+   "prometheus.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koresettlement",
+   "koresettlement.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-isdo",
+   "isdo.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "one-dashboard",
+   "one.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "exchange-dashboard",
+   "exchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "network-token-service",
+   "nts.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "fleet-portals-canonical",
+   "exchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koresettlement-grpc",
+   "koresettlement-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api-client",
+   "korenet-api-client.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-energy-credits",
+   "energy-credits.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sentinel",
+   "sentinel.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-transaction-gate",
+   "transaction-gate.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "monitoring",
+   "monitoring.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-flashloan",
+   "flashloan.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gssc",
+   "gssc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-ledger-core",
+   "ledger-core.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "sentinel-ledger-finality",
+   "ledger-finality.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "koreglobal-grpc",
+   "koreglobal-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenation",
+   "korenation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "credential-lifecycle-credential-lifecycle",
+   "credential-lifecycle.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "spot-commodity-exchange",
+   "spot-commodity-exchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-settlement-authority",
+   "settlement-authority.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreid",
+   "koreid.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreoracle",
+   "koreoracle.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "barclays.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-paylockx-monitor",
+   "paylocksx.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koretunnel",
+   "koretunnel.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "africa-dashboard",
+   "africa.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "sahara-sands-ingress",
+   "rrr.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-jpm-genesis-grpc",
+   "genesis-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "reconciliation-cron",
+   "reconciliation-cron.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "bridge-eth-btc",
+   "bridge-eth-btc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "quantum-handshake",
+   "quantum-handshake.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "autoheal-monitoring",
+   "autoheal-monitoring.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "escrow",
+   "escrow.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-grafana-dashboard",
+   "grafana.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korevault-ledger",
+   "korevault-ledger.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-treasury-assert",
+   "treasury-assert.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-azureaifoundry",
+   "azureaifoundry.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-workflow-job",
+   "workflow.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "migration-runner",
+   "migration-runner.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-oracle-alias",
+   "oracle.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "apikoremesh",
+   "apikoremesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-vip-cloud",
+   "vip.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "satellite-verification",
+   "satellite-verification.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-flashloan-service",
+   "flashloan-service.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "blockchain-monitor-grpc",
+   "blockchain-monitor-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sovereignbridge",
+   "sovereignbridge.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "alie-grpc",
+   "liquidity-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "alie-grpc",
+   "alie-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-rrr",
+   "rrr.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "admin-portal",
+   "adminportal.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "lick",
+   "lick.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gssc-grpc",
+   "stability-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-bridge-deployment",
+   "bridge-deployment.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "command-dashboard",
+   "command.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gfv-tokens",
+   "gfv-tokens.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "watchdog",
+   "watchdog.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "bullion-backed-carbon",
+   "bullion-backed-carbon.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "superadmin-dashboard",
+   "admin.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "ledger-truth",
+   "ledger-truth.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "fux-token",
+   "fux-token.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "vale",
+   "vale.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koreguard",
+   "koreguard.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-iot-rfid-tracking",
+   "iot-rfid-tracking.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "fabric-data",
+   "fabric-data.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-explorer",
+   "explorer.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koreexchange",
+   "koreexchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "help-token",
+   "help-token.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/metadata"
+  ],
+  [
+   "korenet",
+   "carbon-credits",
+   "carbon-credits.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-satellitemesh",
+   "satellitemesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-akskoreneet-koredoctor",
+   "koredoctor.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gold-tourism",
+   "gold-tourism.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "stablecoin",
+   "stablecoin.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "governance-dashboard",
+   "governance-dashboard.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-moneysupply",
+   "moneysupply.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-accounts-orchestrator",
+   "accounts.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "alie-grpc",
+   "alie-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-treasury-grpc",
+   "koretreasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "fx",
+   "fx.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "alie",
+   "liquidity.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend-aliases",
+   "etherscan.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "ops.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-azureeventgrid-integration",
+   "azureeventgrid-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korequantum-grpc",
+   "korequantum-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-diamond-certification",
+   "diamond-certification.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "tokenization",
+   "tokenization.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koredoctor",
+   "koredoctor.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "koreid",
+   "koreid.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-treasury-grpc",
+   "koretreasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koredoctor",
+   "doctor.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "admin-portal",
+   "approvals.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korecard",
+   "korecard.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-korenow",
+   "korenow.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/graphql"
+  ],
+  [
+   "korenet",
+   "globalmesh",
+   "globalmesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-kore-orch",
+   "kore-orch.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-mesh",
+   "koremesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "fleet-portals-canonical",
+   "portal.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korefleet",
+   "korefleet.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-extensions",
+   "extensions.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-onofframp",
+   "onofframp.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-paylocksx",
+   "paylocksx.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-topology",
+   "topology.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-kore-orch-grpc",
+   "kore-orch-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-unified-account-view",
+   "accounts.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "bridge-tron-eth",
+   "bridge-tron-eth.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korevault-credit-reconciliation",
+   "credit-recon.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-bitcoin-node",
+   "bitcoin-node.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-superadmin-dashboard-grpc",
+   "admin-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreexchange",
+   "koreexchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korenet-msteams",
+   "msteams.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-messagingrail-adapters",
+   "messagingrail-adapters.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/api"
+  ],
+  [
+   "default",
+   "vault-dashboard",
+   "vault.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/graphql"
+  ],
+  [
+   "default",
+   "korenet-bitcoinservice",
+   "bitcoinservice.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreoracle",
+   "oracle.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-binance",
+   "binance.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "quantum-handshake",
+   "quantum-handshake.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "ucc",
+   "ucc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cardtokenvault",
+   "cardtokenvault.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-gssc",
+   "stability.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "kip-dashboard",
+   "kip.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "enterprise-orchestration",
+   "enterprise-orchestration.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "orchestrator",
+   "orchestrator.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "grafana-dashboard",
+   "grafana.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-benjii-frontend",
+   "benjii-frontend.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sovereign-core",
+   "kore-nation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "ufg",
+   "ufg.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "onofframp",
+   "onofframp.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "api.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-atomic-settlement",
+   "atomic-settlement.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-ucc",
+   "ucc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korevault-credit-reconciliation",
+   "credit-recon.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-balkc-ledger",
+   "balkc-ledger.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "deployment-orchestrator",
+   "deployment-orchestrator.korenet.cloud",
+   "/"
+  ],
+  [
+   "korebtc",
+   "korebtc-node-korebtc-node",
+   "btc-rpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "sniffsniff",
+   "sniffsniff.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "community-projects-tax",
+   "community-projects-tax.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "jpm.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "banking",
+   "banking.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "sahara-sands-ingress",
+   "sahara.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "alie",
+   "alie.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "control.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreaudit",
+   "koreaudit.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/api"
+  ],
+  [
+   "default",
+   "korenet-korechain-api",
+   "korechain-api.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "omega40-corridor-intelligence",
+   "corridor.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korenet-api-client",
+   "korenet-api-client.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "carbon-credits",
+   "carbon-credits.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-atomic-settlement-service",
+   "atomic-settlement-service.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gssc",
+   "stability.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-jpm-genesis",
+   "genesis.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "teams-integration-grpc",
+   "teams-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-treasury",
+   "koretreasury.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-ifich",
+   "ifich.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-chain-deployment",
+   "chain-deployment.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "apikoremesh",
+   "apikoremesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "lick",
+   "lick.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-kesf",
+   "kesf.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-bridge-tron-eth",
+   "bridge-tron-eth.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-fabric-data",
+   "fabric.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "elite-bank",
+   "fnb.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-tokenization",
+   "tokenization.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koretunnel",
+   "koretunnel.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "flashmint",
+   "flashmint.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "devinai-integration",
+   "devinai-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "globalmesh",
+   "globalmesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "skr-issuance",
+   "skr-issuance.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "boa.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korequantum",
+   "korequantum.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korechain-api",
+   "korechain-api.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-benjii-commandcenter",
+   "benjii-commandcenter.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korechain-orchestration",
+   "korechain-orchestration.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-workflow-job",
+   "workflow-job.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "ual",
+   "ual.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sentinel-grpc",
+   "sentinel-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "nvidiaaifoundry-integration",
+   "nvidiaaifoundry-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-atomicswap",
+   "atomicswap.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "onboarding-portal",
+   "banks.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "jpmorgan.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/token-icons"
+  ],
+  [
+   "default",
+   "bullion-backed-carbon",
+   "bullion-backed-carbon.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-credential-lifecycle-credential-lifecycle",
+   "credential-lifecycle.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-paymentreconciliation",
+   "paymentreconciliation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koresshdelivery-grpc",
+   "sshdelivery-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "settlement-authority-grpc",
+   "settlement-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cardprocessor",
+   "cardprocessor.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-escrow",
+   "escrow.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "sentinel-persona-sentinel-persona",
+   "sentinel-persona.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "kore-orch",
+   "kore-orch.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-bonds",
+   "bonds.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "validation",
+   "validation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "assets.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "nvc.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korevaultdao",
+   "korevaultdao.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "entities.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-admin-portal",
+   "adminportal.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "iot-rfid-tracking",
+   "iot-rfid-tracking.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-afri-token",
+   "afri-token.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-treasury",
+   "koretreasury.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "onboarding-portal",
+   "banks.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cqo",
+   "celestial.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koremesh",
+   "koremesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-treasury-grpc",
+   "treasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koredex",
+   "koredex.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenation",
+   "korenation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/metadata"
+  ],
+  [
+   "korenet",
+   "one-korenet",
+   "one-korenet.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-posting",
+   "posting.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-autoheal-monitoring",
+   "autoheal-monitoring.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-treasury-grpc",
+   "treasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-gssc-grpc",
+   "gssc-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-koretradex",
+   "koretradex.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "etherscan",
+   "etherscan.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "omega30-liquidity-intelligence",
+   "liquidity.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sentinel-persona",
+   "sentinel-persona.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-devinai-integration",
+   "devinai-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/socket"
+  ],
+  [
+   "korenet",
+   "workflow-job",
+   "workflow.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-bridge-bsc-polygon",
+   "bridge-bsc-polygon.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "koreglobal",
+   "koreglobal.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korechain-besu",
+   "korechain-rpc.kore.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreorchestrator",
+   "orchestrator.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-portal",
+   "fnb.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korechain-listener",
+   "korechain-listener.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korecard-grpc",
+   "korecard-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-keymanager",
+   "keymanager.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "ops-dashboard",
+   "ops.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "kcsa",
+   "kcsa.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-comms-teams",
+   "teams.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "superadmin-dashboard",
+   "superadmin.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "wise",
+   "wise.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-afri-commodity-nexus",
+   "afri-commodity-nexus.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "command.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korevaultdao",
+   "korevaultdao.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-ull",
+   "ull.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korepay",
+   "korepay.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korerouter",
+   "korerouter.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "ai-chat-auth",
+   "auth.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-green-bonds",
+   "green-bonds.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "liquiditycard",
+   "liquiditycard.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cryptohostservice",
+   "cryptohostservice.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/metadata"
+  ],
+  [
+   "default",
+   "korenet-spot-commodity-exchange",
+   "spot-commodity-exchange.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "cryptohostservice-module",
+   "cryptohostservice.module.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "treasury-dashboard-build",
+   "treasury-dashboard-build.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cqo-grpc",
+   "celestial-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-blockchainmonitor",
+   "blockchainmonitor.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "balkc-ledger",
+   "balkc-ledger.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-deploy-job",
+   "deploy-job.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "green-bonds",
+   "green-bonds.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "afri-token",
+   "afri-token.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "partners.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "dstar.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "openbanking.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-btc-rpc",
+   "btc-rpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-gfv-tokens",
+   "gfv-tokens.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-koreswiftnet",
+   "swiftnet.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "afri-commodity-nexus",
+   "afri-commodity-nexus.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "bridge-bsc-polygon",
+   "bridge-bsc-polygon.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "onekore",
+   "one.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-aliases",
+   "etherscan.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koresshdelivery",
+   "sshdelivery.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-api",
+   "eib.bank.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korehq",
+   "korehq-backend.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreai-integration",
+   "koreai-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "command",
+   "command.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "globalmesh-dashboard",
+   "globalmesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korecard-grpc",
+   "korecard-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-accounts-orchestrator",
+   "accounts-orchestrator.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "fabric-data",
+   "fabric.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-m1tokendeployment",
+   "m1tokendeployment.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "azureaifoundry",
+   "azureaifoundry.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreaudit-grpc",
+   "koreaudit-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreguard",
+   "koreguard.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-korehq",
+   "korehq-backend.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "ethereum-node",
+   "ethereum-node.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "physical-storage-network",
+   "physical-storage-network.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "nomfc-community",
+   "nomfc-community.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korevalues",
+   "korevalues.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "koretradex",
+   "koretradex.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-regulatory-gateway",
+   "regulatory.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "crypto",
+   "crypto.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "elite-bank",
+   "elite.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-bridge-eth-btc",
+   "bridge-eth-btc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "superadmin-dashboard-grpc",
+   "admin-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "elite-bank",
+   "elite.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "microsoftfabric-integration",
+   "microsoftfabric-integration.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "admin-portal",
+   "admin.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "command-dashboard",
+   "ops.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korebridge",
+   "korebridge.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korepaymentmirror",
+   "korepaymentmirror.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-gssc-grpc",
+   "stability-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "diamond-certification",
+   "diamond-certification.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "deploy-job",
+   "deploy-job.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korecard",
+   "korecard.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "shadow-balancing",
+   "shadow-balancing.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "fleet-portals-canonical",
+   "superadmin.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-treasury-grpc",
+   "treasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-treasury-grpc",
+   "koretreasury-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-blockchain-monitor-grpc",
+   "blockchain-monitor-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-korenext",
+   "korenext.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "ledger-truth-grpc",
+   "ledger-truth-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-governance-governance",
+   "governance.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "morrison",
+   "morrison.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-atomic-settlement",
+   "settlement-atomic.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-accounts-orchestrator-grpc",
+   "accounts-orchestrator-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koreops",
+   "koreops.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/token-icons"
+  ],
+  [
+   "korenet",
+   "governance-dashboard-governance-dashboard",
+   "governance-dashboard.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-treasury-assert",
+   "treasury-override.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-paymentdiagnostics",
+   "paymentdiagnostics.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "hummingbird",
+   "hummingbird.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "sustainable-gold",
+   "sustainable-gold.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-alie",
+   "liquidity.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-cardorchestrator",
+   "cardorchestrator.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-settlement-clearing",
+   "settlement-clearing.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "workflow-job",
+   "workflow-job.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "extensions",
+   "extensions.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "ai-chat-unified",
+   "unified.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-admin-portal",
+   "approvals.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "controlcenter",
+   "koreops.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korevault-master",
+   "korevault.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korequantum",
+   "korequantum.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-koreledger",
+   "ledger.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "lick-dashboard",
+   "lick.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet-umbrella",
+   "korenet-akskoreneet-bitcoin-service",
+   "btc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "energy-credits",
+   "energy-credits.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-financialdataproviders",
+   "financialdataproviders.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/token-icons"
+  ],
+  [
+   "default",
+   "hummingbird",
+   "hummingbird.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/graphql"
+  ],
+  [
+   "korenet",
+   "blockchainmonitor",
+   "blockchainmonitor.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "cryptohostservice",
+   "cryptohostservice.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-fabric-data",
+   "fabric-data.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/socket"
+  ],
+  [
+   "default",
+   "korenet-payments",
+   "payments.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "paymentreconciliation",
+   "paymentreconciliation.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "integrations",
+   "integrations.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout",
+   "explorer.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "escrow",
+   "escrow.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-sa-payment-visibility",
+   "sa-visibility.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "gssc-grpc",
+   "gssc-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "ai-chat-cards",
+   "cards.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "koremesh",
+   "koremesh.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-stripe-webhook-injector",
+   "stripe-injector.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "bitcoin-service",
+   "btc.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenetprod",
+   "korenet-omnifinal-mx",
+   "omnifinal.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "customer-portal",
+   "portal.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-quantumhandshake",
+   "quantumhandshake.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-settlement-authority-grpc",
+   "settlement-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "cryptohostservice-module",
+   "cryptohostservice.module.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "alie-grpc",
+   "liquidity-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-kore-reconcile",
+   "reconcile.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-alie",
+   "alie.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "settlement-authority",
+   "settlement-authority.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "blockchainmonitor",
+   "blockchainmonitor.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-benjii-allocation",
+   "benjii-allocation.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "bitcoin-node",
+   "bitcoin-node.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "fleet-portals-canonical",
+   "admin.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-teams-teams-integration-grpc",
+   "teams-grpc.korenet.cloud",
+   "/"
+  ],
+  [
+   "default",
+   "korenet-integrations",
+   "integrations.korenet.cloud",
+   "/"
+  ],
+  [
+   "korenet",
+   "korenet-akskoreneet-korechain-blockscout-backend",
+   "explorer.korenet.cloud",
+   "/api"
+  ]
+ ],
+ "noLiveBackend": [
+  "migration-runner.korenet.cloud /",
+  "treasury-dashboard-build.korenet.cloud /"
+ ]
+}

@@ -1,0 +1,15 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "KSSCP_REGISTRY_STORE": "memory",
+    "KSSCP_REGISTRY_PATH": "",
+    "KSSCP_PG_CONNECTION": "",
+    "KSSCP_EVENTS_BUS_CONNECTION": "",
+    "KSSCP_EVENTS_TOPIC": "ksscp-events",
+    "KSSCP_STATEMENT_WATCH_DIR": "",
+    "KSSCP_FEED_INSTITUTION_ID": "",
+    "KSSCP_FEED_JURISDICTION": ""
+  }
+}

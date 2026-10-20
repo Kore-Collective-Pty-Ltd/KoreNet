@@ -1,25 +1,45 @@
-FROM python:3.12-slim AS dependencies
+FROM python:3.12-slim-bookworm AS dependencies
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
-COPY requirements.txt /app/requirements.txt
-RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential unixodbc-dev \
+    && rm -rf /var/lib/apt/lists/*
 
-FROM python:3.12-slim AS runtime
+COPY deploy/globalpipelines/requirements.txt /app/requirements.txt
+RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN python -c "from importlib.metadata import distributions; blocked={'psycopg','psycopg-binary','psycopg2','psycopg2-binary','asyncpg','pg8000'}; installed={item.metadata['Name'].lower().replace('_','-') for item in distributions()}; assert not installed & blocked, 'PostgreSQL drivers are prohibited'"
+
+FROM python:3.12-slim-bookworm AS runtime
+ARG SOURCE_SHA
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     GLOBALPIPELINES_LIVE_EFFECT=false \
     SOVEREIGN_ORCHESTRATOR_CYCLE_S=60
 
+# Microsoft ODBC Driver 18 — required by pyodbc for Azure SQL persistence
+# (PostgreSQL retired; canonical store is korenet-sql-san-prod).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends curl ca-certificates gnupg \
+    && curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --batch --yes --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+    && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/mssql-release.list \
+    && apt-get update \
+    && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc libgssapi-krb5-2 \
+    && apt-get purge -y curl gnupg \
+    && apt-get autoremove -y \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY --from=dependencies /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=dependencies /usr/local/bin /usr/local/bin
 COPY korenet_infrastructure/ /app/korenet_infrastructure/
+COPY korenet_mtls_config.py /app/korenet_mtls_config.py
 COPY config/pipeline-project-domain-map.yaml /app/config/pipeline-project-domain-map.yaml
 COPY config/pipeline-project-m365.json /app/config/pipeline-project-m365.json
 COPY config/releases/korebank-uma-kma-korechain-payroll.v1.yaml /app/config/releases/korebank-uma-kma-korechain-payroll.v1.yaml

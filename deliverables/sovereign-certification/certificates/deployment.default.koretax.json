@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-DCD235DE7A5297C8",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "koretax",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/koretax:77.7.7@sha256:e5da04c06662542fb13a05fd5f795703f1f50f8227fc4943a8399812dd5e8e51"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:e5da04c06662542fb13a05fd5f795703f1f50f8227fc4943a8399812dd5e8e51",
+    "replicasDesired": 3,
+    "replicasReady": 3,
+    "labels": {}
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

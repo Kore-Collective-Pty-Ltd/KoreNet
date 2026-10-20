@@ -1,0 +1,99 @@
+{
+  "record": "stage12-gate-status-assessment-refresh",
+  "correlationId": "STAGE12-GATE-ASSESS-20260929",
+  "capturedAt": "2026-09-29T22:49:23.342372+00:00",
+  "stage": "order 12 \u2014 cloud-cutover-and-autonomy (RB-GENESIS-MASTER-SEQUENCE-001)",
+  "sequenceGate": {
+    "gate": "liquidity distribution evidence bound",
+    "status": "SATISFIED",
+    "evidence": "csrb-disbursement-plan-20260926T1245Z.json (register seal a7f75809\u2026, 183 executable allocations) + 228-posting execution (documented out-of-order run)"
+  },
+  "armingTrack": {
+    "runbook": "RB-MASTER-SOVEREIGN-FULL-STACK-V1-ARMABLE",
+    "note": "Arming is human-gated by spec \u2014 no agent may perform it. Status only.",
+    "gates": {
+      "readiness-green": {
+        "status": "PARTIAL",
+        "detail": "golive_readiness_check.py: all ~30 control planes HTTP 200 (GREEN). PNR leg reads RED because PNR_PREFLIGHT_URL public endpoint 404s; real endpoint is in-cluster + auth-gated."
+      },
+      "checklist-complete": {
+        "status": "INCOMPLETE",
+        "detail": "Section-1: #2 GREEN (control planes), #3 GREEN via live PNR, #1 NOT satisfied (latest shadow report is RUNBOOK_EXECUTION_REJECTED prep artifact \u2014 no SHADOW_COMPLETE), #4/5/6/7 manual evidence required"
+      },
+      "pnr-armed": {
+        "status": "GREEN-NOW",
+        "detail": "mcp-golive getGoLiveReadiness 2026-09-29: verdict READY, pnrState=1 (Armed), killSwitchArmed=false. Must be re-verified at execution time per spec."
+      },
+      "quorum-approved": {
+        "status": "OUTSTANDING-HUMAN",
+        "detail": "4 signatures: sovereign signer + GBCC chair + Sentinel witness + Scribe (LICK-signed, same correlationId)"
+      },
+      "executemode-flip": {
+        "status": "OUTSTANDING-HUMAN",
+        "detail": "executeMode=true is an out-of-band human action"
+      },
+      "confirmation-phrase": {
+        "status": "OUTSTANDING-HUMAN"
+      }
+    }
+  },
+  "validatorFleetTrack": {
+    "spec": "config/blockchain/supersonic-validator-fleet.v1.yaml (177 validators, NON_SIGNING_VALIDATION_GATEWAY)",
+    "activation": "BLOCKED",
+    "gates": {
+      "capacity": {
+        "status": "MISSING"
+      },
+      "immutableImage": {
+        "status": "MISSING"
+      },
+      "hsmNonExportableKey": {
+        "status": "MISSING"
+      },
+      "antiEquivocation": {
+        "status": "MISSING"
+      },
+      "chainAdmission": {
+        "status": "MISSING"
+      },
+      "pdbAndSpread": {
+        "status": "MISSING"
+      },
+      "backupRestore": {
+        "status": "MISSING"
+      },
+      "slashingDatabase": {
+        "status": "MISSING"
+      },
+      "observability": {
+        "status": "MISSING"
+      }
+    },
+    "detail": "All 9 mandatory gates require real infrastructure evidence (per-zone capacity, signed images+SBOM, per-validator HSM keys, slashing DB, chain admission, 3-zone PDB, backup/restore, observability). None satisfiable from this session \u2014 they are outstanding work items."
+  },
+  "newBlockerFound": {
+    "id": "ESTATE-ADMIN-UNSIGNABLE",
+    "detail": "Estate admin 0x703f3BE1\u2026 (korenet-genesis-superadmin HSM key) uses legacy SECP256K1 curve name \u2014 Azure KV cannot ES256K-sign with it on any API version. KoreBond was redeployed with admin=0x97eae5\u2026 (new P-256K in-vault key) as the fix pattern. ~37 other stage-10 contracts still admin by the unsignable key \u2014 privileged ops (pause/grantRole/config) on them require the same rotation or a key ceremony.",
+    "evidence": "deployments/sovereign_evidence/stage10/korebond-custody-rotation-ebf74170bd3b3990.json"
+  },
+  "verdict": "STAGE-12 NOT READY \u2014 sequence gate satisfied, PNR currently green, but: shadow-complete evidence missing, 4 manual checklist items outstanding, quorum/executemode/phrase are human actions, and all 9 validator gates are MISSING. Recorded truthfully; nothing armed.",
+  "recordSha256": "c6b29aacfa523a9a1a3ae0245ae73cca7286c666b7fd6f4ccab784d43f4f6f41",
+  "rehearsalTrack": {
+    "status": "LOCAL_DRY_RUN_COMPLETED",
+    "record": "deployments/sovereign_evidence/stage12-rehearsal-dryverify-20260929.json",
+    "detail": "RB-GODMODE-ORCH-DRYVERIFY-001 equivalent run locally with KORENET_DRY_RUN=true \u2014 full 15-phase sequence completes in dry-run (all calls mocked). NOT the attested rehearsal: the spec requires an in-cluster shadow rehearsal with LICK-signed evidence, which requires the governed executor path (RS256 approval envelope).",
+    "governedPath": "runbooks_execute RB-GODMODE-ORCH-DRYVERIFY-001 \u2014 still requires RS256 approval envelope + confirmation phrase; cannot be self-issued"
+  },
+  "priorAssessment": "deployments/sovereign_evidence/stage12-gate-assessment-c6b29aacfa523a9a.json",
+  "holdLiftAuthority": {
+    "mechanism": "owner deletes AGENTS.local.md (per owner rules)",
+    "goSignalFrom": "Andre Fourie or Andre Hendricks (KoreNet employees, CSRB vault pairing beneficiaries) relays infra/deploy readiness to owner",
+    "note": "agent cannot observe their readiness directly \u2014 owner relays the signal",
+    "recordedUtc": "2026-09-30T02:22:02+00:00Z"
+  },
+  "witnessGate": {
+    "status": "SATISFIED",
+    "signatures": "brett (gbcc-chair), francis-vh (sentinel-witness), millicent (scribe) \u2014 3/3 verified, roles covered",
+    "note": "corne and millicent-required slots reassigned to francis-vh/francis-m by owner; millicent signed as scribe"
+  }
+}

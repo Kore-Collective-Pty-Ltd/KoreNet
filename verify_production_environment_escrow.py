@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Verify Production Environment for 20B USD Escrow Transfers
 Test authentication, API connectivity, and vault access before executing transfers

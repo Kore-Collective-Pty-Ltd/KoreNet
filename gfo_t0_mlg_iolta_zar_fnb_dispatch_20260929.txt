@@ -1,0 +1,43 @@
+================================================================
+ KORE COLLECTIVE PTY LTD — GFO T+0 DISPATCH RECORD
+ TWO-LEG SETTLEMENT — 2026-09-29
+================================================================
+
+LEG 1 — USD 7,777,777.77 — MEDIA LAW GROUP IOLTA (FEDWIRE)
+  Runbook:     RB-CITI-WF-MLG-IOLTA-FEDWIRE-USD7777777-001
+  Rail:        FEDWIRE (same-day final, no return window)
+  Source:      Citibank N.A. treasury 1095827401 (CITIUS33)
+  Beneficiary: Media Law Group Inc IOLTA Attorney Trust Account
+               Responsible attorney: Laura Ann Lavi, Esq.
+  Bank:        Wells Fargo Bank, N.A. (WFBIUS6S)
+  Account:     2861998850   Wire routing: 121000248
+  Address:     999 N Northlake Way, Suite 207, Seattle, WA 98103
+  Remittance:  KORE COLLECTIVE LEGAL FEES AND PROPERTY
+               ON BEHALF OF KORE COLLECTIVE PTY LTD
+  Reference:   KORE COLLECTIVE LEGAL FEES AND PROPERTY (purpose CASH)
+  Dispatch:    202 DISPATCHED  requestId 1d256e0e-ec50-47fe-bf52-ad380cf06c07
+  UETR:        c182c68a-44dc-40b9-b18c-1b7fd1b04dbb
+  KoreID:      29092602/01140001-840c-0a1b-03e8-00010daa5e8a0
+  ULL:         broadcast 200 DELIVERED
+  NOTE: Bank of America route NOT used — beneficiary account
+        138135116634 has unresolved holder collision with KoreNet
+        SOV-BOFAUS3N-138135116634 (blockedUntilResolved in runbook).
+  Evidence required: Citi IMAD + BofA/WF IOLTA credit advice before
+        any settlement document is issued.
+
+LEG 2 — ZAR 7,777,777.77 — KORE COLLECTIVE FNB (SAMOS RTGS)
+  Rail:        SAMOS_RTGS (ZAR same-day RTGS)
+  Route:       vale->fnb-kore-collective-samos-rtgs
+  Beneficiary: Kore Collective Pty Ltd (KORE-ENT-058F062B-0E5A)
+  Bank:        First National Bank (FIRNZAJJ), South Africa
+  Account:     63193789155  (beneficiary ref BEN-FNB-63193789155)
+  Dispatch:    202 DISPATCHED  requestId f5536b92-7ea9-40e9-ba01-83ac130ce0b8
+  UETR:        dae88efa-af08-4ff6-934a-7943e4108a6d
+  KoreID:      29092602/01140001-840c-0a1b-03e8-00010daa6eb3c
+  ULL:         broadcast 200 DELIVERED
+
+STATUS: Both legs DISPATCHED on the KoreNet production rail at
+2026-09-29T19:51Z. Credit confirmation pending bank evidence —
+Fedwire/SAMOS are same-day; landing before payroll is expected but
+not confirmed until bank credit advices are recorded.
+================================================================

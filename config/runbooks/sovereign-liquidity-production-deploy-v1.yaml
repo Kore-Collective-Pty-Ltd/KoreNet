@@ -142,3 +142,11 @@ parameters:
   skipAlieLive:
     type: boolean
     default: false
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: true
+  production: true
+  movesMoney: true

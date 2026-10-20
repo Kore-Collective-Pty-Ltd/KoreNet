@@ -1,0 +1,95 @@
+runbookId: RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001
+version: "1.0.0"
+status: ACTIVE
+title: Investec Nostro 50023258486 to Kore Collective ZAR 7,777,777.77 via SAMOS
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  # Source: the KCSA master vault's Investec nostro pairing, committed
+  # 2026-09-26 as PAIR-KCSA-INVESTEC-NOSTRO-58486 (vault custodian moved
+  # Standard Bank -> Investec Bank Limited).
+  sourceVaultId: kcsa_vault
+  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
+  sourceNostroAccount: "50023258486"
+  sourceBankBic: IVESZAJJ
+  beneficiaryId: LINK-FNB-KORE-COLLECTIVE-63193789155
+  beneficiaryName: Kore Collective Pty Ltd
+  beneficiaryKoreId: KORE-COLLECTIVE-PTY-LTD
+  beneficiaryBic: FIRNZAJJ
+  beneficiaryBank: First National Bank
+  beneficiaryAccountSuffix: "9155"
+  amount: "7777777.77"
+  currency: ZAR
+  reference: KORE COLLECTIVE ENTERPRISE DISBURSEMENT
+  purposeCode: SALA
+
+# Configured limits only; not evidence that cleared funds exist.
+limits:
+  configuredMaxSingleTransaction: "50000000"
+  configuredDailyLimit: "100000000"
+  amountWithinConfiguredSingleLimit: true
+
+rail:
+  selected: SAMOS_RTGS
+  # PayShap is a low-value rail and cannot carry this amount.
+  excluded:
+    - PAYSHAP
+
+implementation:
+  # No live Investec beneficiary-payment endpoint exists. The registered
+  # Investec payment path (RB-INVESTEC-ZA-PAYMENT-TEST-001) is
+  # registration-only: production OAuth returns 401 and the service targets
+  # the same-owner transfermultiple endpoint, not paymultiple. KoreNet
+  # transmits nothing; an authorised human places the SAMOS instruction at
+  # Investec and evidence is recorded back through the pacs.002 surface.
+  executionPath: manual-bank-placement-record-evidence
+  registrationStatus: PENDING_IMPLEMENTATION
+  implementationStatus: PENDING
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_KORE_COLLECTIVE_ZAR7777777
+
+manualSettlement:
+  permitted: true
+  transmitsBankInstruction: false
+  requiresDualApproval: true
+  recordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+  requiredEvidence:
+    - Investec debit advice or statement line on nostro 50023258486
+    - FNB credit advice or statement line on account 63193789155
+    - Bank reference or UETR issued by Investec for the SAMOS instruction
+  ledgerEffect:
+    reserveBeforeInstruction: true
+    commitOnCreditEvidence: true
+    releaseOnFailureEvidence: true
+
+acceptance:
+  - vault reservation for the full amount succeeds before any instruction
+  - beneficiary account, BIC and bank match the approval-bound request
+  - bank returns a stable reference or UETR
+  - credit is confirmed by beneficiary-bank evidence before any settlement document
+
+evidenceContract:
+  submittedStatusRequires: Investec receipt with stable reference
+  debitStatusRequires: Investec nostro statement line or debit advice
+  creditStatusRequires: FNB credit advice or statement line
+  ambiguousStatus: UNKNOWN
+  accountMasking: LAST_FOUR_ONLY
+  documentsBeforeCreditConfirmation: PROHIBITED
+
+idempotency:
+  retries: 0
+  referenceUniquenessRequired: true
+  reservationRequiredBeforeDispatch: true
+  note: A timeout or ambiguous response is UNKNOWN and requires bank inquiry.

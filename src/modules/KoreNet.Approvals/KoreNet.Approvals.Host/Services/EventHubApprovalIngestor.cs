@@ -81,7 +81,12 @@ public sealed class EventHubApprovalIngestor : BackgroundService
                 containerClient,
                 _options.ConsumerGroup,
                 _options.ConnectionString,
-                _options.EventHubName);
+                _options.EventHubName,
+                new EventProcessorClientOptions
+                {
+                    PartitionOwnershipExpirationInterval = _options.PartitionOwnershipExpiration,
+                    LoadBalancingUpdateInterval = _options.LoadBalancingUpdateInterval,
+                });
 
             _processor.ProcessEventAsync += OnEventAsync;
             _processor.ProcessErrorAsync += OnErrorAsync;

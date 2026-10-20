@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreNext — Next-Generation Sovereign Platform Layer
 
 KoreNext is the next-generation sovereign platform that binds all 57

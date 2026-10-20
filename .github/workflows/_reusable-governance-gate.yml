@@ -53,7 +53,11 @@ permissions:
 
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines with
+    # full disks — jobs die ~3min after "Set up job" with no step telemetry
+    # (ENOSPC, precedent 6f35c12686). The [self-hosted, linux, x64] fleet is
+    # healthy; posture deviation is recorded in runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     steps:
       - name: Checkout
         uses: actions/checkout@v4

@@ -78,7 +78,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:20260705-isinfix
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:sql-latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -120,17 +120,20 @@ spec:
               value: "/data/global_isin_registry.json"
             - name: KORE_CUSTODY_CONFIRMATIONS_FILE
               value: "/etc/korenet/custody/confirmations.json"
-            # --- Shared dashboard Postgres (single DB for NCD + CRM pods) ---
-            # KORENET_PG_CONNECTION_STRING is injected via the korenet-secrets
-            # envFrom above. KORENET_DASHBOARD_DB overrides the connection
-            # string's database so NCD writes the SAME Postgres DB that CRM
-            # already uses (korenet_crm). On first load the registry auto-seeds
-            # from the legacy /data file, so the cutover cannot present as data
-            # loss. Set KORENET_NCD_PG_REGISTRY=0 to fall back to the PVC file.
+            # --- Shared dashboard Azure SQL (single DB for NCD + CRM pods) ---
+            # NCD_SQL_WRITER_CONNECTION_STRING is injected via the
+            # korenet-secrets envFrom above. KORENET_DASHBOARD_DB selects the
+            # database the dashboard store connects to so NCD writes the SAME
+            # Azure SQL database that CRM already uses (korenet_crm). On first
+            # load the registry auto-seeds from the legacy /data file, so the
+            # cutover cannot present as data loss.
             - name: KORENET_DASHBOARD_DB
               value: "korenet_crm"
-            - name: KORENET_NCD_PG_REGISTRY
-              value: "1"
+            - name: NCD_EVENT_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
             - name: NCD_REPO_ROOT
               value: "/app/repo"
             - name: KORENET_API_URL

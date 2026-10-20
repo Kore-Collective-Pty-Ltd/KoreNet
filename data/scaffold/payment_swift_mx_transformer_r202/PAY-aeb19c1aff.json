@@ -1,1 +1,0 @@
-{"item_id": "PAY-aeb19c1aff", "name": "test", "category": "test", "description": "Transforms SWIFT MT messages to MX (ISO 20022) with full validation", "value": 1.0, "priority": 1, "status": "ACTIVE", "metadata": {}, "created_at": "2026-07-15T20:50:34.719337+00:00", "updated_at": "2026-07-15T20:50:34.719341+00:00"}

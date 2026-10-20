@@ -1,17 +1,20 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient } from './sqlFacade';
 import { z } from 'zod';
-import { executorPoolConfig } from './executorPersistence';
+import { executorSqlConfig } from './executorPersistenceSql';
 import {
   type ApprovalEnvelope, type ApprovalNonceStore, type TrustedAuthority,
   hashApprovalParameters, verifyApprovalEnvelope,
 } from './approvalEnvelope';
 import type { ApprovalReceiptSigner } from './approvalAcceptanceReceipt';
 import { checkPnrPreflight, type PreflightConfig } from './pnrPreflight';
-import { enrollmentSchema, ownershipBindingSchema, validateMappingTransition, type OwnershipBinding } from './ledgerOwnershipMapping';
+import { enrollmentSchema, ownershipBindingSchema, validateMappingTransition, type MappingSnapshot, type OwnershipBinding } from './ledgerOwnershipMapping';
 import { prepareLedgerFreezeProposal } from './ledgerFreezeProposal';
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
+// JSON columns are stored as NVARCHAR(MAX) on SQL Server; normalize to the
+// parsed shape the PostgreSQL jsonb driver returned.
+const json = (value: unknown) => (typeof value === 'string' ? JSON.parse(value) : value);
 const revision = z.string().regex(/^[1-9][0-9]{0,17}$/);
 const operationBinding = z.object({ mappingId: z.string().uuid(), mappingRevision: revision }).strict();
 export type GateRequest = { runbookId: string; confirmationPhrase: string; envelope: ApprovalEnvelope };
@@ -75,10 +78,13 @@ export class LedgerFreezePersistence {
       await this.gate(gate, kind);
       client = await this.pool.connect();
       await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
-      await client.query("SET LOCAL lock_timeout = '5s'");
-      await client.query('SELECT pg_advisory_xact_lock(7140777, 1)');
+      await client.query(
+        `DECLARE @lock int; EXEC @lock = sp_getapplock @Resource = @p1,
+          @LockMode = 'Exclusive', @LockOwner = 'Transaction', @LockTimeout = 10000;
+         IF @lock < 0 THROW 55000, 'Ledger freeze application lock acquisition failed', 1;`,
+        ['ledger-freeze-7140777']);
       const prior = await client.query(
-        'SELECT parameters_sha256, result FROM ledger_freeze.operations WHERE tenant_id=$1 AND idempotency_sha256=$2',
+        'SELECT parameters_sha256, result FROM ledger_freeze.operations WHERE tenant_id=@p1 AND idempotency_sha256=@p2',
         [tenantId, idempotency]);
       if (prior.rows.length) {
         if (prior.rows[0].parameters_sha256 !== digest) throw new Error('Idempotency key conflicts with recorded parameters');
@@ -87,7 +93,7 @@ export class LedgerFreezePersistence {
           this.dependencies.receiptSigner, { consumeNonce: false });
         if (!verification.allowed) throw new Error('Approval refused result retrieval');
         await client.query('ROLLBACK');
-        return prior.rows[0].result;
+        return json(prior.rows[0].result);
       }
       const activeClient = client;
       const authorize = async (binding: OwnershipBinding) => {
@@ -105,24 +111,24 @@ export class LedgerFreezePersistence {
       const result = await work(client, authorize);
       await client.query(`INSERT INTO ledger_freeze.operations
         (tenant_id,idempotency_sha256,parameters_sha256,correlation_id,action,result)
-        VALUES ($1,$2,$3,$4,$5,$6::jsonb)`,
+        VALUES (@p1,@p2,@p3,@p4,@p5,@p6)`,
       [tenantId, idempotency, digest, correlationId, kind, JSON.stringify(result)]);
       if (kind === 'release') {
         await client.query(`INSERT INTO ledger_freeze.releases
           (kore_id,freeze_version,mapping_id,mapping_revision,tenant_id,idempotency_sha256,operational_vault_id)
-          VALUES ($1,$2,$3,$4,$5,$6,$7)`,
+          VALUES (@p1,@p2,@p3,@p4,@p5,@p6,@p7)`,
         [parameters.koreId, result.freezeVersion, result.mappingId, result.mappingRevision, tenantId, idempotency, result.operationalVaultId]);
       }
       if (kind === 'correction') {
         await client.query(`INSERT INTO ledger_freeze.corrections
           (correction_id,tenant_id,idempotency_sha256,mapping_id,mapping_revision,before_records,correction_evidence)
-          VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb)`,
+          VALUES (@p1,@p2,@p3,@p4,@p5,@p6,@p7)`,
         [result.correctionId, tenantId, idempotency, result.mappingId, result.mappingRevision,
           JSON.stringify(result.beforeRecords), JSON.stringify(result.correctionEvidence)]);
       }
       await client.query(`INSERT INTO ledger_freeze.outbox
         (event_id,tenant_id,correlation_id,causation_id,event_type,payload)
-        VALUES ($1,$2,$3,$3,$4,$5::jsonb)`,
+        VALUES (@p1,@p2,@p3,@p3,@p4,@p5)`,
       [randomUUID(), tenantId, correlationId, `ledger.freeze.${kind}.completed`, JSON.stringify({
         parametersSha256: digest, idempotencySha256: idempotency, outcome: 'COMMITTED',
       })]);
@@ -147,25 +153,27 @@ export class LedgerFreezePersistence {
   async enroll(input: unknown, gate: GateRequest) {
     const request = enrollmentSchema.parse(input);
     return this.transaction(request, request.binding.tenantId, gate, 'enrollment', async (client, authorize) => {
-      const result = await client.query('SELECT revision::text,state,binding FROM ledger_freeze.mappings WHERE mapping_id=$1 FOR UPDATE', [request.mappingId]);
-      const current = result.rows[0] ?? null;
+      const result = await client.query(`SELECT CONVERT(nvarchar(20), revision) AS revision, state, binding
+        FROM ledger_freeze.mappings WITH (UPDLOCK) WHERE mapping_id=@p1`, [request.mappingId]);
+      const current = (result.rows[0] ?? null) as MappingSnapshot | null;
+      if (current) current.binding = json(current.binding) as OwnershipBinding;
       validateMappingTransition(request, current, new Date());
       const receipt = await authorize(request.binding);
       validateMappingTransition(request, current, new Date());
       const nextRevision = (BigInt(current?.revision ?? '0') + 1n).toString();
       if (current) {
-        await client.query('UPDATE ledger_freeze.mappings SET revision=$2,state=$3 WHERE mapping_id=$1',
+        await client.query('UPDATE ledger_freeze.mappings SET revision=@p2,state=@p3 WHERE mapping_id=@p1',
           [request.mappingId, nextRevision, request.state]);
       } else {
         await client.query(`INSERT INTO ledger_freeze.mappings
           (mapping_id,revision,state,tenant_id,operational_registry,operational_vault_id,action,binding,expires_at)
-          VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb,$9)`,
+          VALUES (@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8,@p9)`,
         [request.mappingId, nextRevision, request.state, request.binding.tenantId, request.binding.operationalRegistry,
           request.binding.operationalVaultId, request.binding.action, JSON.stringify(request.binding), request.binding.expiresAt]);
       }
       await client.query(`INSERT INTO ledger_freeze.mapping_history
         (mapping_id,revision,state,binding,authority_id,acceptance_receipt,correlation_id,reason)
-        VALUES ($1,$2,$3,$4::jsonb,$5,$6::jsonb,$7,$8)`,
+        VALUES (@p1,@p2,@p3,@p4,@p5,@p6,@p7,@p8)`,
       [request.mappingId, nextRevision, request.state, JSON.stringify(request.binding), gate.envelope.authorityId,
         JSON.stringify(receipt), request.correlationId, request.reason]);
       return { mappingId: request.mappingId, revision: nextRevision, state: request.state };
@@ -177,28 +185,33 @@ export class LedgerFreezePersistence {
     const proposal = prepareLedgerFreezeProposal(raw.proposal).parameters;
     const parameters = { ...proposal, version: 2, mapping: raw.mapping };
     return this.transaction(parameters, proposal.tenantId, gate, proposal.action === 'RELEASE' ? 'release' : 'correction', async (client, authorize) => {
-      const selected = await client.query('SELECT revision::text,state,binding FROM ledger_freeze.mappings WHERE mapping_id=$1 FOR UPDATE', [raw.mapping.mappingId]);
+      const selected = await client.query(`SELECT CONVERT(nvarchar(20), revision) AS revision, state, binding
+        FROM ledger_freeze.mappings WITH (UPDLOCK) WHERE mapping_id=@p1`, [raw.mapping.mappingId]);
       const mapping = selected.rows[0];
-      const binding = ownershipBindingSchema.parse(mapping?.binding);
+      const binding = ownershipBindingSchema.parse(json(mapping?.binding));
       if (!mapping || mapping.revision !== raw.mapping.mappingRevision || mapping.state !== 'ACTIVE'
         || binding.tenantId !== proposal.tenantId || binding.koreId !== proposal.koreId
         || binding.action !== proposal.action || Date.parse(binding.expiresAt) <= Date.now()
         || binding.ownershipEvidence.sha256 !== proposal.ownershipEvidenceSha256
         || binding.delegationEvidence.sha256 !== proposal.authorityEvidenceSha256) throw new Error('Mapping is stale or outside operation scope');
-      const frozen = await client.query(`SELECT "FreezeVersion"::text AS version,
-        encode(sha256(convert_to(to_jsonb(frozen)::text,'UTF8')),'hex') AS digest
-        FROM public."LedgerFrozenKoreIds" frozen WHERE "KoreId"=$1 FOR UPDATE`, [proposal.koreId]);
+      const frozen = await client.query(`SELECT CONVERT(nvarchar(20), frozen.FreezeVersion) AS version,
+        LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', CONVERT(varbinary(max),
+          (SELECT frozen.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER))), 2)) AS digest
+        FROM fabric.LedgerFrozenKoreIds frozen WITH (UPDLOCK) WHERE frozen.KoreId = @p1`, [proposal.koreId]);
       const freeze = frozen.rows[0];
       if (!freeze || freeze.version !== proposal.expectedFreeze.version || freeze.digest !== proposal.expectedFreeze.evidenceSha256)
         throw new Error('Freeze evidence changed');
-      const released = await client.query('SELECT 1 FROM ledger_freeze.releases WHERE kore_id=$1 AND freeze_version=$2 AND operational_vault_id=$3',
+      const released = await client.query('SELECT 1 AS seen FROM ledger_freeze.releases WHERE kore_id=@p1 AND freeze_version=@p2 AND operational_vault_id=@p3',
         [proposal.koreId, freeze.version, binding.operationalVaultId]);
       if (released.rows.length) throw new Error('Freeze already released');
       const beforeRecords = [];
       for (const record of [...proposal.records].sort((left, right) => left.recordId.localeCompare(right.recordId))) {
-        const saved = await client.query(`SELECT "KoreId" AS kore_id,"VaultId" AS vault_id,"EntryHash" AS version,
-          encode(sha256(convert_to(to_jsonb(entry)::text,'UTF8')),'hex') AS digest,
-          to_jsonb(entry)::text AS snapshot FROM public."ShadowLedgerEntries" entry WHERE "EntryId"=$1 FOR UPDATE`, [record.recordId]);
+        const saved = await client.query(`SELECT entry.KoreId AS kore_id, entry.VaultId AS vault_id,
+          entry.EntryHash AS version,
+          LOWER(CONVERT(varchar(64), HASHBYTES('SHA2_256', CONVERT(varbinary(max),
+            (SELECT entry.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER))), 2)) AS digest,
+          (SELECT entry.* FOR JSON PATH, WITHOUT_ARRAY_WRAPPER) AS snapshot
+          FROM fabric.ShadowLedgerEntries entry WITH (UPDLOCK) WHERE entry.EntryId = @p1`, [record.recordId]);
         const row = saved.rows[0];
         if (!row || row.kore_id !== binding.koreId || row.vault_id !== binding.operationalVaultId
           || row.version !== record.expectedVersion || row.digest !== record.beforeSha256) throw new Error('Ledger record changed or outside mapping');
@@ -237,12 +250,12 @@ export class LedgerFreezePersistence {
       client = await this.pool.connect();
       await client.query('BEGIN TRANSACTION READ ONLY');
       const rows = await client.query(`SELECT parameters_sha256, result FROM ledger_freeze.operations
-        WHERE tenant_id=$1 AND idempotency_sha256=$2`, [request.tenantId, sha256(request.idempotencyKey)]);
+        WHERE tenant_id=@p1 AND idempotency_sha256=@p2`, [request.tenantId, sha256(request.idempotencyKey)]);
       if (rows.rows.length > 1) throw new Error('Ambiguous operation result');
       const saved = rows.rows[0];
       if (saved && saved.parameters_sha256 !== request.parametersSha256) throw new Error('Operation digest conflict');
       await client.query('ROLLBACK');
-      return saved ? { status: 'COMMITTED' as const, result: saved.result }
+      return saved ? { status: 'COMMITTED' as const, result: json(saved.result) }
         : { status: 'UNKNOWN' as const, reason: 'No committed outcome is visible; do not infer rollback or retry execution' };
     } catch {
       try { await client?.query('ROLLBACK'); } catch { discard = true; }
@@ -257,20 +270,23 @@ export class LedgerFreezePersistence {
     let client: PoolClient | undefined;
     let discard = false;
     let committing = false;
-    let correlationId = randomUUID();
+    let correlationId: string = randomUUID();
     try {
       client = await this.pool.connect();
       await client.query('BEGIN');
-      const events = await client.query(`SELECT event.* FROM ledger_freeze.outbox event
+      const events = await client.query(`SELECT TOP 20 event.* FROM ledger_freeze.outbox event WITH (UPDLOCK, READPAST)
         WHERE (SELECT count(*) FROM ledger_freeze.outbox_delivery delivery WHERE delivery.event_id=event.event_id)<2
-        ORDER BY timestamp_utc,event_id LIMIT 20 FOR UPDATE SKIP LOCKED`);
+        ORDER BY timestamp_utc,event_id`);
       for (const event of events.rows) {
-        correlationId = event.correlation_id;
+        correlationId = z.string().uuid().parse(event.correlation_id);
         for (const destination of ['EVENTBUS', 'TEAMS'] as const) {
-          const delivered = await client.query('SELECT 1 FROM ledger_freeze.outbox_delivery WHERE event_id=$1 AND destination=$2', [event.event_id, destination]);
+          const delivered = await client.query('SELECT 1 AS seen FROM ledger_freeze.outbox_delivery WHERE event_id=@p1 AND destination=@p2', [event.event_id, destination]);
           if (delivered.rows.length) continue;
           await deliver(destination, event);
-          await client.query('INSERT INTO ledger_freeze.outbox_delivery(event_id,destination) VALUES($1,$2) ON CONFLICT DO NOTHING', [event.event_id, destination]);
+          await client.query(`INSERT INTO ledger_freeze.outbox_delivery(event_id,destination)
+            SELECT @p1, @p2 WHERE NOT EXISTS (
+              SELECT 1 FROM ledger_freeze.outbox_delivery WHERE event_id=@p1 AND destination=@p2)`,
+            [event.event_id, destination]);
         }
       }
       committing = true;
@@ -288,10 +304,10 @@ export class LedgerFreezePersistence {
 }
 
 export function ledgerFreezePoolConfig(env: NodeJS.ProcessEnv) {
-  const config = executorPoolConfig(env);
-  const expectedHost = env['LEDGER_FREEZE_PG_HOST'];
-  const expectedDatabase = env['LEDGER_FREEZE_PG_DATABASE'];
-  if (!expectedHost?.endsWith('.postgres.database.azure.com') || config.host !== expectedHost
-    || !expectedDatabase || config.database !== expectedDatabase) throw new Error('Explicit matching Azure PostgreSQL target required');
+  const config = executorSqlConfig(env);
+  const expectedServer = env['LEDGER_FREEZE_SQL_SERVER'];
+  const expectedDatabase = env['LEDGER_FREEZE_SQL_DATABASE'];
+  if (!expectedServer?.endsWith('.database.windows.net') || config.server !== expectedServer
+    || !expectedDatabase || config.database !== expectedDatabase) throw new Error('Explicit matching Azure SQL target required');
   return config;
 }

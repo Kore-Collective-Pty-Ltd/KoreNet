@@ -429,7 +429,7 @@ FABRIC = fb.FabricBinding(source=SERVICE)
 # Outbound integration channels (env-gated, best-effort, fail-open):
 #   TEAMS      -> operational alerts to the Teams Workflows webhook
 #   EVENTGRID  -> domain events fanned out to an Azure Event Grid topic
-#   PGREAD     -> read-only SELECT/WITH via the postgres-mcp gate
+#   PGREAD     -> read-only SELECT/WITH via the sql-mcp gate
 # All three are wired into _event_sink / a read endpoint below; when a channel
 # is unconfigured it reports not-wired (never a fabricated "bound").
 TEAMS = bo.TeamsWebhookNotifier()
@@ -653,7 +653,7 @@ _CONTROL_PLANE_TARGETS = [
     "routeToAgent",
     "EventBus",
     "EventGrid",
-    "postgres-mcp",
+    "sql-mcp",
     "fabric-proxy-mcp",
     "Microsoft Graph",
     "VectorMesh",
@@ -733,18 +733,18 @@ def _controlplane_bindings() -> List[Dict[str, Any]]:
         }
     )
 
-    # postgres-mcp — read-only reads (wired via PGREAD; /api/v1/prime/db/ping).
+    # sql-mcp — read-only reads (wired via PGREAD; /api/v1/prime/db/ping).
     pg = bool(getattr(PGREAD, "configured", False))
     bindings.append(
         {
-            "target": "postgres-mcp",
+            "target": "sql-mcp",
             "role": "read",
             "inProcess": pg,
             "status": "bound" if pg else "not-wired",
             "detail": (
-                "read-only reads via postgres-mcp"
+                "read-only reads via sql-mcp"
                 if pg
-                else "no postgres-mcp/read connection in this process"
+                else "no sql-mcp/read connection in this process"
             ),
         }
     )
@@ -840,9 +840,9 @@ def controlplane_bindings(correlationId: Optional[str] = None) -> Dict[str, Any]
 
 @app.get("/api/v1/prime/db/ping")
 def prime_db_ping(correlationId: Optional[str] = None) -> Dict[str, Any]:
-    """Read-only liveness read through the postgres-mcp gate (SELECT 1).
+    """Read-only liveness read through the sql-mcp gate (SELECT 1).
 
-    Proves the postgres-mcp read binding is genuinely functional (not just a
+    Proves the sql-mcp read binding is genuinely functional (not just a
     report flag): performs a real read-only round-trip. Never mutates.
     """
     cid = correlationId or str(uuid.uuid4())

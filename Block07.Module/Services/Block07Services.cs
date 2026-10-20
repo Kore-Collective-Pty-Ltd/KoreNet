@@ -46,7 +46,7 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
         var hashInput = $"{recordId}|{request.ObligationId}|{request.ObligationHolder}|{request.ObligationDebtor}|{request.AmountToExtinguish:F8}|{request.Currency}|{request.ExtinguishmentMethod}|{DateTimeOffset.UtcNow:O}";
         var auditHash = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(hashInput)));
 
-        var postgresRef = $"block07_extinguishments/{recordId}";
+        var sqlRef = $"block07_extinguishments/{recordId}";
 
         var record = new ExtinguishmentRecord
         {
@@ -63,7 +63,7 @@ public sealed class ExtinguishmentLedgerService : IExtinguishmentLedgerService
             AuditHash = auditHash,
             CorrelationId = correlationId,
             ExtinguishedAt = DateTimeOffset.UtcNow,
-            PostgresRef = postgresRef
+            SqlRef = sqlRef
         };
 
         await using (var db = await _dbFactory.CreateDbContextAsync(ct))

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using System.Text.Json;
 using System.Security.Cryptography;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -708,31 +710,35 @@ public class RegulatoryDataService
         
         try
         {
-            var connectionString = _configuration.GetConnectionString("PostgreSQL") 
-                ?? Environment.GetEnvironmentVariable("POSTGRESQL_CONNECTION_STRING");
-            
+            var connectionString = _configuration.GetConnectionString("FabricSqlDb")
+                ?? _configuration.GetConnectionString("PostgreSQL")
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
+
             if (!string.IsNullOrEmpty(connectionString))
             {
-                using var conn = new Npgsql.NpgsqlConnection(connectionString);
+                await using var conn = KoreDb.CreateResolved(connectionString, _configuration, "FabricSqlDb");
                 await conn.OpenAsync();
-                
-                var query = @"
-                    SELECT restriction_id, entity_id, restriction_type, reason, created_at, 
+
+                var query = KoreDb.Sql(@"
+                    SELECT restriction_id, entity_id, restriction_type, reason, created_at,
                            regulatory_reference, sanctions_program, fedwire_ref, sla_deadline, source,
                            entity_name, reporting_entity_name, target_entity_name, reference_entity_name, reported_by
-                    FROM regulatory_restrictions 
-                    WHERE source = @source AND is_active = true";
-                
+                    FROM regulatory_restrictions
+                    WHERE source = @source AND is_active = true");
+
                 if (!string.IsNullOrEmpty(entityId))
                 {
                     query += " AND entity_id = @entityId";
                 }
-                
-                using var cmd = new Npgsql.NpgsqlCommand(query, conn);
-                cmd.Parameters.AddWithValue("@source", source);
+
+                await using var cmd = conn.CreateCommand();
+                cmd.CommandText = query;
+                cmd.AddParam("@source", source);
                 if (!string.IsNullOrEmpty(entityId))
                 {
-                    cmd.Parameters.AddWithValue("@entityId", entityId);
+                    cmd.AddParam("@entityId", entityId);
                 }
                 
                 using var reader = await cmd.ExecuteReaderAsync();

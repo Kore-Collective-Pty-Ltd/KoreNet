@@ -67,7 +67,7 @@ CANONICAL_TOOLS = """tools:
   - mcp: fabric-proxy-mcp
     tool: fabric.confirmRoute
   - mcp: fabric-proxy-mcp
-    tool: fabric.postgresExecute
+    tool: fabric.sqlExecute
   # -- filesystem (all tools) --
   - mcp: filesystem
   # -- foundry-toolkit-mcp --
@@ -112,14 +112,14 @@ CANONICAL_TOOLS = """tools:
   - mcp: payments-mcp
   # -- playwright (all tools) --
   - mcp: playwright
-  # -- postgres-mcp --
-  - mcp: postgres-mcp
+  # -- sql-mcp --
+  - mcp: sql-mcp
     tool: postgres.query
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.listSchemas
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.listTables
-  - mcp: postgres-mcp
+  - mcp: sql-mcp
     tool: postgres.describeTable
   # -- redis-mcp --
   - mcp: redis-mcp
@@ -138,7 +138,9 @@ CANONICAL_TOOLS = """tools:
   # -- settlement-mcp (all tools) --
   - mcp: settlement-mcp
   # -- ull-mcp (all tools) --
-  - mcp: ull-mcp""".split("\n")
+  - mcp: ull-mcp""".split(
+    "\n"
+)
 
 
 def transform(text: str, name: str) -> str:
@@ -199,8 +201,10 @@ def main() -> int:
             print(f"ok     {path.name}")
             unchanged += 1
 
-    print(f"\nApex-elite wiring complete: {changed} updated, {unchanged} unchanged, "
-          f"{changed + unchanged} total agents")
+    print(
+        f"\nApex-elite wiring complete: {changed} updated, {unchanged} unchanged, "
+        f"{changed + unchanged} total agents"
+    )
     return 0
 
 

@@ -1,0 +1,14 @@
+{
+  "name": "csob-sk-bank",
+  "kind": "fleet-agent",
+  "registerPath": ".github/agents/csob-sk-bank.agent.md",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/teams-integration",
+  "hasK8s": true,
+  "manifestSha256": "0449b3f4bf3985895891515747f4679d5dd70404ffa7ebc429250ace75ef5615",
+  "imageRef": [
+    "korenetsacr.azurecr.io/korenet-api:77.7.7"
+  ],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Present only as lifecycle=candidate / identityProvisioned=false in shared runtime-registry ConfigMap; absent from botAgents fleet list and deploy/k8s; no provisioned workload or Teams package of its own. | Normalized: lifecycle=candidate/identityProvisioned=false is intentionally undeployable per AGENTS.md candidate tier \u2014 not a wave target."
+}

@@ -1,0 +1,57 @@
+apiVersion: v1
+data:
+  ACCOUNTS_ALIGNED: 'true'
+  ATOMIC_SETTLEMENT_REQUIRED: 'true'
+  BotAgents__52__AppId: ec240c51-f030-4c33-8691-55d7a9dffb0b
+  BotAgents__52__AppPassword: ''
+  BotAgents__52__Name: graph-agent
+  BotAgents__53__AppId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
+  BotAgents__53__AppPassword: ''
+  BotAgents__53__Name: benjii-prime-fleet
+  CLEARING_BATCH_ENABLED: 'true'
+  CLEARING_REALTIME_ENABLED: 'true'
+  CLEARING_SAMEDAY_ENABLED: 'true'
+  CLEARING_SETTLEMENT_ALIGNED: 'true'
+  CORRIDOR_CROSS_BORDER_ENABLED: 'true'
+  CORRIDOR_DOMESTIC_ENABLED: 'true'
+  CORRIDOR_INTERNATIONAL_ENABLED: 'true'
+  FINALITY_PROOF_REQUIRED: 'true'
+  GLOBALMESH_ALIGNED: 'true'
+  INFINITY_MESH_ALIGNED: 'true'
+  IUV_SYNC_ENABLED: 'true'
+  KOREMESH_ALIGNED: 'true'
+  PAYMENT_CLEARING_ALIGNED: 'true'
+  RAIL_ACH_ENABLED: 'true'
+  RAIL_BLOCKCHAIN_ENABLED: 'true'
+  RAIL_CHAPS_ENABLED: 'true'
+  RAIL_EFT_ENABLED: 'true'
+  RAIL_FEDWIRE_ENABLED: 'true'
+  RAIL_FPS_ENABLED: 'true'
+  RAIL_RTGS_ENABLED: 'true'
+  RAIL_SEPA_ENABLED: 'true'
+  RAIL_SWIFT_ENABLED: 'true'
+  RAIL_TARGET2_ENABLED: 'true'
+  SATELLITE_NETWORK_ALIGNED: 'true'
+  SLA_CROSS_BORDER_MINUTES: '1440'
+  SLA_DEFAULT_MINUTES: '60'
+  SLA_HIGH_VALUE_MINUTES: '30'
+  SLA_URGENT_MINUTES: '15'
+  TOPOLOGY_HYDRATION_ENABLED: 'true'
+  TWO_PHASE_COMMIT_REQUIRED: 'true'
+  UETR_PERPETUAL_SYNC_ENABLED: 'true'
+  UETR_PERPETUAL_SYNC_INTERVAL_SECONDS: '30'
+  UETR_SYNC_ENABLED: 'true'
+  VAULTS_ALIGNED: 'true'
+kind: ConfigMap
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  labels:
+    app.kubernetes.io/component: topology
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: korenet-topology-hydration
+    app.kubernetes.io/part-of: korenet
+    tier: topology-hydration
+  name: korenet-topology-hydration
+  namespace: korenet

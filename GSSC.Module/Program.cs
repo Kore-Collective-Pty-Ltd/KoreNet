@@ -4,6 +4,7 @@ using GSSC.Module.Services;
 using GSSC.Module.Workers;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,13 +36,13 @@ builder.Services.AddSignalR()
 
 var connectionString = builder.Configuration.GetConnectionString("GSSCDb")
     ?? Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
 builder.Services.AddDbContext<GSSCDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
     {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
-        npgsqlOptions.EnableRetryOnFailure(3);
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
+        sqlOptions.EnableRetryOnFailure(3);
     }));
 
 builder.Services.AddScoped<ISimulationContext, ProductionSimulationContext>();

@@ -114,17 +114,17 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftGraph__ClientSecret
-            - name: POSTGRES_CONNECTION_STRING
+                  key: azure-client-secret
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-            - name: ConnectionStrings__PostgresConnection
+                  key: sql-connection-string
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

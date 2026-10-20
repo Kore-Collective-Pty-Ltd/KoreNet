@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:viewmodel="clr-namespace:KoreNetMobileApp.ViewModels"
+             x:Class="KoreNetMobileApp.Views.LoginPage"
+             x:DataType="viewmodel:LoginViewModel"
+             Title="KoreNet Sign In">
+
+    <ScrollView>
+        <VerticalStackLayout Spacing="18" Padding="30,60,30,30">
+
+            <Label Text="KoreNet" FontSize="34" FontAttributes="Bold" TextColor="#0066CC" HorizontalOptions="Center" />
+            <Label Text="Secure financial operations" FontSize="14" TextColor="Gray" HorizontalOptions="Center" />
+
+            <Frame Padding="20" Margin="0,20,0,0">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="KoreID / Email" />
+                    <Entry Text="{Binding Email}" Placeholder="name@korenet.cloud"
+                           Keyboard="Email" AutomationId="LoginEmail" />
+
+                    <Label Text="Password" />
+                    <Entry Text="{Binding Password}" Placeholder="Password"
+                           IsPassword="True" AutomationId="LoginPassword" />
+
+                    <Label Text="{Binding ErrorMessage}" TextColor="#B00020" FontSize="13"
+                           IsVisible="{Binding ErrorMessage, Converter={StaticResource StringNotEmpty}}" />
+
+                    <Button Text="Sign In" Command="{Binding LoginCommand}"
+                            BackgroundColor="#0066CC" TextColor="White" HeightRequest="48"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InvertedBoolConverter}}"
+                            AutomationId="LoginButton" />
+                </VerticalStackLayout>
+            </Frame>
+
+            <Label Text="All sign-ins are audited. Session security, device registration and step-up authentication are enforced by KoreNet policy."
+                   FontSize="11" TextColor="Gray" HorizontalTextAlignment="Center" Margin="0,20,0,0" />
+
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

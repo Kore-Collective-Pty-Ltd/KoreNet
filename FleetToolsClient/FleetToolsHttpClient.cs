@@ -140,4 +140,7 @@ public sealed class FleetToolsOptions
     public string SenderAgentId { get; set; } = "korenet-platform";
     public int RetryCount { get; set; } = 3;
     public int TimeoutSeconds { get; set; } = 30;
+
+    /// <summary>Fleet API credential. Falls back to KORENET_API_KEY env var when unset.</summary>
+    public string? ApiKey { get; set; }
 }

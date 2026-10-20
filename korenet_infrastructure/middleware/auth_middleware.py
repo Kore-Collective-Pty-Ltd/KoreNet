@@ -75,6 +75,10 @@ PUBLIC_PREFIXES = (
     "/api/v1/treasury",
     "/api/v1/bofa",
     "/api/BankRegistration",
+    # L.I.F.E. Bridge liveness — parity with the .NET LifeBridgeController's
+    # [AllowAnonymous] health shim it replaces on this ingress path. Only the
+    # /health suffix is public; quote/transfer/sovereign routes stay authed.
+    "/api/v1/LifeBridge/health",
 )
 
 
@@ -560,6 +564,32 @@ class AuthMiddleware:
 
         try:
             payload = self._auth.validate_token(credentials.credentials)
+            # Device-bound LICK signature (mobile clients). Distinct from the
+            # fleet LICK auth headers (x-lick-sig): X-Kore-LICK-* is a
+            # signature layer over an already-authenticated JWT principal,
+            # verified against the caller's enrolled-device key.
+            device_sig = request.headers.get("x-kore-lick-signature", "")
+            if device_sig:
+                sign_path = request.url.path.lstrip("/")
+                if sign_path.startswith("api/v1/"):
+                    sign_path = sign_path[len("api/v1/"):]
+                if not self._auth.verify_device_signature(
+                    payload.sub,
+                    request.method,
+                    sign_path,
+                    request.headers.get("x-correlation-id", ""),
+                    request.headers.get("x-kore-lick-timestamp", ""),
+                    request.headers.get("x-kore-lick-nonce", ""),
+                    device_sig,
+                ):
+                    self._auth._log_event(
+                        "DEVICE_LICK_DENIED", payload.sub, payload.username,
+                        False, f"path={sign_path}",
+                    )
+                    raise HTTPException(
+                        status_code=401,
+                        detail="Invalid device LICK signature",
+                    )
             return {
                 "user_id": payload.sub,
                 "username": payload.username,
@@ -672,6 +702,27 @@ async def agent_plugin_auth_dependency(
             status_code=503, detail="Authentication service unavailable"
         )
     return await middleware.require_agent_plugin_auth(request, credentials)
+
+
+async def bearer_auth_dependency(
+    request: Request,
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(_bearer_scheme),
+) -> Dict[str, Any]:
+    """Resolve the app-scoped standard auth dependency.
+
+    Module-level endpoints (outside ``create_app``) cannot capture the
+    ``auth_mw`` closure, so this resolves it from ``app.state`` the same way
+    ``agent_plugin_auth_dependency`` does.
+    """
+    middleware = getattr(request.app.state, "auth_middleware", None)
+    if not isinstance(middleware, AuthMiddleware):
+        logger.error(
+            "Auth middleware is unavailable: path=%s", request.url.path
+        )
+        raise HTTPException(
+            status_code=503, detail="Authentication service unavailable"
+        )
+    return await middleware.require_auth(request, credentials)
 
 
 def require_auth(auth_engine: Any) -> AuthMiddleware:

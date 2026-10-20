@@ -1,0 +1,76 @@
+# Beneficiary Linked Account — Investec Current Account 10012696544
+# Onboarded as approved payout account for ALLOC-049 (Fred — R1,000,000,000 ZAR, CSRB allocation)
+# Evidence: bank-issued "Confirmation of banking details" letter, Investec, dated 2026-08-10
+# Linked: 2026-09-26  |  Approved by: Sovereign Authority (Bryan Maiden)
+
+beneficiaryId: BEN-IVES-10012696544
+beneficiaryRef: IVES-10012696544-FD-HAWMAN
+status: ACTIVE
+onboardedAt: "2026-09-26T00:00:00Z"
+approvedAt: "2026-09-26T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Frederick Daniel Hawman"
+  title: "Mr"
+  role: "CSRB Allocation Beneficiary"
+  employeeId: EMP-110339            # payroll treaty manifest
+  payrollRole: "Payroll operator"   # runs Kore Collective payroll per owner
+  allocationId: ALLOC-049
+  kycStatus: VERIFIED
+  amlStatus: CLEARED
+  sanctionsScreening: CLEARED
+
+account:
+  accountNumber: "10012696544"
+  accountName: "Mr Frederick Daniel Hawman"
+  accountType: "Current Account"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Investec Bank Limited"
+  bankRegNo: "1969/004763/06"
+  swiftCode: IVESZAJJ
+  branchCode: "580105"
+  branchName: "100 Grayston Drive, Sandton"
+  bankAddress: "100 Grayston Drive, Sandown, Sandton, 2196, South Africa"
+  country: ZA
+  bic: IVESZAJJXXX
+
+cashDepositAlias:
+  # Bank-issued Absa deposit route (from confirmation letter)
+  bank: "Absa"
+  branchCode: "632005"
+  accountNumber: "01043960306"
+  accountName: "Investec Bank Limited"
+  reference: "10012696544"
+
+trustProfile:
+  trusted: true
+  approvedPayout: true
+  payoutCategory: CSRB_ALLOCATION
+  maxSingleTransaction: 999999999
+  allowedPurposeCodes:
+    - INTC    # Intra-Company / book transfer
+    - TREA    # Treasury transfer
+    - CASH    # Cash management transfer
+  allowedRails:
+    - INTRA_BANK_BOOK_TRANSFER   # same-bank — settles immediately at Investec
+    - SAMOS_RTGS
+
+vaultMapping:
+  vaultId: CSRB-ZAR-ALLOC-049
+  pairingId: IVESZAJJ-PAIRED-ALLOC-049
+  sourceNostroAccount: "50023258486"
+  sourcePairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+  treasuryAccountId: SOV-IVESZAJJ-50023258486
+  vaultPairingRef: config/vaults/investec-vault-pairing.yaml
+
+ledgerSync:
+  syncTargets:
+    - ULL
+    - UBL
+    - CoreLedger
+    - KoreLedger
+    - BeneficiaryLedger
+    - ComplianceLedger
+  visibilityState: SPENDABLE

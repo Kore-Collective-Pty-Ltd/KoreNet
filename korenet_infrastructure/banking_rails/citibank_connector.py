@@ -41,6 +41,35 @@ from .base import (
 
 logger = logging.getLogger("KoreNet.BankingRails.Citibank")
 
+
+def _load_korenet_mtls_config():
+    """Load korenet_mtls_config by file path without polluting sys.path.
+
+    In-image layout: module lives inside the package dir (parents[1]);
+    repo layout: at repo root (parents[2]). Adding the package dir to
+    sys.path makes bare ``import services`` resolve to
+    korenet_infrastructure/services instead of the repo's services/
+    namespace, so this loads the module directly.
+    """
+    import importlib.util as _ilu
+
+    mod = sys.modules.get("korenet_mtls_config")
+    if mod is not None:
+        return mod
+    for base in (
+        Path(__file__).resolve().parents[1],
+        Path(__file__).resolve().parents[2],
+    ):
+        candidate = base / "korenet_mtls_config.py"
+        if candidate.is_file():
+            spec = _ilu.spec_from_file_location("korenet_mtls_config", candidate)
+            mod = _ilu.module_from_spec(spec)
+            sys.modules["korenet_mtls_config"] = mod
+            spec.loader.exec_module(mod)
+            return mod
+    raise ImportError("korenet_mtls_config.py not found in package or repo root")
+
+
 # Citibank configuration — read at connect time; api.citi.com is the resolvable CitiConnect edge.
 CITI_API_BASE_DEFAULT = "https://api.citi.com/citiconnect/v1"
 CITI_AUTH_URL_DEFAULT = "https://api.citi.com/oauth2/token"
@@ -156,13 +185,8 @@ class CitibankConnector(BankingRailConnector):
             and os.environ.get("KORENET_SUPERADMIN_MTLS_KEY", "").strip()
         ):
             return
-        repo_root = Path(__file__).resolve().parents[2]
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
         try:
-            from korenet_mtls_config import (  # noqa: WPS433
-                load_superadmin_mtls_into_environ,
-            )
+            load_superadmin_mtls_into_environ = _load_korenet_mtls_config().load_superadmin_mtls_into_environ
 
             if load_superadmin_mtls_into_environ():
                 logger.info("Citibank: SUPERADMIN universal mTLS loaded from Key Vault")
@@ -203,11 +227,8 @@ class CitibankConnector(BankingRailConnector):
     def _ensure_mtls_session(self) -> None:
         if not self._mtls_required():
             return
-        repo_root = Path(__file__).resolve().parents[2]
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
         try:
-            from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
+            get_mtls_manager = _load_korenet_mtls_config().get_mtls_manager
         except ImportError as exc:
             raise ConnectionError(
                 "FAIL-GATE [CitibankConnector]: mTLS superadmin universal required "
@@ -225,14 +246,15 @@ class CitibankConnector(BankingRailConnector):
         import requests as _requests
 
         if not self._mtls_required():
-            return _requests.Session()
-        repo_root = Path(__file__).resolve().parents[2]
-        if str(repo_root) not in sys.path:
-            sys.path.insert(0, str(repo_root))
-        from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
-
-        session = get_mtls_manager().get_session("CITIBANK")
-        session.verify = self._tls_verify()
+            session = _requests.Session()
+        else:
+            session = _load_korenet_mtls_config().get_mtls_manager().get_session(
+                "CITIBANK"
+            )
+            session.verify = self._tls_verify()
+        _proxies = self._resolve_egress_proxy()
+        if _proxies:
+            session.proxies.update(_proxies)
         return session
 
     def _get_operator_approval_secret(self) -> str:
@@ -1407,12 +1429,7 @@ class CitibankConnector(BankingRailConnector):
         if not self._mtls_required():
             return False
         try:
-            repo_root = Path(__file__).resolve().parents[2]
-            if str(repo_root) not in sys.path:
-                sys.path.insert(0, str(repo_root))
-            from korenet_mtls_config import get_mtls_manager  # noqa: WPS433
-
-            return get_mtls_manager().is_loaded
+            return _load_korenet_mtls_config().get_mtls_manager().is_loaded
         except Exception:
             return False
 

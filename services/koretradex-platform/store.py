@@ -1,7 +1,7 @@
 """KoreTradeX event store, repository & event publishing (generic, reusable).
 
 Same substrate as the other sovereign-stack verticals. In-memory by default;
-PostgreSQL ``trade_events`` when KORENET_PG_CONNECTION_STRING is present.
+SQL Server ``trade_events`` when KORENET_SQL_CONNECTION_STRING is present.
 Optimistic concurrency on version; errors route to mapped korenet-*-errors
 topics. Every event is published to Service Bus (best-effort) and always logged
 as a canonical envelope on stdout (NO_EVENT_NO_ACTION).
@@ -16,6 +16,8 @@ import sys
 import threading
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional, Type, TypeVar
+
+from sql_event_store import SqlEventStore
 
 from domain import (
     CounterpartyAssessed,
@@ -108,138 +110,24 @@ class ConcurrencyError(TradeError):
     """Raised when an append is attempted with a stale expected version."""
 
 
-class EventStore:
+class EventStore(SqlEventStore):
     def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self._streams: Dict[str, List[DomainEvent]] = {}
-        self._pg_dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or None
-        self._require_persistence = os.getenv("KORETRADEX_REQUIRE_PERSISTENCE", "false").lower() == "true"
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
-        elif self._require_persistence:
-            emit_error(
-                "infrastructure",
-                "PG_CONFIG_MISSING",
-                "KORENET_PG_CONNECTION_STRING is required in production",
-                correlation_id="startup",
-                severity="CRITICAL",
-            )
+        required = os.getenv("KORETRADEX_REQUIRE_PERSISTENCE", "false").lower() == "true"
+        if required and not os.getenv("KORENET_SQL_CONNECTION_STRING", "").strip():
+            emit_error("infrastructure", "SQL_CONFIG_MISSING", "SQL persistence required", correlation_id="startup", severity="CRITICAL")
             raise RuntimeError("KoreTradeX durable persistence is required but not configured")
+        super().__init__(SERVICE, DomainEvent, TradeError, ConcurrencyError, emit_error)
 
     @property
     def durable(self) -> bool:
-        return self._pg_ready
+        return bool(self._dsn)
 
     @property
     def backend(self) -> str:
-        return "postgresql" if self._pg_ready else "memory"
+        return "sqlserver" if self.durable else "memory"
 
-    def _init_pg(self) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute(
-                    """CREATE TABLE IF NOT EXISTS trade_events (
-                           aggregate_id TEXT NOT NULL, version INTEGER NOT NULL,
-                           event_id TEXT NOT NULL, event_type TEXT NOT NULL,
-                           correlation_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL,
-                           envelope JSONB NOT NULL,
-                           PRIMARY KEY (aggregate_id, version))""")
-                conn.commit()
-            self._pg_ready = True
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup")
-            if self._require_persistence:
-                raise RuntimeError("KoreTradeX durable persistence initialization failed") from exc
-
-    def append(self, aggregate_id: str, expected_version: int,
-               events: List[DomainEvent]) -> None:
-        if not events:
-            return
-        if self._pg_ready:
-            self._persist_pg(aggregate_id, expected_version, events)
-            return
-        with self._lock:
-            stream = self._streams.setdefault(aggregate_id, [])
-            if len(stream) != expected_version:
-                raise ConcurrencyError(
-                    f"stale version for {aggregate_id}: expected {expected_version}, "
-                    f"store has {len(stream)}")
-            stream.extend(events)
-
-    def load(self, aggregate_id: str) -> List[DomainEvent]:
-        if self._pg_ready:
-            return self._load_pg(aggregate_id)
-        with self._lock:
-            return list(self._streams.get(aggregate_id, []))
-
-    def all_ids(self) -> List[str]:
-        if self._pg_ready:
-            return self._all_ids_pg()
-        with self._lock:
-            return list(self._streams.keys())
-
-    def _load_pg(self, aggregate_id: str) -> List[DomainEvent]:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                rows = conn.execute(
-                    "SELECT envelope FROM trade_events WHERE aggregate_id = %s ORDER BY version",
-                    (aggregate_id,),
-                ).fetchall()
-            return [event_from_envelope(row[0]) for row in rows]
-        except TradeError:
-            raise
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_LOAD_FAILED", str(exc), correlation_id="read")
-            raise TradeError("durable trade-event read failed") from exc
-
-    def _all_ids_pg(self) -> List[str]:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                rows = conn.execute(
-                    "SELECT DISTINCT aggregate_id FROM trade_events ORDER BY aggregate_id"
-                ).fetchall()
-            return [str(row[0]) for row in rows]
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_LIST_FAILED", str(exc), correlation_id="read")
-            raise TradeError("durable trade-event listing failed") from exc
-
-    def _persist_pg(self, aggregate_id: str, base_version: int,
-                    events: List[DomainEvent]) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (aggregate_id,))
-                actual_version = conn.execute(
-                    "SELECT COALESCE(MAX(version), 0) FROM trade_events WHERE aggregate_id = %s",
-                    (aggregate_id,),
-                ).fetchone()[0]
-                if actual_version != base_version:
-                    raise ConcurrencyError(
-                        f"stale version for {aggregate_id}: expected {base_version}, "
-                        f"store has {actual_version}"
-                    )
-                for i, evt in enumerate(events):
-                    conn.execute(
-                        """INSERT INTO trade_events (aggregate_id, version, event_id,
-                               event_type, correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                        (aggregate_id, base_version + i + 1, evt.event_id, evt.event_type,
-                         evt.correlation_id, evt.occurred_at, json.dumps(evt.envelope())))
-                conn.commit()
-        except ConcurrencyError:
-            raise
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error("infrastructure", "PG_APPEND_FAILED", str(exc),
-                       correlation_id=events[0].correlation_id)
-            raise TradeError("durable trade-event append failed") from exc
+    def _decode(self, envelope):
+        return event_from_envelope(envelope)
 
 
 class Repository:

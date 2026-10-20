@@ -1,0 +1,710 @@
+{
+    "apiVersion": "apps/v1",
+    "kind": "Deployment",
+    "metadata": {
+        "annotations": {
+            "deployment.kubernetes.io/revision": "615",
+            "korenet.io/change-reason": "stage-12 arming handler v2 (genesis.15) — writable evidence dir fix",
+            "kubectl.kubernetes.io/last-applied-configuration": "{\"apiVersion\":\"apps/v1\",\"kind\":\"Deployment\",\"metadata\":{\"annotations\":{\"deployment.kubernetes.io/revision\":\"535\",\"kubernetes.io/change-cause\":\"Disable FNB EFT send under owner instruction 'disable send': FNB_R1/THORIUM_ALLOW_SEND=false and RUNBOOK_DISABLE_FNB_R1_EFT/THORIUM_EFT=true. No FNB_R1_* production credentials exist in Key Vault or on any node; all prior submissions ran on the QA profile JP5994 and were refused AG01. Approval, PNR preflight, confirmation-phrase and nonce gates unchanged.\"},\"creationTimestamp\":\"2026-05-09T21:33:58Z\",\"generation\":838,\"labels\":{\"app.kubernetes.io/name\":\"mcp-runbook-executor\",\"app.kubernetes.io/part-of\":\"korenet-mcp\",\"app.kubernetes.io/version\":\"1.0.0\"},\"name\":\"mcp-runbook-executor\",\"namespace\":\"korenet-copilot\",\"resourceVersion\":\"1286361765\",\"uid\":\"c2705960-18cc-400a-bf96-2c920b5c08dc\"},\"spec\":{\"progressDeadlineSeconds\":600,\"replicas\":2,\"revisionHistoryLimit\":0,\"selector\":{\"matchLabels\":{\"app\":\"mcp-runbook-executor\"}},\"strategy\":{\"rollingUpdate\":{\"maxSurge\":1,\"maxUnavailable\":0},\"type\":\"RollingUpdate\"},\"template\":{\"metadata\":{\"annotations\":{\"korenet.cloud/self-rollout-id\":\"6be05ad4-2044-47d0-9e09-4d3c9095e5af\",\"kubectl.kubernetes.io/restartedAt\":\"2026-09-26T13:39:02.231896Z\"},\"creationTimestamp\":null,\"labels\":{\"app\":\"mcp-runbook-executor\",\"app.kubernetes.io/name\":\"mcp-runbook-executor\",\"azure.workload.identity/use\":\"true\"}},\"spec\":{\"affinity\":{\"podAntiAffinity\":{\"preferredDuringSchedulingIgnoredDuringExecution\":[{\"podAffinityTerm\":{\"labelSelector\":{\"matchLabels\":{\"app\":\"mcp-runbook-executor\"}},\"topologyKey\":\"kubernetes.io/hostname\"},\"weight\":100}]}},\"automountServiceAccountToken\":true,\"containers\":[{\"env\":[{\"name\":\"GENESIS_ROLLOUT_GITHUB_TOKEN_FILE\",\"value\":\"/mnt/genesis-rollout/github-token\"},{\"name\":\"GENESIS_ROLLOUT_EVIDENCE_DIR\",\"value\":\"/var/lib/runbook-executor/evidence/genesis-rollout\"},{\"name\":\"GOLIVE_API_URL\",\"value\":\"http://kors-golive.default.svc.cluster.local:8080/api/v1/golive\"},{\"name\":\"KORENET_JWT_SECRET\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"jwt-secret\",\"name\":\"korenet-api-jwt\",\"optional\":true}}},{\"name\":\"AZURE_CONFIG_DIR\",\"value\":\"/tmp/.azure\"},{\"name\":\"AZURE_SUBSCRIPTION_ID\",\"value\":\"5ebb02ce-71f3-409b-91d3-e33bd7352b03\"},{\"name\":\"SA_BANK_AKS_SUBSCRIPTION_ID\",\"value\":\"5ebb02ce-71f3-409b-91d3-e33bd7352b03\"},{\"name\":\"SA_BANK_AKS_RESOURCE_GROUP\",\"value\":\"rg-korenet-banks-southafricanorth\"},{\"name\":\"SA_BANK_AKS_CLUSTER_NAME\",\"value\":\"aks-korenet-banks-southafricanorth\"},{\"name\":\"KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL\",\"value\":\"https://mcp-eventbus.korenet.cloud/error-relay/readyz\"},{\"name\":\"KORENET_APIM_ERROR_RELAY_AUDIENCE\",\"value\":\"api://korenet-fleet/.default\"},{\"name\":\"GITHUB_APP_ID\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"GITHUB_APP_ID\",\"name\":\"mcp-github-config\"}}},{\"name\":\"GITHUB_APP_INSTALLATION_ID\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"GITHUB_APP_INSTALLATION_ID\",\"name\":\"mcp-github-config\"}}},{\"name\":\"GITHUB_APP_PRIVATE_KEY\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"GITHUB_APP_PRIVATE_KEY\",\"name\":\"mcp-github-secrets\"}}},{\"name\":\"RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001\",\"value\":\"true\"},{\"name\":\"RUNBOOK_DISABLE_EMERGENCY_PAYROLL\",\"value\":\"true\"},{\"name\":\"KORENET_CHANGE_FREEZE\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KRN_VAULT_FUND\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT\",\"value\":\"true\"},{\"name\":\"RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE\",\"value\":\"true\"},{\"name\":\"KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"registry-json\",\"name\":\"korenet-trusted-authorities\"}}},{\"name\":\"TEAMS_WEBHOOK_URL\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"TEAMS_WEBHOOK_URL\",\"name\":\"runbook-executor-teams\"}}},{\"name\":\"KORENET_APPROVAL_NONCE_TABLE_ENDPOINT\",\"value\":\"https://koreconfigsa.table.core.windows.net\"},{\"name\":\"KORENET_APPROVAL_NONCE_TABLE_NAME\",\"value\":\"RunbookApprovalNonces\"},{\"name\":\"KORENET_SQL_CONNECTION_STRING\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"SQL_CONNECTION_STRING\",\"name\":\"mcp-sql-db\"}}},{\"name\":\"KORENET_SQL_CONNECTION_STRING\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"SQL_CONNECTION_STRING\",\"name\":\"mcp-sql-db\"}}},{\"name\":\"KORENET_APPROVAL_RECEIPT_KEY_ID\",\"valueFrom\":{\"configMapKeyRef\":{\"key\":\"approval-receipt-key-id\",\"name\":\"runbook-executor-crypto-config\"}}},{\"name\":\"PNR_PREFLIGHT_TOKEN\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"SENTINEL_BEARER\",\"name\":\"pnr-ops-auth\"}}},{\"name\":\"JWT_SECRET\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"jwt-secret\",\"name\":\"korenet-api-jwt\",\"optional\":true}}},{\"name\":\"KORE_LICK_HMAC_KEY\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"KORE_LICK_HMAC_KEY\",\"name\":\"kore-lick-hmac\"}}},{\"name\":\"LIFE_USE_IN_CLUSTER_GOVERNANCE\",\"value\":\"true\"},{\"name\":\"STD_BANK_LEDGER_BALANCE_ZAR\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"STD_BANK_LEDGER_BALANCE_ZAR\",\"name\":\"korenet-life-ladder\",\"optional\":true}}},{\"name\":\"KORENET_SOVEREIGN_EVIDENCE_DIR\",\"value\":\"/var/lib/runbook-executor/evidence\"},{\"name\":\"PNR_PREFLIGHT_URL\",\"value\":\"http://koreops-pnr.korenet.svc.cluster.local:8080\"},{\"name\":\"RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION\",\"value\":\"false\"},{\"name\":\"KOREORACLE_GRAPH_CLIENT_ID\",\"value\":\"821c43c1-2ba8-4ab3-b742-90995bb702ce\"},{\"name\":\"FNB_R1_ALLOW_SEND\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_FNB_R1_EFT\",\"value\":\"true\"},{\"name\":\"FNB_R1_BINDING_PATH\",\"value\":\"/mnt/fnb-r1/binding.json\"},{\"name\":\"EXECUTOR_TENANT_ID\",\"value\":\"c44685be-fd01-4433-a3b6-c46d3e11b82c\"},{\"name\":\"FNB_QA_CLIENT_ID\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"client-id\",\"name\":\"runbook-executor-fnb-r1-qa\"}}},{\"name\":\"FNB_QA_CLIENT_SECRET\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"client-secret\",\"name\":\"runbook-executor-fnb-r1-qa\"}}},{\"name\":\"FNB_QA_ACCOUNT_ID\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"account-id\",\"name\":\"runbook-executor-fnb-r1-qa\"}}},{\"name\":\"FNB_QA_SCOPE\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"scope\",\"name\":\"runbook-executor-fnb-r1-qa\",\"optional\":true}}},{\"name\":\"FNB_QA_AUTH_CODE\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"auth-code\",\"name\":\"runbook-executor-fnb-r1-qa\",\"optional\":true}}},{\"name\":\"RUNBOOK_DISABLE_FNB_THORIUM_EFT\",\"value\":\"true\"},{\"name\":\"FNB_THORIUM_ALLOW_SEND\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_FLEET_IMAGE_CONVERGENCE_777\",\"value\":\"false\"},{\"name\":\"KORECHAIN_RPC_URL\",\"value\":\"https://rpc.korenet.cloud\"},{\"name\":\"KORENET_EVIDENCE_DIR\",\"value\":\"/var/lib/runbook-executor/evidence\"},{\"name\":\"RUNBOOK_DISABLE_KORECHAIN_GENESIS_RESET\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KORECHAIN_MONETARY_REDEPLOY\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_BLOCK07_CEREMONY\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KORECHAIN_CONTRACT_REGISTRY\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_CSRB_DISBURSEMENT\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KORENET_DATA_PRESERVE\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KORENET_OMEGAFINAL_MIGRATION\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_KORECHAIN_EVIDENCE_ARCHIVE\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_BLOCK07_VERIFY\",\"value\":\"false\"},{\"name\":\"RUNBOOK_DISABLE_GENESIS_GAP_CLOSURE\",\"value\":\"false\"},{\"name\":\"KORENET_CRM_SQL_CONNECTION_STRING\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"SQL_CONNECTION_STRING\",\"name\":\"mcp-sql-crm-db\"}}},{\"name\":\"KUBECONFIG\",\"value\":\"/var/lib/runbook-executor/evidence/kubeconfig\"},{\"name\":\"KORECHAIN_DEPLOYER_KEY\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"deployerKey\",\"name\":\"korechain-genesis-deploy\"}}},{\"name\":\"LICK_HMAC_KEY\",\"valueFrom\":{\"secretKeyRef\":{\"key\":\"KORE_LICK_HMAC_KEY\",\"name\":\"kore-lick-hmac\"}}},{\"name\":\"BLOCK07_M1_BURN_BASE_UNITS\",\"value\":\"7000000\"},{\"name\":\"KORECHAIN_M1_ADDRESS\",\"value\":\"0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9\"},{\"name\":\"PAYROLL_ROSTER_EXTRACT\",\"value\":\"/var/lib/runbook-executor/evidence/crm_payroll_roster.json\"},{\"name\":\"CSRB_REGISTER_PATH\",\"value\":\"/var/lib/runbook-executor/evidence/csrb/csrb-allocation-register.v1.json\"},{\"name\":\"CSRB_VAULT_PAIRING_PATH\",\"value\":\"/var/lib/runbook-executor/evidence/csrb/csrb-currency-vault-pairing.v1.yaml\"}],\"envFrom\":[{\"configMapRef\":{\"name\":\"mcp-common-config\"}}],\"image\":\"korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.8\",\"imagePullPolicy\":\"Always\",\"livenessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/healthz\",\"port\":\"health\",\"scheme\":\"HTTP\"},\"initialDelaySeconds\":15,\"periodSeconds\":20,\"successThreshold\":1,\"timeoutSeconds\":5},\"name\":\"mcp-runbook-executor\",\"ports\":[{\"containerPort\":8080,\"name\":\"health\",\"protocol\":\"TCP\"}],\"readinessProbe\":{\"failureThreshold\":3,\"httpGet\":{\"path\":\"/readyz\",\"port\":\"health\",\"scheme\":\"HTTP\"},\"initialDelaySeconds\":10,\"periodSeconds\":10,\"successThreshold\":1,\"timeoutSeconds\":1},\"resources\":{\"limits\":{\"cpu\":\"500m\",\"memory\":\"2Gi\"},\"requests\":{\"cpu\":\"100m\",\"memory\":\"256Mi\"}},\"securityContext\":{\"allowPrivilegeEscalation\":false,\"capabilities\":{\"drop\":[\"ALL\"]},\"readOnlyRootFilesystem\":true},\"terminationMessagePath\":\"/dev/termination-log\",\"terminationMessagePolicy\":\"File\",\"volumeMounts\":[{\"mountPath\":\"/mnt/genesis-rollout\",\"name\":\"genesis-rollout-credentials\",\"readOnly\":true},{\"mountPath\":\"/var/lib/runbook-executor/evidence\",\"name\":\"sovereign-evidence\"},{\"mountPath\":\"/tmp\",\"name\":\"tmp\"},{\"mountPath\":\"/mnt/runbook-executor-kv\",\"name\":\"runbook-executor-kv\",\"readOnly\":true},{\"mountPath\":\"/mnt/fnb-r1\",\"name\":\"fnb-r1-binding\",\"readOnly\":true},{\"mountPath\":\"/mnt/fnb-r1-qa-credentials\",\"name\":\"fnb-r1-qa-credentials\",\"readOnly\":true}]}],\"dnsPolicy\":\"ClusterFirst\",\"restartPolicy\":\"Always\",\"schedulerName\":\"default-scheduler\",\"securityContext\":{\"fsGroup\":1000,\"runAsNonRoot\":true,\"runAsUser\":1000,\"seccompProfile\":{\"type\":\"RuntimeDefault\"}},\"serviceAccount\":\"mcp-runbook-executor-sa\",\"serviceAccountName\":\"mcp-runbook-executor-sa\",\"terminationGracePeriodSeconds\":30,\"topologySpreadConstraints\":[{\"labelSelector\":{\"matchLabels\":{\"app\":\"mcp-runbook-executor\"}},\"maxSkew\":1,\"topologyKey\":\"kubernetes.io/hostname\",\"whenUnsatisfiable\":\"DoNotSchedule\"}],\"volumes\":[{\"csi\":{\"driver\":\"secrets-store.csi.k8s.io\",\"readOnly\":true,\"volumeAttributes\":{\"secretProviderClass\":\"runbook-executor-genesis-rollout\"}},\"name\":\"genesis-rollout-credentials\"},{\"emptyDir\":{},\"name\":\"tmp\"},{\"name\":\"sovereign-evidence\",\"persistentVolumeClaim\":{\"claimName\":\"runbook-executor-evidence\"}},{\"csi\":{\"driver\":\"secrets-store.csi.k8s.io\",\"readOnly\":true,\"volumeAttributes\":{\"secretProviderClass\":\"runbook-executor-governance\"}},\"name\":\"runbook-executor-kv\"},{\"name\":\"fnb-r1-binding\",\"secret\":{\"defaultMode\":288,\"items\":[{\"key\":\"binding.json\",\"path\":\"binding.json\"}],\"secretName\":\"runbook-executor-fnb-r1\"}},{\"csi\":{\"driver\":\"secrets-store.csi.k8s.io\",\"readOnly\":true,\"volumeAttributes\":{\"secretProviderClass\":\"runbook-executor-fnb-r1-qa\"}},\"name\":\"fnb-r1-qa-credentials\"}]}}},\"status\":{\"availableReplicas\":2,\"conditions\":[{\"lastTransitionTime\":\"2026-09-26T13:40:24Z\",\"lastUpdateTime\":\"2026-09-26T13:40:24Z\",\"message\":\"Deployment has minimum availability.\",\"reason\":\"MinimumReplicasAvailable\",\"status\":\"True\",\"type\":\"Available\"},{\"lastTransitionTime\":\"2026-08-06T17:28:12Z\",\"lastUpdateTime\":\"2026-09-28T00:17:21Z\",\"message\":\"ReplicaSet \\\"mcp-runbook-executor-7c449879b8\\\" has successfully progressed.\",\"reason\":\"NewReplicaSetAvailable\",\"status\":\"True\",\"type\":\"Progressing\"}],\"observedGeneration\":838,\"readyReplicas\":2,\"replicas\":2,\"updatedReplicas\":2}}\n",
+            "kubernetes.io/change-cause": "kubectl.exe set image deployment/mcp-runbook-executor mcp-runbook-executor=korenetsacr.azurecr.io/mcp/runbook-executor:genesis.15 --namespace=korenet-copilot --record=true"
+        },
+        "creationTimestamp": "2026-05-09T21:33:58Z",
+        "generation": 955,
+        "labels": {
+            "app.kubernetes.io/name": "mcp-runbook-executor",
+            "app.kubernetes.io/part-of": "korenet-mcp",
+            "app.kubernetes.io/version": "1.0.0"
+        },
+        "name": "mcp-runbook-executor",
+        "namespace": "korenet-copilot",
+        "resourceVersion": "1298264468",
+        "uid": "c2705960-18cc-400a-bf96-2c920b5c08dc"
+    },
+    "spec": {
+        "progressDeadlineSeconds": 600,
+        "replicas": 3,
+        "revisionHistoryLimit": 0,
+        "selector": {
+            "matchLabels": {
+                "app": "mcp-runbook-executor"
+            }
+        },
+        "strategy": {
+            "rollingUpdate": {
+                "maxSurge": 1,
+                "maxUnavailable": 0
+            },
+            "type": "RollingUpdate"
+        },
+        "template": {
+            "metadata": {
+                "annotations": {
+                    "korenet.cloud/self-rollout-id": "6be05ad4-2044-47d0-9e09-4d3c9095e5af",
+                    "kubectl.kubernetes.io/restartedAt": "2026-09-30T16:08:41+02:00"
+                },
+                "creationTimestamp": null,
+                "labels": {
+                    "app": "mcp-runbook-executor",
+                    "app.kubernetes.io/name": "mcp-runbook-executor",
+                    "azure.workload.identity/use": "true"
+                }
+            },
+            "spec": {
+                "affinity": {
+                    "podAntiAffinity": {
+                        "preferredDuringSchedulingIgnoredDuringExecution": [
+                            {
+                                "podAffinityTerm": {
+                                    "labelSelector": {
+                                        "matchLabels": {
+                                            "app": "mcp-runbook-executor"
+                                        }
+                                    },
+                                    "topologyKey": "kubernetes.io/hostname"
+                                },
+                                "weight": 100
+                            }
+                        ]
+                    }
+                },
+                "automountServiceAccountToken": true,
+                "containers": [
+                    {
+                        "env": [
+                            {
+                                "name": "GENESIS_ROLLOUT_GITHUB_TOKEN_FILE",
+                                "value": "/mnt/genesis-rollout/github-token"
+                            },
+                            {
+                                "name": "GENESIS_ROLLOUT_EVIDENCE_DIR",
+                                "value": "/var/lib/runbook-executor/evidence/genesis-rollout"
+                            },
+                            {
+                                "name": "GOLIVE_API_URL",
+                                "value": "http://kors-golive.default.svc.cluster.local:8080/api/v1/golive"
+                            },
+                            {
+                                "name": "KORENET_JWT_SECRET",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "jwt-secret",
+                                        "name": "korenet-api-jwt",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "AZURE_CONFIG_DIR",
+                                "value": "/tmp/.azure"
+                            },
+                            {
+                                "name": "AZURE_SUBSCRIPTION_ID",
+                                "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+                            },
+                            {
+                                "name": "SA_BANK_AKS_SUBSCRIPTION_ID",
+                                "value": "5ebb02ce-71f3-409b-91d3-e33bd7352b03"
+                            },
+                            {
+                                "name": "SA_BANK_AKS_RESOURCE_GROUP",
+                                "value": "rg-korenet-banks-southafricanorth"
+                            },
+                            {
+                                "name": "SA_BANK_AKS_CLUSTER_NAME",
+                                "value": "aks-korenet-banks-southafricanorth"
+                            },
+                            {
+                                "name": "KORENET_APIM_ERROR_RELAY_PREFLIGHT_URL",
+                                "value": "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
+                            },
+                            {
+                                "name": "KORENET_APIM_ERROR_RELAY_AUDIENCE",
+                                "value": "api://korenet-fleet/.default"
+                            },
+                            {
+                                "name": "GITHUB_APP_ID",
+                                "valueFrom": {
+                                    "configMapKeyRef": {
+                                        "key": "GITHUB_APP_ID",
+                                        "name": "mcp-github-config"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "GITHUB_APP_INSTALLATION_ID",
+                                "valueFrom": {
+                                    "configMapKeyRef": {
+                                        "key": "GITHUB_APP_INSTALLATION_ID",
+                                        "name": "mcp-github-config"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "GITHUB_APP_PRIVATE_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "GITHUB_APP_PRIVATE_KEY",
+                                        "name": "mcp-github-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_ONBOARDING_BACKFILL_PURGE_001",
+                                "value": "true"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_EMERGENCY_PAYROLL",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KORENET_CHANGE_FREEZE",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KRN_VAULT_FUND",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_H2H_SUBMIT",
+                                "value": "true"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_BOFA_PROLOGIS_EDGE_CONVERGE",
+                                "value": "true"
+                            },
+                            {
+                                "name": "KORENET_TRUSTED_AUTHORITY_REGISTRY_JSON",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "registry-json",
+                                        "name": "korenet-trusted-authorities"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "TEAMS_WEBHOOK_URL",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "TEAMS_WEBHOOK_URL",
+                                        "name": "runbook-executor-teams"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORENET_APPROVAL_NONCE_TABLE_ENDPOINT",
+                                "value": "https://koreconfigsa.table.core.windows.net"
+                            },
+                            {
+                                "name": "KORENET_APPROVAL_NONCE_TABLE_NAME",
+                                "value": "RunbookApprovalNonces"
+                            },
+                            {
+                                "name": "KORENET_SQL_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "SQL_CONNECTION_STRING",
+                                        "name": "mcp-sql-db"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORENET_APPROVAL_RECEIPT_KEY_ID",
+                                "valueFrom": {
+                                    "configMapKeyRef": {
+                                        "key": "approval-receipt-key-id",
+                                        "name": "runbook-executor-crypto-config"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "PNR_PREFLIGHT_TOKEN",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "SENTINEL_BEARER",
+                                        "name": "pnr-ops-auth"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "JWT_SECRET",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "jwt-secret",
+                                        "name": "korenet-api-jwt",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORE_LICK_HMAC_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "KORE_LICK_HMAC_KEY",
+                                        "name": "kore-lick-hmac"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "LIFE_USE_IN_CLUSTER_GOVERNANCE",
+                                "value": "true"
+                            },
+                            {
+                                "name": "STD_BANK_LEDGER_BALANCE_ZAR",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "STD_BANK_LEDGER_BALANCE_ZAR",
+                                        "name": "korenet-life-ladder",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORENET_SOVEREIGN_EVIDENCE_DIR",
+                                "value": "/var/lib/runbook-executor/evidence"
+                            },
+                            {
+                                "name": "PNR_PREFLIGHT_URL",
+                                "value": "http://koreops-pnr.korenet.svc.cluster.local:8080"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_INVESTEC_PB_SECRET_PROVISION",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KOREORACLE_GRAPH_CLIENT_ID",
+                                "value": "821c43c1-2ba8-4ab3-b742-90995bb702ce"
+                            },
+                            {
+                                "name": "FNB_R1_ALLOW_SEND",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_FNB_R1_EFT",
+                                "value": "true"
+                            },
+                            {
+                                "name": "FNB_R1_BINDING_PATH",
+                                "value": "/mnt/fnb-r1/binding.json"
+                            },
+                            {
+                                "name": "EXECUTOR_TENANT_ID",
+                                "value": "c44685be-fd01-4433-a3b6-c46d3e11b82c"
+                            },
+                            {
+                                "name": "FNB_QA_CLIENT_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "client-id",
+                                        "name": "runbook-executor-fnb-r1-qa"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "FNB_QA_CLIENT_SECRET",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "client-secret",
+                                        "name": "runbook-executor-fnb-r1-qa"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "FNB_QA_ACCOUNT_ID",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "account-id",
+                                        "name": "runbook-executor-fnb-r1-qa"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "FNB_QA_SCOPE",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "scope",
+                                        "name": "runbook-executor-fnb-r1-qa",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "FNB_QA_AUTH_CODE",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "auth-code",
+                                        "name": "runbook-executor-fnb-r1-qa",
+                                        "optional": true
+                                    }
+                                }
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_FNB_THORIUM_EFT",
+                                "value": "true"
+                            },
+                            {
+                                "name": "FNB_THORIUM_ALLOW_SEND",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_FLEET_IMAGE_CONVERGENCE_777",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KORECHAIN_RPC_URL",
+                                "value": "https://rpc.korenet.cloud"
+                            },
+                            {
+                                "name": "KORENET_EVIDENCE_DIR",
+                                "value": "/var/lib/runbook-executor/evidence"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORECHAIN_GENESIS_RESET",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORECHAIN_MONETARY_REDEPLOY",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_BLOCK07_CEREMONY",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORECHAIN_CONTRACT_REGISTRY",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_CSRB_DISBURSEMENT",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORENET_DATA_PRESERVE",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORENET_OMEGAFINAL_MIGRATION",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_KORECHAIN_EVIDENCE_ARCHIVE",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_BLOCK07_VERIFY",
+                                "value": "false"
+                            },
+                            {
+                                "name": "RUNBOOK_DISABLE_GENESIS_GAP_CLOSURE",
+                                "value": "false"
+                            },
+                            {
+                                "name": "KORENET_CRM_SQL_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "SQL_CONNECTION_STRING",
+                                        "name": "mcp-sql-crm-db"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KUBECONFIG",
+                                "value": "/var/lib/runbook-executor/evidence/kubeconfig"
+                            },
+                            {
+                                "name": "KORECHAIN_DEPLOYER_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "deployerKey",
+                                        "name": "korechain-genesis-deploy"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "LICK_HMAC_KEY",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "KORE_LICK_HMAC_KEY",
+                                        "name": "kore-lick-hmac"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "BLOCK07_M1_BURN_BASE_UNITS",
+                                "value": "7000000"
+                            },
+                            {
+                                "name": "KORECHAIN_M1_ADDRESS",
+                                "value": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+                            },
+                            {
+                                "name": "PAYROLL_ROSTER_EXTRACT",
+                                "value": "/var/lib/runbook-executor/evidence/crm_payroll_roster.json"
+                            },
+                            {
+                                "name": "CSRB_REGISTER_PATH",
+                                "value": "/var/lib/runbook-executor/evidence/csrb/csrb-allocation-register.v1.json"
+                            },
+                            {
+                                "name": "CSRB_VAULT_PAIRING_PATH",
+                                "value": "/var/lib/runbook-executor/evidence/csrb/csrb-currency-vault-pairing.v1.yaml"
+                            },
+                            {
+                                "name": "PNR_PREFLIGHT_TIMEOUT_MS",
+                                "value": "15000"
+                            },
+                            {
+                                "name": "KORENET_API_BASE",
+                                "value": "http://korenet-api.default.svc.cluster.local"
+                            },
+                            {
+                                "name": "SERVICE_BUS_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "SERVICE_BUS_CONNECTION_STRING",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORENET_EVENTHUB_CONNECTION_STRING",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "EVENTHUB_CONNECTION_STRING",
+                                        "name": "korenet-secrets"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "KORENET_API_URL",
+                                "value": "http://korenet-api.default.svc.cluster.local"
+                            },
+                            {
+                                "name": "KORENET_PAYROLL_DISPATCH_JWT",
+                                "valueFrom": {
+                                    "secretKeyRef": {
+                                        "key": "token",
+                                        "name": "payroll-dispatch-jwt"
+                                    }
+                                }
+                            },
+                            {
+                                "name": "PAYROLL_DISPATCH_WORKERS",
+                                "value": "16"
+                            }
+                        ],
+                        "envFrom": [
+                            {
+                                "configMapRef": {
+                                    "name": "mcp-common-config"
+                                }
+                            }
+                        ],
+                        "image": "korenetsacr.azurecr.io/mcp/runbook-executor:genesis.16",
+                        "imagePullPolicy": "Always",
+                        "livenessProbe": {
+                            "failureThreshold": 3,
+                            "initialDelaySeconds": 15,
+                            "periodSeconds": 20,
+                            "successThreshold": 1,
+                            "tcpSocket": {
+                                "port": "health"
+                            },
+                            "timeoutSeconds": 5
+                        },
+                        "name": "mcp-runbook-executor",
+                        "ports": [
+                            {
+                                "containerPort": 8080,
+                                "name": "health",
+                                "protocol": "TCP"
+                            }
+                        ],
+                        "readinessProbe": {
+                            "failureThreshold": 3,
+                            "httpGet": {
+                                "path": "/readyz",
+                                "port": "health",
+                                "scheme": "HTTP"
+                            },
+                            "initialDelaySeconds": 10,
+                            "periodSeconds": 10,
+                            "successThreshold": 1,
+                            "timeoutSeconds": 1
+                        },
+                        "resources": {
+                            "limits": {
+                                "cpu": "500m",
+                                "memory": "6Gi"
+                            },
+                            "requests": {
+                                "cpu": "100m",
+                                "memory": "512Mi"
+                            }
+                        },
+                        "securityContext": {
+                            "allowPrivilegeEscalation": false,
+                            "capabilities": {
+                                "drop": [
+                                    "ALL"
+                                ]
+                            },
+                            "readOnlyRootFilesystem": true
+                        },
+                        "terminationMessagePath": "/dev/termination-log",
+                        "terminationMessagePolicy": "File",
+                        "volumeMounts": [
+                            {
+                                "mountPath": "/mnt/genesis-rollout",
+                                "name": "genesis-rollout-credentials",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/var/lib/runbook-executor/evidence",
+                                "name": "sovereign-evidence"
+                            },
+                            {
+                                "mountPath": "/tmp",
+                                "name": "tmp"
+                            },
+                            {
+                                "mountPath": "/mnt/runbook-executor-kv",
+                                "name": "runbook-executor-kv",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mnt/fnb-r1",
+                                "name": "fnb-r1-binding",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/mnt/fnb-r1-qa-credentials",
+                                "name": "fnb-r1-qa-credentials",
+                                "readOnly": true
+                            },
+                            {
+                                "mountPath": "/app/deployments/sovereign_evidence",
+                                "name": "sovereign-evidence",
+                                "subPath": "app-sovereign-evidence"
+                            },
+                            {
+                                "mountPath": "/app/deployments/payroll_settlement",
+                                "name": "sovereign-evidence",
+                                "subPath": "payroll_settlement"
+                            }
+                        ]
+                    }
+                ],
+                "dnsPolicy": "ClusterFirst",
+                "restartPolicy": "Always",
+                "schedulerName": "default-scheduler",
+                "securityContext": {
+                    "fsGroup": 1000,
+                    "runAsNonRoot": true,
+                    "runAsUser": 1000,
+                    "seccompProfile": {
+                        "type": "RuntimeDefault"
+                    }
+                },
+                "serviceAccount": "mcp-runbook-executor-sa",
+                "serviceAccountName": "mcp-runbook-executor-sa",
+                "terminationGracePeriodSeconds": 30,
+                "topologySpreadConstraints": [
+                    {
+                        "labelSelector": {
+                            "matchLabels": {
+                                "app": "mcp-runbook-executor"
+                            }
+                        },
+                        "maxSkew": 1,
+                        "topologyKey": "kubernetes.io/hostname",
+                        "whenUnsatisfiable": "DoNotSchedule"
+                    }
+                ],
+                "volumes": [
+                    {
+                        "csi": {
+                            "driver": "secrets-store.csi.k8s.io",
+                            "readOnly": true,
+                            "volumeAttributes": {
+                                "secretProviderClass": "runbook-executor-genesis-rollout"
+                            }
+                        },
+                        "name": "genesis-rollout-credentials"
+                    },
+                    {
+                        "emptyDir": {},
+                        "name": "tmp"
+                    },
+                    {
+                        "name": "sovereign-evidence",
+                        "persistentVolumeClaim": {
+                            "claimName": "runbook-executor-evidence"
+                        }
+                    },
+                    {
+                        "csi": {
+                            "driver": "secrets-store.csi.k8s.io",
+                            "readOnly": true,
+                            "volumeAttributes": {
+                                "secretProviderClass": "runbook-executor-governance"
+                            }
+                        },
+                        "name": "runbook-executor-kv"
+                    },
+                    {
+                        "name": "fnb-r1-binding",
+                        "secret": {
+                            "defaultMode": 288,
+                            "items": [
+                                {
+                                    "key": "binding.json",
+                                    "path": "binding.json"
+                                }
+                            ],
+                            "secretName": "runbook-executor-fnb-r1"
+                        }
+                    },
+                    {
+                        "csi": {
+                            "driver": "secrets-store.csi.k8s.io",
+                            "readOnly": true,
+                            "volumeAttributes": {
+                                "secretProviderClass": "runbook-executor-fnb-r1-qa"
+                            }
+                        },
+                        "name": "fnb-r1-qa-credentials"
+                    }
+                ]
+            }
+        }
+    },
+    "status": {
+        "availableReplicas": 3,
+        "conditions": [
+            {
+                "lastTransitionTime": "2026-08-06T17:28:12Z",
+                "lastUpdateTime": "2026-09-30T14:13:22Z",
+                "message": "ReplicaSet \"mcp-runbook-executor-6977b67855\" has successfully progressed.",
+                "reason": "NewReplicaSetAvailable",
+                "status": "True",
+                "type": "Progressing"
+            },
+            {
+                "lastTransitionTime": "2026-09-30T15:01:08Z",
+                "lastUpdateTime": "2026-09-30T15:01:08Z",
+                "message": "Deployment has minimum availability.",
+                "reason": "MinimumReplicasAvailable",
+                "status": "True",
+                "type": "Available"
+            }
+        ],
+        "observedGeneration": 955,
+        "readyReplicas": 3,
+        "replicas": 3,
+        "updatedReplicas": 3
+    }
+}

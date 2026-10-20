@@ -7,7 +7,9 @@ image:
 env:
   BUS__FULLYQUALIFIEDNAMESPACE: ""
   BUS__TOPICEVENTS: korenet.events
-  DATA__POSTGRESCONNECTIONSTRING: ""
+  # Azure SQL is the only provider.
+  KORE_DB_PROVIDER: sqlserver
+  FABRIC_DB_PROVIDER: sqlserver
   KEYVAULT__VAULTURI: ""
   EXECUTION__ENABLED: true
   ALIE__MIN_CORRIDOR_TRUST_SCORE: 70

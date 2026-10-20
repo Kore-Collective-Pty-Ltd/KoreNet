@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Banks & Regulators Sovereign Genesis Orchestrator
 ==========================================================
 

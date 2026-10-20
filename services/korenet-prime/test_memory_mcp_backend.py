@@ -48,9 +48,12 @@ def test_canonical_backend_stores_durable_record(monkeypatch):
     }, None, None)
 
     arguments = calls[0]["params"]["arguments"]
-    assert calls[0]["params"]["name"] == "memory_storeLegacy"
-    assert arguments["scope"] == "org"
+    assert calls[0]["params"]["name"] == "memory_store"
+    assert arguments["metadata"]["scope"] == "org"
+    assert arguments["metadata"]["key"] == "policy"
     assert arguments["metadata"]["tenantId"] == "tenant-a"
+    assert arguments["agentId"] == "agent-a"
+    assert arguments["correlationId"]
 
 
 def test_durable_mode_requires_canonical_metadata(monkeypatch):

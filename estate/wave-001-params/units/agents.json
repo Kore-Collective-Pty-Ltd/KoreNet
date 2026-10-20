@@ -1,0 +1,13 @@
+{
+  "name": "agents",
+  "kind": "module",
+  "registerPath": "agents",
+  "gap": "missing-secured",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "In-process Python library (SovereignOrchestrator in orchestrator.py, SelfHealAgent in self_heal.py) imported by host services; no __main__/entrypoint, no Dockerfile/k8s/chart, no HTTP surface. Sibling libs (core/eventbus, banking adapters) carry no inline auth either — per AGENTS.md the JWT/mTLS/LICK identity surface is bound at the deployed host/agent boundary via Workload Identity, never inside domain libraries. Secured N/A."
+}

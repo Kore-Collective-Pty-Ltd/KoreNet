@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Block07 Sovereign Genesis Orchestrator
 ===============================================
 
@@ -104,7 +104,13 @@ SARB_UETR_NAMESPACE = "SARB-SOVEREIGN-BLOCK07"
 
 INVESTEC_BIC = "IVESZAJJ"
 INVESTEC_FULL_NAME = "Investec Bank Limited"
-INVESTEC_NOSTRO_ID = "INVESTEC-NOSTRO-MARJORIE-20B"
+# Account 50023258486 is a Citibank nostro HELD AT Investec (owner CITIUS33,
+# venue IVESZAJJ) — not an Investec-owned KoreNet nostro. Label corrected
+# 2026-09-27; any future attestation leg for this account must name the
+# counterparty as Citibank N.A. and must be counterparty-signed (see
+# Scripts/verify_attestation_provenance.py — self-asserted legs FAIL).
+CITI_NOSTRO_AT_INVESTEC_ID = "CITI-NOSTRO-AT-INVESTEC-MARJORIE-20B"
+INVESTEC_NOSTRO_ID = CITI_NOSTRO_AT_INVESTEC_ID
 
 # There is deliberately NO default burn quantity. The previous default of
 # 7e18 assumed an 18-decimal token; KoreStableV2 (the M1 contract this burn

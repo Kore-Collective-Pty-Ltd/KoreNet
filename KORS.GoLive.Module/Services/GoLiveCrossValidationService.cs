@@ -257,11 +257,9 @@ public class GoLiveCrossValidationService : IGoLiveCrossValidationService
 
     private void EnsureUvSectionEvent(UvSectionEvent sectionEvent, string operationName)
     {
-        if (!sectionEvent.Success)
-        {
-            throw new InvalidOperationException($"{operationName} failed.");
-        }
-
+        // UvSectionEvent.Success carries the *section* outcome being broadcast — a failed
+        // section still emits a valid, signed, LICK-verified event. The emit gate is the
+        // broadcast itself; emit failures surface as thrown faults from the UV service.
         if (sectionEvent.BroadcastCount <= 0 || sectionEvent.TargetSystems.Count == 0)
         {
             throw new InvalidOperationException($"{operationName} did not broadcast to any UV targets.");

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Standard Bank Bugan Jones Escrow Pairing
 Sets up escrow services with ledger sync, STP, and joint escrow

@@ -1,0 +1,12 @@
+{
+  "name": "deliverables",
+  "kind": "module",
+  "registerPath": "deliverables",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Documentation/deliverables tree (bank proposal packs, compliance bibles, postman collections, PDFs) — not a deployable workload; contains only a GENERATED stub Dockerfile and zero yaml manifests."
+}

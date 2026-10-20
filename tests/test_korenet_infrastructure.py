@@ -2259,6 +2259,10 @@ class TestRailDispatcher:
                 "client_id": "test-client",
                 "client_secret": "test-secret",
                 "api_key": "test-api-key",
+                # Exercise dispatch mechanics in the permissive pre-gate mode;
+                # the fail-gated default has its own dedicated coverage
+                # (test_connect_missing_credentials_fail_gated).
+                "fail_gated_no_fallback": False,
             },
             lick_variants=["LICK-OMNIVISION", "LICK-SOVEREIGN"],
             uv_variants=["UV-CORE"],
@@ -2277,7 +2281,10 @@ class TestRailDispatcher:
         )
         euroclear = health["connectors"]["MGTCBEBEECL"]
         assert euroclear["connected"] is False
-        assert euroclear["connectivity_status"] == "BLOCKED_AUTH_OR_TRANSPORT"
+        # No euroclear_* config exists in this harness — the connector
+        # intentionally reports UNPROVISIONED (never-onboarded), which is
+        # distinct from BLOCKED_AUTH_OR_TRANSPORT (provisioned but refused).
+        assert euroclear["connectivity_status"] == "UNPROVISIONED"
         assert health["connected_connectors"] < health["total_connectors"]
 
     def test_sa_bank_registry(self):
@@ -2424,7 +2431,11 @@ class TestInterceptorWithBankingRail:
         """Full pipeline with real banking rail dispatch."""
         dispatcher = RailDispatcher()
         dispatcher.initialize(
-            credentials={"client_id": "test", "client_secret": "test"},
+            credentials={
+                "client_id": "test",
+                "client_secret": "test",
+                "fail_gated_no_fallback": False,
+            },
             lick_variants=["LICK-OMNIVISION"],
             uv_variants=["UV-CORE"],
         )
@@ -3182,22 +3193,22 @@ class TestDocsModuleExports:
 # ═══════════════════════════════════════════════════════════════════════
 
 
-class TestKoreNetPGDatabaseInMemory:
+class TestKoreNetSqlDatabaseInMemory:
     """Test PostgreSQL persistence layer in in-memory mode (no SQLite)."""
 
     def _make_db(self):
         import uuid as _uuid
 
-        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
-        return KoreNetPGDatabase(
+        return KoreNetSqlDatabase(
             connection_string="", database=f"test_{_uuid.uuid4().hex[:8]}"
         )
 
     def test_initialize(self):
         """Test database initialization in in-memory mode."""
         db = self._make_db()
-        assert db.is_pg is False
+        assert db.is_sql is False
         assert db.backend == "dev_volatile"
         stats = db.get_statistics()
         assert stats["total_transactions"] == 0
@@ -4121,9 +4132,9 @@ class TestModuleExports:
     """Test that all new modules export correctly."""
 
     def test_persistence_module(self):
-        from korenet_infrastructure.persistence import KoreNetPGDatabase
+        from korenet_infrastructure.persistence import KoreNetSqlDatabase
 
-        assert KoreNetPGDatabase is not None
+        assert KoreNetSqlDatabase is not None
 
     def test_onboarding_module(self):
         from korenet_infrastructure.onboarding import (
@@ -4169,42 +4180,42 @@ class TestModuleExports:
         assert SWIFTFailureMode.TIMEOUT.value == "TIMEOUT"
         assert SWIFTFailureMode.INTERMEDIARY_REJECTION.value == "INTERMEDIARY_REJECTION"
 
-    def test_pg_database_module(self):
-        from korenet_infrastructure.persistence import KoreNetPGDatabase, get_database
+    def test_sql_database_module(self):
+        from korenet_infrastructure.persistence import KoreNetSqlDatabase, get_database
 
-        assert KoreNetPGDatabase is not None
+        assert KoreNetSqlDatabase is not None
         assert get_database is not None
 
 
-# ─── Feature 1: PostgreSQL Persistence Layer ─────────────────────────────────
+# ─── Feature 1: Azure SQL Persistence Layer ──────────────────────────────────
 
 
-class TestPostgreSQLPersistenceLayer:
-    """Test the PostgreSQL persistence layer (Feature 1)."""
+class TestAzureSqlPersistenceLayer:
+    """Test the Azure SQL persistence layer (Feature 1)."""
 
-    def test_pg_database_class_exists(self):
-        """KoreNetPGDatabase class should exist and be importable."""
-        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+    def test_sql_database_class_exists(self):
+        """KoreNetSqlDatabase class should exist and be importable."""
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
-        assert KoreNetPGDatabase is not None
+        assert KoreNetSqlDatabase is not None
 
-    def test_pg_database_init_without_connection(self):
-        """Without connection string, PG database should fallback gracefully."""
-        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+    def test_sql_database_init_without_connection(self):
+        """Without a connection string, non-production uses the dev store."""
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
-        db = KoreNetPGDatabase(connection_string="", database="")
-        assert db.is_pg is False
+        db = KoreNetSqlDatabase(connection_string="", database="")
+        assert db.is_sql is False
         assert db.backend == "dev_volatile"
 
-    def test_pg_database_schema_version(self):
+    def test_sql_database_schema_version(self):
         """Schema version should be 4."""
-        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
-        assert KoreNetPGDatabase.SCHEMA_VERSION == 4
+        assert KoreNetSqlDatabase.SCHEMA_VERSION == 4
 
     def test_parse_connection_string_kv(self):
         """Test Key=Value connection string parsing."""
-        from korenet_infrastructure.persistence.pg_database import (
+        from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
@@ -4219,7 +4230,7 @@ class TestPostgreSQLPersistenceLayer:
 
     def test_parse_connection_string_uri(self):
         """Test PostgreSQL URI connection string parsing."""
-        from korenet_infrastructure.persistence.pg_database import (
+        from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
@@ -4230,31 +4241,31 @@ class TestPostgreSQLPersistenceLayer:
 
     def test_parse_connection_string_postgres_scheme(self):
         """Test postgres:// URI scheme (alias for postgresql://)."""
-        from korenet_infrastructure.persistence.pg_database import (
+        from korenet_infrastructure.persistence.sql_database import (
             _parse_connection_string,
         )
 
         params = _parse_connection_string("postgres://admin:secret@host:5432/db")
         assert "dsn" in params
 
-    def test_pg_available_check(self):
-        """_pg_available should return a boolean."""
-        from korenet_infrastructure.persistence.pg_database import _pg_available
+    def test_sql_available_check(self):
+        """_sql_available should return a boolean."""
+        from korenet_infrastructure.persistence.sql_database import _sql_available
 
-        result = _pg_available()
+        result = _sql_available()
         assert isinstance(result, bool)
 
     def test_get_database_factory_module_mapping(self):
         """get_database should accept all valid module names."""
-        from korenet_infrastructure.persistence.pg_database import get_database
+        from korenet_infrastructure.persistence.sql_database import get_database
 
         for module in ["fabric", "persistence", "onboarding", "topology", "swift"]:
             db = get_database(module=module)
             assert db is not None
 
-    def test_pg_database_db_names(self):
+    def test_sql_database_db_names(self):
         """Per-module database names should have correct defaults."""
-        from korenet_infrastructure.persistence.pg_database import (
+        from korenet_infrastructure.persistence.sql_database import (
             DB_FABRIC,
             DB_ONBOARDING,
             DB_PERSISTENCE,
@@ -4262,17 +4273,17 @@ class TestPostgreSQLPersistenceLayer:
             DB_TOPOLOGY,
         )
 
-        assert DB_FABRIC == "korenet_fabric"
-        assert DB_PERSISTENCE == "korenet_persistence"
-        assert DB_ONBOARDING == "korenet_onboarding"
-        assert DB_TOPOLOGY == "korenet_topology"
-        assert DB_SWIFT == "korenet_swift"
+        assert DB_FABRIC == "fabric"
+        assert DB_PERSISTENCE == "persistence"
+        assert DB_ONBOARDING == "onboarding"
+        assert DB_TOPOLOGY == "topology"
+        assert DB_SWIFT == "swift"
 
-    def test_pg_database_schema_selection(self):
+    def test_sql_database_schema_selection(self):
         """_get_schema_for_database should return schemas for each module DB."""
-        from korenet_infrastructure.persistence.pg_database import KoreNetPGDatabase
+        from korenet_infrastructure.persistence.sql_database import KoreNetSqlDatabase
 
-        db = KoreNetPGDatabase(connection_string="", database="")
+        db = KoreNetSqlDatabase(connection_string="", database="")
         # Verify it doesn't raise when called on fallback mode
         schema = db._get_schema_for_database()
         # Should return fabric schema by default (empty db name)
@@ -92238,7 +92249,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
@@ -92332,7 +92351,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",
@@ -174468,7 +174494,15 @@ class TestPayShapEngine:
     def test_payshap_send(self):
         from korenet_infrastructure.sovereign.payshap_endpoints import PayShapEngine
 
-        ps = PayShapEngine()
+        # Bound-rail path: the engine fails closed (NO_RAIL_BOUND) without a
+        # real submitter, so a stub stands in for the rail pipeline.
+        ps = PayShapEngine(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-payshap",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         ps.initialize()
         result = ps.send_instant_payment(
             sender_bank="SBZA",
@@ -174562,7 +174596,14 @@ class TestPASARailsCrossing:
             PASARailsCrossing,
         )
 
-        pasa = PASARailsCrossing()
+        # Bound-rail path — unbound engines fail closed (crossing not submitted).
+        pasa = PASARailsCrossing(
+            real_submitter=lambda **_: {
+                "status": "COMPLETED",
+                "kore_id": "KID-TXN-pasa",
+                "uetr": "5db72a4d-266f-437a-8008-5b02ae59711a",
+            }
+        )
         pasa.initialize()
         result = pasa.execute_crossing(
             rail="EFT_CREDIT",

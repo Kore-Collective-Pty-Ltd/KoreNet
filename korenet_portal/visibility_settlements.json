@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-06-25T22:02:44.605679+00:00",
   "source": "SOVEREIGN-BWM-FNB-VISIBILITY-PROMOTION-20260625",
-  "count": 254,
+  "count": 261,
   "payrollEmployeeCount": 232,
   "settlements": [
     {
@@ -106,7 +106,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347139+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672903+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -151,7 +151,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347200+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672931+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -196,7 +196,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347234+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672946+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -241,7 +241,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347258+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672959+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -286,7 +286,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347281+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672974+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -331,7 +331,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347304+00:00",
+        "liftedAt": "2026-06-15T10:18:13.672988+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -376,7 +376,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347326+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673001+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -421,7 +421,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347352+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673015+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -466,7 +466,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347377+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673205+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -511,7 +511,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347401+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673223+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -556,7 +556,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347425+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673239+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -601,7 +601,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347448+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673253+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -646,7 +646,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347473+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673265+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -691,7 +691,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347495+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673277+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -736,7 +736,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347518+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673289+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -781,7 +781,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347544+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673305+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -826,7 +826,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347566+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673317+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -871,7 +871,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347594+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673331+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -916,7 +916,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347619+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673349+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -961,7 +961,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347643+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673361+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1006,7 +1006,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347669+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673376+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1051,7 +1051,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347692+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673388+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1096,7 +1096,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347719+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673400+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1141,7 +1141,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347744+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673413+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1186,7 +1186,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347766+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673429+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1231,7 +1231,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347789+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673443+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1276,7 +1276,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347812+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673455+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1321,7 +1321,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347837+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673467+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1366,7 +1366,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347863+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673479+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1411,7 +1411,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347888+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673491+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1456,7 +1456,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347910+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673505+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1501,7 +1501,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347933+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673517+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1546,7 +1546,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347957+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673529+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1591,7 +1591,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.347982+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673542+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1636,7 +1636,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348004+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673554+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1681,7 +1681,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348027+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673568+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1726,7 +1726,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348049+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673580+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1771,7 +1771,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348074+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673592+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1816,7 +1816,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348098+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673604+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1861,7 +1861,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348125+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673617+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1906,7 +1906,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348150+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673632+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1951,7 +1951,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348174+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673645+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -1996,7 +1996,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348200+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673657+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2041,7 +2041,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348223+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673672+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2086,7 +2086,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.348247+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673684+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2131,7 +2131,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353427+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673699+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2176,7 +2176,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353476+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673720+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2221,7 +2221,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353510+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673742+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2266,7 +2266,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353533+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673765+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2311,7 +2311,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353560+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673780+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2356,7 +2356,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353582+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673794+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2401,7 +2401,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353605+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673806+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2446,7 +2446,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353630+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673819+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2491,7 +2491,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353653+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673832+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2536,7 +2536,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353678+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673845+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2581,7 +2581,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353701+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673859+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2626,7 +2626,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353724+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673871+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2671,7 +2671,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353750+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673884+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2716,7 +2716,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353775+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673896+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2761,7 +2761,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353796+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673908+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2806,7 +2806,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353819+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673922+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2851,7 +2851,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353842+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673934+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2896,7 +2896,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353866+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673946+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2941,7 +2941,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353889+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673959+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -2986,7 +2986,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353912+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673970+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3031,7 +3031,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353942+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673985+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3076,7 +3076,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353964+00:00",
+        "liftedAt": "2026-06-15T10:18:13.673999+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3121,7 +3121,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.353990+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674012+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3166,7 +3166,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354012+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674026+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3211,7 +3211,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354035+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674038+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3256,7 +3256,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354057+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674051+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3301,7 +3301,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354079+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674064+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3346,7 +3346,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354105+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674076+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3391,7 +3391,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354130+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674089+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3436,7 +3436,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354153+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674102+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3481,7 +3481,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354180+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674115+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3526,7 +3526,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354207+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674130+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3571,7 +3571,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354234+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674143+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3616,7 +3616,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354257+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674156+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3661,7 +3661,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354279+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674168+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3706,7 +3706,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354302+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674182+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3751,7 +3751,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354327+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674194+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3796,7 +3796,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354351+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674209+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3841,7 +3841,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354373+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674221+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3886,7 +3886,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354395+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674233+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3931,7 +3931,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354417+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674247+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -3976,7 +3976,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354443+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674259+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4021,7 +4021,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354468+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674271+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4066,7 +4066,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354490+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674284+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4111,7 +4111,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354512+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674296+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4156,7 +4156,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354533+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674309+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4201,7 +4201,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354558+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674321+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4246,7 +4246,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354585+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674333+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4291,7 +4291,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354609+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674346+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4336,7 +4336,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354632+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674359+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4381,7 +4381,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354656+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674373+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4426,7 +4426,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354679+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674386+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4471,7 +4471,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354705+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674398+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4516,7 +4516,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354731+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674411+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4561,7 +4561,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354753+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674423+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4606,7 +4606,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354777+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674457+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4651,7 +4651,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354799+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674469+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4696,7 +4696,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354824+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674482+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4741,7 +4741,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354847+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674495+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4786,7 +4786,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354900+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674507+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4831,7 +4831,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354926+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674521+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4876,7 +4876,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354951+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674533+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4921,7 +4921,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354976+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674546+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -4966,7 +4966,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.354999+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674558+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5011,7 +5011,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355023+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674571+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5056,7 +5056,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355045+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674584+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5101,7 +5101,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355068+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674597+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5146,7 +5146,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355126+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674609+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5191,7 +5191,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355159+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674621+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5236,7 +5236,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355183+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674634+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5281,7 +5281,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355206+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674648+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5326,7 +5326,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355229+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674660+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5371,7 +5371,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355254+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674672+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5416,7 +5416,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355280+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674684+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5461,7 +5461,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355303+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674696+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5506,7 +5506,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355327+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674711+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5551,7 +5551,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355349+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674725+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5596,7 +5596,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355374+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674737+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5641,7 +5641,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355399+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674750+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5686,7 +5686,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355422+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674762+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5731,7 +5731,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355448+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674778+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5776,7 +5776,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355472+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674790+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5821,7 +5821,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355498+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674802+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5866,7 +5866,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355521+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674814+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5911,7 +5911,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355551+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674827+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -5956,7 +5956,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355575+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674842+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6001,7 +6001,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355597+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674853+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6046,7 +6046,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355626+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674865+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6091,7 +6091,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355647+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674877+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6136,7 +6136,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355670+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674889+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6164,14 +6164,14 @@
       "amount": 837533.0,
       "currency": "ZAR",
       "beneficiary": "Asindile E Sipungu",
-      "bank": "FNB / PASA RTGS",
+      "bank": "Capitec / PASA RTGS",
       "status": "SPENDABLE",
       "portalVisibility": "FULLY_VISIBLE",
       "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-638081",
       "settlement_time": "2026-06-08T16:15:45Z",
       "customerId": "EMP-638081",
       "customerEmail": "asindilesipungu@gmail.com",
-      "customerAccount": "63202164955",
+      "customerAccount": "1476485516",
       "visibilityState": "SPENDABLE",
       "spendableAmount": 837533.0,
       "customerVisible": true,
@@ -6181,7 +6181,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355694+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674902+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6192,8 +6192,8 @@
         "available_m1": 837533.0,
         "m1_reduced_by": 0.0,
         "currency": "ZAR",
-        "beneficiary_account": "63202164955",
-        "beneficiary_bic": "FIRNZAJJ",
+        "beneficiary_account": "1476485516",
+        "beneficiary_bic": "CABLZAJJ",
         "bank_name": null,
         "source": "ASSUMED_FULL_BANK_CREDIT",
         "evidence": "korenet_settlement_equals_beneficiary_credit",
@@ -6226,7 +6226,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355718+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674915+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6271,7 +6271,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355746+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674927+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6316,7 +6316,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355769+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674939+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6361,7 +6361,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355793+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674953+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6406,7 +6406,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355813+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674967+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6451,7 +6451,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355832+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674980+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6496,7 +6496,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355858+00:00",
+        "liftedAt": "2026-06-15T10:18:13.674993+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6541,7 +6541,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355883+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675006+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6586,7 +6586,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355905+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675017+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6631,7 +6631,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355932+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675033+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6676,7 +6676,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355955+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675045+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6721,7 +6721,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.355980+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675062+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6766,7 +6766,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356004+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675074+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6811,7 +6811,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356029+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675087+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6856,7 +6856,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356058+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675106+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6901,7 +6901,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356082+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675119+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6946,7 +6946,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356106+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675131+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -6991,7 +6991,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356128+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675143+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7036,7 +7036,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356151+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675155+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7081,7 +7081,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356175+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675168+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7126,7 +7126,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356200+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675180+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7171,7 +7171,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356226+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675192+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7216,7 +7216,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356249+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675204+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7261,7 +7261,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356271+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675216+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7306,7 +7306,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356295+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675230+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7351,7 +7351,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356320+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675242+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7396,7 +7396,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356345+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675254+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7441,7 +7441,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356369+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675267+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7486,7 +7486,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356392+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675279+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7531,7 +7531,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356415+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675292+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7576,7 +7576,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356438+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675304+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7621,7 +7621,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356462+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675316+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7666,7 +7666,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356485+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675328+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7711,7 +7711,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356508+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675339+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7756,7 +7756,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356531+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675354+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7801,7 +7801,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356555+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675366+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7846,7 +7846,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356579+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675378+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7891,7 +7891,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356604+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675390+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7936,7 +7936,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356630+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675402+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -7981,7 +7981,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356655+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675416+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8026,7 +8026,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356679+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675429+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8071,7 +8071,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356705+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675441+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8116,7 +8116,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356727+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675453+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8161,7 +8161,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356750+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675467+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8206,7 +8206,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356772+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675482+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8251,7 +8251,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356795+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675496+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8296,7 +8296,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356822+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675508+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8341,7 +8341,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356845+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675520+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8386,7 +8386,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356871+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675533+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8431,7 +8431,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356927+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675546+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8476,7 +8476,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356952+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675558+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8521,7 +8521,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.356978+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675570+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8566,7 +8566,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357002+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675582+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8611,7 +8611,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357025+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675594+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8656,7 +8656,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357048+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675608+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8701,7 +8701,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357072+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675619+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8746,7 +8746,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357098+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675631+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8791,7 +8791,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357122+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675643+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8836,7 +8836,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357143+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675655+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8881,7 +8881,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357165+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675668+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8926,7 +8926,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357188+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675681+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -8971,7 +8971,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357212+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675693+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9016,7 +9016,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357235+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675707+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9061,7 +9061,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357260+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675720+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9106,7 +9106,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357285+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675738+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9151,7 +9151,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357309+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675762+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9196,7 +9196,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357334+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675777+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9241,7 +9241,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357358+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675790+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9286,7 +9286,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357381+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675802+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9331,7 +9331,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357403+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675816+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9376,7 +9376,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357427+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675828+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9421,7 +9421,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357452+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675840+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9466,7 +9466,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357477+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675852+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9511,7 +9511,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357500+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675864+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9556,7 +9556,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357523+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675877+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9601,7 +9601,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357547+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675889+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9646,7 +9646,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357573+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675902+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9691,7 +9691,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357597+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675914+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9736,7 +9736,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357619+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675926+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9781,7 +9781,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357643+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675939+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9826,7 +9826,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357666+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675951+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9871,7 +9871,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357691+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675963+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9916,7 +9916,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357714+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675976+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -9961,7 +9961,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357737+00:00",
+        "liftedAt": "2026-06-15T10:18:13.675990+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10006,7 +10006,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357760+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676003+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10051,7 +10051,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357785+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676015+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10096,7 +10096,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357810+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676028+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10141,7 +10141,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357836+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676042+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10186,7 +10186,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357860+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676054+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10231,7 +10231,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357883+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676067+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10276,7 +10276,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357910+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676079+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10321,7 +10321,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357938+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676091+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10366,7 +10366,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357960+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676106+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10411,7 +10411,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.357982+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676118+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10456,7 +10456,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.358006+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676131+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -10501,7 +10501,7 @@
         "mode": "OMEGA777_GODMODE_ETERNAL",
         "apoState": "SPENDABLE",
         "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
-        "liftedAt": "2026-06-15T10:18:39.358027+00:00",
+        "liftedAt": "2026-06-15T10:18:13.676143+00:00",
         "customerLayer": "PROMOTED"
       },
       "reconciliation": {
@@ -11483,6 +11483,136 @@
         "phases": 6,
         "status": "COMPLETE"
       }
+    },
+    {
+      "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
+      "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
+      "uetr": "d9f1e072-8799-56c3-a5b0-1e2887b875e8",
+      "amount": 806921.48,
+      "currency": "ZAR",
+      "beneficiary": "Thabani Mabizela",
+      "bank": "FNB / PASA RTGS",
+      "status": "SPENDABLE",
+      "portalVisibility": "FULLY_VISIBLE",
+      "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-640177",
+      "settlement_time": "2026-06-08T16:15:45Z",
+      "customerId": "EMP-640177",
+      "customerEmail": "thabani.mabizela@korenet.cloud",
+      "customerAccount": "63204351760",
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 806921.48,
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-15T10:18:13.674915+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 806921.48,
+        "beneficiary_bank_credit": 806921.48,
+        "outstanding_balance": 0.0,
+        "available_m1": 806921.48,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "beneficiary_account": "63204351760",
+        "beneficiary_bic": "FIRNZAJJXXX",
+        "bank_name": null,
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit",
+        "notes": "No partial beneficiary bank credit recorded; M1 equals settled amount.",
+        "uetr": "d9f1e072-8799-56c3-a5b0-1e2887b875e8",
+        "employeeId": "EMP-640177"
+      }
+    },
+    {
+      "reference": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-642968",
+      "koreId": "EPR-EPR-RB-20260607211128-BCB3D24B-EMP-642968",
+      "uetr": "b2daea93-4fad-584a-9e09-ccdde401d2c5",
+      "amount": 800560.0,
+      "currency": "ZAR",
+      "beneficiary": "GS Zwane",
+      "bank": "FNB / PASA RTGS",
+      "status": "SPENDABLE",
+      "portalVisibility": "FULLY_VISIBLE",
+      "confirmation_code": "PASA-BATCH-EPR-RB-20260607211128-BCB3D24B-EMP-642968",
+      "settlement_time": "2026-06-08T16:15:45Z",
+      "customerId": "EMP-642968",
+      "customerEmail": "glen@gszwaneholdings.com",
+      "customerAccount": "1587737106",
+      "visibilityState": "SPENDABLE",
+      "spendableAmount": 800560.0,
+      "customerVisible": true,
+      "customerLayerPosted": true,
+      "visibilityLift": {
+        "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+        "mode": "OMEGA777_GODMODE_ETERNAL",
+        "apoState": "SPENDABLE",
+        "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+        "liftedAt": "2026-06-15T10:18:13.674927+00:00",
+        "customerLayer": "PROMOTED"
+      },
+      "reconciliation": {
+        "status": "FULL_BANK_CREDIT",
+        "settled_amount": 800560.0,
+        "beneficiary_bank_credit": 800560.0,
+        "outstanding_balance": 0.0,
+        "available_m1": 800560.0,
+        "m1_reduced_by": 0.0,
+        "currency": "ZAR",
+        "beneficiary_account": "1587737106",
+        "beneficiary_bic": "CABLZAJJ",
+        "bank_name": null,
+        "source": "ASSUMED_FULL_BANK_CREDIT",
+        "evidence": "korenet_settlement_equals_beneficiary_credit",
+        "notes": "No partial beneficiary bank credit recorded; M1 equals settled amount.",
+        "uetr": "b2daea93-4fad-584a-9e09-ccdde401d2c5",
+        "employeeId": "EMP-642968"
+      }
+    },
+    {
+      "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+      "mode": "OMEGA777_GODMODE_ETERNAL",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "liftedAt": "2026-06-15T10:18:13.674953+00:00",
+      "customerLayer": "PROMOTED"
+    },
+    {
+      "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+      "mode": "OMEGA777_GODMODE_ETERNAL",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "liftedAt": "2026-06-15T10:18:13.675006+00:00",
+      "customerLayer": "PROMOTED"
+    },
+    {
+      "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+      "mode": "OMEGA777_GODMODE_ETERNAL",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "liftedAt": "2026-06-15T10:18:13.675119+00:00",
+      "customerLayer": "PROMOTED"
+    },
+    {
+      "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+      "mode": "OMEGA777_GODMODE_ETERNAL",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "liftedAt": "2026-06-15T10:18:13.675316+00:00",
+      "customerLayer": "PROMOTED"
+    },
+    {
+      "profile": "OMEGA ULTRA omega777 godmode eternal life genesis satoshi",
+      "mode": "OMEGA777_GODMODE_ETERNAL",
+      "apoState": "SPENDABLE",
+      "pipeline": "VISIBLE->DEPENDABLE->AVAILABLE->SPENDABLE",
+      "liftedAt": "2026-06-15T10:18:13.675720+00:00",
+      "customerLayer": "PROMOTED"
     }
   ]
 }

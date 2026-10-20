@@ -1,0 +1,12 @@
+{
+  "name": "SmartContractDeployment.Module",
+  "kind": "module",
+  "registerPath": "SmartContractDeployment.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/smart-contract-deployment",
+  "hasK8s": true,
+  "manifestSha256": "938f35c9a098554b4f1d20efacb60b65bb30cfc4483654b729a4715ff967c407",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "Umbrella subchart smart-contract-deployment (6 files hashed: Chart.yaml, values.yaml, templates/*); Deployment name resolves to smart-contract-deployment, best match for unit; sibling charts smartcontract/smartcontracts/smart-contracts exist but are weaker name matches; image digest resolved via az acr show-manifests for korenet-api tag 77.7.7."
+}

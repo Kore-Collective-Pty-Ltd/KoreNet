@@ -29,9 +29,20 @@ env:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     environment: production
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-dotnet@v4

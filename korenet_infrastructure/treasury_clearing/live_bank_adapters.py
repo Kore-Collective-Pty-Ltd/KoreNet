@@ -17,7 +17,6 @@ can actually reach the bank.
 
 from __future__ import annotations
 
-import uuid
 from datetime import date
 from decimal import Decimal, InvalidOperation
 from typing import Any, Dict, List, Optional
@@ -223,8 +222,10 @@ class LiveBankConnectorAdapter(BankConnectivityAdapter):
             if instruction.rail
             else BankingRailType.PASA_EFT
         )
+        from ..sovereign.koreid_service import canonical_kore_id
+
         return PaymentRequest(
-            kore_id=instruction.uetr or f"KORE-{uuid.uuid4().hex[:16].upper()}",
+            kore_id=instruction.uetr or canonical_kore_id("payment-instruction"),
             uetr=canonical_uetr(instruction.uetr),
             sender_account=instruction.source_account_ref,
             beneficiary_account=instruction.beneficiary_ref,

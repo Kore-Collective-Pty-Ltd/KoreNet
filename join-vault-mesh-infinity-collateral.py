@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Join Vault Mesh for Infinity Sovereign Collateral Accounts
 Establishes shared vault ownership and infinity account features

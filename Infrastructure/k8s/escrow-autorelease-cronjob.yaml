@@ -52,7 +52,7 @@ spec:
 
                       name: korenet-secrets
 
-                      key: postgres-connection-string
+                      key: sql-connection-string
 
                 - name: Banking__Escrow__AutoReleaseEnabled
 
@@ -135,4 +135,3 @@ roleRef:
   name: korenet-jobs-role
 
   apiGroup: rbac.authorization.k8s.io
-

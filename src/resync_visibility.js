@@ -1,4 +1,10 @@
 #!/usr/bin/env node
+// SUPERSEDED POST-CUTOVER (2026-10): PG-era helper built on pg-promise
+// against the decommissioned Postgres estate. The SQL Server authority
+// (KoreNetProd) does not carry these tables. Retained for audit history.
+
+throw new Error('RETIRED: PostgreSQL-era module — superseded by Azure SQL (KoreNetProd)');
+
 require('dotenv').config();
 
 const args = require('minimist')(process.argv.slice(2), {
@@ -41,7 +47,7 @@ async function clearAdministrativeHolds(pid, uetr) {
   const exists = await db.tableExists('public', 'account_holds');
   if (!exists) return { cleared: 0, skipped: true };
   const result = await db.result(`
-    UPDATE account_holds 
+    UPDATE account_holds
     SET active=false, cleared_by='resync', cleared_at=now()
     WHERE pid=$1 AND uetr=$2 AND active=true AND regulatory=false
   `, [pid, uetr], r => r.rowCount);
@@ -117,4 +123,3 @@ async function resync(pid, uetr, dda, amount, currency) {
 
 const { pid, uetr, dda, amount, currency } = args;
 resync(args.pid, args.uetr, args.dda, args.amount || 0, args.currency || 'USD');
-

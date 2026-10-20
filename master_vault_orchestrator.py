@@ -13,6 +13,9 @@ import subprocess
 from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 
+PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
+ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
+
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)
@@ -53,6 +56,12 @@ class MasterVaultOrchestrator:
                 "script": "alphaomega_mirror_sync.py",
                 "description": "Initialize AlphaOmega (Omega777) v7.7.7 mirror synchronization",
                 "required": False,  # Feature-flagged
+            },
+            {
+                "name": "Phase 6: Vault Oracle Layer (Etherscan)",
+                "script": "vault_oracle_publish.py",
+                "description": "Build + publish per-vault value/liquidity oracle reports to VaultReserveOracle on Ethereum (Etherscan-visible); enables proof-of-funds and Master Sovereign Global Audit",
+                "required": False,  # On-chain publish gated by VAULT_ORACLE_PUBLISH + VAULT_ORACLE_ADDRESS
             },
         ]
 

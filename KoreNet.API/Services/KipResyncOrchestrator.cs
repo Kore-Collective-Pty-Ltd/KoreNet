@@ -349,7 +349,7 @@ namespace KoreNet.API.Services
                         SwiftCode = request.DestinationBic ?? "FIRNZAJJ"
                     }
                 }, swiftKoreId, ct);
-            var swiftMessageId = $"KORE-INT-MT103-{swiftKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}";
+            var swiftMessageId = _koreIdService.GenerateSpecialKoreId("INT-MT103", $"{swiftKoreId}-{DateTime.UtcNow:yyyyMMddHHmmss}");
 
             await _auditTrail.LogAsync("KipResync_DispatchPhase", new
             {

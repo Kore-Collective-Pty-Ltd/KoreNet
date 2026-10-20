@@ -12,6 +12,7 @@ from uuid import uuid4
 
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
+from security import FleetSecurity, install_fleet_security
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 logger = logging.getLogger(__name__)
@@ -25,6 +26,27 @@ app = FastAPI(
 )
 
 
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+    )
+    response.headers.setdefault(
+        "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+    )
+    return response
+
+
+# Balance-assertion/override routes are fail-closed by default: JWT required.
+install_fleet_security(
+    app, FleetSecurity("treasury-assert", "TREASURY_ASSERT", enforce_default=True)
+)
+
+
 # ─── Models ───────────────────────────────────────────────────────
 class TreasuryAssertRequest(BaseModel):
     assertion_id: str = Field(default_factory=lambda: str(uuid4()))
@@ -32,8 +54,13 @@ class TreasuryAssertRequest(BaseModel):
     currency: str = Field(..., description="Currency code")
     asserted_balance: str = Field(..., description="Asserted balance (decimal string)")
     reason: str = Field(..., description="Reason for assertion")
-    authority: str = Field(default="SOVEREIGN_TREASURY", description="Asserting authority")
-    override_type: str = Field(default="FORCE_BALANCE", description="FORCE_BALANCE | RECONCILE | CREDIT_ASSERT | DEBIT_ASSERT")
+    authority: str = Field(
+        default="SOVEREIGN_TREASURY", description="Asserting authority"
+    )
+    override_type: str = Field(
+        default="FORCE_BALANCE",
+        description="FORCE_BALANCE | RECONCILE | CREDIT_ASSERT | DEBIT_ASSERT",
+    )
     metadata: Dict[str, Any] = Field(default_factory=dict)
 
 

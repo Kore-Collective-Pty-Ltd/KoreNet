@@ -1,0 +1,40 @@
+{
+  "pack": "ALLOC178_VAULT_PAY_PACK",
+  "generated_utc": "2026-10-01T21:53:13Z",
+  "allocation_id": "ALLOC-178",
+  "amount_usd": 2000000000,
+  "escrow_id": "0xbdcad35b669c7aada7e1e425b98497e5866cfb71a69dcc811fc922965dbdc029",
+  "escrow_uuid": "bdcad35b-669c-7aad-a7e1-e425b98497e5",
+  "escrow_contract_hash": "0x45522268dfcf6875f2551e476cc9f07dae2a003a2c53eca0d72be4bf0630cd25",
+  "uetr_internal": "KORE-INT-UETR-ALLOC178-ESCROW-20261002",
+  "treasury_hold": "HOLD-JOINT-ESCROW-ALLOC-178-2026-10-02",
+  "status": "ESCROWED_INTERNAL",
+  "evidence_state": "INTERNAL_LEDGER_ONLY_UNVERIFIED_AT_BANK",
+  "bank_credit_confirmed": false,
+  "external_settlement": "NONE \u2014 no bank instruction transmitted; accounts pending issuance at Goldman Sachs",
+  "vaults": [
+    "CSRB-USD-ALLOC-178",
+    "OMEGA777-NOSTRO-CITIUS33-USD",
+    "OMEGA777-NOSTRO-CITIUS33-GS-USD",
+    "OMEGA777-NOSTRO-GSLTUS33-USD",
+    "OMEGA777-NOSTRO-GS-MIRROR-USD",
+    "CSRB-USD-ALLOC-178-ESCROW"
+  ],
+  "escrow_vault_balance_usd": 2000000000,
+  "journal_entries": [
+    "ALLOC178-RESTATE-001",
+    "ALLOC178-DISB-001-D",
+    "ALLOC178-DISB-001-C",
+    "ALLOC178-ESCROW-001-D",
+    "ALLOC178-ESCROW-001-C"
+  ],
+  "pairings": [
+    "PAIR-OMG777-CITI-TREAS-001",
+    "PAIR-OMG777-CITIXGS-001",
+    "PAIR-OMEGA777-GS-NOSTRO-001",
+    "PAIR-OMG777-GSXGS-MIRROR-001",
+    "PAIR-OMG777-JOYXGS-CITI-001",
+    "PAIR-ESCROW-ALLOC-178-001"
+  ],
+  "pdf": "deliverables\\csrb-allocations\\alloc178-vault-paypack-20261001-215313\\ALLOC178_VAULT_PAY_PACK.pdf"
+}

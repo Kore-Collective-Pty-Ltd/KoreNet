@@ -1,0 +1,76 @@
+# Overlay build for mcp/runbook-executor — vault seed journal backfill.
+#
+# Layers a freshly compiled dist/ onto the exact image currently running in
+# production (7.7.7-genesis.7) plus the new gated backfill script, its spec,
+# and the corrected CSRB merge-by-id stack (script + certified v1.1-v1.6
+# amendment chain + real vault pairing spec) so the PVC subPath shim can be
+# retired once this image is live.
+#
+# Build context: repo root.
+#   docker build -f Tools/runbook-executor/Dockerfile.seedjournal-overlay .
+
+FROM korenetsacr.azurecr.io/mcp/runbook-executor:7.7.7-genesis.7
+USER root
+WORKDIR /app
+
+# Freshly compiled executor (registers RB-VAULT-SEED-JOURNAL-BACKFILL-001 and
+# unlocks RB-BANK-VAULT-SEEDING-001 / RB-MASTER-VAULT-SYNC-001 dispatch).
+COPY Tools/runbook-executor/dist/ ./dist/
+
+# New runbook handler + spec.
+COPY Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/rb_vault_seed_journal_backfill_001.py
+COPY Scripts/rb_journal_repair_master_vault_001.py ./Scripts/rb_journal_repair_master_vault_001.py
+COPY config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-SEED-JOURNAL-BACKFILL-001.yaml
+COPY config/runbooks/RB-JOURNAL-REPAIR-MASTER-VAULT-001.yaml ./config/runbooks/RB-JOURNAL-REPAIR-MASTER-VAULT-001.yaml
+
+# Corrected CSRB stack — merge-by-id engine, certified amendment chain,
+# 234-entry pairing spec (supersedes the PVC subPath mount).
+COPY Scripts/rb_csrb_disbursement_001.py ./Scripts/rb_csrb_disbursement_001.py
+COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
+COPY config/blockchain/csrb-allocation-register.v1.1.json ./config/blockchain/csrb-allocation-register.v1.1.json
+COPY config/blockchain/csrb-allocation-register.v1.2-amendments.json ./config/blockchain/csrb-allocation-register.v1.2-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.3-amendments.json ./config/blockchain/csrb-allocation-register.v1.3-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.4-amendments.json ./config/blockchain/csrb-allocation-register.v1.4-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.5-amendments.json ./config/blockchain/csrb-allocation-register.v1.5-amendments.json
+COPY config/blockchain/csrb-allocation-register.v1.6-amendments.json ./config/blockchain/csrb-allocation-register.v1.6-amendments.json
+COPY config/vaults/csrb-currency-vault-pairing.v1.yaml ./config/vaults/csrb-currency-vault-pairing.v1.yaml
+
+# Source-tree scripts registered in dist but absent from the base image.
+COPY Scripts/seed_all_vaults.py ./Scripts/seed_all_vaults.py
+# Vault definitions the seeder ingests: OMEGA777/CSRB/SA-nostro registrations
+# and every bank pairing spec (vaults: + pairings:/allocations: shapes).
+COPY global_vault_registrations/ ./global_vault_registrations/
+COPY config/vaults/ ./config/vaults/
+# Base image ships a stale copy that KeyErrors on RealDictCursor rows.
+COPY Scripts/rb_korenet_data_preserve_001.py ./Scripts/rb_korenet_data_preserve_001.py
+COPY Scripts/master_vault_hydrate_topology.py ./Scripts/master_vault_hydrate_topology.py
+COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
+
+RUN chown -R mcpuser:mcpgroup /app/dist /app/Scripts /app/config 2>/dev/null || true
+USER mcpuser
+
+# Master-vault sync deps absent from the base image: the sovereign sync +
+# topology orchestrator modules and the umbrella chart root (Chart.yaml /
+# values.yaml — the image previously shipped only charts/).
+COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
+COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
+COPY korenet_infrastructure/sovereign/_evidence.py ./korenet_infrastructure/sovereign/_evidence.py
+COPY korenet_infrastructure/sovereign/master_vault_sync.py ./korenet_infrastructure/sovereign/master_vault_sync.py
+COPY korenet_infrastructure/sovereign/topology_orchestrator.py ./korenet_infrastructure/sovereign/topology_orchestrator.py
+COPY Infrastructure/helm/KoreNet-umbrella/Chart.yaml ./Infrastructure/helm/KoreNet-umbrella/Chart.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/values.yaml ./Infrastructure/helm/KoreNet-umbrella/values.yaml
+COPY Infrastructure/helm/KoreNet-umbrella/charts/ ./Infrastructure/helm/KoreNet-umbrella/charts/
+
+RUN chown -R mcpuser:mcpgroup /app/korenet_infrastructure /app/Infrastructure 2>/dev/null || true
+
+# EventBus singleton deps required by master_vault_sync (fail-closed publisher).
+COPY korenet_infrastructure/middleware/__init__.py ./korenet_infrastructure/middleware/__init__.py
+COPY korenet_infrastructure/middleware/auth_middleware.py ./korenet_infrastructure/middleware/auth_middleware.py
+COPY korenet_infrastructure/middleware/event_bus_connector.py ./korenet_infrastructure/middleware/event_bus_connector.py
+COPY korenet_infrastructure/middleware/event_bus_singleton.py ./korenet_infrastructure/middleware/event_bus_singleton.py
+COPY korenet_infrastructure/sovereign/teams_graph_integration.py ./korenet_infrastructure/sovereign/teams_graph_integration.py
+
+USER root
+RUN python -m pip install --no-cache-dir --break-system-packages "azure-eventhub==5.15.1" "fastapi==0.115.6"
+RUN chown -R mcpuser:mcpgroup /app/korenet_infrastructure 2>/dev/null || true
+USER mcpuser

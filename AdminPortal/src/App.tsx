@@ -18,6 +18,8 @@ import { TransferApprovalDashboard } from './components/TransferApprovalDashboar
 import { ApprovalsHub } from './components/ApprovalsHub';
 import { InstrumentSearchability } from './components/InstrumentSearchability';
 import { OnboardingBundleDashboard } from './components/OnboardingBundleDashboard';
+import { OnboardingCommandCentre } from './components/OnboardingCommandCentre';
+import { OnboardingDiscoveryWizard } from './components/OnboardingDiscoveryWizard';
 import { dashboards } from './dashboards';
 import './App.css';
 
@@ -336,6 +338,10 @@ const App: React.FC = () => {
                         <ApprovalsHub user={authState.user!} token={authState.token!} />
                       ) : dashboard.id === 'onboarding-bundles' ? (
                         <OnboardingBundleDashboard />
+                      ) : dashboard.id === 'onboarding-command-centre' ? (
+                        <OnboardingCommandCentre user={authState.user!} token={authState.token} />
+                      ) : dashboard.id === 'onboarding-discovery' ? (
+                        <OnboardingDiscoveryWizard user={authState.user!} token={authState.token} />
                       ) : (
                         <DashboardEmbed 
                           url={dashboard.url} 

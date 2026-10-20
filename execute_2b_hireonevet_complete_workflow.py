@@ -610,9 +610,9 @@ def submit_to_production_rail(payload):
             "JWT_BEARER or KORENET_PROD_TOKEN environment variable is required for production rail submission"
         )
     from kore_lick_key_shim import fetch_lick_hmac_key_from_azure as _lick_shim
-lick_key = _lick_shim()
-if not lick_key:
-    raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
+    lick_key = _lick_shim()
+    if not lick_key:
+        raise RuntimeError("LICK HMAC key unavailable from sovereign shim. Refusing to sign.")
     if not lick_key:
         raise RuntimeError(
             "JWT_SECRET or KORE_LICK_HMAC_KEY environment variable is required for LICK signature generation"
