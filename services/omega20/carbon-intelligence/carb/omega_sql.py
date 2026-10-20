@@ -40,9 +40,16 @@ def bind_parameters(sql, arguments):
     if quoted or set(order) != set(range(len(arguments))):
         raise ValueError("SQL parameter arguments are incomplete or unused")
     values = tuple(
-        str(arguments[position]) if isinstance(arguments[position], UUID)
-        else arguments[position].isoformat() if isinstance(arguments[position], datetime)
-        else arguments[position] for position in order
+        (
+            str(arguments[position])
+            if isinstance(arguments[position], UUID)
+            else (
+                arguments[position].isoformat()
+                if isinstance(arguments[position], datetime)
+                else arguments[position]
+            )
+        )
+        for position in order
     )
     return "".join(output), values
 
