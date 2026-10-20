@@ -27,13 +27,17 @@ sourceRegisters:
   - csrb-allocation-register.v1.19-amendments.json
   - csrb-allocation-register.v1.20-amendments.json
   - csrb-allocation-register.v1.21-amendments.json
+  - csrb-allocation-register.v1.22-amendments.json
+  - csrb-allocation-register.v1.23-amendments.json
+  - csrb-allocation-register.v1.24-amendments.json
   seals: v1.0 a7f75809ef8b6337… / v1.1 bdb07d2f0878ca68… / 1.1.0 03d4bb0789dd… / 1.2.0
     aa7ab4c99308… / 1.3.0 dd3e9bda73d4… / 1.4.0 2dff2aea4bab… / 1.5.0 e22fb0f8466b…
     / 1.6.0 d89df5dc52f9… / 1.7.0 ff233fd48c8d… / 1.8.0 4718134acddd… / 1.9.0 373ed9ec0020…
     / 1.10.0 e3f5e1828161… / 1.11.0 d14edbecd696… / 1.12.0 12ea10fc0cf2… / 1.13.0
     11fefc97ab26… / 1.14.0 06ab85ce14eb… / 1.15.0 654afb4d3067… / 1.16.0 5f920462c739…
     / 1.17.0 785abbebb1ab… / 1.18.0 c8d54d6336dc… / 1.19.0 4418736d909c… / 1.20.0
-    392f4453f740… / 1.21.0 d8430dff26b8…
+    392f4453f740… / 1.21.0 d8430dff26b8… / 1.22.0 844b4c3570c6… / 1.23.0 a6eb8784d6ff…
+    / 1.24.0 ef58e08465eb…
 governance: Pairing + initialisation declaration only. Nothing executes until RB-CSRB-DISBURSEMENT-001
   binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony.
 executionStage: POST-DISBURSEMENT
@@ -47,7 +51,7 @@ currencyRouting:
     bic: IVESZAJJ
     pairingRef: config/vaults/investec-vault-pairing.yaml
     vaultPrefix: INV-ZAR
-    allocationCount: 110
+    allocationCount: 111
   USD:
     bank: JPMorgan Chase Bank N.A.
     bic: CHASUS33
@@ -125,7 +129,7 @@ sync:
     EUR: 23
     USD: 103
     GBP: 9
-    ZAR: 110
+    ZAR: 111
     MERGED: 2
     USDT: 2
     UGX: 1
@@ -3378,7 +3382,7 @@ pairings:
     rail: Fedwire
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-164
-  beneficiary: Nazim Siddiqi
+  beneficiary: Nasim Siddiqi
   amount: '500000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-164
@@ -4732,7 +4736,7 @@ pairings:
     rail: Fedwire
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-195
-  beneficiary: Nazim Siddiqi
+  beneficiary: Nasim Siddiqi
   amount: '500000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-195
@@ -5246,9 +5250,59 @@ pairings:
     region: south_africa
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-208
+  beneficiary: Steve Crawford
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-208
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/steve-crawford.yaml
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  vaultCredit:
+    postedAt: "2026-10-19T15:53Z"
+    correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
+    uetr: e5c56200-4514-5e3e-bb91-8993e1263d80
+    ledger: fabric.vault_forced_credits
+    classification: IN_VAULT_ONLY
+    amount: '1000000000'
+    status: PENDING
+    isSpendable: false
+  fundingBasis: vault-ledger credit posted via RB-CSRB-DISBURSEMENT-001 + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 (evidence efcd570c…/069f4285…); NOT PAIRED-FUNDED - fabric.Vaults balance row absent; bank-rail leg (SAMOS) unexecuted pending further owner directive
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
 
 
 fundingTransitions:
+  - at: 2026-10-19T00:00:00+00:00
+    basis: owner directive 2026-10-19 - ALLOC-208 added OPEN (register amendment v1.23); no fabric.Vaults funding asserted
+    fundedLegs: 0
+    pendingLegs: 1
+    note: >-
+      New leg recorded OPEN (unfunded) per owner directive - vault declared
+      and routed, no vault-credit instruction emitted. Leg may only advance
+      to PAIRED-FUNDED when the fabric ledger shows CSRB-ZAR-ALLOC-208
+      holding a balance covering ZAR 1,000,000,000.
+  - at: 2026-10-19T15:53:49+00:00
+    basis: RB-CSRB-DISBURSEMENT-001 EXECUTE (correlation CSRB-DISBURSE-ALLOC208-20261019) + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 vaultCreditOnly
+    fundedLegs: 0
+    pendingLegs: 1
+    note: >-
+      ALLOC-208 advanced OPEN -> PAIRED-VAULT-CREDITED: instruction posted to
+      fabric.vault_forced_credits (ZAR 1,000,000,000, uetr
+      e5c56200-4514-5e3e-bb91-8993e1263d80) and leg-1 reclassified to
+      IN_VAULT_ONLY. Bank-rail leg (FNB -> Investec nostro -> SAMOS) NOT
+      dispatched - requires separate owner directive. is_spendable stays 0
+      until settlement evidence posts.
   - at: 2026-10-16T15:08:33+00:00
     basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
     fundedLegs: 247
