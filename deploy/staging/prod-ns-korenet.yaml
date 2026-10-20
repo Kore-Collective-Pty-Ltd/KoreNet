@@ -219113,7 +219113,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -219163,7 +219163,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -223099,7 +223099,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -224832,7 +224832,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -224888,7 +224888,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -225424,7 +225424,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -225482,7 +225482,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -225731,7 +225731,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/client-max-body-size: 50m
       nginx.ingress.kubernetes.io/configuration-snippet: |
@@ -225927,7 +225927,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -225982,7 +225982,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -226141,7 +226141,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -226353,7 +226353,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -226796,7 +226796,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -226892,7 +226892,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -226998,7 +226998,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -227114,7 +227114,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -227166,7 +227166,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -227273,7 +227273,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -228006,7 +228006,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/enable-modsecurity: "true"
       nginx.ingress.kubernetes.io/limit-connections: "20"
       nginx.ingress.kubernetes.io/limit-rps: "50"
@@ -228365,7 +228365,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -228761,7 +228761,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -229260,7 +229260,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229322,7 +229322,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229381,7 +229381,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -229486,7 +229486,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229581,7 +229581,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229641,7 +229641,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229737,7 +229737,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -229796,7 +229796,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -229855,7 +229855,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -229973,7 +229973,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -230348,7 +230348,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -230509,7 +230509,7 @@ items:
       nginx.ingress.kubernetes.io/auth-tls-secret: korenet/korenet-client-mtls
       nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
       nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         set $corr_id $http_x_correlation_id;
@@ -230991,7 +230991,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231044,7 +231044,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -231104,7 +231104,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231165,7 +231165,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231329,7 +231329,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231430,7 +231430,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231592,7 +231592,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -231652,7 +231652,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -232049,7 +232049,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -232597,7 +232597,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -232657,7 +232657,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -232714,7 +232714,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -232770,7 +232770,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -232966,7 +232966,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -233454,7 +233454,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -233654,7 +233654,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -233707,7 +233707,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -233808,7 +233808,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -234197,7 +234197,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -234776,7 +234776,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -235518,7 +235518,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -235884,7 +235884,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -236096,7 +236096,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -236251,7 +236251,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -236310,7 +236310,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -236415,7 +236415,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -236652,7 +236652,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/enable-modsecurity: "true"
       nginx.ingress.kubernetes.io/limit-connections: "20"
       nginx.ingress.kubernetes.io/limit-rps: "50"
@@ -236809,7 +236809,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -237281,7 +237281,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
         more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -237397,7 +237397,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: GRPC
       nginx.ingress.kubernetes.io/configuration-snippet: |
         more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
@@ -238123,7 +238123,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |-
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/enable-http2: "true"
       nginx.ingress.kubernetes.io/enable-modsecurity: "true"

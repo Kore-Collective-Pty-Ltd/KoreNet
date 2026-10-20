@@ -78,7 +78,7 @@ spec:
             - name: ncd-data
               mountPath: /data
         - name: ncd-portal
-          image: korenetsacr.azurecr.io/korenet/ncd-portal:77.7.64-euroclearfix
+          image: korenetsacr.azurecr.io/korenet/ncd-portal:sql-latest
           imagePullPolicy: Always
           ports:
             - name: http
@@ -131,6 +131,11 @@ spec:
               value: "korenet_crm"
             - name: KORENET_NCD_PG_REGISTRY
               value: "1"
+            - name: NCD_EVENT_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: azure-tenant-id
             - name: NCD_REPO_ROOT
               value: "/app/repo"
             - name: KORENET_API_URL

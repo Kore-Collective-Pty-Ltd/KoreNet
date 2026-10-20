@@ -446,7 +446,8 @@ public class PatternCorrelationService : IPatternCorrelationService
         }
     }
 
-    private readonly record struct PatternIncrementResult(int OccurrenceCount, int ConfidenceScore, bool NewlyExposed);
+    private readonly record struct PatternIncrementResult(
+        int OccurrenceCount, int ConfidenceScore, bool NewlyExposed, bool Skipped = false);
 
     /// <summary>
     /// Atomically increments an existing pattern_tracker row in a single
@@ -499,7 +500,15 @@ public class PatternCorrelationService : IPatternCorrelationService
             return new PatternIncrementResult(existing.OccurrenceCount, existing.ConfidenceScore, newlyExposed);
         }
 
+        // Hot-path hardening:
+        // - LOCK_TIMEOUT keeps a contended hot row from parking a fleet
+        //   worker thread for seconds; a lock timeout drops the increment
+        //   (telemetry, not financial state) instead of joining a convoy.
+        // - ContributingTransactionIdsJson is write-only and not maintained
+        //   here: parsing and rewriting the blob under the row lock was the
+        //   dominant per-statement cost. Cold-path insert still populates it.
         const string sql = @"
+SET LOCK_TIMEOUT 750;
 UPDATE t SET
     OccurrenceCount = c.NewCount,
     LastOccurrenceAt = @now,
@@ -508,12 +517,6 @@ UPDATE t SET
     MaxDelayMinutes = CASE WHEN @delayMinutes > COALESCE(t.MaxDelayMinutes, 0) THEN CAST(@delayMinutes AS float) ELSE t.MaxDelayMinutes END,
     MinDelayMinutes = CASE WHEN @delayMinutes < COALESCE(t.MinDelayMinutes, 1.0E308) THEN CAST(@delayMinutes AS float) ELSE t.MinDelayMinutes END,
     ConfidenceScore = cf.NewConfidence,
-    ContributingTransactionIdsJson = CASE
-        WHEN EXISTS (SELECT 1 FROM OPENJSON(COALESCE(NULLIF(t.ContributingTransactionIdsJson, ''), '[]')) j
-                     WHERE TRY_CAST(j.value AS uniqueidentifier) = @txId)
-        THEN t.ContributingTransactionIdsJson
-        ELSE JSON_MODIFY(COALESCE(NULLIF(t.ContributingTransactionIdsJson, ''), '[]'), 'append $', CONVERT(nvarchar(36), @txId))
-    END,
     IsExposed = CASE WHEN t.IsExposed = 0 AND c.NewCount >= @minOccurrences AND cf.NewConfidence >= @confThreshold
                      THEN CAST(1 AS bit) ELSE t.IsExposed END,
     ExposedAt = CASE WHEN t.IsExposed = 0 AND c.NewCount >= @minOccurrences AND cf.NewConfidence >= @confThreshold
@@ -547,21 +550,40 @@ WHERE t.PatternCode = @patternCode;";
         command.CommandTimeout = 15;
         command.Parameters.AddWithValue("@patternCode", patternCode);
         command.Parameters.AddWithValue("@delayMinutes", (double)delayMinutes);
-        command.Parameters.AddWithValue("@txId", transactionId);
         command.Parameters.AddWithValue("@now", utcNow);
         command.Parameters.AddWithValue("@minOccurrences", minOccurrences);
         command.Parameters.AddWithValue("@confThreshold", PatternDetectionConfiguration.ConfidenceThresholdForExposure);
 
-        await using var reader = await command.ExecuteReaderAsync();
-        if (!await reader.ReadAsync()) return null;
+        System.Data.Common.DbDataReader reader;
+        try
+        {
+            reader = await command.ExecuteReaderAsync();
+        }
+        catch (SqlException ex) when (ex.Number == 1222)
+        {
+            // LOCK_TIMEOUT — a hot pattern row stayed contended past the
+            // budget. Drop this increment instead of queueing behind the
+            // convoy; the tracker is aggregate telemetry, not ledger state.
+            // Skipped (not null) so the caller does not fall into the cold
+            // insert path for a row that exists.
+            _logger.LogDebug(
+                "Pattern increment skipped on lock timeout for {PatternCode}",
+                patternCode);
+            return new PatternIncrementResult(0, 0, false, Skipped: true);
+        }
 
-        var occurrenceCount = reader.GetInt32(0);
-        var confidenceScore = reader.GetInt32(1);
-        var isExposed = reader.GetBoolean(2);
-        var wasExposed = reader.GetBoolean(3);
-        scope.Complete();
+        await using (reader)
+        {
+            if (!await reader.ReadAsync()) return null;
 
-        return new PatternIncrementResult(occurrenceCount, confidenceScore, isExposed && !wasExposed);
+            var occurrenceCount = reader.GetInt32(0);
+            var confidenceScore = reader.GetInt32(1);
+            var isExposed = reader.GetBoolean(2);
+            var wasExposed = reader.GetBoolean(3);
+            scope.Complete();
+
+            return new PatternIncrementResult(occurrenceCount, confidenceScore, isExposed && !wasExposed);
+        }
     }
 
     private int CalculateOverallRiskScore(List<PatternTracker> patterns)

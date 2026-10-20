@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 from dataclasses import dataclass, field
+
+import pytest
 
 from korenet_infrastructure.services.scaffold_persistence import (
     ScaffoldPersistedDict,
@@ -45,7 +46,9 @@ def test_scaffold_persisted_dict_roundtrip():
 
 
 def test_scaffold_persisted_records_append_and_get():
-    records = ScaffoldPersistedRecords("test_scaffold_records", SampleRecord, id_field="record_id")
+    records = ScaffoldPersistedRecords(
+        "test_scaffold_records", SampleRecord, id_field="record_id"
+    )
     rec = SampleRecord(record_id="rec-99", value=42.0)
     records.append(rec)
     found = records.get_by_id("rec-99")
