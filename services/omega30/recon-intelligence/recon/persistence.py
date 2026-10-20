@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import ReconReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[recon_recon_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[recon_recon_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.recon_recon_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.recon_recon_report (correlation_id, generated_at, account_count, all_reconciled, break_count, unmatched_count, critical_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.recon_recon_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.recon_recon_report (correlation_id, generated_at, account_count, all_reconciled, break_count, unmatched_count, critical_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)"
 
 
 class ReportStore:
@@ -41,6 +41,7 @@ class ReportStore:
                 await self._pool.close()
             self._pool = None
             raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()
