@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import NetworkReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[network_network_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[network_network_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.network_network_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.network_network_report (correlation_id, generated_at, path_count, all_paths_healthy, failing_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.network_network_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.network_network_report (correlation_id, generated_at, path_count, all_paths_healthy, failing_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)"
 
 
 class ReportStore:
@@ -41,6 +41,7 @@ class ReportStore:
                 await self._pool.close()
             self._pool = None
             raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

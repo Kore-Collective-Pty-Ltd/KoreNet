@@ -25,9 +25,9 @@ except ImportError:  # pragma: no cover
     sql_driver = None  # type: ignore[assignment]
     _SQL_DRIVER_AVAILABLE = False
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[obscoverage_coverage_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[obscoverage_coverage_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.obscoverage_coverage_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.obscoverage_coverage_report (correlation_id, generated_at, entity_count, all_entities_covered, failing_count, proposal_count, report, lick_signature) VALUES (@p1, CAST(@p2 AS DATETIMEOFFSET(7)), @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.obscoverage_coverage_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.obscoverage_coverage_report (correlation_id, generated_at, entity_count, all_entities_covered, failing_count, proposal_count, report, lick_signature) VALUES (@p1, CAST(@p2 AS DATETIMEOFFSET(7)), @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
@@ -78,6 +78,7 @@ class ReportStore:
             return
             raise
         _LOG.info(json.dumps({"event": "omega20.obs.persistence.ready"}))
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

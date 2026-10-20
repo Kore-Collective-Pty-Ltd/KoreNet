@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import ReleaseTrainReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[release_train_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[release_train_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.release_train_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.release_train_report (correlation_id, generated_at, train, service_count, all_services_ready, blocked_count, collision_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.release_train_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.release_train_report (correlation_id, generated_at, train, service_count, all_services_ready, blocked_count, collision_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)"
 
 
 class ReportStore:
@@ -41,6 +41,7 @@ class ReportStore:
                 await self._pool.close()
             self._pool = None
             raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

@@ -95,7 +95,8 @@ public static class DependencyInjection
         services.AddSingleton<ISentinelPersonaService, SentinelPersonaService>();
         services.AddSingleton<IComprehensiveSettlementOrchestrator, ComprehensiveSettlementOrchestratorService>();
 
-        services.AddHttpClient("NostroReconSettlementOrchestrator");
+        services.AddHttpClient("NostroReconSettlementOrchestrator",
+            client => client.Timeout = TimeSpan.FromSeconds(30));
         services.AddSingleton<INostroReconSettlementOrchestrator, NostroReconSettlementOrchestrator>();
 
         // Register services needed by KIPWorkflowService → FinalPackPdfService dependency chain
