@@ -21,7 +21,13 @@ import re
 import subprocess
 import uuid
 
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 DATABASE = "korenet_fabric"
 TENANT_ID = "c44685be-fd01-4433-a3b6-c46d3e11b82c"
@@ -92,7 +98,7 @@ def connection_string() -> str:
             "secret",
             "mcp-postgres-db",
             "-o",
-            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "jsonpath={.data.SQL_CONNECTION_STRING}",
         ],
         capture_output=True,
         text=True,
@@ -119,7 +125,7 @@ def main() -> int:
         )
         return 0
 
-    with psycopg2.connect(connection_string()) as conn, conn.cursor() as cur:
+    with _sql_connect(connection_string()) as conn, conn.cursor() as cur:
         for node in NODES:
             cur.execute(
                 """
@@ -130,8 +136,8 @@ def main() -> int:
                     credential_reference, certificate_reference,
                     enabled, production_enabled
                 ) VALUES (
-                    %s,'FNB','First National Bank (FirstRand Bank Limited)','FIRNZAJJ',
-                    %s,%s,%s,%s,%s,%s,'korenet.bank-rail','v1',%s,%s,%s,%s,%s,
+                    ?,'FNB','First National Bank (FirstRand Bank Limited)','FIRNZAJJ',
+                    ?,?,?,?,?,?,'korenet.bank-rail','v1',?,?,?,?,?,
                     true, false
                 )
                 ON CONFLICT (node_id) DO UPDATE SET
@@ -165,7 +171,7 @@ def main() -> int:
                 binding_id, node_id, bank_id, vault_id, currency, environment,
                 ledger_reference, shadow_reference, settlement_context,
                 permissions, reconciliation_policy
-            ) VALUES (%s,%s,'FNB',%s,%s,%s,%s,%s,%s,%s,%s)
+            ) VALUES (?,?,'FNB',?,?,?,?,?,?,?,?)
             ON CONFLICT (node_id, vault_id, currency) DO UPDATE SET
                 permissions = EXCLUDED.permissions,
                 reconciliation_policy = EXCLUDED.reconciliation_policy
@@ -184,7 +190,7 @@ def main() -> int:
             ),
         )
 
-    with psycopg2.connect(connection_string()) as conn, conn.cursor() as cur:
+    with _sql_connect(connection_string()) as conn, conn.cursor() as cur:
         cur.execute("SET TRANSACTION READ ONLY")
         cur.execute(
             "SELECT node_id, node_side, enabled, production_enabled, endpoint_host "

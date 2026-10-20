@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "algorithm": "RS256",
+  "authorityId": "bryan-maiden",
+  "authorityRole": "sovereign-signer",
+  "sourceChannel": "sovereign-quorum-approvals",
+  "runbookId": "RB-KORECHAIN-MONETARY-REDEPLOY-001",
+  "correlationId": "8ae3e5b6-487f-47cb-bd5f-29b121dc0362",
+  "parametersSha256": "f2cf49def263059be6a303834d3f0e0bc718d7933ec35d21e2e4151fd2fab816",
+  "nonce": "bTMp2hlqMif_5vLIc7KZNz6pJZ32vtGv",
+  "issuedAt": "2026-10-19T13:17:01.754Z",
+  "expiresAt": "2026-10-19T13:22:01.754Z",
+  "signature": "nRuDiE8dsHePYjmFcpYeQoS9r/dCBMwJP2N+SAHjKQJ+DrIO55RvPbraC9tDITF3/7O2LxhP9ysYdcud4ZS6j3jq8X2U8/mZfo4F9WQ5E8FqpUCRYhXD2xMOkdXvcIcqgZX/X45wjolVZRloXwdW0UZtby71BMkd8Ys2vDVuV2jCHaCRvhQQKVGZ+8RH+mgEd5TQ3cXXsGqq0s5yycDja005MuQnxUyv6RqdJui/qNBlUMQede8JLi3GWlZi9w3308DmM3F7kJQ2i2VSjVd7SIRQXJz8nzKCBH0vXz2naAeBUVVCIeLVaQqxlM0LCt533EpOPw26HTOtadJ/GIxzT7/KFHD6X8/1YoVOHLFHxdmQS01S4dnWVrTQmOyA1+Z/G+udRiNu2tSpsnlIAw9GBClrWFl34Jn9feH2SETOMzU+AArlTfYEEaotoS2+dIsEyZW+BtoOyq0SSt581oBT32PXMxqzrSkMqsjOIHQyYfsqcJsIYTUtDT64mimAtw4k"
+}

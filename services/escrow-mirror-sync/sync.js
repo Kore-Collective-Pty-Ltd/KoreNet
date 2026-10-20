@@ -1,4 +1,9 @@
 /*
+ * RETIRED (PostgreSQL retirement): the Postgres mirror this job maintained no
+ * longer exists — Azure SQL (KoreNetProd) is authoritative and nothing
+ * consumes the mirror. The Helm chart is disabled (escrow-mirror-sync.enabled=false).
+ * Retained as provenance of the completed dual-write cleanup.
+ *
  * escrow-mirror-sync: one-way reconcile of escrow.EscrowSettlements
  * (Azure SQL, authoritative) -> public."EscrowSettlements" (Postgres mirror).
  *

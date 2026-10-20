@@ -4,7 +4,7 @@ import json
 import subprocess
 
 OLD = "http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
-NEW = "http://korenet-korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate"
+NEW = "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
 
 data = json.loads(subprocess.check_output(["kubectl", "get", "ingress", "-A", "-o", "json"], text=True))
 fixed = 0

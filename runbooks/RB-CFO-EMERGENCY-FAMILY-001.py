@@ -45,36 +45,6 @@ CURRENCY = "GBP"
 PURPOSE = "CFO Emergency Family Assistance"
 
 LICK_KEY = os.environ.get("LICK_HMAC_KEY", "").encode()
-PG_DSN = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
-
-
-def _normalize_dsn(raw: str) -> str:
-    """Convert ADO.NET or raw DSN to asyncpg-compatible postgresql:// URI."""
-    if not raw:
-        return ""
-    if raw.startswith(("postgresql://", "postgres://")):
-        return raw
-    # ADO.NET format: Server=host;Database=db;Port=5432;User Id=user;Password=pass;Ssl Mode=Require;
-    if ";" in raw and "=" in raw:
-        parts = {}
-        for segment in raw.split(";"):
-            segment = segment.strip()
-            if "=" in segment:
-                key, val = segment.split("=", 1)
-                parts[key.strip().lower()] = val.strip()
-        host = parts.get("server", "localhost")
-        port = parts.get("port", "5432")
-        db = parts.get("database", "postgres")
-        user = parts.get("user id", parts.get("user", "postgres"))
-        password = parts.get("password", "")
-        ssl = "require" if "require" in parts.get("ssl mode", "").lower() else "prefer"
-        from urllib.parse import quote_plus
-        return f"postgresql://{quote_plus(user)}:{quote_plus(password)}@{host}:{port}/{db}"
-    # Assume bare host or partial — prepend scheme
-    return f"postgresql://{raw}"
-
-
-PG_DSN = _normalize_dsn(PG_DSN)
 
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 

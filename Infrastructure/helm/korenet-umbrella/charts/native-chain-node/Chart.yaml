@@ -1,0 +1,11 @@
+apiVersion: v2
+name: native-chain-node
+description: >-
+  Shared canonical Helm chart for per-chain native blockchain clients
+  (execution/consensus/full nodes). One chart, per-chain values overlays —
+  shared core + service-specific adapters per the Option-3 fleet baseline.
+  Rendered workloads are OBSERVE-mode infrastructure; consensus signing and
+  financial authority stay disabled unless the governed gates are satisfied.
+type: application
+version: 1.0.0
+appVersion: "1.0.0"

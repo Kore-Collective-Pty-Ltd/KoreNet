@@ -100,7 +100,7 @@ class CaptureResult:
 def _persist_and_emit(
     settings: Settings, store, conf: InwardConfirmation, correlation_id: str
 ) -> CaptureResult:
-    is_new = store.upsert(conf)
+    is_new = _persist(settings, store.upsert, conf, correlation_id)
     payload = telemetry_payload(conf)
     sig = lick_sign(settings, payload)
     if sig:
@@ -114,6 +114,20 @@ def _persist_and_emit(
         payload=payload,
     )
     return CaptureResult(conf, is_new)
+
+
+def _persist(settings: Settings, operation, evidence, correlation_id: str) -> bool:
+    try:
+        return operation(evidence, correlation_id=correlation_id)
+    except Exception:
+        emit_error(
+            settings,
+            code="INWARD_PERSISTENCE_FAILED",
+            message="Evidence persistence failed; capture not acknowledged",
+            correlation_id=correlation_id,
+            category="infra",
+        )
+        raise
 
 
 def capture_message(
@@ -198,7 +212,7 @@ def capture_statement(
         raise
 
     stmt = replace(stmt, raw_payload=raw)
-    is_new = store.upsert_statement(stmt)
+    is_new = _persist(settings, store.upsert_statement, stmt, correlation_id)
     payload = telemetry_payload(stmt)
     sig = lick_sign(settings, payload)
     if sig:
@@ -253,7 +267,7 @@ def capture_system_ack(
         raise
 
     ack = replace(ack, raw_payload=raw)
-    is_new = store.upsert_system_ack(ack)
+    is_new = _persist(settings, store.upsert_system_ack, ack, correlation_id)
     payload = telemetry_payload(ack)
     sig = lick_sign(settings, payload)
     if sig:

@@ -23,8 +23,8 @@ from store import EventStore, ConcurrencyError, decode_event
 
 
 def test_production_store_requires_database(monkeypatch):
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
-    with pytest.raises(RuntimeError, match="PostgreSQL configuration is required"):
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
+    with pytest.raises(RuntimeError, match="SQL Server configuration is required"):
         EventStore()
 
 
@@ -37,40 +37,42 @@ def test_persisted_event_round_trip():
     assert Ledger.rehydrate("roundtrip", [restored]).snapshot() == ledger.snapshot()
 
 
-def test_postgres_restart_loads_persisted_stream(monkeypatch):
-    import psycopg
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://test-only")
+def test_sql_restart_loads_persisted_stream(monkeypatch):
+    import pyodbc
+    import json
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "nonsecret-test-setting")
     connection = MagicMock()
     connection.__enter__.return_value = connection
-    monkeypatch.setattr(psycopg, "connect", lambda *_: connection)
+    monkeypatch.setattr(pyodbc, "connect", lambda *args, **kwargs: connection)
     ledger = Ledger.create(aggregate_id="restart")
     event = ledger.open_account(account_id="cash", account_type="asset", holder_kore_id="test-owner",
                                 currency="USD", correlation_id="correlation")
-    connection.execute.return_value.fetchall.return_value = [(1, event.envelope())]
+    connection.execute.return_value.fetchall.return_value = [(1, json.dumps(event.envelope()))]
     restored = EventStore().load("restart")
     assert restored == [event]
     assert any("ORDER BY version" in call.args[0] for call in connection.execute.call_args_list)
 
 
 @pytest.mark.parametrize("failure", ["stale", "commit"])
-def test_postgres_failures_never_publish_memory_success(monkeypatch, failure):
-    import psycopg
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "postgresql://test-only")
+def test_sql_failures_never_publish_memory_success(monkeypatch, failure):
+    import pyodbc
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "nonsecret-test-setting")
     connection = MagicMock()
     connection.__enter__.return_value = connection
-    monkeypatch.setattr(psycopg, "connect", lambda *_: connection)
+    monkeypatch.setattr(pyodbc, "connect", lambda *args, **kwargs: connection)
     store = EventStore()
     connection.execute.reset_mock()
-    connection.execute.return_value.fetchone.side_effect = [(1 if failure == "stale" else 0,), None]
+    connection.execute.return_value.fetchone.return_value = (1, 1) if failure == "stale" else (0, 0)
     if failure == "commit":
-        connection.commit.side_effect = RuntimeError("lost commit response")
+        connection.__exit__.side_effect = RuntimeError("lost commit response")
     event = Ledger.create(aggregate_id="failure").open_account(account_id="cash", account_type="asset",
         holder_kore_id="test-owner", currency="USD", correlation_id="correlation")
     with pytest.raises(ConcurrencyError if failure == "stale" else RuntimeError):
         store.append("failure", 0, [event])
     assert store._streams == {}
     statements = [call.args[0] for call in connection.execute.call_args_list]
-    assert "pg_advisory_xact_lock" in statements[0]
+    assert "SERIALIZABLE" in statements[0]
+    assert "UPDLOCK,HOLDLOCK" in statements[1]
     if failure == "stale":
         assert not any(statement.startswith("INSERT") for statement in statements)
 

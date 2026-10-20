@@ -104,7 +104,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TransactionReference).HasMaxLength(100);
             entity.Property(e => e.TriggerEvidence).HasMaxLength(2000);
             entity.Property(e => e.EvidenceType).HasMaxLength(50);
-            entity.Property(e => e.MetadataJson).HasColumnType("jsonb");
+            entity.Property(e => e.MetadataJson).HasColumnType("nvarchar(max)");
             
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.StateTransitions)
@@ -132,7 +132,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.BankSignature).HasMaxLength(500);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128);
-            entity.Property(e => e.RawResponseJson).HasColumnType("jsonb");
+            entity.Property(e => e.RawResponseJson).HasColumnType("nvarchar(max)");
             
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.PostingAttestations)
@@ -183,15 +183,15 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TargetBankName).HasMaxLength(200).IsRequired();
             entity.Property(e => e.BundleReference).HasMaxLength(100).IsRequired();
             entity.Property(e => e.LegalFraming).HasMaxLength(5000).IsRequired();
-            entity.Property(e => e.TransactionTimelineJson).HasColumnType("jsonb");
-            entity.Property(e => e.SettlementProofJson).HasColumnType("jsonb");
-            entity.Property(e => e.BankAcknowledgementsJson).HasColumnType("jsonb");
-            entity.Property(e => e.MissingLedgerStepJson).HasColumnType("jsonb");
-            entity.Property(e => e.PostingAttestationHistoryJson).HasColumnType("jsonb");
-            entity.Property(e => e.SpendabilityTestResultsJson).HasColumnType("jsonb");
-            entity.Property(e => e.NarrativeLockHistoryJson).HasColumnType("jsonb");
-            entity.Property(e => e.PatternCorrelationJson).HasColumnType("jsonb");
-            entity.Property(e => e.CanonicalJson).HasColumnType("jsonb");
+            entity.Property(e => e.TransactionTimelineJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.SettlementProofJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.BankAcknowledgementsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.MissingLedgerStepJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.PostingAttestationHistoryJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.SpendabilityTestResultsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.NarrativeLockHistoryJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.PatternCorrelationJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.CanonicalJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.SignedPdfBase64).HasColumnType("text");
             entity.Property(e => e.PdfHash).HasMaxLength(128);
             entity.Property(e => e.SubmissionReference).HasMaxLength(100);
@@ -246,11 +246,11 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.SettlementProof).HasMaxLength(200).IsRequired();
             entity.Property(e => e.SettlementProofType).HasMaxLength(50).IsRequired();
             entity.Property(e => e.FailureReason).HasMaxLength(2000);
-            entity.Property(e => e.SuspenseLedgerDetailsJson).HasColumnType("jsonb");
-            entity.Property(e => e.NostroDetailsJson).HasColumnType("jsonb");
-            entity.Property(e => e.ClearingAccountsDetailsJson).HasColumnType("jsonb");
-            entity.Property(e => e.EvidenceCollectedJson).HasColumnType("jsonb");
-            entity.Property(e => e.DiscrepanciesJson).HasColumnType("jsonb");
+            entity.Property(e => e.SuspenseLedgerDetailsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.NostroDetailsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.ClearingAccountsDetailsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.EvidenceCollectedJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.DiscrepanciesJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.ReportPdfBase64).HasColumnType("text");
             entity.Property(e => e.ReportHash).HasMaxLength(128);
             entity.Property(e => e.InitiatedBy).HasMaxLength(200).IsRequired();
@@ -277,7 +277,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TestReferenceId).HasMaxLength(100);
             entity.Property(e => e.FailureReason).HasMaxLength(2000);
             entity.Property(e => e.FailureCode).HasMaxLength(50);
-            entity.Property(e => e.RawResponseJson).HasColumnType("jsonb");
+            entity.Property(e => e.RawResponseJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128);
             
@@ -307,8 +307,8 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.Corridor).HasMaxLength(20);
             entity.Property(e => e.AccountType).HasMaxLength(50);
             entity.Property(e => e.Currency).HasMaxLength(10);
-            entity.Property(e => e.ContributingTransactionIdsJson).HasColumnType("jsonb");
-            entity.Property(e => e.AnalysisDataJson).HasColumnType("jsonb");
+            entity.Property(e => e.ContributingTransactionIdsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.AnalysisDataJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
         });
@@ -328,9 +328,9 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.TargetBankName).HasMaxLength(200);
             entity.Property(e => e.TargetCorridor).HasMaxLength(20);
             entity.Property(e => e.ExecutiveSummary).HasMaxLength(5000).IsRequired();
-            entity.Property(e => e.PatternDetailsJson).HasColumnType("jsonb");
-            entity.Property(e => e.StatisticalAnalysisJson).HasColumnType("jsonb");
-            entity.Property(e => e.RecommendationsJson).HasColumnType("jsonb");
+            entity.Property(e => e.PatternDetailsJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.StatisticalAnalysisJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.RecommendationsJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.PdfBase64).HasColumnType("text");
             entity.Property(e => e.PdfHash).HasMaxLength(128);
             entity.Property(e => e.RegulatorAckReference).HasMaxLength(100);
@@ -355,7 +355,7 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.BreachedSla).HasMaxLength(50);
             entity.Property(e => e.ResponsibleBankCode).HasMaxLength(20);
             entity.Property(e => e.AcknowledgedBy).HasMaxLength(200);
-            entity.Property(e => e.EvidenceJson).HasColumnType("jsonb");
+            entity.Property(e => e.EvidenceJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
             entity.Property(e => e.ResolutionDescription).HasMaxLength(2000);
@@ -388,8 +388,8 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.FailureReason).HasMaxLength(2000);
             entity.Property(e => e.TargetEntity).HasMaxLength(200);
             entity.Property(e => e.TargetContactEmail).HasMaxLength(200);
-            entity.Property(e => e.ActionPayloadJson).HasColumnType("jsonb");
-            entity.Property(e => e.ActionResultJson).HasColumnType("jsonb");
+            entity.Property(e => e.ActionPayloadJson).HasColumnType("nvarchar(max)");
+            entity.Property(e => e.ActionResultJson).HasColumnType("nvarchar(max)");
             entity.Property(e => e.NotifiedOperator).HasMaxLength(200);
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();

@@ -116,7 +116,7 @@ public class KrptTrigger
     public string ActionRequired { get; set; } = string.Empty;
     
     [Required] 
-    public byte[] Signature { get; set; } = new byte[] { 0x01, 0x02, 0x03 };
+    public byte[] Signature { get; set; } = Array.Empty<byte>();
     
     public Guid SignerId { get; set; }
     

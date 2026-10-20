@@ -432,7 +432,7 @@ def create_pay_pack_pdf(payment, output_dir):
         ["RTN class (received):", "POSTING_ACCEPTED — internal fabric acceptance anchored"],
         ["RTN class (pending):", "CREDIT_EVIDENCE — MT910/camt.054/ledger awaited"],
         ["DLT anchor:", "KoreChain LOCAL_HASH_CHAIN tamper-lock (see QGM section)"],
-    ]))
+    ] + payment.get("rtn_extra", [])))
     elements.append(PageBreak())
 
     # ------------------------------------------------------------------ P8

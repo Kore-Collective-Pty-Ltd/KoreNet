@@ -100,9 +100,9 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Stage-5 shadow read: compares the Postgres-served page against the
+        /// Stage-5 shadow read: compares the SQL-served page against the
         /// migrated omegafinal.vault_pair rows sourced from public."Vaults".
-        /// Postgres remains authoritative — this only observes drift. Balance
+        /// This only observes drift. Balance
         /// differences are expected (source is live) and reported separately
         /// from structural drift (missing rows / currency mismatch).
         /// </summary>
@@ -157,7 +157,7 @@ namespace KoreNet.API.Controllers
                 // Stage B dual-serve (off unless OmegaFinal:DualServe=true): on a clean
                 // MATCH with mappable filters, omegafinal-owned columns are served
                 // from vault_pair. vault_pair has no vaultName/owner arrays — those
-                // fields stay Postgres-sourced until the target schema covers them.
+                // fields stay SQL-sourced until the target schema covers them.
                 // Stage D demote (OmegaFinal:VaultAuthoritative=true, set only by the
                 // gated demote runbook): omegafinal owns the read path outright —
                 // no MATCH precondition, currency AND balance served from vault_pair.

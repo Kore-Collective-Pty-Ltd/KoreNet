@@ -2,7 +2,6 @@ using KoreNet.Common.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Npgsql;
 using Xunit;
 
 namespace KoreNet.Persistence.SqlServer.Tests;
@@ -108,14 +107,19 @@ public sealed class KoreDbProviderTests : IDisposable
         Assert.Equal(SqlConnectionEncryptOption.Mandatory, resolved.Encrypt);
     }
 
-    [Fact]
-    public void LegacyRollbackRequiresExplicitProvider()
+    [Theory]
+    [InlineData("postgres")]
+    [InlineData("postgresql")]
+    [InlineData("npgsql")]
+    public void LegacyProviderCannotCreateApplicationPersistence(string provider)
     {
-        Environment.SetEnvironmentVariable("KORENET_DB_PROVIDER", "postgres");
-        Assert.Equal(KoreDb.Postgres, KoreDb.Provider());
-        using var connection = KoreDb.Create("Host=localhost;Database=LegacyModelOnly");
-        Assert.IsType<NpgsqlConnection>(connection);
-        Assert.Equal("NOW()", KoreDb.NowFn());
+        Environment.SetEnvironmentVariable("KORENET_DB_PROVIDER", provider);
+        Assert.Throws<InvalidOperationException>(() => KoreDb.Provider());
+        Assert.Throws<InvalidOperationException>(() => KoreDb.Create(SqlConnection, provider));
+        Assert.Throws<InvalidOperationException>(() => KoreDb.CreateDataSource(SqlConnection, provider));
+        Assert.Throws<InvalidOperationException>(() => KoreDb.NowFn(provider));
+        Assert.Throws<InvalidOperationException>(() => new DbContextOptionsBuilder().UseProvider(SqlConnection, provider));
+        Assert.Throws<InvalidOperationException>(() => new DbContextOptionsBuilder().UseKoreDb("Host=legacy;Database=legacy"));
     }
 }
 

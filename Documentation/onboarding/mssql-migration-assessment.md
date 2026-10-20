@@ -90,10 +90,10 @@ The default settings also no longer supply an empty `OnboardingSqlDb` value
 that can shadow the existing SQL environment-variable fallback. Operators still
 must supply a valid SQL connection through the approved secret references.
 
-Run the startup regression against an isolated SQL Server LocalDB database:
+Run the startup regression against a disposable Azure SQL test database (Entra token auth; az login first):
 
 ```powershell
-$env:KORENET_RUN_LOCALDB_TESTS = 'true'
+$env:KORENET_RUN_AZURE_SQL_TESTS = 'true'
 dotnet test UniversalOnboarding.Module.Tests\UniversalOnboarding.Module.Tests.csproj --filter FullyQualifiedName~CatalogueStartupTests
 ```
 
