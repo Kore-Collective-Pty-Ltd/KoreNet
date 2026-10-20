@@ -1615,7 +1615,8 @@ items:
             - command:
               - /bin/sh
               - -c
-              - curl -s -o /dev/null -m 10 http://credit-reconciler.korenet.svc.cluster.local:80/health/live
+              - curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/healthz
+                -o /dev/null
               env:
               - name: LICK__HmacKey
                 valueFrom:
@@ -1923,7 +1924,8 @@ items:
             - command:
               - /bin/sh
               - -c
-              - curl -s -o /dev/null -m 10 http://credit-settlement.korenet.svc.cluster.local:80/health
+              - curl -sf http://credit-settlement.korenet.svc.cluster.local:80/healthz
+                -o /dev/null
               image: curlimages/curl:8.11.0
               imagePullPolicy: IfNotPresent
               name: credit-settlement
