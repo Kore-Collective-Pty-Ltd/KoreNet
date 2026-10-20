@@ -51,6 +51,7 @@ import os
 import sys
 import uuid
 from datetime import datetime, timezone
+from decimal import Decimal
 from pathlib import Path
 from typing import Any, Dict, Optional
 from urllib.error import HTTPError, URLError
@@ -65,8 +66,8 @@ CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 SPEC_PATH = "config/runbooks/rb-emp001-january-payroll-stdbank-treasury-001.yaml"
 
 EMP001_EMPLOYEE_ID = "EMP-001"
-FUNDING_SOURCE_ACCOUNT = "05100727463"       # Standard Bank Sovereign Treasury
-DESTINATION_ACCOUNT = "10277185279"          # EMP-001 signature account
+FUNDING_SOURCE_ACCOUNT = "05100727463"  # Standard Bank Sovereign Treasury
+DESTINATION_ACCOUNT = "10277185279"  # EMP-001 signature account
 CURRENCY = "ZAR"
 DEFAULT_SOURCE_VAULT = "KORENET-MASTER-SETTLEMENT-VAULT"
 DEFAULT_RECIPIENT_CODE = "SA-SBZA-10277185279"
@@ -87,20 +88,55 @@ STATUS_POLL_INTERVAL_SECONDS = 12
 # outbound payload is signed once per variant so the audit trail is verifiable
 # under any fleet verifier regardless of which variant set it knows.
 LICK_VARIANTS = [
-    "any", "standard", "uv", "sovereign", "omega", "omega-ultra",
-    "omega-ultra-sovereign-universal", "omega-celestial-sovereign-quantum",
-    "omega-ultra-prime-infinity+++", "omnivision", "omni-view",
-    "primeval-grandmaster", "genesis", "celestial-sovereign-quantum",
-    "totallity-imax-global-audit-korenation-koreiso", "transcendental",
-    "passport", "symbolic", "world", "expert", "military", "novision",
-    "world-expert", "quest", "korehq", "onekore", "omniversal",
-    "enterprise", "imax", "coinematic", "4k", "celestial", "omegaomega",
-    "primeinfinity+++", "advanced", "omegafinal", "omegafull", "apex-elite",
-    "master-quantum-sovereign-global-audit", "universal", "omega777",
-    "korechain", "koreiso", "escrow-smart-contract",
+    "any",
+    "standard",
+    "uv",
+    "sovereign",
+    "omega",
+    "omega-ultra",
+    "omega-ultra-sovereign-universal",
+    "omega-celestial-sovereign-quantum",
+    "omega-ultra-prime-infinity+++",
+    "omnivision",
+    "omni-view",
+    "primeval-grandmaster",
+    "genesis",
+    "celestial-sovereign-quantum",
+    "totallity-imax-global-audit-korenation-koreiso",
+    "transcendental",
+    "passport",
+    "symbolic",
+    "world",
+    "expert",
+    "military",
+    "novision",
+    "world-expert",
+    "quest",
+    "korehq",
+    "onekore",
+    "omniversal",
+    "enterprise",
+    "imax",
+    "coinematic",
+    "4k",
+    "celestial",
+    "omegaomega",
+    "primeinfinity+++",
+    "advanced",
+    "omegafinal",
+    "omegafull",
+    "apex-elite",
+    "master-quantum-sovereign-global-audit",
+    "universal",
+    "omega777",
+    "korechain",
+    "koreiso",
+    "escrow-smart-contract",
 ]
 
-LICK_HMAC_KEY = os.environ.get("LICK__HmacKey", os.environ.get("KORE_LICK_HMAC_KEY", ""))
+LICK_HMAC_KEY = os.environ.get(
+    "LICK__HmacKey", os.environ.get("KORE_LICK_HMAC_KEY", "")
+)
 
 
 def _lick_sign(payload: bytes, variant: str) -> str:
@@ -109,11 +145,15 @@ def _lick_sign(payload: bytes, variant: str) -> str:
     import hmac as hmac_mod
 
     message = f"{variant}:{payload.decode('utf-8')}".encode("utf-8")
-    return hmac_mod.new(LICK_HMAC_KEY.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    return hmac_mod.new(
+        LICK_HMAC_KEY.encode("utf-8"), message, hashlib.sha256
+    ).hexdigest()
 
 
 def lick_sign_all_variants(payload: Dict[str, Any]) -> Dict[str, str]:
-    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode(
+        "utf-8"
+    )
     return {variant: _lick_sign(canonical, variant) for variant in LICK_VARIANTS}
 
 
@@ -137,7 +177,9 @@ def gate_pnr_preflight() -> None:
         raise RunbookGateError("PNR_PREFLIGHT_URL not configured - fail-CLOSED")
 
     headers: Dict[str, str] = {}
-    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get("SENTINEL_BEARER", "")
+    token = os.environ.get("PNR_PREFLIGHT_TOKEN", "") or os.environ.get(
+        "SENTINEL_BEARER", ""
+    )
     if token:
         headers["Authorization"] = f"Bearer {token}"
 
@@ -164,7 +206,12 @@ def gate_pnr_preflight() -> None:
 
 
 def _jwt_token() -> Optional[str]:
-    for name in ("SENTINEL_BEARER", "KORENET_PROD_TOKEN", "KORENET_JWT_TOKEN", "JWT_BEARER"):
+    for name in (
+        "SENTINEL_BEARER",
+        "KORENET_PROD_TOKEN",
+        "KORENET_JWT_TOKEN",
+        "JWT_BEARER",
+    ):
         raw = os.environ.get(name, "").strip()
         if raw:
             return raw.removeprefix("Bearer ").strip()
@@ -202,7 +249,11 @@ def _http_json(
                 payload = json.loads(raw)
             except Exception:
                 payload = {"raw": raw[:500]}
-            return {"status_code": resp.status, "ok": 200 <= resp.status < 300, "body": payload}
+            return {
+                "status_code": resp.status,
+                "ok": 200 <= resp.status < 300,
+                "body": payload,
+            }
     except HTTPError as exc:
         raw = exc.read().decode("utf-8", "replace") if exc.fp else ""
         try:
@@ -251,10 +302,13 @@ def _independent_bank_confirmation() -> tuple[bool, str]:
     if not os.path.exists(path):
         return False, f"Evidence path does not exist: {path}"
     digest = hashlib.sha256(Path(path).read_bytes()).hexdigest()
-    return True, f"Independent bank confirmation evidence present: {path} (sha256={digest})"
+    return (
+        True,
+        f"Independent bank confirmation evidence present: {path} (sha256={digest})",
+    )
 
 
-def _check_source_funds(token: str, vault_id: str, required: float) -> Dict[str, Any]:
+def _check_source_funds(token: str, vault_id: str, required: Decimal) -> Dict[str, Any]:
     """Source treasury funds availability from the vault balance endpoint.
     An unreadable balance is NOT availability — it fails closed."""
     result = _http_json("GET", f"/api/vault/{vault_id}/balance", None, token)
@@ -266,7 +320,10 @@ def _check_source_funds(token: str, vault_id: str, required: float) -> Dict[str,
         }
     balance = result["body"].get("balance")
     if not isinstance(balance, (int, float)):
-        return {"available": False, "detail": f"Vault balance payload lacks a numeric balance: {json.dumps(result['body'])[:300]}"}
+        return {
+            "available": False,
+            "detail": f"Vault balance payload lacks a numeric balance: {json.dumps(result['body'])[:300]}",
+        }
     return {
         "available": balance >= required,
         "balance": balance,
@@ -279,7 +336,7 @@ def build_bank_transfer_payload(
     *,
     from_vault_id: str,
     recipient_code: str,
-    amount: float,
+    amount: Decimal,
     uetr: str,
     kore_id: str,
     correlation_id: str,
@@ -291,7 +348,7 @@ def build_bank_transfer_payload(
         "approvalRequestId": approval_request_id,
         "fromVaultId": from_vault_id,
         "toRecipientCode": recipient_code,
-        "amount": amount,
+        "amount": float(amount),
         "currency": CURRENCY,
         "transferType": TRANSFER_TYPE,
         "destination": {
@@ -336,14 +393,23 @@ def parse_parameters(raw: str) -> Dict[str, Any]:
 def _require_params(params: Dict[str, Any]) -> None:
     missing = [
         key
-        for key in ("approvalTicket", "koreId", "uetr", "amount", "currency", "payPeriod")
+        for key in (
+            "approvalTicket",
+            "koreId",
+            "uetr",
+            "amount",
+            "currency",
+            "payPeriod",
+        )
         if params.get(key) in (None, "")
     ]
     if missing:
         raise RunbookGateError(f"Missing required parameters: {', '.join(missing)}")
     if str(params["currency"]).upper() != CURRENCY:
-        raise RunbookGateError(f"currency must be {CURRENCY}; got {params['currency']!r}")
-    amount = float(params["amount"])
+        raise RunbookGateError(
+            f"currency must be {CURRENCY}; got {params['currency']!r}"
+        )
+    amount = Decimal(str(params["amount"]))
     if amount <= 0:
         raise RunbookGateError(f"amount must be positive; got {amount}")
 
@@ -352,7 +418,8 @@ def _emit_honest_reconciliation() -> Optional[str]:
     """Best-effort regeneration of the honest reconciliation artifact."""
     try:
         spec = importlib.util.spec_from_file_location(
-            "emp001_recon", REPO_ROOT / "Scripts" / "generate_emp001_honest_reconciliation.py"
+            "emp001_recon",
+            REPO_ROOT / "Scripts" / "generate_emp001_honest_reconciliation.py",
         )
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)  # type: ignore[union-attr]
@@ -370,12 +437,16 @@ def _emit_honest_reconciliation() -> Optional[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=RUNBOOK_ID)
-    parser.add_argument("--correlation-id", default=os.environ.get("KORENET_CORRELATION_ID"))
+    parser.add_argument(
+        "--correlation-id", default=os.environ.get("KORENET_CORRELATION_ID")
+    )
     parser.add_argument(
         "--confirmation-phrase",
         default=os.environ.get("KORENET_CONFIRMATION_PHRASE"),
     )
-    parser.add_argument("--execute", action="store_true", help="Live bank-dispatch submission")
+    parser.add_argument(
+        "--execute", action="store_true", help="Live bank-dispatch submission"
+    )
     args = parser.parse_args()
 
     params = parse_parameters(os.environ.get("KORENET_RUNBOOK_PARAMETERS", "{}"))
@@ -404,16 +475,22 @@ def main() -> int:
     gate_pnr_preflight()
 
     _require_params(params)
-    amount = float(params["amount"])
-    paye_amount = float(params["payeAmount"]) if params.get("payeAmount") else None
+    amount = Decimal(str(params["amount"]))
+    paye_amount = (
+        Decimal(str(params["payeAmount"])) if params.get("payeAmount") else None
+    )
     if paye_amount is not None and not params.get("payeApprovalTicket"):
-        raise RunbookGateError("payeAmount requires a separate payeApprovalTicket approvalRequestId")
+        raise RunbookGateError(
+            "payeAmount requires a separate payeApprovalTicket approvalRequestId"
+        )
     from_vault_id = str(params.get("fromVaultId") or DEFAULT_SOURCE_VAULT)
     recipient_code = str(params.get("recipientCode") or DEFAULT_RECIPIENT_CODE)
     kore_id = str(params["koreId"])
     uetr = str(params["uetr"])
     pay_period = str(params["payPeriod"])
-    print(f"  OK required parameters (amount={amount:,.2f} {CURRENCY}, payPeriod={pay_period})")
+    print(
+        f"  OK required parameters (amount={amount:,.2f} {CURRENCY}, payPeriod={pay_period})"
+    )
 
     token = _jwt_token()
     if not dry_run and not token:
@@ -430,7 +507,7 @@ def main() -> int:
 
     funds: Dict[str, Any] = {"available": False, "detail": "not evaluated (no token)"}
     if token:
-        required = amount + (paye_amount or 0.0)
+        required = amount + (paye_amount or Decimal("0"))
         funds = _check_source_funds(token, from_vault_id, required)
         print(f"  funds: {funds['detail']}")
     if not dry_run and not funds["available"]:
@@ -447,8 +524,8 @@ def main() -> int:
         "fundingSourceAccount": FUNDING_SOURCE_ACCOUNT,
         "recipientCode": recipient_code,
         "destinationAccount": DESTINATION_ACCOUNT,
-        "netPayAmount": amount,
-        "payeAmount": paye_amount,
+        "netPayAmount": float(amount),
+        "payeAmount": float(paye_amount) if paye_amount is not None else None,
         "currency": CURRENCY,
         "preflight": {
             "confirmationPhrase": True,
@@ -464,7 +541,9 @@ def main() -> int:
     print(f"  plan: {plan_path}")
 
     if dry_run:
-        print("DRY-RUN complete — no treasury transfer submitted, no visibility changed")
+        print(
+            "DRY-RUN complete — no treasury transfer submitted, no visibility changed"
+        )
         return 0
 
     # ------------------------------------------------------------------
@@ -490,7 +569,9 @@ def main() -> int:
         token or "",
         {"Idempotency-Key": uetr},
     )
-    receipts.append({"leg": "net_pay_transfer", "request": net_payload, "result": net_result})
+    receipts.append(
+        {"leg": "net_pay_transfer", "request": net_payload, "result": net_result}
+    )
     receipt_path = write_evidence("treasury_transfer_receipt", {"receipts": receipts})
     print(f"  receipt: {receipt_path}")
     if not net_result["ok"]:
@@ -520,7 +601,9 @@ def main() -> int:
             token or "",
             {"Idempotency-Key": paye_uetr},
         )
-        receipts.append({"leg": "statutory_paye", "request": paye_payload, "result": paye_result})
+        receipts.append(
+            {"leg": "statutory_paye", "request": paye_payload, "result": paye_result}
+        )
         write_evidence("statutory_payment_receipt", {"receipts": receipts})
         if not paye_result["ok"]:
             # Net pay already submitted — record the partial outcome truthfully,
@@ -545,7 +628,9 @@ def main() -> int:
                 None,
                 token or "",
             )
-            statuses.append(status["body"] if status["ok"] else {"http": status["status_code"]})
+            statuses.append(
+                status["body"] if status["ok"] else {"http": status["status_code"]}
+            )
             if status["ok"] and str(status["body"].get("status", "")).upper() in (
                 "SETTLED",
                 "BANK_CREDIT_CONFIRMED",
@@ -553,7 +638,9 @@ def main() -> int:
             ):
                 break
             time.sleep(STATUS_POLL_INTERVAL_SECONDS)
-    write_evidence("transfer_status_poll", {"transferId": net_transfer_id, "statuses": statuses})
+    write_evidence(
+        "transfer_status_poll", {"transferId": net_transfer_id, "statuses": statuses}
+    )
 
     bank_ok, bank_msg = _independent_bank_confirmation()
     print(f"  bank confirmation: {bank_msg}")
@@ -597,8 +684,10 @@ def main() -> int:
     }
     summary_path = write_evidence("payroll_finality_sitrep", summary)
     print(f"  sitrep: {summary_path}")
-    print("EXECUTE complete — money submitted via governed bank dispatch; "
-          "finality awaits independent Standard Bank credit evidence")
+    print(
+        "EXECUTE complete — money submitted via governed bank dispatch; "
+        "finality awaits independent Standard Bank credit evidence"
+    )
     return 0
 
 

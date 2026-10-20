@@ -344,7 +344,9 @@ def test_executor_registration_docker_staging_and_spec_are_bound() -> None:
     assert config["implementation"]["scriptPath"] == "Scripts/rb_deploy_001.py"
     relay_url = "https://mcp-eventbus.korenet.cloud/error-relay/readyz"
     assert "name: ENTRA_JWT_AUDIENCE" in eventbus_deployment
-    assert 'value: "api://korenet-fleet"' in eventbus_deployment
+    # Tokens scoped api://korenet-fleet/.default carry aud=<client id>, not the
+    # identifier URI — see deploy/k8s/mcp-eventbus/README.md.
+    assert 'value: "df2d2a45-9a91-46f1-aafc-278624be936c"' in eventbus_deployment
     assert relay_url in executor_deployment
     assert "name: KORENET_APIM_ERROR_RELAY_AUDIENCE" in executor_deployment
     assert 'value: "api://korenet-fleet/.default"' in executor_deployment

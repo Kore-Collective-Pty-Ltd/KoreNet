@@ -1,7 +1,6 @@
 # operations drift baseline — accepted pre-existing findings.
 # This file may only SHRINK. A new key fails CI; a key here that no
 # longer matches also fails, so the list cannot silently rot.
-
 MASKED_BUILD_STEP|.github/workflows/benjii-prime-release.yml|pytest#0
 MASKED_BUILD_STEP|.github/workflows/build-and-push.yml|docker#0
 MASKED_BUILD_STEP|.github/workflows/build-new-structure.yml|dotnet#0
