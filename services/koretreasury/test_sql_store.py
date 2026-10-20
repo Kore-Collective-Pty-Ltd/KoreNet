@@ -29,6 +29,16 @@ def test_failed_sql_initialization_never_becomes_a_memory_store(monkeypatch):
         EventStore()
 
 
+def test_odbc_dsn_adapts_sqlclient_connection_string():
+    from store import odbc_dsn
+
+    dsn = odbc_dsn("Server=tcp:offline,1433;Database=fixture;"
+                   "Authentication=Active Directory Service Principal;User Id=app;Password=x;")
+    assert dsn.startswith("Driver={ODBC Driver 18 for SQL Server};Server=tcp:offline,1433;")
+    assert "Authentication=ActiveDirectoryServicePrincipal;" in dsn
+    assert odbc_dsn("Driver={X};Server=s").count("Driver=") == 1
+
+
 def test_cross_stream_append_is_rejected():
     account, event = CashAccount.open(name="Test", currency="USD", correlation_id="test")
     store = EventStore()

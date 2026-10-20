@@ -10,7 +10,9 @@
 #>
 
 [CmdletBinding()]
-param()
+param(
+    [switch]$SkipServerStartup
+)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = "Continue"
@@ -38,11 +40,13 @@ function Write-SupervisorLog {
     Add-Content -Path $supervisorLog -Value $entry -Encoding UTF8
 }
 
-try {
-    & $startScript
-}
-catch {
-    Write-SupervisorLog -Level "HIGH" -Message "Initial MCP startup failed: $($_.Exception.Message)"
+if (-not $SkipServerStartup) {
+    try {
+        & $startScript
+    }
+    catch {
+        Write-SupervisorLog -Level "HIGH" -Message "Initial MCP startup failed: $($_.Exception.Message)"
+    }
 }
 
 while ($true) {

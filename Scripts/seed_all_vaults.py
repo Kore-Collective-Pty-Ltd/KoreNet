@@ -192,6 +192,13 @@ def _load_external_vault_defs(seen_ids):
                             .replace(" ", "-"),
                             "seed_balance_row": entry.get("seedVaultBalanceRow") is True
                             or entry.get("seed_balance_row") is True,
+                            # Optional declared topology state — when absent the
+                            # UPDATE must leave IsLocked / compliance level as-is.
+                            "is_locked": entry.get("is_locked")
+                            if "is_locked" in entry
+                            else entry.get("locked"),
+                            "compliance_level": entry.get("compliance_level")
+                            or entry.get("regulatory_compliance_level"),
                         }
                     )
                 # Shape B: pairings:/allocations: [{vaultId, currency, amount, bank}]
@@ -1379,10 +1386,14 @@ def seed_vaults():
     for v in all_vaults:
         # ── EF Core table (EF Core table) ───────────────────
         try:
+            is_locked = v.get("is_locked")
+            compliance = v.get("compliance_level")
             cur.execute(
                 """
                 UPDATE fabric.Vaults SET
-                    VaultName = ?, Balance = ?, Currency = ?, LastModified = ?
+                    VaultName = ?, Balance = ?, Currency = ?, LastModified = ?,
+                    IsLocked = COALESCE(?, IsLocked),
+                    RegulatoryComplianceLevel = COALESCE(?, RegulatoryComplianceLevel)
                 WHERE Id = ?;
                 IF @@ROWCOUNT = 0
                 INSERT INTO fabric.Vaults (Id, VaultName, Currency, Balance,
@@ -1394,7 +1405,7 @@ def seed_vaults():
                     Custodian, CreatedAt, LastModified,
                     OwnershipTier, OwnershipEvidenceRef,
                     SecondaryCustodians, JointOwners)
-                VALUES (?, ?, ?, ?, ?, 0, ?, 0, 0, 'TIER_A', 3,
+                VALUES (?, ?, ?, ?, ?, ?, ?, 0, 0, ?, 3,
                     ?, ?, ?, 1, 1, 1, 0,
                     'KoreNet Custody', ?, ?,
                     0, '', '[]', '[]')
@@ -1404,13 +1415,17 @@ def seed_vaults():
                     v["balance"],
                     v["currency"],
                     now,
+                    is_locked,
+                    compliance,
                     v["id"],
                     v["id"],
                     v["name"],
                     v["currency"],
                     v["balance"],
                     v["type"],
+                    0 if is_locked is None else (1 if is_locked else 0),
                     v["owner"],
+                    compliance or "TIER_A",
                     v["balance"] * 0.1,  # daily limit 10%
                     v["balance"] * 0.5,  # weekly limit 50%
                     v["balance"] * 0.04,  # per-tx limit 4%
@@ -1472,7 +1487,7 @@ def seed_vaults():
                 cur.execute(
                     """
                     UPDATE fabric.VaultBalances SET
-                        AvailableBalance = ?, UpdatedAt = ?
+                        Currency = ?, AvailableBalance = ?, UpdatedAt = ?
                     WHERE VaultId = ?;
                     IF @@ROWCOUNT = 0
                     INSERT INTO fabric.VaultBalances (VaultId, Currency,
@@ -1480,6 +1495,7 @@ def seed_vaults():
                     VALUES (?, ?, ?, 0, ?)
                 """,
                     (
+                        v["currency"],
                         v["balance"],
                         now,
                         v["id"],
