@@ -366,7 +366,7 @@ jobs:
           kubectl create secret generic korenet-secrets \
             --namespace korenet \
             --from-literal=jwt-secret="${{ secrets.JWT_SECRET }}" \
-            --from-literal=postgres-connection-string="${{ secrets.POSTGRES_CONNECTION_STRING }}" \
+            --from-literal=sql-connection-string="${{ secrets.SQL_CONNECTION_STRING }}" \
             --from-literal=redis-password="${{ secrets.REDIS_PASSWORD }}" \
             --from-literal=rabbitmq-password="${{ secrets.RABBITMQ_PASSWORD }}" \
             --from-literal=paylockx-api-key="${{ secrets.PAYLOCKX_API_KEY }}" \

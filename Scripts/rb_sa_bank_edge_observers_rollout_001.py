@@ -9,6 +9,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from base64 import b64decode
 from datetime import datetime, timezone
 from ipaddress import IPv4Address
@@ -33,6 +34,8 @@ RELEASE = "korenet-edge"
 DEPLOYMENT = "korenet-edge"
 BANK_SERVER_DEPLOYMENT = "korenet-edge-bank-server"
 GATEWAY_DEPLOYMENT = "korenet-edge-gateway"
+VERIFY_BUDGET_SECONDS = 420
+VERIFY_POLL_SECONDS = 15
 IMAGE_RE = re.compile(r"^korenetsacr\.azurecr\.io/korenet-edge@sha256:[a-f0-9]{64}$")
 BANK_SERVER_IMAGE_RE = re.compile(
     r"^korenetsacr\.azurecr\.io/mcp/bank@sha256:[a-f0-9]{64}$"
@@ -689,19 +692,44 @@ def verify_workload(
         )
 
     if readiness_path:
-        health_result = run(
+        selector = ",".join(
+            f"{key}={value}"
+            for key, value in sorted(
+                deployment["spec"]["selector"]["matchLabels"].items()
+            )
+        )
+        pods_result = run(
             kubectl_arguments(
                 kubeconfig,
                 "get",
-                "--raw",
-                f"/api/v1/namespaces/{namespace}/services/http:{service_name}:{service_port}/proxy{readiness_path}",
+                "pods",
+                "-n",
+                namespace,
+                "-l",
+                selector,
+                "-o",
+                "json",
             ),
             timeout=30,
         )
-        if health_result.returncode != 0:
+        if pods_result.returncode != 0:
             raise RuntimeError(
-                f"{namespace}/{service_name} readiness proxy failed: "
-                f"{health_result.stderr[-1000:]}"
+                f"{namespace} pod listing failed: {pods_result.stderr[-1000:]}"
+            )
+        pods = json.loads(pods_result.stdout)
+        ready_pods = [
+            pod
+            for pod in pods.get("items", [])
+            if any(
+                c.get("type") == "Ready" and c.get("status") == "True"
+                for c in pod.get("status", {}).get("conditions", [])
+            )
+        ]
+        if len(ready_pods) < desired:
+            raise RuntimeError(
+                f"{namespace}/{deployment_name} readiness probe "
+                f"({readiness_path}) not passing: "
+                f"{len(ready_pods)}/{desired} pods Ready"
             )
     return {
         "deployment": deployment_name,
@@ -924,16 +952,24 @@ def main() -> int:
                         f"{bank} Helm rollout failed: {result.stderr[-3000:]}"
                     )
                 updated.append((namespace, previous_revision))
-                evidence.append(
-                    verify_bank(
-                        kubeconfig,
-                        bank,
-                        namespace,
-                        image,
-                        bank_server_image,
-                        gateway_image,
-                    )
-                )
+                verify_deadline = time.monotonic() + VERIFY_BUDGET_SECONDS
+                while True:
+                    try:
+                        evidence.append(
+                            verify_bank(
+                                kubeconfig,
+                                bank,
+                                namespace,
+                                image,
+                                bank_server_image,
+                                gateway_image,
+                            )
+                        )
+                        break
+                    except RuntimeError:
+                        if time.monotonic() >= verify_deadline:
+                            raise
+                        time.sleep(VERIFY_POLL_SECONDS)
             dns_token = get_azure_management_token()
             for item in evidence:
                 bank = str(item["bank"])

@@ -9,6 +9,7 @@ metadata:
     region: za
 spec:
   schedule: "*/15 * * * *"  # Every 15 minutes
+  suspend: true  # ARM != LAUNCH: unsuspend to go live
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 3
   failedJobsHistoryLimit: 5
@@ -29,16 +30,50 @@ spec:
             - name: acr-credentials
           containers:
             - name: stuck-retry
-              image: korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.0
+              image: korenetsacr.azurecr.io/kore-ops/stuck-retry:1.0.4
               imagePullPolicy: IfNotPresent
               env:
                 - name: API_GATEWAY
-                  value: "https://sentinelapi.korenet.cloud/v1"
-                - name: API_TOKEN
+                  value: "http://korenet-akskoreneet-nostro-management.korenet.svc.cluster.local"
+                - name: KORENET_JWT_SECRET
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: jwt-secret
+                - name: SENDER_BIC
+                  value: "KORENETZAXXX"
+                - name: SETTLEMENT_RAIL
+                  value: "SWIFT"
+                - name: NOSTRO_COUNTRY
+                  value: "ZA"
+                - name: STATUS_FILTER_MODE
+                  value: "endpoint"
+                - name: LICK_HMAC_KEY
                   valueFrom:
                     secretKeyRef:
                       name: nostro-secrets
-                      key: nostro-api-token
+                      key: lick-hmac-key
+                - name: SERVICEBUS_CONNECTION_STRING
+                  valueFrom:
+                    secretKeyRef:
+                      name: korenet-secrets
+                      key: azure-servicebus-connection-string
+                - name: TEAMS_WEBHOOK_URL
+                  valueFrom:
+                    secretKeyRef:
+                      name: nostro-secrets
+                      key: teams-webhook-url
+                - name: EVENTBUS_TOPIC
+                  value: "korenet-events"
+                - name: COMPONENT_NAME
+                  value: "nostro-stuck-retry"
+                - name: EXECUTION_MODE
+                  value: "armed"
+                - name: ARM_ENVELOPE
+                  valueFrom:
+                    secretKeyRef:
+                      name: nostro-secrets
+                      key: arm-envelope
                 - name: MAX_RETRIES
                   value: "5"
                 - name: BATCH_SIZE

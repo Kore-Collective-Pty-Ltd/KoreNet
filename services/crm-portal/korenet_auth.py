@@ -16,7 +16,11 @@ Authentication layers (checked in priority order):
 
 Configuration (environment variables):
   AZURE_TENANT_ID             AAD tenant for M365 OAuth
-  AZURE_CLIENT_ID             App registration client ID
+  AZURE_CLIENT_ID             App registration client ID. Ignored for sign-in
+                              when AZURE_FEDERATED_TOKEN_FILE is also set,
+                              because the AKS Workload Identity webhook
+                              injects a managed identity into that name.
+                              Use M365_CLIENT_ID on Workload Identity pods.
   AZURE_CLIENT_SECRET         App registration client secret
   KORENET_JWT_SECRET          HS256 secret for KoreNet-issued JWTs
   KORENET_SERVICE_SECRET      Pre-shared key for service-to-service calls
@@ -45,11 +49,11 @@ Configuration (environment variables):
 from __future__ import annotations
 
 import base64
+import glob
 import hashlib
 import hmac
 import json
 import logging
-import glob
 import os
 import re
 import secrets
@@ -147,6 +151,76 @@ def _load_oauth_flow(state: str) -> Optional[Dict[str, Any]]:
         return None
 
 
+# ── Server-side login-ticket store (first-party session finalize) ────────────
+# The session cookie set on the /auth/callback response is silently dropped by
+# browsers that purge cookies set during a cross-site OAuth redirect ("bounce
+# tracking"/third-party-cookie protection) — the callback succeeds server-side
+# but the browser never keeps the cookie, so the next request bounces back to
+# /auth/login. To make login independent of that, /auth/callback stashes the
+# verified identity server-side under a single-use, short-lived ticket and hands
+# the browser a FIRST-PARTY interstitial that navigates to /auth/finalize. That
+# finalize request is same-site, so the session cookie it sets is kept.
+_LOGIN_TICKET_DIR = os.path.join(tempfile.gettempdir(), "korenet_login_tickets")
+_LOGIN_TICKET_TTL = 120  # seconds — the handoff is immediate
+
+_FINALIZE_HTML = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="same-origin">
+<meta http-equiv="refresh" content="0; url={{ finalize_url }}">
+<title>Completing sign-in...</title>
+<script>window.location.replace({{ finalize_url|tojson }});</script>
+<style>body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0b1020;color:#cbd5e1;display:flex;min-height:100vh;align-items:center;justify-content:center;margin:0}.c{text-align:center}a{color:#60a5fa;text-decoration:none}</style>
+</head><body><div class="c"><p>Completing sign-in...</p>
+<p><a href="{{ finalize_url }}">Continue &rarr;</a></p></div></body></html>"""
+
+
+def _store_login_ticket(ticket: str, identity: Dict[str, Any]) -> None:
+    key = _safe_state_key(ticket)
+    if not key:
+        return
+    try:
+        os.makedirs(_LOGIN_TICKET_DIR, exist_ok=True)
+        cutoff = time.time() - _LOGIN_TICKET_TTL
+        for stale in glob.glob(os.path.join(_LOGIN_TICKET_DIR, "*.json")):
+            try:
+                if os.path.getmtime(stale) < cutoff:
+                    os.remove(stale)
+            except OSError:
+                pass
+        path = os.path.join(_LOGIN_TICKET_DIR, key + ".json")
+        with open(path, "w", encoding="utf-8") as fh:
+            json.dump(identity, fh)
+        try:
+            os.chmod(path, 0o600)
+        except OSError:
+            pass
+    except Exception:  # noqa: BLE001
+        log.warning("could not persist login ticket server-side")
+
+
+def _load_login_ticket(ticket: str) -> Optional[Dict[str, Any]]:
+    key = _safe_state_key(ticket)
+    if not key:
+        return None
+    path = os.path.join(_LOGIN_TICKET_DIR, key + ".json")
+    try:
+        if not os.path.exists(path):
+            return None
+        if os.path.getmtime(path) < time.time() - _LOGIN_TICKET_TTL:
+            os.remove(path)
+            return None
+        with open(path, "r", encoding="utf-8") as fh:
+            identity = json.load(fh)
+        try:
+            os.remove(path)  # single use
+        except OSError:
+            pass
+        return identity
+    except Exception:  # noqa: BLE001
+        return None
+
+
 _PUBLIC_METHODS = {"OPTIONS"}
 _SUPERADMIN_ROLES = ["admin", "superadmin", "portal_admin"]
 # Granted to any signed-in M365 / @korenet.cloud user: portal access only,
@@ -164,6 +238,7 @@ def _superadmin_emails_from_env() -> set[str]:
         os.environ.get("AUTH_SUPERADMIN_EMAILS", "")
     ) | _parse_email_set(os.environ.get("AUTH_SUPERADMIN_EXTRA_EMAILS", ""))
 
+
 def _grant_superadmin_roles(email: str, roles: list, *, m365: bool = False) -> list:
     em = (email or "").lower().strip()
     if em and em in _superadmin_emails_from_env():
@@ -179,6 +254,39 @@ def _env_first(*names: str) -> str:
         if value:
             return value
     return ""
+
+
+def _workload_identity_active() -> bool:
+    """True when the AKS Workload Identity webhook has mutated this pod.
+
+    The webhook sets AZURE_CLIENT_ID (alongside AZURE_FEDERATED_TOKEN_FILE) on
+    every pod whose ServiceAccount carries the
+    ``azure.workload.identity/client-id`` annotation. That value is a managed
+    identity: it has a service principal but no app registration, so it has no
+    redirect URIs and cannot complete an interactive authorization-code flow.
+    Using it as the sign-in client yields AADSTS650051.
+    """
+    return bool(os.environ.get("AZURE_FEDERATED_TOKEN_FILE", "").strip())
+
+
+def _signin_client_id() -> str:
+    """Resolve the client ID for the interactive M365 authorization-code flow.
+
+    AZURE_CLIENT_ID normally wins. Under Workload Identity it is demoted to last
+    place because the webhook may have overwritten it with a managed identity;
+    an explicitly configured sign-in client is preferred. It is demoted rather
+    than discarded so a pod that deliberately sets AZURE_CLIENT_ID to a real app
+    registration keeps working.
+    """
+    explicit = (
+        "AzureAd__ClientId",
+        "MicrosoftGraph__ClientId",
+        "GRAPH_CLIENT_ID",
+        "M365_CLIENT_ID",
+    )
+    if _workload_identity_active():
+        return _env_first(*explicit, "AZURE_CLIENT_ID")
+    return _env_first("AZURE_CLIENT_ID", *explicit)
 
 
 def _truthy(value: str) -> bool:
@@ -534,13 +642,7 @@ def register_auth(
         "GRAPH_TENANT_ID",
         "M365_TENANT_ID",
     )
-    client_id = _env_first(
-        "AZURE_CLIENT_ID",
-        "AzureAd__ClientId",
-        "MicrosoftGraph__ClientId",
-        "GRAPH_CLIENT_ID",
-        "M365_CLIENT_ID",
-    )
+    client_id = _signin_client_id()
     client_secret = _env_first(
         "AZURE_CLIENT_SECRET",
         "AzureAd__ClientSecret",
@@ -548,6 +650,55 @@ def register_auth(
         "GRAPH_CLIENT_SECRET",
         "M365_CLIENT_SECRET",
     )
+    for client_name, secret_name in (
+        ("M365_CLIENT_ID", "M365_CLIENT_SECRET"),
+        ("MicrosoftGraph__ClientId", "MicrosoftGraph__ClientSecret"),
+        ("GRAPH_CLIENT_ID", "GRAPH_CLIENT_SECRET"),
+        ("AzureAd__ClientId", "AzureAd__ClientSecret"),
+    ):
+        if _env_first(client_name) == client_id and _env_first(secret_name):
+            client_secret = _env_first(secret_name)
+            break
+    store_factory = app.config.get("KORENET_OAUTH_STORE_FACTORY")
+    oauth_store = (
+        store_factory(tenant_id, client_id)
+        if store_factory and tenant_id and client_id
+        else None
+    )
+    auth_observer = None
+
+    def auth_storage_failure(operation):
+        correlation_id = request.headers.get("X-Correlation-ID") or secrets.token_hex(
+            16
+        )
+        context = {
+            "correlationId": correlation_id,
+            "severity": "HIGH",
+            "source": "crm-portal",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+        }
+        if auth_observer is not None:
+            # severity/message/operation are positional in _entry() and must not
+            # travel through **ctx or the call raises TypeError and masks the
+            # original storage failure.
+            obs_context = {k: v for k, v in context.items() if k != "severity"}
+            auth_observer.logger.error(
+                "OAuth SQL storage unavailable",
+                operation=operation,
+                category="infrastructure",
+                **obs_context,
+            )
+        else:
+            log.error(
+                json.dumps(
+                    {
+                        "eventType": "crm.oauth.storage.failed",
+                        "operation": operation,
+                        **context,
+                    }
+                )
+            )
+
     jwt_secret = os.environ.get("KORENET_JWT_SECRET", "")
     service_key = os.environ.get("KORENET_SERVICE_SECRET", "")
     allow_all_m365_users = _truthy(os.environ.get("AUTH_ALLOW_ALL_M365_USERS", "true"))
@@ -594,16 +745,21 @@ def register_auth(
     # Flask session config
     app.secret_key = session_secret
     app.config.setdefault("SESSION_COOKIE_HTTPONLY", True)
-    # OAuth state (auth_code_flow) lives in the session cookie and MUST survive
-    # the cross-site redirect back from login.microsoftonline.com. SameSite=Lax
-    # drops the cookie on the IdP callback in current browsers, so /auth/callback
-    # sees no flow and bounces the user back to /auth/login (observed as bank
-    # OAuth "auto-expiry"/"expires instantly"). SameSite=None (which REQUIRES
-    # Secure) lets the cookie ride the OAuth return. Overridable via env.
+    # Session cookie SameSite policy. Default is Lax: Lax cookies are always
+    # honoured on first-party navigation and are NOT rejected by browsers that
+    # block third-party cookies. SameSite=None was previously required so the
+    # OAuth `auth_code_flow` state cookie survived the cross-site callback from
+    # login.microsoftonline.com — but that same None setting made the *session*
+    # cookie be dropped/blocked as a cross-site cookie on the post-login
+    # navigation in strict/third-party-blocking browsers, producing a login
+    # loop ("callback succeeds -> back to /auth/login"). The OAuth state is now
+    # recovered server-side by `state` (see _store_oauth_flow/_load_oauth_flow),
+    # so the callback no longer needs the cookie and Lax is safe. Overridable
+    # via AUTH_SESSION_COOKIE_SAMESITE for environments that still need None.
     app.config["SESSION_COOKIE_SAMESITE"] = os.environ.get(
-        "AUTH_SESSION_COOKIE_SAMESITE", "None"
+        "AUTH_SESSION_COOKIE_SAMESITE", "Lax"
     )
-    app.config["SESSION_COOKIE_SECURE"] = True  # required for SameSite=None; HTTPS
+    app.config["SESSION_COOKIE_SECURE"] = True  # HTTPS; required if SameSite=None
 
     # Durable session lifetime. Without an explicit PERMANENT_SESSION_LIFETIME
     # (and session.permanent=True on login) Flask emits a non-permanent
@@ -619,9 +775,7 @@ def register_auth(
         _session_hours = 8
     if _session_hours <= 0:
         _session_hours = 8
-    app.config.setdefault(
-        "PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours)
-    )
+    app.config.setdefault("PERMANENT_SESSION_LIFETIME", timedelta(hours=_session_hours))
     # Slide the expiry forward on every authenticated request so active users
     # are not logged out mid-session.
     app.config["SESSION_REFRESH_EACH_REQUEST"] = True
@@ -644,9 +798,7 @@ def register_auth(
         )
         roles = sorted(
             set(
-                _grant_superadmin_roles(
-                    email, list(claims.get("roles", [])), m365=True
-                )
+                _grant_superadmin_roles(email, list(claims.get("roles", [])), m365=True)
             )
             | set(_M365_USER_ROLES)
         )
@@ -700,6 +852,9 @@ def register_auth(
 
         try:
             msal_app = _build_msal_app(tenant_id, client_id, client_secret)
+            browser_binding = (
+                secrets.token_urlsafe(32) if oauth_store is not None else None
+            )
             session["auth_next"] = _safe_ui_next_url(request.args.get("next", "/"))
 
             callback_url = _get_callback_url(request)
@@ -716,10 +871,36 @@ def register_auth(
             # Also persist server-side keyed by `state`, so the callback still
             # works if the browser drops the cross-site cookie (third-party
             # cookie blocking). See _store_oauth_flow.
-            _store_oauth_flow(flow.get("state", ""), flow)
-            return redirect(flow["auth_uri"])
+            if oauth_store is not None:
+                oauth_store.put(
+                    "oauth-flow",
+                    flow["state"],
+                    {
+                        "flow": flow,
+                        "next": session["auth_next"],
+                        "browser_binding_sha256": hashlib.sha256(
+                            browser_binding.encode()
+                        ).hexdigest(),
+                    },
+                    _OAUTH_FLOW_TTL,
+                )
+                session.pop("auth_code_flow", None)
+            else:
+                _store_oauth_flow(flow.get("state", ""), flow)
+            response = redirect(flow["auth_uri"])
+            if browser_binding is not None:
+                response.set_cookie(
+                    "__Host-crm-oauth",
+                    browser_binding,
+                    max_age=_OAUTH_FLOW_TTL,
+                    secure=True,
+                    httponly=True,
+                    samesite="Lax",
+                    path="/",
+                )
+            return response
         except Exception as exc:
-            log.exception("M365 login initialization failed: %s", exc)
+            auth_storage_failure("m365-login-initialize")
             return redirect(
                 url_for(
                     "korenet_auth.login_page",
@@ -727,20 +908,41 @@ def register_auth(
                 )
             )
 
-    @auth_bp.route("/callback")
+    @auth_bp.route("/callback", methods=["GET", "POST"])
     def oauth_callback():
-        error = request.args.get("error")
+        auth_response = request.form if request.method == "POST" else request.args
+        error = auth_response.get("error")
         if error:
-            desc = request.args.get("error_description", error)
+            desc = auth_response.get("error_description", error)
             log.warning("OAuth callback error: %s", desc)
             return redirect(url_for("korenet_auth.login_page", error=desc[:120]))
 
         flow = session.pop("auth_code_flow", None)
-        if not flow:
+        next_url = session.pop("auth_next", "/")
+        browser_binding_sha256 = None
+        if oauth_store is not None:
+            try:
+                stored = oauth_store.take("oauth-flow", auth_response.get("state", ""))
+            except ValueError:
+                stored = None
+            except Exception:
+                auth_storage_failure("m365-flow-recovery")
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
+            flow = stored.get("flow") if stored else None
+            next_url = stored.get("next", "/") if stored else "/"
+            browser_binding_sha256 = (
+                stored.get("browser_binding_sha256") if stored else None
+            )
+        elif not flow:
             # Cookie was dropped on the cross-site return (third-party cookie
             # blocking). Recover the flow from the server-side store using the
             # `state` that Microsoft echoes back in the query string.
-            flow = _load_oauth_flow(request.args.get("state", ""))
+            flow = _load_oauth_flow(auth_response.get("state", ""))
         if not flow:
             return redirect(
                 url_for(
@@ -751,7 +953,7 @@ def register_auth(
 
         msal_app = _build_msal_app(tenant_id, client_id, client_secret)
         try:
-            result = msal_app.acquire_token_by_auth_code_flow(flow, request.args)
+            result = msal_app.acquire_token_by_auth_code_flow(flow, auth_response)
         except ValueError as exc:
             log.warning("OAuth callback validation failed: %s", exc)
             return redirect(
@@ -789,16 +991,100 @@ def register_auth(
 
         identity = _m365_identity(id_token_claims)
         session.permanent = True
-        session["user"] = identity
+        if oauth_store is None:
+            session["user"] = identity
         session.pop("auth_state", None)
 
-        next_url = session.pop("auth_next", "/")
+        next_url = _safe_ui_next_url(next_url)
         log.info(
             "M365 login OK — %s [%s]",
             identity["email"],
             identity["sub"],
         )
-        return redirect(next_url)
+        # The Set-Cookie on this cross-site OAuth-return response is purged by
+        # browsers with bounce-tracking / third-party-cookie protection, which
+        # manifests as a login loop (callback OK, then bounced to /auth/login).
+        # Hand off to a FIRST-PARTY /auth/finalize navigation (client-initiated,
+        # same-site) that re-establishes the session cookie in a context the
+        # browser keeps. A single-use, short-lived server-side ticket carries the
+        # identity across the hop so it never rides a cross-site cookie.
+        ticket = secrets.token_urlsafe(32)
+        if oauth_store is not None:
+            try:
+                oauth_store.put(
+                    "login-ticket",
+                    ticket,
+                    {
+                        "identity": identity,
+                        "next": next_url,
+                        "browser_binding_sha256": browser_binding_sha256,
+                    },
+                    _LOGIN_TICKET_TTL,
+                )
+            except Exception:
+                session.pop("user", None)
+                auth_storage_failure("m365-handoff-persist")
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
+        else:
+            _store_login_ticket(ticket, identity)
+        finalize_url = "/auth/finalize?" + urlencode({"t": ticket, "next": next_url})
+        return render_template_string(_FINALIZE_HTML, finalize_url=finalize_url)
+
+    @auth_bp.route("/finalize")
+    def finalize():
+        # First-party continuation of the OAuth login. Reached via a client-side
+        # navigation from /auth/callback (not a server 3xx in the IdP chain), so
+        # the session cookie set here is same-site and survives bounce-tracking.
+        if oauth_store is not None:
+            try:
+                stored = oauth_store.take("login-ticket", request.args.get("t", ""))
+            except ValueError:
+                stored = None
+            except Exception:
+                auth_storage_failure("m365-handoff-recovery")
+                return redirect(
+                    url_for(
+                        "korenet_auth.login_page",
+                        error="Sign-in storage temporarily unavailable",
+                    )
+                )
+            identity = stored.get("identity") if stored else None
+            next_url = stored.get("next", "/") if stored else "/"
+            browser_binding = request.cookies.get("__Host-crm-oauth", "")
+            expected_binding = stored.get("browser_binding_sha256") if stored else None
+            if (
+                not browser_binding
+                or not isinstance(expected_binding, str)
+                or not hmac.compare_digest(
+                    hashlib.sha256(browser_binding.encode()).hexdigest(),
+                    expected_binding,
+                )
+            ):
+                identity = None
+        else:
+            identity = _load_login_ticket(request.args.get("t", ""))
+            next_url = request.args.get("next", "/")
+        if not identity:
+            return redirect(
+                url_for(
+                    "korenet_auth.login_page",
+                    error="Sign-in link expired — please sign in again",
+                )
+            )
+        session.permanent = True
+        session["user"] = identity
+        next_url = _safe_ui_next_url(next_url)
+        response = redirect(next_url)
+        if oauth_store is not None:
+            response.delete_cookie(
+                "__Host-crm-oauth", path="/", secure=True, httponly=True, samesite="Lax"
+            )
+        return response
 
     @auth_bp.route("/jwt", methods=["POST"])
     def auth_via_jwt():
@@ -859,7 +1145,9 @@ def register_auth(
                 if required_domain and not upn.lower().endswith(
                     f"@{required_domain.lower()}"
                 ):
-                    return redirect(f"/auth/login?next={next_url}&error=Domain+restricted")
+                    return redirect(
+                        f"/auth/login?next={next_url}&error=Domain+restricted"
+                    )
                 identity = _jwt_identity(claims, "aad_jwt")
 
         if identity is None and jwt_secret:
@@ -911,6 +1199,10 @@ def register_auth(
             }
         )
 
+    @auth_bp.route("/ingress", methods=["GET"], provide_automatic_options=False)
+    def ingress_auth():
+        return "", 204, {"Cache-Control": "no-store"}
+
     @auth_bp.route("/status")
     def auth_status():
         return jsonify(
@@ -938,8 +1230,8 @@ def register_auth(
         from korenet_observability import CorrelationContext as _CorCtx
         from korenet_observability import KoreObservability
 
-        # /health serviceName is a machine contract other systems match on, so it
-        # must not follow display branding. Callers pin it via observability_service.
+        # /health serviceName is a machine contract other systems match on,
+        # so it must not follow display branding. Pin via observability_service.
         _obs_service = observability_service or (
             service_name.lower()
             .replace(" ", "-")
@@ -949,10 +1241,33 @@ def register_auth(
         )
         _obs = KoreObservability(service_name=_obs_service, service_version="77.7.38")
         _obs.init_app(app)
+        auth_observer = _obs
     except Exception:
         pass  # Observability is enhancement-only — never break auth
 
     # ── Before-request enforcement ────────────────────────────────────────────
+    @app.before_request
+    def auth_sql_readiness():
+        if oauth_store is not None and request.path in {
+            "/health",
+            "/health/ready",
+            "/ready",
+        }:
+            try:
+                oauth_store.assert_ready()
+            except Exception:
+                auth_storage_failure("m365-sql-readiness")
+                return (
+                    jsonify(
+                        {
+                            "status": "unhealthy",
+                            "serviceName": "crm-portal",
+                            "dependencies": {"oauth_sql": "unavailable"},
+                        }
+                    ),
+                    503,
+                )
+
     @app.before_request
     def enforce_auth():
         # Always allow preflight
@@ -962,7 +1277,7 @@ def register_auth(
         path = request.path
 
         # Always allow bypass paths
-        if _is_public_path(path):
+        if path != "/auth/ingress" and _is_public_path(path):
             return None
 
         identity: Optional[Dict] = None
@@ -972,7 +1287,11 @@ def register_auth(
         cert_dn = request.headers.get("X-SSL-Client-DN")
         if not cert_dn:
             cert_dn = request.headers.get("X-SSL-Client-S-DN")
-        identity = _parse_mtls_identity(cert_dn, cert_verify)
+        identity = (
+            None
+            if path == "/auth/ingress"
+            else _parse_mtls_identity(cert_dn, cert_verify)
+        )
         if identity:
             g._auth_user = identity
             g._auth_method = "mtls"
@@ -1043,13 +1362,16 @@ def register_auth(
             return None
 
         # ── Unauthenticated ───────────────────────────────────────────────────
-        _want_json = path.startswith(
-            "/api/"
-        ) or "application/json" in request.headers.get("Accept", "")
+        _want_json = (
+            path == "/auth/ingress"
+            or path.startswith("/api/")
+            or "application/json" in request.headers.get("Accept", "")
+        )
         if _want_json:
             return (
                 jsonify({"error": "unauthorized", "detail": "Authentication required"}),
                 401,
+                {"Cache-Control": "no-store"},
             )
 
         return redirect(f"/auth/login?next={path}")

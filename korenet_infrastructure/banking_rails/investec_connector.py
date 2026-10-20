@@ -94,9 +94,9 @@ class InvestecConnector(BankingRailConnector):
         )
         self._oauth_token: Optional[str] = None
         self._token_expiry: Optional[datetime] = None
-        self._client_id = os.environ.get("INVESTEC_CLIENT_ID", "")
-        self._client_secret = os.environ.get("INVESTEC_CLIENT_SECRET", "")
-        self._api_key = os.environ.get("INVESTEC_API_KEY", "")
+        self._client_id = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_ID", ""))
+        self._client_secret = self._unwrap_secret(os.environ.get("INVESTEC_CLIENT_SECRET", ""))
+        self._api_key = self._unwrap_secret(os.environ.get("INVESTEC_API_KEY", ""))
 
     # ------------------------------------------------------------------
     # Internal HTTP helpers
@@ -145,18 +145,38 @@ class InvestecConnector(BankingRailConnector):
         msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
 
+    @staticmethod
+    def _unwrap_secret(value: str) -> str:
+        """Undo accidental base64 double-encoding at credential intake.
+
+        The issued values have been stored with an extra base64 layer
+        (k8s/KV base64 on top of a base64-encoded field). If the decoded
+        value is printable ASCII, it is the real secret; otherwise the raw
+        value is returned unchanged.
+        """
+        import base64
+
+        try:
+            decoded = base64.b64decode(value, validate=True).decode()
+        except Exception:
+            return value
+        if decoded and all(32 <= ord(c) < 127 for c in decoded):
+            return decoded
+        return value
+
     def _http_post_form(
         self,
         url: str,
         form_data: dict,
         timeout: int = 10,
         basic_auth: Optional[tuple] = None,
+        include_api_key: bool = True,
     ) -> dict:
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
-        if self._api_key:
+        if include_api_key and self._api_key:
             headers["x-api-key"] = self._api_key
         if basic_auth:
             import base64
@@ -165,13 +185,18 @@ class InvestecConnector(BankingRailConnector):
                 "Basic "
                 + base64.b64encode(f"{basic_auth[0]}:{basic_auth[1]}".encode()).decode()
             )
+        _proxies = self._resolve_egress_proxy()
         try:
             from urllib.parse import urlencode
 
             import requests
 
             resp = requests.post(
-                url, data=urlencode(form_data), headers=headers, timeout=timeout
+                url,
+                data=urlencode(form_data),
+                headers=headers,
+                timeout=timeout,
+                proxies=_proxies,
             )
             try:
                 body = resp.json()
@@ -189,7 +214,7 @@ class InvestecConnector(BankingRailConnector):
 
             data = urllib.parse.urlencode(form_data).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -209,10 +234,13 @@ class InvestecConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests
 
-            resp = requests.post(url, json=payload, headers=headers, timeout=timeout)
+            resp = requests.post(
+                url, json=payload, headers=headers, timeout=timeout, proxies=_proxies
+            )
             try:
                 body = resp.json()
             except Exception:
@@ -228,7 +256,7 @@ class InvestecConnector(BankingRailConnector):
 
             data = json.dumps(payload).encode()
             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -244,10 +272,11 @@ class InvestecConnector(BankingRailConnector):
         bearer = token or os.environ.get("SUPERADMIN_JWT_TOKEN", "")
         if bearer:
             headers["Authorization"] = f"Bearer {bearer}"
+        _proxies = self._resolve_egress_proxy()
         try:
             import requests
 
-            resp = requests.get(url, headers=headers, timeout=timeout)
+            resp = requests.get(url, headers=headers, timeout=timeout, proxies=_proxies)
             try:
                 body = resp.json()
             except Exception:
@@ -262,7 +291,7 @@ class InvestecConnector(BankingRailConnector):
             import urllib.request
 
             req = urllib.request.Request(url, headers=headers, method="GET")
-            with urllib.request.urlopen(req, timeout=timeout) as r:
+            with self._urllib_opener(_proxies, None).open(req, timeout=timeout) as r:
                 body = json.loads(r.read().decode())
             return {"status_code": r.status, "ok": True, "body": body}
         except Exception as e:
@@ -291,6 +320,10 @@ class InvestecConnector(BankingRailConnector):
             },
             timeout=10,
             basic_auth=(self._client_id, self._client_secret),
+            # The token endpoint rejects the x-api-key header outright
+            # (verified live 2026-10-10: Basic-only returns 200; any
+            # x-api-key header value returns 401/403 by egress).
+            include_api_key=False,
         )
         if not result["ok"]:
             raise ConnectionError(
@@ -314,11 +347,11 @@ class InvestecConnector(BankingRailConnector):
             return False
 
         if credentials.get("investec_client_id"):
-            self._client_id = credentials["investec_client_id"]
+            self._client_id = self._unwrap_secret(credentials["investec_client_id"])
         if credentials.get("investec_client_secret"):
-            self._client_secret = credentials["investec_client_secret"]
+            self._client_secret = self._unwrap_secret(credentials["investec_client_secret"])
         if credentials.get("investec_api_key"):
-            self._api_key = credentials["investec_api_key"]
+            self._api_key = self._unwrap_secret(credentials["investec_api_key"])
 
         try:
             self._authenticate()
@@ -349,23 +382,23 @@ class InvestecConnector(BankingRailConnector):
         self._authenticate()
         rail_payment_id = f"IVS-{uuid.uuid4().hex.upper()[:16]}"
 
+        # Investec PB Open API has no /payments/beneficiary endpoint (HTTP 404
+        # on dispatch 2026-10-08). The real path is paymultiple against the
+        # DEBTOR account on the authenticated profile.
         payment_payload = {
-            "sovereign_version": VERSION,
-            "rail_payment_id": rail_payment_id,
-            "amount": float(request.amount),
-            "currency": request.currency,
-            "debtor_account": request.sender_account,
-            "debtor_branch": INVESTEC_BRANCH,
-            "creditor_account": request.beneficiary_account,
-            "creditor_branch": request.beneficiary_branch,
-            "creditor_bic": request.beneficiary_bic or INVESTEC_BIC,
-            "reference": request.payment_reference,
-            "payment_type": "RTGS" if float(request.amount) >= 100_000 else "EFT",
-            "initiated_at": datetime.now(timezone.utc).isoformat(),
+            "beneficiaryList": [
+                {
+                    "accountNumber": request.beneficiary_account,
+                    "branchCode": request.beneficiary_branch or INVESTEC_BRANCH,
+                    "amount": float(request.amount),
+                    "myReference": request.payment_reference,
+                    "theirReference": request.payment_reference,
+                }
+            ]
         }
 
         result = self._http_post(
-            f"{INVESTEC_API_BASE}/payments/beneficiary",
+            f"{INVESTEC_API_BASE}/accounts/{request.sender_account}/paymultiple",
             payment_payload,
             token=self._oauth_token or "",
         )

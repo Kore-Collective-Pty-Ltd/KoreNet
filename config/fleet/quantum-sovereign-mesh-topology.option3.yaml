@@ -122,7 +122,7 @@ commsFabric:
       description: Microsoft Fabric read/write proxy <-> mesh
       direction: two-way
       inbound: fabric query results
-      outbound: fabric.execute / fabric.postgresExecute (write path via Fabric proxy)
+      outbound: fabric.execute / fabric.sqlExecute (write path via Fabric proxy)
       mcp: fabric-proxy-mcp
       module: MicrosoftFabric.Integration.Module
       transports: [mcp, https]
@@ -226,13 +226,13 @@ persistenceFabric:
     redis:
       role: low-latency cache fronting the durable tiers (sessions, hot state, rate buckets)
   durable:
-    postgres:
+    sqlServer:
       role: primary relational persistence (KoreIDService/ScaffoldStore, ledger, registry)
-      connectionEnv: KORENET_PG_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
+      connectionEnv: KORENET_SQL_CONNECTION_STRING   # Key Vault / Workload Identity, never inline
     cosmos:
       role: globally-distributed document/state store (when relational is not the fit)
     managedServicesNote: >-
-      Postgres and Cosmos are the default managed durable backends; other managed
+      Azure SQL and Cosmos are the default managed durable backends; other managed
       services may be substituted per workload where they suit better.
   storage:
     blob:

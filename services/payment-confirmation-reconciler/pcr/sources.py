@@ -70,8 +70,8 @@ class DefaultSources:
     Resolution order (all READ-ONLY, all fail-closed):
       1. Configured in-cluster HTTP endpoints (``PENDING_SOURCE_URL`` /
          ``EVIDENCE_SOURCE_URL``) — an optional override path.
-      2. Read-only PostgreSQL against the authoritative settlement tables
-         (``POSTGRES_CONNECTION_STRING``) — the production path.
+        2. Read-only SQL Server against the authoritative settlement tables
+            (``SQL_CONNECTION_STRING``) — the production path.
       3. The in-repo GBCC ops aggregation (``aggregate_pending_bank_acks``) — a
          local/dev fallback, imported lazily and best-effort.
       4. Empty / ``None`` — never fabricated.

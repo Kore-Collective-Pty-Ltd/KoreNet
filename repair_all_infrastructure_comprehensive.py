@@ -3,6 +3,8 @@
 Comprehensive Infrastructure Repair Script for KoreNet
 Repairs: LICK, Universal LICK, Sovereign LICK, JWT, PostgreSQL, Redis, RabbitMQ
 """
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import os
 import sys

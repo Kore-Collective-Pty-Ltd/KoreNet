@@ -124,16 +124,16 @@ spec:
                   key: jwt-secret
             - name: AUTH_ALLOWED_M365_DOMAINS
               value: "korenet.cloud,korenet.vip,korechain.cloud"
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-            - name: ConnectionStrings__PostgresConnection
+                  key: sql-connection-string
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

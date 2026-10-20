@@ -1,4 +1,4 @@
-import { Pool, type PoolClient } from 'pg';
+import { Pool, type PoolClient } from './sqlFacade';
 import { z } from 'zod';
 import { hashApprovalParameters, verifyApprovalEnvelope,
   type ApprovalEnvelope, type ApprovalVerificationOptions, type TrustedAuthority } from './approvalEnvelope';
@@ -34,7 +34,7 @@ export async function recoverLedgerFreezeMigration(input: unknown, envelope: App
     dependencies.receiptSigner, { consumeNonce: false });
   if (!decision.allowed) throw new Error('Migration recovery authorization refused');
   const pool = new Pool(ledgerFreezePoolConfig({ ...dependencies.env,
-    LEDGER_FREEZE_PG_HOST: recovery.request.host, LEDGER_FREEZE_PG_DATABASE: recovery.request.database }));
+    LEDGER_FREEZE_SQL_SERVER: recovery.request.host, LEDGER_FREEZE_SQL_DATABASE: recovery.request.database }));
   pool.on('error', dependencies.onPoolError);
   try {
     const referencesText = dependencies.env.LEDGER_FREEZE_MIGRATION_EVIDENCE_REFERENCES;
@@ -61,16 +61,15 @@ export async function deliverMigrationAudit(pool: Pool, scope: z.infer<typeof le
   try {
     client = await pool.connect();
     await client.query('BEGIN ISOLATION LEVEL READ COMMITTED');
-    await client.query("SET LOCAL lock_timeout = '10s'");
-    await client.query("SET LOCAL statement_timeout = '60s'");
-    const identity = await client.query(`SELECT current_database() AS database,
-      current_setting('azure.server_name',true) AS server,
-      (SELECT ssl FROM pg_stat_ssl WHERE pid=pg_backend_pid()) AS tls`);
-    if (identity.rows[0]?.database !== scope.request.database || identity.rows[0]?.server !== 'korenetprog'
+    await client.query('SET LOCK_TIMEOUT 10000');
+    const identity = await client.query(`SELECT DB_NAME() AS [database],
+      CONVERT(nvarchar(256), SERVERPROPERTY('ServerName')) AS [server],
+      (SELECT CASE WHEN encrypt_option = 'TRUE' THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END FROM sys.dm_exec_connections WHERE session_id = @@SPID) AS tls`);
+    if (identity.rows[0]?.database !== scope.request.database || identity.rows[0]?.server !== 'korenet-sql-san-prod'
       || identity.rows[0]?.tls !== true) throw new Error('Audit database identity mismatch');
-    const result = await client.query(`SELECT event.* FROM ledger_freeze.outbox event
+    const result = await client.query(`SELECT TOP 2 event.* FROM ledger_freeze.outbox event WITH (UPDLOCK)
       WHERE tenant_id=$1 AND correlation_id=$2 AND event_type='ledger.freeze.schema.migrated'
-        AND payload->>'parametersSha256'=$3 ORDER BY event_id LIMIT 2 FOR UPDATE`,
+        AND JSON_VALUE(event.payload,'$.parametersSha256')=$3 ORDER BY event_id`,
     [scope.tenantId, scope.request.correlationId, hashApprovalParameters(scope.request)]);
     if (result.rows.length !== 1) throw new Error('Migration audit missing or ambiguous');
     const row = result.rows[0];
@@ -89,7 +88,8 @@ export async function deliverMigrationAudit(pool: Pool, scope: z.infer<typeof le
         [event.eventId, destination]);
       if (done.rows.length) continue;
       await deliver(destination, event);
-      await client.query('INSERT INTO ledger_freeze.outbox_delivery(event_id,destination) VALUES($1,$2) ON CONFLICT DO NOTHING',
+      await client.query(`INSERT INTO ledger_freeze.outbox_delivery(event_id,destination) SELECT $1,$2
+        WHERE NOT EXISTS (SELECT 1 FROM ledger_freeze.outbox_delivery WHERE event_id=$1 AND destination=$2)`,
         [event.eventId, destination]);
     }
     committing = true;
@@ -126,7 +126,7 @@ export async function executeLedgerFreezeMigrationRunbook(input: unknown, correl
   const references: unknown = JSON.parse(referencesText);
   const evidence = new PersistedLedgerFreezeMigrationEvidence(tenantId, references, dependencies.loadCurrentAuthorities);
   const config = ledgerFreezePoolConfig({ ...dependencies.env,
-    LEDGER_FREEZE_PG_HOST: request.host, LEDGER_FREEZE_PG_DATABASE: request.database });
+    LEDGER_FREEZE_SQL_SERVER: request.host, LEDGER_FREEZE_SQL_DATABASE: request.database });
   const pool = new Pool(config);
   pool.on('error', dependencies.onPoolError);
   try {

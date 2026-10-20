@@ -98,7 +98,9 @@ public sealed class PaymentFinalitySentinelWorker : BackgroundService
 
     private async Task RunSentinelCycleAsync(CancellationToken ct)
     {
-        using var scope = _scopeFactory.CreateScope();
+        // Async scope: FinalityNotificationService in the graph implements
+        // IAsyncDisposable - synchronous Dispose() throws InvalidOperationException.
+        await using var scope = _scopeFactory.CreateAsyncScope();
         var settlementSentinel = scope.ServiceProvider.GetRequiredService<ISettlementSentinelService>();
         var postingSentinel = scope.ServiceProvider.GetRequiredService<IPostingSentinelService>();
 

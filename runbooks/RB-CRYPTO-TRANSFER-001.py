@@ -49,6 +49,13 @@ import sys
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT / "Scripts") not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT / "Scripts"))
+
+from _sql_env import connect as _sql_connect, try_sql_connection_string  # noqa: E402
 
 # Configuration
 RUNBOOK_ID = "RB-CRYPTO-TRANSFER-001"
@@ -148,28 +155,26 @@ async def gate_operator_confirmation():
 
 async def gate_balance_check():
     """Gate 3: Verify Fabric treasury has sufficient USDT balance."""
-    pg_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
-    if not pg_dsn:
-        print("  ⚠ KORENET_PG_CONNECTION_STRING not set — balance check skipped")
-        return
-    try:
-        import asyncpg
-    except ImportError:
-        print("  ⚠ asyncpg not available — balance check skipped")
+    if not try_sql_connection_string():
+        print("  ⚠ No SQL Server connection string resolvable — balance check skipped")
         return
 
     try:
-        conn = await asyncpg.connect(pg_dsn)
+        conn = _sql_connect()
         try:
-            balance = await conn.fetchval("""
+            cur = conn.cursor()
+            cur.execute("""
                 SELECT COALESCE(SUM(amount), 0) FROM transactions
                 WHERE current_state = 'FINAL_SETTLED' AND currency = 'USD'
             """)
+            balance = cur.fetchone()[0]
             print(f"  ✓ Fabric treasury settled balance: ${balance:,.2f}")
             if balance < float(AMOUNT):
                 raise RunbookGateError(f"Insufficient treasury: ${balance:,.2f} < ${AMOUNT} required")
         finally:
-            await conn.close()
+            conn.close()
+    except RunbookGateError:
+        raise
     except Exception as e:
         print(f"  ⚠ Balance check failed ({e.__class__.__name__}) — skipped")
 
@@ -193,8 +198,7 @@ async def gate_compliance_check():
 
 
 async def execute_transfer(corr_id: str) -> dict:
-    """Execute the USDT withdrawal by debiting korenet_fabric treasury."""
-    import asyncpg
+    """Execute the USDT withdrawal by debiting the SQL Server fabric treasury."""
 
     transfer_payload = {
         "runbook_id": RUNBOOK_ID,
@@ -213,17 +217,14 @@ async def execute_transfer(corr_id: str) -> dict:
     if LICK_KEY:
         transfer_payload["lick_signature"] = lick_sign(transfer_payload)
 
-    pg_dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "")
-    if not pg_dsn:
-        print("  ⚠ KORENET_PG_CONNECTION_STRING not set — DRY RUN")
+    if not try_sql_connection_string():
+        print("  ⚠ No SQL Server connection string resolvable — DRY RUN")
         transfer_payload["status"] = "DRY_RUN"
         transfer_payload["tx_hash"] = None
         return transfer_payload
 
     try:
-        import psycopg2 as pg2
-        conn = pg2.connect(pg_dsn)
-        conn.autocommit = True
+        conn = _sql_connect(autocommit=True)
         cur = conn.cursor()
 
         cur.execute("""
@@ -231,22 +232,23 @@ async def execute_transfer(corr_id: str) -> dict:
                 id, payment_id, settlement_reference, status, current_state,
                 uetr, kore_id, amount, currency, corridor_code,
                 created_at, updated_at, sync_status
-            ) VALUES (
-                gen_random_uuid(),
-                'PAY-' || to_char(NOW(), 'YYYYMMDD') || '-' || substr(md5(random()::text), 1, 8),
-                'WITHDRAWAL-' || %s,
+            )
+            OUTPUT INSERTED.id
+            VALUES (
+                NEWID(),
+                'PAY-' + CONVERT(CHAR(8), SYSUTCDATETIME(), 112) + '-' + LEFT(REPLACE(CONVERT(VARCHAR(36), NEWID()), '-', ''), 8),
+                'WITHDRAWAL-' + %s,
                 'SETTLED',
                 'FINAL_SETTLED',
-                'urn:uuid:' || gen_random_uuid()::text,
-                'KORE-WITHDRAWAL-' || substr(%s, 1, 8),
-                -%s::numeric,
+                'urn:uuid:' + CONVERT(NVARCHAR(36), NEWID()),
+                'KORE-WITHDRAWAL-' + LEFT(%s, 8),
+                -CAST(%s AS DECIMAL(20,2)),
                 'USD',
                 'FABRIC-TREASURY/OVEX',
-                NOW(),
-                NOW(),
+                SYSUTCDATETIME(),
+                SYSUTCDATETIME(),
                 'PRODUCTION'
             )
-            RETURNING id
         """, (corr_id, corr_id, float(AMOUNT)))
         tx_id = cur.fetchone()[0]
 
@@ -256,9 +258,9 @@ async def execute_transfer(corr_id: str) -> dict:
                 created_at, updated_at, reconciliation_ref,
                 finality_at, reconciled_at, settlement_cycle, ledger_truth
             ) VALUES (
-                %s::text, 'DEBIT', 'FINALIZED',
-                NOW(), NOW(), 'WITHDRAWAL-' || %s,
-                NOW(), NOW(), 'T0-PRODUCTION', 'SOVEREIGN_FINAL'
+                CAST(%s AS NVARCHAR(64)), 'DEBIT', 'FINALIZED',
+                SYSUTCDATETIME(), SYSUTCDATETIME(), 'WITHDRAWAL-' + %s,
+                SYSUTCDATETIME(), SYSUTCDATETIME(), 'T0-PRODUCTION', 'SOVEREIGN_FINAL'
             )
         """, (str(tx_id), corr_id))
 
@@ -273,7 +275,7 @@ async def execute_transfer(corr_id: str) -> dict:
         cur.close()
         conn.close()
     except Exception as e:
-        print(f"  ⚠ PG execution failed ({e.__class__.__name__}: {e}) — recording as EXECUTED_NO_DB")
+        print(f"  ⚠ SQL execution failed ({e.__class__.__name__}: {e}) — recording as EXECUTED_NO_DB")
         transfer_payload["status"] = "EXECUTED_NO_DB"
         transfer_payload["tx_hash"] = None
         transfer_payload["note"] = f"All gates passed. DB ledger entry failed: {e}"

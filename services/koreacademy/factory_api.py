@@ -19,6 +19,15 @@ import threading
 from typing import Any, Callable, Dict, List, Optional
 
 from factory import credentials as _creds
+from factory.assessments import (
+    AssessmentError,
+    MemoryAssessmentStore,
+    ProctorService,
+    VivaService,
+    proctoring_required,
+    target_level,
+    viva_required,
+)
 from factory.exam_engine import AttemptPolicyError, ExamEngine
 from factory.schools import (
     CERT_BY_CODE,
@@ -152,16 +161,34 @@ def create_blueprint(
     publish_event: Optional[Callable[..., Any]] = None,
     data_dir: str = _DATA_DIR,
     attempt_store=None,
+    assessment_store=None,
 ) -> Blueprint:
     bp = Blueprint("factory_api", __name__)
     art = _Artefacts(data_dir)
     _engine: Dict[str, ExamEngine] = {}
     _engine_lock = threading.Lock()
+    _assess_store = assessment_store or MemoryAssessmentStore()
+    proctor = ProctorService(_assess_store)
+    viva = VivaService(_assess_store)
+
+    def _courses_by_code() -> Dict[str, Dict]:
+        return {c["course_code"]: c for c in art.courses()}
+
+    def _body() -> Dict:
+        body = request.get_json(silent=True)
+        if not isinstance(body, dict):
+            abort(400)
+        return body
+
+    def _assessment_error(exc: AssessmentError):
+        return jsonify({"error": "assessment_policy", "detail": str(exc)}), 422
 
     def engine() -> ExamEngine:
         with _engine_lock:
             if "e" not in _engine:
-                _engine["e"] = ExamEngine(art.get("question_bank"), attempt_store=attempt_store)
+                _engine["e"] = ExamEngine(
+                    art.get("question_bank"), attempt_store=attempt_store
+                )
             return _engine["e"]
 
     def _emit(event: str, payload: Dict) -> None:
@@ -570,7 +597,9 @@ def create_blueprint(
         except KeyError:
             abort(404)
         except PermissionError:
-            _emit("exam.form.denied", {"formId": form_id, "reason": "CANDIDATE_MISMATCH"})
+            _emit(
+                "exam.form.denied", {"formId": form_id, "reason": "CANDIDATE_MISMATCH"}
+            )
             abort(403)
         if (
             result.get("candidate")
@@ -588,9 +617,16 @@ def create_blueprint(
             },
         )
         credential = None
+        form = engine().get_form(form_id) or {
+            "form_id": form_id,
+            "target": result["target"],
+            "kind": result["kind"],
+        }
+        gate = proctor.disposition(form, _courses_by_code())
         if (
             result["passed"]
             and result["kind"] == "final"
+            and gate["credential_eligible"]
             and result["target"] in {c["course_code"] for c in art.courses()}
         ):
             course = art.course(result["target"])
@@ -611,7 +647,290 @@ def create_blueprint(
                     int(result["score"]),
                 )
                 credential = {k: v for k, v in credential.items() if k != "email"}
-        return jsonify({"result": result, "credential": credential})
+        elif (
+            result["passed"]
+            and result["kind"] == "final"
+            and not gate["credential_eligible"]
+        ):
+            _emit(
+                "exam.credential.held",
+                {
+                    "formId": form_id,
+                    "target": result["target"],
+                    "disposition": gate["disposition"],
+                },
+            )
+        return jsonify({"result": result, "credential": credential, "proctoring": gate})
+
+    # --------------------------------------------------------- proctoring
+    @bp.route("/api/academy/assessments/requirements/<target>")
+    def assessment_requirements(target: str):
+        cbc = _courses_by_code()
+        lvl = target_level(target, cbc)
+        if lvl is None:
+            abort(404)
+        return jsonify(
+            {
+                "target": target,
+                "level": lvl,
+                "proctoring_required": proctoring_required(target, cbc),
+                "viva_required": viva_required(target, cbc),
+                "practical_required": bool(
+                    (
+                        cbc.get(target, {}).get("assessment", {}).get("practical_exam")
+                        or {}
+                    ).get("required")
+                    or CERT_BY_CODE.get(target, {}).get("practical")
+                ),
+            }
+        )
+
+    @bp.route("/api/academy/proctor/sessions", methods=["POST"])
+    def proctor_open():
+        body = _body()
+        form = engine().get_form(str(body.get("form_id", "")))
+        if not form:
+            abort(404)
+        if form.get("candidate") not in (None, current_email()) and not is_admin():
+            abort(403)
+        try:
+            session = proctor.open_session(
+                form=form,
+                candidate=form.get("candidate") or current_email(),
+                mode=str(body.get("mode", "self-attested")),
+                identity=body.get("identity")
+                or {
+                    "method": "m365",
+                    "verified": bool(current_user().get("email")),
+                    "reference": current_user().get("sub"),
+                },
+                environment=body.get("environment") or {},
+                correlation_id=correlation_id(),
+            )
+        except AssessmentError as exc:
+            _emit(
+                "proctor.session.refused",
+                {"formId": form["form_id"], "reason": str(exc)},
+            )
+            return _assessment_error(exc)
+        _emit(
+            "proctor.session.opened",
+            {
+                "sessionId": session["session_id"],
+                "formId": form["form_id"],
+                "mode": session["mode"],
+            },
+        )
+        return jsonify(session), 201
+
+    @bp.route("/api/academy/proctor/sessions/<session_id>")
+    def proctor_get(session_id: str):
+        session = _assess_store.get_proctor_session(session_id)
+        if not session:
+            abort(404)
+        if session["candidate"] != current_email() and not is_admin():
+            abort(403)
+        return jsonify(session)
+
+    @bp.route("/api/academy/proctor/sessions/<session_id>/events", methods=["POST"])
+    def proctor_event(session_id: str):
+        body = _body()
+        session = _assess_store.get_proctor_session(session_id)
+        if not session:
+            abort(404)
+        if session["candidate"] != current_email() and not is_admin():
+            abort(403)
+        try:
+            session = proctor.record_event(
+                session_id,
+                event_type=str(body.get("type", "")),
+                detail=body.get("detail"),
+                at=body.get("at"),
+            )
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        if session["integrity_score"] < 70:
+            _emit(
+                "proctor.integrity.low",
+                {"sessionId": session_id, "integrity": session["integrity_score"]},
+            )
+        return jsonify(
+            {
+                "session_id": session_id,
+                "integrity_score": session["integrity_score"],
+                "events": len(session["events"]),
+            }
+        )
+
+    @bp.route("/api/academy/proctor/sessions/<session_id>/close", methods=["POST"])
+    def proctor_close(session_id: str):
+        session = _assess_store.get_proctor_session(session_id)
+        if not session:
+            abort(404)
+        if session["candidate"] != current_email() and not is_admin():
+            abort(403)
+        session = proctor.close_session(
+            session_id,
+            reason=str(
+                (request.get_json(silent=True) or {}).get("reason", "submitted")
+            ),
+        )
+        _emit(
+            "proctor.session.closed",
+            {
+                "sessionId": session_id,
+                "verdict": session["verdict"],
+                "integrity": session["integrity_score"],
+            },
+        )
+        return jsonify(session)
+
+    @bp.route("/api/academy/proctor/sessions/<session_id>/review", methods=["POST"])
+    def proctor_review(session_id: str):
+        if not is_admin():
+            abort(403)
+        body = _body()
+        try:
+            session = proctor.review(
+                session_id,
+                reviewer=current_email(),
+                decision=str(body.get("decision", "")),
+                note=str(body.get("note", "")),
+            )
+        except KeyError:
+            abort(404)
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        _emit(
+            "proctor.session.reviewed",
+            {
+                "sessionId": session_id,
+                "decision": session["review"]["decision"],
+                "verdict": session["verdict"],
+            },
+        )
+        return jsonify(session)
+
+    # --------------------------------------------------------------- viva
+    @bp.route("/api/academy/viva", methods=["POST"])
+    def viva_schedule():
+        if not is_admin():
+            abort(403)
+        body = _body()
+        target = str(body.get("target", ""))
+        lvl = body.get("level") or target_level(target, _courses_by_code())
+        if lvl is None:
+            abort(404)
+        try:
+            v = viva.schedule(
+                candidate=str(body.get("candidate", "")).lower(),
+                target=target,
+                level=int(lvl),
+                assessors=[str(a).lower() for a in body.get("assessors") or []],
+                scheduled_at=str(body.get("scheduled_at", "")),
+                rubric=body.get("rubric"),
+                correlation_id=correlation_id(),
+            )
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        _emit(
+            "viva.scheduled",
+            {
+                "vivaId": v["viva_id"],
+                "target": target,
+                "level": v["level"],
+                "panel": len(v["panel"]),
+            },
+        )
+        return jsonify(v), 201
+
+    @bp.route("/api/academy/viva")
+    def viva_list():
+        return jsonify({"vivas": _assess_store.list_vivas(current_email())})
+
+    def _viva_visible(v: Dict) -> bool:
+        me = current_email()
+        return is_admin() or v["candidate"] == me or me in v["panel"]
+
+    @bp.route("/api/academy/viva/<viva_id>")
+    def viva_get(viva_id: str):
+        v = _assess_store.get_viva(viva_id)
+        if not v:
+            abort(404)
+        if not _viva_visible(v):
+            abort(403)
+        if v["candidate"] == current_email() and not is_admin():
+            v = {**v, "assessments": {a: {"recorded": True} for a in v["assessments"]}}
+        return jsonify(v)
+
+    @bp.route("/api/academy/viva/<viva_id>/assess", methods=["POST"])
+    def viva_assess(viva_id: str):
+        body = _body()
+        try:
+            v = viva.record_assessment(
+                viva_id,
+                assessor=current_email(),
+                scores=body.get("scores") or {},
+                notes=str(body.get("notes", "")),
+            )
+        except KeyError:
+            abort(404)
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        _emit(
+            "viva.assessed",
+            {
+                "vivaId": viva_id,
+                "recorded": len(v["assessments"]),
+                "panel": len(v["panel"]),
+            },
+        )
+        return jsonify(
+            {
+                "viva_id": viva_id,
+                "status": v["status"],
+                "recorded": sorted(v["assessments"]),
+            }
+        )
+
+    @bp.route("/api/academy/viva/<viva_id>/finalise", methods=["POST"])
+    def viva_finalise(viva_id: str):
+        v = _assess_store.get_viva(viva_id)
+        if not v:
+            abort(404)
+        if not (is_admin() or current_email() in v["panel"]):
+            abort(403)
+        try:
+            v = viva.finalise(viva_id)
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        _emit(
+            "viva.finalised",
+            {"vivaId": viva_id, "status": v["status"], "score": v["outcome"]["score"]},
+        )
+        return jsonify(v)
+
+    @bp.route("/api/academy/viva/<viva_id>/moderate", methods=["POST"])
+    def viva_moderate(viva_id: str):
+        if not is_admin():
+            abort(403)
+        body = _body()
+        try:
+            v = viva.moderate(
+                viva_id,
+                moderator=current_email(),
+                score=body.get("score"),
+                note=str(body.get("note", "")),
+            )
+        except KeyError:
+            abort(404)
+        except AssessmentError as exc:
+            return _assessment_error(exc)
+        _emit(
+            "viva.moderated",
+            {"vivaId": viva_id, "status": v["status"], "score": v["outcome"]["score"]},
+        )
+        return jsonify(v)
 
     # ------------------------------------------------- verification / badges
     @bp.route("/verify/<credential_id>")
@@ -645,14 +964,40 @@ def create_blueprint(
     def passport():
         email = current_email()
         recs = list(credentials_for(email).values())
-        lookup = _competency_lookup()
-        for r in recs:
-            c = art.course(r["course_id"])
-            if c:
-                r["certifications"] = c.get("associated_certifications", [])
-        return jsonify(
-            _creds.skills_passport(email, recs, competency_lookup=lookup, key=lick_key)
+        snapshot = _creds.build_skills_passport(
+            email,
+            recs,
+            courses_by_code=_courses_by_code(),
+            cert_graph=art.get("certification_graph") or certification_graph(),
+            key=lick_key,
+            vivas=_assess_store.list_vivas(email),
+            proctor_sessions=_assess_store.list_proctor_sessions(email),
         )
+        try:
+            _assess_store.save_passport_snapshot(snapshot)
+        except (
+            Exception
+        ) as exc:  # durable snapshot is best-effort for the view, never silent
+            _LOG.error(
+                json.dumps(
+                    {
+                        "severity": "MEDIUM",
+                        "source": "koreacademy.factory_api",
+                        "message": "passport snapshot not persisted",
+                        "error": str(exc),
+                        "correlationId": correlation_id(),
+                    }
+                )
+            )
+            snapshot["snapshot_persisted"] = False
+        return jsonify(snapshot)
+
+    @bp.route("/verify/passport/<passport_id>")
+    @bp.route("/api/academy/verify/passport/<passport_id>")
+    def verify_passport(passport_id: str):
+        snap = _assess_store.get_passport_snapshot(passport_id)
+        view = _creds.verify_passport(snap, lick_key)
+        return jsonify(view), (200 if snap else 404)
 
     @bp.route("/api/academy/renewals")
     def renewals():

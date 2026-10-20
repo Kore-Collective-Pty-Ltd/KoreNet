@@ -9,18 +9,15 @@ evidence (never credit), and evidence resolves in the declared order.
 import os
 import sys
 import types
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
 
 # Stub heavy runtime deps so the module logic is exercised in isolation.
-_psycopg2 = types.ModuleType("psycopg2")
-_psycopg2_extras = types.ModuleType("psycopg2.extras")
-_psycopg2_extras.RealDictCursor = object
-_psycopg2.extras = _psycopg2_extras
-_psycopg2.connect = lambda *a, **k: pytest.fail("no connection should be opened")
-sys.modules.setdefault("psycopg2", _psycopg2)
-sys.modules.setdefault("psycopg2.extras", _psycopg2_extras)
+_pyodbc = types.ModuleType("pyodbc")
+_pyodbc.connect = lambda *a, **k: pytest.fail("no connection should be opened")
+sys.modules.setdefault("pyodbc", _pyodbc)
 
 _fastapi = types.ModuleType("fastapi")
 
@@ -37,6 +34,9 @@ class _FastAPI:
         pass
 
     def get(self, *a, **k):
+        return lambda fn: fn
+
+    def middleware(self, *a, **k):
         return lambda fn: fn
 
 
@@ -62,17 +62,77 @@ def test_missing_dsn_fails_closed_with_503():
 
 def test_normalize_dsn_translates_ado_form(monkeypatch):
     dsn = app._normalize_dsn(
-        "Server=pg.example.com;Database=korenet_fabric;User Id=svc;Password=pw;SslMode=Require"
+        "Server=sql.example.com;Database=korenet_fabric;User Id=svc;Password=pw"
     )
-    assert "host='pg.example.com'" in dsn
-    assert "dbname='korenet_fabric'" in dsn
-    assert "user='svc'" in dsn
-    assert "sslmode='require'" in dsn
+    assert "server={sql.example.com}" in dsn
+    assert "database={korenet_fabric}" in dsn
+    assert "uid={svc}" in dsn
+    assert "encrypt={yes}" in dsn
+    assert "trustservercertificate={no}" in dsn
+    assert "applicationintent={ReadOnly}" in dsn
 
 
 def test_normalize_dsn_quotes_specials():
-    dsn = app._normalize_dsn("Server=h;User Id=u;Password=p'w")
-    assert "password='p\\'w'" in dsn
+    dsn = app._normalize_dsn("Server=h;Database=d;User Id=u;Password={p;w}}x}")
+    assert "pwd={p;w}}x}" in dsn
+
+
+@pytest.mark.parametrize(
+    "dsn",
+    [
+        "postgresql://host/db",
+        "Host=h;Database=d",
+        "Server=h;Database=d;SslMode=Require",
+    ],
+)
+def test_legacy_postgres_configuration_is_rejected(dsn):
+    with pytest.raises(ValueError):
+        app._normalize_dsn(dsn)
+
+
+def test_sql_connection_options_and_row_mapping(monkeypatch):
+    class RawCursor:
+        __slots__ = ()
+        description = [("amount",), ("uetr",)]
+
+        def fetchone(self):
+            return (Decimal("123456789012345.12345678"), "uetr-1")
+
+    class RawConnection:
+        def cursor(self):
+            return RawCursor()
+
+    calls = []
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING",
+        "Server=h;Database=d;Authentication=ActiveDirectoryMsi",
+    )
+    monkeypatch.setattr(
+        app.pyodbc,
+        "connect",
+        lambda dsn, **kwargs: calls.append((dsn, kwargs)) or RawConnection(),
+    )
+    connection = app._conn()
+    cursor = connection.cursor()
+    assert connection._connection.timeout == 15
+    assert cursor.fetchone()["amount"] == "123456789012345.12345678"
+    assert calls[0][1] == {"timeout": 15, "autocommit": False}
+
+
+@pytest.mark.parametrize(
+    "value, expected",
+    [
+        ("123456789012345.12345678", "123456789012345.12345678"),
+        (0, "0"),
+        (None, None),
+        ("NaN", None),
+    ],
+)
+def test_credit_amount_preserves_exact_and_unknown_values(value, expected):
+    assert (
+        app._credited("u", "bank_statement", "ref", {"amount": value})["amount"]
+        == expected
+    )
 
 
 class _Cursor:
@@ -81,8 +141,13 @@ class _Cursor:
     def __init__(self, script):
         self._script = script
         self._last = None
+        self.calls = []
 
     def execute(self, sql, params):
+        self.calls.append((sql, params))
+        assert sql.count("?") == len(params)
+        assert "LIMIT" not in sql and "ILIKE" not in sql and "::text" not in sql
+        assert sql.strip().startswith("SELECT TOP (")
         for needle, row in self._script.items():
             if needle in sql:
                 self._last = row
@@ -91,6 +156,9 @@ class _Cursor:
 
     def fetchone(self):
         return self._last
+
+    def fetchall(self):
+        return [self._last] if self._last is not None else []
 
 
 class _Conn:
@@ -140,7 +208,7 @@ def test_no_evidence_reports_not_credited(monkeypatch):
     out = app.gpi_status("uetr-missing")
     assert out["credited"] is False
     assert out["creditBasis"] == "none"
-    assert out["amount"] == 0
+    assert out["amount"] is None
     assert conn.closed
 
 
@@ -171,9 +239,135 @@ def test_query_failure_is_absent_evidence_not_credit(monkeypatch):
     out = app.gpi_status("uetr-x")
     assert out["credited"] is False
     assert out["evidenceErrors"], "per-query failures must be reported"
+    assert out["evidenceState"] == "unknown"
+    assert all("RuntimeError" in error for error in out["evidenceErrors"])
+    assert not any("relation missing" in error for error in out["evidenceErrors"])
+
+
+def test_all_status_queries_use_tsql_and_bound_parameters(monkeypatch):
+    conn = _Conn({})
+    monkeypatch.setattr(app, "_conn", lambda: conn)
+    out = app.gpi_status("u'etr")
+    assert out["evidenceErrors"] == []
+    assert len(conn._cursor.calls) == 6
+    assert all("u'etr" not in sql for sql, params in conn._cursor.calls)
+    assert "nostro_posted = 1" in conn._cursor.calls[4][0]
+    assert "[VaultDebitSucceeded] = 1" in conn._cursor.calls[5][0]
+    assert "[LegalSignature] IS NOT NULL" in conn._cursor.calls[5][0]
+
+
+def test_search_queries_use_tsql_and_preserve_empty_state(monkeypatch):
+    conn = _Conn({})
+    monkeypatch.setattr(app, "_conn", lambda: conn)
+    out = app.gpi_search("u'etr")
+    assert len(conn._cursor.calls) == 6
+    assert out["reconciled"] is False
+    assert out["evidenceState"] == "available"
+    assert out["evidenceErrors"] == []
+
+
+def test_search_failures_are_unknown_and_logged_with_correlation(monkeypatch, caplog):
+    class FailingCursor:
+        def execute(self, sql, params):
+            raise RuntimeError("Password=not-for-output")
+
+    conn = _Conn({})
+    monkeypatch.setattr(conn, "cursor", lambda: FailingCursor())
+    monkeypatch.setattr(app, "_conn", lambda: conn)
+    token = app._correlation_id.set("lane3-test")
+    try:
+        out = app.gpi_search("uetr")
+    finally:
+        app._correlation_id.reset(token)
+    assert out["correlationId"] == "lane3-test"
+    assert out["evidenceState"] == "unknown"
+    assert all(value is None for value in out["verdict"].values())
+    assert len(out["evidenceErrors"]) == 6
+    assert "lane3-test" in caplog.text
+    assert "not-for-output" not in caplog.text
+
+
+def test_lower_authority_credit_retains_prior_query_errors(monkeypatch):
+    conn = _Conn(
+        {"settlement.inward_confirmations": {"amount": "0.00", "currency": "ZAR"}}
+    )
+    original = conn._cursor.execute
+
+    def execute(sql, params):
+        if "settlement.bank_ack" in sql:
+            raise RuntimeError("unavailable")
+        original(sql, params)
+
+    monkeypatch.setattr(conn._cursor, "execute", execute)
+    monkeypatch.setattr(app, "_conn", lambda: conn)
+    out = app.gpi_status("uetr")
+    assert out["credited"] is True
+    assert out["amount"] == "0.00"
+    assert out["evidenceState"] == "partial"
+    assert out["evidenceErrors"] == ["bank_ack: RuntimeError"]
 
 
 def test_health_endpoint_is_unconditional():
     out = app.health()
     assert out["status"] == "healthy"
     assert out["service"] == "swift-gpi-oracle"
+
+
+def test_container_and_manifest_use_sql_server_only():
+    import yaml
+
+    root = Path(__file__).resolve().parents[1]
+    dockerfile = (root / "Dockerfile").read_text()
+    assert "pyodbc==5.2.0" in dockerfile
+    assert "msodbcsql18" in dockerfile
+    assert "slim-bookworm" in dockerfile
+    assert "psycopg" not in dockerfile
+    deployment, service = list(yaml.safe_load_all((root / "k8s.yaml").read_text()))
+    container = deployment["spec"]["template"]["spec"]["containers"][0]
+    assert container["env"] == [
+        {
+            "name": "KORENET_SQL_CONNECTION_STRING",
+            "valueFrom": {
+                "secretKeyRef": {
+                    "name": "korenet-secrets",
+                    "key": "KORENET_SQL_CONNECTION_STRING",
+                    "optional": True,
+                }
+            },
+        }
+    ]
+    assert service["spec"]["ports"][0]["targetPort"] == 8080
+
+
+def test_connection_failure_is_sanitized_and_logged(monkeypatch, caplog):
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "Server=h;Database=d")
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("Password=not-for-output")
+
+    monkeypatch.setattr(app.pyodbc, "connect", fail)
+    with pytest.raises(_HTTPException) as exc:
+        app._conn()
+    assert exc.value.status_code == 503
+    assert "not-for-output" not in str(exc.value)
+    assert "not-for-output" not in caplog.text
+    assert "sql_connection: RuntimeError" in caplog.text
+
+
+def test_request_correlation_and_read_audit(caplog):
+    import asyncio
+    import logging
+
+    request = types.SimpleNamespace(headers={"X-Correlation-ID": "lane3-request"})
+    response = types.SimpleNamespace(headers={}, status_code=200)
+
+    async def next_request(request):
+        assert app._correlation_id.get() == "lane3-request"
+        return response
+
+    with caplog.at_level(logging.INFO, logger="swift-gpi-oracle"):
+        assert asyncio.run(app.correlate_request(request, next_request)) is response
+    assert response.headers["X-Correlation-ID"] == "lane3-request"
+    assert app._correlation_id.get() is None
+    assert "gpi.evidence.read" in caplog.text
+    assert "lane3-request" in caplog.text

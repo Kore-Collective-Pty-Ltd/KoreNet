@@ -61,14 +61,14 @@ public sealed class CanonicalUnconfirmedConfirmationSource : IUnconfirmedConfirm
 /// Bounded, parameterized PostgreSQL reader for canonical SWIFT transactions whose
 /// confirmation state is not terminal. It performs no inserts, updates, or locks.
 /// </summary>
-public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
+public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
 {
     private readonly IConfiguration _configuration;
-    private readonly ILogger<PostgresCanonicalUnconfirmedPaymentReader> _logger;
+    private readonly ILogger<SqlCanonicalUnconfirmedPaymentReader> _logger;
 
-    public PostgresCanonicalUnconfirmedPaymentReader(
+    public SqlCanonicalUnconfirmedPaymentReader(
         IConfiguration configuration,
-        ILogger<PostgresCanonicalUnconfirmedPaymentReader> logger)
+        ILogger<SqlCanonicalUnconfirmedPaymentReader> logger)
     {
         _configuration = configuration;
         _logger = logger;

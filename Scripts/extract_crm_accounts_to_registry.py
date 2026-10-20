@@ -1,16 +1,17 @@
 """Extract CRM bank accounts -> bank-ledger registry config.
 
-Reads the CRM PostgreSQL ``crm_accounts`` table (joined with beneficiaries and
+Reads the CRM SQL Server ``crm_accounts`` table (joined with beneficiaries and
 bank entities) and emits a JSON array suitable for the puller's
 ``CRM_ACCOUNTS_JSON`` ConfigMap entry, which the account registry merges in.
 
-DSN is taken from ``--dsn`` or the ``KORENET_CRM_CONNECTION`` env var (sourced
-from Key Vault in production). **No credential is hardcoded here.** The query is
+Connection string is taken from ``--dsn`` or the ``KORENET_CRM_CONNECTION``
+env var (sourced from Key Vault in production), falling back to the standard
+``_sql_env`` resolution chain. **No credential is hardcoded here.** The query is
 strictly read-only (a single SELECT); this script never writes to the CRM.
 
 Usage
 -----
-    export KORENET_CRM_CONNECTION="postgresql://user:pass@host:5432/korenet_crm?sslmode=require"
+    export KORENET_CRM_CONNECTION="Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=korenet_crm;..."
     python Scripts/extract_crm_accounts_to_registry.py            # -> stdout JSON
     python Scripts/extract_crm_accounts_to_registry.py -o crm_accounts.json
     python Scripts/extract_crm_accounts_to_registry.py --status ACTIVE --min-len 6
@@ -24,11 +25,17 @@ The output array can be set as the ``CRM_ACCOUNTS_JSON`` ConfigMap value:
 from __future__ import annotations
 
 import argparse
-import asyncio
 import json
 import os
 import re
 import sys
+
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 # A real account number / IBAN looks like digits (optionally with a country IBAN
 # prefix). Used only to flag likely-synthetic or empty rows in the summary; the
@@ -56,13 +63,14 @@ LEFT JOIN crm_bank_entities be ON a.bank_entity_id = be.id
 
 
 def _dsn(arg_dsn: str | None) -> str:
-    dsn = (arg_dsn or os.environ.get("KORENET_CRM_CONNECTION") or "").strip()
-    if not dsn:
+    try:
+        return _sql_connstr(arg_dsn or "KORENET_CRM_CONNECTION")
+    except RuntimeError:
         raise SystemExit(
-            "CRM DSN required: pass --dsn or set KORENET_CRM_CONNECTION "
-            "(sourced from Key Vault). No credential is hardcoded."
+            "CRM connection string required: pass --dsn or set "
+            "KORENET_CRM_CONNECTION (sourced from Key Vault) or one of the "
+            "standard SQL connection env vars. No credential is hardcoded."
         )
-    return dsn
 
 
 def _row_to_entry(row: dict) -> dict:
@@ -85,26 +93,29 @@ def _row_to_entry(row: dict) -> dict:
     }
 
 
-async def _extract(dsn: str, status: str | None) -> list[dict]:
-    import asyncpg  # lazy import
-
-    conn = await asyncpg.connect(dsn=dsn)
+def _extract(connstr: str, status: str | None) -> list[dict]:
+    conn = _sql_connect(connstr)
     try:
+        cur = conn.dict_cursor()
         sql = _QUERY
         args: list = []
         if status:
-            sql += " WHERE a.status = $1"
+            sql += " WHERE a.status = ?"
             args.append(status)
-        sql += " ORDER BY be.name NULLS LAST, b.name NULLS LAST"
-        rows = await conn.fetch(sql, *args)
+        sql += (
+            " ORDER BY CASE WHEN be.name IS NULL THEN 1 ELSE 0 END, be.name,"
+            " CASE WHEN b.name IS NULL THEN 1 ELSE 0 END, b.name"
+        )
+        cur.execute(sql, tuple(args) if args else None)
+        rows = cur.fetchall()
     finally:
-        await conn.close()
+        conn.close()
     return [_row_to_entry(dict(r)) for r in rows]
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Extract CRM accounts -> ledger registry JSON")
-    ap.add_argument("--dsn", default=None, help="CRM Postgres DSN (else KORENET_CRM_CONNECTION)")
+    ap.add_argument("--dsn", default=None, help="CRM SQL connection string (else KORENET_CRM_CONNECTION)")
     ap.add_argument("--status", default="ACTIVE", help="filter crm_accounts.status (default ACTIVE; '' for all)")
     ap.add_argument("--min-len", type=int, default=4, help="drop accounts whose id is shorter than this")
     ap.add_argument("-o", "--output", default=None, help="write JSON array to file (else stdout)")
@@ -112,7 +123,7 @@ def main() -> int:
 
     dsn = _dsn(args.dsn)
     status = args.status or None
-    entries = asyncio.run(_extract(dsn, status))
+    entries = _extract(dsn, status)
 
     kept: list[dict] = []
     dropped_empty = 0

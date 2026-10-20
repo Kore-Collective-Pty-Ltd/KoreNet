@@ -28,7 +28,8 @@
       "ledgerSourcesRegistered",
       "ingestAuthenticationConfigured",
       "eventTransportConfigured",
-      "evidenceDatabaseReachable"
+      "evidenceDatabaseReachable",
+      "evidenceSchemaReadable"
     ]
   },
   "identity": {

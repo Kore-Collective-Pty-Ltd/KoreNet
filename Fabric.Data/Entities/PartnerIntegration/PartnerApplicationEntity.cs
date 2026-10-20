@@ -19,43 +19,43 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [MaxLength(64)]
         public string IntegrationType { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string TargetPlatforms { get; set; } = "[]"; // KoreNet, KoreNation, or both
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PlatformCapabilities { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PlatformPermissions { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string PlatformIntegrations { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string TechnicalCapabilities { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ApisOffered { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string SupportedProtocols { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string SecurityModel { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string IpRanges { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ContactMatrix { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string CompliancePosture { get; set; } = "{}";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string RequestedPermissions { get; set; } = "[]";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Documents { get; set; } = "[]";
 
         [Column(TypeName = "decimal(5,2)")]
@@ -68,7 +68,7 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [MaxLength(64)]
         public string ValidationState { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string ValidationDetails { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -222,7 +222,7 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [MaxLength(256)]
         public string Actor { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string EventData { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -256,7 +256,7 @@ namespace Fabric.Data.Entities.PartnerIntegration
         [MaxLength(32)]
         public string Result { get; set; } = "pending";
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string Details { get; set; } = "{}";
 
         [Column(TypeName = "decimal(5,2)")]

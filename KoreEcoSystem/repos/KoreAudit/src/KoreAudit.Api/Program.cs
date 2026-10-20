@@ -22,22 +22,20 @@ builder.Services.AddSingleton<InMemoryWindowRegistry>(sp =>
     new InMemoryWindowRegistry(sp.GetRequiredService<HashChainService>()));
 
 // PRODUCTION ENFORCEMENT: IAuditStore requires a managed database — no in-memory fallback.
-// SqlServer-first; PostgreSQL arm retained until WO-2026-1005 WS-07.
+// Azure SQL only — PostgreSQL is no longer a supported provider.
 var auditDbCs = builder.Configuration.GetConnectionString("FabricSqlDb")
     ?? builder.Configuration.GetConnectionString("SqlServer")
-    ?? builder.Configuration.GetConnectionString("PostgresConnection")
     ?? builder.Configuration.GetConnectionString("AuditDb")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] A database connection string is required for KoreAudit. No in-memory fallback allowed.");
 
 builder.Services.AddSingleton<IAuditStore>(sp =>
-    new PostgresAuditStore(auditDbCs,
+    new SqlAuditStore(auditDbCs,
         sp.GetRequiredService<HashChainService>(),
-        sp.GetRequiredService<ILogger<PostgresAuditStore>>()));
+        sp.GetRequiredService<ILogger<SqlAuditStore>>()));
 
 var app = builder.Build();
 if (app.Environment.IsDevelopment()) { app.UseSwagger(); app.UseSwaggerUI(); }
