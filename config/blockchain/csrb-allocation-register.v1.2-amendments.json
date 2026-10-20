@@ -1,524 +1,377 @@
 {
   "amendmentVersion": "1.2.0",
   "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
-  "note": "v1.2 currency resolutions + expansions per owner directive; carries forward sealed v1.1 additions (ALLOC-163..166); v1.0 bytes unchanged",
+  "note": "v1.2 currency resolutions per owner instruction - ACE->EUR; 011-015 ZAR; 016 USD; 022-026 USD; 027 GBP; 028 USD; 029-039 ZAR; 043 USDT; 044-059 ZAR; 063/064 40/40/20 USD/EUR/ZAR; 065/067 ZAR. Prior sealed files unchanged.",
   "allocations": [
     {
-      "id": "ALLOC-163",
-      "beneficiary": "Denzil Thomas",
-      "amount": "100000000",
-      "currency": "USD",
-      "source": "CSRB"
-    },
-    {
-      "id": "ALLOC-164",
-      "beneficiary": "Nazim Siddiqi",
-      "amount": "500000000",
-      "currency": "USD",
-      "source": "CSRB"
-    },
-    {
-      "id": "ALLOC-165",
-      "beneficiary": "Philip Smith",
-      "amount": "500000000",
-      "currency": "USD",
-      "source": "CSRB"
-    },
-    {
-      "id": "ALLOC-166",
-      "beneficiary": "King Kong Family Trust",
-      "amount": "777000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "destinationBank": "Standard Chartered",
-      "notes": "Owner directive: King Kong Family Trust 777B USD into Standard Chartered to flush out the remaining old money - absorbs/replaces residual legacy-M1/old-chain fiat positions as part of the monetary reset",
-      "purpose": "legacy-money-flush / old-M1-position replacement"
-    },
-    {
-      "id": "ALLOC-002-R",
+      "id": "ALLOC-001",
       "beneficiary": "ACE Global",
-      "amount": "3000000000000",
-      "currency": "ZAR",
+      "amount": "15% of the portfolio",
+      "currency": "EUR",
+      "purpose": "acquisition of the assets",
       "source": "CSRB",
-      "notes": "resolves ALLOC-002 currency PENDING->ZAR per owner directive 2026-07-31"
+      "notes": "Owner confirmed: 15% of the portfolio - still requires the portfolio reference + valuation to compute the amount",
+      "note": "currency ruled EUR; amount still needs portfolio reference + valuation (see unresolved)"
     },
     {
-      "id": "ALLOC-011-R",
+      "id": "ALLOC-002",
+      "beneficiary": "ACE Global",
+      "amount": 3000000000000,
+      "currency": "EUR",
+      "purpose": "separate Omega777 Sovereign vault",
+      "source": "CSRB",
+      "vault": "Omega777 Sovereign (dedicated)"
+    },
+    {
+      "id": "ALLOC-011",
       "beneficiary": "Jonathan Gumbi",
       "amount": "10000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-011 currency PENDING->ZAR per owner directive 2026-07-31"
+      "notes": "in custody of Nicky Bouwer"
     },
     {
-      "id": "ALLOC-012-R",
+      "id": "ALLOC-012",
       "beneficiary": "Promise Ncube",
       "amount": "5000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-012 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-013-R",
+      "id": "ALLOC-013",
       "beneficiary": "Marjorie Bingham",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-013 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-014-R",
+      "id": "ALLOC-014",
       "beneficiary": "Surtie Family",
       "amount": "1500000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-014 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-022-R",
+      "id": "ALLOC-015",
+      "beneficiary": "SARS",
+      "amount": "660000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "notes": "SARS is South African - local currency"
+    },
+    {
+      "id": "ALLOC-016",
+      "beneficiary": "Each named Kingdom (10: Oman, Netherlands, UAK, Philippines + 6 UAK children)",
+      "amount": "50000000000 each = 500000000000 total",
+      "currency": "USD",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-022",
       "beneficiary": "Bob Beringer",
       "amount": "5000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-022 currency PENDING->ZAR per owner directive 2026-07-31"
+      "currency": "USD",
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-023-R",
+      "id": "ALLOC-023",
       "beneficiary": "Infinite Power Systems",
       "amount": "50000000000",
-      "currency": "ZAR",
+      "currency": "USD",
       "source": "CSRB",
-      "notes": "resolves ALLOC-023 currency PENDING->ZAR per owner directive 2026-07-31"
+      "notes": "50B declared twice - deduplicated to single 50B per owner"
     },
     {
-      "id": "ALLOC-024-R",
+      "id": "ALLOC-024",
       "beneficiary": "Sarah",
-      "amount": "5000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-024 currency PENDING->ZAR per owner directive 2026-07-31"
+      "amount": 5000000000,
+      "currency": "USD",
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-025-R",
+      "id": "ALLOC-025",
       "beneficiary": "Michael",
-      "amount": "5000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-025 currency PENDING->ZAR per owner directive 2026-07-31"
+      "amount": 5000000000,
+      "currency": "USD",
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-026-R",
+      "id": "ALLOC-026",
       "beneficiary": "Kris",
-      "amount": "5000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-026 currency PENDING->ZAR per owner directive 2026-07-31"
+      "amount": 5000000000,
+      "currency": "USD",
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-027-R",
+      "id": "ALLOC-027",
       "beneficiary": "WAFA",
       "amount": "5000000000",
-      "currency": "ZAR",
+      "currency": "GBP",
       "source": "CSRB",
-      "notes": "resolves ALLOC-027 currency PENDING->ZAR per owner directive 2026-07-31"
+      "notes": "declared twice - deduplicated to single 5B per owner"
     },
     {
-      "id": "ALLOC-028-R",
+      "id": "ALLOC-028",
       "beneficiary": "Petrus Prinsloo",
       "amount": "10000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-028 currency PENDING->ZAR per owner directive 2026-07-31"
+      "currency": "USD",
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-029-R",
+      "id": "ALLOC-029",
       "beneficiary": "Elise Tshilumba",
       "amount": "10000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-029 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-030-R",
+      "id": "ALLOC-030",
       "beneficiary": "Jethro Rombwa",
       "amount": "10000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-030 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-043-R",
-      "beneficiary": "Bold Durj",
+      "id": "ALLOC-031",
+      "beneficiary": "Aristocracy",
       "amount": "10000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-043 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-044-R",
-      "beneficiary": "Vincent",
+      "id": "ALLOC-032",
+      "beneficiary": "Andrea Rahme",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-044 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-045-R",
-      "beneficiary": "Andile",
-      "amount": "1000000000",
+      "id": "ALLOC-033",
+      "beneficiary": "National Treasury via SARB",
+      "amount": "215000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-045 currency PENDING->ZAR per owner directive 2026-07-31"
+      "instrument": "KoreGrant"
     },
     {
-      "id": "ALLOC-046-R",
-      "beneficiary": "Neville",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-046 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-047-R",
-      "beneficiary": "Shaeed",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-047 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-048-R",
-      "beneficiary": "Lucas",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-048 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-049-R",
-      "beneficiary": "Fred",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-049 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-050-R",
-      "beneficiary": "Zain",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-050 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-051-R",
-      "beneficiary": "Bongi",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-051 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-052-R",
-      "beneficiary": "Swinney",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-052 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-053-R",
-      "beneficiary": "Themba",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-053 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-054-R",
-      "beneficiary": "Thandi",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-054 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-055-R",
-      "beneficiary": "Thubekwa",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-055 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-056-R",
-      "beneficiary": "Regige",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-056 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-057-R",
-      "beneficiary": "Hoosain",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-057 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-058-R",
-      "beneficiary": "Shani",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-058 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-059-R",
-      "beneficiary": "Advocate Mabaso",
-      "amount": "1000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-059 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-065-R",
-      "beneficiary": "Zelmarie Botha",
-      "amount": "2000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-065 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-067-R",
-      "beneficiary": "#nomfc",
-      "amount": "1000000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-067 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-081-R",
-      "beneficiary": "Steve Lin",
-      "amount": "50000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-081 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-083-R",
-      "beneficiary": "Funding Africa",
-      "amount": "50000000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-083 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-092-R",
-      "beneficiary": "Neville Peterson Projects",
+      "id": "ALLOC-034",
+      "beneficiary": "USA",
       "amount": "200000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-092 currency PENDING->ZAR per owner directive 2026-07-31"
+      "instrument": "grant",
+      "notes": "USA grant - KoreGrant rule: declared USD, stored local (USD)"
     },
     {
-      "id": "ALLOC-104-R",
-      "beneficiary": "Kenya Property Project",
-      "amount": "150000000",
+      "id": "ALLOC-035",
+      "beneficiary": "China",
+      "amount": "200000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-104 currency PENDING->ZAR per owner directive 2026-07-31"
+      "instrument": "grant",
+      "notes": "China grant - KoreGrant rule: declared USD, stored CNY"
     },
     {
-      "id": "ALLOC-105-R",
-      "beneficiary": "Rail Projects",
-      "amount": "250000000000",
+      "id": "ALLOC-036",
+      "beneficiary": "Bangladesh",
+      "amount": "50000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-105 currency PENDING->ZAR per owner directive 2026-07-31"
+      "instrument": "grant",
+      "notes": "see ALLOC-017; KoreGrant rule: declared USD, stored BDT"
     },
     {
-      "id": "ALLOC-126-R",
-      "beneficiary": "Global Intelligence",
-      "amount": "100000000000",
+      "id": "ALLOC-037",
+      "beneficiary": "Oman",
+      "amount": "50000000000",
       "currency": "ZAR",
       "source": "CSRB",
-      "notes": "resolves ALLOC-126 currency PENDING->ZAR per owner directive 2026-07-31"
+      "instrument": "grant",
+      "notes": "see ALLOC-018; KoreGrant rule: declared USD, stored OMR"
     },
     {
-      "id": "ALLOC-127-R",
-      "beneficiary": "Advocate Mahlati",
+      "id": "ALLOC-038",
+      "beneficiary": "Netherlands",
+      "amount": "400000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "instrument": "grant",
+      "notes": "KoreGrant rule: declared USD, stored EUR"
+    },
+    {
+      "id": "ALLOC-039",
+      "beneficiary": "UK",
+      "amount": "200000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "instrument": "grant"
+    },
+    {
+      "id": "ALLOC-043",
+      "beneficiary": "Bold Durj",
+      "amount": "10000000000",
+      "currency": "USDT",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-044",
+      "beneficiary": "Vincent",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-127 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-128-R",
-      "beneficiary": "Glen",
+      "id": "ALLOC-045",
+      "beneficiary": "Andile",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-128 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-129-R",
-      "beneficiary": "Hlangesile",
+      "id": "ALLOC-046",
+      "beneficiary": "Neville",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-129 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-130-R",
-      "beneficiary": "Eugene Smith",
+      "id": "ALLOC-047",
+      "beneficiary": "Shaeed",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-130 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-131-R",
-      "beneficiary": "Thato",
+      "id": "ALLOC-048",
+      "beneficiary": "Lucas",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-131 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-132-R",
-      "beneficiary": "Cornelius",
+      "id": "ALLOC-049",
+      "beneficiary": "Fred",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-132 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-133-R",
-      "beneficiary": "Neo",
+      "id": "ALLOC-050",
+      "beneficiary": "Zain",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-133 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-134-R",
-      "beneficiary": "Jody Block",
+      "id": "ALLOC-051",
+      "beneficiary": "Bongi",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-134 currency PENDING->ZAR per owner directive 2026-07-31"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-146-R",
-      "beneficiary": "Pharoahs",
-      "amount": "100000000",
-      "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-146 currency PENDING->ZAR per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R1",
-      "beneficiary": "Kingdom of Oman",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R2",
-      "beneficiary": "Kingdom of Netherlands",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R3",
-      "beneficiary": "Kingdom of UAK",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R4",
-      "beneficiary": "Kingdom of Philippine Islands",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R5",
-      "beneficiary": "Kingdom of eSwatini",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R6",
-      "beneficiary": "Kingdom of Nyandeni",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R7",
-      "beneficiary": "Kingdom of Ashanti",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R8",
-      "beneficiary": "Kingdom of Royal Sikhoma",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R9",
-      "beneficiary": "Kingdom of Pedi",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-016-R10",
-      "beneficiary": "Kingdom of isiZulu",
-      "amount": "50000000000",
-      "currency": "USD",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-016 (50B each x 10 kingdoms, USD) per owner directive 2026-07-31"
-    },
-    {
-      "id": "ALLOC-084-R1",
-      "beneficiary": "Phidile Smith",
+      "id": "ALLOC-052",
+      "beneficiary": "Swinney",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-084 (1B each per owner directive 2026-07-31)"
+      "source": "CSRB"
     },
     {
-      "id": "ALLOC-084-R2",
-      "beneficiary": "Kofi Smith",
+      "id": "ALLOC-053",
+      "beneficiary": "Themba",
       "amount": "1000000000",
       "currency": "ZAR",
-      "source": "CSRB",
-      "notes": "resolves ALLOC-084 (1B each per owner directive 2026-07-31)"
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-054",
+      "beneficiary": "Thandi",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-055",
+      "beneficiary": "Thubekwa",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-056",
+      "beneficiary": "Regige",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-057",
+      "beneficiary": "Hoosain",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-058",
+      "beneficiary": "Shani",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-059",
+      "beneficiary": "Advocate Mabaso",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-063",
+      "beneficiary": "UAK",
+      "amount": 10000000000000,
+      "currency": "USD/EUR/ZAR 40/40/20",
+      "source": "CSRB Africa allocation",
+      "was": "KUSDv2",
+      "currencySplit": {
+        "USD": 4000000000000,
+        "EUR": 4000000000000,
+        "ZAR": 2000000000000
+      },
+      "splitNote": "owner-directed 40/40/20 USD/EUR/ZAR denomination split"
+    },
+    {
+      "id": "ALLOC-064",
+      "beneficiary": "KoreNation",
+      "amount": 50000000000000,
+      "currency": "USD/EUR/ZAR 40/40/20",
+      "source": "CSRB Africa allocation",
+      "was": "KUSDv2",
+      "currencySplit": {
+        "USD": 20000000000000,
+        "EUR": 20000000000000,
+        "ZAR": 10000000000000
+      },
+      "splitNote": "owner-directed 40/40/20 USD/EUR/ZAR denomination split"
+    },
+    {
+      "id": "ALLOC-065",
+      "beneficiary": "Zelmarie Botha",
+      "amount": "2000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
+    },
+    {
+      "id": "ALLOC-067",
+      "beneficiary": "#nomfc",
+      "amount": "1000000000000",
+      "currency": "ZAR",
+      "source": "CSRB"
     }
   ],
   "seal": {
     "version": "v1.2",
     "status": "SEALED",
-    "note": "sealed per owner directive - currency resolutions",
-    "sha256": "2abb2c3ee43229bf3ffe919cd9f4d43c19fc2805e24301b5ded24082549361c7"
+    "note": "sealed per owner currency rulings",
+    "sha256": "aa7ab4c99308a6c6d6b25520a3bd4bb89464bf92f023aa461c05f192484fe47c"
   }
 }

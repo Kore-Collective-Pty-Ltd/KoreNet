@@ -23,7 +23,7 @@
     },
     "chipId": {
       "type": "string",
-      "pattern": "^KORE-CHIP-[0-9A-F]{16}$",
+      "pattern": "^(?:KORE-)?CHIP-[0-9A-F]{16}$",
       "description": "Sovereign chip identifier. Uppercase hex, 16 chars."
     },
     "eid": {
@@ -250,7 +250,7 @@
           "properties": {
             "cardId": {
               "type": "string",
-              "pattern": "^KORE-CRD-[0-9A-Za-z]{4,24}$",
+              "pattern": "^(?:KORE-)?CRD-[0-9A-Za-z]{4,24}$",
               "description": "korecard-issuing card aggregate id."
             },
             "scheme": {

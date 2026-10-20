@@ -97,8 +97,8 @@ ingress:
     hosts:
     - citibank-na-new-york.edge.korenet.cloud
 database:
-  host: korenetprog.postgres.database.azure.com
-  name: db-edge-ledger-citibank-na-new-york
+  host: korenet-sql-san-prod.database.windows.net
+  name: KoreNetProd
 resources:
   limits:
     cpu: 8000m

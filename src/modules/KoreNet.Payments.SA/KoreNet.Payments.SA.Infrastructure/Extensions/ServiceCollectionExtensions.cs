@@ -4,12 +4,13 @@ using KoreNet.Payments.SA.Infrastructure.Outbox;
 using KoreNet.Payments.SA.Infrastructure.Persistence;
 using KoreNet.Payments.SA.Infrastructure.Persistence.Repositories;
 using KoreNet.Payments.SA.Infrastructure.Workers;
-using KoreNet.Persistence.Postgres.Extensions;
-using KoreNet.Persistence.Postgres.Interceptors;
-using KoreNet.Persistence.Postgres.MultiTenancy;
+using KoreNet.Persistence.SqlServer.Extensions;
+using KoreNet.Persistence.SqlServer.Interceptors;
+using KoreNet.Persistence.SqlServer.MultiTenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Payments.SA.Infrastructure.Extensions;
 
@@ -24,19 +25,19 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DomainEventInterceptor>();
 
         var connectionString = configuration.GetConnectionString("PaymentsSA")
-            ?? configuration.GetConnectionString("Postgres")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         services.AddDbContext<PaymentsSADbContext>((sp, options) =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "payments_sa");
-                npgsqlOptions.EnableRetryOnFailure(
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "payments_sa");
+                sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-                npgsqlOptions.CommandTimeout(30);
+                    errorNumbersToAdd: null);
+                sqlOptions.CommandTimeout(30);
             });
 
             var auditInterceptor = sp.GetRequiredService<AuditInterceptor>();

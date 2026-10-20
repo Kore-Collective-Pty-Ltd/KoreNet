@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreChain EVM Real Genesis Orchestrator (chainId 7777)
 ======================================================
 

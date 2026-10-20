@@ -9,6 +9,7 @@ using Common.Fabric.Auth;
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add Common Fabric services
@@ -40,11 +41,10 @@ builder.Services.AddHttpClient("blockchain-monitor");
 // BlockchainMonitor persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var bcmConnectionString = builder.Configuration.GetConnectionString("BlockchainMonitorDb")
     ?? Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_blockchainmonitor;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<BlockchainMonitorDbContext>(options =>
-    options.UseNpgsql(bcmConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
+    options.UseKoreDb(bcmConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor")));
 
 // Add module services (scoped: consumes the scoped DbContext; only the gRPC service depends on it).
 builder.Services.AddScoped<IBlockchainMonitorService, BlockchainMonitorService>();
@@ -190,7 +190,7 @@ app.MapGet("/health/omniversal", () => Results.Ok(new {
     // Configuration presence only — each value below is derived from an environment
     // variable this process can read, not from a capability test.
     configuration = new {
-        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "POSTGRES_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
+        database = StateFromConfig(ConfiguredEnv("BLOCKCHAINMONITOR_DB_CONNECTION_STRING", "KORENET_SQL_CONNECTION_STRING", "DATABASE_CONNECTION_STRING") is not null),
         ethereumRpc = StateFromConfig(ConfiguredEnv("ETHEREUM_INFURA_URL") is not null),
         bscRpc = StateFromConfig(ConfiguredEnv("BSC_NODE_URL") is not null),
         bitcoinNode = StateFromConfig(ConfiguredEnv("BITCOIN_NODE_URL") is not null),

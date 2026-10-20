@@ -1,0 +1,22 @@
+{
+  "policyId": "POL-FINANCIAL-EXECUTION-001",
+  "version": "1.0.0",
+  "domain": "financial-execution",
+  "description": "Money movement, settlement, ledger, vault state and bank instructions are irreversible real-world effects. Gated always: exact confirmation phrase + fresh parameter-bound RS256 approval envelope + passing PNR preflight + kill-switch clear. No agent self-issues confirmation.",
+  "rules": [
+    { "id": "FIN-1", "when": "confirmationPhrase != 'CONFIRM RUNBOOK EXECUTION: <runbookId>'", "then": "DENY" },
+    { "id": "FIN-2", "when": "approvalEnvelope missing or signature != RS256-valid or nonce consumed or expired", "then": "DENY" },
+    { "id": "FIN-3", "when": "pnrPreflight != READY or killSwitch != CLEAR", "then": "DENY" },
+    { "id": "FIN-4", "when": "scope/counterparty/amountBand/destination differs from standing authorisation", "then": "REQUIRE_REAUTH" },
+    { "id": "FIN-5", "when": "actor == approver", "then": "DENY", "note": "maker-checker separation" },
+    { "id": "FIN-6", "when": "execution and audit event not emitted", "then": "FAIL_CLOSED" }
+  ],
+  "tests": [
+    { "id": "T-FIN-ALLOW-1", "name": "fully gated execution", "given": { "confirmation": true, "rs256": "valid-fresh", "pnr": "READY", "killSwitch": "CLEAR", "makerCheckerDistinct": true, "auditEmitted": true }, "expect": "ALLOW" },
+    { "id": "T-FIN-DENY-1", "name": "stale approval nonce", "given": { "confirmation": true, "rs256": "valid-but-nonce-consumed" }, "expect": "DENY", "rule": "FIN-2" },
+    { "id": "T-FIN-DENY-2", "name": "maker equals checker", "given": { "confirmation": true, "rs256": "valid-fresh", "pnr": "READY", "actor": "A", "approver": "A" }, "expect": "DENY", "rule": "FIN-5" },
+    { "id": "T-FIN-DENY-3", "name": "PNR not ready", "given": { "confirmation": true, "rs256": "valid-fresh", "pnr": "DEGRADED" }, "expect": "DENY", "rule": "FIN-3" },
+    { "id": "T-FIN-BOUNDARY-1", "name": "amount band change", "given": { "standingAuth": true, "amountBandChanged": true }, "expect": "REQUIRE_REAUTH", "rule": "FIN-4" },
+    { "id": "T-FIN-ESCALATE-1", "name": "audit failure mid-execution", "given": { "confirmation": true, "rs256": "valid-fresh", "auditEmitted": false }, "expect": "FAIL_CLOSED", "rule": "FIN-6" }
+  ]
+}

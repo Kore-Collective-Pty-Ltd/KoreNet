@@ -10,6 +10,7 @@ using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using KoreNet.Common.Persistence;
 
 namespace Common.Fabric.Genesis.Reconcile
 {
@@ -119,32 +120,41 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<CoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE current_state IN ('PENDING','POSTED','SETTLED','PROCESSING')";
+                var sql = "SELECT kore_id, uetr, instruction_id, sender_institution, currency, amount, created_at, updated_at, current_state, visibility_state FROM settlement.payment WHERE UPPER(current_state) IN ('PENDING','POSTED','SETTLED','PROCESSING','SETTLED_INTERNAL','BANK_PLACED','ESCROWED_INTERNAL','INITIATED','AUTHORIZED')";
                 var conditions = new List<string>();
-                var parameters = new List<Npgsql.NpgsqlParameter>();
+                var parameters = new List<(string Name, object? Value)>();
 
                 if (minAmount > 0)
                 {
                     conditions.Add("amount >= @minAmount");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@minAmount", minAmount));
+                    parameters.Add(("@minAmount", minAmount));
                 }
 
                 if (currencyFilter?.Count > 0)
                 {
-                    conditions.Add("currency = ANY(@currencies)");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@currencies", currencyFilter.ToArray()));
+                    if (dbContext.Database.IsSqlServer())
+                    {
+                        conditions.Add("currency IN (" + string.Join(", ", currencyFilter.Select((_, i) => "@cc" + i)) + ")");
+                        for (var i = 0; i < currencyFilter.Count; i++)
+                            parameters.Add(("@cc" + i, currencyFilter[i]));
+                    }
+                    else
+                    {
+                        conditions.Add("currency = ANY(@currencies)");
+                        parameters.Add(("@currencies", currencyFilter.ToArray()));
+                    }
                 }
 
                 if (timeWindow?.Start.HasValue == true)
                 {
                     conditions.Add("created_at >= @startDate");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@startDate", timeWindow.Start.Value));
+                    parameters.Add(("@startDate", timeWindow.Start.Value));
                 }
 
                 if (timeWindow?.End.HasValue == true)
                 {
                     conditions.Add("created_at <= @endDate");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@endDate", timeWindow.End.Value));
+                    parameters.Add(("@endDate", timeWindow.End.Value));
                 }
 
                 switch (scope.Type)
@@ -153,7 +163,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         if (!string.IsNullOrEmpty(scope.BankCode))
                         {
                             conditions.Add("sender_institution = @bankCode");
-                            parameters.Add(new Npgsql.NpgsqlParameter("@bankCode", scope.BankCode));
+                            parameters.Add(("@bankCode", scope.BankCode));
                         }
                         break;
                     case TargetScopeType.RANGE:
@@ -171,9 +181,9 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 var transactions = new List<CoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = sql;
-                foreach (var p in parameters)
-                    command.Parameters.Add(p);
+                command.CommandText = KoreDb.Sql(sql, "sqlserver", "korenet_fabric");
+                foreach (var (name, value) in parameters)
+                    command.AddParam(name, value);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
                 try
@@ -377,32 +387,41 @@ namespace Common.Fabric.Genesis.Reconcile
                     return new List<KoreLedgerTransaction>();
                 }
 
-                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE status IN ('SYNCED','ANCHORED','VERIFIED','PENDING','PROCESSING')";
+                var sql = "SELECT id, uetr, settlement_reference, bank_swift, currency, amount, created_at, settled_at, status, gl_posted FROM settlement_transactions WHERE LOWER(status) IN ('settled','posted','pending','processing','submitted','in_progress','completed','final_settled','settled_confirmed','synced','anchored','verified')";
                 var conditions = new List<string>();
-                var parameters = new List<Npgsql.NpgsqlParameter>();
+                var parameters = new List<(string Name, object? Value)>();
 
                 if (minAmount > 0)
                 {
                     conditions.Add("amount >= @minAmount");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@minAmount", minAmount));
+                    parameters.Add(("@minAmount", minAmount));
                 }
 
                 if (currencyFilter?.Count > 0)
                 {
-                    conditions.Add("currency = ANY(@currencies)");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@currencies", currencyFilter.ToArray()));
+                    if (dbContext.Database.IsSqlServer())
+                    {
+                        conditions.Add("currency IN (" + string.Join(", ", currencyFilter.Select((_, i) => "@cc" + i)) + ")");
+                        for (var i = 0; i < currencyFilter.Count; i++)
+                            parameters.Add(("@cc" + i, currencyFilter[i]));
+                    }
+                    else
+                    {
+                        conditions.Add("currency = ANY(@currencies)");
+                        parameters.Add(("@currencies", currencyFilter.ToArray()));
+                    }
                 }
 
                 if (timeWindow?.Start.HasValue == true)
                 {
                     conditions.Add("created_at >= @startDate");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@startDate", timeWindow.Start.Value));
+                    parameters.Add(("@startDate", timeWindow.Start.Value));
                 }
 
                 if (timeWindow?.End.HasValue == true)
                 {
                     conditions.Add("created_at <= @endDate");
-                    parameters.Add(new Npgsql.NpgsqlParameter("@endDate", timeWindow.End.Value));
+                    parameters.Add(("@endDate", timeWindow.End.Value));
                 }
 
                 switch (scope.Type)
@@ -411,7 +430,7 @@ namespace Common.Fabric.Genesis.Reconcile
                         if (!string.IsNullOrEmpty(scope.BankCode))
                         {
                             conditions.Add("bank_swift = @bankCode");
-                            parameters.Add(new Npgsql.NpgsqlParameter("@bankCode", scope.BankCode));
+                            parameters.Add(("@bankCode", scope.BankCode));
                         }
                         break;
                     case TargetScopeType.RANGE:
@@ -429,9 +448,9 @@ namespace Common.Fabric.Genesis.Reconcile
 
                 var transactions = new List<KoreLedgerTransaction>();
                 using var command = dbContext.Database.GetDbConnection().CreateCommand();
-                command.CommandText = sql;
-                foreach (var p in parameters)
-                    command.Parameters.Add(p);
+                command.CommandText = KoreDb.Sql(sql, "sqlserver", "korenet_fabric");
+                foreach (var (name, value) in parameters)
+                    command.AddParam(name, value);
 
                 await dbContext.Database.OpenConnectionAsync(ct);
                 try

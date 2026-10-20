@@ -12,7 +12,6 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using Fabric.Data.Data;
 using Fabric.Data.Entities.Ops;
 using Fabric.Data.Protos.Ops;
@@ -174,7 +173,7 @@ namespace Fabric.Data.Services
                 {
                     Id = Guid.NewGuid(),
                     KoreId = request.KoreId,
-                    CorrelationId = Guid.TryParse(request.CorrelationId, out var corrId) ? corrId : Guid.NewGuid(),
+                    CorrelationId = string.IsNullOrWhiteSpace(request.CorrelationId) ? Guid.NewGuid().ToString() : request.CorrelationId,
                     CurrentState = TxnStates.CREATED,
                     StateEnteredAt = now,
                     TransactionId = request.TransactionId,
@@ -184,7 +183,7 @@ namespace Fabric.Data.Services
                     Currency = request.Currency,
                     BeneficiaryId = request.BeneficiaryId,
                     SourceVaultId = request.SourceVaultId,
-                    Uetr = Guid.TryParse(request.Uetr, out var uetr) ? uetr : null,
+                    Uetr = string.IsNullOrWhiteSpace(request.Uetr) ? null : request.Uetr,
                     Trn = request.Trn,
                     TransitionCount = 0,
                     EscalationLevel = 0,
@@ -241,7 +240,7 @@ namespace Fabric.Data.Services
         {
             try
             {
-                _logger.LogInformation("TransitionState called: koreId={KoreId}, targetState={TargetState}", 
+                _logger.LogInformation("TransitionState called: koreId={KoreId}, targetState={TargetState}",
                     request.KoreId, request.TargetState);
 
                 if (string.IsNullOrEmpty(request.KoreId))
@@ -273,7 +272,7 @@ namespace Fabric.Data.Services
                 if (!isValidTransition)
                 {
                     rejectionReason = $"Invalid transition from {fromState} to {toState}";
-                    _logger.LogWarning("Invalid state transition attempted: koreId={KoreId}, from={From}, to={To}", 
+                    _logger.LogWarning("Invalid state transition attempted: koreId={KoreId}, from={From}, to={To}",
                         request.KoreId, fromState, toState);
                 }
 
@@ -287,7 +286,7 @@ namespace Fabric.Data.Services
                     FromState = fromState,
                     ToState = toState,
                     TriggerEventType = request.TriggerEventType,
-                    TriggerEventId = Guid.TryParse(request.TriggerEventId, out var evtId) ? evtId : Guid.Empty,
+                    TriggerEventId = request.TriggerEventId ?? string.Empty,
                     TransitionAt = now,
                     IsValidTransition = isValidTransition,
                     RejectionReason = rejectionReason,
@@ -319,7 +318,7 @@ namespace Fabric.Data.Services
 
                 await _dbContext.SaveChangesAsync(context.CancellationToken);
 
-                _logger.LogInformation("State transition recorded: koreId={KoreId}, from={From}, to={To}, valid={Valid}", 
+                _logger.LogInformation("State transition recorded: koreId={KoreId}, from={From}, to={To}, valid={Valid}",
                     request.KoreId, fromState, toState, isValidTransition);
 
                 return new TransitionStateResponse
@@ -330,8 +329,8 @@ namespace Fabric.Data.Services
                     IsValidTransition = isValidTransition,
                     RejectionReason = rejectionReason ?? "",
                     TransitionId = historyEntry.Id.ToString(),
-                    Message = isValidTransition 
-                        ? $"State transitioned from {fromState} to {toState}" 
+                    Message = isValidTransition
+                        ? $"State transitioned from {fromState} to {toState}"
                         : $"Invalid transition: {rejectionReason}"
                 };
             }
@@ -385,7 +384,7 @@ namespace Fabric.Data.Services
                         FromState = entry.FromState ?? "",
                         ToState = entry.ToState ?? "",
                         TriggerEventType = entry.TriggerEventType ?? "",
-                        TriggerEventId = entry.TriggerEventId != Guid.Empty ? entry.TriggerEventId.ToString() : "",
+                        TriggerEventId = entry.TriggerEventId ?? "",
                         TransitionAt = entry.TransitionAt.ToString("o"),
                         IsValidTransition = entry.IsValidTransition,
                         RejectionReason = entry.RejectionReason ?? "",
@@ -463,7 +462,7 @@ namespace Fabric.Data.Services
                         FromState = h.FromState ?? "",
                         ToState = h.ToState ?? "",
                         TriggerEventType = h.TriggerEventType ?? "",
-                        TriggerEventId = h.TriggerEventId != Guid.Empty ? h.TriggerEventId.ToString() : "",
+                        TriggerEventId = h.TriggerEventId ?? "",
                         TransitionAt = h.TransitionAt.ToString("o"),
                         IsValidTransition = h.IsValidTransition,
                         RejectionReason = h.RejectionReason ?? "",
@@ -683,7 +682,7 @@ namespace Fabric.Data.Services
         }
 
         private static bool IsUniqueViolation(DbUpdateException ex)
-            => ex.InnerException is PostgresException pg && pg.SqlState == "23505";
+            => ex.InnerException is Microsoft.Data.SqlClient.SqlException sql && (sql.Number == 2601 || sql.Number == 2627);
 
         /// <summary>Re-reads the row the losing insert collided with, so the caller gets the winner's result.</summary>
         private async Task<IngestEventResponse?> ResolveRacedDuplicateAsync(
@@ -1093,12 +1092,12 @@ namespace Fabric.Data.Services
                 }
 
                 var entity = await _dbContext.BankFeedCursors
-                    .FirstOrDefaultAsync(c => c.BankCode == request.BankCode && c.AccountNumber == request.AccountNumber, 
+                    .FirstOrDefaultAsync(c => c.BankCode == request.BankCode && c.AccountNumber == request.AccountNumber,
                         context.CancellationToken);
 
                 if (entity == null)
                 {
-                    throw new RpcException(new Status(StatusCode.NotFound, 
+                    throw new RpcException(new Status(StatusCode.NotFound,
                         $"BankFeedCursor for {request.BankCode}/{request.AccountNumber} not found"));
                 }
 
@@ -1110,7 +1109,7 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error getting BankFeedCursor {BankCode}/{AccountNumber}", 
+                _logger.LogError(ex, "Error getting BankFeedCursor {BankCode}/{AccountNumber}",
                     request.BankCode, request.AccountNumber);
                 throw new RpcException(new Status(StatusCode.Internal, $"Failed to get BankFeedCursor: {ex.Message}"));
             }
@@ -1128,7 +1127,7 @@ namespace Fabric.Data.Services
                 }
 
                 var entity = await _dbContext.BankFeedCursors
-                    .FirstOrDefaultAsync(c => c.BankCode == request.BankCode && c.AccountNumber == request.AccountNumber, 
+                    .FirstOrDefaultAsync(c => c.BankCode == request.BankCode && c.AccountNumber == request.AccountNumber,
                         context.CancellationToken);
 
                 var now = DateTime.UtcNow;
@@ -1189,7 +1188,7 @@ namespace Fabric.Data.Services
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Error updating BankFeedCursor {BankCode}/{AccountNumber}", 
+                _logger.LogError(ex, "Error updating BankFeedCursor {BankCode}/{AccountNumber}",
                     request.BankCode, request.AccountNumber);
                 throw new RpcException(new Status(StatusCode.Internal, $"Failed to update BankFeedCursor: {ex.Message}"));
             }
@@ -1476,7 +1475,7 @@ namespace Fabric.Data.Services
 
                 await _dbContext.SaveChangesAsync(context.CancellationToken);
 
-                _logger.LogInformation("SentinelRule {RuleId} disabled by {DisabledBy}: {Reason}", 
+                _logger.LogInformation("SentinelRule {RuleId} disabled by {DisabledBy}: {Reason}",
                     request.RuleId, request.DisabledBy, request.Reason);
 
                 return new StatusResponse
@@ -1755,7 +1754,7 @@ namespace Fabric.Data.Services
                         BreachType = breach.SlaBreachType ?? "",
                         Deadline = deadline?.ToString("o") ?? "",
                         BreachedAt = breach.SlaBreachedAt?.ToString("o") ?? "",
-                        BreachDurationMs = deadline.HasValue && breach.SlaBreachedAt.HasValue 
+                        BreachDurationMs = deadline.HasValue && breach.SlaBreachedAt.HasValue
                             ? (long)(now - deadline.Value).TotalMilliseconds : 0,
                         BankCode = breach.BankCode ?? "",
                         ProviderId = breach.ProviderId ?? "",
@@ -1793,8 +1792,8 @@ namespace Fabric.Data.Services
                     throw new RpcException(new Status(StatusCode.NotFound, $"BankProfile {request.BankCode} not found"));
                 }
 
-                var stateEnteredAt = DateTime.TryParse(request.StateEnteredAt, out var entered) 
-                    ? entered 
+                var stateEnteredAt = DateTime.TryParse(request.StateEnteredAt, out var entered)
+                    ? entered
                     : DateTime.UtcNow;
 
                 return new SlaDeadlinesResponse
@@ -1826,12 +1825,12 @@ namespace Fabric.Data.Services
         {
             try
             {
-                var exceptionStates = new[] 
-                { 
-                    TxnStates.MISMATCH, 
-                    TxnStates.ESCALATED, 
-                    TxnStates.FROZEN, 
-                    TxnStates.KILL_SWITCHED 
+                var exceptionStates = new[]
+                {
+                    TxnStates.MISMATCH,
+                    TxnStates.ESCALATED,
+                    TxnStates.FROZEN,
+                    TxnStates.KILL_SWITCHED
                 };
 
                 var query = _dbContext.TxnStates
@@ -1888,7 +1887,7 @@ namespace Fabric.Data.Services
                         SlaBreachType = exc.SlaBreachType ?? "",
                         EscalationLevel = exc.EscalationLevel,
                         StateEnteredAt = exc.StateEnteredAt.ToString("o"),
-                        CaseId = exc.CaseId?.ToString() ?? ""
+                        CaseId = exc.CaseId ?? ""
                     });
                 }
 
@@ -2090,7 +2089,7 @@ namespace Fabric.Data.Services
             {
                 Id = entity.Id.ToString(),
                 KoreId = entity.KoreId,
-                CorrelationId = entity.CorrelationId.ToString(),
+                CorrelationId = entity.CorrelationId ?? "",
                 CurrentState = entity.CurrentState ?? "",
                 PreviousState = entity.PreviousState ?? "",
                 StateEnteredAt = entity.StateEnteredAt.ToString("o"),
@@ -2099,7 +2098,7 @@ namespace Fabric.Data.Services
                 ProviderReference = entity.ProviderReference ?? "",
                 BankCode = entity.BankCode ?? "",
                 BankReference = entity.BankReference ?? "",
-                Uetr = entity.Uetr.HasValue ? entity.Uetr.Value.ToString() : "",
+                Uetr = entity.Uetr ?? "",
                 Trn = entity.Trn ?? "",
                 Amount = entity.Amount.HasValue ? entity.Amount.Value.ToString(CultureInfo.InvariantCulture) : "0",
                 Currency = entity.Currency ?? "",
@@ -2112,9 +2111,9 @@ namespace Fabric.Data.Services
                 SlaDeadlineResolution = entity.SlaDeadlineResolution?.ToString("o") ?? "",
                 SlaBreached = entity.SlaBreached,
                 SlaBreachType = entity.SlaBreachType ?? "",
-                FreezeId = entity.FreezeId?.ToString() ?? "",
+                FreezeId = entity.FreezeId ?? "",
                 KillSwitchId = entity.KillSwitchId?.ToString() ?? "",
-                CaseId = entity.CaseId?.ToString() ?? "",
+                CaseId = entity.CaseId ?? "",
                 TransitionCount = entity.TransitionCount,
                 CreatedAt = entity.CreatedAt.ToString("o"),
                 UpdatedAt = entity.UpdatedAt?.ToString("o") ?? ""

@@ -9,6 +9,8 @@
   </PropertyGroup>
     <ItemGroup>
       <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />
-      <PackageReference Include="Npgsql" Version="8.0.5" />
+    </ItemGroup>
+    <ItemGroup>
+      <ProjectReference Include="..\..\..\..\KoreNet.Common\KoreNet.Common.csproj" />
     </ItemGroup>
 </Project>

@@ -216,3 +216,39 @@ spec:
       ports:
         - protocol: TCP
           port: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: fnb-bank-node
+  namespace: korenet
+  labels:
+    app: fnb-bank-node
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-body-size: 1m
+    nginx.ingress.kubernetes.io/limit-rps: "20"
+    nginx.ingress.kubernetes.io/configuration-snippet: |
+      more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: fnb-bank-node.korenet.cloud
+      http:
+        paths:
+          # Bank-facing surface only: the FNB callback terminator plus the
+          # handshake/descriptor/readiness endpoints the bank needs to
+          # provision and verify the channel. Nothing else is exposed.
+          - path: /api/v1/fnb/bank-node
+            pathType: Prefix
+            backend:
+              service:
+                name: fnb-bank-node
+                port:
+                  number: 8080
+  tls:
+    - hosts:
+        - fnb-bank-node.korenet.cloud
+      secretName: wildcardcloudcert-fullchain

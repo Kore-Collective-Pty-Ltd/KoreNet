@@ -78,7 +78,7 @@ public sealed class ApprovalsService : IApprovalsService
         return approval;
     }
 
-    public async Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, CancellationToken ct = default)
+    public async Task<Approval> ApproveAsync(Guid id, string approvedBy, string actor, string? reason = null, CancellationToken ct = default)
     {
         var approval = await GetOrThrowAsync(id, ct);
 
@@ -90,7 +90,7 @@ public sealed class ApprovalsService : IApprovalsService
         approval.Approve(approvedBy, actor);
         await _approvalRepo.UpdateAsync(approval, ct);
 
-        var step = ApprovalStep.Create(approval.TenantId, approval.Id, ApprovalStepAction.Approved, approvedBy, "Approval granted", actor);
+        var step = ApprovalStep.Create(approval.TenantId, approval.Id, ApprovalStepAction.Approved, approvedBy, reason ?? "Approval granted", actor);
         await _stepRepo.AddAsync(step, ct);
 
         await _auditRepo.AddAsync(
@@ -98,7 +98,7 @@ public sealed class ApprovalsService : IApprovalsService
                 approval.TenantId,
                 approval.Id,
                 RequestApprovedAction,
-                $"Approval granted by {approvedBy}.",
+                $"Approval granted by {approvedBy}." + (string.IsNullOrWhiteSpace(reason) ? "" : $" Reason: {reason}"),
                 id.ToString(),
                 actor),
             ct);
@@ -109,14 +109,14 @@ public sealed class ApprovalsService : IApprovalsService
         return approval;
     }
 
-    public async Task<Approval> RejectAsync(Guid id, string actor, CancellationToken ct = default)
+    public async Task<Approval> RejectAsync(Guid id, string actor, string? reason = null, CancellationToken ct = default)
     {
         var approval = await GetOrThrowAsync(id, ct);
 
         approval.Reject(actor);
         await _approvalRepo.UpdateAsync(approval, ct);
 
-        var step = ApprovalStep.Create(approval.TenantId, approval.Id, ApprovalStepAction.Rejected, actor, "Approval rejected", actor);
+        var step = ApprovalStep.Create(approval.TenantId, approval.Id, ApprovalStepAction.Rejected, actor, reason ?? "Approval rejected", actor);
         await _stepRepo.AddAsync(step, ct);
 
         await _auditRepo.AddAsync(

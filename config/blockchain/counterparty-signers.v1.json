@@ -1,0 +1,31 @@
+{
+  "version": "1.0.0",
+  "description": "Registered third-party counterparty signers for KoreChain attestations. An address may only appear here when the institution itself generated the key and transmitted the address over an authenticated channel. KoreNet NEVER generates or holds counterparty private keys — a key we generate is a KoreNet key regardless of label (see Scripts/verify_attestation_provenance.py).",
+  "registry": "counterpartySigners",
+  "created": "2026-09-29",
+  "signers": [
+    {
+      "institution": "South African Reserve Bank",
+      "role": "COUNTERPARTY_SIGNER",
+      "address": "0x795ee01616C1c9a210fcE5b6b4f65A887F8ecd0B",
+      "status": "REGISTERED",
+      "attestation_leg": "sarb_attestation",
+      "keyMaterial": {
+        "vault": "koreconfigsa",
+        "secretName": "SARB-COMPLIANCE-KEY",
+        "note": "Private key held in Key Vault; only the derived address is registered here."
+      },
+      "provenance": "Owner-attested institution key (B. Maiden, 2026-10-19): SARB-generated key transmitted over authenticated channel and custodied in koreconfigsa. Address derived from SARB-COMPLIANCE-KEY.",
+      "registered": "2026-10-19",
+      "note": "Block-07 on-chain leg tx 0x9c97d69d8ee35897722b77bfa50a8460b8fb84a526220e2edac250bb7d60a438 was broadcast by the KoreNet deployer and remains SELF-ASSERTED as calldata; institution attestation is supplied by the EIP-191 signature package deliverables/counterparty-attestation/sarb/attestation-signature.json (digest 0xc87cea1bfa8a918cac65e4929adb3ba17e730c5429197da02091a88bcdf55d58) bound to that leg and the pack canonical hash."
+    },
+    {
+      "institution": "Investec Bank Limited",
+      "role": "COUNTERPARTY_SIGNER",
+      "address": null,
+      "status": "AWAITING_INSTITUTION_KEY",
+      "attestation_leg": "investec_attestation",
+      "note": "Awaiting Investec-generated keypair + registered address. Leg currently labeled KORENET_SELF_CLAIM."
+    }
+  ]
+}

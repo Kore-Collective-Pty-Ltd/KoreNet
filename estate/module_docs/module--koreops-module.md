@@ -1,0 +1,30 @@
+# KoreOps.Module
+
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> Replace with authored documentation when available; registry evidence below
+> is verified, not placeholder.
+
+| Field | Value |
+|---|---|
+| Module ID | KORE-MOD-00386 |
+| Kind | module |
+| Category | operations-support |
+| Family | Kore Operations |
+| Path | `KoreOps.Module` |
+| Files / size | 13 / 75914 B |
+| Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOYED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, READY_REPLICAS_OBSERVED, REGISTERED, SECURED, SOURCE_VERIFIED |
+| Dependencies | common.fabric, korenet.common, korenet.messaging |
+| Academy families | observability-operations |
+| OmegaFinal mechanism | k8s workload (observed) |
+| Completion | 100.0% |
+
+## Purpose
+
+Module in the **operations-support** domain of the
+KoreNet estate, part of the **Kore Operations** family.
+Implementation lives at `KoreOps.Module`.
+
+## Evidence
+
+See `estate/korenet_module_registry.json` → `KORE-MOD-00386` for the full
+evidence map backing every truth state above.

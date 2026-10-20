@@ -23,13 +23,14 @@ catch (ConfigValidationException ex)
 // Register services
 builder.Services.AddSingleton(sentinelConfig);
 builder.Services.AddSingleton<ISentinelConfigLoader, SentinelConfigLoader>();
-builder.Services.AddSingleton<IKrptIngestStore, PostgresKrptIngestStore>();
-builder.Services.AddSingleton<IEscalationCaseStore, PostgresEscalationCaseStore>();
+builder.Services.AddSingleton<IKrptIngestStore, SqlKrptIngestStore>();
+builder.Services.AddSingleton<IEscalationCaseStore, SqlEscalationCaseStore>();
 builder.Services.AddSingleton<IPdfGenerator, PdfGenerator>();
 builder.Services.AddSingleton<IEscalationStateMachine, EscalationStateMachine>();
 builder.Services.AddSingleton<IKrptTriggerAdapter, KrptTriggerAdapter>();
 builder.Services.AddSingleton<IDashboardService, DashboardService>();
 
+builder.Services.AddHttpClient();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -142,6 +143,10 @@ app.MapPost("/sentinel/escalation/v1/case/human-ack", async (
         return Results.BadRequest(response);
     }
 });
+
+// Genesis trigger ingress (korenet-genesis-execute Logic App)
+GenesisTriggerEndpoint.Map(app);
+KrptEventsEndpoint.Map(app);
 
 // Dashboard endpoints
 app.MapGet("/sentinel/dashboard/v1/board-view", async (IDashboardService dashboard, CancellationToken ct) =>

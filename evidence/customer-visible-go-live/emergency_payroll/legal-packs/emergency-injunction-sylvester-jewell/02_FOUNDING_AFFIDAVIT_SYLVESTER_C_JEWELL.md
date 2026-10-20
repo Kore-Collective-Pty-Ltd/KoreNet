@@ -229,4 +229,3 @@ See `00_INDEX_AND_DISCLAIMER.md` and folder `annex-evidence/`.
 
 
 *End of draft Founding Affidavit*
-

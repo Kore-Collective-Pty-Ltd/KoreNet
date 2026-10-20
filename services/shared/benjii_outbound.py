@@ -10,7 +10,7 @@ primary path — it is reported to the event sink instead (NO_SILENT_FAILURES).
 - ``EventGridPublisher``    -> POSTs Event Grid schema events to
   ``EVENTGRID_ENDPOINT`` authenticated with ``aeg-sas-key`` (``EVENTGRID_KEY``).
 - ``PostgresMcpReader``     -> read-only parameterised SELECT/WITH via the
-  ``postgres-mcp`` MCP Streamable-HTTP gate (``POSTGRES_MCP_URL``); reuses the
+  ``sql-mcp`` MCP Streamable-HTTP gate (``POSTGRES_MCP_URL``); reuses the
   same session handshake as the fabric-proxy client.
 """
 
@@ -53,14 +53,23 @@ class TeamsWebhookNotifier:
         if not self.configured:
             return {"sent": False, "reason": "TEAMS_WEBHOOK_URL not configured"}
         body: List[Dict[str, Any]] = [
-            {"type": "TextBlock", "text": str(title), "weight": "bolder", "size": "medium"}
+            {
+                "type": "TextBlock",
+                "text": str(title),
+                "weight": "bolder",
+                "size": "medium",
+            }
         ]
         for k, v in fields.items():
             body.append({"type": "TextBlock", "text": f"{k}: {v}", "wrap": True})
         if correlation_id:
             body.append(
-                {"type": "TextBlock", "text": f"correlationId: {correlation_id}",
-                 "isSubtle": True, "spacing": "small"}
+                {
+                    "type": "TextBlock",
+                    "text": f"correlationId: {correlation_id}",
+                    "isSubtle": True,
+                    "spacing": "small",
+                }
             )
         payload = {
             "type": "message",
@@ -83,7 +92,9 @@ class TeamsWebhookNotifier:
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout, context=_SSL_CTX) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout, context=_SSL_CTX
+            ) as resp:
                 return {"sent": True, "status": resp.status}
         except urllib.error.HTTPError as exc:
             return {"sent": False, "status": exc.code, "reason": exc.reason}
@@ -118,7 +129,12 @@ class EventGridPublisher:
         return bool(self.endpoint and self.key)
 
     def publish(
-        self, event_type: str, subject: str, data: Dict[str, Any], *, correlation_id: str = ""
+        self,
+        event_type: str,
+        subject: str,
+        data: Dict[str, Any],
+        *,
+        correlation_id: str = "",
     ) -> Dict[str, Any]:
         if not self.configured:
             return {"sent": False, "reason": "EVENTGRID_ENDPOINT/KEY not configured"}
@@ -140,7 +156,9 @@ class EventGridPublisher:
             headers={"Content-Type": "application/json", "aeg-sas-key": self.key},
         )
         try:
-            with urllib.request.urlopen(req, timeout=self.timeout, context=_SSL_CTX) as resp:
+            with urllib.request.urlopen(
+                req, timeout=self.timeout, context=_SSL_CTX
+            ) as resp:
                 return {"sent": True, "status": resp.status}
         except urllib.error.HTTPError as exc:
             return {"sent": False, "status": exc.code, "reason": exc.reason}
@@ -149,19 +167,19 @@ class EventGridPublisher:
 
 
 # --------------------------------------------------------------------------- #
-# postgres-mcp (read-only SELECT/WITH via MCP Streamable-HTTP)                 #
+# sql-mcp (read-only SELECT/WITH via MCP Streamable-HTTP)                 #
 # --------------------------------------------------------------------------- #
 class PostgresMcpError(RuntimeError):
-    """Raised when a postgres-mcp read cannot be completed."""
+    """Raised when a sql-mcp read cannot be completed."""
 
 
 class PostgresMcpReader:
-    """Minimal MCP Streamable-HTTP client for the read-only postgres-mcp gate.
+    """Minimal MCP Streamable-HTTP client for the read-only sql-mcp gate.
 
     Establishes an MCP session (initialize -> Mcp-Session-Id ->
     notifications/initialized), issues ``tools/call`` for the ``query`` tool,
     and parses ``application/json`` or ``text/event-stream`` (SSE) responses.
-    Read-only by construction: postgres-mcp rejects anything but SELECT/WITH.
+    Read-only by construction: sql-mcp rejects anything but SELECT/WITH.
     """
 
     def __init__(
@@ -209,7 +227,7 @@ class PostgresMcpReader:
             for line in raw.splitlines():
                 line = line.strip()
                 if line.startswith("data:"):
-                    data = line[len("data:"):].strip()
+                    data = line[len("data:") :].strip()
                     if not data or data == "[DONE]":
                         continue
                     try:
@@ -236,13 +254,14 @@ class PostgresMcpReader:
                 sid = resp.headers.get("Mcp-Session-Id")
                 self._parse_body(resp)
         except (urllib.error.URLError, OSError, TimeoutError) as exc:
-            raise PostgresMcpError(f"postgres-mcp unreachable: {exc}") from exc
+            raise PostgresMcpError(f"sql-mcp unreachable: {exc}") from exc
         if not sid:
-            raise PostgresMcpError("postgres-mcp did not issue an MCP session id")
+            raise PostgresMcpError("sql-mcp did not issue an MCP session id")
         self._session_id = sid
         try:
             with self._raw_post(
-                {"jsonrpc": "2.0", "method": "notifications/initialized"}, correlation_id
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                correlation_id,
             ):
                 pass
         except (urllib.error.URLError, OSError, TimeoutError):
@@ -257,7 +276,7 @@ class PostgresMcpReader:
         correlation_id: Optional[str] = None,
         tool: str = "postgres_query",
     ) -> Any:
-        """Run a read-only SELECT/WITH via postgres-mcp and return the payload."""
+        """Run a read-only SELECT/WITH via sql-mcp and return the payload."""
         if not self.configured:
             raise PostgresMcpError("POSTGRES_MCP_URL not configured")
         cid = correlation_id or str(uuid.uuid4())
@@ -283,20 +302,20 @@ class PostgresMcpReader:
                     self._session_id = None
                     continue
                 raise PostgresMcpError(
-                    f"postgres-mcp HTTP {exc.code}: {exc.reason}"
+                    f"sql-mcp HTTP {exc.code}: {exc.reason}"
                 ) from exc
             except (urllib.error.URLError, OSError, TimeoutError) as exc:
-                raise PostgresMcpError(f"postgres-mcp unreachable: {exc}") from exc
+                raise PostgresMcpError(f"sql-mcp unreachable: {exc}") from exc
 
         if not isinstance(envelope, dict):
-            raise PostgresMcpError("postgres-mcp returned no JSON-RPC envelope")
+            raise PostgresMcpError("sql-mcp returned no JSON-RPC envelope")
         if envelope.get("error"):
-            raise PostgresMcpError(f"postgres-mcp tool error: {envelope['error']}")
+            raise PostgresMcpError(f"sql-mcp tool error: {envelope['error']}")
         result = envelope.get("result")
         if not isinstance(result, dict):
-            raise PostgresMcpError("postgres-mcp returned no result")
+            raise PostgresMcpError("sql-mcp returned no result")
         if result.get("isError"):
-            raise PostgresMcpError(f"postgres-mcp query error: {_text_of(result)}")
+            raise PostgresMcpError(f"sql-mcp query error: {_text_of(result)}")
         return _unwrap_tool_result(result)
 
     def ping(self, *, correlation_id: Optional[str] = None) -> Dict[str, Any]:

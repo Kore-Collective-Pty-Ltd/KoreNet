@@ -159,7 +159,13 @@ _SEVERITY_COLOUR: Dict[str, str] = {
 
 
 def _resolve_conn_str() -> str:
-    """Read Azure Service Bus connection string from env (koreconfigsa)."""
+    """Read Azure Service Bus connection string from env (koreconfigsa).
+
+    Env first (production path — CSI/env injection, or fcmo_env.sh already
+    sourced). When no env var is set, falls back to reading the secret
+    directly from the configured Key Vault so local runs hydrate themselves
+    instead of silently publishing nothing.
+    """
     for key in (
         "SERVICE_BUS_CONNECTION_STRING",
         "AZURE_SERVICE_BUS_CONNECTION_STRING",
@@ -170,10 +176,51 @@ def _resolve_conn_str() -> str:
             if key != "SERVICE_BUS_CONNECTION_STRING":
                 os.environ.setdefault("SERVICE_BUS_CONNECTION_STRING", conn)
             return conn
+    conn = _resolve_conn_str_from_keyvault()
+    if conn:
+        os.environ.setdefault("SERVICE_BUS_CONNECTION_STRING", conn)
+        return conn
     logger.error(
         "SERVICE_BUS_CONNECTION_STRING not set — "
         "ensure fcmo_env.sh has been sourced and koreconfigsa secrets are loaded"
     )
+    return ""
+
+
+def _resolve_conn_str_from_keyvault() -> str:
+    """Best-effort Key Vault hydration of the Service Bus connection string.
+
+    Mirrors fcmo_env.sh: tries the same secret names in order. Requires the
+    azure-keyvault-secrets/azure-identity SDKs and a caller identity with
+    secret read on the vault. Never raises — a miss leaves the env unset.
+    """
+    vault_uri = (
+        os.environ.get("AZURE_KEYVAULT_URI")
+        or os.environ.get("KORENET_KEYVAULT_URI")
+        or "https://koreconfigsa.vault.azure.net"
+    ).strip()
+    try:
+        from azure.identity import DefaultAzureCredential  # type: ignore
+        from azure.keyvault.secrets import SecretClient  # type: ignore
+    except ImportError:
+        return ""
+    try:
+        client = SecretClient(vault_url=vault_uri, credential=DefaultAzureCredential())
+        for secret_name in (
+            "ServiceBus-ConnectionString",
+            "SERVICEBUS-CONNECTION-STRING",
+            "sb-connection-string",
+        ):
+            try:
+                secret = client.get_secret(secret_name)
+            except Exception:
+                continue
+            value = (secret.value or "").strip()
+            if value:
+                logger.info("Service Bus connection hydrated from Key Vault %s", secret_name)
+                return value
+    except Exception as exc:  # noqa: BLE001 - hydration must never break init
+        logger.warning("Key Vault Service Bus hydration failed: %s", exc)
     return ""
 
 

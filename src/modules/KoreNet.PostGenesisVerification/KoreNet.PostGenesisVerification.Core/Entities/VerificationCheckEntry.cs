@@ -1,5 +1,5 @@
 using KoreNet.PostGenesisVerification.Core.Enums;
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.PostGenesisVerification.Core.Entities;
 

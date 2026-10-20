@@ -79,7 +79,7 @@ def test_card_rehydrate_from_persisted_envelopes():
 
 
 def test_memory_only_store_unchanged_without_pg(monkeypatch):
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
+    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
     store = EventStore()
     card, evt = Card.request(cardholder="B", currency="USD", bin="453212",
                              correlation_id="c")

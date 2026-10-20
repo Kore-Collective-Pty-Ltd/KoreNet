@@ -12,6 +12,7 @@ using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.Audit;
 using Common.Fabric.Persistence;
+using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 
 namespace Common.Fabric.ALIE.Services;
@@ -32,7 +33,7 @@ public sealed class AlieObjectiveService : IAlieObjectiveService
     private readonly IAlieAuditService _audit;
     private readonly IAlieEventService _events;
     private readonly IAlieExecutionService _executions;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
 
     private readonly ConcurrentDictionary<string, Objective> _objectives = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _byIdempotencyKey = new(StringComparer.Ordinal);
@@ -52,7 +53,7 @@ public sealed class AlieObjectiveService : IAlieObjectiveService
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _events = events ?? throw new ArgumentNullException(nameof(events));
         _executions = executions ?? throw new ArgumentNullException(nameof(executions));
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     private async Task AuditAsync(string action, object data)

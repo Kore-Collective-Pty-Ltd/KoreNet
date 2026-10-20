@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Data
 {
@@ -9,8 +10,9 @@ namespace KoreNet.API.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<KoreNetDbContext>();
             var connectionString = Environment.GetEnvironmentVariable("KORENET_API_DB_CONNECTION")
-                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set POSTGRES_CONNECTION_STRING for EF migrations.");
-            optionsBuilder.UseNpgsql(connectionString);
+                ?? KoreDb.ResolveConnectionString(null, "KoreNetDbSqlServer")
+                ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
+            optionsBuilder.UseKoreDb(connectionString);
             return new KoreNetDbContext(optionsBuilder.Options);
         }
     }

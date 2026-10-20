@@ -62,11 +62,6 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -271,6 +266,11 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: storage-connection-string
+  - name: ConnectionStrings__GenesisDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: ConnectionStrings__GenesisDb
 forensicPackSections:
   executiveSummary:
     enabled: true

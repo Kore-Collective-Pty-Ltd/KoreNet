@@ -1,0 +1,640 @@
+{
+  "eventType": "estate.health.audit",
+  "correlationId": "c84b43a6-1dfb-45d3-80d7-1082d96941ed",
+  "generatedAtUtc": "2026-10-20T10:00:28.653861+00:00",
+  "verdict": "FAIL_NOT_ALL_HEALTHY",
+  "productionModified": false,
+  "sourceReceiptRoot": "C:\\Users\\BryanMaiden\\AppData\\Local\\Temp\\bank-edge-pipeline-health-c6a7bdee27d04efeb55754dfe9f46366",
+  "coverage": {
+    "expectedUniqueClusters": 58,
+    "observedClusters": 55,
+    "unverifiedClusters": [
+      {
+        "context": "akskoreneet-canadaeast",
+        "reason": "NO_COMPLETED_RECEIPT"
+      },
+      {
+        "context": "akskoreneet-eastus",
+        "reason": "CONNECTIVITY"
+      },
+      {
+        "context": "akskorenet-sa",
+        "reason": "CONNECTIVITY"
+      }
+    ],
+    "observedBankClusters": 10
+  },
+  "nodeSnapshot": {
+    "observed": 1022,
+    "ready": 1021,
+    "notReady": [
+      {
+        "context": "akskoreneet",
+        "name": "aks-dlspool1-21790847-vmss000004",
+        "ready": "False"
+      }
+    ],
+    "pressure": []
+  },
+  "transientNodeRecheck": {
+    "unschedulable": false,
+    "observedAtUtc": "2026-10-20T09:56:35.6151041Z",
+    "reason": "KubeletReady",
+    "node": "aks-dlspool1-21790847-vmss000004",
+    "ready": "True"
+  },
+  "bankEdgePipelineControllerScope": {
+    "matchingRule": "bank in namespace/name; edge/edgenode as delimited token (not ledger); pipeline in namespace/name",
+    "observed": 312,
+    "active": 262,
+    "replicaDeficitCount": 32,
+    "scaledToZero": 50
+  },
+  "replicaDeficits": [
+    {
+      "context": "akskoreneet-eastus2",
+      "kind": "Deployment",
+      "namespace": "korenet-prod",
+      "name": "korenet-bankserv-sa",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-eastus2",
+      "kind": "Deployment",
+      "namespace": "korenet-prod",
+      "name": "korenet-emirates-islamic-bank-module",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-dashboard",
+      "desired": 1,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding-enhanced",
+      "desired": 1,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-banking",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-bankserv-sa",
+      "desired": 2,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-elite-bank",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-koreacentral",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-emirates-islamic-bank-module",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiaeast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-bankserv-sa",
+      "desired": 2,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-brazilsouth",
+      "kind": "Deployment",
+      "namespace": "korenet-prod",
+      "name": "korenet-elite-bank",
+      "desired": 1,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-dashboard",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding-enhanced",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-banking",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-bankserv-sa",
+      "desired": 2,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-elite-bank",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-northcentralus",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-emirates-islamic-bank-module",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-dashboard",
+      "desired": 1,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "bank-onboarding-enhanced",
+      "desired": 1,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-banking",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-bankserv-sa",
+      "desired": 2,
+      "ready": null,
+      "updated": null,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-elite-bank",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "akskoreneet-australiasoutheast",
+      "kind": "Deployment",
+      "namespace": "default",
+      "name": "korenet-umbrella-emirates-islamic-bank-module",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "bank-onboarding-enhanced",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "deutsche-bank-ledger-sync-worker",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "elite-bank",
+      "desired": 2,
+      "ready": 1,
+      "updated": 2,
+      "available": 1
+    },
+    {
+      "context": "akskoreneet",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "korenet-akskoreneet-banks",
+      "desired": 1,
+      "ready": null,
+      "updated": 1,
+      "available": null
+    },
+    {
+      "context": "akskoreneet",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "korenet-akskoreneet-bankserv-sa",
+      "desired": 2,
+      "ready": 1,
+      "updated": 2,
+      "available": 1
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "kind": "Deployment",
+      "namespace": "bank-absazajj",
+      "name": "korenet-edge",
+      "desired": 2,
+      "ready": null,
+      "updated": 2,
+      "available": null
+    },
+    {
+      "context": "aks-korenet-banks-southafricanorth",
+      "kind": "Deployment",
+      "namespace": "korenet",
+      "name": "korenet-umbrella-banking",
+      "desired": 10,
+      "ready": null,
+      "updated": 10,
+      "available": null
+    }
+  ],
+  "southAfricanBankNamespaceContract": [
+    {
+      "namespace": "bank-absazajj",
+      "controllers": [
+        {
+          "name": "absa-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        },
+        {
+          "name": "korenet-edge",
+          "desired": 2,
+          "ready": null,
+          "updated": 2,
+          "available": null
+        },
+        {
+          "name": "korenet-edge-bank-server",
+          "desired": 2,
+          "ready": 2,
+          "updated": 2,
+          "available": 2
+        },
+        {
+          "name": "korenet-edge-gateway",
+          "desired": 2,
+          "ready": 2,
+          "updated": 2,
+          "available": 2
+        }
+      ]
+    },
+    {
+      "namespace": "bank-sbzazajj",
+      "controllers": [
+        {
+          "name": "standardbank-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    },
+    {
+      "namespace": "bank-firnzajj",
+      "controllers": [
+        {
+          "name": "rmb-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    },
+    {
+      "namespace": "bank-cablzajj",
+      "controllers": [
+        {
+          "name": "capitec-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    },
+    {
+      "namespace": "bank-iveszajj",
+      "controllers": [
+        {
+          "name": "investec-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    },
+    {
+      "namespace": "bank-nedszajj",
+      "controllers": [
+        {
+          "name": "nedbank-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    },
+    {
+      "namespace": "bank-bidbzajj",
+      "controllers": [
+        {
+          "name": "bidvest-agent-node",
+          "desired": 1,
+          "ready": 1,
+          "updated": 1,
+          "available": 1
+        }
+      ]
+    }
+  ],
+  "globalPipeline": {
+    "running": true,
+    "cycleCountFirst": 2901,
+    "cycleCountLatest": 2910,
+    "cyclesAdvanced": 9,
+    "firstObservedAtUtc": "2026-10-20T09:49:29.8271166Z",
+    "latestObservedAtUtc": "2026-10-20T09:58:54.2622575Z",
+    "status": "degraded",
+    "publicationHealthy": true,
+    "persistenceHealthy": false,
+    "storageReady": false,
+    "coreHealthy": false,
+    "degradedChecks": [
+      "persistence",
+      "storage",
+      "core"
+    ]
+  },
+  "absaReadiness": {
+    "context": "aks-korenet-banks-southafricanorth",
+    "namespace": "bank-absazajj",
+    "pod": "korenet-edge-776bd9656c-nl94t",
+    "path": "/health/ready",
+    "statusCode": 503,
+    "observedAtUtc": "2026-10-20T09:59:00.0243793Z",
+    "status": "Unhealthy",
+    "rawBodyNotDisclosed": true
+  },
+  "ciPipelines": {
+    "organization": "https://dev.azure.com/KoreNet",
+    "project": "KoreNet",
+    "definitions": [
+      {
+        "latest": [],
+        "name": "korenet-infrastructure-fastapi-deploy",
+        "queueStatus": "enabled",
+        "pipelineId": 8,
+        "stateVerified": true
+      },
+      {
+        "latest": [],
+        "name": "deploy-integration-config",
+        "queueStatus": "enabled",
+        "pipelineId": 9,
+        "stateVerified": true
+      },
+      {
+        "latest": [
+          {
+            "finishTime": "2026-10-18T07:05:08.789143+00:00",
+            "id": 57,
+            "queueTime": "2026-10-18T06:53:13.090964+00:00",
+            "result": "succeeded",
+            "startTime": "2026-10-18T06:53:20.987550+00:00",
+            "status": "completed"
+          }
+        ],
+        "name": "go-live-full-stack-deploy",
+        "queueStatus": "enabled",
+        "pipelineId": 10,
+        "stateVerified": true
+      },
+      {
+        "latest": [],
+        "name": "korenet-api-go-live-deploy",
+        "queueStatus": "enabled",
+        "pipelineId": 11,
+        "stateVerified": true
+      },
+      {
+        "latest": [
+          {
+            "finishTime": "2026-10-20T08:50:35.953838+00:00",
+            "id": 64,
+            "queueTime": "2026-10-20T07:55:59.468934+00:00",
+            "result": "failed",
+            "startTime": "2026-10-20T07:56:09.896929+00:00",
+            "status": "completed"
+          }
+        ],
+        "name": "mcp-fleet-go-live-deploy",
+        "queueStatus": "enabled",
+        "pipelineId": 12,
+        "stateVerified": true
+      }
+    ],
+    "inProgress": [],
+    "failedRunTasks": {
+      "records": [
+        {
+          "errorCount": 0,
+          "name": "ValidateOmegaFinal",
+          "result": "failed",
+          "state": "completed",
+          "type": "Job",
+          "warningCount": 0
+        },
+        {
+          "errorCount": 0,
+          "name": "ValidateOmegaFinal",
+          "result": "failed",
+          "state": "completed",
+          "type": "Phase",
+          "warningCount": 0
+        },
+        {
+          "errorCount": 0,
+          "name": "Validate OmegaFinal ecosystem contract",
+          "result": "failed",
+          "state": "completed",
+          "type": "Stage",
+          "warningCount": 0
+        },
+        {
+          "errorCount": 1,
+          "name": "Generate and enforce Omega certification",
+          "result": "failed",
+          "state": "completed",
+          "type": "Task",
+          "warningCount": 0
+        }
+      ]
+    }
+  },
+  "scheduledJobs": {
+    "observed": 321,
+    "suspended": 31,
+    "withNoRecordedSuccess": 212
+  },
+  "failedRetainedJobCount": 482,
+  "limitations": [
+    "Readiness and replica counts do not prove bank transaction or settlement capability",
+    "Clusters were observed at different timestamps; node recovery is recorded separately",
+    "Historical retained failed Jobs are not all current failures; schedules were not triggered",
+    "Scaled-zero and suspended workloads are not assumed authorized for activation",
+    "Three unique cluster contexts remain unverified",
+    "GlobalPipeline HTTP 200 is degraded, not full readiness"
+  ],
+  "independentValidation": {
+    "sqlNodeCountsMatchPython": true,
+    "coverageDenominatorChecked": true,
+    "replicaExceptionCountChecked": true,
+    "cycleProgressRecalculated": true
+  },
+  "requiredActions": [
+    "Repair GlobalPipeline SQL persistence/storage dependency using existing controls",
+    "Diagnose and repair ABSA edge readiness without inventing bank or compliance inputs",
+    "Resolve current bank/edge replica deficits via reviewed governed remediation",
+    "Fix failing Omega certification in MCP CI before promoting the executor convergence release",
+    "Obtain authorized connectivity to the three unverified cluster contexts"
+  ],
+  "alertDelivery": {
+    "severity": "HIGH",
+    "timestamp": "2026-10-20T10:01:12.112Z",
+    "topic": "korenet-infrastructure-errors",
+    "success": true,
+    "correlationId": "c84b43a6-1dfb-45d3-80d7-1082d96941ed"
+  }
+}

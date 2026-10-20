@@ -128,4 +128,3 @@ echo ""
 # Test the endpoint
 echo "Testing API endpoint..."
 kubectl get pods -n korenet -l app=korenet-api
-

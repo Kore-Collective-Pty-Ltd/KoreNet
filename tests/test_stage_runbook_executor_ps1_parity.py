@@ -4,7 +4,11 @@ whenever a Dockerfile COPY is added without updating it -- producing a
 """
 
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCKERFILE = REPO_ROOT / "Tools" / "runbook-executor" / "Dockerfile"
@@ -56,6 +60,12 @@ def test_crypto_rollout_runtime_is_explicitly_staged() -> None:
         assert (REPO_ROOT / source).is_file()
 
 
+def test_sql_adapter_replaces_retired_postgres_adapter() -> None:
+    staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
+    assert "korenet_infrastructure/persistence/sql_database.py" in staged
+    assert "korenet_infrastructure/persistence/pg_database.py" not in staged
+
+
 def test_every_dockerfile_copy_source_is_staged() -> None:
     staged = _staged_paths(STAGER.read_text(encoding="utf-8"))
     missing = [
@@ -78,3 +88,45 @@ def test_staged_copy_sources_exist_in_repo() -> None:
     assert not absent, "Dockerfile COPYs paths absent from the repo: " + ", ".join(
         absent
     )
+
+
+def test_stager_never_sweeps_other_build_contexts() -> None:
+    text = STAGER.read_text(encoding="utf-8")
+    assert "Remove-Item" not in text
+    assert "AddHours(-1)" not in text
+
+
+def test_stager_does_not_copy_the_entire_historical_evidence_archive() -> None:
+    text = STAGER.read_text(encoding="utf-8")
+    assert 'Copy-RepoPath "deployments/sovereign_evidence" -Recurse' not in text
+    assert (
+        'Copy-RepoPath "deployments/sovereign_evidence/signoffs/'
+        'ZAR-7777777-77-BATCH-20261007" -Recurse'
+    ) in text
+
+
+def test_existing_stage_root_is_rejected_without_changing_files(tmp_path: Path) -> None:
+    powershell = shutil.which("pwsh")
+    if powershell is None:
+        pytest.skip("PowerShell 7 is required for the staging integration test")
+    sentinel = tmp_path / "existing-build.txt"
+    sentinel.write_text("preserve this build", encoding="utf-8")
+    result = subprocess.run(
+        [
+            powershell,
+            "-NoProfile",
+            "-NonInteractive",
+            "-File",
+            str(STAGER),
+            "-StageRoot",
+            str(tmp_path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode != 0
+    assert "Build context already exists" in result.stderr
+    assert sentinel.read_text(encoding="utf-8") == "preserve this build"
+    assert sorted(path.name for path in tmp_path.iterdir()) == [sentinel.name]

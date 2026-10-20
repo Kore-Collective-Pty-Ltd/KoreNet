@@ -116,7 +116,7 @@ def test_kcm1_build_uses_isolated_azure_cache() -> None:
     cache_index = next(
         index
         for index, step in enumerate(steps)
-        if step.get("name") == "Initialize isolated Azure CLI cache"
+        if step.get("name") == "Isolate Azure CLI configuration"
     )
     login_index = next(
         index

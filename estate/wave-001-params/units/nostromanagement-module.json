@@ -1,0 +1,12 @@
+{
+  "name": "NostroManagement.Module",
+  "kind": "module",
+  "registerPath": "NostroManagement.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/nostro-management",
+  "hasK8s": true,
+  "manifestSha256": "a8c2bf6db44bdf1acb31870f12e00e51f0e037f7bb089a460202d8ba29e899b7",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s.yaml in module dir; helm umbrella chart 'nostro-management' deploys shared monolith image korenet-api:77.7.7 (digest resolved); distinct from sibling 'nostro' chart."
+}

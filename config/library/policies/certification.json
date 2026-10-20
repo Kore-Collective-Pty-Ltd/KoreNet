@@ -1,0 +1,22 @@
+{
+  "policyId": "POL-CERTIFICATION-001",
+  "version": "1.0.0",
+  "domain": "certification",
+  "description": "Certification lifecycle: DRAFT -> VALIDATED -> TESTED -> PRODUCTION_READY -> SOVEREIGN_CERTIFIED; terminal DEPRECATED/REVOKED; REVIEW_REQUIRED on material dependency drift. Internal certification is never represented as external validation. Separation of duties mandatory.",
+  "rules": [
+    { "id": "CERT-1", "when": "materialDependency.driftDetected == true", "then": "REVIEW_REQUIRED" },
+    { "id": "CERT-2", "when": "certifier == creator or certifier == soleTester", "then": "DENY", "note": "separation of duties" },
+    { "id": "CERT-3", "when": "evidence empty or untraceable", "then": "DENY", "note": "no filename/label/model-output-only certification" },
+    { "id": "CERT-4", "when": "environment=TEST and claim=PRODUCTION_READY", "then": "DENY", "note": "test certification does not equal production" },
+    { "id": "CERT-5", "when": "expiresAt < now", "then": "EXPIRED" },
+    { "id": "CERT-6", "when": "cosmetic change only (docs/metadata)", "then": "KEEP", "note": "no auto-revocation on cosmetic drift" }
+  ],
+  "tests": [
+    { "id": "T-CERT-ALLOW-1", "name": "evidence-backed cert", "given": { "evidence": ["test-results", "review-signoff"], "certifier": "B", "creator": "A", "soleTester": "A" }, "expect": "ALLOW" },
+    { "id": "T-CERT-DENY-1", "name": "self-certification", "given": { "certifier": "A", "creator": "A" }, "expect": "DENY", "rule": "CERT-2" },
+    { "id": "T-CERT-DENY-2", "name": "label-only instrument", "given": { "evidence": [], "basis": "database-label" }, "expect": "DENY", "rule": "CERT-3" },
+    { "id": "T-CERT-DENY-3", "name": "test env claiming prod", "given": { "environment": "TEST", "claim": "PRODUCTION_READY" }, "expect": "DENY", "rule": "CERT-4" },
+    { "id": "T-CERT-BOUNDARY-1", "name": "material dep drift", "given": { "certified": true, "dependencyDrift": true }, "expect": "REVIEW_REQUIRED", "rule": "CERT-1" },
+    { "id": "T-CERT-ESCALATE-1", "name": "cosmetic change keeps cert", "given": { "certified": true, "changedFields": ["documentation"] }, "expect": "KEEP", "rule": "CERT-6" }
+  ]
+}

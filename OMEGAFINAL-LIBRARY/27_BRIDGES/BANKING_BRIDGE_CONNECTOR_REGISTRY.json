@@ -1,0 +1,298 @@
+[
+ {
+  "connectorId": "absa_connector",
+  "module": "korenet_infrastructure.banking_rails.absa_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "bank_zero_connector",
+  "module": "korenet_infrastructure.banking_rails.bank_zero_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "bmo_connector",
+  "module": "korenet_infrastructure.banking_rails.bmo_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "bny_mellon_connector",
+  "module": "korenet_infrastructure.banking_rails.bny_mellon_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "bofa_connector",
+  "module": "korenet_infrastructure.banking_rails.bofa_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "capital_one_connector",
+  "module": "korenet_infrastructure.banking_rails.capital_one_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "capitec_connector",
+  "module": "korenet_infrastructure.banking_rails.capitec_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "cibc_connector",
+  "module": "korenet_infrastructure.banking_rails.cibc_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "citibank_connector",
+  "module": "korenet_infrastructure.banking_rails.citibank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "clearstream_connector",
+  "module": "korenet_infrastructure.banking_rails.clearstream_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "csob_sk_connector",
+  "module": "korenet_infrastructure.banking_rails.csob_sk_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "custody_confirmation_connector",
+  "module": "korenet_infrastructure.banking_rails.custody_confirmation_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "desjardins_connector",
+  "module": "korenet_infrastructure.banking_rails.desjardins_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "euroclear_connector",
+  "module": "korenet_infrastructure.banking_rails.euroclear_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "fnb_connector",
+  "module": "korenet_infrastructure.banking_rails.fnb_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "goldman_sachs_connector",
+  "module": "korenet_infrastructure.banking_rails.goldman_sachs_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "hsbc_canada_connector",
+  "module": "korenet_infrastructure.banking_rails.hsbc_canada_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "international_connector",
+  "module": "korenet_infrastructure.banking_rails.international_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "investec_connector",
+  "module": "korenet_infrastructure.banking_rails.investec_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "jpmorgan_connector",
+  "module": "korenet_infrastructure.banking_rails.jpmorgan_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "morgan_stanley_connector",
+  "module": "korenet_infrastructure.banking_rails.morgan_stanley_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "national_bank_connector",
+  "module": "korenet_infrastructure.banking_rails.national_bank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "nedbank_connector",
+  "module": "korenet_infrastructure.banking_rails.nedbank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "pnc_connector",
+  "module": "korenet_infrastructure.banking_rails.pnc_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "rbc_connector",
+  "module": "korenet_infrastructure.banking_rails.rbc_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "sa_rail_connector",
+  "module": "korenet_infrastructure.banking_rails.sa_rail_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "scotiabank_connector",
+  "module": "korenet_infrastructure.banking_rails.scotiabank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "standard_bank_connector",
+  "module": "korenet_infrastructure.banking_rails.standard_bank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "stanlib_connector",
+  "module": "korenet_infrastructure.banking_rails.stanlib_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "state_street_connector",
+  "module": "korenet_infrastructure.banking_rails.state_street_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "td_bank_us_connector",
+  "module": "korenet_infrastructure.banking_rails.td_bank_us_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "td_canada_connector",
+  "module": "korenet_infrastructure.banking_rails.td_canada_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "truist_connector",
+  "module": "korenet_infrastructure.banking_rails.truist_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "tyme_bank_connector",
+  "module": "korenet_infrastructure.banking_rails.tyme_bank_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "us_bancorp_connector",
+  "module": "korenet_infrastructure.banking_rails.us_bancorp_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "wells_fargo_connector",
+  "module": "korenet_infrastructure.banking_rails.wells_fargo_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ },
+ {
+  "connectorId": "zig_rail_connector",
+  "module": "korenet_infrastructure.banking_rails.zig_rail_connector",
+  "protocol": "BANK_API",
+  "authentication": "KEY_VAULT_REFERENCE",
+  "health": "UNKNOWN",
+  "owner": "unassigned"
+ }
+]

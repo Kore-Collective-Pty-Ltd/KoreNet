@@ -858,4 +858,3 @@ def correlation_analyze(req: CorrelationRequest,
           severity="LOW")
     report["correlationId"] = cid
     return report
-

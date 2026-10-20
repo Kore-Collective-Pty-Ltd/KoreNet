@@ -2,8 +2,8 @@ using KoreNet.Common.Krpt;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using KoreNet.Persistence.Postgres.Abstractions;
-using KoreNet.Persistence.Postgres.Krpt;
+using KoreNet.Persistence.SqlServer.Abstractions;
+using KoreNet.Persistence.SqlServer.Krpt;
 using KoreReconcile.Core.Validation;
 
 namespace KoreNet.API.Messaging;
@@ -11,10 +11,10 @@ namespace KoreNet.API.Messaging;
 public sealed class KrptUetrOutboxAuditSink : IKrptUetrAuditSink
 {
     private readonly Guid _tenantId;
-    private readonly PostgresKrptAuditOutbox _outbox;
+    private readonly SqlServerKrptAuditOutbox _outbox;
     private readonly IKrptUetrAuditSink _delivery;
 
-    public KrptUetrOutboxAuditSink(Guid tenantId, PostgresKrptAuditOutbox outbox, IKrptUetrAuditSink delivery)
+    public KrptUetrOutboxAuditSink(Guid tenantId, SqlServerKrptAuditOutbox outbox, IKrptUetrAuditSink delivery)
     {
         if (tenantId == Guid.Empty)
             throw new ArgumentException("A trusted tenant is required.", nameof(tenantId));
@@ -36,8 +36,8 @@ public sealed class KrptUetrOutboxAuditSink : IKrptUetrAuditSink
         var payload = JsonSerializer.Serialize(audit);
         return await _outbox.EnqueueAsync(new OutboxMessage
         {
-            TenantId = _tenantId, EventType = PostgresKrptAuditOutbox.DeliveryEventType,
-            Topic = PostgresKrptAuditOutbox.DeliveryTopic, Payload = payload, CorrelationId = audit.CorrelationId,
+            TenantId = _tenantId, EventType = SqlServerKrptAuditOutbox.DeliveryEventType,
+            Topic = SqlServerKrptAuditOutbox.DeliveryTopic, Payload = payload, CorrelationId = audit.CorrelationId,
             IdempotencyKey = IdempotencyKey(payload),
         }, ct);
     }

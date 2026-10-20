@@ -1,0 +1,46 @@
+runbookId: RB-VAULT-SEED-JOURNAL-BACKFILL-001
+version: "1.0.0"
+status: ACTIVE
+title: Vault Seed Journal Backfill (Declared Balances, UNVERIFIED_AT_BANK)
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-VAULT-SEED-JOURNAL-BACKFILL-001"
+contract:
+  movesMoney: false
+  createsNonZeroBalance: false
+  mutatesLedger: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  rollbackOnFailure: true
+requiredParameters: [executionIntentObject]
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-VAULT-SEED-JOURNAL-BACKFILL-001
+  requestedAction: BACKFILL_VAULT_SEED_JOURNAL_ENTRIES
+backfillPolicy:
+  sourceOfTruth: public.VaultBalances (declared seed/hydration balances)
+  journalTable: ledger.ledger_entries
+  accountTable: ledger.ledger_accounts
+  creditAccountPattern: VAULT-<vaultId>
+  debitAccountPattern: SEED-SOURCE-<currency>
+  evidenceState: UNVERIFIED_AT_BANK
+  semantics: >-
+    Internal double-entry bookkeeping of balances declared at vault
+    seed/hydration time. NOT a bank-side settlement claim and NOT a
+    vault_attribution credit — bank confirmation remains pending until a
+    matching settlement.inward_statement_entries row is attributed via
+    RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001.
+  idempotencyKeys:
+    account: account_id
+    entry: entry_id (SEED-JE-<vaultId>-{D,C})
+postConditions:
+  - Every non-zero public.VaultBalances row has a ledger.ledger_entries CREDIT leg keyed by vault_id.
+  - Every posted pair is balanced (DEBIT SEED-SOURCE-<ccy> == CREDIT VAULT-<vaultId>, same currency).
+  - No Vaults/VaultBalances row is mutated.
+  - Re-run posts zero new rows (idempotent).
+followUpRunbook:
+  runbookId: RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001
+  separateConfirmationRequired: true
+  note: Bank-confirmed attribution upgrades UNVERIFIED_AT_BANK positions per-statement-entry once the settlement schema is migrated.

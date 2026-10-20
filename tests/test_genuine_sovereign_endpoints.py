@@ -5,6 +5,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+from fastapi import HTTPException
 from starlette.requests import Request
 
 
@@ -40,18 +42,24 @@ def test_route_inventory_is_preserved_without_hardcoded_ok_handlers():
     assert len(quest.router.routes) == 54
     assert len(atomic.router.routes) == 18
     assert len(blockchain.router.routes) == 18
+    # atomic/blockchain are fail-closed dashboards: state-change POSTs must go
+    # through _backend_required (503 backend_not_wired) rather than fabricating
+    # success, and GETs may only return honest zero-state via _ok().
+    for module in (atomic, blockchain):
+        source = Path(module.__file__).read_text(encoding="utf-8")
+        assert "_backend_required(" in source
     for module in (quest, atomic, blockchain):
         source = Path(module.__file__).read_text(encoding="utf-8")
-        assert "return _ok(" not in source
         assert "runbooks_execute" not in source
 
 
 def test_genuine_routers_mount_before_sovereign_catch_all():
     source = Path(router_bootstrap.__file__).read_text(encoding="utf-8")
-    quest_position = source.index('("quest_sovereign_endpoints"')
-    proxy_position = source.index('sovereign_live_router = _import_router')
-    assert quest_position < proxy_position
-    assert '_import_router("gbcc_sentinel_endpoints")' not in source
+    # quest_sovereign_endpoints is a legacy local stub surface: it must NOT be
+    # mounted — /quest/* and sovereign paths are served by the live upstream
+    # proxy (sovereign_stack_live_proxy -> KoreNet.API).
+    assert '"quest_sovereign_endpoints"' not in source
+    assert '_import_router("sovereign_stack_live_proxy")' in source
 
 
 def test_agent_bank_wire_starts_bpm_instead_of_runbook(monkeypatch):
@@ -124,77 +132,48 @@ def test_human_interface_starts_bpm_and_never_invokes_runbook(monkeypatch):
     assert calls[-1][1] == "/api/v1/bpm/instances"
 
 
-def test_atomic_reads_canonical_korenet_api_path(monkeypatch):
-    observed = {}
-
-    async def proxy(method, path, request):
-        observed.update(method=method, path=path)
-        return {"source": path}
-
-    monkeypatch.setattr(atomic, "proxy_to_korenet_api", proxy)
-    result = asyncio.run(
-        atomic.metrics(
-            _request(
-                "/api/atomic-settlement/metrics",
-                "6cc53a94-cba8-47a5-a328-d73871289e71",
-            )
-        )
-    )
-    assert result == {"source": "/api/AtomicSettlement/metrics"}
-    assert observed == {"method": "GET", "path": "/api/AtomicSettlement/metrics"}
+def test_atomic_metrics_reports_honest_zero_state():
+    # No atomic-settlement backend is wired: the dashboard must report honest
+    # zero-state rather than fabricating throughput.
+    result = asyncio.run(atomic.metrics())
+    assert result["service"] == "AtomicSettlement"
+    assert result["swapsPerHour"] == 0
 
 
-def test_blockchain_reads_koreoracle_network_path(monkeypatch):
-    observed = []
-
-    async def oracle(request, path, correlation_id=None):
-        observed.append(path)
-        return {"height": 123, "source": "KoreOracle"}
-
-    monkeypatch.setattr(blockchain, "koreoracle_get", oracle)
-    result = asyncio.run(
-        blockchain.chain_detail(
-            "Bitcoin",
-            _request(
-                "/api/blockchain-monitor/chains/Bitcoin",
-                "58ee32c1-2df3-4333-ab3d-39ab9427129d",
-            ),
-        )
-    )
-    assert result["height"] == 123
-    assert observed == ["/api/v1/chain/bitcoin/block"]
+def test_atomic_state_change_fails_closed():
+    # swap.initiate has no wired executor — it must 503, never fabricate a swap.
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(atomic.swap_initiate(atomic.SovereignPayload()))
+    assert exc.value.status_code == 503
 
 
-def test_control_plane_command_starts_bpm_without_runbook_fields(monkeypatch):
-    async def start(operation, payload, request, correlation_id=None):
-        return {
-            "correlationId": "cp-correlation",
-            "workflow": {"instance_id": "WFI-CP", "current_state": "submitted"},
-        }
+def test_blockchain_chain_detail_reports_unknown_without_rpc():
+    # No RPC tip source is wired: chain health is honestly UNKNOWN at height 0.
+    result = asyncio.run(blockchain.chain_detail("Bitcoin"))
+    assert result["chainId"] == "Bitcoin"
+    assert result["state"] == "UNKNOWN"
+    assert result["blockHeight"] == 0
 
-    monkeypatch.setattr(control_plane, "handle_sovereign_operation", start)
+
+def test_control_plane_command_requires_lick_signature(monkeypatch):
+    # Commands dispatch only through the LICK + runbook-confirmation gate.
     target = next(iter(control_plane._REGISTRY_BY_NAME))
     body = control_plane.ControlPlaneCommandRequest(
+        runbook_id="RB-TEST-001",
+        confirmation_phrase="CONFIRM RUNBOOK EXECUTION: RB-TEST-001",
         target_orchestrator=target,
         command="SYNC_STATE",
         payload={"scope": "read-model"},
         operator_id="operator",
         timestamp="2026-08-15T00:00:00Z",
     )
-    result = asyncio.run(
-        control_plane.dispatch_command(
-            body,
-            _request(
-                "/control-plane/command",
-                "e57b6826-c203-43bb-9ebd-d45f2f4662c1",
-                {"user_id": "human-1", "auth_method": "jwt"},
-            ),
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(
+            control_plane.dispatch_command(body, x_lick_ts="0", x_lick_sig="bad")
         )
-    )
-
-    assert result.status == "BPM_PROCESS_STARTED"
-    assert result.workflow_id == "WFI-CP"
-    assert "runbook" not in control_plane.ControlPlaneCommandRequest.model_fields
+    assert exc.value.status_code == 401
+    assert "runbook_id" in control_plane.ControlPlaneCommandRequest.model_fields
+    assert "confirmation_phrase" in control_plane.ControlPlaneCommandRequest.model_fields
 
 
 def test_operator_legacy_trigger_starts_bpm(monkeypatch):

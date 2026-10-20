@@ -16,44 +16,77 @@ on:
 permissions:
   contents: read
 
+env:
+  SQL_TEST_PASSWORD: 'CI-Test-Passw0rd!2026'
+
 jobs:
   persistence:
     runs-on: [self-hosted, Linux]
     timeout-minutes: 15
     services:
-      postgres:
-        image: postgres:16-alpine
+      sqlserver:
+        image: mcr.microsoft.com/mssql/server:2022-latest
         env:
-          POSTGRES_DB: ncd_outbox_test
-          POSTGRES_HOST_AUTH_METHOD: trust
+          ACCEPT_EULA: 'Y'
+          MSSQL_SA_PASSWORD: ${{ env.SQL_TEST_PASSWORD }}
         options: >-
-          --publish 127.0.0.1::5432
-          --health-cmd pg_isready
-          --health-interval 5s
+          --publish 127.0.0.1::1433
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -C -N -Q 'SELECT 1' || /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P $MSSQL_SA_PASSWORD -Q 'SELECT 1'"
+          --health-interval 10s
           --health-timeout 5s
-          --health-retries 12
+          --health-retries 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Ensure msodbcsql18 driver present
+        shell: bash
+        run: |
+          set -euo pipefail
+          if odbcinst -q -d 2>/dev/null | grep -qi 'ODBC Driver 18'; then exit 0; fi
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | sudo gpg --dearmor -o /usr/share/keys/microsoft-prod.gpg || true
+          if [ -f /etc/os-release ]; then . /etc/os-release; fi
+          curl -fsSL "https://packages.microsoft.com/config/ubuntu/${VERSION_ID:-22.04}/prod.list" | sudo tee /etc/apt/sources.list.d/mssql-release.list >/dev/null
+          sudo apt-get update -y
+          sudo ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc
       - name: Install isolated test tooling
         shell: bash
         run: |
           set -euo pipefail
+          ubuntu_version="$(. /etc/os-release && printf '%s' "$VERSION_ID")"
+          curl --fail --silent --show-error --location \
+            "https://packages.microsoft.com/config/ubuntu/${ubuntu_version}/packages-microsoft-prod.deb" \
+            --output "$RUNNER_TEMP/packages-microsoft-prod.deb"
+          sudo dpkg -i "$RUNNER_TEMP/packages-microsoft-prod.deb"
+          sudo apt-get update
+          sudo env ACCEPT_EULA=Y apt-get install -y msodbcsql18 unixodbc-dev
           python -m venv "$RUNNER_TEMP/ncd-outbox-venv"
-          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest psycopg2-binary
-      - name: Verify outbox against PostgreSQL
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pip install pytest pytest-timeout pyodbc
+      - name: Provision disposable SQL Server test database
         shell: bash
         env:
-          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+          SQL_CONTAINER: ${{ job.services.sqlserver.id }}
+        run: |
+          set -euo pipefail
+          endpoint="$(docker port "$SQL_CONTAINER" 1433/tcp)"
+          test "${endpoint%:*}" = "127.0.0.1"
+          echo "SQL_TEST_PORT=${endpoint##*:}" >> "$GITHUB_ENV"
+          for tools in /opt/mssql-tools18/bin/sqlcmd /opt/mssql-tools/bin/sqlcmd; do
+            if docker exec "$SQL_CONTAINER" test -x "$tools"; then SQLCMD="$tools"; break; fi
+          done
+          docker exec "$SQL_CONTAINER" "$SQLCMD" -S localhost -U sa -P "$SQL_TEST_PASSWORD" -C -N -b \
+            -Q "IF DB_ID('ncd_outbox_test') IS NULL CREATE DATABASE ncd_outbox_test" \
+            || docker exec "$SQL_CONTAINER" "$SQLCMD" -S localhost -U sa -P "$SQL_TEST_PASSWORD" -b \
+            -Q "IF DB_ID('ncd_outbox_test') IS NULL CREATE DATABASE ncd_outbox_test"
+      - name: Verify outbox against SQL Server
+        shell: bash
+        env:
           PYTHONPATH: .
         run: |
           set -euo pipefail
-          endpoint="$(docker port "$POSTGRES_CONTAINER" 5432/tcp)"
-          test "${endpoint%:*}" = "127.0.0.1"
-          export NCD_OUTBOX_TEST_DSN="host=127.0.0.1 port=${endpoint##*:} dbname=ncd_outbox_test user=postgres connect_timeout=10"
-          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pytest --noconftest -o addopts= -q tests/test_ncd_event_outbox.py --junitxml=TestResults/ncd-outbox.xml
+          export NCD_OUTBOX_TEST_DSN="Driver={ODBC Driver 18 for SQL Server};Server=127.0.0.1,${SQL_TEST_PORT};Database=ncd_outbox_test;Uid=sa;Pwd=${SQL_TEST_PASSWORD};TrustServerCertificate=yes"
+          "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -m pytest --noconftest -o addopts= --timeout=120 --timeout-method=thread -v tests/test_ncd_event_outbox.py --junitxml=TestResults/ncd-outbox.xml
           "$RUNNER_TEMP/ncd-outbox-venv/bin/python" -c 'import xml.etree.ElementTree as ET; suites=list(ET.parse("TestResults/ncd-outbox.xml").getroot().iter("testsuite")); assert suites and sum(int(s.attrib["tests"]) for s in suites)>0; assert all(int(s.attrib.get(k,"0"))==0 for s in suites for k in ("failures","errors","skipped")), "Integration tests must run without skips"'
       - uses: actions/upload-artifact@v4
         if: always()

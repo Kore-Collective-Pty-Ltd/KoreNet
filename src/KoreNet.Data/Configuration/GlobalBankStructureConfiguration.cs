@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for GlobalBankStructureEntity.
     /// </summary>
-    public class GlobalBankStructureConfiguration : IEntityTypeConfiguration<GlobalBankStructureEntity>
+    public class GlobalBankStructureConfiguration() : IEntityTypeConfiguration<GlobalBankStructureEntity>
     {
         public void Configure(EntityTypeBuilder<GlobalBankStructureEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql("gen_random_uuid()");
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.InstitutionId);
             builder.HasIndex(e => e.SwiftBic);
@@ -37,10 +37,13 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("ACTIVE");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql("now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
-            // Use PostgreSQL xmin system column for optimistic concurrency
-            builder.Property(e => e.RowVersion)
+            // CLR uint cannot map to SQL Server rowversion; give the model a
+            // native rowversion shadow column for optimistic concurrency.
+            builder.Ignore(e => e.RowVersion);
+            builder.Property<byte[]>("SqlRowVersion")
+                .HasColumnName("RowVersion")
                 .IsRowVersion();
         }
     }

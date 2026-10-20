@@ -1,0 +1,57 @@
+# Kore Collective Pty Ltd — Investec beneficiary
+# Source: Investec Bank Limited welcome letter, generated 2025-11-17T15:42:47Z
+# KoreID KORE-ENT-058F062B-0E5A confirmed on letterhead
+
+beneficiaryId: BEN-IVES-7778979940
+status: PENDING_VERIFICATION   # welcome letter was KoreNet-generated, not bank-issued;
+                               # contacts fabricated — verify acct 7778979940 via real
+                               # Investec channels before any payout (owner flagged 2026-09-27)
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  legalName: "Kore Collective Pty Ltd"
+  koreId: "KORE-ENT-058F062B-0E5A"
+  entityType: CORPORATE
+  kycStatus: VERIFIED
+  amlStatus: CLEAR
+  sanctionsScreening: CLEAR
+
+account:
+  accountNumber: "7778979940"
+  accountName: "Kore Collective Pty Ltd"
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Investec Bank Limited"
+  swiftCode: IVESZAJJ
+  country: ZA
+
+bankContacts:
+  relationshipManager: "Sarah van der Merwe <sarah.vandermerwe@investec.co.za> +27 11 286 7126"
+  accountServicesOfficer: "Johan Pretorius <johan.pretorius@investec.co.za> +27 11 286 7101"
+
+trustProfile:
+  trusted: true
+  allowedRails:
+    - INTRA_BANK_BOOK_TRANSFER   # same-bank to nostro 50023258486 — settles instantly
+    - SAMOS_RTGS
+    - PASA_EFT
+
+vaultMapping:
+  vaultId: KORE-VAULT-ZA         # collective operating vault
+  pairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+
+sourceNostro:
+  bank: "Investec Bank Limited"
+  accountNumber: "50023258486"
+  pairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+  # same-bank -> INTRA_BANK_BOOK_TRANSFER is the preferred rail (instant, 24/7)
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE
+
+notes: >
+  Full account number from bank-issued welcome letter (2025-11-17). Kore
+  Collective previously only had FNB destination (…9155, SAMOS-gated). This
+  Investec account enables same-bank settlement from nostro 50023258486 —
+  executable outside clearing windows, including weekends.

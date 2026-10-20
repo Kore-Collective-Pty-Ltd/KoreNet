@@ -1,0 +1,610 @@
+# Live-captured ethereum-core stack (Geth + Lighthouse x2) — exported 2026-10-06
+# All pods Running; geth snap-syncing, beacon synced-optimistic
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: ethereum-core
+    app.kubernetes.io/name: ethereum-core
+  name: ethereum-core
+  namespace: ethereum-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: ethereum-core
+      app.kubernetes.io/name: ethereum-core
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: ethereum-core
+        app.kubernetes.io/name: ethereum-core
+    spec:
+      containers:
+      - args:
+        - --mainnet
+        - --syncmode
+        - snap
+        - --datadir
+        - /data/geth
+        - --http
+        - --http.addr
+        - 0.0.0.0
+        - --http.port
+        - '8545'
+        - --http.vhosts
+        - '*'
+        - --http.api
+        - eth,net,web3,admin,txpool
+        - --ws
+        - --ws.addr
+        - 0.0.0.0
+        - --ws.port
+        - '8546'
+        - --ws.api
+        - eth,net,web3
+        - --metrics
+        - --metrics.addr
+        - 0.0.0.0
+        - --metrics.port
+        - '6060'
+        - --maxpeers
+        - '50'
+        - --cache
+        - '2048'
+        - --authrpc.addr
+        - 0.0.0.0
+        - --authrpc.port
+        - '8551'
+        - --authrpc.vhosts
+        - '*'
+        - --authrpc.jwtsecret
+        - /etc/engine/jwtsecret
+        command:
+        - geth
+        image: korenetsacr.azurecr.io/korenet/ethereum-geth:1.17.7@sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e
+        livenessProbe:
+          failureThreshold: 6
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          successThreshold: 1
+          tcpSocket:
+            port: 30303
+          timeoutSeconds: 1
+        name: ethereum-core
+        ports:
+        - containerPort: 8545
+          name: http
+          protocol: TCP
+        - containerPort: 8546
+          name: ws
+          protocol: TCP
+        - containerPort: 8551
+          name: engine
+          protocol: TCP
+        - containerPort: 30303
+          name: p2p
+          protocol: TCP
+        - containerPort: 6060
+          name: metrics
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 20
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          successThreshold: 1
+          tcpSocket:
+            port: 8545
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: '2'
+            memory: 6Gi
+          requests:
+            cpu: '1'
+            memory: 4Gi
+        volumeMounts:
+        - mountPath: /data
+          name: geth-data
+        - mountPath: /etc/engine
+          name: engine-jwt
+          readOnly: true
+      volumes:
+      - name: geth-data
+        persistentVolumeClaim:
+          claimName: ethereum-core-geth-data
+      - name: engine-jwt
+        secret:
+          defaultMode: 420
+          secretName: ethereum-core-engine-jwt
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: ethereum-core
+    app.kubernetes.io/name: ethereum-beacon
+  name: ethereum-core-beacon
+  namespace: ethereum-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: ethereum-core
+      app.kubernetes.io/name: ethereum-beacon
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: ethereum-core
+        app.kubernetes.io/name: ethereum-beacon
+    spec:
+      containers:
+      - args:
+        - lighthouse
+        - bn
+        - --network
+        - mainnet
+        - --datadir
+        - /data/lighthouse
+        - --checkpoint-sync-url
+        - https://mainnet-checkpoint-sync.stakely.io
+        - --execution-endpoint
+        - http://ethereum-core:8551
+        - --execution-jwt
+        - /etc/engine/jwtsecret
+        - --http
+        - --http-address
+        - 0.0.0.0
+        - --http-port
+        - '5052'
+        - --http-allow-origin
+        - '*'
+        - --metrics
+        - --metrics-address
+        - 0.0.0.0
+        - --metrics-port
+        - '5054'
+        - --listen-address
+        - 0.0.0.0
+        - --port
+        - '9000'
+        image: korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3
+        name: ethereum-beacon
+        ports:
+        - containerPort: 5052
+          name: http
+          protocol: TCP
+        - containerPort: 5054
+          name: metrics
+          protocol: TCP
+        - containerPort: 9000
+          name: p2p
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 40
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          successThreshold: 1
+          tcpSocket:
+            port: 5052
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: '2'
+            memory: 12Gi
+          requests:
+            cpu: '1'
+            memory: 6Gi
+        volumeMounts:
+        - mountPath: /data
+          name: lh-data
+        - mountPath: /etc/engine
+          name: engine-jwt
+          readOnly: true
+      volumes:
+      - name: lh-data
+        persistentVolumeClaim:
+          claimName: ethereum-core-beacon-data
+      - name: engine-jwt
+        secret:
+          defaultMode: 420
+          secretName: ethereum-core-engine-jwt
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: ethereum-core-2
+    app.kubernetes.io/name: ethereum-core
+  name: ethereum-core-2
+  namespace: ethereum-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: ethereum-core-2
+      app.kubernetes.io/name: ethereum-core
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: ethereum-core-2
+        app.kubernetes.io/name: ethereum-core
+    spec:
+      containers:
+      - args:
+        - --mainnet
+        - --syncmode
+        - snap
+        - --datadir
+        - /data/geth
+        - --http
+        - --http.addr
+        - 0.0.0.0
+        - --http.port
+        - '8545'
+        - --http.vhosts
+        - '*'
+        - --http.api
+        - eth,net,web3,admin,txpool
+        - --ws
+        - --ws.addr
+        - 0.0.0.0
+        - --ws.port
+        - '8546'
+        - --ws.api
+        - eth,net,web3
+        - --metrics
+        - --metrics.addr
+        - 0.0.0.0
+        - --metrics.port
+        - '6060'
+        - --maxpeers
+        - '50'
+        - --cache
+        - '2048'
+        - --authrpc.addr
+        - 0.0.0.0
+        - --authrpc.port
+        - '8551'
+        - --authrpc.vhosts
+        - '*'
+        - --authrpc.jwtsecret
+        - /etc/engine/jwtsecret
+        command:
+        - geth
+        image: korenetsacr.azurecr.io/korenet/ethereum-geth:1.17.7@sha256:ab1df117d5f3ca7256f5bede7d82b70feb39df04d05d65354801d780d8bb8e4e
+        livenessProbe:
+          failureThreshold: 6
+          initialDelaySeconds: 60
+          periodSeconds: 30
+          successThreshold: 1
+          tcpSocket:
+            port: 30303
+          timeoutSeconds: 1
+        name: ethereum-core
+        ports:
+        - containerPort: 8545
+          name: http
+          protocol: TCP
+        - containerPort: 8546
+          name: ws
+          protocol: TCP
+        - containerPort: 8551
+          name: engine
+          protocol: TCP
+        - containerPort: 30303
+          name: p2p
+          protocol: TCP
+        - containerPort: 6060
+          name: metrics
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 20
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          successThreshold: 1
+          tcpSocket:
+            port: 8545
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: '2'
+            memory: 6Gi
+          requests:
+            cpu: '1'
+            memory: 4Gi
+        volumeMounts:
+        - mountPath: /data
+          name: geth-data
+        - mountPath: /etc/engine
+          name: engine-jwt
+          readOnly: true
+      volumes:
+      - name: geth-data
+        persistentVolumeClaim:
+          claimName: ethereum-core-2-geth-data
+      - name: engine-jwt
+        secret:
+          defaultMode: 420
+          secretName: ethereum-core-2-engine-jwt
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app.kubernetes.io/instance: ethereum-core-2
+    app.kubernetes.io/name: ethereum-beacon
+  name: ethereum-core-2-beacon
+  namespace: ethereum-core
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: ethereum-core-2
+      app.kubernetes.io/name: ethereum-beacon
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: ethereum-core-2
+        app.kubernetes.io/name: ethereum-beacon
+    spec:
+      containers:
+      - args:
+        - lighthouse
+        - bn
+        - --network
+        - mainnet
+        - --datadir
+        - /data/lighthouse
+        - --checkpoint-sync-url
+        - https://mainnet-checkpoint-sync.stakely.io
+        - --execution-endpoint
+        - http://ethereum-core-2:8551
+        - --execution-jwt
+        - /etc/engine/jwtsecret
+        - --http
+        - --http-address
+        - 0.0.0.0
+        - --http-port
+        - '5052'
+        - --http-allow-origin
+        - '*'
+        - --metrics
+        - --metrics-address
+        - 0.0.0.0
+        - --metrics-port
+        - '5054'
+        - --listen-address
+        - 0.0.0.0
+        - --port
+        - '9000'
+        image: korenetsacr.azurecr.io/mcp/lighthouse:v8.2.3
+        name: ethereum-beacon
+        ports:
+        - containerPort: 5052
+          name: http
+          protocol: TCP
+        - containerPort: 5054
+          name: metrics
+          protocol: TCP
+        - containerPort: 9000
+          name: p2p
+          protocol: TCP
+        readinessProbe:
+          failureThreshold: 40
+          initialDelaySeconds: 30
+          periodSeconds: 15
+          successThreshold: 1
+          tcpSocket:
+            port: 5052
+          timeoutSeconds: 1
+        resources:
+          limits:
+            cpu: '2'
+            memory: 12Gi
+          requests:
+            cpu: '1'
+            memory: 6Gi
+        volumeMounts:
+        - mountPath: /data
+          name: lh-data
+        - mountPath: /etc/engine
+          name: engine-jwt
+          readOnly: true
+      volumes:
+      - name: lh-data
+        persistentVolumeClaim:
+          claimName: ethereum-core-2-beacon-data
+      - name: engine-jwt
+        secret:
+          defaultMode: 420
+          secretName: ethereum-core-2-engine-jwt
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-core
+  namespace: ethereum-core
+spec:
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 8545
+    protocol: TCP
+    targetPort: 8545
+  - name: ws
+    port: 8546
+    protocol: TCP
+    targetPort: 8546
+  - name: engine
+    port: 8551
+    protocol: TCP
+    targetPort: 8551
+  - name: p2p
+    port: 30303
+    protocol: TCP
+    targetPort: 30303
+  - name: metrics
+    port: 6060
+    protocol: TCP
+    targetPort: 6060
+  selector:
+    app.kubernetes.io/instance: ethereum-core
+    app.kubernetes.io/name: ethereum-core
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-core-2
+  namespace: ethereum-core
+spec:
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 8545
+    protocol: TCP
+    targetPort: 8545
+  - name: ws
+    port: 8546
+    protocol: TCP
+    targetPort: 8546
+  - name: engine
+    port: 8551
+    protocol: TCP
+    targetPort: 8551
+  - name: p2p
+    port: 30303
+    protocol: TCP
+    targetPort: 30303
+  - name: metrics
+    port: 6060
+    protocol: TCP
+    targetPort: 6060
+  selector:
+    app.kubernetes.io/instance: ethereum-core-2
+    app.kubernetes.io/name: ethereum-core
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-core-beacon
+  namespace: ethereum-core
+spec:
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 5052
+    protocol: TCP
+    targetPort: 5052
+  - name: metrics
+    port: 5054
+    protocol: TCP
+    targetPort: 5054
+  - name: p2p
+    port: 9000
+    protocol: TCP
+    targetPort: 9000
+  selector:
+    app.kubernetes.io/instance: ethereum-core
+    app.kubernetes.io/name: ethereum-beacon
+  type: ClusterIP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ethereum-core-2-beacon
+  namespace: ethereum-core
+spec:
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 5052
+    protocol: TCP
+    targetPort: 5052
+  - name: metrics
+    port: 5054
+    protocol: TCP
+    targetPort: 5054
+  - name: p2p
+    port: 9000
+    protocol: TCP
+    targetPort: 9000
+  selector:
+    app.kubernetes.io/instance: ethereum-core-2
+    app.kubernetes.io/name: ethereum-beacon
+  type: ClusterIP
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ethereum-core-geth-data
+  namespace: ethereum-core
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Ti
+  storageClassName: managed-csi-premium
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ethereum-core-beacon-data
+  namespace: ethereum-core
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 400Gi
+  storageClassName: managed-csi-premium
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ethereum-core-2-geth-data
+  namespace: ethereum-core
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 2Ti
+  storageClassName: managed-csi-premium
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: ethereum-core-2-beacon-data
+  namespace: ethereum-core
+spec:
+  accessModes:
+  - ReadWriteOnce
+  resources:
+    requests:
+      storage: 400Gi
+  storageClassName: managed-csi-premium

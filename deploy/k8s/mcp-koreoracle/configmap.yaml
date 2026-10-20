@@ -9,12 +9,16 @@ metadata:
 data:
   # KoreOracle backend (in-cluster service endpoint).
   KORE_ORACLE_ENDPOINT: "http://korenet-akskoreneet-koreoracle.korenet.svc.cluster.local:8080"
-  KORE_ORACLE_HEALTH_PATH: "/healthz"
+  # Readiness exercises the authenticated provider chain (/health/ready), not
+  # the anonymous liveness endpoint.
+  KORE_ORACLE_HEALTH_PATH: "/health/ready"
 
-  # PNR preflight gate (Omega Ultra fail-closed).
-  # Temporary production hotfix: preflight disabled until GO-LIVE arming is restored.
-  PNR_PREFLIGHT_URL: "https://pnr.korenet.cloud"
-  PNR_PREFLIGHT_DISABLED: "true"
+  # Entra scope for the KoreOracle backend audience — explicit, never host-derived.
+  KORENET_API_SCOPE: "api://korenet-production/.default"
+
+  # PNR preflight gate (Omega Ultra fail-closed). In-cluster koreops-pnr service.
+  PNR_PREFLIGHT_URL: "http://koreops-pnr.korenet.svc.cluster.local"
+  PNR_PREFLIGHT_DISABLED: "false"
 
   # MAD-robust outlier rejection + staleness cap (price feed integrity).
   KORE_ORACLE_MAD_Z: "3.5"

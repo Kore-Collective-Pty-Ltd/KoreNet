@@ -1,0 +1,53 @@
+diff --git a/config/omegafinal/data-authority.v1.yaml b/config/omegafinal/data-authority.v1.yaml
+index 6d9f240f9e..d8ba7a48f4 100644
+--- a/config/omegafinal/data-authority.v1.yaml
++++ b/config/omegafinal/data-authority.v1.yaml
+@@ -9,29 +9,29 @@
+ # platform (A6 — do not force them into SQL).
+ version: "1.0"
+ profile: ProductionDataAuthorityRegistry
+-modifiedBy: devin/omegafinal-data-authority
++modifiedBy: devin/dc10-authority-cutover (corr 044bd568-a1fd-45b5-96f9-374ff7aea968)
+ 
+ domains:
+   - domain: PAYMENT_LIFECYCLE
+     dataClass: AUTHORITATIVE_TRANSACTIONAL
+-    currentAuthority: "POSTGRESQL:korenetprog"
++    currentAuthority: "SQL:korenet-sql"      # DC10 flip 2026-10-08, corr 044bd568
+     targetAuthority: "SQL:korenet-sql"
+-    migrationRequired: true
++    migrationRequired: false
+     replicationPolicy: NONE
+     retentionPolicy: POLICY_REQUIRED
+     drPolicy: POLICY_REQUIRED
+     owner: OWNER_REQUIRED
+   - domain: LEDGER_ENTRIES
+     dataClass: AUTHORITATIVE_LEDGER
+-    currentAuthority: "POSTGRESQL:korenetprog"
++    currentAuthority: "SQL:korenet-sql"      # DC10 flip 2026-10-08, corr 044bd568
+     targetAuthority: "SQL:korenet-sql"
+-    migrationRequired: true
++    migrationRequired: false
+     owner: OWNER_REQUIRED
+   - domain: SETTLEMENT_STATE
+     dataClass: AUTHORITATIVE_LEDGER
+-    currentAuthority: "POSTGRESQL:korenetprog"
++    currentAuthority: "SQL:korenet-sql"      # DC10 flip 2026-10-08, corr 044bd568
+     targetAuthority: "SQL:korenet-sql"
+-    migrationRequired: true
++    migrationRequired: false
+     owner: OWNER_REQUIRED
+   - domain: TRANSACTION_TWIN
+     dataClass: AUTHORITATIVE_TRANSACTIONAL
+@@ -41,9 +41,9 @@ domains:
+     owner: OWNER_REQUIRED
+   - domain: RECONCILIATION_STATE
+     dataClass: AUTHORITATIVE_TRANSACTIONAL
+-    currentAuthority: "POSTGRESQL:korenetprog"
++    currentAuthority: "SQL:korenet-sql"      # DC10 flip 2026-10-08, corr 044bd568
+     targetAuthority: "SQL:korenet-sql"
+-    migrationRequired: true
++    migrationRequired: false
+     owner: OWNER_REQUIRED
+   - domain: CASE_STATE
+     dataClass: OPERATIONAL

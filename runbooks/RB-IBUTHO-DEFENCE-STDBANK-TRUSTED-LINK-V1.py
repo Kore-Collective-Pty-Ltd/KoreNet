@@ -78,6 +78,22 @@ GUARDRAILS = {
     "moneyCreationEnabled": False,
 }
 
+# Owner KYC attestation (owner instruction 2026-09-26 — megaplan ruling):
+# OWNER_KYC_ATTEST=YES + OWNER_KYC_ATTESTATION="<attestation text>" flips
+# kyc/aml/sanctions PENDING->PASS with the attestation recorded in the payload
+# and receipt. Without both envs the link lands PENDING (fail-closed).
+OWNER_ATTEST = os.environ.get("OWNER_KYC_ATTEST", "").strip().upper() == "YES"
+OWNER_ATTESTATION = os.environ.get("OWNER_KYC_ATTESTATION", "").strip()
+if OWNER_ATTEST:
+    if not OWNER_ATTESTATION:
+        raise RuntimeError("OWNER_KYC_ATTEST=YES requires OWNER_KYC_ATTESTATION text — refusing (fail-closed).")
+    GUARDRAILS["kycStatus"] = "PASS"
+    GUARDRAILS["amlStatus"] = "PASS"
+    GUARDRAILS["sanctionsStatus"] = "PASS"
+    GUARDRAILS["complianceAttestedBy"] = os.environ.get("KORENET_OPERATOR", "Bryan Maiden")
+    GUARDRAILS["complianceAttestation"] = OWNER_ATTESTATION
+    GUARDRAILS["complianceAttestedAt"] = datetime.now(timezone.utc).isoformat()
+
 # LICK seal key (Key Vault koreconfigsa) — never hardcoded
 LICK_KEY = b""
 try:
@@ -166,7 +182,12 @@ def gate_confirmation() -> None:
     print(f"  Beneficiary: {BENEFICIARY['accountName']} (acct {mask_account(BENEFICIARY['accountNumber'])})")
     print(f"  Role:        {BENEFICIARY['role']}")
     print(f"\n  Confirm with:\n    {CONFIRMATION_PHRASE}\n")
-    user_input = sys.argv[1].strip() if len(sys.argv) > 1 else input("  > ").strip()
+    env_phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "").strip()
+    user_input = (
+        env_phrase
+        if env_phrase
+        else (sys.argv[1].strip() if len(sys.argv) > 1 else input("  > ").strip())
+    )
     if user_input != CONFIRMATION_PHRASE:
         raise RuntimeError(
             f"Confirmation mismatch.\n  Expected: {CONFIRMATION_PHRASE}\n  Got:      {user_input}"
@@ -244,6 +265,11 @@ def build_link_payload(corr_id: str) -> dict:
         "amlStatus": GUARDRAILS["amlStatus"],
         "sanctionsStatus": GUARDRAILS["sanctionsStatus"],
         "moneyCreationEnabled": GUARDRAILS["moneyCreationEnabled"],
+        **({
+            "complianceAttestedBy": GUARDRAILS["complianceAttestedBy"],
+            "complianceAttestation": GUARDRAILS["complianceAttestation"],
+            "complianceAttestedAt": GUARDRAILS["complianceAttestedAt"],
+        } if OWNER_ATTEST else {}),
         "autoApproval": False,
         "linkedBy": os.environ.get("KORENET_OPERATOR", "Bryan Maiden"),
         "linkedAt": now_iso(),

@@ -147,24 +147,24 @@ deployment-orchestrator:
     # Azure Service Bus - no in-cluster RabbitMQ
     azureServiceBus: korenet-servicebus.servicebus.windows.net
     # Azure Cache for Redis
-    redisMaster: korenet-redis.redis.cache.windows.net
-    # Azure PostgreSQL Flexible Server
-    postgres: korenetprog.postgres.database.azure.com
+    redisMaster: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    # Azure SQL
+    azureSql: korenet-sql-san-prod.database.windows.net
     korechainApi: korechain-api.default.svc.cluster.local
     korechainListener: korechain-listener.default.svc.cluster.local
   database:
-    # Production Azure PostgreSQL Flexible Server
-    host: korenetprog.postgres.database.azure.com
-    port: 5432
-    name: korenet_fabric
-    username: bryanadmin
-    # Provide the full Azure PostgreSQL connection string from Azure Key Vault or other
+    # Production Azure SQL
+    host: korenet-sql-san-prod.database.windows.net
+    port: 1433
+    name: KoreNetProd
+    # Provide the full Azure SQL connection string from Azure Key Vault or other
     # external secret material injected into Helm values at deploy time.
     # The umbrella chart publishes it into korenet-secrets under:
     # - database-connection-string / DATABASE_CONNECTION_STRING / ConnectionStrings__FabricDb
-    # - postgres-connection-string / POSTGRES_CONNECTION_STRING / KORENET_PG_CONNECTION_STRING / ConnectionStrings__PostgresConnection
+    # - sql-connection-string / KORENET_SQL_CONNECTION_STRING / ConnectionStrings__KoreNetDb
+    # - KORENET_SQL_CONNECTION_STRING (Azure SQL authoritative store, post-DC10)
     connectionString: ""
-    postgresConnectionString: ""
+    sqlConnectionString: ""
     sslMode: Require
   security:
     jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
@@ -315,8 +315,8 @@ deployment-orchestrator:
     # Legacy RabbitMQ disabled - using Azure Service Bus
     rabbitmqEnabled: false
   redis:
-    # Azure Cache for Redis - korenet-redis.redis.cache.windows.net
-    host: korenet-redis.redis.cache.windows.net
+    # Azure Cache for Redis - redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     port: 6380
     ssl: true
     # Password sourced from Azure Key Vault: koreconfigsa/Redis-ConnectionString
@@ -379,7 +379,7 @@ paymentPolicy:
     syncMode: "REALTIME"
     deduplicationWindowSeconds: 300
     correlationMode: "STRICT"
-    storageBackend: "POSTGRES"
+    storageBackend: "SQLSERVER"
     retentionDays: 365
     crossRegionSyncEnabled: true
     syncIntervalSeconds: 30
@@ -442,6 +442,8 @@ escrow:
   enabled: true
 korechain-validators:
   enabled: true
+  ingress:
+    enabled: false
 korebridge:
   enabled: true
 cardtokenvault:
@@ -453,6 +455,8 @@ fabric-data:
   enabled: false
 korenet-data:
   enabled: true
+  ingress:
+    enabled: false
 koreid:
   enabled: true
 koredoctor:
@@ -470,6 +474,8 @@ inspectorgadget:
   image:
     repository: korenetsacr.azurecr.io/inspectorgadget
     tag: "77.7.7"
+  ingress:
+    enabled: false
 koretunnel:
   enabled: true
 korevault-master:
@@ -500,10 +506,14 @@ korevaultdao:
   enabled: true
 sentinelcli:
   enabled: true
+  ingress:
+    enabled: false
 lick:
   enabled: true
 licksovereign:
   enabled: true
+  ingress:
+    enabled: false
 stablecoin:
   enabled: true
 tokenization:
@@ -556,8 +566,13 @@ koreiso20022-module:
   image:
     repository: korenetsacr.azurecr.io/koreiso20022-module
     tag: "77.7.7"
+  ingress:
+    enabled: false
 fleet-persona-modules:
   enabled: true
+  modules:
+    banking-module:
+      ingressHost: ""
 watchdog:
   enabled: true
 apikoremesh:
@@ -689,7 +704,7 @@ sentinel-krpt-api:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-krpt-api
-    tag: "77.7.7"
+    tag: "77.7.64-phasedispatch"
   service:
     type: ClusterIP
     port: 80
@@ -715,12 +730,6 @@ sentinel-krpt-api:
     value: "/config/sentinel"
   - name: SENTINEL_ARTIFACTS_PATH
     value: "/app/artifacts"
-  - name: POSTGRES_HOST
-    value: "korenetprog.postgres.database.azure.com"
-  - name: POSTGRES_DATABASE
-    value: "korenet_fabric"
-  - name: POSTGRES_USER
-    value: "bryanadmin"
   escalation:
     enabled: true
     humanGate:
@@ -740,7 +749,7 @@ elite-bank:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/elite-bank
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
   service:
     type: ClusterIP
     port: 80
@@ -771,7 +780,7 @@ customer-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/korenet/customer-portal
-    tag: "77.7.7"
+    tag: "77.7.8-lick"
   service:
     type: ClusterIP
     port: 80
@@ -787,6 +796,10 @@ customer-portal:
     hosts:
     - host: portal.korenet.cloud
       paths:
+      - path: /api/v1/tenants
+        pathType: Prefix
+        service: korenet-portal
+        port: 80
       - path: /
         pathType: Prefix
     tls:
@@ -800,7 +813,7 @@ superadmin-dashboard:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/superadmin-dashboard
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
   autoscaling:
     enabled: false
   service:
@@ -920,7 +933,12 @@ koreorchestrator:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/koreorchestrator
-    tag: "77.7.7"
+    tag: "77.7.61-endpoints"
+    digest: sha256:e35b52421903af0a1f8fbd4ad16eb7b164421fe867fdcb2b460c31d693e07b0e
+  ingress:
+    enabled: false
+genesisblock07:
+  enabled: true
 extensions:
   enabled: true
   replicaCount: 1
@@ -963,9 +981,9 @@ korevirtualcardmanager:
   enabled: true
 cardcorrespondence:
   enabled: true
-postgresql:
-  # Disabled: PostgreSQL runs only as Azure Database for PostgreSQL Flexible Server.
-  # Do not enable an in-cluster PostgreSQL release in this umbrella chart.
+azureSql:
+  # Disabled: Azure SQL (KoreNetProd) is the only database.
+  # Do not enable an in-cluster database release in this umbrella chart.
   enabled: false
 azureServiceBus:
   # Azure Service Bus - korenet-servicebus.servicebus.windows.net
@@ -974,7 +992,7 @@ azureServiceBus:
   namespace: korenet-servicebus
   connectionStringSecret: servicebus-connection-string
 saharaIngress:
-  enabled: true
+  enabled: false
 globalmeshDashboard:
   enabled: true
   image:
@@ -1029,6 +1047,13 @@ kores2siban:
       value: "1500"
 ledger-monitor:
   enabled: true
+sars-efiling:
+  enabled: true
+escrow-mirror-sync:
+  # RETIRED (PostgreSQL retirement): this job existed only to maintain the
+  # Postgres escrow mirror. Azure SQL (KoreNetProd) is authoritative; the mirror
+  # no longer exists. Disabled — do not re-enable.
+  enabled: false
 credit-reconciler:
   enabled: true
 credit-settlement:
@@ -1038,19 +1063,26 @@ admin-portal:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/admin-portal
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
+  env:
+  - name: LICK__HmacKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: UNIVERSAL_LICK_HMAC_KEY
+        optional: true
 omniview:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/omniview
-    tag: "77.7.7"
+    tag: "77.7.7-sql1"
   service:
     type: ClusterIP
     httpPort: 80
     targetPort: 8080
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: omniview.korenet.cloud
@@ -1095,13 +1127,22 @@ omniview:
       value: "http://ull.default.svc.cluster.local"
     - name: OmniView__ChainId
       value: "korenet-mainnet-1"
+    - name: KORE_DB_PROVIDER
+      value: "sqlserver"
+    - name: FABRIC_DB_PROVIDER
+      value: "sqlserver"
+    - name: CONNECTIONSTRINGS__FABRICSQLDB
+      valueFrom:
+        secretKeyRef:
+          name: korenet-sql-connection
+          key: ConnectionStrings__FabricSqlDb
 sentinel-omniview:
   enabled: true
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-omniview
     tag: "77.7.7"
-    digest: "sha256:ca56aeddb4ad3b7f4f7e95f33628d7de9031638576229670babc65165821df4a"
+    digest: "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc"
   service:
     type: ClusterIP
     httpPort: 80
@@ -1594,7 +1635,7 @@ sentinel-inbound-worker:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/sentinel-inbound-worker
-    tag: e9d91877d8357230a9e0f9a534ca32129ee5cf9f@sha256:a33d1c1932dbfb7cfa7d61f41e945d699e17c03acede6449a7f4ab44377ec426
+    tag: "77.7.7"
   service:
     type: ClusterIP
     httpPort: 8080
@@ -1703,6 +1744,8 @@ kma:
     - hosts:
       - kma.korenet.cloud
       secretName: wildcardcloudcert-fullchain
+  grpcIngress:
+    enabled: false
   features:
     moneyVisibility: true
     infinityPull: true
@@ -1814,7 +1857,7 @@ international-receptors:
       port: 50051
       targetPort: 50051
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: international-receptors.korenet.cloud
@@ -2027,7 +2070,7 @@ treasury-assert:
   replicaCount: 1
   image:
     repository: korenetsacr.azurecr.io/treasury-assert
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
     pullPolicy: IfNotPresent
   service:
     type: ClusterIP
@@ -2243,7 +2286,7 @@ messaging:
     enabled: false
   redis:
     enabled: true
-    host: korenet-redis.redis.cache.windows.net
+    host: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
     port: 6380
     ssl: true
     channels:
@@ -2602,7 +2645,7 @@ bank-onboarding:
     port: 8080
     grpcPort: 50051
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
     - host: bank.korenet.cloud
@@ -2632,7 +2675,7 @@ bank-onboarding:
       - bank.korenet.cloud
       secretName: wildcardcloudcert-fullchain
   database:
-    host: korenetprog.postgres.database.azure.com
+    host: korenet-sql-san-prod.database.windows.net
     port: 5432
     name: korenet_onboarding
   storage:
@@ -2856,9 +2899,12 @@ balkc-ledger:
 treasury-dashboard-build:
   enabled: true
   replicaCount: 1
+  autoscaling:
+    enabled: false
+  command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
   image:
     repository: korenetsacr.azurecr.io/treasury-dashboard-build
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
 
 physical-storage-network:
   enabled: true
@@ -2893,6 +2939,9 @@ morrison:
 migration-runner:
   enabled: true
   replicaCount: 1
+  autoscaling:
+    enabled: false
+  command: ["sh", "-c", "echo one-shot workload parked-idle; exec sleep infinity"]
   image:
     repository: korenetsacr.azurecr.io/migration-runner
     tag: "77.7.7"
@@ -2918,7 +2967,7 @@ africa-dashboard:
   image:
     repository: korenetsacr.azurecr.io/africa-dashboard
     # Real dashboard (HTML + read-only /api/africa-dashboard/*); 77.7.7 was a placeholder.
-    tag: "77.7.7"
+    tag: "77.7.7-lick"
 
 spot-commodity-exchange:
   enabled: true
@@ -3481,8 +3530,8 @@ teams-approval-integration:
   replicaCount: 2
   image:
     repository: korenetsacr.azurecr.io/korenet/approvals-host
-    # Receipt-verified source b18b74948a69a57220f60f7492168e4f2df4c31a, run 32948891677.
-    digest: "sha256:e146297fad872247f98d627e093eccf671dba346338a0a6416a062bb2f7d5c10"
+    # ACR build df88f, tag 7.7.8-actor-fix (approver-actor fix).
+    digest: "sha256:47d4598fe51871154bdfa7c1519dd2ebaf4c912c8f08232c15132a03a3ae3b5a"
     tag: "77.7.7"
     pullPolicy: Always
   serviceAccount:
@@ -3518,3 +3567,213 @@ teams-approval-integration:
     minReplicas: 2
     maxReplicas: 6
     targetCPUUtilizationPercentage: 80
+
+# korechain-api subchart: the live pods come from the standalone "korechain-api"
+# release (app.kubernetes.io/instance=korechain-api), not this umbrella release.
+# Pin helmInstance so the rendered korenet-korechain-api Service selects the
+# real endpoints instead of the umbrella's instance label.
+korechain-api:
+  helmInstance: korechain-api
+
+# KSSCP sovereign control plane — trust anchor, delegated-authority fabric,
+# evidence graph and omega-finality services. Internal ClusterIP components;
+# fail-closed. Images must be published to korenetsacr before enabling.
+ksscp-functions:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/ksscp-functions
+    tag: "77.7.7"
+  service:
+    type: ClusterIP
+    port: 80
+  ksscp:
+    registryStore: mssql
+    eventsTopic: ksscp-events
+
+ksscp-sidecar:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenetsacr.azurecr.io/ksscp-sidecar
+    tag: "77.7.7"
+  service:
+    type: ClusterIP
+    port: 8080
+  ksscp:
+    pairingManifestPath: /etc/ksscp/pairing-manifest.json
+    heartbeatSeconds: 60
+  pairingManifest: ""
+
+# ── Ingress host arbitration (owner directive 2026-10-03) ────────────────────
+# `default` is the authoritative estate. These overrides stop the korenet-
+# namespace umbrella release from claiming hostnames that `default` already
+# serves. Workloads keep running; unique korenet-side hosts are untouched.
+# korenet-api keeps its 12 unique bank/openbanking hosts and the path-
+# complementary sovereignExternal routes; only its api.korenet.cloud
+# catch-all is removed. alie keeps alie.korenet.cloud, drops liquidity.
+acquisition-bond:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+benjii-dashboard:
+  ingress:
+    enabled: false
+compliance-dashboard:
+  ingress:
+    enabled: false
+dex-dashboard:
+  ingress:
+    enabled: false
+gbcc:
+  ingress:
+    enabled: false
+genesis-reconcile:
+  ingress:
+    enabled: false
+grandmaster:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+itt-dashboard:
+  ingress:
+    enabled: false
+jpm:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+jpm-primeval-source:
+  ingress:
+    enabled: false
+  grpcIngress:
+    enabled: false
+kore-jpm-callback-unifier:
+  ingress:
+    enabled: false
+kore-jpm-gateway-v2:
+  ingress:
+    enabled: false
+kore-jpm-ledger-oracle:
+  ingress:
+    enabled: false
+kore-jpm-liquidity-turbine:
+  ingress:
+    enabled: false
+kore-jpm-regulator-hologram:
+  ingress:
+    enabled: false
+kore-jpm-simulator-multiverse:
+  ingress:
+    enabled: false
+kore-jpm-visibility-godmode:
+  ingress:
+    enabled: false
+kors-golive:
+  ingress:
+    enabled: false
+ledger-dashboard:
+  ingress:
+    enabled: false
+omegaomega-korenet-portal:
+  ingress:
+    enabled: false
+onboarding-portal:
+  ingress:
+    enabled: false
+orchestration:
+  ingress:
+    enabled: false
+payment-reconciliation:
+  ingress:
+    enabled: false
+paylockx-monitor:
+  ingress:
+    enabled: false
+auth:
+  ingress:
+    enabled: false
+frontend-server:
+  ingress:
+    enabled: false
+alie:
+  ingress:
+    hosts:
+    - host: alie.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - hosts:
+      - alie.korenet.cloud
+      secretName: wildcardcloudcert-fullchain
+korenet-api:
+  ingress:
+    hosts:
+    - host: api-origin.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: openbanking.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: fnb.korenet.cloud
+      paths:
+      - path: /api
+        pathType: Prefix
+    - host: boa.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: dstar.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: nvc.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: bhb.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: jpm.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: barclays.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: eib.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: fidelity.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    - host: jpmorgan.bank.korenet.cloud
+      paths:
+      - path: /
+        pathType: Prefix
+    tls:
+    - secretName: wildcardcloudcert-fullchain
+      hosts:
+      - api-origin.korenet.cloud
+      - openbanking.korenet.cloud
+      - fnb.korenet.cloud
+      - boa.korenet.cloud
+      - dstar.bank.korenet.cloud
+      - nvc.bank.korenet.cloud
+      - bhb.bank.korenet.cloud
+      - jpm.bank.korenet.cloud
+      - jpmorgan.bank.korenet.cloud
+      - barclays.bank.korenet.cloud
+      - eib.bank.korenet.cloud
+      - fidelity.bank.korenet.cloud
+native-chain-node:
+  enabled: false

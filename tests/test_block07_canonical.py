@@ -1422,19 +1422,20 @@ def test_matching_signer_without_trust_anchor_is_unresolved(tmp_path):
     assert _status(result, "B07-14") is CheckStatus.UNRESOLVED
 
 
-def test_fully_anchored_signer_passes(tmp_path):
+def test_fully_anchored_signer_passes(tmp_path, rsa_seal_authority):
+    private_key, authority = rsa_seal_authority
     key = secrets.token_bytes(32)
-    thumb = "A" * 40
     envelope = _sealed(
         tmp_path,
         key,
-        signer_key_id="genesis-signer-01",
-        signer_certificate_thumbprint=thumb.lower(),
+        signer_key_id=authority.key_id,
+        signer_certificate_thumbprint=authority.certificate_thumbprint.lower(),
     )
+    _rsa_cosign(envelope, authority, private_key)
     result = verify_sealed_block07(
         envelope,
         verification_key=key,
-        signer_authority=_authority(certificate_thumbprint=thumb),
+        signer_authority=authority,
     )
     assert _status(result, "B07-14") is CheckStatus.PASS
 

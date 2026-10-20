@@ -567,5 +567,3 @@ class RegionalEdgeOrchestrator:
             "status": "LIVE" if self._nodes else "PENDING",
 
         }
-
-

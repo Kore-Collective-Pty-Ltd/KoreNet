@@ -1,0 +1,1963 @@
+{
+ "generatedAt": "2026-10-09T13:05:09.322778+00:00",
+ "generator": ".acr/gen_remaining_dbs_spec.py",
+ "note": "33 remaining korenetprog DBs \u2014 structural migration (zero business rows); EF bookkeeping excluded.",
+ "domains": {
+  "REMAINING": [
+   {
+    "sourceDb": "korenet_accounts_orchestrator",
+    "source": "public.bank_case_locks",
+    "target": "accounts_orchestrator.bank_case_locks",
+    "naturalKey": [
+     "bank_case_id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_accounts_orchestrator",
+    "source": "public.bank_cases",
+    "target": "accounts_orchestrator.bank_cases",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_api",
+    "source": "public.BankConsents",
+    "target": "api.BankConsents",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_api",
+    "source": "public.EscrowSettlements",
+    "target": "api.EscrowSettlements",
+    "naturalKey": [
+     "EscrowId"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_api",
+    "source": "public.LinkedBankAccounts",
+    "target": "api.LinkedBankAccounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_api",
+    "source": "public.TransactionErrorLogs",
+    "target": "api.TransactionErrorLogs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_approvals",
+    "source": "public.approval_steps",
+    "target": "approvals.approval_steps",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_approvals",
+    "source": "public.approvals",
+    "target": "approvals.approvals",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_approvals",
+    "source": "public.approvals_audit",
+    "target": "approvals.approvals_audit",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_bankserv",
+    "source": "public.bankserv_batches",
+    "target": "bankserv.bankserv_batches",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_bankserv",
+    "source": "public.bankserv_files",
+    "target": "bankserv.bankserv_files",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_bankserv",
+    "source": "public.bankserv_items",
+    "target": "bankserv.bankserv_items",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_bankserv",
+    "source": "public.bankserv_returns",
+    "target": "bankserv.bankserv_returns",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_bankserv",
+    "source": "public.bankserv_settlement_confirmations",
+    "target": "bankserv.bankserv_settlement_confirmations",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_card_orchestrator",
+    "source": "public.card_transactions",
+    "target": "card_orchestrator.card_transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_card_orchestrator",
+    "source": "public.cards",
+    "target": "card_orchestrator.cards",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_cases",
+    "source": "public.case_events",
+    "target": "cases.case_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_cases",
+    "source": "public.cases",
+    "target": "cases.cases",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_cases",
+    "source": "public.evidence_exports",
+    "target": "cases.evidence_exports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_channel",
+    "source": "public.sa_balance_snapshots",
+    "target": "channel.sa_balance_snapshots",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_channel",
+    "source": "public.sa_channel_sync_log",
+    "target": "channel.sa_channel_sync_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_clearing",
+    "source": "public.sa_clearing_reconciliation_log",
+    "target": "clearing.sa_clearing_reconciliation_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_clearing",
+    "source": "public.sa_mismatch_cases",
+    "target": "clearing.sa_mismatch_cases",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_compliance",
+    "source": "public.sa_compliance_basis",
+    "target": "compliance.sa_compliance_basis",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_compliance",
+    "source": "public.sa_compliance_flags",
+    "target": "compliance.sa_compliance_flags",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_credit_reconciliation",
+    "source": "public.blockchain_transactions",
+    "target": "credit_reconciliation.blockchain_transactions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_credit_reconciliation",
+    "source": "public.credit_audit",
+    "target": "credit_reconciliation.credit_audit",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_credit_reconciliation",
+    "source": "public.reconciliation_reports",
+    "target": "credit_reconciliation.reconciliation_reports",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_credit_reconciliation",
+    "source": "public.vault_balances",
+    "target": "credit_reconciliation.vault_balances",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_finality",
+    "source": "finality.booking_instruction",
+    "target": "finality.booking_instruction",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_finality",
+    "source": "finality.payment_finality",
+    "target": "finality.payment_finality",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_finality",
+    "source": "finality.payment_finality_transition",
+    "target": "finality.payment_finality_transition",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_finality",
+    "source": "finality.reconciliation_record",
+    "target": "finality.reconciliation_record",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_finality",
+    "source": "finality.sentinel_alert",
+    "target": "finality.sentinel_alert",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_glcontrol",
+    "source": "public.sa_gl_balance_runs",
+    "target": "glcontrol.sa_gl_balance_runs",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_glcontrol",
+    "source": "public.sa_gl_suspense",
+    "target": "glcontrol.sa_gl_suspense",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AgeingBucket",
+    "target": "ledger.AgeingBucket",
+    "naturalKey": [
+     "FacilityAgeingLiquidityFacilityId",
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AlertEvidence",
+    "target": "ledger.AlertEvidence",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AuditBlocks",
+    "target": "ledger.AuditBlocks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AuditEntries",
+    "target": "ledger.AuditEntries",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AuditHashChains",
+    "target": "ledger.AuditHashChains",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AuditRecord",
+    "target": "ledger.AuditRecord",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.AuthorizedSignatories",
+    "target": "ledger.AuthorizedSignatories",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.CapitalImpact",
+    "target": "ledger.CapitalImpact",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.ChainCheckpoints",
+    "target": "ledger.ChainCheckpoints",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.CounterpartyExposures",
+    "target": "ledger.CounterpartyExposures",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.EntryApproval",
+    "target": "ledger.EntryApproval",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.FacilityDrawdowns",
+    "target": "ledger.FacilityDrawdowns",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.InstitutionalIdentities",
+    "target": "ledger.InstitutionalIdentities",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.LedgerEntries",
+    "target": "ledger.LedgerEntries",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.LiquidityDeposits",
+    "target": "ledger.LiquidityDeposits",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.LiquidityFacilities",
+    "target": "ledger.LiquidityFacilities",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.PromotionHistory",
+    "target": "ledger.PromotionHistory",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.RoleAssignments",
+    "target": "ledger.RoleAssignments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SentinelAlerts",
+    "target": "ledger.SentinelAlerts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SentinelDetectionRules",
+    "target": "ledger.SentinelDetectionRules",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SignatureRecords",
+    "target": "ledger.SignatureRecords",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SigningMandates",
+    "target": "ledger.SigningMandates",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SigningSessions",
+    "target": "ledger.SigningSessions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SoarActions",
+    "target": "ledger.SoarActions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.SovereignRepositoryEntries",
+    "target": "ledger.SovereignRepositoryEntries",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger",
+    "source": "public.StressTestResult",
+    "target": "ledger.StressTestResult",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.auto_action_logs",
+    "target": "ledger_finality.auto_action_logs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.hard_sla_clock_entries",
+    "target": "ledger_finality.hard_sla_clock_entries",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.narrative_locks",
+    "target": "ledger_finality.narrative_locks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.pattern_exposure_reports",
+    "target": "ledger_finality.pattern_exposure_reports",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.pattern_trackers",
+    "target": "ledger_finality.pattern_trackers",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.posting_attestations",
+    "target": "ledger_finality.posting_attestations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.regulator_bundles",
+    "target": "ledger_finality.regulator_bundles",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.replay_settlement_records",
+    "target": "ledger_finality.replay_settlement_records",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.spendability_tests",
+    "target": "ledger_finality.spendability_tests",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.state_transitions",
+    "target": "ledger_finality.state_transitions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.transactions",
+    "target": "ledger_finality.transactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_ledger_finality",
+    "source": "ledger_finality.violation_events",
+    "target": "ledger_finality.violation_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_accounts",
+    "target": "mlg_anomaly.mlg_accounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_case_timeline_events",
+    "target": "mlg_anomaly.mlg_case_timeline_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_cases",
+    "target": "mlg_anomaly.mlg_cases",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_correlations",
+    "target": "mlg_anomaly.mlg_correlations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_credits",
+    "target": "mlg_anomaly.mlg_credits",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_detection_runs",
+    "target": "mlg_anomaly.mlg_detection_runs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_evidence_artifacts",
+    "target": "mlg_anomaly.mlg_evidence_artifacts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_ingestion_jobs",
+    "target": "mlg_anomaly.mlg_ingestion_jobs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_notifications",
+    "target": "mlg_anomaly.mlg_notifications",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_rejections",
+    "target": "mlg_anomaly.mlg_rejections",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_status_events",
+    "target": "mlg_anomaly.mlg_status_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_mlg_anomaly",
+    "source": "public.mlg_transactions",
+    "target": "mlg_anomaly.mlg_transactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.escalation_task",
+    "target": "sentinel.escalation_task",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.expected_evidence",
+    "target": "sentinel.expected_evidence",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.external_observation",
+    "target": "sentinel.external_observation",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.incident_pack",
+    "target": "sentinel.incident_pack",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.sentinel_event",
+    "target": "sentinel.sentinel_event",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.sentinel_transaction",
+    "target": "sentinel.sentinel_transaction",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel.transaction_state_transition",
+    "target": "sentinel.transaction_state_transition",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel_internal.divergence_record",
+    "target": "sentinel_internal.divergence_record",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel",
+    "source": "sentinel_internal.pattern_tracker",
+    "target": "sentinel_internal.pattern_tracker",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_bank_ledger_inferences",
+    "target": "sentinel_inbound.sentinel_bank_ledger_inferences",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_escalations",
+    "target": "sentinel_inbound.sentinel_inbound_escalations",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_evidence",
+    "target": "sentinel_inbound.sentinel_inbound_evidence",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_incidents",
+    "target": "sentinel_inbound.sentinel_inbound_incidents",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_narratives",
+    "target": "sentinel_inbound.sentinel_inbound_narratives",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_signals",
+    "target": "sentinel_inbound.sentinel_inbound_signals",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_inbound_transitions",
+    "target": "sentinel_inbound.sentinel_inbound_transitions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_live_fire_actions",
+    "target": "sentinel_inbound.sentinel_live_fire_actions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_live_fire_states",
+    "target": "sentinel_inbound.sentinel_live_fire_states",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_narrative_changes",
+    "target": "sentinel_inbound.sentinel_narrative_changes",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_regulator_briefings",
+    "target": "sentinel_inbound.sentinel_regulator_briefings",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_shadow_mode_detections",
+    "target": "sentinel_inbound.sentinel_shadow_mode_detections",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_shadow_mode_states",
+    "target": "sentinel_inbound.sentinel_shadow_mode_states",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_inbound",
+    "source": "public.sentinel_submissions",
+    "target": "sentinel_inbound.sentinel_submissions",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_worker",
+    "source": "public.escalation_event_log",
+    "target": "sentinel_worker.escalation_event_log",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sentinel_worker",
+    "source": "public.payment_visibility_state",
+    "target": "sentinel_worker.payment_visibility_state",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.accreditation_reviews",
+    "target": "sovereign.accreditation_reviews",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.affected_creditors",
+    "target": "sovereign.affected_creditors",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.agreement_signatures",
+    "target": "sovereign.agreement_signatures",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.arbitration_courts",
+    "target": "sovereign.arbitration_courts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.arbitration_rulings",
+    "target": "sovereign.arbitration_rulings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.arbitrators",
+    "target": "sovereign.arbitrators",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.asset_valuations",
+    "target": "sovereign.asset_valuations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_authorities",
+    "target": "sovereign.audit_authorities",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_engagements",
+    "target": "sovereign.audit_engagements",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_evidences",
+    "target": "sovereign.audit_evidences",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_findings",
+    "target": "sovereign.audit_findings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_reports",
+    "target": "sovereign.audit_reports",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.audit_team_members",
+    "target": "sovereign.audit_team_members",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.auditor_accreditations",
+    "target": "sovereign.auditor_accreditations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.beneficial_ownerships",
+    "target": "sovereign.beneficial_ownerships",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.budget_line_items",
+    "target": "sovereign.budget_line_items",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.budget_transfers",
+    "target": "sovereign.budget_transfers",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.budgets",
+    "target": "sovereign.budgets",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.capital_rules",
+    "target": "sovereign.capital_rules",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.central_banks",
+    "target": "sovereign.central_banks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.certification_audits",
+    "target": "sovereign.certification_audits",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.certification_conditions",
+    "target": "sovereign.certification_conditions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.certifications",
+    "target": "sovereign.certifications",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.chamber_members",
+    "target": "sovereign.chamber_members",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.chamber_votes",
+    "target": "sovereign.chamber_votes",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.chambers",
+    "target": "sovereign.chambers",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.claim_documents",
+    "target": "sovereign.claim_documents",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.claim_payments",
+    "target": "sovereign.claim_payments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.commonwealth_reserves",
+    "target": "sovereign.commonwealth_reserves",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.conformity_assessments",
+    "target": "sovereign.conformity_assessments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.constitutional_events",
+    "target": "sovereign.constitutional_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.correspondent_relationships",
+    "target": "sovereign.correspondent_relationships",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.coverage_conditions",
+    "target": "sovereign.coverage_conditions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.custodial_trusts",
+    "target": "sovereign.custodial_trusts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.default_waterfalls",
+    "target": "sovereign.default_waterfalls",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.dispute_documents",
+    "target": "sovereign.dispute_documents",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.dispute_hearings",
+    "target": "sovereign.dispute_hearings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.dispute_submissions",
+    "target": "sovereign.dispute_submissions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.disputes",
+    "target": "sovereign.disputes",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.emergency_frameworks",
+    "target": "sovereign.emergency_frameworks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.enforcement_actions",
+    "target": "sovereign.enforcement_actions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.forensic_access_requests",
+    "target": "sovereign.forensic_access_requests",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.forensic_investigations",
+    "target": "sovereign.forensic_investigations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.governance_audits",
+    "target": "sovereign.governance_audits",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.governance_controls",
+    "target": "sovereign.governance_controls",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.governance_proposals",
+    "target": "sovereign.governance_proposals",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.guarantee_events",
+    "target": "sovereign.guarantee_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.insurance_claims",
+    "target": "sovereign.insurance_claims",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.insurance_contributions",
+    "target": "sovereign.insurance_contributions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.insurance_coverages",
+    "target": "sovereign.insurance_coverages",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.license_conditions",
+    "target": "sovereign.license_conditions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.license_reviews",
+    "target": "sovereign.license_reviews",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.licenses",
+    "target": "sovereign.licenses",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.liquidity_backstop_drawdowns",
+    "target": "sovereign.liquidity_backstop_drawdowns",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.lolr_drawdowns",
+    "target": "sovereign.lolr_drawdowns",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.lolr_facilities",
+    "target": "sovereign.lolr_facilities",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.lolr_repayments",
+    "target": "sovereign.lolr_repayments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.member_accounts",
+    "target": "sovereign.member_accounts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.member_contacts",
+    "target": "sovereign.member_contacts",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.monetary_policy_decisions",
+    "target": "sovereign.monetary_policy_decisions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.network_agreements",
+    "target": "sovereign.network_agreements",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.network_members",
+    "target": "sovereign.network_members",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.network_services",
+    "target": "sovereign.network_services",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.network_settlements",
+    "target": "sovereign.network_settlements",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.oversight_appointments",
+    "target": "sovereign.oversight_appointments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.payout_automation_rules",
+    "target": "sovereign.payout_automation_rules",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.peoples_bank_networks",
+    "target": "sovereign.peoples_bank_networks",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.proof_of_reserves",
+    "target": "sovereign.proof_of_reserves",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.proof_of_reserves_asset_lines",
+    "target": "sovereign.proof_of_reserves_asset_lines",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.proposal_amendments",
+    "target": "sovereign.proposal_amendments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.rebalancing_trades",
+    "target": "sovereign.rebalancing_trades",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.rehypothecation_controls",
+    "target": "sovereign.rehypothecation_controls",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.rehypothecation_events",
+    "target": "sovereign.rehypothecation_events",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.requirement_assessments",
+    "target": "sovereign.requirement_assessments",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.reserve_allocations",
+    "target": "sovereign.reserve_allocations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.reserve_assets",
+    "target": "sovereign.reserve_assets",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.reserve_rebalancings",
+    "target": "sovereign.reserve_rebalancings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.resolution_actions",
+    "target": "sovereign.resolution_actions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.resolution_milestones",
+    "target": "sovereign.resolution_milestones",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.ruling_orders",
+    "target": "sovereign.ruling_orders",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.settlement_instructions",
+    "target": "sovereign.settlement_instructions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.settlement_positions",
+    "target": "sovereign.settlement_positions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.sovereign_daos",
+    "target": "sovereign.sovereign_daos",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.sovereign_guarantees",
+    "target": "sovereign.sovereign_guarantees",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.sovereign_treasuries",
+    "target": "sovereign.sovereign_treasuries",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.standard_requirements",
+    "target": "sovereign.standard_requirements",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.standards",
+    "target": "sovereign.standards",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.standards_authorities",
+    "target": "sovereign.standards_authorities",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.supervisory_actions",
+    "target": "sovereign.supervisory_actions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.supervisory_findings",
+    "target": "sovereign.supervisory_findings",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.systemic_insurance_funds",
+    "target": "sovereign.systemic_insurance_funds",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.title_encumbrances",
+    "target": "sovereign.title_encumbrances",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.title_registrations",
+    "target": "sovereign.title_registrations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.title_transfers",
+    "target": "sovereign.title_transfers",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.treasury_transactions",
+    "target": "sovereign.treasury_transactions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.vault_attestation_lines",
+    "target": "sovereign.vault_attestation_lines",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.vault_attestations",
+    "target": "sovereign.vault_attestations",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.waterfall_executions",
+    "target": "sovereign.waterfall_executions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.waterfall_tier_configs",
+    "target": "sovereign.waterfall_tier_configs",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_sovereign",
+    "source": "public.waterfall_tier_executions",
+    "target": "sovereign.waterfall_tier_executions",
+    "naturalKey": [
+     "Id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_treasury",
+    "source": "public.sa_liquidity_state",
+    "target": "treasury.sa_liquidity_state",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_treasury",
+    "source": "public.sa_prefunding_events",
+    "target": "treasury.sa_prefunding_events",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_visibility",
+    "source": "public.sa_visibility_transition_errors",
+    "target": "visibility.sa_visibility_transition_errors",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_watchdog",
+    "source": "public.health_check_history",
+    "target": "watchdog.health_check_history",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_watchdog",
+    "source": "public.service_metrics",
+    "target": "watchdog.service_metrics",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   },
+   {
+    "sourceDb": "korenet_watchdog",
+    "source": "public.system_health_snapshots",
+    "target": "watchdog.system_health_snapshots",
+    "naturalKey": [
+     "id"
+    ],
+    "candidates": {}
+   }
+  ]
+ }
+}

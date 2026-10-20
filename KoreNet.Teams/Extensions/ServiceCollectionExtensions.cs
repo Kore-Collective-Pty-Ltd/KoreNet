@@ -4,6 +4,7 @@ using KoreNet.Config.Options;
 using KoreNet.Shared.Teams.Interfaces;
 using Microsoft.EntityFrameworkCore;
 using KoreNet.Teams.Services;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Teams.Extensions;
 
@@ -70,6 +71,12 @@ public static class ServiceCollectionExtensions
     {
         services.AddDbContext<TeamsApprovalDbContext>(options => ConfigureApprovalDatabase(options, configuration));
         AddApprovalNotifications(services, ApprovalPersistenceIsConfigured(configuration));
+        if (ApprovalNotificationSinkIsConfigured(configuration))
+        {
+            services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+            services.AddScoped<TeamsApprovalOutboxDispatcher>();
+            services.AddHostedService<TeamsApprovalOutboxWorker>();
+        }
     }
 
     // Registration is the switch: approval persistence that was never configured must not gate
@@ -85,28 +92,46 @@ public static class ServiceCollectionExtensions
 
     private static string? ApprovalConnectionString(IConfiguration configuration)
         => configuration.GetConnectionString("FabricDb")
-            ?? configuration["FABRIC_DB_CONNECTION_STRING"]
-            ?? configuration["AZURE_POSTGRESQL_CONNECTION_STRING"];
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
+            ?? configuration["AZURE_SQL_CONNECTION_STRING"];
+
 
     private static void AddApprovalNotifications(IServiceCollection services, bool persistenceConfigured)
     {
-        services.AddSingleton<ITeamsCardNonceStore, PostgresCardNonceStore>();
+        services.AddSingleton<ITeamsCardNonceStore, SqlCardNonceStore>();
         services.AddHttpClient("TeamsApprovalNotifications", client => client.Timeout = TimeSpan.FromSeconds(10))
             .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler { AllowAutoRedirect = false });
-        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
-        services.AddScoped<TeamsApprovalOutboxDispatcher>();
-        services.AddHostedService<TeamsApprovalOutboxWorker>();
         if (persistenceConfigured)
             services.AddHealthChecks().AddCheck<TeamsApprovalPersistenceHealthCheck>("teams-approval-persistence", tags: new[] { "ready" });
+    }
+
+    /// <summary>
+    /// Registers the outbox dispatcher + worker only when a notification sink is
+    /// fully configured (Service Bus namespace FQDN AND an HTTPS Teams webhook).
+    /// Registered-but-unconfigured crashed the worker loop every poll with
+    /// InvalidOperationException from the sink constructor. With no sink the
+    /// entries stay pending in teams.teams_approval_outbox — fail-closed, they
+    /// dispatch once the sink is configured.
+    /// </summary>
+    internal static bool ApprovalNotificationSinkIsConfigured(IConfiguration configuration)
+    {
+        var ns = configuration["Teams:ApprovalNotifications:ServiceBusNamespace"]
+            ?? configuration["SERVICE_BUS_NAMESPACE_FQDN"];
+        var webhook = configuration["Teams:ApprovalNotifications:WebhookUrl"]
+            ?? configuration["TEAMS_WEBHOOK_URL"];
+        return !string.IsNullOrWhiteSpace(ns)
+            && Uri.TryCreate(webhook, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps;
     }
 
     private static void ConfigureApprovalDatabase(DbContextOptionsBuilder options, IConfiguration configuration)
     {
         var connection = ApprovalConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
-            throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
+            throw new InvalidOperationException("Teams approval persistence requires a configured Azure SQL connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
-        options.UseNpgsql(connection);
+        options.UseKoreDb(connection, configuration);
     }
 
     /// <summary>
@@ -126,6 +151,9 @@ public static class ServiceCollectionExtensions
             ConfigureApprovalDatabase(options, provider.GetRequiredService<IConfiguration>()));
         // This overload carries no configuration to inspect, so keep the stricter gate.
         AddApprovalNotifications(services, persistenceConfigured: true);
+        services.AddScoped<ITeamsApprovalNotificationSink, TeamsApprovalNotificationSink>();
+        services.AddScoped<TeamsApprovalOutboxDispatcher>();
+        services.AddHostedService<TeamsApprovalOutboxWorker>();
 
         // Register HTTP clients
         services.AddHttpClient("GraphTeams", client =>

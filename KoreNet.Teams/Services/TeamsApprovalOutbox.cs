@@ -78,9 +78,9 @@ public sealed class TeamsApprovalOutboxDispatcher(TeamsApprovalDbContext databas
         await using var transaction = await database.Database.BeginTransactionAsync(cancellationToken);
         database.ChangeTracker.Clear();
         var entries = await database.Outbox.FromSqlRaw("""
-            SELECT * FROM teams.teams_approval_outbox
-            WHERE (NOT bus_delivered OR NOT teams_delivered) AND next_attempt_at <= now()
-            ORDER BY next_attempt_at, id LIMIT 1 FOR UPDATE SKIP LOCKED
+            SELECT TOP 1 * FROM teams.teams_approval_outbox WITH (UPDLOCK, READPAST)
+            WHERE (bus_delivered = 0 OR teams_delivered = 0) AND next_attempt_at <= SYSUTCDATETIME()
+            ORDER BY next_attempt_at, id
             """).ToListAsync(cancellationToken);
         if (entries.Count == 0) return false;
         var entry = entries[0];
@@ -123,7 +123,7 @@ public sealed class TeamsApprovalOutboxWorker(IServiceScopeFactory scopes, ILogg
         {
             try
             {
-                using var scope = scopes.CreateScope();
+                await using var scope = scopes.CreateAsyncScope();
                 var dispatcher = scope.ServiceProvider.GetRequiredService<TeamsApprovalOutboxDispatcher>();
                 for (var count = 0; count < 20 && await dispatcher.DispatchOneAsync(stoppingToken); count++) { }
             }

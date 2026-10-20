@@ -1,11 +1,12 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.PreGenesisReadiness.Infrastructure.Persistence;
 
 /// <summary>
 /// Design-time factory for EF Core migrations.
-/// Uses Azure PostgreSQL as per KoreNet requirements.
+/// Uses Azure Azure SQL as per KoreNet requirements.
 /// </summary>
 public sealed class DesignTimeReadinessDbContextFactory : IDesignTimeDbContextFactory<ReadinessDbContext>
 {
@@ -13,12 +14,13 @@ public sealed class DesignTimeReadinessDbContextFactory : IDesignTimeDbContextFa
     {
         var optionsBuilder = new DbContextOptionsBuilder<ReadinessDbContext>();
 
-        var connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? "Host=localhost;Database=korenet_readiness;Username=postgres;SSL Mode=Prefer";
+        var connectionString = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING");
 
-        optionsBuilder.UseNpgsql(connectionString, o =>
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: o =>
         {
-            o.MigrationsHistoryTable("__ef_migrations_history", "readiness_core");
+            o.MigrationsHistoryTable("__EFMigrationsHistory", "readiness_core");
         });
 
         return new ReadinessDbContext(optionsBuilder.Options);

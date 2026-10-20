@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using PaymentFinality.Module.Services;
+using KoreNet.Common.Persistence;
 
 namespace PaymentFinality.Module.Data
 {
@@ -16,13 +17,12 @@ namespace PaymentFinality.Module.Data
             
             // Use PostgreSQL for design-time migrations
             // Connection string is for design-time only; production uses Azure Key Vault
-            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION") 
-                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+            var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
+                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
             
-            optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+            optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
             });
 
             return new PaymentFinalityDbContext(optionsBuilder.Options);

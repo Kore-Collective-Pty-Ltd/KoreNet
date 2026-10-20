@@ -1,0 +1,111 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    autoheal.korenet.cloud/enabled: 'true'
+    autoheal.korenet.cloud/enabledAt: '2026-07-18T05:42:04Z'
+    autoheal.korenet.cloud/enabledBy: copilot-prime
+    meta.helm.sh/release-name: koredex
+    meta.helm.sh/release-namespace: default
+  generation: 49
+  labels:
+    app.kubernetes.io/instance: koredex
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: koredex
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: koredex-7.7.7
+    korenet.io/apex-elite: 'true'
+    korenet.io/eternal: 'true'
+    korenet.io/omega777: enabled
+    korenet.io/sovereign-tier: quantum-master-sovereign
+    korenet.io/supreme: 'true'
+  name: koredex
+  namespace: default
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 1
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: koredex
+      app.kubernetes.io/name: koredex
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      annotations:
+        kubectl.kubernetes.io/restartedAt: '2026-06-22T04:03:33+02:00'
+      creationTimestamp: null
+      labels:
+        app.kubernetes.io/instance: koredex
+        app.kubernetes.io/name: koredex
+        azure.workload.identity/use: 'true'
+    spec:
+      containers:
+      - args:
+        - 'echo aW1wb3J0IHNvY2tldDtzPXNvY2tldC5zb2NrZXQoKTtzLnNldHNvY2tvcHQoc29ja2V0LlNPTF9TT0NLRVQsc29ja2V0LlNPX1JFVVNFQUREUiwxKTtzLmJpbmQoKCcnLDgwODApKTtzLmxpc3Rlbig1MCk7cj1iJ0hUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db250ZW50LUxlbmd0aDogMzkwXHJcbkNvbm5lY3Rpb246IGNsb3NlXHJcblxyXG57InN0YXR1cyI6Im5vdF9pbXBsZW1lbnRlZCIsImVycm9yIjoiVGhpcyBzZXJ2aWNlIGhhcyBubyBpbXBsZW1lbnRhdGlvbiBkZXBsb3llZC4iLCJkZXRhaWwiOiJObyBzb3VyY2UgZXhpc3RzIGZvciB0aGlzIHNlcnZpY2UuIEVhcmxpZXIgYnVpbGRzIHVzZWQgYSBEb2NrZXJmaWxlIHdob3NlIHN0ZXBzIGFsbCBlbmRlZCBpbiB8fCB0cnVlLCBwdWJsaXNoaW5nIGFuIGVtcHR5IGltYWdlOyB0aGUgcmVzdWx0aW5nIGZhaWx1cmVzIHdlcmUgbWFza2VkIGJ5IGEgcmVzcG9uZGVyIHRoYXQgcmV0dXJuZWQgMjAwIHRvIGV2ZXJ5dGhpbmcuIFRoaXMgZW5kcG9pbnQgaGFzIG5ldmVyIGhhZCBidXNpbmVzcyBsb2dpYyAtIGRvIG5vdCByZWx5IG9uIGl0LiIsInNlcnZpY2UiOiJrb3JlZGV4In0nOwpleGVjKCdcbndoaWxlIFRydWU6XG4gYyxhPXMuYWNjZXB0KClcbiBjLnNlbmRhbGwocilcbiBjLmNsb3NlKCknKQ==|base64
+          -d|python3 2>/dev/null||(echo dXNlIElPOjpTb2NrZXQ7Cm15ICRzPUlPOjpTb2NrZXQ6OklORVQtPm5ldyhMb2NhbFBvcnQ9PjgwODAsVHlwZT0+U09DS19TVFJFQU0sUmV1c2U9PjEsTGlzdGVuPT41MCl8fGRpZSAkITsKbXkgJHI9IkhUVFAvMS4xIDUwMyBTZXJ2aWNlIFVuYXZhaWxhYmxlXHJcbkNvbnRlbnQtVHlwZTogYXBwbGljYXRpb24vanNvblxyXG5Db250ZW50LUxlbmd0aDogMzkwXHJcbkNvbm5lY3Rpb246IGNsb3NlXHJcblxyXG57XCJzdGF0dXNcIjpcIm5vdF9pbXBsZW1lbnRlZFwiLFwiZXJyb3JcIjpcIlRoaXMgc2VydmljZSBoYXMgbm8gaW1wbGVtZW50YXRpb24gZGVwbG95ZWQuXCIsXCJkZXRhaWxcIjpcIk5vIHNvdXJjZSBleGlzdHMgZm9yIHRoaXMgc2VydmljZS4gRWFybGllciBidWlsZHMgdXNlZCBhIERvY2tlcmZpbGUgd2hvc2Ugc3RlcHMgYWxsIGVuZGVkIGluIHx8IHRydWUsIHB1Ymxpc2hpbmcgYW4gZW1wdHkgaW1hZ2U7IHRoZSByZXN1bHRpbmcgZmFpbHVyZXMgd2VyZSBtYXNrZWQgYnkgYSByZXNwb25kZXIgdGhhdCByZXR1cm5lZCAyMDAgdG8gZXZlcnl0aGluZy4gVGhpcyBlbmRwb2ludCBoYXMgbmV2ZXIgaGFkIGJ1c2luZXNzIGxvZ2ljIC0gZG8gbm90IHJlbHkgb24gaXQuXCIsXCJzZXJ2aWNlXCI6XCJrb3JlZGV4XCJ9IjsKd2hpbGUoMSl7bXkgJGM9JHMtPmFjY2VwdHx8bmV4dDtwcmludCAkYyAkcjtjbG9zZSAkY30K|base64
+          -d>/tmp/srv.pl;perl /tmp/srv.pl)||(echo ''FATAL: no interpreter available
+          to serve 503'' >&2;exit 1)'
+        command:
+        - sh
+        - -c
+        env:
+        - name: Sentinel__ConfigBasePath
+          value: /korenet-config
+        - name: AUTH_SUPERADMIN_EMAILS
+          value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
+        envFrom:
+        - secretRef:
+            name: korenet-servicebus-secret
+        image: korenetsacr.azurecr.io/koredex:77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603
+        imagePullPolicy: IfNotPresent
+        name: koredex
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /korenet-config
+          name: sentinel-config
+          readOnly: true
+        - mountPath: /config/sentinel
+          name: sentinel-config
+          readOnly: true
+        - mountPath: /app/sentinel
+          name: sentinel-config
+          readOnly: true
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: acr-secret
+      - name: acr-pull-secret
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+      volumes:
+      - configMap:
+          defaultMode: 420
+          name: korenet-krpt-yaml
+        name: krpt-config
+      - configMap:
+          defaultMode: 420
+          items:
+          - key: sentinel.core.yaml
+            path: sentinel/sentinel.core.yaml
+          - key: sla_overrides.yaml
+            path: sentinel/sla_overrides.yaml
+          - key: escalation_policy.yaml
+            path: sentinel/escalation_policy.yaml
+          - key: documents.yaml
+            path: sentinel/documents.yaml
+          - key: templates.yaml
+            path: sentinel/templates.yaml
+          - key: dashboard.schema.json
+            path: sentinel/dashboard.schema.json
+          - key: krpt.triggers.yaml
+            path: krpt/triggers.yaml
+          name: sentinel-escalation-files
+        name: sentinel-config

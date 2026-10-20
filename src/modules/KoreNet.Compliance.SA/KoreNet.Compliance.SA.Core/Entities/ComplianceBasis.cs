@@ -1,4 +1,4 @@
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.Compliance.SA.Core.Entities;
 

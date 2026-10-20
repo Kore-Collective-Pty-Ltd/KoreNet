@@ -1,0 +1,26 @@
+# KoreDatasetRegistry — every training/evaluation dataset is registered,
+# hashed, classified and consent-scoped. No anonymous training data. (§38-39)
+version: "1.0.0"
+schema: omegafinal.dataset-registry/v1
+
+required:
+  - datasetId           # DS-<ulid>
+  - purpose             # training | evaluation | fine-tune | drift-baseline
+  - sources             # upstream URNs the rows came from
+  - owner               # accountable KoreID
+  - classification      # PUBLIC|INTERNAL|CONFIDENTIAL|RESTRICTED|PRIVILEGED|
+                        # SECRET|PERSONAL|FINANCIAL|LEGAL|SECURITY
+  - consentBasis        # what authorizes use of this data
+  - retention           # retention policy id + TTL
+  - version             # semver
+  - hash                # sha256 of canonical dataset artifact
+  - trainingAllowed     # bool
+  - evaluationAllowed   # bool
+  - piiState            # CLEAN | REDACTED | TOKENIZED | CONTAINS_PII
+  - created             # UTC
+  - contaminationGuard  # source-class split: HUMAN_SOURCE | SYSTEM_SOURCE |
+                        # VERIFIED_AGENT_OUTPUT | UNVERIFIED_AGENT_OUTPUT —
+                        # unverified agent output excluded from training (§40)
+
+lineageRequired: true   # dataset → training/eval → model/prompt/module → deploy
+futureLeakCheck: required   # feature datasets must not embed future info (§37)

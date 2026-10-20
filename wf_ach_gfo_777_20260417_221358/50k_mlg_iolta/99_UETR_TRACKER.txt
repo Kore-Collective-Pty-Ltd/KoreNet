@@ -1,1 +1,0 @@
-FAIL-CLOSED — https://api.korenet.cloud/api/v1/uetr/search/e45a9e97-44f3-40da-a518-24286dc325a7 returned HTTP 404:

@@ -16,4 +16,3 @@ function askQuestion(question) {
         rl.question(question, (answer) => {
             resolve(answer
 ```
-

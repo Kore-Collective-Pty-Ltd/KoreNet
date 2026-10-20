@@ -1,0 +1,89 @@
+{{- if .Values.watcher.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "kbtcnode.fullname" . }}-watcher
+  namespace: {{ include "kbtcnode.namespace" . }}
+  labels:
+    {{- include "kbtcnode.labels" . | nindent 4 }}
+    korenet.io/component: korebtc-watcher
+spec:
+  replicas: {{ .Values.watcher.replicas | default 1 }}
+  selector:
+    matchLabels:
+      {{- include "kbtcnode.selectorLabels" . | nindent 6 }}
+      korenet.io/component: korebtc-watcher
+  template:
+    metadata:
+      labels:
+        {{- include "kbtcnode.selectorLabels" . | nindent 8 }}
+        korenet.io/component: korebtc-watcher
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      {{- if .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml .Values.imagePullSecrets | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: watcher
+          image: "{{ .Values.watcher.image.repository }}:{{ .Values.watcher.image.tag }}"
+          imagePullPolicy: {{ .Values.watcher.image.pullPolicy | default "IfNotPresent" }}
+          env:
+            - name: KOREBTC_FORK_SPEC
+              value: /etc/korebtc/fork-spec.json
+            - name: KOREBTC_RPC_HOST
+              value: {{ default (include "kbtcnode.fullname" .) .Values.watcher.rpcHost | quote }}
+            - name: KOREBTC_RPC_PORT
+              value: {{ .Values.service.rpcPort | default 38332 | quote }}
+            - name: KOREBTC_WATCHER_POLL_SECONDS
+              value: {{ .Values.watcher.pollSeconds | default 30 | quote }}
+            - name: KOREBTC_WATCHER_HTTP_PORT
+              value: {{ .Values.watcher.httpPort | default 8008 | quote }}
+            - name: KOREBTC_FEDERATION_ADDRESS
+              value: {{ .Values.watcher.federationAddress | default "" | quote }}
+            - name: KOREBTC_WATCHER_EVIDENCE_DIR
+              value: /var/lib/korebtc-watcher/evidence
+            - name: KOREBTC_RPC_USER
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rpcCredentialsSecret }}
+                  key: {{ .Values.rpcUserKey }}
+            - name: KOREBTC_RPC_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.rpcCredentialsSecret }}
+                  key: {{ .Values.rpcPasswordKey }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.watcher.httpPort | default 8008 }}
+              protocol: TCP
+          volumeMounts:
+            - name: fork-spec
+              mountPath: /etc/korebtc
+              readOnly: true
+            - name: evidence
+              mountPath: /var/lib/korebtc-watcher
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 60
+            timeoutSeconds: 10
+            failureThreshold: 5
+          resources:
+            {{- toYaml .Values.watcher.resources | nindent 12 }}
+      volumes:
+        - name: fork-spec
+          configMap:
+            name: {{ include "kbtcnode.fullname" . }}-fork-spec
+        - name: evidence
+          emptyDir: {}
+{{- end }}

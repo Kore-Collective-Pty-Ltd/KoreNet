@@ -148,6 +148,14 @@ public sealed class MovementReconciliationWorker : BackgroundService
             }
 
             // Determine which provider to query from Provider/Method/Currency fields
+            if (string.Equals(transfer.Provider, "UNIVERSAL_SETTLEMENT", StringComparison.OrdinalIgnoreCase) ||
+                (transfer.Method != null && transfer.Method.Contains("USETLE", StringComparison.OrdinalIgnoreCase)))
+            {
+                // Universal Settlement is reconciled by the settlement/posting sentinels
+                // from bank-agent RTN evidence, not provider status polls.
+                return;
+            }
+
             if (IsWiseTransfer(transfer))
             {
                 // Wise does not expose a synchronous status poll API in the current adapter —

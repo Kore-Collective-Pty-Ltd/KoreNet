@@ -33,6 +33,7 @@ RUN pip install --no-cache-dir \
         "httpx>=0.27,<0.29" \
         "requests>=2.31,<3" \
         "paramiko>=3.4,<4" \
+        "psycopg2-binary>=2.9,<3" \
         "defusedxml>=0.7,<1"
 
 # The puller needs the banking_rails package and its in-repo imports

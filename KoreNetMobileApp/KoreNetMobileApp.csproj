@@ -3,7 +3,7 @@
 	<PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591;NU1601</NoWarn>
-		<TargetFrameworks>net10.0-android</TargetFrameworks>
+		<TargetFrameworks>net10.0-android;net10.0-ios</TargetFrameworks>
 		<OutputType>Exe</OutputType>
 		<RootNamespace>KoreNetMobileApp</RootNamespace>
 		<UseMaui>true</UseMaui>
@@ -20,7 +20,8 @@
 		<ApplicationId>cloud.korenet.mobile</ApplicationId>
 		<ApplicationTitle>KoreNet</ApplicationTitle>
 
-		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">21.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
+		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
 		
 		<!-- Disable AOT compilation entirely to resolve Microsoft.Build dependency conflicts -->
 		<RunAOTCompilation>false</RunAOTCompilation>
@@ -61,6 +62,15 @@
 		<DefineConstants>INSPECTOR_GADGET_BUILD</DefineConstants>
 	</PropertyGroup>
 
+	<!--
+		Environment selection: -p:AppEnvironment=Development|Integration|Uat|Staging|Production
+		drives MobileEnvironmentConfig.Current. Debug defaults to Development,
+		Release defaults to Production (fail-closed toward the safest env).
+	-->
+	<PropertyGroup Condition="'$(AppEnvironment)' != ''">
+		<DefineConstants>$(DefineConstants);KORENET_ENV_$(AppEnvironment.ToUpperInvariant().Replace('-','_'))</DefineConstants>
+	</PropertyGroup>
+
 	<ItemGroup>
 		<!-- App Icon -->
 		<MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#0066CC" />
@@ -83,14 +93,12 @@
 		<PackageReference Include="Microsoft.Maui.Controls.Compatibility" Version="10.0.20" />
 		<PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.0" />
 		<PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.0" />
-		<PackageReference Include="Azure.Security.KeyVault.Secrets" Version="4.8.0" />
-		<PackageReference Include="Azure.Identity" Version="1.17.1" />
 		<PackageReference Include="Microsoft.IdentityModel.Abstractions" Version="8.19.1" />
 		<PackageReference Include="Microsoft.IdentityModel.Tokens" Version="8.19.1" />
 		<PackageReference Include="Microsoft.IdentityModel.JsonWebTokens" Version="8.19.1" />
-		<PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
 		<PackageReference Include="itext7" Version="9.1.0" />
 		<PackageReference Include="itext7.bouncy-castle-adapter" Version="9.1.0" />
+		<PackageReference Include="Xamarin.AndroidX.Biometric" Version="1.1.0.33" Condition="'$(TargetFramework)' == 'net10.0-android'" />
 	</ItemGroup>
 
 
