@@ -143,6 +143,14 @@ runbooks_getAuthorityProvenance({
 
 `runbooks_getAuthorityProvenance` is read-only. It returns bounded accepted-approval records with integrity status and cannot approve or execute a runbook. Records contain irreversible nonce/parameter/envelope hashes, not the raw nonce or parameter payload.
 
+Correlation, runbook and authority filters are escaped with the Azure Tables SDK
+and applied server-side before the 1,000-record scan bound. The response limit
+does not stop scanning early: records are sorted newest-first after scanning.
+`scanComplete=false` (and `absenceIsNotEvidence=true`) means the query is not
+exhaustive; zero matches cannot authorize a replay. Store read failures propagate
+to the caller rather than being reported as empty results. Deploying this query
+repair still requires the existing governed rollout and signed approval.
+
 ## Audit Events
 
 Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
