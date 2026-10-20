@@ -32,8 +32,7 @@ from typing import Any, Optional
 _CONN_STR = os.getenv("OMEGAPRIME_MSSQL_CONNECTION_STRING", "").strip()
 _SERVER = os.getenv("OMEGAPRIME_SQL_SERVER", "").strip()
 _DATABASE = os.getenv("OMEGAPRIME_SQL_DATABASE", "").strip()
-_DRIVER = os.getenv("OMEGAPRIME_SQL_DRIVER",
-                    "ODBC Driver 18 for SQL Server").strip()
+_DRIVER = os.getenv("OMEGAPRIME_SQL_DRIVER", "ODBC Driver 18 for SQL Server").strip()
 _REQUIRE = os.getenv("OMEGAPRIME_REQUIRE_MSSQL", "").strip() in ("1", "true", "yes")
 
 SQL_COPT_SS_ACCESS_TOKEN = 1256
@@ -70,7 +69,8 @@ def _build_connection_string() -> str:
 def _require_failed(reason: str) -> None:
     raise RuntimeError(
         f"OMEGAPRIME_REQUIRE_MSSQL is set but {reason} — refusing to run "
-        "without durable persistence.")
+        "without durable persistence."
+    )
 
 
 def get_connection() -> Optional[Any]:
@@ -95,8 +95,9 @@ def get_connection() -> Optional[Any]:
             import pyodbc
 
             attrs = {} if _CONN_STR else _access_token_attrs()
-            _conn = pyodbc.connect(_build_connection_string(),
-                                   attrs_before=attrs, autocommit=True)
+            _conn = pyodbc.connect(
+                _build_connection_string(), attrs_before=attrs, autocommit=True
+            )
             _conn.execute("SELECT 1")
             _failed = False
         except Exception:

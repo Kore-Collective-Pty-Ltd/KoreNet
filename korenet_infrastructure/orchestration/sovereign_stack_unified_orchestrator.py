@@ -546,7 +546,7 @@ class SovereignStackUnifiedOrchestrator:
                 # Assign missing UETRs using ISO 20022 URN format.
                 # fetch(), not fetchval() - the latter returns the first RETURNING
                 # id, which would be reported as if it were the repaired-row count.
-                repaired_rows = await conn.fetch(
+                repaired_rc = await conn.execute(
                     """
                     WITH missing AS (
                         SELECT TOP 500 id FROM dbo.transactions
@@ -555,12 +555,11 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE t
                     SET uetr = 'urn:uuid:' + CONVERT(NVARCHAR(36), NEWID()),
                         updated_at = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     FROM dbo.transactions t
                     INNER JOIN missing ON t.id = missing.id
                 """
                 )
-                repaired = len(repaired_rows)
+                repaired = int(repaired_rc.rsplit(" ", 1)[-1])
                 # Sync UETR to transaction_legs
                 await conn.execute(
                     """
@@ -908,7 +907,7 @@ class SovereignStackUnifiedOrchestrator:
                 # Merge duplicate accounts by external_id where kore_id is NULL.
                 # fetch(), not fetchval() - the latter returns the first RETURNING
                 # id, which would be reported as if it were the merged-row count.
-                merged_rows = await conn.fetch(
+                merged_rc = await conn.execute(
                     """
                     WITH dupes AS (
                         SELECT MIN(id) AS canonical_id, external_id
@@ -919,14 +918,13 @@ class SovereignStackUnifiedOrchestrator:
                     UPDATE a
                     SET kore_id = CONVERT(NVARCHAR(64), d.canonical_id),
                         updated_at = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     FROM dbo.Accounts a
                     INNER JOIN dupes d ON a.external_id = d.external_id
                     WHERE a.id <> d.canonical_id
                       AND (a.kore_id IS NULL OR a.kore_id = '')
                 """
                 )
-                result.items_processed = len(merged_rows)
+                result.items_processed = int(merged_rc.rsplit(" ", 1)[-1])
             finally:
                 await conn.close()
         except Exception as exc:
@@ -962,20 +960,19 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Mark SETTLED transactions as FINALIZED where finality_at is NULL
-                finalized = await conn.fetch(
+                finalize_rc = await conn.execute(
                     """
                     UPDATE transaction_legs
                     SET settlement_status = 'FINALIZED',
                         finality_at       = SYSUTCDATETIME(),
                         ledger_truth      = 'VERIFIED',
                         updated_at        = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     WHERE settlement_status = 'SETTLED'
                       AND finality_at IS NULL
                       AND created_at < DATEADD(MINUTE, -5, SYSUTCDATETIME())
                 """
                 )
-                result.items_processed = len(finalized)
+                result.items_processed = int(finalize_rc.rsplit(" ", 1)[-1])
 
                 # Also finalize transactions where all legs are terminally settled
                 # (RELEASED legs are already past settlement; SETTLED/FINALIZED covered)
@@ -1007,14 +1004,12 @@ class SovereignStackUnifiedOrchestrator:
                 #      covers the settlement amount.
                 # External legs (treasury payouts, no matching vault) stay
                 # PENDING_SETTLEMENT for the bank-confirmation path.
-                internal_finalized = await conn.fetch(
+                internal_rc = await conn.execute(
                     """
                     UPDATE st
                     SET status            = 'SETTLED',
                         settlement_status = 'SETTLED',
-                        settled_at        = SYSUTCDATETIME(),
-                        rail              = 'INTERNAL_VAULT_TO_VAULT'
-                    OUTPUT inserted.id
+                        settled_at        = SYSUTCDATETIME()
                     FROM fabric.settlement_transactions st
                     WHERE st.status = 'PENDING_SETTLEMENT'
                       AND st.metadata LIKE '%atomicSettlementId%'
@@ -1027,10 +1022,11 @@ class SovereignStackUnifiedOrchestrator:
                       )
                 """
                 )
-                result.items_processed += len(internal_finalized)
-                if internal_finalized:
-                    result.warnings.append(
-                        f"{len(internal_finalized)} internal universal-settlement "
+                internal_count = int(internal_rc.rsplit(" ", 1)[-1])
+                result.items_processed += internal_count
+                if internal_count:
+                    result.errors.append(
+                        f"{internal_count} internal universal-settlement "
                         "records finalized (atomic evidence + funded vault verified)"
                     )
                 pending_internal = await conn.fetchval(
@@ -1042,7 +1038,7 @@ class SovereignStackUnifiedOrchestrator:
                 """
                 )
                 if pending_internal:
-                    result.warnings.append(
+                    result.errors.append(
                         f"{pending_internal} internal CSRB settlement records "
                         "still pending — vault funding evidence missing"
                     )
@@ -1081,19 +1077,18 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Mark legs reconciled where finality_at is set and reconciled_at is not
-                reconciled = await conn.fetch(
+                reconcile_rc = await conn.execute(
                     """
                     UPDATE transaction_legs
                     SET reconciled_at     = SYSUTCDATETIME(),
                         settlement_cycle  = 'T0',
                         updated_at        = SYSUTCDATETIME()
-                    OUTPUT inserted.id
                     WHERE finality_at IS NOT NULL
                       AND reconciled_at IS NULL
                       AND settlement_status IN ('FINALIZED','SETTLED','RELEASED')
                 """
                 )
-                result.items_processed = len(reconciled)
+                result.items_processed = int(reconcile_rc.rsplit(" ", 1)[-1])
 
                 # Cross-check: flag legs where transaction no longer exists
                 await conn.execute(
