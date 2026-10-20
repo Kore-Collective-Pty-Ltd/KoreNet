@@ -1,0 +1,482 @@
+[
+ {
+  "routeId": "ROUTE-NOSTRO-FNB-ZAR-001",
+  "source": "KORENET",
+  "destination": "FNB",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "FIRNZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-ABSA-ZAR-001",
+  "source": "KORENET",
+  "destination": "ABSA",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "ABSAZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-STD-ZAR-001",
+  "source": "KORENET",
+  "destination": "STD",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "SBZAZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-STD-ZAR-002",
+  "source": "KORENET",
+  "destination": "STD_INFINITY",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "SBZAZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-NED-ZAR-001",
+  "source": "KORENET",
+  "destination": "NED",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "NEDSZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-CAP-ZAR-001",
+  "source": "KORENET",
+  "destination": "CAP",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "CABLZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-INV-ZAR-001",
+  "source": "KORENET",
+  "destination": "INV",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "IVESZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-INV-ZAR-002",
+  "source": "KORENET",
+  "destination": "INVESTEC_NOMFC",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "IVESZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-TYME-ZAR-001",
+  "source": "KORENET",
+  "destination": "TYME",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "CBZAZAJJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-STANCHART-ZAR-001",
+  "source": "KORENET",
+  "destination": "STANDARD_CHARTERED",
+  "region": "AFRICA",
+  "currency": "ZAR",
+  "rail": "UNKNOWN",
+  "swift": "SCBLGB2L",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-JPM-USD-001",
+  "source": "KORENET",
+  "destination": "JPM",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "CHASUS33",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-CITI-USD-001",
+  "source": "KORENET",
+  "destination": "CITI",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "CITIUS33",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-MS-USD-001",
+  "source": "KORENET",
+  "destination": "MS",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "MSNYUS33",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-BOA-USD-001",
+  "source": "KORENET",
+  "destination": "BOA",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "BOFAUS3N",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-WF-USD-001",
+  "source": "KORENET",
+  "destination": "WELLS_FARGO",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "WFBIUS6S",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-GS-USD-001",
+  "source": "KORENET",
+  "destination": "GOLDMAN_SACHS",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "GOLDUS33",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-RBC-CAD-001",
+  "source": "KORENET",
+  "destination": "RBC",
+  "region": "AMERICAS",
+  "currency": "CAD",
+  "rail": "UNKNOWN",
+  "swift": "ROYCCAT2",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-TD-CAD-001",
+  "source": "KORENET",
+  "destination": "TD_BANK",
+  "region": "AMERICAS",
+  "currency": "CAD",
+  "rail": "UNKNOWN",
+  "swift": "TDOMCATT",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-SCOT-CAD-001",
+  "source": "KORENET",
+  "destination": "SCOTIABANK",
+  "region": "AMERICAS",
+  "currency": "CAD",
+  "rail": "UNKNOWN",
+  "swift": "NOSCCAT2",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-BMO-CAD-001",
+  "source": "KORENET",
+  "destination": "BMO",
+  "region": "AMERICAS",
+  "currency": "CAD",
+  "rail": "UNKNOWN",
+  "swift": "BOFMCAM2",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-MS-USD-001",
+  "source": "KORENET",
+  "destination": "MORGAN_STANLEY",
+  "region": "AMERICAS",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "MSSTUS33",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-BARC-GBP-001",
+  "source": "KORENET",
+  "destination": "BARC",
+  "region": "EMEA",
+  "currency": "GBP",
+  "rail": "UNKNOWN",
+  "swift": "BARCGB22",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-HSBC-GBP-001",
+  "source": "KORENET",
+  "destination": "HSBC",
+  "region": "EMEA",
+  "currency": "GBP",
+  "rail": "UNKNOWN",
+  "swift": "MIDLGB22",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-DB-EUR-001",
+  "source": "KORENET",
+  "destination": "DEUTSCHE_BANK",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "DEUTDEFF",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-BNP-EUR-001",
+  "source": "KORENET",
+  "destination": "BNP_PARIBAS",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "BNPAFRPP",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-UBS-CHF-001",
+  "source": "KORENET",
+  "destination": "UBS",
+  "region": "EMEA",
+  "currency": "CHF",
+  "rail": "UNKNOWN",
+  "swift": "UBSWCHZH",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-CS-CHF-001",
+  "source": "KORENET",
+  "destination": "CREDIT_SUISSE",
+  "region": "EMEA",
+  "currency": "CHF",
+  "rail": "UNKNOWN",
+  "swift": "CRESCHZZ",
+  "status": "INACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-ING-EUR-001",
+  "source": "KORENET",
+  "destination": "ING",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "INGBNL2A",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-SANT-EUR-001",
+  "source": "KORENET",
+  "destination": "SANTANDER",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "BSCHESMM",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-SOCGEN-EUR-001",
+  "source": "KORENET",
+  "destination": "SOCIETE_GENERALE",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "SOGEFRPP",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-UNICR-EUR-001",
+  "source": "KORENET",
+  "destination": "UNICREDIT",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "UNCRITMM",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-ENBD-AED-001",
+  "source": "KORENET",
+  "destination": "EMIRATES_NBD",
+  "region": "EMEA",
+  "currency": "AED",
+  "rail": "UNKNOWN",
+  "swift": "EBILAEAD",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-NBK-KWD-001",
+  "source": "KORENET",
+  "destination": "NBK",
+  "region": "EMEA",
+  "currency": "KWD",
+  "rail": "UNKNOWN",
+  "swift": "NBOKKWKW",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-COMMERZ-EUR-001",
+  "source": "KORENET",
+  "destination": "COMMERZBANK",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "COBADEFF",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-INTESA-EUR-001",
+  "source": "KORENET",
+  "destination": "INTESA_SANPAOLO",
+  "region": "EMEA",
+  "currency": "EUR",
+  "rail": "UNKNOWN",
+  "swift": "BCITITMM",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-LLOYDS-GBP-001",
+  "source": "KORENET",
+  "destination": "LLOYDS",
+  "region": "EMEA",
+  "currency": "GBP",
+  "rail": "UNKNOWN",
+  "swift": "LOYDGB2L",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-EIB-AED-001",
+  "source": "KORENET",
+  "destination": "EIB",
+  "region": "EMEA",
+  "currency": "AED",
+  "rail": "UNKNOWN",
+  "swift": "MEBLAEAD",
+  "status": "PENDING_ACCOUNT_DETAILS"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-EIB-USD-001",
+  "source": "KORENET",
+  "destination": "EIB",
+  "region": "EMEA",
+  "currency": "USD",
+  "rail": "UNKNOWN",
+  "swift": "MEBLAEAD",
+  "status": "PENDING_ACCOUNT_DETAILS"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-ANZ-AUD-001",
+  "source": "KORENET",
+  "destination": "ANZ",
+  "region": "APAC",
+  "currency": "AUD",
+  "rail": "UNKNOWN",
+  "swift": "ANZBAU3M",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-CBA-AUD-001",
+  "source": "KORENET",
+  "destination": "COMMONWEALTH",
+  "region": "APAC",
+  "currency": "AUD",
+  "rail": "UNKNOWN",
+  "swift": "CTBAAU2S",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-DBS-SGD-001",
+  "source": "KORENET",
+  "destination": "DBS",
+  "region": "APAC",
+  "currency": "SGD",
+  "rail": "UNKNOWN",
+  "swift": "DBSSSGSG",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-BOC-CNY-001",
+  "source": "KORENET",
+  "destination": "BANK_OF_CHINA",
+  "region": "APAC",
+  "currency": "CNY",
+  "rail": "UNKNOWN",
+  "swift": "BKCHCNBJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-ICBC-CNY-001",
+  "source": "KORENET",
+  "destination": "ICBC",
+  "region": "APAC",
+  "currency": "CNY",
+  "rail": "UNKNOWN",
+  "swift": "ICBKCNBJ",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-MIZUHO-JPY-001",
+  "source": "KORENET",
+  "destination": "MIZUHO",
+  "region": "APAC",
+  "currency": "JPY",
+  "rail": "UNKNOWN",
+  "swift": "MHCBJPJT",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-MUFG-JPY-001",
+  "source": "KORENET",
+  "destination": "MUFG",
+  "region": "APAC",
+  "currency": "JPY",
+  "rail": "UNKNOWN",
+  "swift": "BOTKJPJT",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-WESTPAC-AUD-001",
+  "source": "KORENET",
+  "destination": "WESTPAC",
+  "region": "APAC",
+  "currency": "AUD",
+  "rail": "UNKNOWN",
+  "swift": "WPACAU2S",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-OCBC-SGD-001",
+  "source": "KORENET",
+  "destination": "OCBC",
+  "region": "APAC",
+  "currency": "SGD",
+  "rail": "UNKNOWN",
+  "swift": "OCBCSGSG",
+  "status": "ACTIVE"
+ },
+ {
+  "routeId": "ROUTE-NOSTRO-SMBC-JPY-001",
+  "source": "KORENET",
+  "destination": "SMBC",
+  "region": "APAC",
+  "currency": "JPY",
+  "rail": "UNKNOWN",
+  "swift": "SMBCJPJT",
+  "status": "ACTIVE"
+ }
+]

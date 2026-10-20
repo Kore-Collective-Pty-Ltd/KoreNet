@@ -1,0 +1,100 @@
+# Runbook — Investec nostro 50023258486 -> Frederick Daniel Hawman (Investec 10012696544)
+# Combined owner-directed distribution, same-bank book transfer (Investec -> Investec)
+# Registered 2026-09-26. Supersedes destination scope of RB-INVESTEC-KORE-COLLECTIVE-ZAR7777777-001
+# for this execution: owner instruction "route both to fred" retargets the R7,777,777.77 leg.
+
+runbookId: RB-INVESTEC-HAWMAN-ZAR1007777777-001
+status: ACTIVE
+title: Investec Nostro 50023258486 to Frederick Hawman Investec 10012696544 — R1,007,777,777.77 ZAR
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-HAWMAN-ZAR1007777777-001"
+
+ownerInstruction: "route both to fred"
+scope:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+parties:
+  source:
+    vault: kcsa_vault
+    pairingId: PAIR-KCSA-INVESTEC-NOSTRO-58486
+    treasuryAccountId: SOV-IVESZAJJ-50023258486
+    bank: Investec Bank Limited
+    bic: IVESZAJJ
+    accountNumber: "50023258486"
+  destination:
+    beneficiaryId: BEN-IVES-10012696544
+    accountName: "Mr Frederick Daniel Hawman"
+    accountNumber: "10012696544"
+    accountType: "Current Account"
+    bank: Investec Bank Limited
+    bic: IVESZAJJ
+    branchCode: "580105"
+    branchName: "100 Grayston Drive, Sandton"
+    evidenceRef: "Investec confirmation of banking details letter, 2026-08-10"
+    configRef: config/accounts/beneficiaries/investec-10012696544-fred-hawman.yaml
+
+legs:
+  - legId: LEG-ALLOC049
+    allocationId: ALLOC-049
+    beneficiaryRef: IVES-10012696544-FD-HAWMAN
+    amount: "1000000000.00"
+    currency: ZAR
+    purpose: CSRB allocation distribution (sealed disbursement plan, evidence de0f1a8b)
+    reference: "CSRB-ALLOC-049-HAWMAN"
+  - legId: LEG-KC7777
+    amount: "7777777.77"
+    currency: ZAR
+    purpose: Owner-directed distribution (originally scoped to Kore Collective; retargeted to Hawman per owner instruction)
+    reference: "KORENET-DIST-7777777-77-HAWMAN"
+
+totals:
+  combinedAmount: "1007777777.77"
+  currency: ZAR
+
+rail:
+  primary: INTRA_BANK_BOOK_TRANSFER   # same-bank — Investec internal; settles immediately, incl. weekends
+  fallback: SAMOS_RTGS                # only if bank declines book transfer; queued to next SAMOS window
+
+implementation:
+  executionPath: manual-bank-placement-record-evidence
+  registrationStatus: IMPLEMENTED
+  notes: |
+    No live Investec beneficiary-payment endpoint exists (production OAuth 401).
+    KoreNet transmits nothing; an authorised human places the book transfer
+    instruction at Investec (online / banker). Same-bank transfer settles
+    immediately once placed. Evidence is recorded back via
+    /api/v1/investec/iso20022/inbound/pacs002.
+  evidenceRecordEndpoint: /api/v1/investec/iso20022/inbound/pacs002
+
+evidenceContract:
+  submittedRequires: Investec debit advice or statement line on nostro 50023258486
+  creditRequires: Investec credit advice or statement line on 10012696544
+  stableReferenceRequired: true   # Investec transaction reference per leg
+  ambiguousStatus: UNKNOWN
+  accountMasking: last-four-only
+  documentsBeforeCreditConfirmation: prohibited
+
+ledgerEffect:
+  reserveBeforeInstruction: true   # reserve full R1,007,777,777.77 before placement
+  commitOnCreditEvidence: true
+  releaseOnFailureEvidence: true
+
+acceptance:
+  - Full vault reservation succeeds before instruction
+  - Beneficiary account, BIC, branch and name match this runbook exactly
+  - Bank returns stable reference per leg
+  - Credit confirmed on 10012696544 before settlement documentation
+
+idempotency:
+  retries: 0
+  referenceUniqueness: required
+  reservationRequiredBeforeDispatch: true
+  ambiguousResponseHandling: UNKNOWN + bank inquiry

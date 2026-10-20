@@ -11,6 +11,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.KoreChain;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -584,13 +585,17 @@ namespace KoreNet.API.Services.KoreChain
             throw new KoreChainUnavailableException($"KoreChain unreachable at {url}.", lastFailure);
         }
 
+        private static readonly JsonSerializerOptions s_jsonOptions = new(JsonSerializerDefaults.Web);
+
         private HttpRequestMessage BuildRequest(HttpMethod method, string url, object? payload)
         {
             var request = new HttpRequestMessage(method, url);
 
+            string? bodyJson = null;
             if (payload is not null)
             {
-                request.Content = JsonContent.Create(payload);
+                bodyJson = JsonSerializer.Serialize(payload, s_jsonOptions);
+                request.Content = new StringContent(bodyJson, Encoding.UTF8, "application/json");
             }
 
             var correlationId = CurrentCorrelationId();
@@ -599,15 +604,17 @@ namespace KoreNet.API.Services.KoreChain
                 request.Headers.TryAddWithoutValidation(CorrelationHeader, correlationId);
             }
 
-            ApplyLickHeaders(request);
+            ApplyLickHeaders(request, bodyJson);
             return request;
         }
 
         /// <summary>
-        /// Adds the fleet LICK headers when an HMAC key is configured, matching the scheme the other
-        /// KoreChain callers already use. Absent a key the call is sent unsigned rather than failing.
+        /// Adds the fleet LICK headers when an HMAC key is configured, matching the canonical scheme
+        /// the API middleware validates: HMAC-SHA256 over canonical(body) + "\n" + unix-seconds,
+        /// with the configured key base64-decoded first (UTF-8 fallback). Absent a key the call is
+        /// sent unsigned rather than failing.
         /// </summary>
-        private void ApplyLickHeaders(HttpRequestMessage request)
+        private void ApplyLickHeaders(HttpRequestMessage request, string? body)
         {
             var secret = _configuration["LICK:HmacSecret"]
                          ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY");
@@ -617,11 +624,19 @@ namespace KoreNet.API.Services.KoreChain
                 return;
             }
 
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+            byte[] keyBytes;
+            try
+            {
+                keyBytes = Convert.FromBase64String(secret);
+            }
+            catch (FormatException)
+            {
+                keyBytes = Encoding.UTF8.GetBytes(secret);
+            }
 
-            using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-            var signature = Convert.ToHexString(
-                hmac.ComputeHash(Encoding.UTF8.GetBytes($"\n{timestamp}"))).ToLowerInvariant();
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(CultureInfo.InvariantCulture);
+            var canonical = LickHmac.Canonicalize(body ?? string.Empty);
+            var signature = LickHmac.ComputeHexHmac(canonical, timestamp, keyBytes);
 
             request.Headers.TryAddWithoutValidation("x-lick-ts", timestamp);
             request.Headers.TryAddWithoutValidation("x-lick-sig", signature);

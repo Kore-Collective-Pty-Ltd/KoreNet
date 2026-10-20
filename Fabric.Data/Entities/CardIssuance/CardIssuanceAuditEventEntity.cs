@@ -19,7 +19,8 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("event_id")]
-        public Guid EventId { get; set; } = Guid.NewGuid();
+        [MaxLength(100)]
+        public string EventId { get; set; } = Guid.NewGuid().ToString();
 
         [Required]
         [Column("event_type")]
@@ -28,7 +29,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("subject_type")]
-        [MaxLength(100)]
+        [MaxLength(50)]
         public string SubjectType { get; set; } = string.Empty;
 
         [Required]

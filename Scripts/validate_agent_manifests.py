@@ -12,14 +12,16 @@ import re
 import subprocess
 import sys
 
-AGENTS = pathlib.Path(".github/agents")
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+AGENTS = ROOT / ".github" / "agents"
 GOVERNANCE_MARKER = "korenet:governance:v777"
 # `auto` = gateway selects per request (Fable 5.1 -> Opus 5.5 -> model-router ->
-# gpt-6-astra). Concrete names are still allowed as an explicit per-agent pin.
+# gpt-6.1-sol). Concrete names are still allowed as an explicit per-agent pin.
 ALLOWED_MODELS = {
     "auto",
     "claude-fable-5-1",
     "claude-opus-5-5",
+    "gpt-6.1-sol",
     "gpt-6-astra",
     "model-router",
     "claude-opus-5",
@@ -71,7 +73,7 @@ def tools_of(text: str) -> list[str] | None:
 
 def head_blob(path: str) -> str:
     r = subprocess.run(
-        ["git", "show", f"HEAD:{path}"],
+        ["git", "-C", str(ROOT), "show", f"HEAD:{path}"],
         capture_output=True,
         text=True,
         encoding="utf-8",

@@ -1,4 +1,0 @@
-# PostgreSQL is provided by Azure Database for PostgreSQL Flexible Server (managed service).
-# Host: korenetprog.postgres.database.azure.com:5432
-# No local deployment required — remove this file from cluster apply if upgrading.
-

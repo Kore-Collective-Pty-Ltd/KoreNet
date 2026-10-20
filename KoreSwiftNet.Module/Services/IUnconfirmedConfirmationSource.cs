@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreSwiftNet.Module.Services;
 
@@ -60,14 +61,14 @@ public sealed class CanonicalUnconfirmedConfirmationSource : IUnconfirmedConfirm
 /// Bounded, parameterized PostgreSQL reader for canonical SWIFT transactions whose
 /// confirmation state is not terminal. It performs no inserts, updates, or locks.
 /// </summary>
-public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
+public sealed class SqlCanonicalUnconfirmedPaymentReader : ICanonicalUnconfirmedPaymentReader
 {
     private readonly IConfiguration _configuration;
-    private readonly ILogger<PostgresCanonicalUnconfirmedPaymentReader> _logger;
+    private readonly ILogger<SqlCanonicalUnconfirmedPaymentReader> _logger;
 
-    public PostgresCanonicalUnconfirmedPaymentReader(
+    public SqlCanonicalUnconfirmedPaymentReader(
         IConfiguration configuration,
-        ILogger<PostgresCanonicalUnconfirmedPaymentReader> logger)
+        ILogger<SqlCanonicalUnconfirmedPaymentReader> logger)
     {
         _configuration = configuration;
         _logger = logger;
@@ -103,10 +104,10 @@ public sealed class PostgresCanonicalUnconfirmedPaymentReader : ICanonicalUnconf
         try
         {
             var results = new List<UnconfirmedPayment>();
-            await using var connection = new NpgsqlConnection(connectionString);
+            await using var connection = KoreDb.CreateResolved(connectionString);
             await connection.OpenAsync(ct);
-            await using var command = new NpgsqlCommand(sql, connection);
-            command.Parameters.AddWithValue("max", Math.Clamp(max, 1, 1000));
+            await using var command = connection.Command(KoreDb.Sql(sql, null, null));
+            command.AddParam("max", Math.Clamp(max, 1, 1000));
             await using var reader = await command.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
             {

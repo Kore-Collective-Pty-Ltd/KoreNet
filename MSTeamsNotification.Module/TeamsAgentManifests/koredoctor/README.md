@@ -1,6 +1,6 @@
 ﻿# KoreDoctor  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 77777.7.8
 **Bot ID / App ID**: `5c77bc28-0d3a-451f-8f62-b771eb3cf717`
 **Folder**: `koredoctor`
 **Generated from**: `infra/agent-registry/agents.yaml`

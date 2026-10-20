@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\Common.Fabric\Common.Fabric.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
 
 </Project>

@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreISO SuperPak — Sovereign ISO Standards Compliance Engine
 
 The KoreISO SuperPak implements full sovereign compliance across all

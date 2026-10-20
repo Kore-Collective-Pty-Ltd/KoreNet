@@ -381,7 +381,12 @@ public class SovereignDbContext : DbContext
             entity.HasKey(e => e.Id);
             entity.Property(e => e.VoteHash).HasMaxLength(128);
             entity.Property(e => e.LickSignature).HasMaxLength(512);
-            entity.HasOne<GovernanceProposal>().WithMany(p => p.Votes).HasForeignKey(e => e.ProposalId);
+            // WO-2026-1005 WS-03: SQL Server rejects multiple cascade paths to
+            // chamber_votes (SovereignDAO->Chamber->ChamberVote and
+            // SovereignDAO->GovernanceProposal->ChamberVote, error 1785).
+            // Keep the Chamber cascade; demote the Proposal FK under SqlServer.
+            var proposalFk = entity.HasOne<GovernanceProposal>().WithMany(p => p.Votes).HasForeignKey(e => e.ProposalId);
+            proposalFk.OnDelete(DeleteBehavior.NoAction);
         });
 
         modelBuilder.Entity<ProposalAmendment>(entity =>

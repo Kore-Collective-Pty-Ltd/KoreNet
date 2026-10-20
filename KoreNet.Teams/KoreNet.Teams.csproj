@@ -18,7 +18,7 @@
   <ItemGroup>
     <!-- Microsoft Graph SDK for Teams messaging -->
     <PackageReference Include="Microsoft.Graph" Version="5.56.0" />
-    <PackageReference Include="Azure.Identity" Version="1.14.1" />
+    <PackageReference Include="Azure.Identity" Version="1.14.2" />
     
     <!-- Azure Service Bus for event processing -->
     <PackageReference Include="Azure.Messaging.ServiceBus" Version="7.18.2" />

@@ -50,3 +50,9 @@ rollback:
 implementation:
   executionPath: in-process-exact-target-rollout
   module: Tools/runbook-executor/src/omegaFinalRolloutRunbook.ts
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: true
+  production: true

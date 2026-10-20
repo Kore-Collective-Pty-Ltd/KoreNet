@@ -1,0 +1,726 @@
+{
+  "generatedAt": "2026-07-03T21:45:47.614524",
+  "totalBanks": 36,
+  "banks": [
+    {
+      "key": "abn-amro",
+      "display": "ABN AMRO",
+      "bankName": "ABN AMRO Bank N.V.",
+      "swift": "ABNANL2A",
+      "region": "EMEA",
+      "currency": "EUR",
+      "spFolder": "00 - Banks/EMEA/ABN AMRO (ABNANL2A)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/ABN%%20AMRO%%20(ABNANL2A)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "absa",
+      "display": "ABSA",
+      "bankName": "Absa Bank Limited",
+      "swift": "ABSAZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/ABSA (ABSAZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/ABSA%%20(ABSAZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "african-bank",
+      "display": "African Bank",
+      "bankName": "African Bank Limited",
+      "swift": "AFRIZA21",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/African Bank (AFRIZA21)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/African%%20Bank%%20(AFRIZA21)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "bni",
+      "display": "BNI",
+      "bankName": "Bank Negara Indonesia",
+      "swift": "BNINIDJA",
+      "region": "APAC",
+      "currency": "IDR",
+      "spFolder": "00 - Banks/APAC/BNI (BNINIDJA)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/APAC/BNI%%20(BNINIDJA)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "bny-mellon",
+      "display": "BNY Mellon",
+      "bankName": "BNY Mellon",
+      "swift": "IRVTUS3N",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/BNY Mellon (IRVTUS3N)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/BNY%%20Mellon%%20(IRVTUS3N)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "bank-of-china-hk",
+      "display": "BOCHK",
+      "bankName": "Bank of China Hong Kong",
+      "swift": "BKCHHKHH",
+      "region": "APAC",
+      "currency": "HKD",
+      "spFolder": "00 - Banks/APAC/BOCHK (BKCHHKHH)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/APAC/BOCHK%%20(BKCHHKHH)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "bank-of-america",
+      "display": "Bank of America",
+      "bankName": "Bank of America, N.A.",
+      "swift": "BOFAUS3N",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/Bank of America (BOFAUS3N)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/Bank%%20of%%20America%%20(BOFAUS3N)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "barclays",
+      "display": "Barclays UK",
+      "bankName": "Barclays Bank PLC",
+      "swift": "BARCGB22",
+      "region": "EMEA",
+      "currency": "GBP",
+      "spFolder": "00 - Banks/EMEA/Barclays UK (BARCGB22)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Barclays%%20UK%%20(BARCGB22)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "bidvest",
+      "display": "Bidvest",
+      "bankName": "Bidvest Bank Limited",
+      "swift": "BIDBZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Bidvest (BIDBZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Bidvest%%20(BIDBZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "capitec",
+      "display": "Capitec",
+      "bankName": "Capitec Bank Limited",
+      "swift": "CABLZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Capitec (CABLZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Capitec%%20(CABLZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "capitec-business",
+      "display": "Capitec Business",
+      "bankName": "Capitec Business Bank",
+      "swift": "CABLZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Capitec Business (CABLZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Capitec%%20Business%%20(CABLZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "citibank",
+      "display": "Citibank",
+      "bankName": "Citibank NA New York",
+      "swift": "CITIUS33",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/Citibank (CITIUS33)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/Citibank%%20(CITIUS33)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "deutsche-bank",
+      "display": "Deutsche Bank",
+      "bankName": "Deutsche Bank AG",
+      "swift": "DEUTDEFF",
+      "region": "EMEA",
+      "currency": "EUR",
+      "spFolder": "00 - Banks/EMEA/Deutsche Bank (DEUTDEFF)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Deutsche%%20Bank%%20(DEUTDEFF)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "deutsche",
+      "display": "Deutsche Bank",
+      "bankName": "Deutsche Bank AG",
+      "swift": "DEUTDEDB",
+      "region": "EMEA",
+      "currency": "EUR",
+      "spFolder": "00 - Banks/EMEA/Deutsche Bank (DEUTDEDB)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Deutsche%%20Bank%%20(DEUTDEDB)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "fnb",
+      "display": "FNB",
+      "bankName": "First National Bank Limited",
+      "swift": "FIRNZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/FNB (FIRNZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/FNB%%20(FIRNZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "hsbc",
+      "display": "HSBC",
+      "bankName": "HSBC Bank plc",
+      "swift": "MIDLGB22",
+      "region": "EMEA",
+      "currency": "GBP",
+      "spFolder": "00 - Banks/EMEA/HSBC (MIDLGB22)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/HSBC%%20(MIDLGB22)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "hsbc-uk",
+      "display": "HSBC UK",
+      "bankName": "HSBC Bank plc",
+      "swift": "HBUKGB4B",
+      "region": "EMEA",
+      "currency": "GBP",
+      "spFolder": "00 - Banks/EMEA/HSBC UK (HBUKGB4B)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/HSBC%%20UK%%20(HBUKGB4B)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "hamilton-reserve",
+      "display": "Hamilton Reserve",
+      "bankName": "Hamilton Reserve Bank",
+      "swift": "HAMRKN22",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/Hamilton Reserve (HAMRKN22)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/Hamilton%%20Reserve%%20(HAMRKN22)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "ing",
+      "display": "ING",
+      "bankName": "ING Bank N.V.",
+      "swift": "INGBNL2A",
+      "region": "EMEA",
+      "currency": "EUR",
+      "spFolder": "00 - Banks/EMEA/ING (INGBNL2A)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/ING%%20(INGBNL2A)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "investec",
+      "display": "Investec",
+      "bankName": "Investec Bank Limited",
+      "swift": "IVESZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Investec (IVESZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Investec%%20(IVESZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "ithala",
+      "display": "Ithala",
+      "bankName": "Ithala Bank",
+      "swift": "ITHAZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Ithala (ITHAZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Ithala%%20(ITHAZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "jpmorgan",
+      "display": "JPMorgan Chase",
+      "bankName": "JPMorgan Chase Bank, N.A.",
+      "swift": "CHASUS33",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/JPMorgan Chase (CHASUS33)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/JPMorgan%%20Chase%%20(CHASUS33)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "kore-collective",
+      "display": "KoreNet",
+      "bankName": "Kore Collective Pty Ltd",
+      "swift": "KOREZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/KoreNet (KOREZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/KoreNet%%20(KOREZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "lgt",
+      "display": "LGT",
+      "bankName": "LGT Bank AG",
+      "swift": "LGTBLI22",
+      "region": "EMEA",
+      "currency": "CHF",
+      "spFolder": "00 - Banks/EMEA/LGT (LGTBLI22)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/LGT%%20(LGTBLI22)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "lloyds",
+      "display": "Lloyds UK",
+      "bankName": "Lloyds Bank PLC",
+      "swift": "LOYDGB2L",
+      "region": "EMEA",
+      "currency": "GBP",
+      "spFolder": "00 - Banks/EMEA/Lloyds UK (LOYDGB2L)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Lloyds%%20UK%%20(LOYDGB2L)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "macquarie",
+      "display": "Macquarie",
+      "bankName": "Macquarie Bank Limited",
+      "swift": "MACQAU2S",
+      "region": "APAC",
+      "currency": "AUD",
+      "spFolder": "00 - Banks/APAC/Macquarie (MACQAU2S)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/APAC/Macquarie%%20(MACQAU2S)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "metrobank-manila",
+      "display": "MetroBank Manila",
+      "bankName": "Metropolitan Bank & Trust Co",
+      "swift": "MBTCPHMM",
+      "region": "APAC",
+      "currency": "PHP",
+      "spFolder": "00 - Banks/APAC/MetroBank Manila (MBTCPHMM)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/APAC/MetroBank%%20Manila%%20(MBTCPHMM)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "nedbank",
+      "display": "Nedbank",
+      "bankName": "Nedbank Limited",
+      "swift": "NEDSZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Nedbank (NEDSZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Nedbank%%20(NEDSZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "rmb",
+      "display": "RMB",
+      "bankName": "Rand Merchant Bank",
+      "swift": "FIRNZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/RMB (FIRNZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/RMB%%20(FIRNZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "rabobank",
+      "display": "Rabobank",
+      "bankName": "Cooperatieve Rabobank U.A.",
+      "swift": "RABONL2U",
+      "region": "EMEA",
+      "currency": "EUR",
+      "spFolder": "00 - Banks/EMEA/Rabobank (RABONL2U)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Rabobank%%20(RABONL2U)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "standard-bank",
+      "display": "Standard Bank",
+      "bankName": "Standard Bank of South Africa Limited",
+      "swift": "SBZAZAJJ",
+      "region": "ZA",
+      "currency": "ZAR",
+      "spFolder": "00 - Banks/ZA/Standard Bank (SBZAZAJJ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/ZA/Standard%%20Bank%%20(SBZAZAJJ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "truist",
+      "display": "Truist",
+      "bankName": "Truist Financial",
+      "swift": "TRUSUS33",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/Truist (TRUSUS33)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/Truist%%20(TRUSUS33)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "ubs",
+      "display": "UBS",
+      "bankName": "UBS Group AG",
+      "swift": "UBSWCHZH",
+      "region": "EMEA",
+      "currency": "CHF",
+      "spFolder": "00 - Banks/EMEA/UBS (UBSWCHZH)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/UBS%%20(UBSWCHZH)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "us-bancorp",
+      "display": "US Bancorp",
+      "bankName": "US Bank National Association",
+      "swift": "USBKUS44",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/US Bancorp (USBKUS44)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/US%%20Bancorp%%20(USBKUS44)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "wells-fargo",
+      "display": "Wells Fargo",
+      "bankName": "Wells Fargo Bank, N.A.",
+      "swift": "WFBIUS6S",
+      "region": "US",
+      "currency": "USD",
+      "spFolder": "00 - Banks/US/Wells Fargo (WFBIUS6S)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/US/Wells%%20Fargo%%20(WFBIUS6S)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    },
+    {
+      "key": "zurich-kantonalbank",
+      "display": "Zurich Cantonal Bank",
+      "bankName": "Zuercher Kantonalbank",
+      "swift": "ZKBKCHZZ",
+      "region": "EMEA",
+      "currency": "CHF",
+      "spFolder": "00 - Banks/EMEA/Zurich Cantonal Bank (ZKBKCHZZ)",
+      "spUrl": "https://4one7.sharepoint.com/sites/Docs/Shared%%20Documents/00%%20-%%20Banks/EMEA/Zurich%%20Cantonal%%20Bank%%20(ZKBKCHZZ)",
+      "subfolders": [
+        "Pay Packs",
+        "Settlement",
+        "Vault Documents",
+        "KIP Reports",
+        "Transactions",
+        "Statements",
+        "Compliance",
+        "Correspondence"
+      ]
+    }
+  ]
+}

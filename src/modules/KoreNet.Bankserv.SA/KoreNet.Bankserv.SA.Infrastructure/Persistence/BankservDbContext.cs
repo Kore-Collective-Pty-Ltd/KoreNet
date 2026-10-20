@@ -1,5 +1,5 @@
 using KoreNet.Bankserv.SA.Core.Entities;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.Bankserv.SA.Infrastructure.Persistence;
@@ -16,6 +16,8 @@ public sealed class BankservDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+
         base.OnModelCreating(modelBuilder);
 
         modelBuilder.Entity<BankservFile>(e =>
@@ -25,7 +27,7 @@ public sealed class BankservDbContext : DbContext
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.Checksum).HasMaxLength(128);
             e.Property(x => x.FileName).HasMaxLength(512);
-            e.Property(x => x.EvidenceJson).HasColumnType("jsonb");
+            e.Property(x => x.EvidenceJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.Checksum }).IsUnique();
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
@@ -37,7 +39,7 @@ public sealed class BankservDbContext : DbContext
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.Cycle).HasMaxLength(64);
-            e.Property(x => x.TotalsJson).HasColumnType("jsonb");
+            e.Property(x => x.TotalsJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.FileId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
@@ -52,7 +54,7 @@ public sealed class BankservDbContext : DbContext
             e.Property(x => x.ExternalReference).HasMaxLength(256);
             e.Property(x => x.Amount).HasColumnType("numeric(19,4)");
             e.Property(x => x.Currency).HasMaxLength(3);
-            e.Property(x => x.PayloadJson).HasColumnType("jsonb");
+            e.Property(x => x.PayloadJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TxnMatchKey });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
@@ -65,7 +67,7 @@ public sealed class BankservDbContext : DbContext
             e.Property(x => x.TenantId).IsRequired();
             e.Property(x => x.ReasonCode).HasMaxLength(16);
             e.Property(x => x.ReasonText).HasMaxLength(512);
-            e.Property(x => x.PayloadJson).HasColumnType("jsonb");
+            e.Property(x => x.PayloadJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId });
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
@@ -76,7 +78,7 @@ public sealed class BankservDbContext : DbContext
             e.ToTable("bankserv_settlement_confirmations");
             e.HasKey(x => x.Id);
             e.Property(x => x.TenantId).IsRequired();
-            e.Property(x => x.PayloadJson).HasColumnType("jsonb");
+            e.Property(x => x.PayloadJson).HasColumnType(jsonColumnType);
             e.Property(x => x.SettlementReference).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => new { x.TenantId, x.TransactionId }).IsUnique();

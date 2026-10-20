@@ -8,6 +8,7 @@ using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using OpenTelemetry.Trace;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -40,11 +41,10 @@ builder.Services.AddSignalR()
 // contexts without a captive-dependency lifetime mismatch.
 var alieConnectionString = builder.Configuration.GetConnectionString("ALIEDb")
     ?? Environment.GetEnvironmentVariable("ALIE_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_alie;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb");
 builder.Services.AddDbContextFactory<AlieDbContext>(options =>
-    options.UseNpgsql(alieConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
+    options.UseKoreDb(alieConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "alie")));
 
 builder.Services.AddSingleton<ILiquidityTelemetryService, LiquidityTelemetryService>();
 builder.Services.AddScoped<IPredictiveLiquidityService, PredictiveLiquidityService>();

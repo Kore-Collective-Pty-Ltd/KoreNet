@@ -1,0 +1,12 @@
+{
+  "name": "bank-korenet-deployment",
+  "kind": "module",
+  "registerPath": "bank-korenet-deployment",
+  "manifestPath": "bank-korenet-deployment",
+  "hasK8s": true,
+  "manifestSha256": "d3fb3ff4f3454949a8a45df545cbbf70f8aa0d633f1e7174e1e2e16d80098cc0",
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-IMAGE",
+  "notes": "Bundle is 1 TLS Secret + 5 Ingress resources only (bank/prologis/boa/grpc); no Deployment or container image anywhere."
+}

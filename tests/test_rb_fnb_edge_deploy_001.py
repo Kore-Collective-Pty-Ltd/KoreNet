@@ -173,8 +173,9 @@ def test_dormant_readyz_must_name_unmet_requirements(monkeypatch):
     def fake(path):
         if path == "/health":
             return 200, None
-        return 503, {
-            "status": "not-ready",
+        return 200, {
+            "status": "degraded",
+            "degraded": True,
             "transportConfigured": False,
             "transportMode": "none",
             "unmetRequirements": [],
@@ -189,8 +190,9 @@ def test_dormant_verification_passes_when_failclosed(monkeypatch):
     def fake(path):
         if path == "/health":
             return 200, None
-        return 503, {
-            "status": "not-ready",
+        return 200, {
+            "status": "degraded",
+            "degraded": True,
             "transportConfigured": False,
             "transportMode": "none",
             "unmetRequirements": ["transport authentication not provisioned"],
@@ -198,7 +200,7 @@ def test_dormant_verification_passes_when_failclosed(monkeypatch):
 
     monkeypatch.setattr(rb, "probe", fake)
     body = rb.verify_dormant()
-    assert body["status"] == "not-ready"
+    assert body["status"] == "degraded"
 
 
 # -- executor dispatch contract -------------------------------------------

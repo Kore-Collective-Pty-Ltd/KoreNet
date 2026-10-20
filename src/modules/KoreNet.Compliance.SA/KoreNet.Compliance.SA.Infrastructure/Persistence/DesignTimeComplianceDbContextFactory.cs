@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Compliance.SA.Infrastructure.Persistence;
 
@@ -9,10 +10,11 @@ public class DesignTimeComplianceDbContextFactory : IDesignTimeDbContextFactory<
     public ComplianceDbContext CreateDbContext(string[] args)
     {
         var cs = Environment.GetEnvironmentVariable("Compliance_SA_DB_CONNECTION")
-                 ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Compliance_SA_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                 ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set Compliance_SA_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var opts = new DbContextOptionsBuilder<ComplianceDbContext>()
-            .UseNpgsql(cs)
+            .UseKoreDb(cs)
             .Options;
         return new ComplianceDbContext(opts);
     }

@@ -27,12 +27,19 @@ if repo_root not in sys.path:
 # (pywin32 ships a `scripts` namespace at win32/scripts; we do the same
 # for `tools` as a precaution).
 for _pkg in ("scripts", "tools"):
-    _pkg_init = os.path.join(repo_root, _pkg, "__init__.py")
+    _pkg_dir = os.path.join(repo_root, _pkg)
+    if not os.path.isdir(_pkg_dir):
+        # Case-sensitive filesystems: the tracked directory is `Scripts/`
+        # (capital S) while tests import `scripts`. Resolve either spelling.
+        _pkg_dir = os.path.join(repo_root, _pkg.capitalize())
+    _pkg_init = os.path.join(_pkg_dir, "__init__.py")
     if os.path.isfile(_pkg_init):
         import importlib.util as _ilu
+
         _spec = _ilu.spec_from_file_location(
-            _pkg, _pkg_init,
-            submodule_search_locations=[os.path.join(repo_root, _pkg)],
+            _pkg,
+            _pkg_init,
+            submodule_search_locations=[_pkg_dir],
         )
         _mod = _ilu.module_from_spec(_spec)
         sys.modules[_pkg] = _mod

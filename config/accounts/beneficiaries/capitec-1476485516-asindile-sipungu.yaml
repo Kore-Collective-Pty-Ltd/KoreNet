@@ -1,0 +1,49 @@
+# Beneficiary Linked Account — Capitec 1476485516
+# Asindile E Sipungu (EMP-638081) — payroll destination
+# Changed 2026-09-29 per owner directive: his FNB account 63202164955 was
+# closed; salary must route to Capitec 1476485516.
+
+beneficiaryId: BEN-CABLZ-1476485516
+beneficiaryRef: CABLZ-1476485516-ASINDILE-SIPUNGU
+status: ACTIVE
+onboardedAt: "2026-09-29T00:00:00Z"
+approvedAt: "2026-09-29T00:00:00Z"
+approvalAuthority: SOVEREIGN_TREASURY_OPS
+
+accountHolder:
+  fullName: "Asindile E Sipungu"
+  employeeId: EMP-638081
+  entity: "Kore Collective Pty Ltd"
+  kycStatus: VERIFIED
+  amlStatus: CLEARED
+  sanctionsScreening: CLEARED
+
+account:
+  accountNumber: "1476485516"
+  accountName: "Asindile E Sipungu"
+  accountType: SAVINGS
+  accountClass: BENEFICIARY_PAYOUT
+  currency: ZAR
+  bankName: "Capitec Bank"
+  swiftCode: CABLZAJJ
+  bic: CABLZAJJ
+  branchCode: "470010"          # Capitec universal branch code
+  country: ZA
+
+trustProfile:
+  trusted: true
+  approvedPayout: true
+  payoutCategory: PAYROLL_SALARY
+  allowedRails:
+    - PASA_EFT
+    - PAYSHAP
+    - SAMOS_RTGS
+
+supersedes:
+  previousAccount: "63202164955"
+  previousBank: "First National Bank (FIRNZAJJ)"
+  reason: "FNB account closed by bank — destination moved to Capitec per owner directive 2026-09-29"
+
+ledgerSync:
+  syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
+  visibilityState: SPENDABLE

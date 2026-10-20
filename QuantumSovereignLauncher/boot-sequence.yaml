@@ -335,4 +335,3 @@ layers:
         timeout_seconds: 60
         replicas: 1
         critical: false
-

@@ -41,7 +41,7 @@ public enum VerificationSection
     SignatoryAuthorityVerification = 8,
     PaymentReconciliationVerification = 9,
     LedgerIntegrityScan = 10,
-    PostgreSqlHealthVerification = 11,
+    AzureSqlHealthVerification = 11,
     AzureManagedServicesVerification = 12,
     ApiHealthVerification = 13,
     WorkerSystemVerification = 14,

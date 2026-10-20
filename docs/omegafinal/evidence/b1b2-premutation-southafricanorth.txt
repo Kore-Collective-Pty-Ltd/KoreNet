@@ -1,0 +1,176 @@
+NAME                                       READY   UP-TO-DATE   AVAILABLE   AGE    CONTAINERS                 IMAGES                                                                                                          SELECTOR
+deployment.apps/fnb-agent-node             2/2     2            2           18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:7e41d83b19ba4aff72cf75dc96737e0830eda749c5ba16d7771014d61de0f1bb   app=fnb-agent-node
+deployment.apps/fnb-bank-node              2/2     2            2           18d    fnb-bank-node              korenetsacr.azurecr.io/fnb-bank-node@sha256:64579b9a82ea3bff2cd2922a864646c1b7c374c13da5e9a5f90ba9fc2fa6cdc4    app=fnb-bank-node
+deployment.apps/fnb-ledger-sync-worker     1/1     1            1           18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:7e41d83b19ba4aff72cf75dc96737e0830eda749c5ba16d7771014d61de0f1bb   app=fnb-ledger-sync-worker
+deployment.apps/fnb-qa-harness             2/2     2            2           19d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness@sha256:4f93b5f985fdd57138255d401f28040b5b14a5587b1f9962ea0a0faca2a67a71   app=fnb-qa-harness
+deployment.apps/korenet-api                2/2     2            2           102d   korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                     app=korenet-api
+deployment.apps/umbrella-api               0/0     0            0           102d   umbrella-api               korenetsacr.azurecr.io/umbrella/api:prod                                                                        app=umbrella-api
+deployment.apps/umbrella-dashboard         0/0     0            0           102d   umbrella-dashboard         korenetsacr.azurecr.io/umbrella/dashboard:prod                                                                  app=umbrella-dashboard
+deployment.apps/umbrella-evidence-worker   0/0     0            0           102d   umbrella-evidence-worker   korenetsacr.azurecr.io/umbrella/evidence-worker:prod                                                            app=umbrella-evidence-worker
+deployment.apps/umbrella-pdf-renderer      0/0     0            0           102d   umbrella-pdf-renderer      korenetsacr.azurecr.io/umbrella/pdf-renderer:prod                                                               app=umbrella-pdf-renderer
+deployment.apps/umbrella-snapshotter       0/0     0            0           102d   umbrella-snapshotter       korenetsacr.azurecr.io/umbrella/snapshotter:prod                                                                app=umbrella-snapshotter
+
+NAME                                                  DESIRED   CURRENT   READY   AGE    CONTAINERS                 IMAGES                                                                                                                                                                                                                                                SELECTOR
+replicaset.apps/fnb-agent-node-54bc6b969              0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:90918c51dfe1379559ccc044c49c48ba4c6d90a2ab1122684d50810d0c276c22                                                                                                                                         app=fnb-agent-node,pod-template-hash=54bc6b969
+replicaset.apps/fnb-agent-node-57f578f7df             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-agent-node,pod-template-hash=57f578f7df
+replicaset.apps/fnb-agent-node-59875fbf85             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:89dcb1099cd986d78d1397ba7c9e98a68a5474721c479237b21089900435306c                                                                                                                                         app=fnb-agent-node,pod-template-hash=59875fbf85
+replicaset.apps/fnb-agent-node-5cf8db5bcb             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd                                                                                                                                         app=fnb-agent-node,pod-template-hash=5cf8db5bcb
+replicaset.apps/fnb-agent-node-5cfb58c754             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:3bad75d1ab58958786a03f151c3661707af89f84b395b8bf68adfcfc3df0a3ea                                                                                                                                         app=fnb-agent-node,pod-template-hash=5cfb58c754
+replicaset.apps/fnb-agent-node-6968b7454              0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-agent-node,pod-template-hash=6968b7454
+replicaset.apps/fnb-agent-node-6bf8ff8bbd             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-agent-node,pod-template-hash=6bf8ff8bbd
+replicaset.apps/fnb-agent-node-764566cdfc             2         2         2       11d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:7e41d83b19ba4aff72cf75dc96737e0830eda749c5ba16d7771014d61de0f1bb                                                                                                                                         app=fnb-agent-node,pod-template-hash=764566cdfc
+replicaset.apps/fnb-agent-node-7b559fb7ff             0         0         0       11d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:98b2d903f776015b91070e3fdab61c13a37ef14f323cd4693f195ba669423f93                                                                                                                                         app=fnb-agent-node,pod-template-hash=7b559fb7ff
+replicaset.apps/fnb-agent-node-86595fdb54             0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:3bad75d1ab58958786a03f151c3661707af89f84b395b8bf68adfcfc3df0a3ea                                                                                                                                         app=fnb-agent-node,pod-template-hash=86595fdb54
+replicaset.apps/fnb-agent-node-dbf46968b              0         0         0       18d    fnb-agent-node             korenetsacr.azurecr.io/fnb-agent-node@sha256:f4859f604728566bad814317e0b322a306e48f7899cab3036fd0dbe16b25ca18                                                                                                                                         app=fnb-agent-node,pod-template-hash=dbf46968b
+replicaset.apps/fnb-bank-node-5cb77d8d8c              0         0         0       11d    fnb-bank-node              korenetsacr.azurecr.io/fnb-bank-node@sha256:cf43d5c553489ba4c6c617ab454d6280bf3d536e14d5a305deb8464b9c9f8d6c                                                                                                                                          app=fnb-bank-node,pod-template-hash=5cb77d8d8c
+replicaset.apps/fnb-bank-node-6f694c5c4d              0         0         0       18d    fnb-bank-node              korenetsacr.azurecr.io/fnb-bank-node@sha256:4bcb0c44ee05a036137ec7eb314eccb76fc88df0bd88be6e5608c6956742c47d                                                                                                                                          app=fnb-bank-node,pod-template-hash=6f694c5c4d
+replicaset.apps/fnb-bank-node-76b999f748              0         0         0       18d    fnb-bank-node              korenetsacr.azurecr.io/fnb-bank-node@sha256:ce4d79b0fbc578fa992640f49e852a39ee2e12a03d371f957c4620ad84ce06b8                                                                                                                                          app=fnb-bank-node,pod-template-hash=76b999f748
+replicaset.apps/fnb-bank-node-789cc7d9fc              2         2         2       11d    fnb-bank-node              korenetsacr.azurecr.io/fnb-bank-node@sha256:64579b9a82ea3bff2cd2922a864646c1b7c374c13da5e9a5f90ba9fc2fa6cdc4                                                                                                                                          app=fnb-bank-node,pod-template-hash=789cc7d9fc
+replicaset.apps/fnb-ledger-sync-worker-5cbf49f598     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=5cbf49f598
+replicaset.apps/fnb-ledger-sync-worker-6bfdf7889c     1         1         1       11d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:7e41d83b19ba4aff72cf75dc96737e0830eda749c5ba16d7771014d61de0f1bb                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=6bfdf7889c
+replicaset.apps/fnb-ledger-sync-worker-6cbdb8c599     0         0         0       11d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:98b2d903f776015b91070e3fdab61c13a37ef14f323cd4693f195ba669423f93                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=6cbdb8c599
+replicaset.apps/fnb-ledger-sync-worker-75459784f4     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:89dcb1099cd986d78d1397ba7c9e98a68a5474721c479237b21089900435306c                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=75459784f4
+replicaset.apps/fnb-ledger-sync-worker-7598b4d7c5     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=7598b4d7c5
+replicaset.apps/fnb-ledger-sync-worker-76b5c67c4c     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:7f32d7c1a5a62d4a89afb48684060040170ca0296b8b783d20ec239c3b5e6acd                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=76b5c67c4c
+replicaset.apps/fnb-ledger-sync-worker-777fdb6445     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:581f17acd5dd03baf1e13fbdab165b5e505eb1e8163356ab4df85a939ea6b268                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=777fdb6445
+replicaset.apps/fnb-ledger-sync-worker-7b94974b9c     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:3bad75d1ab58958786a03f151c3661707af89f84b395b8bf68adfcfc3df0a3ea                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=7b94974b9c
+replicaset.apps/fnb-ledger-sync-worker-8594bd69c4     0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:f4859f604728566bad814317e0b322a306e48f7899cab3036fd0dbe16b25ca18                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=8594bd69c4
+replicaset.apps/fnb-ledger-sync-worker-88dfd779d      0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:3bad75d1ab58958786a03f151c3661707af89f84b395b8bf68adfcfc3df0a3ea                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=88dfd779d
+replicaset.apps/fnb-ledger-sync-worker-bc8d777c4      0         0         0       18d    fnb-ledger-sync-worker     korenetsacr.azurecr.io/fnb-agent-node@sha256:90918c51dfe1379559ccc044c49c48ba4c6d90a2ab1122684d50810d0c276c22                                                                                                                                         app=fnb-ledger-sync-worker,pod-template-hash=bc8d777c4
+replicaset.apps/fnb-qa-harness-5744b9c6c5             0         0         0       19d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness:1.0.1                                                                                                                                                                                                           app=fnb-qa-harness,pod-template-hash=5744b9c6c5
+replicaset.apps/fnb-qa-harness-694cd66fdd             2         2         2       17d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness@sha256:4f93b5f985fdd57138255d401f28040b5b14a5587b1f9962ea0a0faca2a67a71                                                                                                                                         app=fnb-qa-harness,pod-template-hash=694cd66fdd
+replicaset.apps/fnb-qa-harness-696d9dfc79             0         0         0       17d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness@sha256:4cdce70ff708f20c1ea534682a04dd9be500674d03143eedf585422af89eb7ea                                                                                                                                         app=fnb-qa-harness,pod-template-hash=696d9dfc79
+replicaset.apps/fnb-qa-harness-79565b7d9              0         0         0       19d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness:1.0.1                                                                                                                                                                                                           app=fnb-qa-harness,pod-template-hash=79565b7d9
+replicaset.apps/fnb-qa-harness-7c5b65c75d             0         0         0       19d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness:1.0.1                                                                                                                                                                                                           app=fnb-qa-harness,pod-template-hash=7c5b65c75d
+replicaset.apps/fnb-qa-harness-7f8c65f665             0         0         0       19d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness:1.0.1                                                                                                                                                                                                           app=fnb-qa-harness,pod-template-hash=7f8c65f665
+replicaset.apps/fnb-qa-harness-fb8f6d4c6              0         0         0       17d    fnb-qa-harness             korenetsacr.azurecr.io/fnb-qa-harness@WARNING: Command group 'acr manifest' is in preview and under development. Reference and support levels: https://aka.ms/CLI_refstatus sha256:4cdce70ff708f20c1ea534682a04dd9be500674d03143eedf585422af89eb7ea   app=fnb-qa-harness,pod-template-hash=fb8f6d4c6
+replicaset.apps/korenet-api-585b7898f                 0         0         0       55d    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=585b7898f
+replicaset.apps/korenet-api-6694755b7c                0         0         0       55d    korenet-api                korenetsacr.azurecr.io/korenet/api:77.7.11-ps-real                                                                                                                                                                                                    app=korenet-api,pod-template-hash=6694755b7c
+replicaset.apps/korenet-api-769dc8458b                0         0         0       55d    korenet-api                korenetsacr.azurecr.io/korenet/api:77.7.11-ps-real                                                                                                                                                                                                    app=korenet-api,pod-template-hash=769dc8458b
+replicaset.apps/korenet-api-76b8957445                2         2         2       11h    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=76b8957445
+replicaset.apps/korenet-api-76d975bc4b                0         0         0       24d    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=76d975bc4b
+replicaset.apps/korenet-api-7b797d7d87                0         0         0       55d    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=7b797d7d87
+replicaset.apps/korenet-api-7f558b4697                0         0         0       11h    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=7f558b4697
+replicaset.apps/korenet-api-8677649dc5                0         0         0       24h    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=8677649dc5
+replicaset.apps/korenet-api-86c4bf64b4                0         0         0       24d    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=86c4bf64b4
+replicaset.apps/korenet-api-8878dc9fd                 0         0         0       24h    korenet-api                korenetsacr.azurecr.io/korenet/api:3de6339d1961873bef150872d037bbcc05415098                                                                                                                                                                           app=korenet-api,pod-template-hash=8878dc9fd
+replicaset.apps/korenet-api-dfd8449d5                 0         0         0       60d    korenet-api                korenetsacr.azurecr.io/korenet/api:77.7.11-ps-real                                                                                                                                                                                                    app=korenet-api,pod-template-hash=dfd8449d5
+replicaset.apps/umbrella-api-7c49cdcc75               0         0         0       102d   umbrella-api               korenetsacr.azurecr.io/umbrella/api:prod                                                                                                                                                                                                              app=umbrella-api,pod-template-hash=7c49cdcc75
+replicaset.apps/umbrella-dashboard-5b9bd8c9d7         0         0         0       102d   umbrella-dashboard         korenetsacr.azurecr.io/umbrella/dashboard:prod                                                                                                                                                                                                        app=umbrella-dashboard,pod-template-hash=5b9bd8c9d7
+replicaset.apps/umbrella-evidence-worker-57cd8865dc   0         0         0       102d   umbrella-evidence-worker   korenetsacr.azurecr.io/umbrella/evidence-worker:prod                                                                                                                                                                                                  app=umbrella-evidence-worker,pod-template-hash=57cd8865dc
+replicaset.apps/umbrella-pdf-renderer-5d8559f9c       0         0         0       102d   umbrella-pdf-renderer      korenetsacr.azurecr.io/umbrella/pdf-renderer:prod                                                                                                                                                                                                     app=umbrella-pdf-renderer,pod-template-hash=5d8559f9c
+replicaset.apps/umbrella-snapshotter-58f576b9         0         0         0       102d   umbrella-snapshotter       korenetsacr.azurecr.io/umbrella/snapshotter:prod                                                                                                                                                                                                      app=umbrella-snapshotter,pod-template-hash=58f576b9
+
+NAME                                          READY   STATUS    RESTARTS        AGE    IP            NODE                                 NOMINATED NODE   READINESS GATES
+pod/fnb-agent-node-764566cdfc-bbgdh           1/1     Running   0               3d4h   10.50.0.100   aks-banks-38057322-vmss000001        <none>           <none>
+pod/fnb-agent-node-764566cdfc-m9hcc           1/1     Running   0               3d4h   10.50.0.147   aks-bytescache-09127502-vmss000000   <none>           <none>
+pod/fnb-bank-node-789cc7d9fc-lsfv2            1/1     Running   0               3d4h   10.50.1.8     aks-bytescache-09127502-vmss000003   <none>           <none>
+pod/fnb-bank-node-789cc7d9fc-zgn7k            1/1     Running   0               3d5h   10.50.0.73    aks-banks-38057322-vmss000000        <none>           <none>
+pod/fnb-ledger-sync-worker-6bfdf7889c-j4gzm   1/1     Running   0               3d4h   10.50.0.115   aks-banks-38057322-vmss000001        <none>           <none>
+pod/fnb-qa-harness-694cd66fdd-69pd6           1/1     Running   0               3d5h   10.50.0.86    aks-banks-38057322-vmss000000        <none>           <none>
+pod/fnb-qa-harness-694cd66fdd-cghq6           1/1     Running   0               3d4h   10.50.0.237   aks-bytescache-09127502-vmss000003   <none>           <none>
+pod/korenet-api-76b8957445-l2mr4              1/1     Running   0               11h    10.50.0.185   aks-bytescache-09127502-vmss000004   <none>           <none>
+pod/korenet-api-76b8957445-pmth4              1/1     Running   1 (3m27s ago)   11h    10.50.0.83    aks-banks-38057322-vmss000000        <none>           <none>
+
+NAME                               TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)    AGE    SELECTOR
+service/fnb-agent-node             ClusterIP   10.0.207.101   <none>        8080/TCP   18d    app=fnb-agent-node
+service/fnb-bank-node              ClusterIP   10.0.6.252     <none>        8080/TCP   18d    app=fnb-bank-node
+service/fnb-qa-harness             ClusterIP   10.0.6.0       <none>        8080/TCP   19d    app=fnb-qa-harness
+service/korenet-api                ClusterIP   10.0.94.253    <none>        80/TCP     102d   app=korenet-api
+service/umbrella-api               ClusterIP   10.0.157.23    <none>        80/TCP     102d   app=umbrella-api
+service/umbrella-dashboard         ClusterIP   10.0.62.166    <none>        80/TCP     102d   app=umbrella-dashboard
+service/umbrella-evidence-worker   ClusterIP   10.0.77.141    <none>        80/TCP     102d   app=umbrella-evidence-worker
+service/umbrella-pdf-renderer      ClusterIP   10.0.8.97      <none>        80/TCP     102d   app=umbrella-pdf-renderer
+service/umbrella-snapshotter       ClusterIP   10.0.229.219   <none>        80/TCP     102d   app=umbrella-snapshotter
+
+NAME                                                                DATA   AGE
+configmap/action-all-eth-artifacts                                  3      102d
+configmap/action-all-eth-bundle                                     4      102d
+configmap/azure-servicebus-config                                   13     102d
+configmap/bank-ledger-puller-config                                 4      102d
+configmap/blockscout-db-fix-script                                  1      102d
+configmap/controlcenter-nginx-config                                1      102d
+configmap/eth-corridor-orchestrator-script                          1      102d
+configmap/eth-draw-combined-bundle                                  1      102d
+configmap/eth-production-withdrawal-runbook-script                  1      102d
+configmap/fnb-agent-node-config                                     26     18d
+configmap/fnb-bank-node-config                                      12     18d
+configmap/fnb-qa-calendar                                           1      19d
+configmap/fund-mainnet-gas-bundle                                   1      102d
+configmap/genesis-reconcile-config                                  19     102d
+configmap/hot-wallet-usdt-transfer-bundle                           1      102d
+configmap/jpm-config                                                32     102d
+configmap/jpm-genesis-config                                        3      102d
+configmap/korecardorch-krpt-config                                  1      102d
+configmap/korecardorch-sentinel-config                              7      102d
+configmap/korechain-besu-genesis                                    1      102d
+configmap/korechain-validators-config                               2      102d
+configmap/koreglobal-routes                                         1      102d
+configmap/korenet-akskoreneet-accounts-orchestrator-config          30     102d
+configmap/korenet-akskoreneet-admin-portal-config                   1      102d
+configmap/korenet-akskoreneet-bitcoin-node-conf                     1      102d
+configmap/korenet-akskoreneet-controlcenter-nginx-config            1      102d
+configmap/korenet-akskoreneet-jpm-genesis-config                    39     102d
+configmap/korenet-akskoreneet-koreglobal-routes                     1      102d
+configmap/korenet-akskoreneet-korenet-api-regional-edge-routing     2      102d
+configmap/korenet-akskoreneet-koreone-card-issuance-config          1      102d
+configmap/korenet-akskoreneet-lick-autofix                          1      102d
+configmap/korenet-akskoreneet-sentinel-enforce-vnextplus-rules      1      102d
+configmap/korenet-akskoreneet-sentinel-forceclear-tuning-packs      5      102d
+configmap/korenet-akskoreneet-sentinel-ledger-finality-config       1      102d
+configmap/korenet-akskoreneet-sentinel-worker-visibility-watchdog   1      102d
+configmap/korenet-akskoreneet-stripe-webhook-injector-config        1      102d
+configmap/korenet-akskoreneet-superadmin-dashboard-config           75     102d
+configmap/korenet-api-config                                        55     102d
+configmap/korenet-api-globalservices-override                       1      55d
+configmap/korenet-api-krpt-config                                   1      102d
+configmap/korenet-api-sentinel-config                               6      102d
+configmap/korenet-atomic-settlement-policy                          1      102d
+configmap/korenet-config                                            20     102d
+configmap/korenet-eventbus                                          12     18d
+configmap/korenet-eventing-config                                   2      102d
+configmap/korenet-gbcc-config                                       4      102d
+configmap/korenet-global-connector-config                           49     102d
+configmap/korenet-infra-config                                      18     102d
+configmap/korenet-krpt-yaml                                         1      102d
+configmap/korenet-ops-config                                        2      102d
+configmap/korenet-payroll-pairing                                   9      102d
+configmap/korenet-rail-config                                       34     102d
+configmap/korenet-rail-corridor-policy                              1      102d
+configmap/korenet-sentinel-config                                   2      102d
+configmap/korenet-sentinel-yaml                                     7      102d
+configmap/korenet-services-config                                   1      102d
+configmap/korenet-topology-hydration                                36     102d
+configmap/korenet-uetr-iuv-sync-policy                              1      102d
+configmap/korenet-uv-hydration                                      18     102d
+configmap/koreops-config                                            14     102d
+configmap/koresafe-kusd-runbook-script                              1      102d
+configmap/korevault-integration-config                              22     102d
+configmap/korevault-umbrella-configmap                              1      102d
+configmap/krpt-config-files                                         1      102d
+configmap/kube-root-ca.crt                                          1      102d
+configmap/lick-autofix                                              1      102d
+configmap/migration-sql                                             1      102d
+configmap/ml-feedback-loop-config                                   15     102d
+configmap/ms-vale-proxy-script                                      1      102d
+configmap/regional-edge-nginx-apac                                  15     102d
+configmap/regional-edge-nginx-emea                                  9      102d
+configmap/regional-edge-nginx-mena                                  1      102d
+configmap/regional-edge-nginx-sa                                    18     102d
+configmap/regional-edge-nginx-uganda                                6      102d
+configmap/regional-edge-nginx-us                                    7      102d
+configmap/regional-edge-routes-us-correspondents                    3      102d
+configmap/regional-edge-routing                                     1      102d
+configmap/regional-edge-routing-apac                                3      102d
+configmap/regional-edge-routing-east-africa                         3      102d
+configmap/regional-edge-routing-middle-east                         3      102d
+configmap/regional-edge-routing-sa                                  3      102d
+configmap/regional-edge-routing-us                                  3      102d
+configmap/seed-vaults-sql                                           1      102d
+configmap/sentinel-config                                           1      102d
+configmap/sentinel-escalation-config                                7      102d
+configmap/sentinel-escalation-files                                 7      102d
+configmap/sentinel-ledger-finality-config                           1      102d
+configmap/teams-eventbus-channels                                   3      102d
+configmap/tls-cert-sync-script                                      1      102d
+configmap/token-mint-runbook-script                                 1      102d

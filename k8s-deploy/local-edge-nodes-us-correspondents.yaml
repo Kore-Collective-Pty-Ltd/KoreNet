@@ -707,7 +707,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-citibank-ny:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -814,7 +814,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-bofa:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -921,7 +921,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-jpmorgan:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1028,7 +1028,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-truist:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1135,7 +1135,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-bnymellon:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1242,7 +1242,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-wellsfargo:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
@@ -1349,7 +1349,7 @@ spec:
     spec:
       containers:
         - name: edge-gateway
-          image: korenetsacr.azurecr.io/edge-gateway-us-bancorp:77.7.40
+          image: korenetsacr.azurecr.io/edge-gateway:1.1.1-cff79de095
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

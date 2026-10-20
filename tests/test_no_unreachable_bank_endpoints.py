@@ -91,6 +91,14 @@ EXCLUDED_DIRS = {
     "_publish",
     "tests",
     "test",
+    # Committed ACR build staging copies - duplicates of trees scanned at their
+    # canonical location, already excluded by the other fail-closed scanners.
+    "build-stage-edge",
+    "build-stage-agent",
+    "build-stage-fnb",
+    # Generated certification snapshots are immutable evidence, not active
+    # endpoint configuration. Canonical deployment sources are scanned above.
+    "deliverables",
 }
 
 SCANNED_SUFFIXES = {".json", ".csv", ".sql", ".py", ".cs", ".ts", ".yaml", ".yml"}

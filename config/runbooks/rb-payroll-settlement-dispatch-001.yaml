@@ -1,0 +1,109 @@
+runbookId: RB-PAYROLL-SETTLEMENT-DISPATCH-001
+title: Payroll Dispatch via Universal Settlement (escrow-locked, dual sign-off gated)
+version: "1.0.0"
+status: ACTIVE
+risk: CRITICAL
+owner: benjii-prime
+orchestrator: benjii-prime
+
+registration:
+  registered: true
+  registrationStatus: ACTIVE
+  implementationStatus: READY
+  executable: true
+  executionPath: python-script
+  directExecutionSupported: true
+  handler: Scripts/dispatch_payroll_via_settlement.py
+  dispatcher: dispatchPayrollSettlementRunbook
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYROLL-SETTLEMENT-DISPATCH-001"
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_PAYROLL_SETTLEMENT_DISPATCH
+  # Envelope-bound strict intent:
+  #   { runbookId: RB-PAYROLL-SETTLEMENT-DISPATCH-001,
+  #     requestedAction: DISPATCH_PAYROLL_VIA_SETTLEMENT,
+  #     verificationOnly: false, movesMoney: true }
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true            # debits vault + locks escrow on-chain per employee
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: true      # EscrowSettlements rows + audit events
+  ingressMutation: false
+
+roster:
+  source: PAYROLL_TRIAL_ROSTER_FILE fixture, else CRM roster via
+    EmergencyPayrollCrmClient.fetch_payroll_roster_from_crm(payable_only=true)
+  employeeFilterParam: employeeIds   # optional explicit subset
+  payableRule: destinationAccountNumber present AND amount > 0
+
+pipeline:
+  endpoint: POST {KORENET_SETTLEMENT_API_BASE}/api/universal/settlement
+  defaultApiBase: http://universal-settlement.korenet.svc.cluster.local:8080
+  perEmployeeSteps:
+    - pre-checks
+    - on-chain createEscrow lock (OmniversalEscrowGlobal 0x655354c0…d85, chainId 7777)
+    - atomic settlement envelope anchored + finalized
+    - treasury hold (authoritativeReserve on KV-MASTER-ZAR-500B)
+    - UETR attachment
+    - MT103 composition
+    - notifications
+    - escrow pack PDF
+    - ledger fan-out (KORELEDGER, VAULTLEDGER, SETTLEMENTLEDGER, BANKLEDGER, REGULATORYLEDGER, BALKC)
+    - per-ledger reconciliation
+  terminalState: INITIATED_AWAITING_BANK_CONFIRMATION (escrow locked)
+  finalReleaseGate: Treasury_Signer + Legal_Signer via POST /api/escrow/ops/settlement/sign-off
+  never:
+    - auto-approve sign-off (hard-rejected by EscrowSettlementService)
+    - mark bank credit confirmed
+    - bypass PNR / kill-switch / envelope validation
+
+credentials:
+  dispatchJwt: KORENET_PAYROLL_DISPATCH_JWT (pre-minted bearer, preferred)
+  fallbackMint: KORENET_JWT_SECRET env -> HS256 SHA256-keyed 1h token
+    (same contract as Program.cs validation; secret never in source)
+  settlementEndpointAuth: Bearer JWT ([Authorize] on UniversalSettlementController)
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    execute:            { type: boolean, default: false }   # false => dry-run plan only
+    currency:           { type: string,  default: "ZAR" }
+    payPeriod:          { type: string,  default: "<current YYYY-MM>" }
+    employeeIds:        { type: array, items: { type: string } }
+    maxAmountPerEmployee: { type: number }                  # fails closed if any line exceeds
+    totalCap:           { type: number }                    # fails closed if roster total exceeds
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, verificationOnly, movesMoney]
+      properties:
+        runbookId:         { const: RB-PAYROLL-SETTLEMENT-DISPATCH-001 }
+        requestedAction:   { const: DISPATCH_PAYROLL_VIA_SETTLEMENT }
+        verificationOnly:  { const: false }
+        movesMoney:        { const: true }
+
+idempotency:
+  markers: deployments/payroll_settlement/<payPeriod>/dispatched-<employeeId>.json
+  semantics: employees with an existing marker are skipped on re-run
+
+evidence:
+  packDir: deployments/payroll_settlement/
+  packFile: payroll-dispatch-<payPeriod>-<correlationPrefix>.json
+  perEmployeeMarker: deployments/payroll_settlement/<payPeriod>/dispatched-<employeeId>.json
+  auditEvent: executor emits RUNBOOK_EXECUTION audit + Teams alert (CRITICAL)
+
+authorityBoundary: >-
+  Tier-2 per docs/governance/agent-authority-tiers.md. No agent may supply the
+  confirmation phrase, mint the RS256 approval envelope, arm PNR, or perform the
+  Treasury/Legal sign-off. Human operator authority only at every gate.

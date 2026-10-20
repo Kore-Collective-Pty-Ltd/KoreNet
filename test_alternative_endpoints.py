@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """Test alternative KoreNet endpoints for card resync operations"""
 
 import json

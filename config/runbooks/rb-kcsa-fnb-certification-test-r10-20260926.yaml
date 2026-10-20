@@ -1,0 +1,100 @@
+# KCSA Master Vault -> Kore Collective (FNB) certification test - 3 x R10
+# RB-KCSA-FNB-CERT-TEST-R10-20260926
+# Gated by exact confirmation phrase and PNR preflight (Armed, kill-switch clear).
+# Sequencing: runs AFTER disbursement runbook RB-CSRB-DISBURSEMENT-001 and the
+# vault pairing/initialisation (CSRB-CURRENCY-VAULT-PAIRING-001).
+
+runbookId: RB-KCSA-FNB-CERT-TEST-R10-20260926
+title: KCSA Master Vault -> Kore Collective Pty Ltd (FNB) - R10 rail certification tests
+version: "1.0.0"
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCSA-FNB-CERT-TEST-R10-20260926"
+
+description: |
+  Certification test: three R10.00 ZAR payments from the KCSA Master Vault to
+  Kore Collective (Pty) Ltd at FNB, one per rail - PayShap (proxy
+  0607430003), PASA, SAMOS. Proves rail connectivity end-to-end post-disbursement.
+  Fail-closed on PNR preflight, confirmation phrase, and per-rail backend
+  availability.
+
+runAfter:
+  - RB-CSRB-DISBURSEMENT-001
+  - CSRB-CURRENCY-VAULT-PAIRING-001
+
+phases:
+  preflight:
+    name: Policy and PNR gate verification
+    requires:
+      - exact_confirmation_phrase
+      - pnr_go_live_armed
+      - pnr_kill_switch_clear
+      - disbursement_runbook_completed
+      - vault_pairing_initialised
+      - payshap_backend_configured
+      - pasa_backend_configured
+      - samos_backend_configured
+      - payshap_amount_within_limit
+  execute:
+    name: Three-leg rail certification submission
+    legs:
+      - rail: PayShap
+        endpoint: /api/v1/payshap/submit
+        note: instant proxy payment to 0607430003
+      - rail: PASA
+        endpoint: /api/v1/pasa/submit
+        note: PASA credit to Kore Collective FNB account
+      - rail: SAMOS
+        endpoint: /api/v1/samos/submit
+        note: SAMOS settlement to Kore Collective FNB account
+  postflight:
+    name: Rail receipts and audit publication
+    emits:
+      - payshap_submission_receipt
+      - pasa_submission_receipt
+      - samos_submission_receipt
+      - lick_signed_payment_payload
+      - payment_rail_sitrep
+      - certification_test_evidence
+
+environment:
+  KORENET_API_URL: https://api.korenet.cloud
+  PNR_PREFLIGHT_URL: https://pnr.korenet.cloud
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-payment-errors
+  paymentTopic: korenet-payment-errors
+
+payment:
+  amountPerLeg: 10
+  currency: ZAR
+  sourceVault: KCSA-MASTER-VAULT
+  sourceVaultClass: Omega777 Sovereign
+  beneficiaryName: Kore Collective (Pty) Ltd
+  beneficiaryBank: FNB
+  beneficiaryBic: FIRNZAJJ
+  beneficiaryAccount: "62792142095"
+  sovereignProfile: OMEGA777 GODMODE SUPREME ETERNAL LIFE APEX SOVEREIGN QUANTUM GLOBAL
+
+legs:
+  - legId: PAYSHAP-R10
+    rail: PayShap
+    proxyId: "0607430003"
+    proxyType: MOBILE
+    limitZar: 50000
+  - legId: PASA-R10
+    rail: PASA
+    note: Payments Association of South Africa clearing
+  - legId: SAMOS-R10
+    rail: SAMOS
+    note: SARB SAMOS settlement system
+
+parameters:
+  required:
+    - correlationId
+  optional:
+    - dryRun
+    - execute
+    - reference
+    - koreId
+    - uetr
+
+scriptPath: Scripts/execute_kcsa_fnb_certification_test_r10.py

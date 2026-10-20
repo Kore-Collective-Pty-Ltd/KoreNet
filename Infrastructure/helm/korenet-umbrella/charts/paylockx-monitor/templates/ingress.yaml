@@ -1,3 +1,4 @@
+{{- if .Values.ingress.enabled -}}
 ---
 # Source: korenet-umbrella/charts/paylockx-monitor/templates/ingress.yaml
 apiVersion: networking.k8s.io/v1
@@ -43,3 +44,4 @@ spec:
                 name: paylockx-monitor
                 port:
                   number: 80
+{{- end -}}

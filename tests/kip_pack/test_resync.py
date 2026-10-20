@@ -1,19 +1,21 @@
-import time
-
-import os
+import importlib.util
 import json
+import os
 import tempfile
+import time
 from datetime import datetime, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 
-import importlib.util
-from pathlib import Path
-
-SCRIPT_PATH = (
-    Path(__file__).resolve().parents[2] / "scripts" / "resync_all_payments_with_kip.py"
-)
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+_SCRIPT_DIR = _REPO_ROOT / "scripts"
+if not _SCRIPT_DIR.is_dir():
+    # Tracked directory is `Scripts/` (capital S); Linux filesystems are
+    # case-sensitive so `scripts/` does not resolve there.
+    _SCRIPT_DIR = _REPO_ROOT / "Scripts"
+SCRIPT_PATH = _SCRIPT_DIR / "resync_all_payments_with_kip.py"
 spec = importlib.util.spec_from_file_location("resync_script", str(SCRIPT_PATH))
 if spec is None or spec.loader is None:
     pytest.skip("resync script not available for import", allow_module_level=True)

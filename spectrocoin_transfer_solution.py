@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 SpectroCoin 5M USDT/USD Transfer Solution
 Working JWT token and endpoint recommendations

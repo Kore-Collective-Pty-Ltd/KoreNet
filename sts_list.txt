@@ -1,0 +1,3 @@
+default ncd-portal
+korenet korenet-akskoreneet-bitcoin-node
+korenet korenet-akskoreneet-korebtc-node

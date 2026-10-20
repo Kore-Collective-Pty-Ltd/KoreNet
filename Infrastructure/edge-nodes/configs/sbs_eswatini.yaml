@@ -1,0 +1,53 @@
+# SBS Bank Eswatini Edge Node Configuration
+bank:
+  slug: "sbs-eswatini"
+  code: "SBS_SZ"
+  name: "SBS Bank Eswatini"
+  swiftBic: "SBSWSZMB"
+  sarbLicense: ""
+  tier: "standard"
+
+replicaCount: 3
+
+edgeNode:
+  centralCluster:
+    endpoint: "https://api.korenet.cloud"
+    grpcEndpoint: "grpc.korenet.cloud:443"
+    tunnelType: "wireguard"
+  compliance:
+    sarbEnabled: true
+    popiaEnabled: true
+    realTimeReporting: false
+  transactionRelay:
+    maxTpsPerBank: 5000
+    iso20022Enabled: true
+    swiftEnabled: true
+  routing:
+    enforceJurisdictionRouting: true
+    allowTransitNodes: true
+    maxIntermediaryHops: 3
+    defaultSettlementCurrency: "SZL"
+
+ingress:
+  hosts:
+    - host: sbs.edge.korenet.cloud
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - secretName: sbs-eswatini-edge-tls
+      hosts:
+        - sbs.edge.korenet.cloud
+
+database:
+  host: ""
+  name: "edge_ledger_sbs_eswatini"
+  username: ""
+
+resources:
+  limits:
+    cpu: 2000m
+    memory: 4Gi
+  requests:
+    cpu: 500m
+    memory: 1Gi

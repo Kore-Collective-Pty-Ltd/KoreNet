@@ -1,0 +1,12 @@
+{
+  "name": "GeneralBenjii.Allocation.Module",
+  "kind": "module",
+  "registerPath": "GeneralBenjii.Allocation.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/benjii-allocation",
+  "hasK8s": true,
+  "manifestSha256": "2896ce8d50fc47094164de7c65fe9d5f9d7b5b9c3f9e6aec4f33aa0e2cd4ff3a",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "WAVE-READY",
+  "notes": "No k8s files under unit path; umbrella subchart benjii-allocation (Deployment name resolves to benjii-allocation) is a declared dependency (benjii-allocation.enabled); tag digest resolved via az acr show-manifests."
+}

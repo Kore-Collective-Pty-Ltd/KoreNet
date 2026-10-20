@@ -20,4 +20,3 @@ const resyncRuns = new Prometheus.Counter({
 });
 
 module.exports = { Prometheus, visibilityWaitTime, visibilityErrors, resyncRuns };
-

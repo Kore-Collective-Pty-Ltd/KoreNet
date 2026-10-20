@@ -1,0 +1,12 @@
+{
+  "name": "apps",
+  "kind": "module",
+  "registerPath": "apps",
+  "manifestPath": "apps/korekyc",
+  "hasK8s": true,
+  "manifestSha256": "a77046c248ce9c061184b7f9c12fe7ddf655d1a85bb69a2a820fde2e2eafed0d",
+  "imageRef": ["korenetsacr.azurecr.io/korekyc@sha256:09a26e7e2377b59fe00790cdab72169252509efb3998bb700b4547f0296eb5b0"],
+  "imageDigest": "sha256:09a26e7e2377b59fe00790cdab72169252509efb3998bb700b4547f0296eb5b0",
+  "verdict": "AMBIGUOUS",
+  "notes": "Unit is an umbrella apps dir (6 sub-apps); sole manifest apps/korekyc/k8s.yaml deploys workload 'korekyc', not 'apps'."
+}

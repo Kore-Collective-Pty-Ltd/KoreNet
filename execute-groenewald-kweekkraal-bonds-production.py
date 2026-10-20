@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Production execution script for Groenewald-Kweekkraal Trust bonds
 Creates both callable surety bond and promissory bond with Lloyd's insurance

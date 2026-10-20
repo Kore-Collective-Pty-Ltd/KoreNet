@@ -27,6 +27,9 @@ public sealed class VerificationDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+        var textColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "text";
+
         base.OnModelCreating(modelBuilder);
 
         // === verification_core schema ===
@@ -45,7 +48,7 @@ public sealed class VerificationDbContext : DbContext
             entity.Property(e => e.StartedAt).HasColumnName("started_at");
             entity.Property(e => e.CompletedAt).HasColumnName("completed_at");
             entity.Property(e => e.FinalState).HasColumnName("final_state").HasConversion<string>().HasMaxLength(50);
-            entity.Property(e => e.SummaryJson).HasColumnName("summary_json").HasColumnType("jsonb");
+            entity.Property(e => e.SummaryJson).HasColumnName("summary_json").HasColumnType(jsonColumnType);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
@@ -73,8 +76,8 @@ public sealed class VerificationDbContext : DbContext
             entity.Property(e => e.TotalChecks).HasColumnName("total_checks");
             entity.Property(e => e.StartedAt).HasColumnName("started_at");
             entity.Property(e => e.CompletedAt).HasColumnName("completed_at");
-            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType("jsonb");
-            entity.Property(e => e.FindingsJson).HasColumnName("findings_json").HasColumnType("jsonb");
+            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType(jsonColumnType);
+            entity.Property(e => e.FindingsJson).HasColumnName("findings_json").HasColumnType(jsonColumnType);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
@@ -102,7 +105,7 @@ public sealed class VerificationDbContext : DbContext
             entity.Property(e => e.ExpectedValue).HasColumnName("expected_value").HasMaxLength(1000);
             entity.Property(e => e.ActualValue).HasColumnName("actual_value").HasMaxLength(1000);
             entity.Property(e => e.FindingMessage).HasColumnName("finding_message").HasMaxLength(2000);
-            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType("jsonb");
+            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType(jsonColumnType);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");
@@ -129,7 +132,7 @@ public sealed class VerificationDbContext : DbContext
             entity.Property(e => e.EntityId).HasColumnName("entity_id");
             entity.Property(e => e.EntityReference).HasColumnName("entity_reference").HasMaxLength(500);
             entity.Property(e => e.IsSuccessful).HasColumnName("is_successful");
-            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType("jsonb");
+            entity.Property(e => e.DetailJson).HasColumnName("detail_json").HasColumnType(jsonColumnType);
             entity.Property(e => e.CorrelationId).HasColumnName("correlation_id").HasMaxLength(200);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
@@ -154,8 +157,8 @@ public sealed class VerificationDbContext : DbContext
             entity.Property(e => e.Title).HasColumnName("title").HasMaxLength(500);
             entity.Property(e => e.VerificationState).HasColumnName("verification_state").HasConversion<string>().HasMaxLength(50);
             entity.Property(e => e.GeneratedAt).HasColumnName("generated_at");
-            entity.Property(e => e.ContentJson).HasColumnName("content_json").HasColumnType("jsonb");
-            entity.Property(e => e.ContentCsv).HasColumnName("content_csv").HasColumnType("text");
+            entity.Property(e => e.ContentJson).HasColumnName("content_json").HasColumnType(jsonColumnType);
+            entity.Property(e => e.ContentCsv).HasColumnName("content_csv").HasColumnType(textColumnType);
             entity.Property(e => e.CreatedAt).HasColumnName("created_at");
             entity.Property(e => e.CreatedBy).HasColumnName("created_by").HasMaxLength(200);
             entity.Property(e => e.UpdatedAt).HasColumnName("updated_at");

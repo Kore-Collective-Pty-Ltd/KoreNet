@@ -1,4 +1,4 @@
-﻿"""
+"""
 Omega Sovereign Full Genesis Launcher
 ======================================
 

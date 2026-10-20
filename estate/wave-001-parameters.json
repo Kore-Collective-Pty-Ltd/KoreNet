@@ -1,0 +1,79 @@
+{
+ "execute": false,
+ "executionIntentObject": {
+  "runbookId": "RB-ESTATE-DEPLOY-WAVE-001",
+  "requestedAction": "DEPLOY_ESTATE_WAVE_DORMANT",
+  "movesMoney": false,
+  "financialExecution": false,
+  "enablesPaymentRails": false,
+  "linksVaults": false,
+  "publishesEndpoints": false
+ },
+ "units": [
+  {
+   "name": "bank-node",
+   "manifestSha256": "af2ebff41d8e2dbc69f38db876596a10bb84f7665177d3e686bca3557f3dcccb",
+   "imageDigest": "sha256:70f1d837d2d4a46acee80b8fd2183865515f43069f8e61709476cd0e2b954538"
+  },
+  {
+   "name": "fnb-agent-node",
+   "manifestSha256": "32d6a8fd04cc06df8d27c45b63602e82200d32ba74572fedd21d133ff4765fd1",
+   "imageDigest": "sha256:ed1944bd7b610b9a6fe7847ffa3fec012ff4db89751f8fc69b1f34aeb0027e7a"
+  },
+  {
+   "name": "fnb-qa-harness",
+   "manifestSha256": "6e403eb725b5a30f3a014ffac8beb5e5981c830b457b37f1fcf5e91587adec7a",
+   "imageDigest": "sha256:b1cb98a3bfb3d919449241d0cbdae880e326622061a39da481f03be18c02164c"
+  },
+  {
+   "name": "korekyc-register-sync",
+   "manifestSha256": "32b116a614c334c1bc82a922f518aef20732ffe99e92cddcd89cf2f8cfa89402",
+   "imageDigest": "sha256:88c1f4dc04f0155a5d92f4ffc808e01f75780de871a1ad3d4b8e98376b55c324"
+  },
+  {
+   "name": "payment-confirmation-fabric",
+   "manifestSha256": "0c597a8328177a97d6525d25edecde9da993320eac93bd54544a0f390d98dc26",
+   "imageDigest": "sha256:98dd054b94a62c2ff5b266932ee012a6dd3c8c2c74b1bda2a0dd897b7bb50e88"
+  },
+  {
+   "name": "swift-gpi-oracle",
+   "manifestSha256": "35c6763a2802f644079316909762fb43efac93d199f04be7ce009e82f0b33cf7",
+   "imageDigest": "sha256:5e9a190929c77211dba3893db7f04aea36019c4e0648916bfe6aad3158d32bf6"
+  },
+  {
+   "name": "CardManagementPortal.Module",
+   "manifestSha256": "83eae4823b69176a977b07b0da97677edb8730584fdfa4a94f63802142e03658",
+   "imageDigest": "sha256:1ac33f7f09eb75f358b2b21ef834973b6f1efc798da1897f5b1fd514f64cd01c"
+  },
+  {
+   "name": "CredentialLifecycle.Host",
+   "manifestSha256": "4323cae68271954c829eb6640eabe67243991d9bd689a0f1fe691c251b3b8b3a",
+   "imageDigest": "sha256:345457777e99e3bb7cafadc684cbef7da1fe1f9f181197c0dd4fe89efb96a08f"
+  },
+  {
+   "name": "FX.Module",
+   "manifestSha256": "3a092940ffa3e87a81b24d546f0a4350439113533b3f0403ae37d4970ba4d13a",
+   "imageDigest": "sha256:47b7c1b77e092704dd941d6bd1ea888061b1964d8ee556ecf1fac5ecac521b60"
+  },
+  {
+   "name": "GBCC.PerBankAutomation.Module",
+   "manifestSha256": "1ad1e6f72fd4419e9efa2297a5f04a7c375feb8d40adaeed9c434206c484389f",
+   "imageDigest": "sha256:ebb1b2001e04fa47f190b49099a41bd5d4091e4c5564b349c508febe919d92ca"
+  },
+  {
+   "name": "KoreNet.StripeWebhook",
+   "manifestSha256": "43d1ee9aadc0ff9189aef19516761bc7e7123304f5532e71de126fe183d9ecba",
+   "imageDigest": "sha256:298a183d044e78e8238d10e14ead5249224e05e2d01b6197ff81a13fcc78d182"
+  },
+  {
+   "name": "SentinelWebApi",
+   "manifestSha256": "7e88def537bdce6e034f8e6fdd163e8df8b4f1a5fcc38171de735550f028b676",
+   "imageDigest": "sha256:6c1f3cdbe0b32cf9826f2a1621d0c45412dac0558d86424dbb02a41a0c7fc5e7"
+  },
+  {
+   "name": "SentinelWebApp",
+   "manifestSha256": "b103289ca0d4d4aee1b0a1902df321d4baaa40b3d891447669076b891adf8cf7",
+   "imageDigest": "sha256:04f76532e616ce1d0e51d33afe2a713369c8235b1010ae16222d1763ee991835"
+  }
+ ]
+}

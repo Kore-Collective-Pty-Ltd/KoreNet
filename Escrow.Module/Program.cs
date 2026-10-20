@@ -11,6 +11,7 @@ using Common.Fabric.Logging;
 using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
+using KoreNet.Common.Persistence;
 var builder = WebApplication.CreateBuilder(args);
 
 // Wire this module to the KoreNet mesh (canonical IMessageBus + Event Hub fan-out)
@@ -55,23 +56,22 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 
-// NpgsqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
+// SqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
 // when configured; AuditTrail falls back to logging when no persistence is present.
 if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("FabricDb")))
 {
     builder.Services.AddSingleton<Common.Fabric.Audit.IAuditPersistence,
-                                  Common.Fabric.Audit.NpgsqlAuditPersistence>();
+                                  Common.Fabric.Audit.SqlAuditPersistence>();
 }
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
-// Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+// Escrow persistence (Azure SQL via EF Core) — durable replacement for the former in-memory stores.
 var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
     ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_escrow;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<EscrowDbContext>(options =>
-    options.UseNpgsql(escrowConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
+    options.UseKoreDb(escrowConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
 
 builder.Services.AddScoped<IEscrowService, EscrowService>();
 

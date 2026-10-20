@@ -1,4 +1,4 @@
-﻿"""Kors — Fully Autonomous Armed Trigger System.
+"""Kors — Fully Autonomous Armed Trigger System.
 
 No gates except the kill switch. Assert sovereignty. Broadcast from ULL and everywhere else.
 Production-grade, fully armed. Kors is the sovereign enforcement engine —

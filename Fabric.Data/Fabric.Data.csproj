@@ -19,6 +19,7 @@
     <!-- Files excluded: anything that uses Common.Fabric.* (circular: Common.Fabric → Fabric.Data) -->
     <Compile Include="Data/**/*.cs" />
     <Compile Include="Entities/**/*.cs" />
+    <Compile Include="Migrations/*.cs" />
     <Compile Include="DependencyInjection.cs" />
     <!-- Autonomy latch: EF Core only, no Common.Fabric deps -->
     <Compile Include="Gates/**/*.cs" />
@@ -60,11 +61,11 @@
     <PackageReference Include="Grpc.AspNetCore.Server.Reflection" Version="2.66.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.3" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.3" />
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.3" />
     <PackageReference Include="Google.Protobuf" Version="3.28.3" />
     <PackageReference Include="Grpc.Tools" Version="2.67.0" PrivateAssets="All" />
     <PackageReference Include="Azure.Security.KeyVault.Keys" Version="4.8.0" />
-    <PackageReference Include="Azure.Identity" Version="1.14.1" />
+    <PackageReference Include="Azure.Identity" Version="1.14.2" />
 </ItemGroup>
     <ItemGroup>
       <Protobuf Include="Protos/korefabric.proto" GrpcServices="Both" />
@@ -81,11 +82,14 @@
     <!-- Entities only. Referencing RailSync.Module (a Web SDK app) leaked its
          Program type into every downstream consumer as CS0436. -->
     <ProjectReference Include="../RailSync.Contracts/RailSync.Contracts.csproj" />
+    <ProjectReference Include="../KoreNet.Common/KoreNet.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.3">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+  </ItemGroup>
+  <ItemGroup>
   </ItemGroup>
 </Project>

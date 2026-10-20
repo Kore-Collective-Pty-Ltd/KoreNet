@@ -6,6 +6,7 @@ using PaymentFinality.Module.Services;
 using PaymentFinality.Module.Services.External;
 using Common.Fabric.Services;
 using StackExchange.Redis;
+using KoreNet.Common.Persistence;
 
 namespace PaymentFinality.Module
 {
@@ -38,13 +39,13 @@ namespace PaymentFinality.Module
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseNpgsql(dbConnectionString, npgsqlOptions =>
+                options.UseKoreDb(dbConnectionString, configuration, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
+                        errorNumbersToAdd: null);
+                    sqlOptions.CommandTimeout(60);
                 });
             });
 
@@ -99,6 +100,9 @@ namespace PaymentFinality.Module
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
+
+            // RTN two-ACK evidence -> payment_finalities projection
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             return services;
         }

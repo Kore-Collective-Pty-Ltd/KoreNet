@@ -24,17 +24,17 @@ spec:
           restartPolicy: OnFailure
           containers:
           - name: autofix
-            image: {{ .Values.autoRecovery.image.repository }}:{{ .Values.autoRecovery.image.tag }}
+            image: "{{ .Values.autoRecovery.image.repository }}{{- if .Values.autoRecovery.image.digest }}@{{ .Values.autoRecovery.image.digest }}{{- else }}:{{ .Values.autoRecovery.image.tag }}{{- end }}"
             imagePullPolicy: {{ .Values.autoRecovery.image.pullPolicy }}
             command:
             - /bin/bash
             - /scripts/run_all.sh
             env:
-            - name: POSTGRES_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: Redis__ConnectionString
               valueFrom:
                 secretKeyRef:

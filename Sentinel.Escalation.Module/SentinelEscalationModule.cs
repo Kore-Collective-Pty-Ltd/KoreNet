@@ -12,6 +12,7 @@ using Sentinel.Escalation.Module.Data;
 using Sentinel.Escalation.Module.KRPT;
 using Sentinel.Escalation.Module.Services;
 using Sentinel.Escalation.Module.StateMachine;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Escalation.Module;
 
@@ -36,20 +37,20 @@ public static class SentinelEscalationModule
         var configBundle = configLoader.LoadAndValidate();
         services.AddSingleton(configBundle);
 
-        // Register DbContext - Always use Azure PostgreSQL
+        // Register DbContext - provider routed by KoreDb (sqlserver post-DC10)
         var connectionString = configuration.GetConnectionString("SentinelDb")
             ?? configuration.GetConnectionString("FabricDb")
-            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_sentinel;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD")};SSL Mode=Require;Trust Server Certificate=true";
+            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
-        if (string.IsNullOrWhiteSpace(connectionString) || connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required for Sentinel escalation.");
+        if (string.IsNullOrWhiteSpace(connectionString))
+            throw new InvalidOperationException("[DB-CONNECTION] A database connection string is required for Sentinel escalation.");
 
         services.AddDbContext<SentinelDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.EnableRetryOnFailure(3);
-                npgsqlOptions.CommandTimeout(30);
+                sqlOptions.EnableRetryOnFailure(3);
+                sqlOptions.CommandTimeout(30);
             });
         });
 

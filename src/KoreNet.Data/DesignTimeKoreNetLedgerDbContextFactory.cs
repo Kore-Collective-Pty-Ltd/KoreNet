@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.Data;
 
@@ -8,10 +9,10 @@ public class DesignTimeKoreNetLedgerDbContextFactory : IDesignTimeDbContextFacto
     public KoreNetLedgerDbContext CreateDbContext(string[] args)
     {
         var connectionString = Environment.GetEnvironmentVariable("KORENET_LEDGER_DB_CONNECTION")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Set KORENET_LEDGER_DB_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
+            ?? throw new InvalidOperationException("Set KORENET_LEDGER_DB_CONNECTION or KORENET_SQL_CONNECTION_STRING for EF migrations.");
         var optionsBuilder = new DbContextOptionsBuilder<KoreNetLedgerDbContext>()
-            .UseNpgsql(connectionString, options => options.MigrationsHistoryTable("__EFMigrationsHistory", "ledger"));
+            .UseKoreDb(connectionString, sqlserver: options => options.MigrationsHistoryTable("__EFMigrationsHistory", "ledger"));
         return new KoreNetLedgerDbContext(optionsBuilder.Options);
     }
 }

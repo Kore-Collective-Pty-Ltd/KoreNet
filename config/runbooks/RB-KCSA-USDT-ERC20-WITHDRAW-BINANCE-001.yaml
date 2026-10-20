@@ -1,0 +1,126 @@
+# Withdrawal ceremony — RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001
+# 10,000,000 USDT (ERC20) from KCSA KoreSafe vault KORESAFE-KC-USDT-VAULT-001
+# (ALLOC-170 ERC20 leg) to owner Binance wallet 0x189e68461cde198755291c35933a2191ac7915d0.
+#
+# STAGED — FAILS CLOSED. The vault ERC20 address does not exist yet
+# (ALLOC-170 is PROVISIONED-SPEC: addresses pending keygen -> Key Vault) and
+# no USDT is on-chain at the vault. Preflight refuses until:
+#   (1) vault ERC20 address generated + bound + owner-sealed (keygen runbook)
+#   (2) on-chain USDT balance at that address >= 10,000,000 (i.e. the
+#       disbursement leg has actually landed — declaration is not funding)
+#   (3) signed approval envelope + exact confirmation phrase
+runbookId: RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001
+title: KCSA USDT ERC20 Withdrawal — 10M USDT to Owner Binance Wallet
+version: "1.0.0"
+status: IMPLEMENTED
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001"
+
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  directExecutionSupported: true
+  implementationStatus: READY_IN_SOURCE
+  preparationApproved: true
+  executionApproved: false   # flips only when owner re-confirms at execution time
+  production: true
+  blockedReason: >-
+    Real ERC20 transfer — irreversible on-chain money movement. Preflight
+    fails closed until the vault ERC20 address is keygen-bound and carries a
+    verified on-chain USDT balance >= the withdrawal amount.
+
+implementation:
+  script: Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
+  dispatcher: Tools/runbook-executor/src/index.ts
+  runtimePrerequisites:
+    - ETHEREUM_RPC_URL (optional; falls back to publicnode/drpc/ankr/llama)
+    - Azure credential with secrets/get on koreconfigsa (DefaultAzureCredential)
+    - python deps: eth_account, azure-identity, azure-keyvault-secrets
+    - CONFIRM_USDT_WITHDRAW=YES + CONFIRM_PHRASE + DRY_RUN=false --execute
+
+effects:
+  imageOnly: false
+  deploys: false
+  movesMoney: true
+  genesisActivation: false
+  registryMutation: false
+  secretMutation: false
+  rbacMutation: false
+  databaseMutation: false
+  ingressMutation: false
+
+source:
+  vaultId: KORESAFE-KC-USDT-VAULT-001
+  vaultSpec: config/vaults/koresafe-kore-collective-usdt-vault.yaml
+  registerEntry: ALLOC-170
+  chain: ethereum-mainnet
+  asset: USDT
+  contract: "0xdAC17F958D2ee523a2206206994597C13D831ec7"
+  signing: >-
+    Vault ERC20 private key lives in koreconfigsa Key Vault (non-exportable,
+    genesis signer policy). Signing = Key Vault sign operation against a
+    locally-built EIP-1559 tx; the raw key never leaves HSM.
+destination:
+  beneficiaryRef: config/beneficiaries/binance-bw-maiden-erc20-5d0.yaml
+  address: "0x189e68461cde198755291c35933a2191ac7915d0"
+  venue: BINANCE
+  accountIdentifier: bryanvillage45@gmail.com
+
+phases:
+  preflight:
+    name: Gate verification + on-chain funding check
+    requires:
+      - exact_confirmation_phrase
+      - pnr_armed_and_killswitch_clear
+      - signed_approval_envelope     # runbookId + requestedAction + owner signer identity
+      - vault_erc20_address_bound    # ALLOC-170 keygen complete, sealed
+      - onchain_balance_gte_amount   # eth_call balanceOf(vaultAddr) >= 10_000_000e6
+      - gas_sufficient               # ETH balance covers gas at current base fee
+      - destination_whitelisted      # beneficiary record trustStatus OWNER_VERIFIED_ADDRESS_SUPPLIED
+  execute:
+    name: ERC20 transfer(vault -> destination, 10_000_000e6)
+    note: >
+      Build USDT.transfer(to, amount) calldata, sign via Key Vault, broadcast,
+      await >= 12 confirmations (ethereum finality norm). No re-broadcast on
+      nonce conflict — fail and evidence instead of double-send.
+  postflight:
+    name: Seal + audit
+    emits:
+      - withdrawal_receipt          # tx hash, block, confirmations, gas used
+      - ledger_contra_entry         # double-entry: KCSA USDT leg -10M / external custody +10M
+      - audit_event                 # korenet-vault-errors topic on failure
+      - evidence_pack               # deployments/sovereign_evidence/kcsa-usdt-withdraw-<corr>.json
+
+environment:
+  ETHEREUM_RPC_URL: https://eth.korenet.cloud      # or approved provider via env override
+  KORENET_SOVEREIGN_EVIDENCE_DIR: deployments/sovereign_evidence
+  auditTopic: korenet-vault-errors
+  # Keys: vault ERC20 signer via koreconfigsa Key Vault ref (never inline)
+  # LICK seal key: LICK_HMAC_KEY (Key Vault koreconfigsa) — never hardcoded
+
+parametersSchema:
+  type: object
+  additionalProperties: false
+  required: [executionIntentObject]
+  properties:
+    amountUSDT:
+      const: 10000000
+    destination:
+      const: "0x189e68461cde198755291c35933a2191ac7915d0"
+    vaultId:
+      const: KORESAFE-KC-USDT-VAULT-001
+    dry_run:
+      type: boolean
+      default: true
+    executionIntentObject:
+      type: object
+      additionalProperties: false
+      required: [runbookId, requestedAction, movesMoney]
+      properties:
+        runbookId:
+          const: RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001
+        requestedAction:
+          const: EXECUTE_VAULT_ERC20_WITHDRAWAL
+        movesMoney:
+          const: true

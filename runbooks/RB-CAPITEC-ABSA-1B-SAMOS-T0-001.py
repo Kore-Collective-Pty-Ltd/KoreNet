@@ -43,6 +43,24 @@ CHARGE_BEARER = "OUR"
 PNR_PREFLIGHT_URL = os.environ.get("PNR_PREFLIGHT_URL", "https://pnr.korenet.cloud")
 KORENET_API_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
 
+
+def _runbook_parameters() -> dict:
+    raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "").strip()
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(raw)
+        return parsed if isinstance(parsed, dict) else {}
+    except (json.JSONDecodeError, TypeError):
+        return {}
+
+
+def dry_run_requested() -> bool:
+    """Spec: execute step is skipped when parameters.dryRun is true.
+    Fail-closed default: no parameters.dryRun === false → dry run. A R1B
+    SAMOS transfer must never go live merely because credentials resolved."""
+    return _runbook_parameters().get("dryRun") is not False
+
 # When running locally via port-forward, set KORENET_API_URL=http://localhost:8000/api/v1
 
 # Credential sourcing — same pattern as execute_capitec_business_1b script
@@ -155,7 +173,10 @@ def gate_confirmation():
     print(f"    {CONFIRMATION_PHRASE}")
     print()
 
-    if len(sys.argv) > 1:
+    env_phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "").strip()
+    if env_phrase:
+        user_input = env_phrase
+    elif len(sys.argv) > 1:
         user_input = sys.argv[1].strip()
     else:
         user_input = input("  > ").strip()
@@ -224,6 +245,9 @@ def execute_settlement(corr_id: str) -> dict:
     """Execute settlement via KoreNet API or log dry-run."""
     print("\n  Executing settlement...")
 
+    dry_run = dry_run_requested()
+    print(f"  Mode: {'DRY-RUN (parameters.dryRun is not false)' if dry_run else 'LIVE (parameters.dryRun === false)'}")
+
     kore_id = f"KORE-TXN-{datetime.now(timezone.utc).strftime('%d%m%y%S')}/{uuid.uuid4().hex[:8].upper()}"
     uetr = str(uuid.uuid4())
 
@@ -253,8 +277,8 @@ def execute_settlement(corr_id: str) -> dict:
     payload["lick_signature"] = sig
 
     # Authenticate via login endpoint
-    jwt_token = os.environ.get("JWT_BEARER", "")
-    if not jwt_token:
+    jwt_token = "" if dry_run else os.environ.get("JWT_BEARER", "")
+    if not dry_run and not jwt_token:
         try:
             import requests
             admin_pass = os.environ.get("KORENET_ADMIN_PASSWORD", "")
@@ -269,10 +293,10 @@ def execute_settlement(corr_id: str) -> dict:
                     print(f"  ✓ Authenticated via login endpoint")
         except Exception:
             pass
-    if not jwt_token:
+    if not dry_run and not jwt_token:
         jwt_token = os.environ.get("KORENET_PROD_TOKEN", "") or _generate_jwt()
 
-    if jwt_token:
+    if jwt_token and not dry_run:
         try:
             import requests
             headers = {
@@ -311,7 +335,8 @@ def execute_settlement(corr_id: str) -> dict:
             ) from e
     else:
         payload["status"] = "DRY_RUN"
-        print(f"  ⚠ No JWT_BEARER/KORENET_PROD_TOKEN — DRY RUN mode")
+        reason = "parameters.dryRun is not false" if dry_run else "No JWT_BEARER/KORENET_PROD_TOKEN"
+        print(f"  ⚠ {reason} — DRY RUN mode")
         print(f"  [DRY] KoreID: {kore_id}")
         print(f"  [DRY] UETR: {uetr}")
         print(f"  [DRY] Amount: ZAR {AMOUNT:,.2f}")

@@ -6,11 +6,12 @@ risk: CRITICAL
 registration:
   registered: true
   executable: true
-  disabledForExecution: true
+  disabledForExecution: false
   directExecutionSupported: true
   implementationStatus: READY_IN_SOURCE
   preparationApproved: true
-  executionApproved: false
+  executionApproved: true
+  production: true
   blockedReason: >-
     Disburses vault credits per the sealed csrb-allocation-register v1.0.
     Requires sealed Block 07 anchor + signed approval envelope + per-entry
@@ -62,3 +63,6 @@ notes: >-
   Skips unresolved entries (MERGED/COMPUTED/BENJII-DETERMINED/%-based) with
   explicit reasons - never guesses amounts. Payroll is URGENT priority and
   first in queue. Post-ceremony only.
+  Each instruction carries its destination RTN (regional transit node) resolved
+  from config/edge-routing/regional-edge-routes.json via the pairing manifest;
+  legs with no RTN route fail closed (skipped). On-chain legs carry rail=ONCHAIN.

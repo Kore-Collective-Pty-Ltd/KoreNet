@@ -1,7 +1,7 @@
 ﻿{
   "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.24/MicrosoftTeams.schema.json",
   "manifestVersion": "1.24",
-  "version": "90.0.0",
+  "version": "77777.7.8",
   "id": "6479bf13-bfc5-4524-ac92-229400f56156",
   "developer": {
     "name": "Kore Collective Pty Ltd",
@@ -81,7 +81,6 @@
     "korenet.cloud",
     "*.korenet.cloud",
     "login.microsoftonline.com",
-    "token.botframework.com",
     "graph.microsoft.com",
     "management.azure.com",
     "portal.azure.com",
@@ -91,7 +90,8 @@
     "api.githubcopilot.com",
     "copilotstudio.microsoft.com",
     "*.windows.net",
-    "eventhubs.azure.net"
+    "eventhubs.azure.net",
+    "token.botframework.com"
   ],
   "copilotAgents": {
     "declarativeAgents": [

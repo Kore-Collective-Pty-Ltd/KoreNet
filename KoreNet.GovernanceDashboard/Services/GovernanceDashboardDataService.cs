@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Logging;
-using Npgsql;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.GovernanceDashboard.Services;
 
@@ -25,8 +26,12 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                return records;
+            }
 
             const string sql = """
                 SELECT evaluation_id, transaction_id, correlation_id, operation_type,
@@ -37,8 +42,8 @@ public sealed class GovernanceDashboardDataService
                 LIMIT @Count
                 """;
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
-            cmd.Parameters.AddWithValue("@Count", count);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
+            cmd.AddParam("@Count", count);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
@@ -75,18 +80,22 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                return stats;
+            }
 
             const string sql = """
                 SELECT decision, COUNT(*) as count,
                        AVG(evaluation_duration_ms) as avg_duration
                 FROM governance_audit_records
-                WHERE evaluated_at_utc > NOW() - INTERVAL '24 hours'
+                WHERE evaluated_at_utc > DATEADD(hour, -24, SYSUTCDATETIME())
                 GROUP BY decision
                 """;
 
-            await using var cmd = new NpgsqlCommand(sql, conn);
+            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
             await using var reader = await cmd.ExecuteReaderAsync(ct);
 
             while (await reader.ReadAsync(ct))
@@ -114,39 +123,44 @@ public sealed class GovernanceDashboardDataService
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
+            if (!await KoreDb.RelationExistsAsync(conn, null, "governance_audit_records", ct))
+            {
+                health.IsHealthy = false;
+                return health;
+            }
 
             // Check for recent KillSwitch triggers
             const string killSwitchSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 5 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 5 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var ksCmd = new NpgsqlCommand(killSwitchSql, conn);
+            await using var ksCmd = conn.Command(KoreDb.Sql(killSwitchSql, null, null));
             health.RecentKillSwitchCount = (long)(await ksCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent rejects
             const string rejectSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 3 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 3 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var rjCmd = new NpgsqlCommand(rejectSql, conn);
+            await using var rjCmd = conn.Command(KoreDb.Sql(rejectSql, null, null));
             health.RecentRejectCount = (long)(await rjCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Check for recent escalations
             const string escalateSql = """
                 SELECT COUNT(*) FROM governance_audit_records
-                WHERE decision = 4 AND evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE decision = 4 AND evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var esCmd = new NpgsqlCommand(escalateSql, conn);
+            await using var esCmd = conn.Command(KoreDb.Sql(escalateSql, null, null));
             health.RecentEscalationCount = (long)(await esCmd.ExecuteScalarAsync(ct) ?? 0);
 
             // Average governance latency (last hour)
             const string latencySql = """
                 SELECT AVG(evaluation_duration_ms) FROM governance_audit_records
-                WHERE evaluated_at_utc > NOW() - INTERVAL '1 hour'
+                WHERE evaluated_at_utc > DATEADD(hour, -1, SYSUTCDATETIME())
                 """;
-            await using var latCmd = new NpgsqlCommand(latencySql, conn);
+            await using var latCmd = conn.Command(KoreDb.Sql(latencySql, null, null));
             var latResult = await latCmd.ExecuteScalarAsync(ct);
             health.AverageLatencyMs = latResult is DBNull or null ? 0 : Convert.ToDouble(latResult);
 

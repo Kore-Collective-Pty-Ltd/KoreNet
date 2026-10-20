@@ -5,28 +5,28 @@ describe('RB-APPROVAL-SIGNOFF-001 governance spine registration', () => {
   const source = readFileSync(join(__dirname, 'index.ts'), 'utf8');
   const runbookId = 'RB-APPROVAL-SIGNOFF-001';
 
-  const pendingSpecArray = (() => {
-    const start = source.indexOf('const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = [');
+  const inertSpecArray = (() => {
+    const start = source.indexOf('const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = [');
     expect(start).toBeGreaterThan(0);
-    const end = source.indexOf('].map(([runbookId, title, risk, specPath])', start);
+    const end = source.indexOf('];', start);
     expect(end).toBeGreaterThan(start);
     return source.slice(start, end);
   })();
 
-  it('is registered registration-only inside PENDING_SPEC_RUNBOOKS', () => {
-    expect(pendingSpecArray).toContain(
-      `['${runbookId}', 'Approval and Sign-off Governance Spine', 'HIGH', 'config/runbooks/${runbookId}.yaml']`
-    );
+  it('is registered authored-inert inside AUTHORED_INERT_SPEC_RUNBOOKS', () => {
+    expect(inertSpecArray).toContain(`runbookId: '${runbookId}'`);
+    expect(inertSpecArray).toContain('Approval and Sign-off Governance Spine');
+    expect(inertSpecArray).toContain(`specPath: 'config/runbooks/${runbookId}.yaml'`);
   });
 
-  it('inherits the fail-closed mapping that disables execution', () => {
-    const mapStart = source.indexOf('].map(([runbookId, title, risk, specPath])');
-    const mapping = source.slice(mapStart, mapStart + 1200);
-    expect(mapping).toContain('disabledForExecution: true');
-    expect(mapping).toContain('executable: false');
-    expect(mapping).toContain('directExecutionSupported: false');
-    expect(mapping).toContain('eligibleOnlyAfterArming: true');
-    expect(mapping).toContain("implementationStatus: 'PENDING'");
+  it('is registered permanently non-executable', () => {
+    const entry = inertSpecArray.slice(inertSpecArray.indexOf(`runbookId: '${runbookId}'`));
+    const block = entry.slice(0, 2_000);
+    expect(block).toContain('disabledForExecution: true');
+    expect(block).toContain('executable: false');
+    expect(block).toContain('directExecutionSupported: false');
+    expect(block).toContain('eligibleOnlyAfterArming: true');
+    expect(block).toContain("implementationStatus: 'AUTHORED_INERT'");
   });
 
   // The spine defines the approval chain; binding a dispatcher would make the

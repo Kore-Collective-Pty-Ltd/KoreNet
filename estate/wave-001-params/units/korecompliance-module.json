@@ -1,0 +1,12 @@
+{
+  "name": "KoreCompliance.Module",
+  "kind": "module",
+  "registerPath": "KoreCompliance.Module",
+  "manifestPath": "Infrastructure/helm/korenet-umbrella/charts/compliance",
+  "hasK8s": true,
+  "manifestSha256": "e518b8d6a9a1f7e251690745368feacbe4c36641764998c62a5a5b8e2c6320e0",
+  "imageRef": ["korenetsacr.azurecr.io/korenet-api:77.7.7"],
+  "imageDigest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+  "verdict": "AMBIGUOUS",
+  "notes": "Best name match is umbrella 'compliance' subchart ('KoreNet Compliance Module Helm Chart', declared dep compliance.enabled) but it ships no Deployment/Service template - Chart+values+Ingress only, so no workload to deploy; siblings compliance-sa/-policy/-dashboard are distinct services and top-level 'compliance' dir is a KYC docs tree for a different register unit."
+}

@@ -1,7 +1,8 @@
 using System.Collections.Concurrent;
-using Npgsql;
 using System.Text.Json;
 using Sentinel.Krpt.Api.Models;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace Sentinel.Krpt.Api.Services;
 
@@ -15,43 +16,29 @@ public interface IEscalationCaseStore
     Task DeleteAsync(string koreId, CancellationToken ct = default);
 }
 
-public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
+public sealed class SqlEscalationCaseStore : IEscalationCaseStore
 {
-    private readonly ILogger<PostgresEscalationCaseStore>? _logger;
+    private readonly ILogger<SqlEscalationCaseStore>? _logger;
     private readonly string _connectionString;
     private readonly bool _isConfigured;
     private readonly ConcurrentDictionary<string, EscalationCase> _fallbackStore = new();
 
-    private const string DefaultHost = "korenetprog.postgres.database.azure.com";
-    private const string DefaultDatabase = "korenet_fabric";
-    private const string DefaultUser = "bryanadmin";
-
-    public PostgresEscalationCaseStore(ILogger<PostgresEscalationCaseStore>? logger = null)
+    public SqlEscalationCaseStore(ILogger<SqlEscalationCaseStore>? logger = null)
     {
         _logger = logger;
 
-        // PRODUCTION ENFORCEMENT: PostgreSQL connection is required
-        _connectionString = Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? "";
+        // PRODUCTION ENFORCEMENT: database connection is required (provider via
+        // KoreDb — KORENET_SQL_CONNECTION_STRING / ConnectionStrings:FabricSqlDb
+        // under sqlserver; pg envs under the legacy pg arm)
+        _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
         if (string.IsNullOrEmpty(_connectionString))
         {
-            var host = Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? DefaultHost;
-            var database = Environment.GetEnvironmentVariable("POSTGRES_DATABASE") ?? DefaultDatabase;
-            var user = Environment.GetEnvironmentVariable("POSTGRES_USER") ?? DefaultUser;
-            var password = Environment.GetEnvironmentVariable("POSTGRES_PASSWORD");
-            
-            // PRODUCTION ENFORCEMENT: Password is required - no in-memory fallback allowed
-            if (string.IsNullOrEmpty(password))
-            {
-                _logger?.LogError("PRODUCTION ENFORCEMENT: POSTGRES_PASSWORD must be configured. In-memory fallback is not allowed in production.");
-                throw new InvalidOperationException("POSTGRES_PASSWORD environment variable must be configured. In-memory fallback storage is not allowed in production systems."); // Production: operation guard
-            }
-
-            _connectionString = $"Host={host};Database={database};Username={user};Password={password};SSL Mode=Require;Trust Server Certificate=true";
+            _logger?.LogError("PRODUCTION ENFORCEMENT: database connection string must be configured. In-memory fallback is not allowed in production.");
+            throw new InvalidOperationException("Database connection string must be configured (KORENET_SQL_CONNECTION_STRING or ConnectionStrings:FabricSqlDb). In-memory fallback storage is not allowed in production systems."); // Production: operation guard
         }
-
         _isConfigured = true;
-        _logger?.LogInformation("PostgresEscalationCaseStore initialized with PostgreSQL connection. In-memory fallback disabled.");
+        _logger?.LogInformation("SqlEscalationCaseStore initialized with PostgreSQL connection. In-memory fallback disabled.");
     }
 
     public async Task<EscalationCase?> GetByKoreIdAsync(string koreId, CancellationToken ct = default)
@@ -64,12 +51,12 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
-                SELECT kore_id, data_json FROM sentinel_escalation_cases WHERE kore_id = @kore_id", conn);
-            cmd.Parameters.AddWithValue("kore_id", koreId);
+            await using var cmd = conn.Command(KoreDb.Sql(@"
+                SELECT kore_id, data_json FROM sentinel_escalation_cases WHERE kore_id = @kore_id", null, null));
+            cmd.AddParam("kore_id", koreId);
 
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             if (await reader.ReadAsync(ct))
@@ -82,7 +69,7 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get case {KoreId} from PostgreSQL", koreId);
+            _logger?.LogError(ex, "Failed to get case {KoreId} from Azure SQL", koreId);
             _fallbackStore.TryGetValue(koreId, out var fallbackCase);
             return fallbackCase;
         }
@@ -97,13 +84,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                ORDER BY updated_at DESC LIMIT @take", conn);
-            cmd.Parameters.AddWithValue("take", take);
+                ORDER BY updated_at DESC OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY", null, null));
+            cmd.AddParam("take", take);
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -119,7 +106,7 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get all cases from PostgreSQL");
+            _logger?.LogError(ex, "Failed to get all cases from Azure SQL");
             return _fallbackStore.Values.OrderByDescending(c => c.UpdatedAt).Take(take).ToList().AsReadOnly();
         }
     }
@@ -133,13 +120,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                WHERE tier = @tier ORDER BY updated_at DESC", conn);
-            cmd.Parameters.AddWithValue("tier", tier);
+                WHERE tier = @tier ORDER BY updated_at DESC", null, null));
+            cmd.AddParam("tier", tier);
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -155,7 +142,7 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get cases by tier {Tier} from PostgreSQL", tier);
+            _logger?.LogError(ex, "Failed to get cases by tier {Tier} from Azure SQL", tier);
             return _fallbackStore.Values.Where(c => c.Tier == tier).OrderByDescending(c => c.UpdatedAt).ToList().AsReadOnly();
         }
     }
@@ -169,13 +156,13 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
+            await using var cmd = conn.Command(KoreDb.Sql(@"
                 SELECT kore_id, data_json FROM sentinel_escalation_cases 
-                WHERE state = @state ORDER BY updated_at DESC", conn);
-            cmd.Parameters.AddWithValue("state", state.ToString());
+                WHERE state = @state ORDER BY updated_at DESC", null, null));
+            cmd.AddParam("state", state.ToString());
 
             var results = new List<EscalationCase>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
@@ -191,7 +178,7 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get cases by state {State} from PostgreSQL", state);
+            _logger?.LogError(ex, "Failed to get cases by state {State} from Azure SQL", state);
             return _fallbackStore.Values.Where(c => c.State == state).OrderByDescending(c => c.UpdatedAt).ToList().AsReadOnly();
         }
     }
@@ -209,33 +196,33 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
             var json = JsonSerializer.Serialize(escalationCase);
 
-            await using var cmd = new NpgsqlCommand(@"
-                INSERT INTO sentinel_escalation_cases (kore_id, tier, state, data_json, created_at, updated_at)
-                VALUES (@kore_id, @tier, @state, @data_json::jsonb, @created_at, @updated_at)
-                ON CONFLICT (kore_id) DO UPDATE SET
-                    tier = @tier,
-                    state = @state,
-                    data_json = @data_json::jsonb,
-                    updated_at = @updated_at", conn);
+            await using var cmd = conn.Command(@"
+                MERGE dbo.sentinel_escalation_cases AS t
+                USING (SELECT @kore_id AS kore_id) AS s
+                ON t.kore_id = s.kore_id
+                WHEN MATCHED THEN UPDATE SET
+                    tier = @tier, state = @state, data_json = @data_json, updated_at = @updated_at
+                WHEN NOT MATCHED THEN INSERT (kore_id, tier, state, data_json, created_at, updated_at)
+                    VALUES (@kore_id, @tier, @state, @data_json, @created_at, @updated_at);");
 
-            cmd.Parameters.AddWithValue("kore_id", escalationCase.KoreId);
-            cmd.Parameters.AddWithValue("tier", escalationCase.Tier);
-            cmd.Parameters.AddWithValue("state", escalationCase.State.ToString());
-            cmd.Parameters.AddWithValue("data_json", json);
-            cmd.Parameters.AddWithValue("created_at", escalationCase.CreatedAt);
-            cmd.Parameters.AddWithValue("updated_at", escalationCase.UpdatedAt);
+            cmd.AddParam("kore_id", escalationCase.KoreId);
+            cmd.AddParam("tier", escalationCase.Tier);
+            cmd.AddParam("state", escalationCase.State.ToString());
+            cmd.AddParam("data_json", json);
+            cmd.AddParam("created_at", escalationCase.CreatedAt);
+            cmd.AddParam("updated_at", escalationCase.UpdatedAt);
 
             await cmd.ExecuteNonQueryAsync(ct);
-            _logger?.LogDebug("Saved case {KoreId} to PostgreSQL", escalationCase.KoreId);
+            _logger?.LogDebug("Saved case {KoreId} to Azure SQL", escalationCase.KoreId);
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to save case {KoreId} to PostgreSQL - using in-memory fallback", escalationCase.KoreId);
+            _logger?.LogError(ex, "Failed to save case {KoreId} to Azure SQL - using in-memory fallback", escalationCase.KoreId);
         }
     }
 
@@ -250,19 +237,19 @@ public sealed class PostgresEscalationCaseStore : IEscalationCaseStore
 
         try
         {
-            await using var conn = new NpgsqlConnection(_connectionString);
+            await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
 
-            await using var cmd = new NpgsqlCommand(@"
-                DELETE FROM sentinel_escalation_cases WHERE kore_id = @kore_id", conn);
-            cmd.Parameters.AddWithValue("kore_id", koreId);
+            await using var cmd = conn.Command(KoreDb.Sql(@"
+                DELETE FROM sentinel_escalation_cases WHERE kore_id = @kore_id", null, null));
+            cmd.AddParam("kore_id", koreId);
 
             await cmd.ExecuteNonQueryAsync(ct);
-            _logger?.LogDebug("Deleted case {KoreId} from PostgreSQL", koreId);
+            _logger?.LogDebug("Deleted case {KoreId} from Azure SQL", koreId);
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to delete case {KoreId} from PostgreSQL", koreId);
+            _logger?.LogError(ex, "Failed to delete case {KoreId} from Azure SQL", koreId);
         }
     }
 }
