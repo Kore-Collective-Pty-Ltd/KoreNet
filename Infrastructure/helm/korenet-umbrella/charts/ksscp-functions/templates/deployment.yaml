@@ -55,11 +55,11 @@ spec:
               value: {{ .Values.ksscp.feedWatchDir | quote }}
             - name: KSSCP_FEEDS_CONFIG
               value: /etc/ksscp/feeds.v1.json
-            - name: KSSCP_PG_CONNECTION
+            - name: KSSCP_SQL_CONNECTION
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.secrets.name }}
-                  key: {{ .Values.secrets.postgresKey }}
+                  key: {{ .Values.secrets.sqlKey }}
             - name: KSSCP_COSMOS_CONNECTION
               valueFrom:
                 secretKeyRef:

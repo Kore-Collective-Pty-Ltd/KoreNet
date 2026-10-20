@@ -56,23 +56,22 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 
-// NpgsqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
+// SqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
 // when configured; AuditTrail falls back to logging when no persistence is present.
 if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("FabricDb")))
 {
     builder.Services.AddSingleton<Common.Fabric.Audit.IAuditPersistence,
-                                  Common.Fabric.Audit.NpgsqlAuditPersistence>();
+                                  Common.Fabric.Audit.SqlAuditPersistence>();
 }
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
-// Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
+// Escrow persistence (Azure SQL via EF Core) — durable replacement for the former in-memory stores.
 var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
     ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 builder.Services.AddDbContext<EscrowDbContext>(options =>
-    options.UseKoreDb(escrowConnectionString, builder.Configuration, npgsql: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow"), sqlserver: npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
+    options.UseKoreDb(escrowConnectionString, builder.Configuration, sqlserver: sqlOptions =>
+        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
 
 builder.Services.AddScoped<IEscrowService, EscrowService>();
 

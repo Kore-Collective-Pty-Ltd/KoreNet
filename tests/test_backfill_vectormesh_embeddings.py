@@ -33,27 +33,27 @@ def test_deterministic_embedding_is_reproducible():
     )
 
 
-def test_parse_dotnet_connection_string():
+def test_parse_sqlserver_connection_string():
     cs = bf.parse_connection_string(
-        "Host=h.example.com;Database=korenet_fabric;Port=5432;"
-        "Username=bob;Password=secret;SSL Mode=Require;"
+        "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;"
+        "Database=KoreNetProd;User ID=bob;Password=secret;Encrypt=yes;"
     )
-    assert "host=h.example.com" in cs
-    assert "dbname=korenet_fabric" in cs
-    assert "user=bob" in cs
-    assert "sslmode=require" in cs  # normalised to lowercase
+    assert cs.startswith("Server=tcp:korenet-sql-san-prod")
 
 
-def test_parse_uri_connection_string_passthrough():
+def test_parse_postgres_uri_rejected():
+    import pytest
+
     uri = "postgresql://u:p@h:5432/db?sslmode=require"
-    assert bf.parse_connection_string(uri) == uri
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        bf.parse_connection_string(uri)
 
 
 def test_parse_connection_string_missing_host_fails():
     import pytest
 
     with pytest.raises(ValueError):
-        bf.parse_connection_string("Database=x;Username=y;")
+        bf.parse_connection_string("Database=x;User Id=y;")
 
 
 def test_chunk_text_respects_max_chars():

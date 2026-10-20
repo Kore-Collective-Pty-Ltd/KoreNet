@@ -29,6 +29,8 @@ on:
       - 'PaymentReconciliation.Module.Tests/**'
       - 'KoreOps.PNR.Module/**'
       - 'KoreOps.PNR.Module.Tests/**'
+      - 'RTGSConnector.Module/**'
+      - 'RTGSConnector.Module.Tests/**'
       - 'KoreNet.Common/Krpt/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
@@ -132,6 +134,16 @@ jobs:
         run: >-
           dotnet test KoreOps.PNR.Module.Tests/KoreOps.PNR.Module.Tests.csproj
           --configuration Release
+
+      # SARB RTGS / PASA clients must never promote funds on an ambiguous pacs.002, and the
+      # PASA client must refuse to start without configured HTTPS participant endpoints.
+      # Runs even when an earlier, unrelated step fails, so these results are always reported.
+      - name: SA rail clients fail closed (pacs.002 evidence, PASA endpoint config)
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~Pacs002AcknowledgementTests"
 
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts

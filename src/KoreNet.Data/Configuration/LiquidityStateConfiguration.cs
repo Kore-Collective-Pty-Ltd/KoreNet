@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for LiquidityStateEntity.
     /// </summary>
-    public class LiquidityStateConfiguration(bool isSqlServer) : IEntityTypeConfiguration<LiquidityStateEntity>
+    public class LiquidityStateConfiguration() : IEntityTypeConfiguration<LiquidityStateEntity>
     {
         public void Configure(EntityTypeBuilder<LiquidityStateEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.StateId)
                 .IsUnique();
@@ -67,10 +67,10 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("NORMAL");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.StateTimestamp)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
         }
     }
 }

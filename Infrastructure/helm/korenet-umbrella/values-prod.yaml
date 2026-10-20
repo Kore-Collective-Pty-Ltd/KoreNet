@@ -147,9 +147,9 @@ global:
   database:
     # Connection strings are sourced from Azure Key Vault (koreconfigsa) at runtime via the
     # secrets-store CSI provider; keep these EMPTY in git (matches base values.yaml convention).
-    # koreconfigsa: Fabric-ConnectionString / Postgres-ConnectionString / LedgerFinality-ConnectionString
+    # koreconfigsa: Fabric-ConnectionString / Sql-ConnectionString / LedgerFinality-ConnectionString
     connectionString: ""
-    postgresConnectionString: ""
+    sqlConnectionString: ""
     ledgerFinalityConnectionString: ""
   messageBus:
     # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
@@ -180,9 +180,9 @@ ingress:
 bitcoin-node:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korebtc-node
-    tag: ""
-    digest: "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+    repository: bitcoin/bitcoin
+    tag: "27.0"
+    digest: ""
   persistence:
     enabled: true
     size: "16Ti"

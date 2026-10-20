@@ -18,9 +18,9 @@ namespace Fabric.Data
         private static bool IsPlaceholder(string? cs) =>
             string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{");
 
-        // Npgsql-style strings use keywords SqlClient rejects ('Host', 'Username',
+        // Legacy non-SQL strings use keywords SqlClient rejects ('Host', 'Username',
         // 'Port'). A FabricDb value shaped that way must never reach UseSqlServer.
-        private static bool IsPostgresShaped(string? cs) =>
+        private static bool IsNonSqlShaped(string? cs) =>
             !string.IsNullOrWhiteSpace(cs) &&
             cs.Split(';').Any(p =>
             {
@@ -30,54 +30,30 @@ namespace Fabric.Data
             });
 
         /// <summary>
-        /// Resolves the FabricDb connection string for the active provider.
-        /// Under SqlServer, SQL-format keys win; ConnectionStrings:FabricDb is used
-        /// only when it is not Npgsql-shaped. Under Postgres the inverse applies.
+        /// Resolves the FabricDb connection string for SQL Server.
+        /// SQL-format keys win; ConnectionStrings:FabricDb is used
+        /// only when it is SqlClient-shaped.
         /// </summary>
         public static string? ResolveFabricDbConnectionString(IConfiguration cfg, string? provider)
         {
             var fabricDbCs = cfg.GetConnectionString("FabricDb");
             var fabricDbValid = !IsPlaceholder(fabricDbCs) ? fabricDbCs : null;
 
-            if (IsSqlServer(provider))
-            {
-                return Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-                       ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
-                       ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
-                       ?? (IsPostgresShaped(fabricDbValid) ? null : fabricDbValid);
-            }
-
-            return !IsPlaceholder(fabricDbCs)
-                ? fabricDbCs
-                : Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                  ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-                  ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
+            return Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                   ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
+                   ?? (IsNonSqlShaped(fabricDbValid) ? null : fabricDbValid);
         }
 
         public static IServiceCollection AddFabricData(this IServiceCollection services, IConfiguration cfg)
         {
-            var provider = cfg["FabricDb:Provider"]
-                           ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
-                           ?? "postgres";
-
-            var fabricDbCs = ResolveFabricDbConnectionString(cfg, provider);
+            var fabricDbCs = ResolveFabricDbConnectionString(cfg, KoreDb.Provider(cfg));
 
             services.AddDbContext<FabricDbContext>((sp, o) =>
             {
-                if (IsSqlServer(provider))
-                {
-                    o.UseSqlServer(fabricDbCs ?? throw new InvalidOperationException(
-                        "[DB-CONNECTION] FabricDb SQL Server connection string not found. " +
-                        "Set ConnectionStrings:FabricDb / KORENET_SQL_CONNECTION_STRING, " +
-                        "or unset FabricDb:Provider."));
-                }
-                else
-                {
-                    o.UseKoreDb(fabricDbCs ?? throw new InvalidOperationException(
-                        "[DB-CONNECTION] FabricDb connection string not found. " +
-                        "Set ConnectionStrings:FabricDb in appsettings, or FABRIC_DB_CONNECTION_STRING env var. " +
-                        "Format: Host=<server>;Database=<db>;Username=<user>;Password=<pass>;SSL Mode=Require"), cfg);
-                }
+                o.UseSqlServer(fabricDbCs ?? throw new InvalidOperationException(
+                    "[DB-CONNECTION] FabricDb SQL Server connection string not found. " +
+                    "Set ConnectionStrings:FabricDb / KORENET_SQL_CONNECTION_STRING."));
                 o.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, FabricModelCacheKeyFactory>();
                 o.ConfigureWarnings(w => w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
                 // ISaveChangesInterceptor registrations (e.g. OmegaFinalVaultMirrorInterceptor

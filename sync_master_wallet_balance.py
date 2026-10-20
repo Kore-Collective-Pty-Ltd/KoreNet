@@ -3,6 +3,8 @@
 Sync MASTER-WALLET-PROD-20250923 balance to API database
 This vault has 11,111.11 BTC according to proof of reserves
 """
+# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
+raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 import os
 import sys

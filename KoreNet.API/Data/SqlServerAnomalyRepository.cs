@@ -10,10 +10,10 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Data;
 
 /// <summary>
-/// Azure SQL twin of <c>KoreNet.Sentinel.Services.PostgresAnomalyRepository</c>.
+/// Azure SQL twin of <c>KoreNet.Sentinel.Services.SqlAnomalyRepository</c>.
 /// Same sentinel_* schema; T-SQL dialect: OUTPUT INSERTED.id instead of
 /// RETURNING, TOP (1) instead of LIMIT 1. No in-memory fallback — same
-/// fail-fast posture as the Postgres implementation.
+/// fail-fast posture as the retired Postgres implementation.
 /// </summary>
 public sealed class SqlServerAnomalyRepository : IAnomalyRepository
 {

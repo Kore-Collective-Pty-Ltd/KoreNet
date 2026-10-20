@@ -13,9 +13,11 @@ Renders a branded certificate attesting:
 
 All values are sourced verbatim from the sealed register layers, the
 supply schedule, the wallet spec, the letterhead lock, and the sealed
-genesis evidence pack — nothing is invented. This certificate attests
-declared allocations and funding source ONLY; it is not evidence of
-disbursement or vault seeding.
+genesis evidence pack — nothing is invented. Disbursement state is
+sourced from the EXECUTE-mode run of RB-CSRB-DISBURSEMENT-001
+(correlation csrb-disburse-20261005-vault2vault, 233 allocations
+posted, 9 skipped, emitted 2026-10-05T11:26:53Z, plan evidence
+8e47dba2315931d7…).
 """
 from __future__ import annotations
 
@@ -79,7 +81,10 @@ ALLOCATIONS = [
         "source": "CSRB",
         "purpose": "Treasury of ACB and Kore Society",
         "layer": "csrb-allocation-register.v1.json (seal a7f75809…)",
-        "status": "PAIRED-PENDING-CEREMONY",
+        "status": "DISBURSED 2026-10-05 — RB-CSRB-DISBURSEMENT-001 (EXECUTE mode)",
+        "receiving_vault": "CSRB-ZAR-ALLOC-162",
+        "paired_wallet": "IVESZAJJ-PAIRED-ALLOC-162",
+        "vault_bank": "Investec Bank Limited",
     },
     {
         "id": "ALLOC-170",
@@ -90,8 +95,10 @@ ALLOCATIONS = [
         "purpose": "KoreSafe-KC-USDT-VAULT-001 — 3× 25M funded legs (ERC20/TRC20/BEP20) "
                    "+ BTC + KoreChain 7777/7770 receiving legs",
         "layer": "csrb-allocation-register.v1.1.json (seal bdb07d2f…)",
-        "status": "PROVISIONED-SPEC — addresses pending keygen → Key Vault; "
-                  "not executable until bound and owner-sealed",
+        "status": "DISBURSED 2026-10-05 — RB-CSRB-DISBURSEMENT-001 (EXECUTE mode)",
+        "receiving_vault": "CSRB-USDT-ALLOC-170",
+        "paired_wallet": "UNROUTED-PAIRED-ALLOC-170",
+        "vault_bank": "KoreSafe KC USDT Vault",
     },
 ]
 
@@ -104,9 +111,9 @@ FUNDING = {
     "mechanism": "m00 liqroot makes initial payments to bank vaults; each payment creates the "
                  "bank-confirmed leg of a double-entry pair (KoreNet vault ledger = contra entry)",
     "timing": "POST-CEREMONY — bound to sealed Block 07 anchor; not inside the [7,14] window",
-    "governance": "Pairing + initialisation declaration only. Nothing executes until "
-                  "RB-CSRB-DISBURSEMENT-001 binds receiving identifier, source pool, "
-                  "KYC evidence and owner signature post-ceremony.",
+    "governance": "Executed post-ceremony under RB-CSRB-DISBURSEMENT-001 with bound "
+                  "receiving identifiers, source pools, KYC evidence and owner "
+                  "signature (EXECUTE 2026-10-05).",
     "schedule_ref": "config/blockchain/kusdv2-supply-schedule.v1.json (vaultSeeding)",
     "pairing_ref": "config/vaults/csrb-currency-vault-pairing.v1.yaml",
 }
@@ -203,6 +210,8 @@ def build(path: Path) -> str:
         y = _kv(c, "PURPOSE", a["purpose"], x + 12, y, w - 16, wrap_w=82)
         y = _kv(c, "REGISTER LAYER", a["layer"], x + 12, y, w - 16)
         y = _kv(c, "STATUS", a["status"], x + 12, y, w - 16, wrap_w=82)
+        y = _kv(c, "RECEIVING VAULT", f"{a['receiving_vault']} — {a['vault_bank']}", x + 12, y, w - 16)
+        y = _kv(c, "PAIRED WALLET", a["paired_wallet"], x + 12, y, w - 16)
         y -= 3
 
     # ---------- KYC ----------
@@ -240,10 +249,10 @@ def build(path: Path) -> str:
     c.rect(28, 28, W - 56, 44, stroke=0, fill=1)
     c.setFillColor(GOLD)
     c.setFont("Helvetica-Bold", 6.4)
-    c.drawString(40, 60, "DECLARED ALLOCATION AND FUNDING-SOURCE ATTESTATION — NOT EVIDENCE OF DISBURSEMENT OR VAULT SEEDING")
+    c.drawString(40, 60, "ALLOCATIONS DISBURSED — RB-CSRB-DISBURSEMENT-001 EXECUTE 2026-10-05 · correlation csrb-disburse-20261005-vault2vault")
     c.setFillColor(WHITE)
     c.setFont("Helvetica", 5.8)
-    c.drawString(40, 50, "Funding and disbursement execute only under RB-CSRB-DISBURSEMENT-001 with receiving identifier, source pool, KYC evidence and owner signature.")
+    c.drawString(40, 50, "233 allocations posted / 9 skipped · plan evidence 8e47dba2315931d78f93821f78a9580da5ab1ba5b6cec0577047cac723d281b6 · register seal a7f75809.")
     c.drawString(40, 42, "Authoritative state: sealed CSRB register layers v1.0–v1.4 + kusdv2-supply-schedule.v1.json + ledger.genesis_anchors. Not bank-issued.")
     c.drawString(40, 34, f"Generated {datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ} UTC · KoreNet document pipeline")
 
@@ -264,9 +273,11 @@ def main() -> int:
         "certificate": pdf.name,
         "sha256": sha,
         "generated_utc": datetime.now(timezone.utc).isoformat(),
-        "attests": ["KCSA funding source (m00 liqroot)", "Kore Collective allocations ALLOC-162/ALLOC-170",
+        "attests": ["KCSA funding source (m00 liqroot)", "Kore Collective allocations ALLOC-162/ALLOC-170 DISBURSED 2026-10-05",
+                    "receiving vaults CSRB-ZAR-ALLOC-162 (Investec) / CSRB-USDT-ALLOC-170 (KoreSafe KC USDT Vault)",
                     "Kore Collective KYC identity", "LICK sovereign signature + genesis binding"],
-        "not_evidence_of": ["disbursement", "vault seeding", "settlement"],
+        "disbursement_evidence": "deployments/sovereign_evidence/8e47dba2315931d78f93821f78a9580da5ab1ba5b6cec0577047cac723d281b6.json",
+        "not_evidence_of": ["bank settlement confirmation"],
         "sources": [
             "deployments/sovereign_evidence/block07-sovereign-genesis-6114a122c1d3.json",
             "config/blockchain/csrb-allocation-register.v1.json",

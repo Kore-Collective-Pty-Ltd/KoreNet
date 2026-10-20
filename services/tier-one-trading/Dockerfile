@@ -1,4 +1,10 @@
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
+ADD https://packages.microsoft.com/config/debian/12/packages-microsoft-prod.deb /tmp/packages-microsoft-prod.deb
+RUN dpkg -i /tmp/packages-microsoft-prod.deb \
+	&& apt-get update \
+	&& ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 unixodbc libcurl4 \
+	&& rm -f /tmp/packages-microsoft-prod.deb \
+	&& rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY services/tier-one-trading/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt

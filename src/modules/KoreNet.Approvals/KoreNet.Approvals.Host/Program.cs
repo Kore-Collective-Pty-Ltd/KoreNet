@@ -58,16 +58,14 @@ if (!string.IsNullOrWhiteSpace(approvalsSbConnection))
     builder.Services.AddKoreNetEventing(approvalsSbConnection);
 }
 
-var postgresConnection =
-    builder.Configuration.GetConnectionString("PostgresConnection")
-    ?? builder.Configuration["Persistence:Postgres:PostgresConnection"]
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
-if (!string.IsNullOrWhiteSpace(postgresConnection))
+var sqlConnection =
+    KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(builder.Configuration, "ApprovalsDb");
+if (!string.IsNullOrWhiteSpace(sqlConnection))
 {
     builder.Services.AddSingleton<IIdempotencyStore>(sp =>
     {
         var store = new SqlIdempotencyStore(
-            postgresConnection,
+            sqlConnection,
             sp.GetRequiredService<ILogger<SqlIdempotencyStore>>());
         store.EnsureTablesExistAsync().GetAwaiter().GetResult();
         return store;

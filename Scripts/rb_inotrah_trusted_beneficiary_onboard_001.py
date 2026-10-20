@@ -116,7 +116,7 @@ def main() -> int:
             "x-correlation-id": correlation_id,
         },
         json={
-            "operation": "postgres.execute",
+            "operation": "sql.execute",
             "entityId": BENEFICIARY_ID,
             "payload": {
                 "sql": sql,

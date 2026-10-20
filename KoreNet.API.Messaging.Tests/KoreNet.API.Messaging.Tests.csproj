@@ -35,6 +35,7 @@
     <Compile Include="..\src\KoreNet.Messaging\Abstractions\IMessageEncryptor.cs" Link="IMessageEncryptor.cs" />
     <Compile Include="..\src\KoreNet.Messaging\Models\KoreNetEvent.cs" Link="KoreNetEvent.cs" />
     <Compile Include="..\src\KoreNet.Messaging\JsonMessageSerializer.cs" Link="JsonMessageSerializer.cs" />
+    <Compile Include="..\KoreNet.API\Services\SwiftGpiCreditResponseParser.cs" Link="SwiftGpiCreditResponseParser.cs" />
   </ItemGroup>
 
 </Project>

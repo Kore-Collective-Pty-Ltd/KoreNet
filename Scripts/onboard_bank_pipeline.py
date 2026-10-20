@@ -317,14 +317,20 @@ def ledger_profile_snippet(spec: dict) -> str:
 def pg_register(spec: dict) -> dict:
     """Apply beneficiary + linked_bank_accounts rows. Only with --apply-pg."""
     import korenet_cluster_keys as keys
-    import psycopg
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
     kv = {}
-    for part in keys.cluster_secrets().get("postgres-connection-string", "").split(";"):
+    for part in keys.cluster_secrets().get("sql-connection-string", "").split(";"):
         if "=" in part:
             k, v_ = part.split("=", 1)
             kv[k.strip().lower()] = v_.strip()
-    conn = psycopg.connect(
+    conn = _sql_connect(
         host=kv.get("host"),
         dbname=kv.get("database", "korenet_fabric"),
         user=kv.get("user id") or kv.get("username"),
@@ -344,7 +350,7 @@ def pg_register(spec: dict) -> dict:
     cur.execute(
         """INSERT INTO beneficiaries
       (beneficiary_id,beneficiary_name,beneficiary_type,account_number,account_name,iban,bank_name,bank_code,swift_code,branch_code,country_code,kore_id,vault_id,kyc_status,aml_status,sanctions_status,is_verified,is_active,metadata,created_at,updated_at)
-      VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb,now(),now())
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,SYSUTCDATETIME(),SYSUTCDATETIME())
       ON CONFLICT DO NOTHING""",
         (
             bid,
@@ -377,7 +383,7 @@ def pg_register(spec: dict) -> dict:
     cur.execute(
         """INSERT INTO linked_bank_accounts
       (id,vault_id,kore_id,role,account_name,bank_name,swift_code,account_number,currency,jurisdiction,available_balance,pending_balance,is_reconciled,linked_at,linked_by)
-      VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,0,0,false,now(),'onboard_bank_pipeline') ON CONFLICT DO NOTHING""",
+      VALUES (?,?,?,?,?,?,?,?,?,?,0,0,false,SYSUTCDATETIME(),'onboard_bank_pipeline') ON CONFLICT DO NOTHING""",
         (
             str(uuid.uuid5(uuid.NAMESPACE_DNS, f"KORE-LINK-{bid}")),
             v["vaultId"],

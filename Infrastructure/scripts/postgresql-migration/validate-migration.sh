@@ -1,3 +1,4 @@
+# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/bin/bash
 # KoreNet PostgreSQL Migration Validation Script
 # Validates data integrity after migration to Azure PostgreSQL Flexible Server

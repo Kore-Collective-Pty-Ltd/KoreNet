@@ -21,10 +21,10 @@ from uuid import uuid4
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
-from . import engine, ledger_api, nostro, source_factory, watch
+from . import dataestate, engine, ledger_api, nostro, source_factory, watch
 from .convergence import evaluate_convergence
 from .profiles import profile_for_payment
-from .twin import build_twin
+from .state_mssql import STATE as OPERATIONAL_STATE
 
 app = FastAPI(title="KoreNet Payment Confirmation Fabric", version="1.3.0")
 app.include_router(ledger_api.router)
@@ -32,6 +32,20 @@ app.include_router(ledger_api.router)
 
 @app.on_event("startup")
 def _start_watch():
+    try:
+        configured = (source_factory.has_dsn() and ledger_api.STORE.persistence == "MSSQL"
+                  and ledger_api.STORE.durable_reader_configured)
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_DURABLE_SQL_CONFIGURATION_INVALID", str(uuid4()))
+        raise RuntimeError("PCF requires valid durable SQL configuration before startup") from None
+    if not configured:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_DURABLE_SQL_REQUIRED", str(uuid4()))
+        raise RuntimeError("PCF requires SQL evidence storage and a dedicated SQL ledger writer before startup")
+    try:
+        OPERATIONAL_STATE.store().assert_ready()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_STATE_STORAGE_UNAVAILABLE", str(uuid4()))
+        raise RuntimeError("PCF requires reachable operational SQL storage with the expected schema before startup") from None
     watch.start()
 
 
@@ -62,6 +76,12 @@ def health():
 @app.get("/readyz")
 def readiness():
     ledger_health = ledger_api.health()
+    storage = {"declarationsAligned": False, "runtimeVerified": False,
+               "blockers": [{"reason": "STORAGE_CONFIGURATION_UNAVAILABLE"}]}
+    try:
+        storage = dataestate.ProductionDataAuthorityRegistry.load().storage_readiness()
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_STORAGE_CONFIGURATION_INVALID", str(uuid4()))
     try:
         database_configured = source_factory.has_dsn()
     except RuntimeError:
@@ -70,25 +90,39 @@ def readiness():
     checks = {
         "evidenceDatabaseConfigured": database_configured,
         "durableLedgerStoreConfigured": ledger_health["store"]["persistence"] == "MSSQL",
+        "durableLedgerReaderConfigured": ledger_health["store"].get("readThrough") is True,
         "ledgerSourcesRegistered": ledger_health["sources"]["registered"] > 0,
         "ingestAuthenticationConfigured": ledger_health["ingestAuth"] == "VERIFIED_JWT_REQUIRED",
         "eventTransportConfigured": ledger_health["outbox"]["transport"] == "SERVICE_BUS",
+        "storageDeclarationsAligned": storage["declarationsAligned"],
+        "durableOperationalStateReady": False,
         "evidenceDatabaseReachable": False,
+        "evidenceSchemaReadable": False,
     }
-    if all(value for name, value in checks.items() if name != "evidenceDatabaseReachable"):
+    if checks["durableLedgerStoreConfigured"]:
+        try:
+            OPERATIONAL_STATE.store().assert_ready()
+            checks["durableOperationalStateReady"] = True
+        except Exception:
+            ledger_api.OUTBOX.report_infrastructure_error("PCF_STATE_STORAGE_UNAVAILABLE", str(uuid4()))
+    if all(value for name, value in checks.items() if name not in ("evidenceDatabaseReachable", "evidenceSchemaReadable", "storageDeclarationsAligned", "durableOperationalStateReady")):
         try:
             connection = source_factory.connect(timeout_s=2)
             try:
                 checks["evidenceDatabaseReachable"] = connection.cursor().execute("SELECT 1").fetchone()[0] == 1
+                if checks["evidenceDatabaseReachable"]:
+                    source_factory.adapter().check_read_schema(connection)
+                    checks["evidenceSchemaReadable"] = True
             finally:
                 connection.close()
         except Exception:
-            checks["evidenceDatabaseReachable"] = False
+            checks["evidenceSchemaReadable"] = False
             ledger_api.OUTBOX.report_infrastructure_error("PCF_SQL_READINESS_FAILED", str(uuid4()))
     ready = all(checks.values())
     return JSONResponse(
         status_code=200 if ready else 503,
-        content={"status": "ready" if ready else "not_ready", "service": "payment-confirmation-fabric", "checks": checks},
+        content={"status": "ready" if ready else "not_ready", "service": "payment-confirmation-fabric", "checks": checks,
+             "storage": storage},
     )
 
 
@@ -109,8 +143,31 @@ def convergence(payment_id: str):
 
 @app.get("/payments/{payment_id}/twin")
 def twin(payment_id: str):
-    conv = _convergence(payment_id)
-    return build_twin(payment_id, conv).as_dict()
+    from .service import persist_transaction_twin
+    from .state_mssql import STATE as operational_state
+
+    correlation_id = str(uuid4())
+
+    def collect(payment_key: str):
+        try:
+            payment, evidence = source_factory.collect(payment_key)
+        except Exception:
+            ledger_api.OUTBOX.report_infrastructure_error("PCF_TWIN_SOURCE_UNAVAILABLE", correlation_id)
+            raise HTTPException(503, "Evidence source unavailable") from None
+        if not payment:
+            raise HTTPException(404, "payment not found")
+        return payment, evidence
+
+    try:
+        current = persist_transaction_twin(
+            payment_id, correlation_id, collect=collect, state=operational_state
+        )
+    except HTTPException:
+        raise
+    except Exception:
+        ledger_api.OUTBOX.report_infrastructure_error("PCF_TWIN_PERSISTENCE_UNAVAILABLE", correlation_id)
+        raise HTTPException(503, "Operational twin persistence unavailable") from None
+    return current.as_dict()
 
 
 @app.get("/watch/status")

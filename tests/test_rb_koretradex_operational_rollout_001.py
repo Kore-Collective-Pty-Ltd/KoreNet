@@ -78,7 +78,7 @@ def test_backend_template_enforces_auth_persistence_eventbus_and_workload_identi
     assert env["KORETRADEX_REQUIRE_PERSISTENCE"]["value"] == "true"
     assert env["KORETRADEX_REQUIRE_EVENTBUS"]["value"] == "true"
     assert env["KORENET_JWT_SECRET"]["valueFrom"]["secretKeyRef"]["name"] == "korenet-portal-auth"
-    assert env["KORENET_PG_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]["name"] == "korenet-secrets"
+    assert env["KORENET_SQL_CONNECTION_STRING"]["valueFrom"]["secretKeyRef"]["name"] == "korenet-secrets"
     assert env["AZURE_CLIENT_ID"]["value"] == parameters()["identityClientId"]
 
 
@@ -88,7 +88,7 @@ def test_public_verification_requires_operational_durable_protected_surface(monk
         f"https://{runbook.HOST}/readyz": (
             200,
             "application/json",
-            '{"status":"ready","executionMode":"operator-workflow","persistence":{"backend":"postgresql","durable":true},"eventBus":{"ready":true}}',
+            '{"status":"ready","executionMode":"operator-workflow","persistence":{"backend":"sqlserver","durable":true},"eventBus":{"ready":true}}',
         ),
         f"https://{runbook.HOST}/auth/status": (200, "application/json", "{}"),
         f"https://{runbook.HOST}/api/v1/letters-of-credit": (

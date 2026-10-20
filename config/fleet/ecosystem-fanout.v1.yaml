@@ -45,7 +45,7 @@ trunks:
     transports: [https, grpc, servicebus]
   - id: master-control-planes
     class: control-plane
-    targets: [benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
+    targets: [omegaprime, benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
     transports: [mcp, servicebus, signalr]
   - id: orchestrators
     class: orchestration
@@ -103,7 +103,7 @@ trunks:
     transports: [https, signalr, graph]
   - id: global-audit
     class: evidence
-    targets: [apex-elite, omegafinal, scribe, korechain, applicationinsights]
+    targets: [omegaprime, apex-elite, omegafinal, koreaudit, scribe, korechain, applicationinsights]
     transports: [servicebus, eventhub, graph]
 sovereignProfiles:
   - master-quantum-apex-elite-sovereign
@@ -128,6 +128,7 @@ sovereignProfiles:
   - celestial
   - transcendental
   - infinity-prime
+  - omegaprime
 fanout:
   stages:
     - discover
@@ -135,13 +136,14 @@ fanout:
     - correlate
     - publish-shadow-event
     - monitor-acknowledgement
-  controlPlanes: [benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
+  controlPlanes: [omegaprime, benjii-prime, control-plane, pnr, gbcc, kors, sentinel, watchdog]
   topics:
     domain: sentinel-events
     graph: korenet-graph-events
     compliance: korenet-compliance-errors
     infrastructure: korenet-infrastructure-errors
-  monitoring: [watchdog, autoheal, applicationinsights, prometheus, grafana]
+    globalAudit: korenet-global-audit-events
+  monitoring: [omegaprime, watchdog, autoheal, applicationinsights, prometheus, grafana]
   activation:
     configured: true
     runtimeStateChange: false

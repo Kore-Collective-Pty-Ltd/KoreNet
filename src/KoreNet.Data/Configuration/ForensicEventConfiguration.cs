@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for ForensicEventEntity.
     /// </summary>
-    public class ForensicEventConfiguration(bool isSqlServer) : IEntityTypeConfiguration<ForensicEventEntity>
+    public class ForensicEventConfiguration() : IEntityTypeConfiguration<ForensicEventEntity>
     {
         public void Configure(EntityTypeBuilder<ForensicEventEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.EventId)
                 .IsUnique();
@@ -45,10 +45,10 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("INFO");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.Property(e => e.EventTimestamp)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.HasOne(e => e.GenesisAnchor)
                 .WithMany()

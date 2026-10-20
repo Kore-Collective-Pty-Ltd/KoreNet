@@ -1,4 +1,4 @@
-"""Fleet agent registry — durable when Postgres is configured, in-memory otherwise.
+"""Fleet agent registry — durable when SQL Server is configured, in-memory otherwise.
 
 Backs foundation capability #1: KoreNet Prime is the orchestration brain and must
 know which agents exist, what they can do, and their authority tier (0/1 =
@@ -19,7 +19,7 @@ class AgentRegistry:
         self._mem: Dict[str, Dict[str, Any]] = {}
         self._pg = db.is_configured()
         if self._pg:
-            # Fail-open: degrade to in-memory if Postgres is unreachable rather
+            # Fail-open: degrade to in-memory if SQL Server is unreachable rather
             # than crash-looping the service.
             try:
                 db.get_pool()  # eager schema init
@@ -32,19 +32,30 @@ class AgentRegistry:
             import json
 
             pool = db.get_pool()
+            capabilities_json = json.dumps(capabilities)
             with pool.connection() as conn:
                 conn.execute(
                     """
-                    INSERT INTO korenet_prime_agents
+                    MERGE dbo.korenet_prime_agents WITH (HOLDLOCK) AS t
+                    USING (SELECT ? AS agent_id) AS s
+                        ON t.agent_id = s.agent_id
+                    WHEN MATCHED THEN UPDATE SET
+                        display_name = ?, capabilities = ?, tier = ?,
+                        updated_at = SYSUTCDATETIME()
+                    WHEN NOT MATCHED THEN INSERT
                         (agent_id, display_name, capabilities, tier, updated_at)
-                    VALUES (%s, %s, %s, %s, now())
-                    ON CONFLICT (agent_id) DO UPDATE SET
-                        display_name = EXCLUDED.display_name,
-                        capabilities = EXCLUDED.capabilities,
-                        tier = EXCLUDED.tier,
-                        updated_at = now()
+                        VALUES (?, ?, ?, ?, SYSUTCDATETIME());
                     """,
-                    (agent_id, display_name, json.dumps(capabilities), tier),
+                    (
+                        agent_id,
+                        display_name,
+                        capabilities_json,
+                        tier,
+                        agent_id,
+                        display_name,
+                        capabilities_json,
+                        tier,
+                    ),
                 )
             return
         with self._lock:
@@ -62,7 +73,7 @@ class AgentRegistry:
                 row = conn.execute(
                     """
                     SELECT agent_id, display_name, capabilities, tier
-                    FROM korenet_prime_agents WHERE agent_id = %s
+                    FROM dbo.korenet_prime_agents WHERE agent_id = ?
                     """,
                     (agent_id,),
                 ).fetchone()
@@ -84,7 +95,7 @@ class AgentRegistry:
                 rows = conn.execute(
                     """
                     SELECT agent_id, display_name, capabilities, tier
-                    FROM korenet_prime_agents ORDER BY agent_id
+                    FROM dbo.korenet_prime_agents ORDER BY agent_id
                     """
                 ).fetchall()
             return [
@@ -104,11 +115,11 @@ class AgentRegistry:
             pool = db.get_pool()
             with pool.connection() as conn:
                 row = conn.execute(
-                    "SELECT count(*) FROM korenet_prime_agents"
+                    "SELECT count(*) FROM dbo.korenet_prime_agents"
                 ).fetchone()
             return int(row[0])
         with self._lock:
             return len(self._mem)
 
     def backend(self) -> str:
-        return "PostgresBackend" if self._pg else "InMemoryBackend"
+        return "SqlServerBackend" if self._pg else "InMemoryBackend"
