@@ -355,7 +355,11 @@ function createMcpServer(): McpServer {
     async ({ intentId, status, subject, correlationId }: { intentId: string; status: string; subject: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return iTool('intent_resolve', corrId, async () => {
-        const res = await withTxn((c) => c.query(`UPDATE ${INTENTS} SET status = $2, resolved_at = SYSUTCDATETIME() OUTPUT INSERTED.intent_id, INSERTED.status, INSERTED.resolved_at WHERE intent_id = $1 AND status = 'open'`, [intentId, status]));
+        const res = await withTxn(async (c) => {
+          const u = await c.query(`UPDATE ${INTENTS} SET status = $2, resolved_at = SYSUTCDATETIME() WHERE intent_id = $1 AND status = 'open'`, [intentId, status]);
+          if (u.rowCount === 0) return u;
+          return c.query(`SELECT intent_id, status, resolved_at FROM ${INTENTS} WHERE intent_id = $1`, [intentId]);
+        });
         if (res.rowCount === 0) throw new Error(`Intent ${intentId} not found or not open`);
         await publishIntentEvent({ eventType: 'INTENT_RESOLVED', correlationId: corrId, subject, detail: { intentId, status } });
         return { correlationId: corrId, intent: res.rows[0] };

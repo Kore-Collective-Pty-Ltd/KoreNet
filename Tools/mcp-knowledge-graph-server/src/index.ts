@@ -241,15 +241,17 @@ function createMcpServer(): McpServer {
     async ({ kind, label, properties, agentId, correlationId }: { kind: string; label: string; properties: Record<string, unknown>; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_upsertNode', corrId, async () => {
-        const res = await withTxn((c) => c.query(
-          `MERGE INTO ${NODES} AS t
-           USING (SELECT $1 AS kind, $2 AS label, $3 AS properties, $4 AS agent_id) AS s
-           ON (t.kind = s.kind AND t.label = s.label)
-           WHEN MATCHED THEN UPDATE SET properties = s.properties, status = 'active', updated_at = SYSUTCDATETIME()
-           WHEN NOT MATCHED THEN INSERT (kind, label, properties, agent_id) VALUES (s.kind, s.label, s.properties, s.agent_id)
-           OUTPUT INSERTED.node_id, INSERTED.kind, INSERTED.label, INSERTED.properties, INSERTED.status, INSERTED.created_at, INSERTED.updated_at;`,
-          [kind, label, JSON.stringify(properties), agentId]
-        ));
+        const res = await withTxn(async (c) => {
+          await c.query(
+            `MERGE INTO ${NODES} AS t
+             USING (SELECT $1 AS kind, $2 AS label, $3 AS properties, $4 AS agent_id) AS s
+             ON (t.kind = s.kind AND t.label = s.label)
+             WHEN MATCHED THEN UPDATE SET properties = s.properties, status = 'active', updated_at = SYSUTCDATETIME()
+             WHEN NOT MATCHED THEN INSERT (kind, label, properties, agent_id) VALUES (s.kind, s.label, s.properties, s.agent_id);`,
+            [kind, label, JSON.stringify(properties), agentId]
+          );
+          return c.query(`SELECT node_id, kind, label, properties, status, created_at, updated_at FROM ${NODES} WHERE kind = $1 AND label = $2`, [kind, label]);
+        });
         await publishKgEvent({ eventType: 'KG_NODE_UPSERTED', correlationId: corrId, agentId, detail: { kind, label } });
         return { correlationId: corrId, node: res.rows[0] };
       }, { kind, label });
@@ -410,7 +412,11 @@ function createMcpServer(): McpServer {
     async ({ nodeId, agentId, correlationId }: { nodeId: string; agentId: string; correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return kTool('kg_archiveNode', corrId, async () => {
-        const res = await withTxn((c) => c.query(`UPDATE ${NODES} SET status = 'archived' OUTPUT INSERTED.node_id, INSERTED.status WHERE node_id = $1 AND status = 'active'`, [nodeId]));
+        const res = await withTxn(async (c) => {
+          const u = await c.query(`UPDATE ${NODES} SET status = 'archived' WHERE node_id = $1 AND status = 'active'`, [nodeId]);
+          if (u.rowCount === 0) return u;
+          return c.query(`SELECT node_id, status FROM ${NODES} WHERE node_id = $1`, [nodeId]);
+        });
         if (res.rowCount === 0) throw new Error(`Node ${nodeId} not found or already archived`);
         await publishKgEvent({ eventType: 'KG_NODE_ARCHIVED', correlationId: corrId, agentId, detail: { nodeId } });
         return { correlationId: corrId, node: res.rows[0] };
