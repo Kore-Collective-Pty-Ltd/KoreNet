@@ -2,6 +2,47 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## Shared ingress atomic-publication rollout
+
+`RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001` is wired into both registration surfaces,
+the asynchronous dispatcher and canonical build inputs. It is disabled unless
+`RUNBOOK_ENABLE_INGRESS_NGINX_ATOMIC_ROLLOUT` is the literal `true`; the Python
+adapter repeats that check. Source wiring is not live registration, approval,
+an RBAC grant or proof that a generated NGINX configuration loaded successfully.
+
+Before enabling, review the shared-ingress blast radius, current deployment
+UID/generation, immutable target and rollback digest, every owned Ready pod,
+and existing permissions for deployments, ReplicaSets, pods, pod logs and the
+read-only health proxy. Missing permissions require owner review; do not expand
+RBAC as an incidental rollout step. Keep the descriptor disabled in candidate
+images until that review is complete. Promotion and callback repair are separate
+runbooks and require separate signed final payloads.
+
+For a reviewed live baseline, `runtime/prepareIngressAtomicRegistration.cjs`
+extracts only the new descriptor import, the two descriptor references and the
+new asynchronous dispatch branch from compiled repository source. It requires
+the exact live controller hash and verifies that removing those insertions
+recovers every original byte. This allows a disabled-registration candidate
+without replacing unrelated production dispatchers with a full local rebuild.
+It does not enable the adapter or add permissions. Unknown baselines fail closed.
+
+## SQL-only production and CRM OAuth release
+
+The canonical and merged images exclude PostgreSQL Node and Python drivers.
+The manifest and lockfile must agree, and Python SQL-driver verification runs
+after the native ODBC libraries are installed. Legacy-source readers require
+separately reviewed isolated tooling; removing drivers does not migrate scripts.
+
+CRM migration 005 is packaged with the executor and advertised in both catalogs
+as optional `migration005Sha256`. It runs only with explicit
+`executionIntentObject.includeOauthEphemera=true` and the exact packaged hash.
+Existing requests retain migrations 002 and 004 only. No build applies SQL or
+authorizes a rollout, and rollback preserves the additive OAuth table and records.
+
+The PowerShell stager requires a new context directory and never deletes
+existing or other builds. It copies only Dockerfile-required historical evidence
+files and the reviewed signoff directory rather than the full archive.
+
 ## Merged live/repository candidate
 
 `Dockerfile.merged` builds a candidate from the exact live image digest and the
@@ -101,6 +142,14 @@ runbooks_getAuthorityProvenance({
 ```
 
 `runbooks_getAuthorityProvenance` is read-only. It returns bounded accepted-approval records with integrity status and cannot approve or execute a runbook. Records contain irreversible nonce/parameter/envelope hashes, not the raw nonce or parameter payload.
+
+Correlation, runbook and authority filters are escaped with the Azure Tables SDK
+and applied server-side before the 1,000-record scan bound. The response limit
+does not stop scanning early: records are sorted newest-first after scanning.
+`scanComplete=false` (and `absenceIsNotEvidence=true`) means the query is not
+exhaustive; zero matches cannot authorize a replay. Store read failures propagate
+to the caller rather than being reported as empty results. Deploying this query
+repair still requires the existing governed rollout and signed approval.
 
 ## Audit Events
 

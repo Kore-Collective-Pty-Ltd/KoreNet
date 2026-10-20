@@ -28,10 +28,14 @@ class EventValidationError(ValueError):
     pass
 
 
-def build_envelope(event_type: str, correlation_id: str, source: str,
-                   payload: Optional[Dict[str, Any]] = None,
-                   severity: str = "LOW",
-                   causation_id: Optional[str] = None) -> Dict[str, Any]:
+def build_envelope(
+    event_type: str,
+    correlation_id: str,
+    source: str,
+    payload: Optional[Dict[str, Any]] = None,
+    severity: str = "LOW",
+    causation_id: Optional[str] = None,
+) -> Dict[str, Any]:
     if not event_type or not isinstance(event_type, str):
         raise EventValidationError("eventType is required")
     if not correlation_id:
@@ -55,8 +59,9 @@ def build_envelope(event_type: str, correlation_id: str, source: str,
 class EventPublisher:
     """Multi-sink publisher: stdout always; Service Bus when configured."""
 
-    def __init__(self, service: str, version: str,
-                 logger: Optional[logging.Logger] = None) -> None:
+    def __init__(
+        self, service: str, version: str, logger: Optional[logging.Logger] = None
+    ) -> None:
         self._service = service
         self._version = version
         self._log = logger or logging.getLogger(service)
@@ -75,21 +80,33 @@ class EventPublisher:
                 )
                 self._sb_sender = self._sb_client.get_topic_sender(topic)
             except Exception as exc:  # fail open to stdout-only, but say so
-                self._log.error(json.dumps({
-                    "korenet_event": {
-                        "eventType": "omegaprime.eventbus.unavailable",
-                        "reason": str(exc),
-                    },
-                    "service": service,
-                }))
+                self._log.error(
+                    json.dumps(
+                        {
+                            "korenet_event": {
+                                "eventType": "omegaprime.eventbus.unavailable",
+                                "reason": str(exc),
+                            },
+                            "service": service,
+                        }
+                    )
+                )
 
-    def emit(self, event_type: str, correlation_id: str,
-             payload: Optional[Dict[str, Any]] = None,
-             severity: str = "LOW",
-             causation_id: Optional[str] = None) -> Dict[str, Any]:
+    def emit(
+        self,
+        event_type: str,
+        correlation_id: str,
+        payload: Optional[Dict[str, Any]] = None,
+        severity: str = "LOW",
+        causation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         envelope = build_envelope(
-            event_type, correlation_id, f"{self._service}:{self._version}",
-            payload, severity, causation_id,
+            event_type,
+            correlation_id,
+            f"{self._service}:{self._version}",
+            payload,
+            severity,
+            causation_id,
         )
         line = json.dumps({"korenet_event": envelope, "service": self._service})
         print(line, file=sys.stdout, flush=True)
@@ -97,21 +114,27 @@ class EventPublisher:
             try:
                 from azure.servicebus import ServiceBusMessage
 
-                self._sb_sender.send_messages(ServiceBusMessage(
-                    json.dumps(envelope),
-                    message_id=envelope["correlationId"],
-                    correlation_id=envelope["correlationId"],
-                    subject=envelope["eventType"],
-                ))
+                self._sb_sender.send_messages(
+                    ServiceBusMessage(
+                        json.dumps(envelope),
+                        message_id=envelope["correlationId"],
+                        correlation_id=envelope["correlationId"],
+                        subject=envelope["eventType"],
+                    )
+                )
             except Exception as exc:
-                self._log.error(json.dumps({
-                    "korenet_event": {
-                        "eventType": "omegaprime.eventbus.send_failed",
-                        "correlationId": correlation_id,
-                        "reason": str(exc),
-                    },
-                    "service": self._service,
-                }))
+                self._log.error(
+                    json.dumps(
+                        {
+                            "korenet_event": {
+                                "eventType": "omegaprime.eventbus.send_failed",
+                                "correlationId": correlation_id,
+                                "reason": str(exc),
+                            },
+                            "service": self._service,
+                        }
+                    )
+                )
         return envelope
 
     def close(self) -> None:
