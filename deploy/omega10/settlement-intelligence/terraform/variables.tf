@@ -33,10 +33,6 @@ variable "keyvault_name" {
   description = "Existing Key Vault holding SIE secrets."
 }
 
-variable "postgres_server_name" {
-  type        = string
-  description = "Existing PostgreSQL flexible server name."
-}
 
 variable "k8s_namespace" {
   type        = string

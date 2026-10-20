@@ -32,11 +32,11 @@ spec:
             - name: http
               containerPort: 8080
           env:
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
                   optional: true
             - name: PNR_PREFLIGHT_URL
               value: http://koreops-pnr.korenet.svc.cluster.local:8080

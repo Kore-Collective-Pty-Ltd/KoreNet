@@ -16,7 +16,7 @@ public sealed class BankservDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        var jsonColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
+        var jsonColumnType = "nvarchar(max)";
 
         base.OnModelCreating(modelBuilder);
 

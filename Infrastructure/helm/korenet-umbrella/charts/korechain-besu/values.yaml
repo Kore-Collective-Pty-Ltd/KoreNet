@@ -31,26 +31,30 @@ chain:
   clique:
     period: 5        # block time seconds
     epoch: 30000
+    createEmptyBlocks: true
   # Hard-fork schedule for Clique PoA chain.
   # shanghaiTime/cancunTime set to far-future to avoid activating withdrawal validation
   # (EIP-4895) which Clique does not implement in mined blocks.
   hardforks:
     shanghaiTime: 9999999999
     cancunTime: 9999999999
-  gasLimit: "0x1C9C380"   # 30,000,000
+  gasLimit: "0x1C9C380"
   difficulty: "0x1"
-  # Clique signer address(es) baked into the GENESIS extraData. This must remain the
-  # original genesis signer: changing it changes the genesis hash and the node can no
-  # longer load the existing chain. It is NOT the current validator.
+  timestamp: "0x0"
+  zeroBaseFee: false
+  # SEALED genesis for THIS chain (korenet/korechain-besu, PVC data-korechain-besu-0).
+  # Any change to timestamp/gasLimit/extraData/alloc/nonce rewrites genesis block 0
+  # and Besu refuses to start against the persisted chaindata.
   #
-  # The live validator set is held in chain state and rotated via clique_propose.
-  # As of 2026-09-06 the sole validator is 0xc031848fA5e72360b31eBbFD817a87C86409816A
-  # (KoreSafe-held, koreconfigsa/KORECHAIN-SIGNER-KEY). Query clique_getSigners for truth.
+  # Recovered from the live ConfigMap's kubectl last-applied annotation captured
+  # 2026-10-02 (docs/omegafinal/evidence/orphan-korechain-besu-genesis.before.json).
+  # NOTE: the previous revision (timestamp 0x6ab6fc85 / three signers) had copied
+  # the korechain-mainnet genesis - a different chain - which crash-looped this node.
   signerAddresses:
     - "f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
-  # Genesis allocations (wei). Both signer and deployer funded for Clique operation.
+  # Genesis allocations (wei) - verbatim from the sealed genesis.
   alloc:
-    f39fd6e51aad88f6f4ce6ab8827279cfffb92266:
+    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266":
       balance: "0x21e19e0c9bab2400000"
 
 # RPC + P2P ----------------------------------------------------------------------------

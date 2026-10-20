@@ -98,7 +98,7 @@ resources:
       cpu: "2"
       memory: "4Gi"
 
-  postgresql:
+  azureSql:
     requests:
       cpu: "500m"
       memory: "1Gi"

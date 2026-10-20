@@ -119,7 +119,7 @@ omniversal_bridge:
     
   state:
     redis_url: rediss://korenet-redis.redis.cache.windows.net:6380
-    postgres_url: postgresql://${DB_USERNAME}:${DB_PASSWORD}@korenetprog.postgres.database.azure.com:5432/omniversal_bridge?sslmode=require
+    postgres_url: Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False
     checkpoint_interval_seconds: 60
     
   monitoring:

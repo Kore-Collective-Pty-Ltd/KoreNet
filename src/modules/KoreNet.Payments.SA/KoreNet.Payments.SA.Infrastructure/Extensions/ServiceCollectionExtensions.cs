@@ -25,27 +25,19 @@ public static class ServiceCollectionExtensions
         services.AddScoped<DomainEventInterceptor>();
 
         var connectionString = configuration.GetConnectionString("PaymentsSA")
-            ?? configuration.GetConnectionString("Postgres")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING");
 
         services.AddDbContext<PaymentsSADbContext>((sp, options) =>
         {
-            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "payments_sa");
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-                npgsqlOptions.CommandTimeout(30);
-            }, sqlserver: npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "payments_sa");
-                npgsqlOptions.EnableRetryOnFailure(
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "payments_sa");
+                sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
                     errorNumbersToAdd: null);
-                npgsqlOptions.CommandTimeout(30);
+                sqlOptions.CommandTimeout(30);
             });
 
             var auditInterceptor = sp.GetRequiredService<AuditInterceptor>();

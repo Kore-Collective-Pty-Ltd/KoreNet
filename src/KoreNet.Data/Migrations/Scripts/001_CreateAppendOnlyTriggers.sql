@@ -1,3 +1,5 @@
+-- RETIRED (PostgreSQL retirement): superseded by infra/sql/003_create_triggers.sql
+-- (Azure SQL / T-SQL append-only enforcement). KoreNetProd is authoritative; provenance only - do not run.
 BEGIN;
 
 -- Fail before altering enforcement if the owning EF migrations have not run.

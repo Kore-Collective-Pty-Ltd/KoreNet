@@ -304,8 +304,8 @@ state:
     db: 3
     
   postgresql:
-    host: "korenetprog.postgres.database.azure.com"
-    port: 5432
+    host: "korenet-sql-san-prod.database.windows.net"
+    port: 1433
     database: "vale_liquidity"
     
 monitoring:

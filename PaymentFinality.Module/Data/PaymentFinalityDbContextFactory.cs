@@ -20,12 +20,9 @@ namespace PaymentFinality.Module.Data
             var connectionString = Environment.GetEnvironmentVariable("PAYMENT_FINALITY_DB_CONNECTION")
                 ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
             
-            optionsBuilder.UseKoreDb(connectionString, npgsql: npgsqlOptions =>
+            optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
-            }, sqlserver: npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "finality");
             });
 
             return new PaymentFinalityDbContext(optionsBuilder.Options);

@@ -7,9 +7,9 @@ the queue survives restarts and is visible across replicas.
 
 * :class:`InMemoryQueueStore` — dict + monotonic counter + ``RLock``; the
   behaviour the engine had inline. Default for dev / test / single-replica.
-* :class:`PostgresQueueStore` — a shared table; ``seq`` comes from a Postgres
-  sequence so FIFO priority ordering is globally consistent, and ``lock()`` takes
-  a ``SELECT … FOR UPDATE`` row lock for the release read-modify-write.
+* :class:`SqlQueueStore` — a shared Azure SQL table; ``seq`` comes from a SQL
+  ``SEQUENCE`` so FIFO priority ordering is globally consistent, and ``lock()``
+  takes an ``UPDLOCK, HOLDLOCK`` row lock for the release read-modify-write.
 
 MONEY SAFETY is already guaranteed by the instruction store's row-locked
 transitions (a racing release fails closed in ``ClearingControlOrchestrator``);
@@ -34,36 +34,38 @@ if TYPE_CHECKING:
 logger = logging.getLogger("KoreNet.TreasuryClearing.QueueStore")
 
 _SCHEMA = """
-CREATE SEQUENCE IF NOT EXISTS treasury_settlement_queue_seq;
-CREATE TABLE IF NOT EXISTS treasury_settlement_queue (
-    clearing_id  TEXT PRIMARY KEY,
+IF NOT EXISTS (SELECT 1 FROM sys.sequences WHERE name = N'treasury_settlement_queue_seq')
+    CREATE SEQUENCE treasury_settlement_queue_seq AS BIGINT START WITH 1;
+IF OBJECT_ID(N'treasury_settlement_queue', N'U') IS NULL
+CREATE TABLE treasury_settlement_queue (
+    clearing_id  NVARCHAR(450) NOT NULL PRIMARY KEY,
     seq          BIGINT NOT NULL,
-    status       TEXT NOT NULL,
-    doc          JSONB NOT NULL,
-    enqueued_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    status       NVARCHAR(64) NOT NULL,
+    doc          NVARCHAR(MAX) NOT NULL,
+    enqueued_at  DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME(),
+    updated_at   DATETIME2 NOT NULL DEFAULT SYSUTCDATETIME()
 );
-CREATE INDEX IF NOT EXISTS idx_tc_queue_status ON treasury_settlement_queue(status);
-CREATE INDEX IF NOT EXISTS idx_tc_queue_seq ON treasury_settlement_queue(seq);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_queue_status' AND object_id = OBJECT_ID(N'treasury_settlement_queue'))
+    CREATE INDEX idx_tc_queue_status ON treasury_settlement_queue(status);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = N'idx_tc_queue_seq' AND object_id = OBJECT_ID(N'treasury_settlement_queue'))
+    CREATE INDEX idx_tc_queue_seq ON treasury_settlement_queue(seq);
 """
 
 
-def _pg_connection_string() -> str:
-    for var in (
-        "KORENET_PG_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
-    ):
-        val = os.environ.get(var, "").strip()
-        if val and "${" not in val:
-            return val
+def _sql_connection_string() -> str:
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    val = resolve_sql_connection_string().strip()
+    if val and "${" not in val:
+        return val
     return ""
 
 
-def _psycopg2_available() -> bool:
+def _pyodbc_available() -> bool:
     try:
-        import psycopg2  # noqa: F401
+        import pyodbc  # noqa: F401
 
         return True
     except ImportError:
@@ -121,26 +123,30 @@ class InMemoryQueueStore:
         pass
 
 
-class PostgresQueueStore:
-    """Postgres-backed, multi-replica-safe settlement-queue store."""
+class SqlQueueStore:
+    """Azure SQL-backed, multi-replica-safe settlement-queue store."""
 
     def __init__(self, connection_string: Optional[str] = None, *, minconn: int = 1, maxconn: int = 8) -> None:
-        import psycopg2  # imported here so the module imports without psycopg2
-        from psycopg2 import pool as pg_pool
-
-        self._connection_string = connection_string or _pg_connection_string()
+        # minconn/maxconn kept for signature compatibility — connection reuse is
+        # handled by the ODBC driver's built-in connection pooling.
+        self._connection_string = connection_string or _sql_connection_string()
         if not self._connection_string:
-            raise QueueBackendUnavailable("no PostgreSQL connection string configured")
+            raise QueueBackendUnavailable("no SQL connection string configured")
         self._guard = threading.RLock()
-        self._pool = pg_pool.ThreadedConnectionPool(minconn, maxconn, dsn=self._connection_string)
-        self._psycopg2 = psycopg2
         self._ensure_schema()
 
     def _get_conn(self):
-        return self._pool.getconn()
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
+
+        return pyodbc_connect(self._connection_string)
 
     def _put_conn(self, conn) -> None:
-        self._pool.putconn(conn)
+        try:
+            conn.close()
+        except Exception:  # noqa: BLE001 - returning to the ODBC pool is best-effort
+            pass
 
     def _ensure_schema(self) -> None:
         conn = self._get_conn()
@@ -148,6 +154,9 @@ class PostgresQueueStore:
             with conn.cursor() as cur:
                 cur.execute(_SCHEMA)
             conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
         finally:
             self._put_conn(conn)
 
@@ -157,22 +166,38 @@ class PostgresQueueStore:
 
         return QueueEntry.from_dict(doc)
 
+    @staticmethod
+    def _doc(raw) -> dict:
+        return raw if isinstance(raw, dict) else json.loads(raw)
+
     def add(self, entry: "QueueEntry") -> "QueueEntry":
         conn = self._get_conn()
         try:
             with conn.cursor() as cur:
-                cur.execute("SELECT nextval('treasury_settlement_queue_seq')")
+                cur.execute("SELECT NEXT VALUE FOR treasury_settlement_queue_seq")
                 (seq,) = cur.fetchone()
                 entry.seq = int(seq)
                 cur.execute(
                     """
-                    INSERT INTO treasury_settlement_queue (clearing_id, seq, status, doc)
-                    VALUES (%s, %s, %s, %s)
-                    ON CONFLICT (clearing_id) DO UPDATE
-                      SET seq=EXCLUDED.seq, status=EXCLUDED.status,
-                          doc=EXCLUDED.doc, updated_at=NOW()
+                    MERGE treasury_settlement_queue WITH (HOLDLOCK) AS target
+                    USING (SELECT ? AS clearing_id) AS source
+                       ON target.clearing_id = source.clearing_id
+                    WHEN MATCHED THEN UPDATE
+                        SET seq=?, status=?, doc=?, updated_at=SYSUTCDATETIME()
+                    WHEN NOT MATCHED THEN INSERT
+                        (clearing_id, seq, status, doc)
+                        VALUES (?, ?, ?, ?);
                     """,
-                    (entry.clearing_id, entry.seq, entry.status.value, json.dumps(entry.to_dict())),
+                    (
+                        entry.clearing_id,
+                        entry.seq,
+                        entry.status.value,
+                        json.dumps(entry.to_dict()),
+                        entry.clearing_id,
+                        entry.seq,
+                        entry.status.value,
+                        json.dumps(entry.to_dict()),
+                    ),
                 )
             conn.commit()
         except Exception:
@@ -187,7 +212,7 @@ class PostgresQueueStore:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT doc FROM treasury_settlement_queue WHERE clearing_id=%s",
+                    "SELECT doc FROM treasury_settlement_queue WHERE clearing_id=?",
                     (clearing_id,),
                 )
                 row = cur.fetchone()
@@ -195,8 +220,7 @@ class PostgresQueueStore:
             self._put_conn(conn)
         if row is None:
             return None
-        doc = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-        return self._hydrate(doc)
+        return self._hydrate(self._doc(row[0]))
 
     def save(self, entry: "QueueEntry") -> None:
         conn = self._get_conn()
@@ -205,8 +229,8 @@ class PostgresQueueStore:
                 cur.execute(
                     """
                     UPDATE treasury_settlement_queue
-                    SET status=%s, doc=%s, updated_at=NOW()
-                    WHERE clearing_id=%s
+                    SET status=?, doc=?, updated_at=SYSUTCDATETIME()
+                    WHERE clearing_id=?
                     """,
                     (entry.status.value, json.dumps(entry.to_dict()), entry.clearing_id),
                 )
@@ -225,11 +249,7 @@ class PostgresQueueStore:
                 rows = cur.fetchall()
         finally:
             self._put_conn(conn)
-        out: "List[QueueEntry]" = []
-        for (raw,) in rows:
-            doc = raw if isinstance(raw, dict) else json.loads(raw)
-            out.append(self._hydrate(doc))
-        return out
+        return [self._hydrate(self._doc(raw)) for (raw,) in rows]
 
     @contextmanager
     def lock(self, clearing_id: str) -> "Iterator[Optional[QueueEntry]]":
@@ -238,21 +258,20 @@ class PostgresQueueStore:
         try:
             with conn.cursor() as cur:
                 cur.execute(
-                    "SELECT doc FROM treasury_settlement_queue WHERE clearing_id=%s FOR UPDATE",
+                    "SELECT doc FROM treasury_settlement_queue WITH (UPDLOCK, HOLDLOCK) WHERE clearing_id=?",
                     (clearing_id,),
                 )
                 row = cur.fetchone()
                 entry = None
                 if row is not None:
-                    doc = row[0] if isinstance(row[0], dict) else json.loads(row[0])
-                    entry = self._hydrate(doc)
+                    entry = self._hydrate(self._doc(row[0]))
                 yield entry
                 if entry is not None:
                     cur.execute(
                         """
                         UPDATE treasury_settlement_queue
-                        SET status=%s, doc=%s, updated_at=NOW()
-                        WHERE clearing_id=%s
+                        SET status=?, doc=?, updated_at=SYSUTCDATETIME()
+                        WHERE clearing_id=?
                         """,
                         (entry.status.value, json.dumps(entry.to_dict()), clearing_id),
                     )
@@ -265,37 +284,40 @@ class PostgresQueueStore:
 
     def close(self) -> None:
         with self._guard:
-            if self._pool is not None:
-                self._pool.closeall()
+            pass  # per-operation connections; nothing pooled to close
+
+
+# Backwards-compatible alias (PostgreSQL-era public name).
+PostgresQueueStore = SqlQueueStore
 
 
 def build_queue_store():
     """Return the appropriate settlement-queue store for the environment.
 
-    PostgreSQL when a connection string is configured AND psycopg2 is available;
+    Azure SQL when a connection string is configured AND pyodbc is available;
     in-memory otherwise. In production the in-memory fallback is refused unless
     ``KORENET_DEV_VOLATILE=1`` (fail closed — mirrors the ledger / instruction stores).
     """
     override = os.environ.get("KORENET_TREASURY_QUEUE_BACKEND", "").strip().lower()
-    conn = _pg_connection_string()
+    conn = _sql_connection_string()
 
     if override == "memory":
         return InMemoryQueueStore()
-    if override == "postgres" or (conn and _psycopg2_available()):
+    if override in ("postgres", "mssql", "sql", "sqlserver") or (conn and _pyodbc_available()):
         try:
-            return PostgresQueueStore(conn)
+            return SqlQueueStore(conn)
         except Exception as exc:  # fail closed in production
-            logger.error("Postgres queue store init failed: %s", exc)
+            logger.error("SQL queue store init failed: %s", exc)
             if _is_production() and not _volatile_allowed():
                 raise QueueBackendUnavailable(
-                    f"Postgres queue store required in production but unavailable: {exc}"
+                    f"SQL queue store required in production but unavailable: {exc}"
                 ) from exc
             logger.warning("falling back to in-memory queue store (non-production)")
             return InMemoryQueueStore()
 
     if _is_production() and not _volatile_allowed():
         raise QueueBackendUnavailable(
-            "durable Postgres queue store required in production "
-            "(set KORENET_PG_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
+            "durable SQL queue store required in production "
+            "(set KORENET_SQL_CONNECTION_STRING) or KORENET_DEV_VOLATILE=1 for dev"
         )
     return InMemoryQueueStore()

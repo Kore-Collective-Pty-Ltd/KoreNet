@@ -7,11 +7,11 @@ WORKDIR /src
 # Build props govern language version and warning policy for every project below.
 COPY ["Directory.Build.props", "Directory.Packages.props", "Directory.Build.targets", "global.json", "./"]
 # Shared dependencies. KoreNet.Common sits at the repository root, outside src/, and is a
-# transitive ProjectReference of KoreNet.Persistence.Postgres — restore fails without it.
+# transitive ProjectReference of KoreNet.Persistence.SqlServer — restore fails without it.
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["src/KoreNet.Shared.Contracts/KoreNet.Shared.Contracts.csproj", "src/KoreNet.Shared.Contracts/"]
 COPY ["src/KoreNet.Config/KoreNet.Config.csproj", "src/KoreNet.Config/"]
-COPY ["src/KoreNet.Persistence.Postgres/KoreNet.Persistence.Postgres.csproj", "src/KoreNet.Persistence.Postgres/"]
+COPY ["src/KoreNet.Persistence.SqlServer/KoreNet.Persistence.SqlServer.csproj", "src/KoreNet.Persistence.SqlServer/"]
 COPY ["src/KoreNet.Ops.Domain/KoreNet.Ops.Domain.csproj", "src/KoreNet.Ops.Domain/"]
 # Genesis module projects
 COPY ["src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/KoreNet.PreGenesisReadiness.Core.csproj", "src/modules/KoreNet.PreGenesisReadiness/KoreNet.PreGenesisReadiness.Core/"]

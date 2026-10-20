@@ -49,7 +49,7 @@ namespace KoreNet.API.Models.OpenBanking
 
         public DateTime? ExpiresAt { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? AdditionalData { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -102,7 +102,7 @@ namespace KoreNet.API.Models.OpenBanking
 
         public DateTime? LastRefreshedAt { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? SnapshotData { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
