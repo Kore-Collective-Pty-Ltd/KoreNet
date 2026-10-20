@@ -1813,6 +1813,9 @@ def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) 
     settle = evidence.get("settlements", {}).get(f"CSRB-{alloc['id']}")
     vault_id, vault = _vault_for_alloc(alloc, pair, vaults)
     want = _numeric_amount(alloc)
+    att = (evidence.get("attestations") or {}).get(f"CSRB-{alloc['id']}")
+    child_atts = _child_legs(alloc["id"], evidence.get("attestations") or {})
+    child_legs = _child_legs(alloc["id"], evidence.get("settlements", {}))
 
     doc.start(
         "Vault funding & universal settlement record",
@@ -1864,7 +1867,14 @@ def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) 
         doc.text("Universal settlement record", 48, top + 8, 13, FOREST, "Arial-Bold")
         + 10
     )
-    if settle is None:
+    if settle is None and child_legs:
+        settle_lines = [
+            f"Disbursed via {len(child_legs)} split legs "
+            f"({' / '.join(k.replace('CSRB-', '') for k, _ in child_legs[:4])}"
+            + (" …" if len(child_legs) > 4 else "")
+            + ") - per-leg evidence on the attestation & valuation page.",
+        ]
+    elif settle is None:
         settle_lines = [
             "No universal-settlement initiation record exists for this allocation "
             "(koreId CSRB-"
@@ -1938,7 +1948,24 @@ def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) 
         "another bank, is a separate governed step and is never represented as "
         "complete by this document.",
     ]
-    if funded:
+    attested = att is not None and att.get("status") == "CONFIRMED"
+    settled = settle is not None and str(settle.get("status")) == "SETTLED"
+    legs_settled = bool(child_legs) and all(
+        str(s.get("status")) == "SETTLED" for _, s in child_legs
+    )
+    if funded and settled and attested:
+        liq_lines.append(
+            "Disbursement state: FULLY DISBURSED - the receiving fabric vault "
+            "holds a covering balance, Universal Settlement recorded the leg "
+            "SETTLED, and the sovereign posting attestation is CONFIRMED."
+        )
+    elif legs_settled:
+        liq_lines.append(
+            f"Disbursement state: FULLY DISBURSED VIA {len(child_legs)} SPLIT LEGS - "
+            "this allocation executes as sub-allocations; every child leg is "
+            "recorded SETTLED in Universal Settlement."
+        )
+    elif funded:
         liq_lines.append(
             "Funding state: VAULT FUNDED - the receiving fabric vault holds a ledger "
             "balance that covers this award in full."
@@ -1955,6 +1982,214 @@ def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) 
         )
     for line in liq_lines:
         top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- page 2: attestation + valuation -----------------------------------
+    _att_and_valuation_page(
+        doc,
+        alloc,
+        att,
+        child_atts,
+        child_legs,
+        evidence.get("fx") or {},
+        want,
+        vault,
+        footer,
+    )
+
+
+def _att_and_valuation_page(
+    doc: LetterBinder,
+    alloc: dict,
+    att: dict | None,
+    child_atts: list[tuple[str, dict]],
+    child_legs: list[tuple[str, dict]],
+    fx: dict,
+    want: int | None,
+    vault: dict | None,
+    footer: str,
+) -> None:
+    """Sovereign attestation + USD oracle valuation evidence page."""
+    doc.start(
+        "Sovereign attestation & USD valuation record",
+        category="Allocation evidence",
+        footer=footer,
+    )
+    top = 165
+
+    # --- sovereign attestation --------------------------------------------
+    top = (
+        doc.text("Sovereign attestation & demand", 48, top, 13, FOREST, "Arial-Bold")
+        + 10
+    )
+    if att is None and child_atts:
+        n_ok = sum(1 for _, a in child_atts if a.get("status") == "CONFIRMED")
+        att_lines = (
+            [
+                f"Attested via {len(child_atts)} split legs "
+                f"({n_ok}/{len(child_atts)} CONFIRMED sovereign attestations):",
+            ]
+            + [
+                f"  {k}: {a['status']} - {(a.get('statement') or '-')[:90]}"
+                for k, a in child_atts[:12]
+            ]
+            + (["  …"] if len(child_atts) > 12 else [])
+        )
+    elif att is None:
+        att_lines = [
+            "No posting-attestation record exists for this allocation in "
+            "ledger_finality.posting_attestations (attestation coverage gap).",
+        ]
+    else:
+        att_lines = [
+            f"Attestation id: {att['id']}",
+            f"Status: {att['status']}   |   Issuer: {att.get('issuerName') or '-'} "
+            f"({att.get('issuerType') or '-'})   |   Bank: {att.get('bankCode') or '-'}",
+            f"Responded at: {att.get('respondedAt') or '-'}   |   Within SLA: "
+            f"{'YES' if att.get('withinSla') else '-'}",
+            f"Record hash (SHA-256): {att.get('recordHash') or '-'}",
+            f"LICK signature: {(att.get('lickSignature') or '-')[:88]}",
+            f"Statement: {(att.get('statement') or '-')[:140]}",
+        ]
+    for line in att_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- USD valuation (oracle) --------------------------------------------
+    top = (
+        doc.text(
+            "USD valuation (fabric.fx_rates oracle)",
+            48,
+            top + 8,
+            13,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 10
+    )
+
+    def _usd(amount: float | None, currency: str) -> float | None:
+        if amount is None:
+            return None
+        c = str(currency or "").upper()
+        if c in ("USD", "USDT", "KUSDV2"):
+            return amount
+        direct = fx.get(f"{c}->USD")
+        if direct:
+            return amount * direct
+        inverse = fx.get(f"USD->{c}")
+        if inverse:
+            return amount / inverse
+        via = fx.get(f"{c}->EUR")
+        if via and fx.get("EUR->USD"):
+            return amount * via * fx["EUR->USD"]
+        return None
+
+    val_lines: list[str] = []
+    alloc_cur = _currency_bucket(str(alloc.get("currency", "")))
+    award_usd = _usd(float(want) if want is not None else None, alloc_cur)
+    if award_usd is not None:
+        val_lines.append(
+            f"Award USD equivalent: USD {award_usd:,.2f}   "
+            f"(oracle basis {alloc_cur}->USD)"
+        )
+    else:
+        val_lines.append(
+            f"Award USD equivalent: UNRESOLVED - no oracle rate bound for {alloc_cur}"
+        )
+    if child_legs:
+        legs_usd, legs_bad = 0.0, 0
+        for _, s in child_legs:
+            u = _usd(float(s["amount"]), str(s.get("currency") or ""))
+            if u is None:
+                legs_bad += 1
+            else:
+                legs_usd += u
+        val_lines.append(
+            f"Split-leg aggregate: USD {legs_usd:,.2f} across {len(child_legs)} "
+            f"settled legs ({legs_bad} legs without an oracle rate)"
+        )
+    if vault is not None:
+        vcur = str(vault.get("currency") or alloc_cur)
+        vault_usd = _usd(float(vault["balance"]), vcur)
+        if vault_usd is not None:
+            val_lines.append(
+                f"Receiving vault USD equivalent: USD {vault_usd:,.2f}   "
+                f"(vault balance {float(vault['balance']):,.2f} {vcur})"
+            )
+        else:
+            val_lines.append(
+                f"Receiving vault USD equivalent: UNRESOLVED - no oracle rate for {vcur}"
+            )
+    cur_raw = str(alloc.get("currency", ""))
+    if "KUSDv2" in cur_raw:
+        val_lines.append("Coin: KUSDv2 - USD-pegged stablecoin (1.00 USD per coin)")
+    elif "USDT" in cur_raw:
+        val_lines.append("Coin: USDT - USD-pegged stablecoin (1.00 USD per coin)")
+    val_lines.append(
+        "Oracle source: fabric.fx_rates (rates as stamped at evidence extraction)."
+    )
+    for line in val_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    if child_legs:
+        _split_legs_page(doc, alloc, child_legs, fx, footer)
+
+
+def _split_legs_page(
+    doc: LetterBinder,
+    alloc: dict,
+    child_legs: list[tuple[str, dict]],
+    fx: dict,
+    footer: str,
+) -> None:
+    """Dedicated page listing every split settlement leg for a parent."""
+    doc.start(
+        "Split-leg settlement detail",
+        category="Allocation evidence",
+        footer=footer,
+    )
+    top = 165
+    top = (
+        doc.text(
+            f"Split settlement legs for {alloc['id']}",
+            48,
+            top,
+            13,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 10
+    )
+
+    def _usd(amount, currency):
+        c = str(currency or "").upper()
+        if c in ("USD", "USDT", "KUSDV2"):
+            return amount
+        if fx.get(f"{c}->USD"):
+            return amount * fx[f"{c}->USD"]
+        if fx.get(f"USD->{c}"):
+            return amount / fx[f"USD->{c}"]
+        if fx.get(f"{c}->EUR") and fx.get("EUR->USD"):
+            return amount * fx[f"{c}->EUR"] * fx["EUR->USD"]
+        return None
+
+    for k, s in child_legs:
+        lu = _usd(float(s["amount"]), str(s.get("currency") or ""))
+        top = (
+            doc.text(
+                f"- {k.replace('CSRB-', '')}: {float(s['amount']):,.2f} "
+                f"{s['currency']} {s['status']}"
+                + (f" = USD {lu:,.2f}" if lu is not None else "")
+                + (
+                    f"  [{s.get('atomicSettlementId')}]"
+                    if s.get("atomicSettlementId")
+                    else ""
+                ),
+                60,
+                top,
+                11.5,
+            )
+            + 8
+        )
 
 
 def build_allocation_pack(register: dict, alloc: dict, evidence: dict) -> Path:
@@ -2057,34 +2292,63 @@ def build_allocation_pack(register: dict, alloc: dict, evidence: dict) -> Path:
     return path
 
 
+def _child_legs(alloc_id: str, records: dict) -> list[tuple[str, dict]]:
+    """Evidence rows whose key is a split child of this allocation."""
+    pref = f"CSRB-{alloc_id}-"
+    return sorted(
+        ((k, v) for k, v in records.items() if k.startswith(pref)),
+        key=lambda kv: kv[0],
+    )
+
+
+def _pack_state(alloc: dict, evidence: dict) -> str:
+    pair = PAIRINGS.get(alloc["id"])
+    vault_id, vault = _vault_for_alloc(alloc, pair, evidence.get("vaults", {}))
+    want = _numeric_amount(alloc)
+    if vault is not None and want is not None and float(vault["balance"]) >= want:
+        state = f"FUNDED ({vault_id})"
+    elif want is None:
+        state = "UNRESOLVED amount"
+    elif vault is None:
+        state = f"NOT EVIDENCED ({vault_id} has no ledger record)"
+    else:
+        state = f"UNDERFUNDED ({vault_id})"
+    settles = evidence.get("settlements", {})
+    settle = settles.get(f"CSRB-{alloc['id']}")
+    if settle is not None:
+        return f"{state} | settlement: {settle.get('status', 'NONE')}"
+    legs = _child_legs(alloc["id"], settles)
+    if legs:
+        n_ok = sum(1 for _, s in legs if s.get("status") == "SETTLED")
+        return f"{state} | settlement: {n_ok}/{len(legs)} legs SETTLED"
+    return f"{state} | settlement: NONE"
+
+
 def build_allocation_packs(register: dict) -> list[Path]:
     evidence = load_pack_evidence()
     PACKS_OUT.mkdir(parents=True, exist_ok=True)
     paths = []
     report = []
+    pending: list[dict] = []
     for alloc in register["allocations"]:
         if MERGED_RE.match(str(alloc.get("amount", ""))):
             report.append((alloc["id"], "SKIPPED - merged duplicate"))
             continue
-        paths.append(build_allocation_pack(register, alloc, evidence))
-        pair = PAIRINGS.get(alloc["id"])
-        vault_id, vault = _vault_for_alloc(alloc, pair, evidence.get("vaults", {}))
-        want = _numeric_amount(alloc)
-        if vault is not None and want is not None and float(vault["balance"]) >= want:
-            state = f"FUNDED ({vault_id})"
-        elif want is None:
-            state = "UNRESOLVED amount"
-        elif vault is None:
-            state = f"NOT EVIDENCED ({vault_id} has no ledger record)"
-        else:
-            state = f"UNDERFUNDED ({vault_id})"
-        settle = evidence.get("settlements", {}).get(f"CSRB-{alloc['id']}")
-        report.append(
-            (
-                alloc["id"],
-                f"{state} | settlement: {(settle or {}).get('status', 'NONE')}",
+        try:
+            paths.append(build_allocation_pack(register, alloc, evidence))
+        except PermissionError:
+            # Target PDF held open in a viewer — retry after the rest.
+            pending.append(alloc)
+            continue
+        report.append((alloc["id"], _pack_state(alloc, evidence)))
+    for alloc in pending:
+        try:
+            paths.append(build_allocation_pack(register, alloc, evidence))
+            report.append((alloc["id"], _pack_state(alloc, evidence)))
+        except PermissionError:
+            report.append(
+                (alloc["id"], "LOCKED - target PDF open elsewhere, not regenerated")
             )
-        )
     (PACKS_OUT / "_pack_report.txt").write_text(
         "CSRB per-allocation pack build report\n"
         f"Allocations processed: {len(register['allocations'])}\n"

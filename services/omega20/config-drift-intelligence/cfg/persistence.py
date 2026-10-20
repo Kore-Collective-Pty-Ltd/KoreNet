@@ -16,9 +16,9 @@ from .models import DriftReport
 
 _LOG = logging.getLogger("omega20.cfg.persistence")
 
-_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[config_drift_cfg_report];'
+_SCHEMA_DDL = "SELECT TOP (0) * FROM dbo.[config_drift_cfg_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.config_drift_cfg_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.config_drift_cfg_report (report_id, correlation_id, generated_at, resource_count, healthy_count, reconcile_stale_count, drifted_count, unmanaged_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, CAST(@p11 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.config_drift_cfg_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.config_drift_cfg_report (report_id, correlation_id, generated_at, resource_count, healthy_count, reconcile_stale_count, drifted_count, unmanaged_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, CAST(@p11 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:

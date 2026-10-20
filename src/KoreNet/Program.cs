@@ -122,5 +122,7 @@ app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 
 app.MapControllers();
 app.MapHealthChecks("/healthz");
+app.MapHealthChecks("/health/live");
+app.MapHealthChecks("/health/ready");
 
 app.Run();
