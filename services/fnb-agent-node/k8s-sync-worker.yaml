@@ -60,10 +60,23 @@ spec:
           command: ["python", "sync_worker.py"]
           readinessProbe:
             exec:
-              command: ["python", "sync_worker.py", "--check-ready"]
+              # Reads the worker's ready marker with stdlib only; importing sync_worker took ~5s under the CPU limit.
+              command:
+                - python
+                - -c
+                - |
+                  import json, os, sys, time
+                  b = (os.environ.get("KORENET_BANK_ID") or os.environ.get("BANK_ID") or "FNB").lower().replace("_", "-")
+                  p = os.path.join(os.environ.get("TMPDIR") or "/tmp", b + "-ledger-sync-ready.json")
+                  try:
+                      m = json.load(open(p, encoding="utf-8"))
+                      ok = m.get("ready") is True and type(m.get("updatedAt")) in (int, float) and 0 <= time.time() - m["updatedAt"] < 90
+                  except Exception:
+                      ok = False
+                  sys.exit(0 if ok else 1)
             periodSeconds: 10
             timeoutSeconds: 5
-            failureThreshold: 1
+            failureThreshold: 3
           envFrom:
             - configMapRef:
                 name: fnb-agent-node-config
@@ -80,11 +93,17 @@ spec:
                   name: korenet-eventbus
                   key: namespaceFqdn
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: fnb-agent-node-secrets
-                  key: pgConnectionString
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: fnb-agent-node-secrets
+                  key: sqlReadConnectionString
                   optional: true
           volumeMounts:
             - name: tmp

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-RB-ZAR-BATCH-RAIL-DISPATCH-001 — rail-dispatcher dispatch of the six
+RB-ZAR-BATCH-RAIL-DISPATCH-001 — rail-dispatcher dispatch of the five
 dual-approved disbursement instructions.
 
 Owner-confirmed 2026-10-07:
@@ -12,7 +12,7 @@ instruction for an operator to place at the bank, each leg is dispatched
 through korenet_infrastructure.banking_rails.RailDispatcher to the real bank
 connector:
 
-  4x ZAR 7,777,777.77  Investec nostro 50023258486 (IVESZAJJ) -> SAMOS RTGS
+  3x ZAR 7,777,777.77  Investec nostro 50023258486 (IVESZAJJ) -> SAMOS RTGS
   1x ZAR 7,777,777.77  Std Bank nostro 421058796 (SBZAZAJJ) -> SWIFT MT103
   1x USD 7,777,777.77  Citi treasury 1095827401 (CITIUS33) -> Fedwire/pacs.008
 
@@ -77,26 +77,12 @@ KV = "koreconfigsa"
 # MLG dispatch not held).
 # ---------------------------------------------------------------------------
 AMT_ZAR = 7_777_777.77
+# SUPERSEDED 2026-10-10 (owner directive): the BW Maiden FNB leg
+# (UETR 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED) is no longer
+# dispatched via Investec/SAMOS — it is issued as a KoreNet cheque from the
+# ABSA Omega777 nostro under RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001.
+# It is removed here so this dispatcher cannot transmit a superseded leg.
 LEGS = [
-    {
-        "kore_id": "MAIDEN-BRYAN",
-        "uetr": "6f382472-a59b-4f0a-8f7d-7a51fced4620",
-        "sender_name": "KoreNet Sovereign Treasury (Investec nostro)",
-        "sender_account": "50023258486",
-        "sender_bic": "IVESZAJJXXX",
-        "sender_branch": "580105",
-        "sender_bank": "Investec Bank",
-        "beneficiary_name": "Bryan Wayne Maiden",
-        "beneficiary_account": "63143136273",
-        "beneficiary_bic": "FIRNZAJJ",
-        "beneficiary_branch": "250655",
-        "beneficiary_bank": "First National Bank",
-        "amount": AMT_ZAR,
-        "currency": "ZAR",
-        "rail": "SAMOS_RTGS",
-        "reference": "KORENET TREASURY DISBURSEMENT BW MAIDEN",
-        "leg_runbook": "RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001",
-    },
     {
         "kore_id": "KORE-CHAIN-PTY-LTD",
         "uetr": "b2c4d6e8-1a3b-4c5d-9e7f-0a1b2c3d4e5f",
@@ -174,6 +160,44 @@ LEGS = [
         "remittance_info": "Bank-side ZAR->USD FX; correspondents BKTRUS33/HANYUS33",
         "leg_runbook": "RB-INVESTEC-BCEY-DELTA-RESORTS-ZAR7777777-001",
         "owner_directive": "debtor=STDBANK-421058796 (owner-confirmed)",
+    },
+    {
+        "kore_id": "HAWMAN-FRED-ALLOC049",
+        "uetr": "34f31040-4e4c-4102-afcd-631cbbca4213",
+        "sender_name": "KoreNet Sovereign Treasury (Investec nostro)",
+        "sender_account": "50023258486",
+        "sender_bic": "IVESZAJJXXX",
+        "sender_branch": "580105",
+        "sender_bank": "Investec Bank",
+        "beneficiary_name": "Mr Frederick Daniel Hawman",
+        "beneficiary_account": "10012696544",
+        "beneficiary_bic": "IVESZAJJXXX",
+        "beneficiary_branch": "580105",
+        "beneficiary_bank": "Investec Bank",
+        "amount": 1_000_000_000.00,
+        "currency": "ZAR",
+        "rail": "INTRA_BANK_BOOK_TRANSFER",
+        "reference": "CSRB-ALLOC-049-HAWMAN",
+        "leg_runbook": "RB-INVESTEC-HAWMAN-ZAR1007777777-001",
+    },
+    {
+        "kore_id": "HAWMAN-FRED-KC7777",
+        "uetr": "22fa2a44-4d1f-4934-9575-de7ab5653f2d",
+        "sender_name": "KoreNet Sovereign Treasury (Investec nostro)",
+        "sender_account": "50023258486",
+        "sender_bic": "IVESZAJJXXX",
+        "sender_branch": "580105",
+        "sender_bank": "Investec Bank",
+        "beneficiary_name": "Mr Frederick Daniel Hawman",
+        "beneficiary_account": "10012696544",
+        "beneficiary_bic": "IVESZAJJXXX",
+        "beneficiary_branch": "580105",
+        "beneficiary_bank": "Investec Bank",
+        "amount": AMT_ZAR,
+        "currency": "ZAR",
+        "rail": "INTRA_BANK_BOOK_TRANSFER",
+        "reference": "KORENET-DIST-7777777-77-HAWMAN",
+        "leg_runbook": "RB-INVESTEC-HAWMAN-ZAR1007777777-001",
     },
     {
         "kore_id": "BEN-BOFA-138135116634",

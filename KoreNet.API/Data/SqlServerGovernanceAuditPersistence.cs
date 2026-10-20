@@ -10,7 +10,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreNet.API.Data;
 
 /// <summary>
-/// Azure SQL twin of <c>KoreNet.Governance.Audit.PostgresGovernanceAuditPersistence</c>.
+/// Azure SQL twin of <c>KoreNet.Governance.Audit.SqlGovernanceAuditPersistence</c>.
 /// Same <c>governance_audit_records</c> schema; T-SQL dialect: JSON columns are
 /// NVARCHAR(MAX) (no ::jsonb casts), idempotent insert via NOT EXISTS guard,
 /// TOP instead of LIMIT.

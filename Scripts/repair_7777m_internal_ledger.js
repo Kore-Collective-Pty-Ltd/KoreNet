@@ -17,6 +17,8 @@
 // reached any bank. BankCreditConfirmed stays false; rows stay
 // SETTLED_INTERNAL until bank-originated evidence exists.
 // Idempotent — entry_id-gated; safe to re-run.
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 const crypto = require("crypto");
 

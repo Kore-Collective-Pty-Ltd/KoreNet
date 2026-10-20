@@ -78,12 +78,16 @@ class Settings:
         default_factory=lambda: (os.getenv("KORENET_JWT_PUBLIC_KEY") or "").strip()
         or None
     )
-    auth_enforce: bool = field(default_factory=lambda: _get_bool("AIC_AUTH_ENFORCE", False))
+    auth_enforce: bool = field(
+        default_factory=lambda: _get_bool("AIC_AUTH_ENFORCE", False)
+    )
     auth_audience: str = field(
         default_factory=lambda: os.getenv("AIC_AUTH_AUDIENCE", "korenet-fleet")
     )
     auth_issuer: str = field(
-        default_factory=lambda: os.getenv("AIC_AUTH_ISSUER", "https://auth.korenet.cloud")
+        default_factory=lambda: os.getenv(
+            "AIC_AUTH_ISSUER", "https://auth.korenet.cloud"
+        )
     )
 
     # ---- LICK signing ----------------------------------------------------
@@ -108,13 +112,15 @@ class Settings:
         )
     )
 
-    # ---- Persistence (PostgreSQL) ----------------------------------------
-    pg_connection_string: Optional[str] = field(
-        default_factory=lambda: (os.getenv("KORENET_PG_CONNECTION_STRING") or "").strip()
+    # ---- Persistence (SQL Server) ----------------------------------------
+    sql_connection_string: Optional[str] = field(
+        default_factory=lambda: (
+            os.getenv("KORENET_SQL_CONNECTION_STRING") or ""
+        ).strip()
         or None
     )
-    pg_min_pool: int = field(default_factory=lambda: _get_int("AIC_PG_MIN_POOL", 1))
-    pg_max_pool: int = field(default_factory=lambda: _get_int("AIC_PG_MAX_POOL", 8))
+    sql_min_pool: int = field(default_factory=lambda: _get_int("AIC_SQL_MIN_POOL", 1))
+    sql_max_pool: int = field(default_factory=lambda: _get_int("AIC_SQL_MAX_POOL", 8))
 
     # ---- Correlation tuning ----------------------------------------------
     # Signals within this window that share a correlation dimension are grouped
@@ -143,7 +149,7 @@ class Settings:
 
     @property
     def persistence_enabled(self) -> bool:
-        return self.pg_connection_string is not None
+        return self.sql_connection_string is not None
 
 
 _settings: Optional[Settings] = None

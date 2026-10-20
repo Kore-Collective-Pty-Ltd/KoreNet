@@ -26,7 +26,7 @@ FNB admits an origin one of two ways. The gate mirrors
 
 | Path | Requirement |
 |---|---|
-| Client certificate | FNB-issued PKCS#12 as base64 (`FNB_TRANSPORT_CERT_PFX_BASE64` + `FNB_TRANSPORT_CERT_PASSWORD`) |
+| Client certificate | KoreNet-issued key+CSR, **FNB-countersigned** — bundled as PKCS#12 base64 (`FNB_TRANSPORT_CERT_PFX_BASE64` + `FNB_TRANSPORT_CERT_PASSWORD`) |
 | Trusted topology | `FNB_TRUSTED_TOPOLOGY=true` **and** a `KORENET_AP_NUMBER` FNB has allowlisted |
 
 OAuth (`FNB_CLIENT_ID` / `FNB_CLIENT_SECRET`) is mandatory for both.
@@ -44,15 +44,20 @@ to plain TLS — a corrupt bundle must never silently downgrade the connection.
 
 ## Current status
 
-**Dormant — not yet usable.** As of 2026-09-03 no FNB transport credential is
-provisioned anywhere: `FNB-TRANSPORT-CERT-PFX`, `FNB-TRANSPORT-CERT-PASSWORD`
-and `KORENET-AP-NUMBER` are absent from Key Vault `koreconfigsa`, and the
-per-bank vault `kv-edge-fnb` is in access-policy mode with zero access policies,
-so nothing can read or write it.
+**Live via trusted topology (verified 2026-10-10).** `fnb-edge-secrets` in the
+`korenet` namespace carries `clientId`, `clientSecret` and `trustedTopology` —
+the FNB-allowlisted egress-IP path confirmed by the bank 2026-10-08 (live
+OAuth exchange succeeded; see RB-INVESTEC-FNB-BW-MAIDEN spec `currentState:
+PRODUCTION_READY`).
 
-Deploying this service does **not** by itself enable FNB connectivity. It makes
-the platform ready to use a credential the moment FNB issues one. Until then the
-edge will run and report `not-ready`, which is the intended state.
+Cert path staged as a secondary option 2026-10-10: RSA-4096 key generated
+(private key vaulted as `koreconfigsa/fnb-transport-key-pem`, never exported)
+and CSR issued for `CN=fnb.edge.korenet.cloud, OU=KoreNet Sovereign Edge,
+O=Kore Collective Pty Ltd`
+(`deployments/sovereign_evidence/fnb-transport-csr/fnb-transport-csr.pem`).
+If FNB countersigns it, `Scripts/fnb_transport_cert_bundle.py --apply`
+builds the PKCS#12 and writes `transportCertPfxBase64` +
+`transportCertPassword` into `fnb-edge-secrets` and KV.
 
 ## Operator preconditions
 

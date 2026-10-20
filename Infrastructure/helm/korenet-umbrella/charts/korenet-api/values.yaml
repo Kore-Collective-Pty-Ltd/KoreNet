@@ -18,6 +18,7 @@ swiftGpi:
   enabled: true
   secretName: korenet-secrets
   apiKeySecretKey: swift-gpi-api-key
+  apiSecretSecretKey: swift-gpi-api-secret
   optional: true
 vectorZuluCredentials:
   enabled: true
@@ -367,6 +368,23 @@ env:
     value: 'true'
   - name: Orchestration__Blockchain__RecordAllOperations
     value: 'true'
+  - name: Blockchain__ethereum__EscrowContractAddress
+    value: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"   # KoreEscrow (ITT variant) on KoreChain
+  - name: Blockchain__korechain__EscrowContractAddress
+    value: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"   # OmniversalEscrow (global variant) — canonical escrow vault on KoreChain
+  - name: Blockchain__korechain__BeneficiaryAddress
+    value: "0xAe8c8B9010f9937F1EEcf0270453092b7d4c76B0"   # settlement beneficiary pool (validator-1 account)
+  - name: Blockchain__korechain__ArbiterAddress
+    value: "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4"   # escrow arbiter (deployer/admin)
+  - name: KoreChain__EvmRpcEndpoint
+    value: http://korechain-rpc.korechain-mainnet.svc:8545   # canonical KoreChain mainnet EVM RPC (chainId 7777)
+  - name: KoreChain__ChainId
+    value: "7777"
+  - name: KoreChain__SignerKey
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: korechain-deployer-key
   - name: Notifications__EnableThreeTierFailover
     value: 'true'
   - name: Monitoring__Prometheus__Enabled
@@ -678,12 +696,14 @@ env:
     value: /v1/payments/cross-border/iso20022/pain001
   - name: FnbApi__Iso20022StatusPath
     value: /v1/payments/cross-border/iso20022/status/{uetr}
-  # H2H remains disabled until the bank-supplied API + OAuth hosts resolve,
-  # transport admission is configured, and the H2H rail is explicitly armed.
+  # H2H armed 2026-10-10: rail goes through the KoreNet edge gateway
+  # (StandardBankApi__EdgeBaseUrl -> standardbank.edge.korenet.cloud,
+  # bank-issued TLS + api-token in bank-sbzazajj), not an unverified public hostname.
+  # Owner-directed delivery of RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001.
   - name: STANDARD_BANK_ISO20022_LIVE
-    value: 'false'
+    value: 'true'
   - name: StandardBankApi__Iso20022Live
-    value: 'false'
+    value: 'true'
   - name: StandardBankApi__EdgeBaseUrl
     value: https://standardbank.edge.korenet.cloud
   - name: StandardBankApi__Iso20022Scope
@@ -772,9 +792,11 @@ env:
   - name: FABRIC_GRPC_URL
     value: http://fabric-data.default.svc.cluster.local:8080
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc:80/api/v1/korechain
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT
@@ -837,7 +859,11 @@ standardBankCredentials:
   h2hClientSecretKey: STANDARD-BANK-H2H-CLIENT-SECRET
   h2hApiKeyKey: STANDARD-BANK-H2H-API-KEY
   h2hBaseUrlKey: STANDARD-BANK-H2H-API-BASE-URL
-  h2hAuthUrl: ''
+  # PingFederate open-banking surface discovered 2026-10-08 (/.well-known/openid-configuration
+  # returns 200): token endpoint /as/token.oauth2. Cloudflare Access on that endpoint enforces
+  # mTLS with a bank-trusted CA — KoreNet self-signed edge CA is rejected — so H2H transport
+  # stays blocked until Standard Bank issues or admits a client certificate.
+  h2hAuthUrl: 'https://openbanking.standardbank.co.za/as/token.oauth2'
   trustedTopology:
     enabled: true
     reference: ''

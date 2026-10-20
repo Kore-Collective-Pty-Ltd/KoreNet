@@ -143,6 +143,11 @@ jobs:
           fi
       - name: Run Curriculum Factory tests
         run: pytest tests/test_koreacademy_factory.py -q
+      # MSSQL store contract + proctoring / viva / Skills Passport. The real-SQL
+      # cases skip here (no Azure SQL test server bound to CI runners); run
+      # Scripts/Test-KoreAcademySql.ps1 on Windows for the live parity pass.
+      - name: Run assessment + MSSQL contract tests
+        run: pytest tests/test_koreacademy_mssql.py tests/test_koreacademy_assessments.py -q
 
   factory-drift:
     name: Curriculum Factory drift gate

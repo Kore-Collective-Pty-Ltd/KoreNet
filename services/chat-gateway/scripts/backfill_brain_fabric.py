@@ -3,8 +3,10 @@
 Sources (read-only):
   1. benjii-prime file snapshot  ``/data/vectormesh.snapshot.json`` (PVC in ns
      ``default``), read via ``kubectl exec ... cat``  -> ``{namespace: {key: entry}}``
-  2. ``korenet_fabric.public.vectormesh_embeddings`` (22 rows with real
-     azure-openai embeddings) read via the ``mcp-vectormesh-db`` secret.
+  2. SQL Server ``[public].[vectormesh_embeddings]`` in the explicitly configured
+      database, read via ``KORENET_SQL_CONNECTION_STRING`` with a SELECT-only
+      identity. Embedding arrays and metadata must be serialized JSON text.
+      This reader does not provide native vector storage or similarity queries.
 
 Target (write, audited by the server): ``memory_store`` on mcp-memory
 (korenet_brain.memory_fabric). Idempotent: each import carries the tag
@@ -17,9 +19,10 @@ Never prints connection strings or secret values. Never touches the sources.
 from __future__ import annotations
 
 import argparse
-import base64
 import hashlib
 import json
+import math
+import os
 import subprocess
 import sys
 import uuid
@@ -86,72 +89,57 @@ def read_snapshot(namespace: str, deployment: str) -> dict[str, dict[str, Any]]:
     return data if isinstance(data, dict) else {}
 
 
-def _to_libpq(dsn: str) -> str:
-    """Accept libpq URIs/keyword strings as-is; convert Npgsql-style
-    ``Host=..;Port=..;Database=..;Username=..;Password=..;SSL Mode=Require``."""
-    if dsn.startswith(("postgres://", "postgresql://")) or "Host=" not in dsn:
-        return dsn
-    keymap = {
-        "host": "host",
-        "server": "host",
-        "port": "port",
-        "database": "dbname",
-        "username": "user",
-        "user id": "user",
-        "user": "user",
-        "password": "password",
-        "ssl mode": "sslmode",
-        "sslmode": "sslmode",
-    }
-    parts = []
-    for kv in dsn.split(";"):
-        if "=" not in kv:
-            continue
-        k, v = kv.split("=", 1)
-        key = keymap.get(k.strip().lower())
-        if not key:
-            continue
-        v = v.strip()
-        if key == "sslmode":
-            v = (
-                v.lower()
-                .replace("verifyfull", "verify-full")
-                .replace("verify full", "verify-full")
-            )
-        parts.append(f"{key}='{v}'")
-    return " ".join(parts)
+VECTORMESH_SELECT = (
+    "SELECT [id], [content], [embedding], [metadata], [created_at] "
+    "FROM [public].[vectormesh_embeddings] ORDER BY [created_at], [id]"
+)
+
+
+def _decode_embedding(value: str | None) -> list[int | float] | None:
+    if value is None:
+        return None
+    vector = json.loads(value)
+    if not isinstance(vector, list) or any(
+        isinstance(component, bool)
+        or not isinstance(component, (int, float))
+        or (isinstance(component, float) and not math.isfinite(component))
+        for component in vector
+    ):
+        raise ValueError("embedding must be a serialized array of finite numbers")
+    return vector
 
 
 def read_vectormesh_rows() -> list[dict[str, Any]]:
-    import psycopg  # local dependency only for this source
+    dsn = os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip()
+    if not dsn:
+        raise ValueError("KORENET_SQL_CONNECTION_STRING is required for backfill")
 
-    b64 = _kubectl(
-        "-n",
-        "korenet-copilot",
-        "get",
-        "secret",
-        "mcp-vectormesh-db",
-        "-o",
-        "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
-    ).strip()
-    dsn = _to_libpq(base64.b64decode(b64).decode())
+    import pyodbc
+
     rows: list[dict[str, Any]] = []
-    with psycopg.connect(dsn, connect_timeout=15) as cx, cx.cursor() as cur:
-        cur.execute("SET TRANSACTION READ ONLY")
-        cur.execute(
-            "select id, content, embedding::text, metadata, created_at from public.vectormesh_embeddings order by created_at"
-        )
+    connection = pyodbc.connect(dsn, timeout=15, autocommit=False, readonly=True)
+    try:
+        cur = connection.cursor()
+        cur.execute(VECTORMESH_SELECT)
         for rid, content, emb, md, created in cur.fetchall():
-            vec = [float(x) for x in emb.strip("[]").split(",")] if emb else None
+            vec = _decode_embedding(emb)
+            metadata = json.loads(md) if md is not None else {}
+            if not isinstance(metadata, dict):
+                raise ValueError("metadata must be a serialized JSON object")
             rows.append(
                 {
                     "id": str(rid),
                     "content": content,
                     "embedding": vec,
-                    "metadata": md or {},
+                    "metadata": metadata,
                     "created_at": str(created),
                 }
             )
+    finally:
+        try:
+            connection.rollback()
+        finally:
+            connection.close()
     return rows
 
 
@@ -332,12 +320,14 @@ def plan_snapshot(snap: dict[str, Any], source: str) -> list[dict[str, Any]]:
 def plan_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     items = []
     for r in rows:
+        if not isinstance(r["content"], str) or len(r["content"]) > MAX_CONTENT:
+            raise ValueError("source content exceeds the backfill contract; refusing truncation")
         items.append(
             {
                 "tag": _tag("korenet_fabric", "vectormesh_embeddings", r["id"]),
                 "agentId": IMPORT_AGENT,
                 "memoryType": "semantic",
-                "content": r["content"][:MAX_CONTENT],
+                "content": r["content"],
                 "embedding": r["embedding"],
                 "confidence": 0.7,
                 "tags": [
@@ -346,14 +336,11 @@ def plan_rows(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "legacy-vectormesh",
                 ],
                 "metadata": {
+                    **r["metadata"],
+                    "sourceMetadata": r["metadata"],
                     "source": "korenet_fabric.vectormesh_embeddings",
                     "id": r["id"],
                     "createdAt": r["created_at"],
-                    **{
-                        k: v
-                        for k, v in (r["metadata"] or {}).items()
-                        if k != "embedding"
-                    },
                 },
             }
         )

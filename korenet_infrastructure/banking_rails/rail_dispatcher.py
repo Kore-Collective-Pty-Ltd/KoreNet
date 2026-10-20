@@ -28,6 +28,7 @@ Supported banks (International):
 - ABN AMRO (ABNANL2AXXX) - NL
 """
 
+import asyncio
 import copy
 import json
 import logging
@@ -1105,10 +1106,18 @@ class RailDispatcher:
         """
         repaired = 0
         failed = []
+        # connect() is synchronous blocking I/O (mTLS handshake to bank
+        # endpoints). Called inline it starves the event loop — health probes
+        # time out and liveness restarts the pod. Run it off-loop in a thread
+        # with a hard per-connector budget instead.
+        timeout_s = float(os.getenv("RAIL_RECONNECT_TIMEOUT_S", "10"))
         for bic, connector in self._connectors.items():
             if not connector.connected:
                 try:
-                    reconnected = connector.connect(self._default_credentials)
+                    reconnected = await asyncio.wait_for(
+                        asyncio.to_thread(connector.connect, self._default_credentials),
+                        timeout=timeout_s,
+                    )
                     if reconnected:
                         repaired += 1
                         logger.info("Repaired connector %s", bic)

@@ -26,7 +26,14 @@ from hfc.fabric import Client
 from hfc.fabric_network import Gateway
 
 # Database imports
-import asyncpg
+from sqlserver_store import (
+    GET_TRANSACTION,
+    INSERT_TRANSACTION,
+    UPDATE_SETTLEMENT,
+    UPDATE_TRANSACTION,
+    SqlServerPool,
+    exact_amount,
+)
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # Monitoring imports
@@ -86,7 +93,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
         self.rabbitmq_channel = None
         self.fabric_gateway = None
         self.fabric_client = None
-        self.pg_pool = None
+        self.sql_pool = None
         self.mongo_client = None
         self.executor = ThreadPoolExecutor(max_workers=10)
 
@@ -96,7 +103,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             await self._init_redis()
             await self._init_rabbitmq()
             await self._init_fabric()
-            await self._init_postgresql()
+            await self._init_sqlserver()
             await self._init_mongodb()
             await self._setup_message_handlers()
             logger.info("Database service initialized successfully")
@@ -176,22 +183,14 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             logger.error("Failed to connect to Hyperledger Fabric", error=str(e))
             raise
 
-    async def _init_postgresql(self):
-        """Initialize PostgreSQL connection pool"""
+    async def _init_sqlserver(self):
+        """Initialize the configured SQL Server connection adapter."""
         try:
-            self.pg_pool = await asyncpg.create_pool(
-                host="postgresql-cluster.korenet.svc.cluster.local",
-                port=5432,
-                database="korenet_main",
-                user="korenet_app",
-                password="korenet_db_secure_password",
-                min_size=5,
-                max_size=20,
-                command_timeout=30,
-            )
-            logger.info("PostgreSQL connection pool established")
+            self.sql_pool = SqlServerPool.from_environment()
+            await self.sql_pool.check()
+            logger.info("SQL Server connection established")
         except Exception as e:
-            logger.error("Failed to connect to PostgreSQL", error=str(e))
+            logger.error("Failed to connect to SQL Server", error_type=type(e).__name__)
             raise
 
     async def _init_mongodb(self):
@@ -275,9 +274,9 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             settlement_id = message.get("settlement_id")
 
             # Update settlement status in database
-            async with self.pg_pool.acquire() as conn:
+            async with self.sql_pool.acquire() as conn:
                 await conn.execute(
-                    "UPDATE settlements SET status = $1, updated_at = $2 WHERE id = $3",
+                    UPDATE_SETTLEMENT,
                     "triggered",
                     datetime.now(timezone.utc),
                     settlement_id,
@@ -337,6 +336,7 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
         """gRPC method to create a transaction"""
         with OPERATION_DURATION.time():
             try:
+                amount = exact_amount(request.amount)
                 transaction_id = str(uuid.uuid4())
 
                 # Cache in Redis
@@ -359,15 +359,12 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                     json.dumps(transaction_data),
                 )
 
-                # Store in PostgreSQL
-                async with self.pg_pool.acquire() as conn:
+                # Store in SQL Server
+                async with self.sql_pool.acquire() as conn:
                     await conn.execute(
-                        """
-                        INSERT INTO transactions (id, amount, currency, sender_id, receiver_id, status, created_at)
-                        VALUES ($1, $2, $3, $4, $5, $6, $7)
-                        """,
+                        INSERT_TRANSACTION,
                         transaction_id,
-                        request.amount,
+                        amount,
                         request.currency,
                         request.sender,
                         request.receiver,
@@ -425,10 +422,10 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
                 transaction_data = json.loads(cached_data)
                 REDIS_OPERATIONS.labels(operation="get_hit").inc()
             else:
-                # Fallback to PostgreSQL
-                async with self.pg_pool.acquire() as conn:
+                # Fallback to SQL Server
+                async with self.sql_pool.acquire() as conn:
                     row = await conn.fetchrow(
-                        "SELECT * FROM transactions WHERE id = $1", transaction_id
+                        GET_TRANSACTION, transaction_id
                     )
                     if row:
                         transaction_data = dict(row)
@@ -474,14 +471,10 @@ class KoreNetDatabaseService(database_service_pb2_grpc.DatabaseServiceServicer):
             transaction_id = request.transaction_id
             new_status = request.status
 
-            # Update PostgreSQL
-            async with self.pg_pool.acquire() as conn:
+            # Update SQL Server
+            async with self.sql_pool.acquire() as conn:
                 result = await conn.execute(
-                    """
-                    UPDATE transactions 
-                    SET status = $1, updated_at = $2 
-                    WHERE id = $3
-                    """,
+                    UPDATE_TRANSACTION,
                     new_status,
                     datetime.now(timezone.utc),
                     transaction_id,

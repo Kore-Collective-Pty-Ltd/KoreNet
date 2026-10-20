@@ -78,21 +78,16 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: database-connection-string
-          - name: POSTGRES_CONNECTION_STRING
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
-          - name: KORENET_PG_CONNECTION_STRING
+                key: sql-connection-string
+          - name: ConnectionStrings__KoreNetDb
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
-                key: postgres-connection-string
-          - name: ConnectionStrings__PostgresConnection
-            valueFrom:
-              secretKeyRef:
-                name: korenet-secrets
-                key: postgres-connection-string
+                key: sql-connection-string
           - name: ENCRYPTION_KEY
             valueFrom:
               secretKeyRef:

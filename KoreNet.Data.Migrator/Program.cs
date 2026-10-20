@@ -33,10 +33,8 @@ public class Program
             ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
             ?? configuration.GetConnectionString("FabricSqlDb")
-            ?? configuration.GetConnectionString("PostgreSQL")
-            ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("[MIGRATOR] KORENET_SQL_CONNECTION_STRING (or legacy AZURE_POSTGRESQL_CONNECTION_STRING) is required.");
+            ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("[MIGRATOR] KORENET_SQL_CONNECTION_STRING is required.");
 
         var reportDir = Environment.GetEnvironmentVariable("MIGRATOR_REPORT_DIR") ?? "./reports";
         Directory.CreateDirectory(reportDir);
@@ -55,7 +53,7 @@ public class Program
                     ?? throw new InvalidOperationException("Mapping file must contain a nonempty JSON array.");
                 LedgerHashValidator.ValidateMappings(mappings);
                 report.ComparedMappings = mappings;
-                report.VerificationScope = "Explicit mapped tables in one PostgreSQL snapshot: row counts, exact values, columns, defaults, constraints and index definitions. "
+                report.VerificationScope = "Explicit mapped tables in one SQL Server snapshot: row counts, exact values, columns, defaults, constraints and index definitions. "
                     + "Does not certify source-system migration, sequence state, views, triggers, routines, access policies, or estate-wide coverage. "
                     + "Definition differences require review; referenced table and sequence names are not rewritten.";
                 var verifier = new LedgerHashValidator(pgCs, loggerFactory.CreateLogger<LedgerHashValidator>(), mappings);
@@ -92,7 +90,7 @@ public class Program
                 return 2;
             }
 
-            // PHASE 3: Ledger hash validation (intra-PostgreSQL ledger schema consistency check)
+            // PHASE 3: Ledger hash validation (intra-SQL Server ledger schema consistency check)
             logger.LogInformation("=== PHASE 4: LEDGER VALIDATION ===");
             var ledgerValidator = new LedgerHashValidator(pgCs, loggerFactory.CreateLogger<LedgerHashValidator>());
             var hashResult = await ledgerValidator.ValidateAsync();

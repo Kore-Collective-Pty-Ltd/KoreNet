@@ -9,6 +9,12 @@ WORKDIR /app
 
 RUN apt-get update \
      && apt-get upgrade -y --no-install-recommends \
+     && apt-get install -y --no-install-recommends curl ca-certificates unixodbc libgssapi-krb5-2 \
+     && curl -fsSL https://packages.microsoft.com/config/debian/13/packages-microsoft-prod.deb -o /tmp/packages-microsoft-prod.deb \
+     && dpkg -i /tmp/packages-microsoft-prod.deb \
+     && rm /tmp/packages-microsoft-prod.deb \
+     && apt-get update \
+     && ACCEPT_EULA=Y apt-get install -y --no-install-recommends msodbcsql18 \
      && rm -rf /var/lib/apt/lists/*
 
 # Plain-ASCII pip output; unicode spinners crash the Windows az acr build client.
@@ -23,8 +29,8 @@ RUN pip install --no-cache-dir -r requirements.txt \
      && rm -rf /usr/local/lib/python3.11/ensurepip
 
 ARG CACHEBUST=0
-COPY config.py states.py probe.py schemas.py eventbus.py shadow_ledger.py \
-     handshake.py readiness.py sync_worker.py app.py /app/
+COPY config.py states.py probe.py schemas.py eventbus.py sqlserver.py shadow_ledger.py \
+     handshake.py readiness.py rtn.py sync_worker.py app.py /app/
 
 RUN useradd -m -u 1000 appuser
 USER appuser

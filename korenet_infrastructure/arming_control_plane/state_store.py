@@ -2,11 +2,11 @@
 
 The store keeps the canonical Sentinel / GBCC / KORS / GlobalAutonomy state in
 process memory and persists every transition (with a LICK-signed envelope) to
-Azure PostgreSQL.  Memory is the source of truth for `/state` reads; PG is the
-durable audit log.
+Azure SQL via pyodbc.  Memory is the source of truth for `/state` reads; SQL is
+the durable audit log.
 
 Fail-closed semantics:
-- Missing PG connection string aborts at construction.
+- Missing SQL connection string aborts at construction.
 - Persistence failures are NOT swallowed — every transition raises if the row
   cannot be written.
 """
@@ -23,9 +23,6 @@ from collections.abc import Mapping as MappingABC
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Dict, Mapping, Optional, Tuple
-
-import psycopg
-from psycopg.types.json import Jsonb
 
 from korenet_infrastructure.arming.sentinel_gbcc_arming_orchestrator import (
     SentinelGbccArmingConfigError,
@@ -231,55 +228,60 @@ def _evidence_hash(payload: Mapping[str, object]) -> str:
 
 
 class ArmingStateStore:
-    """Thread-safe LICK-anchored state store with PG persistence."""
+    """Thread-safe LICK-anchored state store with Azure SQL persistence."""
 
     _SCHEMA_DDL = """
-    CREATE TABLE IF NOT EXISTS arming_state (
-        component TEXT PRIMARY KEY,
-        state TEXT NOT NULL,
-        mode TEXT,
-        armed_at TIMESTAMPTZ,
-        last_payload_sha256 TEXT,
-        history_id TEXT,
-        metadata JSONB NOT NULL DEFAULT '{}'::JSONB,
-        updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    IF OBJECT_ID(N'arming_state', N'U') IS NULL
+    CREATE TABLE arming_state (
+        component NVARCHAR(256) PRIMARY KEY,
+        state NVARCHAR(64) NOT NULL,
+        mode NVARCHAR(256),
+        armed_at DATETIME2,
+        last_payload_sha256 NVARCHAR(128),
+        history_id NVARCHAR(64),
+        metadata NVARCHAR(MAX) NOT NULL CONSTRAINT df_arming_state_meta DEFAULT '{}',
+        updated_at DATETIME2 NOT NULL CONSTRAINT df_arming_state_updated DEFAULT SYSUTCDATETIME()
     );
 
-    CREATE TABLE IF NOT EXISTS arming_history (
-        history_id TEXT PRIMARY KEY,
-        component TEXT NOT NULL,
-        action TEXT NOT NULL,
-        previous_state TEXT,
-        new_state TEXT NOT NULL,
-        mode TEXT,
-        payload_sha256 TEXT,
-        envelope JSONB NOT NULL,
-        envelope_sha256 TEXT NOT NULL,
-        envelope_signature TEXT NOT NULL,
-        signature_algo TEXT NOT NULL DEFAULT 'HMAC-SHA256',
-        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    IF OBJECT_ID(N'arming_history', N'U') IS NULL
+    CREATE TABLE arming_history (
+        history_id NVARCHAR(64) PRIMARY KEY,
+        component NVARCHAR(256) NOT NULL,
+        action NVARCHAR(64) NOT NULL,
+        previous_state NVARCHAR(64),
+        new_state NVARCHAR(64) NOT NULL,
+        mode NVARCHAR(256),
+        payload_sha256 NVARCHAR(128),
+        envelope NVARCHAR(MAX) NOT NULL,
+        envelope_sha256 NVARCHAR(128) NOT NULL,
+        envelope_signature NVARCHAR(256) NOT NULL,
+        signature_algo NVARCHAR(64) NOT NULL CONSTRAINT df_arming_hist_algo DEFAULT 'HMAC-SHA256',
+        created_at DATETIME2 NOT NULL CONSTRAINT df_arming_hist_created DEFAULT SYSUTCDATETIME()
     );
 
-    CREATE INDEX IF NOT EXISTS idx_arming_history_component_created
-        ON arming_history (component, created_at DESC);
+    IF NOT EXISTS (SELECT 1 FROM sys.indexes
+                   WHERE name = N'idx_arming_history_component_created'
+                     AND object_id = OBJECT_ID(N'arming_history'))
+        CREATE INDEX idx_arming_history_component_created
+            ON arming_history (component, created_at DESC);
     """
 
     _COMPONENTS = ("sentinel", "gbcc", "kors", EMERGENCY_PAYROLL_COMPONENT)
 
     def __init__(self, *, dsn: str, hmac_key: bytes) -> None:
         if not dsn:
-            raise RuntimeError("ArmingStateStore: PG DSN is required (fail-closed)")
+            raise RuntimeError("ArmingStateStore: SQL connstr is required (fail-closed)")
         if not hmac_key:
             raise RuntimeError("ArmingStateStore: hmac_key is required (fail-closed)")
         self._dsn = dsn
         self._hmac_key = bytes(hmac_key)
         # ``_lock`` guards in-memory ``_components`` reads/writes; it is held
         # only for brief snapshot operations so `/readyz` and read endpoints
-        # are never blocked by PG latency.
+        # are never blocked by SQL latency.
         self._lock = threading.RLock()
         # ``_write_locks`` serializes concurrent ARM calls per-component so
         # that the DB row and the in-memory snapshot stay consistent even
-        # while the main ``_lock`` is released during PG persist.
+        # while the main ``_lock`` is released during SQL persist.
         self._write_locks: Dict[str, threading.Lock] = {
             name: threading.Lock() for name in self._COMPONENTS
         }
@@ -290,21 +292,30 @@ class ArmingStateStore:
             EMERGENCY_PAYROLL_READINESS
         )
         self._init_schema()
-        self._reload_from_pg()
+        self._reload_from_store()
 
     # ---- schema / load -----------------------------------------------
 
-    def _connect(self) -> psycopg.Connection:
-        return psycopg.connect(self._dsn, autocommit=False)
+    def _connect(self):
+        from korenet_infrastructure.persistence.sync_ledger_schema import (
+            pyodbc_connect,
+        )
+
+        return pyodbc_connect(self._dsn)
 
     def _init_schema(self) -> None:
-        with self._connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute(self._SCHEMA_DDL)
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
+            cur.execute(self._SCHEMA_DDL)
             conn.commit()
+        finally:
+            conn.close()
 
-    def _reload_from_pg(self) -> None:
-        with self._connect() as conn, conn.cursor() as cur:
+    def _reload_from_store(self) -> None:
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
             cur.execute(
                 "SELECT component, state, mode, armed_at, last_payload_sha256, "
                 "history_id, metadata FROM arming_state"
@@ -319,7 +330,11 @@ class ArmingStateStore:
                 comp.armed_at = armed_at.isoformat() if armed_at else None
                 comp.last_payload_sha256 = sha
                 comp.history_id = hist_id
+                if isinstance(metadata, str):
+                    metadata = json.loads(metadata) if metadata else {}
                 comp.metadata = dict(metadata or {})
+        finally:
+            conn.close()
 
     # ---- public API ---------------------------------------------------
 
@@ -635,7 +650,7 @@ class ArmingStateStore:
         # Concurrent ARM calls for the same component are serialized by the
         # per-component write lock.  Reads (and ARMs for OTHER components)
         # proceed independently.  The shared ``_lock`` is only held for the
-        # brief in-memory snapshot / update windows — NEVER across PG I/O —
+        # brief in-memory snapshot / update windows — NEVER across SQL I/O —
         # so a slow or unreachable DB cannot block `/readyz`, `/state`, or
         # `/governance/state`.
         with self._write_locks[component]:
@@ -664,7 +679,7 @@ class ArmingStateStore:
                 self._hmac_key, envelope_canonical, hashlib.sha256
             ).hexdigest()
 
-            # PG persist happens OUTSIDE ``_lock`` — readers are not blocked.
+            # SQL persist happens OUTSIDE ``_lock`` — readers are not blocked.
             self._persist_transition(
                 component=component,
                 action="ARM",
@@ -686,7 +701,7 @@ class ArmingStateStore:
             # Re-acquire ``_lock`` briefly to publish the new in-memory
             # snapshot atomically.  Because the per-component write lock is
             # still held, no other ARM for this component can have raced
-            # ahead of us in PG either.
+            # ahead of us in SQL either.
             with self._lock:
                 comp = self._components[component]
                 comp.state = "ARMED"
@@ -760,47 +775,66 @@ class ArmingStateStore:
         armed_at: Optional[str],
         metadata: Mapping[str, Any],
     ) -> None:
-        with self._connect() as conn:
-            with conn.cursor() as cur:
-                cur.execute(
-                    "INSERT INTO arming_history (history_id, component, action, "
-                    "previous_state, new_state, mode, payload_sha256, envelope, "
-                    "envelope_sha256, envelope_signature) VALUES "
-                    "(%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
-                    (
-                        history_id,
-                        component,
-                        action,
-                        previous_state,
-                        new_state,
-                        mode,
-                        payload_sha256,
-                        Jsonb(dict(envelope)),
-                        envelope_sha,
-                        envelope_sig,
-                    ),
-                )
-                cur.execute(
-                    "INSERT INTO arming_state (component, state, mode, armed_at, "
-                    "last_payload_sha256, history_id, metadata, updated_at) VALUES "
-                    "(%s, %s, %s, %s, %s, %s, %s, NOW()) "
-                    "ON CONFLICT (component) DO UPDATE SET "
-                    "state = EXCLUDED.state, mode = EXCLUDED.mode, "
-                    "armed_at = EXCLUDED.armed_at, "
-                    "last_payload_sha256 = EXCLUDED.last_payload_sha256, "
-                    "history_id = EXCLUDED.history_id, "
-                    "metadata = EXCLUDED.metadata, updated_at = NOW()",
-                    (
-                        component,
-                        new_state,
-                        mode,
-                        armed_at,
-                        payload_sha256,
-                        history_id,
-                        Jsonb(dict(metadata)),
-                    ),
-                )
+        armed_at_dt = None
+        if armed_at:
+            try:
+                armed_at_dt = datetime.fromisoformat(
+                    str(armed_at).replace("Z", "+00:00")
+                ).replace(tzinfo=None)
+            except ValueError:
+                armed_at_dt = None
+        conn = self._connect()
+        try:
+            cur = conn.cursor()
+            cur.execute(
+                "INSERT INTO arming_history (history_id, component, action, "
+                "previous_state, new_state, mode, payload_sha256, envelope, "
+                "envelope_sha256, envelope_signature) VALUES "
+                "(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (
+                    history_id,
+                    component,
+                    action,
+                    previous_state,
+                    new_state,
+                    mode,
+                    payload_sha256,
+                    json.dumps(dict(envelope), default=str),
+                    envelope_sha,
+                    envelope_sig,
+                ),
+            )
+            cur.execute(
+                "MERGE arming_state WITH (HOLDLOCK) AS target "
+                "USING (SELECT ? AS component, ? AS state, ? AS mode, "
+                "? AS armed_at, ? AS last_payload_sha256, ? AS history_id, "
+                "? AS metadata) AS source "
+                "ON target.component = source.component "
+                "WHEN MATCHED THEN UPDATE SET "
+                "state = source.state, mode = source.mode, "
+                "armed_at = source.armed_at, "
+                "last_payload_sha256 = source.last_payload_sha256, "
+                "history_id = source.history_id, "
+                "metadata = source.metadata, updated_at = SYSUTCDATETIME() "
+                "WHEN NOT MATCHED THEN INSERT "
+                "(component, state, mode, armed_at, last_payload_sha256, "
+                "history_id, metadata, updated_at) VALUES "
+                "(source.component, source.state, source.mode, source.armed_at, "
+                "source.last_payload_sha256, source.history_id, "
+                "source.metadata, SYSUTCDATETIME());",
+                (
+                    component,
+                    new_state,
+                    mode,
+                    armed_at_dt,
+                    payload_sha256,
+                    history_id,
+                    json.dumps(dict(metadata), default=str),
+                ),
+            )
             conn.commit()
+        finally:
+            conn.close()
 
 
 def resolve_lick_hmac_key(raw: str) -> bytes:
@@ -823,24 +857,57 @@ def resolve_lick_hmac_key(raw: str) -> bytes:
         raise RuntimeError(str(exc)) from exc
 
 
-def build_pg_dsn_from_env(env: Optional[Mapping[str, str]] = None) -> str:
+def build_sql_connstr_from_env(env: Optional[Mapping[str, str]] = None) -> str:
+    """Resolve the arming control-plane SQL connection string (fail-closed).
+
+    Precedence: ``ARMING_SQL_CONNECTION_STRING`` / ``ARMING_SQL_DSN`` ->
+    canonical KoreNet SQL env keys (``KORENET_SQL_CONNECTION_STRING`` et al.)
+    -> ``ARMING_SQL_SERVER`` + ``ARMING_SQL_DATABASE`` (+ optional
+    ``ARMING_SQL_USER`` / ``ARMING_SQL_PASSWORD``).
+    """
     env = env if env is not None else os.environ
-    explicit = (env.get("ARMING_PG_DSN") or "").strip()
+    explicit = (
+        (env.get("ARMING_SQL_CONNECTION_STRING") or "").strip()
+        or (env.get("ARMING_SQL_DSN") or "").strip()
+    )
     if explicit:
         return explicit
-    from korenet_infrastructure.persistence.sync_ledger_schema import normalize_pg_host
 
-    host = normalize_pg_host((env.get("ARMING_PG_HOST") or "").strip())
-    db = (env.get("ARMING_PG_DATABASE") or "").strip()
-    user = (env.get("ARMING_PG_USER") or "").strip()
-    password = (env.get("ARMING_PG_PASSWORD") or "").strip()
-    if not (host and db and user and password):
-        raise RuntimeError(
-            "ARMING_PG_DSN or ARMING_PG_{HOST,DATABASE,USER,PASSWORD} is required"
-        )
-    sslmode = (env.get("ARMING_PG_SSLMODE") or "require").strip()
-    port = (env.get("ARMING_PG_PORT") or "5432").strip()
-    return (
-        f"host={host} port={port} dbname={db} user={user} "
-        f"password={password} sslmode={sslmode}"
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        normalize_sql_host,
+        resolve_sql_connection_string,
     )
+
+    server = (env.get("ARMING_SQL_SERVER") or "").strip()
+    if not server:
+        # Canonical chain (KORENET_SQL_CONNECTION_STRING -> ... ->
+        # SQL_SERVER + SQL_DATABASE) before failing closed.
+        resolved = resolve_sql_connection_string()
+        if resolved:
+            return resolved
+        raise RuntimeError(
+            "ARMING_SQL_CONNECTION_STRING, ARMING_SQL_DSN, a canonical SQL "
+            "connection string env, or ARMING_SQL_{SERVER,DATABASE} is required"
+        )
+
+    host = normalize_sql_host(server)
+    db = (env.get("ARMING_SQL_DATABASE") or "").strip()
+    user = (env.get("ARMING_SQL_USER") or "").strip()
+    password = (env.get("ARMING_SQL_PASSWORD") or "").strip()
+    if not (host and db):
+        raise RuntimeError(
+            "ARMING_SQL_SERVER and ARMING_SQL_DATABASE are both required"
+        )
+    if not host.lower().startswith("tcp:"):
+        host = f"tcp:{host}"
+    if "," not in host:
+        host = f"{host},1433"
+    parts = [
+        f"Server={host}",
+        f"Database={db}",
+        "Encrypt=yes",
+    ]
+    if user:
+        parts.append(f"User Id={user}")
+        parts.append(f"Password={password}")
+    return ";".join(parts)

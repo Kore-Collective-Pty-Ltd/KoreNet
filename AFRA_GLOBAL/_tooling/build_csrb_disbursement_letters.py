@@ -30,13 +30,16 @@ from pathlib import Path
 
 import brand
 import build_investec_jv_binder as inv
+import yaml
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.pdfgen.canvas import Canvas
 
 REPO = inv.REPO
-OUT = REPO / "deliverables/csrb-allocations/2026-09-26-v1.4"
+OUT = Path(
+    r"C:\Users\BryanMaiden\OneDrive - Kore Collective\Letters\csrb-allocations-2026-10-15-v1.21"
+)
 WIDTH, HEIGHT, MARGIN = inv.WIDTH, inv.HEIGHT, inv.MARGIN
 NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = (
     inv.NAVY,
@@ -50,6 +53,7 @@ NAVY, GREEN, FOREST, GOLD, INK, WHITE, PAPER = (
 
 REGISTER = REPO / "config/blockchain/csrb-allocation-register.v1.json"
 REGISTER_V11 = REPO / "config/blockchain/csrb-allocation-register.v1.1.json"
+PAIRING_MANIFEST = REPO / "config/vaults/csrb-currency-vault-pairing.v1.yaml"
 SIG_DIR = REPO / "assets/signatures"
 SIG_GOVERNOR = SIG_DIR / "bw_maiden_signature.png"
 SIG_INITIALS = SIG_DIR / "bw_initials.png"
@@ -190,6 +194,15 @@ def effective_allocations(
     by_id = {a["id"]: a for a in allocs}
     for layer in amend_layers or []:
         tag = str(layer.get("amendmentVersion") or layer.get("_layerName"))
+        for rem in layer.get("removals", []):
+            rid = rem.get("id") if isinstance(rem, dict) else rem
+            gone = by_id.pop(rid, None)
+            if gone is not None:
+                allocs[:] = [a for a in allocs if a["id"] != rid]
+        for e in layer.get("amendments", []):
+            if e.get("amendsAllocation") in by_id and e.get("field"):
+                by_id[e["amendsAllocation"]][e["field"]] = e.get("value")
+                by_id[e["amendsAllocation"]]["amendedBy"] = tag
         for e in layer.get("allocations", []):
             if not e.get("id"):
                 continue
@@ -210,6 +223,59 @@ def effective_allocations(
                 a.update(entry)
                 a["amendedBy"] = tag
     return allocs
+
+
+def load_pairings() -> dict[str, dict]:
+    """allocationId -> pairing leg from the sealed currency-vault pairing manifest."""
+    if not PAIRING_MANIFEST.is_file():
+        return {}
+    doc = yaml.safe_load(PAIRING_MANIFEST.read_text(encoding="utf-8")) or {}
+    return {
+        p["allocationId"]: p for p in doc.get("pairings", []) if p.get("allocationId")
+    }
+
+
+PAIRINGS = load_pairings()
+
+
+def _disbursement_block(
+    doc: "LetterBinder", alloc: dict, top: float, footer: str = "CONFIDENTIAL"
+) -> float:
+    """Render the disbursement-instruction block for one allocation."""
+    if top + 160 >= HEIGHT - 44:
+        doc.start(
+            "Disbursement instruction (continued)",
+            category="Grant award notification",
+            footer=footer,
+        )
+        top = 160
+    pair = PAIRINGS.get(alloc["id"])
+    top = (
+        doc.text("Disbursement instruction", 48, top + 6, 13, FOREST, "Arial-Bold") + 10
+    )
+    if pair is None:
+        return (
+            doc.text(
+                "- No vault pairing is recorded for this allocation in the sealed pairing "
+                "manifest yet; the runbook skips this entry fail-closed until a receiving "
+                "vault and route are bound.",
+                60,
+                top,
+                11.5,
+            )
+            + 8
+        )
+    rtn = pair.get("rtn") or {}
+    lines = [
+        f"Receiving vault: {pair.get('vaultId', 'UNPAIRED')}   |   State: {pair.get('state', 'UNKNOWN')}",
+        f"Route bank: {pair.get('bank', '-')}  (BIC {pair.get('bic', '-')})   |   Rail: {rtn.get('rail', '-')}   |   RTN node: {rtn.get('nodeId', 'UNROUTED')}",
+        "Execution: governed runbook RB-CSRB-DISBURSEMENT-001 (EXECUTE_CSRB_ALLOCATION_REGISTER) - "
+        "sealed-register + Block 07 genesis anchor + signed approval envelope required; "
+        "unresolved entries are skipped fail-closed.",
+    ]
+    for line in lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+    return top
 
 
 def register_amendment_suffix(register: dict) -> str:
@@ -667,8 +733,39 @@ def build_grant_letter(register: dict, grant: dict) -> Path:
         "signature; no payment has been made and none is represented by this letter.",
     ] + grant["conditions"]
     for condition in conditions:
+        if top + 40 >= HEIGHT - 44:
+            doc.start(
+                "Conditions of award (continued)",
+                category="Grant award notification",
+                footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED",
+            )
+            top = 160
         top = doc.text(f"- {condition}", 60, top, 11.5) + 8
 
+    for a in allocs:
+        if len(allocs) > 1:
+            top = doc.text(
+                f"{a['id']} - {a['beneficiary']} ({format_amount(a)})",
+                48,
+                top + 6,
+                11.5,
+                NAVY,
+                "Arial-Bold",
+            )
+        top = _disbursement_block(
+            doc,
+            a,
+            top,
+            footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED",
+        )
+
+    if top + 100 >= HEIGHT - 44:
+        doc.start(
+            "Grant award notification (continued)",
+            category="Grant award notification",
+            footer=f"CONFIDENTIAL / AWARD {refs} / PROVISIONED - NOT YET DISBURSED",
+        )
+        top = 160
     top += 8
     doc.text(
         "We look forward to completing the receiving arrangements with you.\n\nRespectfully,\n"
@@ -816,6 +913,25 @@ def certificate_page(
         INK,
         "Arial",
     )
+    pair = PAIRINGS.get(alloc["id"]) if alloc.get("id") else None
+    if pair:
+        rtn = pair.get("rtn") or {}
+        top = _cline(
+            c,
+            f"Receiving vault: {pair.get('vaultId')}  ·  route {pair.get('bank')} (BIC {pair.get('bic')})",
+            top + 4,
+            9.5,
+            NAVY,
+            "Arial-Bold",
+        )
+        top = _cline(
+            c,
+            f"Rail {rtn.get('rail', '-')} via RTN node {rtn.get('nodeId', 'UNROUTED')}  ·  state {pair.get('state', '-')}",
+            top + 1,
+            9,
+            FOREST,
+            "Arial",
+        )
     top = _cline(
         c,
         "Provisioned - not yet disbursed. Payable on binding of receiving identifier, source pool,",
@@ -1004,7 +1120,32 @@ PAYSLIP_MANIFEST_0926 = REPO / "artifacts/payroll_payslips/2026-09/manifest.json
 PAYROLL_ROSTER_ENRICHED = (
     REPO / "artifacts/payroll_payslips/2026-09/roster-enriched.json"
 )
-PAYROLL_OUT = REPO / "deliverables/payroll-alloc-108/2026-09-26-v1.4"
+PAYROLL_OUT = Path(
+    r"C:\Users\BryanMaiden\OneDrive - Kore Collective\Letters\csrb-allocations-2026-10-15-v1.21\payroll-alloc-108"
+)
+
+
+def build_certificates(register: dict) -> list[Path]:
+    """Standalone CERTIFICATE_OF_GRANT PDF per allocation, in certificates/."""
+    out_dir = OUT / "certificates"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for alloc in register["allocations"]:
+        if MERGED_RE.match(str(alloc.get("amount", ""))):
+            continue
+        for name in alloc.get("letterNames") or [str(alloc["beneficiary"])]:
+            path = out_dir / f"CERTIFICATE_OF_GRANT_{alloc['id']}_{_slug(name)}.pdf"
+            doc = LetterBinder(path)
+            doc.canvas.setTitle(
+                f"KoreNation | Certificate of Grant {alloc['id']} | {name}"
+            )
+            doc.canvas.setAuthor(
+                "KoreNation / Commonwealth Sovereign Reserve Bank - certificate of grant"
+            )
+            certificate_page(doc, [alloc], alloc["id"], name, register)
+            doc.canvas.save()
+            paths.append(path)
+    return paths
 
 
 def load_payroll_roster() -> list[dict]:
@@ -1470,37 +1611,44 @@ def build_combined_summary(
     )
     for a in reg_v11.get("additions", []):
         line = f"{a['id']}  -  {a['beneficiary']}  -  {format_amount(a)}"
-        top = doc.text(line, 60, top, 11) + 8
-        if top > HEIGHT - 80:
+        if top + 15.4 > HEIGHT - 80:
             doc.start(
                 "v1.1 additions (continued)",
                 category="Combined summary",
                 footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
             )
             top = 160
+        top = doc.text(line, 60, top, 11) + 8
     top += 8
     for layer in amend_layers:
         lname = str(layer.get("amendmentVersion") or layer.get("_layerName"))
         for a in layer.get("allocations", []):
             line = f"{a['id']}  -  {a.get('beneficiary')}  -  {format_amount(a)}  [{lname}]"
-            top = doc.text(line, 60, top, 11) + 8
-            if top > HEIGHT - 80:
+            if top + 15.4 > HEIGHT - 80:
                 doc.start(
                     f"{lname} entries (continued)",
                     category="Combined summary",
                     footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
                 )
                 top = 160
+            top = doc.text(line, 60, top, 11) + 8
+        if top + 15 > HEIGHT - 80:
+            doc.start(
+                f"{lname} note (continued)",
+                category="Combined summary",
+                footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
+            )
+            top = 160
         top = doc.text(f"Layer note: {layer.get('note', '')}", 60, top, 9, FOREST) + 10
     for item in reg_v11.get("unresolved", []):
-        top = doc.text(f"Open: {item}", 60, top, 9.5, FOREST) + 6
-        if top > HEIGHT - 80:
+        if top + 15.4 > HEIGHT - 80:
             doc.start(
                 "Open items (continued)",
                 category="Combined summary",
                 footer="CONFIDENTIAL / COMBINED SUMMARY / NOT BANK-ISSUED",
             )
             top = 160
+        top = doc.text(f"Open: {item}", 60, top, 9.5, FOREST) + 6
 
     # Payslip roster table
     header_h, row_h = 26, 20
@@ -1596,6 +1744,622 @@ def write_editorial(register: dict, paths: list[Path]) -> Path:
     return md
 
 
+# ---------------------------------------------------------------------------
+# 5. Per-allocation pack - ONE document per allocation
+# ---------------------------------------------------------------------------
+#
+# Owner instruction (v1.22): CSRB is vault-to-vault inside Universal
+# Settlement; each allocation gets a single combined document carrying the
+# grant letter, the certificate, the chain addresses, the disbursement
+# instruction and the liquidity/funding evidence.
+#
+# Funding evidence is read from the live fabric ledger extract
+# (artifacts/csrb-evidence/pack_evidence.json): fabric.Vaults balances and
+# fabric.settlement_transactions records keyed by koreId. A vault is only
+# described as FUNDED when the ledger shows a balance covering the award;
+# pairing-manifest configuration alone never earns that word.
+
+PACKS_OUT = Path(
+    r"C:\Users\BryanMaiden\OneDrive - Kore Collective\Letters\csrb-allocations-2026-10-16-v1.22-packs"
+)
+EVIDENCE_JSON = REPO / "artifacts/csrb-evidence/pack_evidence.json"
+
+CHAIN_ADDRESSES = {
+    "USDT": {
+        "vault": "KORESAFE-KC-USDT-VAULT-001 (KoreSafe KC USDT Vault)",
+        "chains": ["ETH", "TRON", "BSC", "BTC", "KoreChain-7777", "KoreChain-7770"],
+    },
+    "KUSDv2": {
+        "escrowVault": "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85",
+        "chainId": "7777 (KoreChain)",
+    },
+}
+
+
+def load_pack_evidence() -> dict:
+    if not EVIDENCE_JSON.is_file():
+        return {"settlements": {}, "vaults": {}, "_loaded": False}
+    doc = json.loads(EVIDENCE_JSON.read_text(encoding="utf-8"))
+    doc["_loaded"] = True
+    return doc
+
+
+def _vault_for_alloc(
+    alloc: dict, pair: dict | None, vaults: dict
+) -> tuple[str, dict | None]:
+    """Resolve the fabric vault record for an allocation."""
+    candidates = []
+    if pair and pair.get("vaultId") and pair["vaultId"] != "UNPAIRED":
+        candidates.append(pair["vaultId"])
+    suffix = alloc["id"]  # ALLOC-NNN
+    candidates += [vid for vid in vaults if vid.endswith("-" + suffix)]
+    for vid in candidates:
+        if vid in vaults:
+            return vid, vaults[vid]
+    return (candidates[0] if candidates else "UNPAIRED"), None
+
+
+def _numeric_amount(alloc: dict) -> int | None:
+    try:
+        return int(str(alloc.get("amount", "")).replace(",", "").strip())
+    except (TypeError, ValueError):
+        return None
+
+
+def _evidence_page(doc: LetterBinder, alloc: dict, evidence: dict, footer: str) -> None:
+    """Vault funding + universal settlement + chain-address record page."""
+    pair = PAIRINGS.get(alloc["id"])
+    vaults = evidence.get("vaults", {})
+    settle = evidence.get("settlements", {}).get(f"CSRB-{alloc['id']}")
+    vault_id, vault = _vault_for_alloc(alloc, pair, vaults)
+    want = _numeric_amount(alloc)
+    att = (evidence.get("attestations") or {}).get(f"CSRB-{alloc['id']}")
+    child_atts = _child_legs(alloc["id"], evidence.get("attestations") or {})
+    child_legs = _child_legs(alloc["id"], evidence.get("settlements", {}))
+
+    doc.start(
+        "Vault funding & universal settlement record",
+        category="Allocation evidence",
+        footer=footer,
+    )
+    top = 165
+
+    # --- receiving vault / funding evidence -------------------------------
+    top = doc.text("Receiving vault & funding", 48, top, 13, FOREST, "Arial-Bold") + 10
+    if pair is None:
+        vault_lines = [
+            f"Receiving vault: {vault_id}",
+            "Vault pairing: NOT PAIRED - no pairing leg exists in the sealed manifest; "
+            "the governed runbook skips this entry fail-closed.",
+        ]
+        funded = False
+    else:
+        vault_lines = [
+            f"Receiving vault: {vault_id}   |   Pairing state: {pair.get('state', 'UNKNOWN')}",
+            f"Route bank: {pair.get('bank', '-')}  (BIC {pair.get('bic', '-')})   |   "
+            f"Rail: {(pair.get('rtn') or {}).get('rail', '-')}   |   RTN node: {(pair.get('rtn') or {}).get('nodeId', 'UNROUTED')}",
+        ]
+        if pair.get("settlementNote"):
+            vault_lines.append(f"Pairing settlement note: {pair['settlementNote']}")
+        funded = (
+            vault is not None and want is not None and float(vault["balance"]) >= want
+        )
+        if vault is None:
+            vault_lines.append(
+                "Ledger balance: NO VAULT RECORD in fabric.Vaults - pairing is "
+                "configuration only; funding is NOT evidenced."
+            )
+        else:
+            bal = float(vault["balance"])
+            vault_lines.append(
+                f"Ledger balance (fabric.Vaults): {bal:,.2f}"
+                + (
+                    f"   |   Covers award: {'YES - VAULT FUNDED' if funded else 'NO - UNDERFUNDED'}"
+                    if want is not None
+                    else ""
+                )
+            )
+    for line in vault_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- universal settlement record --------------------------------------
+    top = (
+        doc.text("Universal settlement record", 48, top + 8, 13, FOREST, "Arial-Bold")
+        + 10
+    )
+    if settle is None and child_legs:
+        settle_lines = [
+            f"Disbursed via {len(child_legs)} split legs "
+            f"({' / '.join(k.replace('CSRB-', '') for k, _ in child_legs[:4])}"
+            + (" …" if len(child_legs) > 4 else "")
+            + ") - per-leg evidence on the attestation & valuation page.",
+        ]
+    elif settle is None:
+        settle_lines = [
+            "No universal-settlement initiation record exists for this allocation "
+            "(koreId CSRB-"
+            + alloc["id"]
+            + " not present in fabric.settlement_transactions).",
+        ]
+    else:
+        settle_lines = [
+            f"Settlement payment id: {settle['paymentId']}",
+            f"Atomic settlement (KoreChain) id: {settle.get('atomicSettlementId') or '-'}",
+            f"Amount recorded: {float(settle['amount']):,.2f} {settle['currency']}",
+            f"Ledger status: {settle['status']}"
+            + (
+                f"   |   Settled at: {settle['settledAt']}"
+                if settle.get("settledAt")
+                else ""
+            ),
+            f"Legs: {settle.get('sourceAccount', '-')} -> {settle.get('destinationAccount', '-')} "
+            "(internal vault-to-vault; no external bank rail is required or used).",
+        ]
+    for line in settle_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- chain addresses ----------------------------------------------------
+    top = doc.text("Chain addresses", 48, top + 8, 13, FOREST, "Arial-Bold") + 10
+    cur = str(alloc.get("currency", ""))
+    chain_lines: list[str] = []
+    if "KUSDv2" in cur:
+        k = CHAIN_ADDRESSES["KUSDv2"]
+        chain_lines = [
+            f"KoreChain escrowVault contract: {k['escrowVault']}",
+            f"Chain: {k['chainId']}",
+        ]
+    elif "USDT" in cur:
+        k = CHAIN_ADDRESSES["USDT"]
+        chain_lines = [
+            f"Custody wallet: {k['vault']}",
+            f"Settlement chains: {', '.join(k['chains'])}",
+        ]
+    elif pair and (pair.get("rtn") or {}).get("rtnState") == "ON-CHAIN":
+        chain_lines = [
+            f"On-chain rail reference: {(pair.get('rtn') or {}).get('railRef', '-')}"
+        ]
+    else:
+        chain_lines = [
+            "Fiat allocation - no on-chain address bound; settlement executes "
+            "ledger-internal vault-to-vault under Universal Settlement.",
+        ]
+    for line in chain_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- liquidity & disbursement instruction --------------------------------
+    top = (
+        doc.text(
+            "Liquidity & disbursement instruction",
+            48,
+            top + 8,
+            13,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 10
+    )
+    liq_lines = [
+        "Value position: the award is drawn on the KCSA Master Vault and provisioned "
+        "into the receiving fabric vault through the governed disbursement runbook "
+        "RB-CSRB-DISBURSEMENT-001 (EXECUTE_CSRB_ALLOCATION_REGISTER).",
+        "Internal credit: leg 1 executes ledger-internal vault-to-vault under "
+        "Universal Settlement; it does not transit an external bank rail.",
+        "Bank-side funding (leg 2), where the paired account is a real account at "
+        "another bank, is a separate governed step and is never represented as "
+        "complete by this document.",
+    ]
+    attested = att is not None and att.get("status") == "CONFIRMED"
+    settled = settle is not None and str(settle.get("status")) == "SETTLED"
+    legs_settled = bool(child_legs) and all(
+        str(s.get("status")) == "SETTLED" for _, s in child_legs
+    )
+    if funded and settled and attested:
+        liq_lines.append(
+            "Disbursement state: FULLY DISBURSED - the receiving fabric vault "
+            "holds a covering balance, Universal Settlement recorded the leg "
+            "SETTLED, and the sovereign posting attestation is CONFIRMED."
+        )
+    elif legs_settled:
+        liq_lines.append(
+            f"Disbursement state: FULLY DISBURSED VIA {len(child_legs)} SPLIT LEGS - "
+            "this allocation executes as sub-allocations; every child leg is "
+            "recorded SETTLED in Universal Settlement."
+        )
+    elif funded:
+        liq_lines.append(
+            "Funding state: VAULT FUNDED - the receiving fabric vault holds a ledger "
+            "balance that covers this award in full."
+        )
+    elif want is None:
+        liq_lines.append(
+            "Funding state: UNRESOLVED - the register amount is not yet a bound "
+            "number; funding cannot be evidenced until valuation/amount is fixed."
+        )
+    else:
+        liq_lines.append(
+            "Funding state: NOT EVIDENCED - no covering ledger balance is recorded "
+            "for the receiving vault; the entry remains pending."
+        )
+    for line in liq_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- page 2: attestation + valuation -----------------------------------
+    _att_and_valuation_page(
+        doc,
+        alloc,
+        att,
+        child_atts,
+        child_legs,
+        evidence.get("fx") or {},
+        want,
+        vault,
+        footer,
+    )
+
+
+def _att_and_valuation_page(
+    doc: LetterBinder,
+    alloc: dict,
+    att: dict | None,
+    child_atts: list[tuple[str, dict]],
+    child_legs: list[tuple[str, dict]],
+    fx: dict,
+    want: int | None,
+    vault: dict | None,
+    footer: str,
+) -> None:
+    """Sovereign attestation + USD oracle valuation evidence page."""
+    doc.start(
+        "Sovereign attestation & USD valuation record",
+        category="Allocation evidence",
+        footer=footer,
+    )
+    top = 165
+
+    # --- sovereign attestation --------------------------------------------
+    top = (
+        doc.text("Sovereign attestation & demand", 48, top, 13, FOREST, "Arial-Bold")
+        + 10
+    )
+    if att is None and child_atts:
+        n_ok = sum(1 for _, a in child_atts if a.get("status") == "CONFIRMED")
+        att_lines = (
+            [
+                f"Attested via {len(child_atts)} split legs "
+                f"({n_ok}/{len(child_atts)} CONFIRMED sovereign attestations):",
+            ]
+            + [
+                f"  {k}: {a['status']} - {(a.get('statement') or '-')[:90]}"
+                for k, a in child_atts[:12]
+            ]
+            + (["  …"] if len(child_atts) > 12 else [])
+        )
+    elif att is None:
+        att_lines = [
+            "No posting-attestation record exists for this allocation in "
+            "ledger_finality.posting_attestations (attestation coverage gap).",
+        ]
+    else:
+        att_lines = [
+            f"Attestation id: {att['id']}",
+            f"Status: {att['status']}   |   Issuer: {att.get('issuerName') or '-'} "
+            f"({att.get('issuerType') or '-'})   |   Bank: {att.get('bankCode') or '-'}",
+            f"Responded at: {att.get('respondedAt') or '-'}   |   Within SLA: "
+            f"{'YES' if att.get('withinSla') else '-'}",
+            f"Record hash (SHA-256): {att.get('recordHash') or '-'}",
+            f"LICK signature: {(att.get('lickSignature') or '-')[:88]}",
+            f"Statement: {(att.get('statement') or '-')[:140]}",
+        ]
+    for line in att_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    # --- USD valuation (oracle) --------------------------------------------
+    top = (
+        doc.text(
+            "USD valuation (fabric.fx_rates oracle)",
+            48,
+            top + 8,
+            13,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 10
+    )
+
+    def _usd(amount: float | None, currency: str) -> float | None:
+        if amount is None:
+            return None
+        c = str(currency or "").upper()
+        if c in ("USD", "USDT", "KUSDV2"):
+            return amount
+        direct = fx.get(f"{c}->USD")
+        if direct:
+            return amount * direct
+        inverse = fx.get(f"USD->{c}")
+        if inverse:
+            return amount / inverse
+        via = fx.get(f"{c}->EUR")
+        if via and fx.get("EUR->USD"):
+            return amount * via * fx["EUR->USD"]
+        return None
+
+    val_lines: list[str] = []
+    alloc_cur = _currency_bucket(str(alloc.get("currency", "")))
+    award_usd = _usd(float(want) if want is not None else None, alloc_cur)
+    if award_usd is not None:
+        val_lines.append(
+            f"Award USD equivalent: USD {award_usd:,.2f}   "
+            f"(oracle basis {alloc_cur}->USD)"
+        )
+    else:
+        val_lines.append(
+            f"Award USD equivalent: UNRESOLVED - no oracle rate bound for {alloc_cur}"
+        )
+    if child_legs:
+        legs_usd, legs_bad = 0.0, 0
+        for _, s in child_legs:
+            u = _usd(float(s["amount"]), str(s.get("currency") or ""))
+            if u is None:
+                legs_bad += 1
+            else:
+                legs_usd += u
+        val_lines.append(
+            f"Split-leg aggregate: USD {legs_usd:,.2f} across {len(child_legs)} "
+            f"settled legs ({legs_bad} legs without an oracle rate)"
+        )
+    if vault is not None:
+        vcur = str(vault.get("currency") or alloc_cur)
+        vault_usd = _usd(float(vault["balance"]), vcur)
+        if vault_usd is not None:
+            val_lines.append(
+                f"Receiving vault USD equivalent: USD {vault_usd:,.2f}   "
+                f"(vault balance {float(vault['balance']):,.2f} {vcur})"
+            )
+        else:
+            val_lines.append(
+                f"Receiving vault USD equivalent: UNRESOLVED - no oracle rate for {vcur}"
+            )
+    cur_raw = str(alloc.get("currency", ""))
+    if "KUSDv2" in cur_raw:
+        val_lines.append("Coin: KUSDv2 - USD-pegged stablecoin (1.00 USD per coin)")
+    elif "USDT" in cur_raw:
+        val_lines.append("Coin: USDT - USD-pegged stablecoin (1.00 USD per coin)")
+    val_lines.append(
+        "Oracle source: fabric.fx_rates (rates as stamped at evidence extraction)."
+    )
+    for line in val_lines:
+        top = doc.text(f"- {line}", 60, top, 11.5) + 8
+
+    if child_legs:
+        _split_legs_page(doc, alloc, child_legs, fx, footer)
+
+
+def _split_legs_page(
+    doc: LetterBinder,
+    alloc: dict,
+    child_legs: list[tuple[str, dict]],
+    fx: dict,
+    footer: str,
+) -> None:
+    """Dedicated page listing every split settlement leg for a parent."""
+    doc.start(
+        "Split-leg settlement detail",
+        category="Allocation evidence",
+        footer=footer,
+    )
+    top = 165
+    top = (
+        doc.text(
+            f"Split settlement legs for {alloc['id']}",
+            48,
+            top,
+            13,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 10
+    )
+
+    def _usd(amount, currency):
+        c = str(currency or "").upper()
+        if c in ("USD", "USDT", "KUSDV2"):
+            return amount
+        if fx.get(f"{c}->USD"):
+            return amount * fx[f"{c}->USD"]
+        if fx.get(f"USD->{c}"):
+            return amount / fx[f"USD->{c}"]
+        if fx.get(f"{c}->EUR") and fx.get("EUR->USD"):
+            return amount * fx[f"{c}->EUR"] * fx["EUR->USD"]
+        return None
+
+    for k, s in child_legs:
+        lu = _usd(float(s["amount"]), str(s.get("currency") or ""))
+        top = (
+            doc.text(
+                f"- {k.replace('CSRB-', '')}: {float(s['amount']):,.2f} "
+                f"{s['currency']} {s['status']}"
+                + (f" = USD {lu:,.2f}" if lu is not None else "")
+                + (
+                    f"  [{s.get('atomicSettlementId')}]"
+                    if s.get("atomicSettlementId")
+                    else ""
+                ),
+                60,
+                top,
+                11.5,
+            )
+            + 8
+        )
+
+
+def build_allocation_pack(register: dict, alloc: dict, evidence: dict) -> Path:
+    """One combined PDF per allocation: letter + certificate + evidence."""
+    beneficiary = str(alloc["beneficiary"])
+    refs = alloc["id"]
+    unresolved = register.get("unresolved", [])
+    footer = f"CONFIDENTIAL / AWARD {refs} / CSRB VAULT-TO-VAULT SETTLEMENT RECORD"
+
+    path = PACKS_OUT / f"ALLOCATION_PACK_{refs}_{_slug(beneficiary)}.pdf"
+    doc = LetterBinder(path)
+    doc.canvas.setTitle(f"KoreNation | Allocation Pack {refs} | {beneficiary}")
+    doc.canvas.setAuthor(
+        "KoreNation / Commonwealth Sovereign Reserve Bank - allocation pack"
+    )
+
+    # ---- letter page -------------------------------------------------------
+    doc.start(
+        f"Grant award notification -\n{beneficiary if len(beneficiary) <= 45 else beneficiary[:42] + '...'}",
+        category="Grant award notification",
+        footer=footer,
+    )
+    top = (
+        doc.text(
+            f"To the beneficiary of record - {beneficiary},",
+            48,
+            195,
+            15,
+            NAVY,
+            "Georgia",
+        )
+        + 10
+    )
+    top = (
+        doc.text(
+            f"Award reference: {refs}   |   Registers: CSRB Allocation Register v1.0 (SEALED) "
+            f"as amended by {register_amendment_suffix(register)} (SEALED)",
+            48,
+            top + 6,
+            10,
+            FOREST,
+            "Arial-Bold",
+        )
+        + 20
+    )
+    body = [
+        f"The Commonwealth Sovereign Reserve Bank (CSRB), under Kore Society, confirms the grant award of "
+        f"{amount_words(alloc)} ({format_amount(alloc)}) in favour of {beneficiary}, for the purpose of "
+        f"{str(alloc.get('purpose') or 'provisioned allocation under the CSRB register')}.",
+        "This award settles vault-to-vault inside KoreNet Universal Settlement: value is provisioned into "
+        "the receiving fabric vault recorded on the evidence page of this document. Funding state and "
+        "settlement evidence are recorded there exactly as they stand on the ledger - this document "
+        "asserts nothing the ledger does not show.",
+    ]
+    for paragraph in body:
+        top = doc.text(paragraph, 48, top, 12.5) + 14
+
+    conditions = auto_conditions(alloc, unresolved)
+    if conditions:
+        top = (
+            doc.text("Conditions of award", 48, top + 6, 13, FOREST, "Arial-Bold") + 10
+        )
+        for condition in conditions:
+            if top + 40 >= HEIGHT - 44:
+                doc.start(
+                    "Conditions of award (continued)",
+                    category="Grant award notification",
+                    footer=footer,
+                )
+                top = 160
+            top = doc.text(f"- {condition}", 60, top, 11.5) + 8
+
+    top = _disbursement_block(doc, alloc, top, footer=footer)
+
+    if top + 100 >= HEIGHT - 44:
+        doc.start(
+            "Grant award notification (continued)",
+            category="Grant award notification",
+            footer=footer,
+        )
+        top = 160
+    top += 8
+    doc.text(
+        "We look forward to completing the receiving arrangements with you.\n\nRespectfully,\n"
+        "KoreNation Sovereign Banking / Commonwealth Sovereign Reserve Bank\n"
+        "For authorised signatory review; no signature is represented here.",
+        48,
+        top,
+        12,
+        FOREST,
+    )
+
+    # ---- certificate page ----------------------------------------------------
+    certificate_page(doc, [alloc], refs, beneficiary, register)
+
+    # ---- evidence page ---------------------------------------------------------
+    _evidence_page(doc, alloc, evidence, footer)
+
+    doc.canvas.save()
+    return path
+
+
+def _child_legs(alloc_id: str, records: dict) -> list[tuple[str, dict]]:
+    """Evidence rows whose key is a split child of this allocation."""
+    pref = f"CSRB-{alloc_id}-"
+    return sorted(
+        ((k, v) for k, v in records.items() if k.startswith(pref)),
+        key=lambda kv: kv[0],
+    )
+
+
+def _pack_state(alloc: dict, evidence: dict) -> str:
+    pair = PAIRINGS.get(alloc["id"])
+    vault_id, vault = _vault_for_alloc(alloc, pair, evidence.get("vaults", {}))
+    want = _numeric_amount(alloc)
+    if vault is not None and want is not None and float(vault["balance"]) >= want:
+        state = f"FUNDED ({vault_id})"
+    elif want is None:
+        state = "UNRESOLVED amount"
+    elif vault is None:
+        state = f"NOT EVIDENCED ({vault_id} has no ledger record)"
+    else:
+        state = f"UNDERFUNDED ({vault_id})"
+    settles = evidence.get("settlements", {})
+    settle = settles.get(f"CSRB-{alloc['id']}")
+    if settle is not None:
+        return f"{state} | settlement: {settle.get('status', 'NONE')}"
+    legs = _child_legs(alloc["id"], settles)
+    if legs:
+        n_ok = sum(1 for _, s in legs if s.get("status") == "SETTLED")
+        return f"{state} | settlement: {n_ok}/{len(legs)} legs SETTLED"
+    return f"{state} | settlement: NONE"
+
+
+def build_allocation_packs(register: dict) -> list[Path]:
+    evidence = load_pack_evidence()
+    PACKS_OUT.mkdir(parents=True, exist_ok=True)
+    paths = []
+    report = []
+    pending: list[dict] = []
+    for alloc in register["allocations"]:
+        if MERGED_RE.match(str(alloc.get("amount", ""))):
+            report.append((alloc["id"], "SKIPPED - merged duplicate"))
+            continue
+        try:
+            paths.append(build_allocation_pack(register, alloc, evidence))
+        except PermissionError:
+            # Target PDF held open in a viewer — retry after the rest.
+            pending.append(alloc)
+            continue
+        report.append((alloc["id"], _pack_state(alloc, evidence)))
+    for alloc in pending:
+        try:
+            paths.append(build_allocation_pack(register, alloc, evidence))
+            report.append((alloc["id"], _pack_state(alloc, evidence)))
+        except PermissionError:
+            report.append(
+                (alloc["id"], "LOCKED - target PDF open elsewhere, not regenerated")
+            )
+    (PACKS_OUT / "_pack_report.txt").write_text(
+        "CSRB per-allocation pack build report\n"
+        f"Allocations processed: {len(register['allocations'])}\n"
+        f"Documents emitted: {len(paths)}\n\n"
+        + "\n".join(f"{aid}: {st}" for aid, st in report)
+        + "\n",
+        encoding="utf-8",
+    )
+    return paths
+
+
 def build():
     brand.register_fonts()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -1630,6 +2394,7 @@ def build():
     for grant in GRANTS:
         paths.append(build_grant_letter(register, grant))
     paths += build_remaining_letters(register)
+    paths += build_certificates(register)
 
     PAYROLL_OUT.mkdir(parents=True, exist_ok=True)
     roster = load_payroll_roster()
@@ -1658,5 +2423,31 @@ def build():
     print(f"editorial: {md}")
 
 
+def build_packs_only():
+    """Emit only the per-allocation combined packs (v1.22 instruction)."""
+    brand.register_fonts()
+    loaded = load_register()
+    reg_v11 = load_register_v11()
+    reg_v1 = loaded["register"]
+    amend_layers = load_amendment_layers(reg_v1["seal"]["sha256"])
+    eff_allocs = effective_allocations(reg_v1, reg_v11, amend_layers)
+    register = dict(reg_v1)
+    register["allocations"] = eff_allocs
+    register["unresolved"] = reg_v1.get("unresolved", []) + reg_v11.get(
+        "unresolved", []
+    )
+    register["amendLayers"] = ["v1.1"] + [
+        str(l.get("amendmentVersion") or l.get("_layerName")) for l in amend_layers
+    ]
+    paths = build_allocation_packs(register)
+    print(f"packs emitted: {len(paths)} -> {PACKS_OUT}")
+    print(f"report: {PACKS_OUT / '_pack_report.txt'}")
+
+
 if __name__ == "__main__":
-    build()
+    import sys
+
+    if "--packs" in sys.argv:
+        build_packs_only()
+    else:
+        build()

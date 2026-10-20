@@ -1,190 +1,323 @@
-"""Durable Service Bus subscription archiver.
+"""SQL Server evidence archive. Apply schema.sql before starting receivers.
 
-Peek-lock consumes every configured topic/subscription pair, persists each
-message idempotently into railsync.sb_event_archive, then completes it.
-Nothing is completed until the row is durably written; DB failure abandons
-the message so it is redelivered.
-
-Env:
-  SERVICE_BUS_NAMESPACE_FQDN / KORENET_SERVICEBUS_NAMESPACE   WI endpoint
-  ServiceBusConnectionString                                  SAS fallback
-  AZURE_CLIENT_ID                                             WI client id
-  KORENET_PG_CONNECTION_STRING / pgConnectionString           archive DSN
-  ARCHIVE_TARGETS                                             `;`-separated
-      `topic:subscription` entries, `|DLQ` suffix for dead-letter receivers
-  SERVICE_NAME                                                log/heartbeat label
-  READY_FILE                                                  readiness marker
+SQL_SERVER, SQL_DATABASE and ARCHIVE_TENANT_ID are mandatory. SQL authentication
+defaults to an Entra token from DefaultAzureCredential (including Workload Identity).
+No PostgreSQL DSN fallback and no runtime DDL are supported.
 """
 
 import hashlib
 import json
+import logging
 import os
+import struct
 import threading
 import time
-import traceback
+import uuid
+from datetime import datetime, timezone
+from decimal import Decimal
+from urllib.request import Request, urlopen
 
-import psycopg2
-import psycopg2.extras
-
-from azure.servicebus import ServiceBusClient, ServiceBusSubQueue
+import pyodbc
 from azure.identity import DefaultAzureCredential, ManagedIdentityCredential
+from azure.servicebus import (
+    AutoLockRenewer,
+    ServiceBusClient,
+    ServiceBusMessage,
+    ServiceBusReceiveMode,
+    ServiceBusSubQueue,
+)
+from azure.servicebus.amqp import AmqpMessageBodyType
 
 SERVICE_NAME = os.environ.get("SERVICE_NAME", "sb-event-archiver")
 READY_FILE = os.environ.get("READY_FILE", "/tmp/archiver-ready")
 HEARTBEAT_EVERY = int(os.environ.get("HEARTBEAT_SECONDS", "60"))
-
+logger = logging.getLogger(SERVICE_NAME)
 stats = {}
 stats_lock = threading.Lock()
+sql_credential = DefaultAzureCredential()
+
+SELECT_SQL = """
+SELECT message_id, enqueued_time_text, subject, correlation_id, content_type,
+       app_props, body, body_sha256
+FROM railsync.sb_event_archive WITH (UPDLOCK, HOLDLOCK)
+WHERE tenant_id = ? AND namespace_fqdn = ? AND topic = ?
+  AND subscription = ? AND sequence_number = ?
+"""
+DURABILITY_SQL = "SELECT delayed_durability_desc FROM sys.databases WHERE database_id = DB_ID()"
+INSERT_SQL = """
+INSERT INTO railsync.sb_event_archive
+  (tenant_id, namespace_fqdn, topic, subscription, sequence_number,
+   message_id, enqueued_time_text, subject, correlation_id, content_type,
+   app_props, body, body_sha256, enqueued_time)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CONVERT(datetimeoffset(7), ?, 127))
+"""
 
 
-def _pg_dsn():
-    raw = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "pgConnectionString"
-    )
-    if not raw:
-        raise RuntimeError("no postgres connection string configured")
-    if "=" not in raw:
-        return raw
-    kv = {}
-    for part in raw.split(";"):
-        if "=" in part:
-            k, v = part.split("=", 1)
-            kv[k.strip().lower()] = v
-    host = kv.get("host") or kv.get("server")
-    db = kv.get("database") or kv.get("initial catalog")
-    user = kv.get("username") or kv.get("user id")
-    if not (host and db and user):
-        return raw
-    pwd = kv.get("password", "")
-    port = kv.get("port", "5432")
-    return (
-        f"host={host} dbname={db} user={user} password={pwd} "
-        f"port={port} sslmode=prefer connect_timeout=15"
-    )
+class EvidenceConflict(RuntimeError):
+    pass
+
+
+def _odbc_value(value):
+    return "{" + value.replace("}", "}}") + "}"
+
+
+def _sql_dsn():
+    server = os.environ.get("SQL_SERVER")
+    database = os.environ.get("SQL_DATABASE")
+    if not server or not database:
+        raise RuntimeError("SQL_SERVER and SQL_DATABASE are required")
+    authentication = os.environ.get("SQL_AUTHENTICATION", "ActiveDirectoryToken")
+    if authentication not in {"ActiveDirectoryToken", "ActiveDirectoryMsi", "ActiveDirectoryServicePrincipal", "SqlPassword"}:
+        raise ValueError("unsupported SQL_AUTHENTICATION")
+    values = {
+        "Driver": "ODBC Driver 18 for SQL Server",
+        "Server": server,
+        "Database": database,
+        "Encrypt": "yes",
+        "TrustServerCertificate": "no",
+        "APP": SERVICE_NAME,
+    }
+    if authentication != "ActiveDirectoryToken":
+        values["Authentication"] = authentication
+    user = os.environ.get("SQL_USER")
+    password = os.environ.get("SQL_PASSWORD")
+    if authentication in {"ActiveDirectoryServicePrincipal", "SqlPassword"} and (not user or not password):
+        raise RuntimeError("SQL_USER and SQL_PASSWORD are required for selected authentication")
+    if authentication in {"ActiveDirectoryToken", "ActiveDirectoryMsi"} and password:
+        raise ValueError("SQL_PASSWORD is not permitted for managed identity")
+    if authentication == "ActiveDirectoryToken" and user:
+        raise ValueError("use AZURE_CLIENT_ID, not SQL_USER, for token authentication")
+    if user:
+        values["UID"] = user
+    if password:
+        values["PWD"] = password
+    return ";".join(key + "=" + _odbc_value(value) for key, value in values.items()) + ";"
+
+
+def _connect_sql():
+    dsn = _sql_dsn()
+    options = {"autocommit": False, "timeout": 15}
+    if os.environ.get("SQL_AUTHENTICATION", "ActiveDirectoryToken") == "ActiveDirectoryToken":
+        token = sql_credential.get_token("https://database.windows.net/.default").token.encode("utf-16-le")
+        options["attrs_before"] = {1256: struct.pack("<I", len(token)) + token}
+    return pyodbc.connect(dsn, **options)
+
+
+def _tenant_id():
+    return str(uuid.UUID(os.environ["ARCHIVE_TENANT_ID"]))
+
+
+def _namespace():
+    value = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN") or os.environ.get("KORENET_SERVICEBUS_NAMESPACE")
+    if not value:
+        raise RuntimeError("explicit service bus namespace is required")
+    return value.lower() if "." in value else value.lower() + ".servicebus.windows.net"
 
 
 def _sb_client():
-    sas = os.environ.get("ServiceBusConnectionString") or os.environ.get(
-        "SERVICEBUS_CONNECTION_STRING"
-    )
+    fqdn = _namespace()
+    sas = os.environ.get("ServiceBusConnectionString") or os.environ.get("SERVICEBUS_CONNECTION_STRING")
     if sas:
-        return ServiceBusClient.from_connection_string(sas)
-    fqdn = os.environ.get("SERVICE_BUS_NAMESPACE_FQDN") or os.environ.get(
-        "KORENET_SERVICEBUS_NAMESPACE"
-    )
-    if not fqdn:
-        raise RuntimeError("no service bus namespace configured")
-    if "." not in fqdn:
-        fqdn = f"{fqdn}.servicebus.windows.net"
-    cid = os.environ.get("AZURE_CLIENT_ID")
-    cred = (
-        ManagedIdentityCredential(client_id=cid)
-        if cid
-        else DefaultAzureCredential()
-    )
-    return ServiceBusClient(fully_qualified_namespace=fqdn, credential=cred)
+        client = ServiceBusClient.from_connection_string(sas)
+        if client.fully_qualified_namespace.lower() != fqdn:
+            client.close()
+            raise ValueError("Service Bus namespace does not match archive configuration")
+        return client
+    client_id = os.environ.get("AZURE_CLIENT_ID")
+    credential = ManagedIdentityCredential(client_id=client_id) if client_id else DefaultAzureCredential()
+    return ServiceBusClient(fully_qualified_namespace=fqdn, credential=credential)
+
+
+def _typed(value):
+    if isinstance(value, bytes):
+        return {"type": "bytes", "value": value.hex()}
+    if isinstance(value, uuid.UUID):
+        return {"type": "uuid", "value": str(value)}
+    if isinstance(value, datetime):
+        return {"type": "datetime", "value": value.isoformat()}
+    if isinstance(value, Decimal):
+        return {"type": "decimal", "value": str(value)}
+    if value is None or isinstance(value, (str, bool, int, float)):
+        return {"type": type(value).__name__, "value": value}
+    if isinstance(value, (list, tuple)):
+        return {"type": type(value).__name__, "value": [_typed(item) for item in value]}
+    if isinstance(value, dict):
+        entries = [[_typed(key), _typed(item)] for key, item in value.items()]
+        entries.sort(key=lambda entry: _json(entry[0]))
+        return {"type": "dict", "value": entries}
+    raise ValueError("unsupported AMQP evidence type")
+
+
+def _json(value):
+    return json.dumps(value, sort_keys=True, ensure_ascii=True, allow_nan=False, separators=(",", ":"))
 
 
 def _norm_props(msg):
-    props = {}
-    ap = getattr(msg, "application_properties", None) or {}
-    for k, v in ap.items():
-        key = k.decode() if isinstance(k, bytes) else str(k)
-        if isinstance(v, bytes):
-            try:
-                v = v.decode()
-            except Exception:
-                v = v.hex()
-        props[key] = v
-    return props
+    return _typed(getattr(msg, "application_properties", None))
+
+
+def _validate_tenant(message, tenant_id):
+    properties = getattr(message, "application_properties", None) or {}
+    for key in ("tenantId", "tenant_id", b"tenantId", b"tenant_id"):
+        if key in properties:
+            value = properties[key]
+            if isinstance(value, bytes):
+                value = value.decode("ascii")
+            if str(uuid.UUID(str(value))) != tenant_id:
+                raise ValueError("message tenant does not match archive tenant")
 
 
 def _rows(batch, topic, sub):
     rows = []
-    for msg in batch:
-        body = b"".join(bytes(b) for b in msg.body)
-        rows.append(
-            (
-                topic,
-                sub,
-                str(msg.message_id) if msg.message_id is not None else None,
-                msg.sequence_number,
-                msg.enqueued_time_utc,
-                msg.subject,
-                msg.correlation_id,
-                msg.content_type,
-                json.dumps(_norm_props(msg)),
-                psycopg2.Binary(body),
-                hashlib.sha256(body).hexdigest(),
-            )
-        )
+    tenant_id = _tenant_id()
+    for message in batch:
+        _validate_tenant(message, tenant_id)
+        if message.body_type != AmqpMessageBodyType.DATA:
+            raise ValueError("only lossless AMQP DATA bodies are supported")
+        sequence = message.sequence_number
+        if isinstance(sequence, bool) or not isinstance(sequence, int) or not 0 <= sequence <= 9223372036854775807:
+            raise ValueError("invalid sequence number")
+        timestamp = message.enqueued_time_utc
+        if not isinstance(timestamp, datetime) or timestamp.utcoffset() is None:
+            raise ValueError("timezone-aware enqueue timestamp is required")
+        timestamp_text = timestamp.isoformat(timespec="microseconds")
+        body = b"".join(message.body)
+        rows.append((
+            tenant_id, _namespace(), topic, sub, sequence,
+            _json(_typed(message.message_id)), timestamp_text,
+            _json(_typed(message.subject)), _json(_typed(message.correlation_id)),
+            _json(_typed(message.content_type)), _json(_norm_props(message)),
+            body, hashlib.sha256(body).hexdigest(),
+        ))
     return rows
 
 
-INSERT_SQL = """
-INSERT INTO railsync.sb_event_archive
-  (topic, subscription, message_id, sequence_number, enqueued_time,
-   subject, correlation_id, content_type, app_props, body, body_sha256)
-VALUES %s
-ON CONFLICT (topic, subscription, sequence_number) DO NOTHING
-"""
+def _archive_batch(batch, topic, sub):
+    rows = _rows(batch, topic, sub)
+    connection = _connect_sql()
+    connection.timeout = 30
+    try:
+        cursor = connection.cursor()
+        try:
+            cursor.execute("SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;")
+            cursor.execute(DURABILITY_SQL)
+            durability = cursor.fetchone()
+            if durability is None or durability[0] not in {"DISABLED", "ALLOWED"}:
+                raise RuntimeError("SQL Server durable commits are not guaranteed")
+            for row in rows:
+                cursor.execute(SELECT_SQL, *row[:5])
+                previous = cursor.fetchone()
+                if previous is not None:
+                    if tuple(previous) != row[5:]:
+                        raise EvidenceConflict("duplicate archive key contains different evidence")
+                else:
+                    cursor.execute(INSERT_SQL, *row, row[6])
+            connection.commit()
+        finally:
+            cursor.close()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
 
 
-def _consume(target, sb):
-    topic, _, rest = target.partition(":")
-    sub_name, _, dlq = rest.partition("|")
-    is_dlq = dlq.upper() == "DLQ"
-    label = f"{topic}/{sub_name}{'|DLQ' if is_dlq else ''}"
+def _report_error(sb, code, message=None):
+    properties = getattr(message, "application_properties", None) or {}
+    correlation = getattr(message, "correlation_id", None)
+    payload = {
+        "source": SERVICE_NAME, "eventType": code, "severity": "HIGH",
+        "tenantId": os.environ.get("ARCHIVE_TENANT_ID"),
+        "correlationId": str(correlation) if correlation is not None else str(uuid.uuid4()),
+        "causationId": str(message.message_id) if message is not None and message.message_id is not None else None,
+        "timestampUtc": datetime.now(timezone.utc).isoformat(),
+    }
+    logger.error(_json(payload))
+    if properties.get("archiverDiagnostic") or properties.get(b"archiverDiagnostic"):
+        return
+    try:
+        with sb.get_topic_sender(topic_name="korenet-infrastructure-errors") as sender:
+            sender.send_messages(ServiceBusMessage(_json(payload), application_properties={"archiverDiagnostic": True}))
+    except Exception:
+        logger.error(_json({**payload, "eventType": "ARCHIVER_ERROR_ROUTING_FAILED"}))
+    webhook = os.environ.get("ARCHIVER_TEAMS_WEBHOOK_URL")
+    if webhook:
+        try:
+            if not webhook.startswith("https://"):
+                raise ValueError("Teams webhook requires HTTPS")
+            request = Request(webhook, data=_json({"text": _json(payload)}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+            with urlopen(request, timeout=10) as response:
+                if response.status >= 300:
+                    raise RuntimeError("Teams notification failed")
+        except Exception:
+            logger.error(_json({**payload, "eventType": "ARCHIVER_TEAMS_ROUTING_FAILED"}))
+    else:
+        logger.error(_json({**payload, "eventType": "ARCHIVER_TEAMS_NOT_CONFIGURED"}))
+
+
+def _abandon(receiver, message, sb):
+    try:
+        receiver.abandon_message(message)
+    except Exception:
+        _report_error(sb, "ARCHIVER_ABANDON_FAILED", message)
+
+
+def _process_batch(receiver, batch, topic, sub, sb):
+    try:
+        _archive_batch(batch, topic, sub)
+    except Exception as error:
+        code = "ARCHIVER_EVIDENCE_CONFLICT" if isinstance(error, EvidenceConflict) else "ARCHIVER_WRITE_FAILED"
+        for message in batch:
+            _abandon(receiver, message, sb)
+            _report_error(sb, code, message)
+        return 0
+    completed = 0
+    for message in batch:
+        try:
+            receiver.complete_message(message)
+            completed += 1
+        except Exception:
+            _abandon(receiver, message, sb)
+            _report_error(sb, "ARCHIVER_COMPLETE_FAILED", message)
+    return completed
+
+
+def _target(target):
+    topic, separator, rest = target.partition(":")
+    subscription, suffix_separator, suffix = rest.partition("|")
+    if not separator or not topic or not subscription or ":" in rest or (suffix_separator and suffix.upper() != "DLQ") or len(topic) > 260 or len(subscription) > 260 or topic != topic.strip() or subscription != subscription.strip():
+        raise ValueError("invalid ARCHIVE_TARGETS entry")
+    return topic, subscription, bool(suffix_separator)
+
+
+def _consume(target):
+    topic, subscription, is_dlq = _target(target)
+    archive_sub = subscription + ("|DLQ" if is_dlq else "")
+    label = topic + "/" + archive_sub
     with stats_lock:
         stats[label] = 0
-    dsn = _pg_dsn()
     while True:
+        sb = None
         try:
-            receiver = sb.get_subscription_receiver(
-                topic_name=topic,
-                subscription_name=sub_name,
-                sub_queue=(
-                    ServiceBusSubQueue.DEAD_LETTER if is_dlq else None
-                ),
-                max_wait_time=10,
-                prefetch_count=200,
-            )
-            with receiver:
-                while True:
-                    conn = None
-                    batch = receiver.receive_messages(
-                        max_message_count=200, max_wait_time=10
-                    )
-                    if not batch:
-                        continue
-                    try:
-                        conn = psycopg2.connect(dsn)
-                        with conn:
-                            with conn.cursor() as cur:
-                                psycopg2.extras.execute_values(
-                                    cur, INSERT_SQL,
-                                    _rows(batch, topic, sub_name + ("|DLQ" if is_dlq else "")),
-                                    page_size=200,
-                                )
-                        for m in batch:
-                            receiver.complete_message(m)
-                        with stats_lock:
-                            stats[label] += len(batch)
-                    except Exception:
-                        print(f"[{SERVICE_NAME}] archive-write failed for {label}", flush=True)
-                        traceback.print_exc()
-                        for m in batch:
-                            try:
-                                receiver.abandon_message(m)
-                            except Exception:
-                                pass
-                        time.sleep(5)
-                    finally:
-                        if conn:
-                            conn.close()
+            with _sb_client() as sb:
+                with AutoLockRenewer(max_lock_renewal_duration=300) as renewer:
+                    with sb.get_subscription_receiver(
+                        topic_name=topic, subscription_name=subscription,
+                        sub_queue=ServiceBusSubQueue.DEAD_LETTER if is_dlq else None,
+                        receive_mode=ServiceBusReceiveMode.PEEK_LOCK,
+                        max_wait_time=10, prefetch_count=0, auto_lock_renewer=renewer,
+                    ) as receiver:
+                        while True:
+                            batch = receiver.receive_messages(max_message_count=1, max_wait_time=10)
+                            if not batch:
+                                continue
+                            completed = _process_batch(receiver, batch, topic, archive_sub, sb)
+                            with stats_lock:
+                                stats[label] += completed
+                            if not completed:
+                                time.sleep(5)
         except Exception:
-            print(f"[{SERVICE_NAME}] receiver error on {label}", flush=True)
-            traceback.print_exc()
+            _report_error(sb, "ARCHIVER_RECEIVER_FAILED")
             time.sleep(15)
 
 
@@ -192,35 +325,44 @@ def _heartbeat():
     while True:
         time.sleep(HEARTBEAT_EVERY)
         with stats_lock:
-            snap = dict(stats)
-        total = sum(snap.values())
-        hot = {k: v for k, v in snap.items() if v}
-        print(
-            f"[{SERVICE_NAME}] archived_total={total} active_subs={len(hot)} detail={hot}",
-            flush=True,
-        )
+            snapshot = dict(stats)
+        logger.info(_json({"source": SERVICE_NAME, "eventType": "ARCHIVER_HEARTBEAT", "correlationId": None, "severity": "INFO", "timestampUtc": datetime.now(timezone.utc).isoformat(), "completed": snapshot}))
 
 
 def main():
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
+    if os.path.exists(READY_FILE):
+        os.remove(READY_FILE)
+    _tenant_id()
+    _namespace()
     raw = os.environ.get("ARCHIVE_TARGETS", "")
-    targets = [t.strip() for t in raw.replace("\n", ";").split(";") if t.strip()]
+    targets = list(dict.fromkeys(target.strip() for target in raw.replace("\n", ";").split(";") if target.strip()))
     if not targets:
         raise RuntimeError("ARCHIVE_TARGETS empty")
-
-    conn = psycopg2.connect(_pg_dsn())
-    conn.close()
-    sb = _sb_client()
-
-    for t in targets:
-        threading.Thread(target=_consume, args=(t, sb), daemon=True).start()
+    for target in targets:
+        _target(target)
+    connection = _connect_sql()
+    try:
+        cursor = connection.cursor()
+        try:
+            cursor.execute(SELECT_SQL, _tenant_id(), _namespace(), "", "", 0)
+            cursor.fetchone()
+            connection.rollback()
+        finally:
+            cursor.close()
+    finally:
+        connection.close()
+    for target in targets:
+        threading.Thread(target=_consume, args=(target,), daemon=True).start()
     threading.Thread(target=_heartbeat, daemon=True).start()
-
-    with open(READY_FILE, "w") as f:
-        f.write(f"{SERVICE_NAME} targets={len(targets)}\n")
-    print(f"[{SERVICE_NAME}] consuming {len(targets)} subscriptions", flush=True)
-
+    with open(READY_FILE, "w") as marker:
+        marker.write(f"{SERVICE_NAME} targets={len(targets)}\n")
     threading.Event().wait()
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        _report_error(None, "ARCHIVER_STARTUP_FAILED")
+        raise SystemExit(1) from None
