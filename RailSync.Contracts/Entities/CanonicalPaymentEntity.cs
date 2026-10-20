@@ -227,7 +227,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Last update timestamp</summary>

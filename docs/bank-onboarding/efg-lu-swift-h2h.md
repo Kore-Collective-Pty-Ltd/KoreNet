@@ -90,8 +90,8 @@ Prepared (this change), not yet applied to any cluster:
 
 | # | Blocker | Owner |
 |---|---|---|
-| 1 | Beneficiary account unverified — LU IBAN and legal account holder unresolved (person vs company on the document) | Owner / EFG |
-| 2 | Source document failed authenticity review (section 0) | Owner — decide whether to proceed at all |
+| 1 | LU IBAN and legal account holder unresolved (person vs company on the document). Owner attested the account 2026-10-10 — recorded in the beneficiary config; bank-side verification remains outstanding per `BENEFICIARY_INDEPENDENTLY_VERIFIED` unless the owner waives it | Owner / EFG |
+| 2 | Source document failed authenticity review (section 0). Owner elected to proceed 2026-10-10 | Recorded — owner decision |
 | 3 | Debtor account undefined — no funding nostro/vault named for USD 10M | Owner |
 | 4 | FX handling undefined — USD instruction into EUR-denominated account | Owner / EFG |
 | 5 | No EFG connection sheet — channel, host, port, pin all unknown | EFG onboarding |

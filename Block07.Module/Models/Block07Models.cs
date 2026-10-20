@@ -33,7 +33,7 @@ public sealed record ExtinguishmentRecord
     public string AuditHash { get; init; } = string.Empty;
     public string CorrelationId { get; init; } = string.Empty;
     public DateTimeOffset ExtinguishedAt { get; init; } = DateTimeOffset.UtcNow;
-    public string PostgresRef { get; init; } = string.Empty;
+    public string SqlRef { get; init; } = string.Empty;
 }
 
 /// <summary>Block07 audit summary.</summary>

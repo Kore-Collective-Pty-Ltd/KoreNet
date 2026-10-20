@@ -37,7 +37,7 @@ public sealed class KrptSchemaMigrationAdapterTests
         {
             Python = Environment.GetEnvironmentVariable("KRPT_SCHEMA_MIGRATION_TEST_PYTHON") ??
                 (OperatingSystem.IsWindows() ? "C:/Python313/python.exe" : "/usr/bin/python3");
-            Assert.True(File.Exists(Python), "Set KRPT_SCHEMA_MIGRATION_TEST_PYTHON to Python with psycopg2 and pglast installed.");
+            Assert.True(File.Exists(Python), "Set KRPT_SCHEMA_MIGRATION_TEST_PYTHON to Python with pyodbc installed.");
             AssertRunnerImportsResolve(Python);
             var root = new DirectoryInfo(AppContext.BaseDirectory);
             while (root is not null && !File.Exists(Path.Combine(root.FullName, "infra", "sql", "migrate.py")))
@@ -59,7 +59,7 @@ public sealed class KrptSchemaMigrationAdapterTests
             new(envelope ?? Envelope, Input, sink, TimeSpan.FromSeconds(30));
 
         /// <summary>
-        /// migrate.py imports psycopg2 and pglast at module scope, so a runner missing them exits
+        /// migrate.py imports pyodbc (via _sql_env) at module scope, so a runner missing it exits
         /// before producing evidence and the adapter reports INVALID_RUNNER_EVIDENCE - which reads
         /// as the runner emitting bad output rather than as an unprovisioned machine.
         /// </summary>
@@ -67,7 +67,7 @@ public sealed class KrptSchemaMigrationAdapterTests
         {
             using var probe = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(python)
             {
-                ArgumentList = { "-c", "import psycopg2, pglast" },
+                ArgumentList = { "-c", "import pyodbc" },
                 RedirectStandardError = true,
                 UseShellExecute = false,
             });
@@ -75,7 +75,7 @@ public sealed class KrptSchemaMigrationAdapterTests
             var error = probe!.StandardError.ReadToEnd();
             probe.WaitForExit();
             Assert.True(probe.ExitCode == 0,
-                $"The schema-migration runner needs psycopg2 and pglast on '{python}': {error.Trim()}");
+                $"The schema-migration runner needs pyodbc on '{python}': {error.Trim()}");
         }
 
         public void Dispose() => Directory.Delete(DirectoryPath, recursive: true);
@@ -85,7 +85,7 @@ public sealed class KrptSchemaMigrationAdapterTests
         bool parity = false, string? timestamp = null) => JsonSerializer.Serialize(new
     {
         status, databaseAccessed, dataParityVerified = parity,
-        eventType = "migration.batch.result", source = "korenet-postgres-migrations", severity = "LOW",
+        eventType = "migration.batch.result", source = "korenet-sql-migrations", severity = "LOW",
         correlationId = "29d9d07b-9aec-45d6-906e-54c83b30e922", causationId = "29d9d07b-9aec-45d6-906e-54c83b30e922",
         timestampUtc = timestamp ?? Now.ToString("O"),
         scripts = new[] { new { name = "001_reviewed.sql", sha256 = new string('a', 64) } },
@@ -402,7 +402,7 @@ public sealed class KrptSchemaMigrationAdapterTests
 
     private static string FailureEvidence() => JsonSerializer.Serialize(new
     {
-        status = "FAILED", eventType = "migration.batch.failed", source = "korenet-postgres-migrations",
+        status = "FAILED", eventType = "migration.batch.failed", source = "korenet-sql-migrations",
         severity = "HIGH", dataParityVerified = false, errorType = "ParseError", sqlState = (string?)null,
         correlationId = "29d9d07b-9aec-45d6-906e-54c83b30e922", causationId = "29d9d07b-9aec-45d6-906e-54c83b30e922",
         timestampUtc = Now.ToString("O"),

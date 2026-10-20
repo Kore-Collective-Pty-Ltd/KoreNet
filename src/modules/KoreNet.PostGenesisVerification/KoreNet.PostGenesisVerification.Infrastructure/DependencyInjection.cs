@@ -16,9 +16,9 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("GenesisDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            ?? configuration.GetValue<string>("Data:PostgresConnectionString")
+            ?? configuration.GetConnectionString("FabricSqlDb")
             ?? throw new InvalidOperationException(
-                "No PostgreSQL connection string found. Configure 'ConnectionStrings:GenesisDb', 'ConnectionStrings:DefaultConnection', or 'Data:PostgresConnectionString'.");
+                "No Azure SQL connection string found. Configure 'ConnectionStrings:GenesisDb', 'ConnectionStrings:DefaultConnection', or 'ConnectionStrings:FabricSqlDb'.");
 
         services.AddDbContext<VerificationDbContext>(options =>
             options.UseKoreDb(connectionString, configuration));

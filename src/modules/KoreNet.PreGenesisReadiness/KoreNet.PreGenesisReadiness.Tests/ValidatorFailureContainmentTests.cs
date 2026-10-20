@@ -17,7 +17,7 @@ public sealed class ValidatorFailureContainmentTests
     private static readonly Exception Unreachable = new TimeoutException("no route to host");
 
     public static TheoryData<string> ProbeBackedValidators() =>
-        new() { nameof(PostgreSqlReadinessValidator), nameof(VaultTopologyValidator), nameof(LedgerIntegrityValidator) };
+        new() { nameof(AzureSqlReadinessValidator), nameof(VaultTopologyValidator), nameof(LedgerIntegrityValidator) };
 
     [Theory]
     [MemberData(nameof(ProbeBackedValidators))]
@@ -26,8 +26,8 @@ public sealed class ValidatorFailureContainmentTests
         var probe = new FakeFactProbe { Throws = Unreachable };
         IReadinessValidator validator = validatorName switch
         {
-            nameof(PostgreSqlReadinessValidator) =>
-                new PostgreSqlReadinessValidator(NullLogger<PostgreSqlReadinessValidator>.Instance, probe),
+            nameof(AzureSqlReadinessValidator) =>
+                new AzureSqlReadinessValidator(NullLogger<AzureSqlReadinessValidator>.Instance, probe),
             nameof(VaultTopologyValidator) =>
                 new VaultTopologyValidator(NullLogger<VaultTopologyValidator>.Instance, probe),
             nameof(LedgerIntegrityValidator) =>

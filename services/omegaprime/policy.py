@@ -31,8 +31,13 @@ RISK_ALWAYS_GATED = ("HIGH", "CRITICAL", "FINANCIAL", "GOVERNANCE")
 
 
 class PolicyDecision:
-    def __init__(self, allowed: bool, requires_approval: bool,
-                 reason: str, source: str = "static"):
+    def __init__(
+        self,
+        allowed: bool,
+        requires_approval: bool,
+        reason: str,
+        source: str = "static",
+    ):
         self.allowed = allowed
         self.requiresApproval = requires_approval
         self.reason = reason
@@ -48,54 +53,66 @@ class PolicyDecision:
 
 
 class PolicyEvaluator:
-    def __init__(self, endpoint: Optional[str] = None,
-                 timeout_seconds: float = 3.0):
-        self._endpoint = (endpoint
-                          if endpoint is not None
-                          else os.getenv("OMEGAPRIME_POLICY_ENDPOINT", "")).strip()
+    def __init__(self, endpoint: Optional[str] = None, timeout_seconds: float = 3.0):
+        self._endpoint = (
+            endpoint
+            if endpoint is not None
+            else os.getenv("OMEGAPRIME_POLICY_ENDPOINT", "")
+        ).strip()
         self._timeout = timeout_seconds
 
-    def evaluate(self, action: str, mission: Dict[str, Any],
-                 actor: str) -> PolicyDecision:
+    def evaluate(
+        self, action: str, mission: Dict[str, Any], actor: str
+    ) -> PolicyDecision:
         static = self._static(action, mission)
         if not self._endpoint:
             return static
         try:
-            body = json.dumps({
-                "action": action, "actor": actor,
-                "missionId": mission.get("missionId"),
-                "missionType": mission.get("missionType"),
-                "riskClassification": mission.get("riskClassification"),
-            }).encode()
+            body = json.dumps(
+                {
+                    "action": action,
+                    "actor": actor,
+                    "missionId": mission.get("missionId"),
+                    "missionType": mission.get("missionType"),
+                    "riskClassification": mission.get("riskClassification"),
+                }
+            ).encode()
             req = urllib.request.Request(
-                self._endpoint, data=body,
-                headers={"Content-Type": "application/json"})
+                self._endpoint, data=body, headers={"Content-Type": "application/json"}
+            )
             with urllib.request.urlopen(req, timeout=self._timeout) as resp:
                 ext = json.loads(resp.read().decode() or "{}")
         except Exception as exc:
             return PolicyDecision(
-                allowed=False, requires_approval=True,
+                allowed=False,
+                requires_approval=True,
                 reason=f"policy endpoint unreachable ({exc}); fail-closed",
-                source="external-failclosed")
+                source="external-failclosed",
+            )
         # The external verdict can only tighten the static floor, never loosen it.
         return PolicyDecision(
-            allowed=bool(ext.get("allowed", static.allowed))
-            and static.allowed,
+            allowed=bool(ext.get("allowed", static.allowed)) and static.allowed,
             requires_approval=bool(ext.get("requiresApproval", True))
             or static.requiresApproval,
             reason=ext.get("reason") or static.reason,
-            source="external")
+            source="external",
+        )
 
     @staticmethod
     def _static(action: str, mission: Dict[str, Any]) -> PolicyDecision:
         risk = (mission.get("riskClassification") or "LOW").upper()
         if risk in RISK_ALWAYS_GATED:
             return PolicyDecision(
-                allowed=True, requires_approval=True,
+                allowed=True,
+                requires_approval=True,
                 reason=f"{risk} missions require a recorded approval before "
-                       f"'{action}' proceeds")
-        return PolicyDecision(allowed=True, requires_approval=False,
-                              reason=f"{risk} mission may '{action}' autonomously")
+                f"'{action}' proceeds",
+            )
+        return PolicyDecision(
+            allowed=True,
+            requires_approval=False,
+            reason=f"{risk} mission may '{action}' autonomously",
+        )
 
 
 _evaluator: Optional[PolicyEvaluator] = None

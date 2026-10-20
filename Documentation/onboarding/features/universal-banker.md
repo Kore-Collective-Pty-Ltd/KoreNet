@@ -40,7 +40,7 @@ rollback is only suitable for an empty installation.
 
 - `UniversalOnboarding.Module.Tests/UniversalBankerTests.cs` covers authority,
   tenant isolation, revocation, evidence, assessment and SQL model behavior.
-- `Scripts/Test-UniversalBankerSql.ps1` creates an isolated LocalDB test database
+- `Scripts/Test-UniversalBankerSql.ps1` creates a disposable Azure SQL (Basic) test database on the KoreNet test server
   and verifies repeat application, constraints, tenant foreign keys, rowversion,
   populated-data rollback rejection and repeat empty rollback. It removes only
   the test database it created.

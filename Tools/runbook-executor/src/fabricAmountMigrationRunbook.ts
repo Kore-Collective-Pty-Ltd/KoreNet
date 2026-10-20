@@ -1,4 +1,4 @@
-import { Pool } from 'pg';
+import { Pool } from './sqlFacade';
 import { z } from 'zod';
 import { hashApprovalParameters, verifyApprovalEnvelope,
   type ApprovalEnvelope, type ApprovalVerificationOptions, type TrustedAuthority } from './approvalEnvelope';
@@ -30,7 +30,7 @@ export function fabricAmountOuterApprovalOptions(runbookId: string): ApprovalVer
 function migrationPool(request: z.infer<typeof fabricAmountMigrationSchema>,
   dependencies: FabricAmountRuntimeDependencies) {
   const pool = new Pool(ledgerFreezePoolConfig({ ...dependencies.env,
-    LEDGER_FREEZE_PG_HOST: request.host, LEDGER_FREEZE_PG_DATABASE: request.database }));
+    LEDGER_FREEZE_SQL_SERVER: request.host, LEDGER_FREEZE_SQL_DATABASE: request.database }));
   pool.on('error', dependencies.onPoolError);
   return pool;
 }

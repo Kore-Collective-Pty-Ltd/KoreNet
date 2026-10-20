@@ -4,7 +4,6 @@ using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
-using NpgsqlTypes;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 using Sentinel.Core.Data;
@@ -58,7 +57,7 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         _logger = logger;
         _connectionString = db.Database.GetConnectionString()
             ?? throw new InvalidOperationException(
-                "FinancialMessageIngestor requires a PostgreSQL connection string (fail-closed).");
+                "FinancialMessageIngestor requires a database connection string (fail-closed).");
     }
 
     public async Task<string> IngestMessage(string content, string format)
@@ -89,7 +88,7 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
         cmd.AddParam("c", content);
         cmd.AddParam("u", (object?)meta.Uetr ?? DBNull.Value);
         cmd.AddParam("r", (object?)meta.Reference ?? DBNull.Value);
-        cmd.AddParam("a", NpgsqlDbType.Numeric, meta.Amount);
+        cmd.AddParam("a", (object?)meta.Amount ?? DBNull.Value);
         cmd.AddParam("cur", (object?)meta.Currency ?? DBNull.Value);
         cmd.AddParam("db", (object?)meta.DebtorBic ?? DBNull.Value);
         cmd.AddParam("cb", (object?)meta.CreditorBic ?? DBNull.Value);
@@ -159,7 +158,7 @@ public class FinancialMessageIngestor : IFinancialMessageIngestor
                    min(ingested_at)                AS first_seen,
                    max(ingested_at)                AS last_seen
             FROM sentinel_financial_messages
-            WHERE (@crit = '' OR format ILIKE '%' || @crit || '%')
+            WHERE (@crit = '' OR format LIKE '%' + @crit + '%')
             GROUP BY format, COALESCE(direction, 'UNKNOWN')
             ORDER BY n DESC";
 

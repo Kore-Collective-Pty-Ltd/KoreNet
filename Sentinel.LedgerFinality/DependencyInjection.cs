@@ -35,22 +35,14 @@ public static class DependencyInjection
             ?? configuration.GetConnectionString("DefaultConnection")
             ?? Environment.GetEnvironmentVariable("LEDGER_FINALITY_CONNECTION_STRING")
             ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException("LedgerFinalityDb connection string is not configured.");
 
         services.AddDbContext<LedgerFinalityDbContext>(options =>
         {
-            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-                npgsqlOptions.EnableRetryOnFailure(
-                    maxRetryCount: 5,
-                    maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
-            }, sqlserver: npgsqlOptions =>
-            {
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
-                npgsqlOptions.EnableRetryOnFailure(
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "ledger_finality");
+                sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
                     errorNumbersToAdd: null);

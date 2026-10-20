@@ -173,15 +173,10 @@ namespace KoreNet.API.Services
                 using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var sql = KoreDb.IsSqlServer(KoreDb.Provider())
-                    ? @"
+                var sql = @"
                     INSERT INTO dbo.event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
                     SELECT @eventId, @aggregateId, @eventType, @eventData, @timestamp, @version
-                    WHERE NOT EXISTS (SELECT 1 FROM dbo.event_store WHERE event_id = @eventId)"
-                    : @"
-                    INSERT INTO event_store (event_id, aggregate_id, event_type, event_data, timestamp, version)
-                    VALUES (@eventId, @aggregateId, @eventType, @eventData, @timestamp, @version)
-                    ON CONFLICT (event_id) DO NOTHING";
+                    WHERE NOT EXISTS (SELECT 1 FROM dbo.event_store WHERE event_id = @eventId)";
 
                 using var cmd = conn.Command(sql);
                 cmd.AddParam("eventId", storedEvent.EventId);

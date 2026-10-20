@@ -15,9 +15,21 @@ from pydantic import BaseModel, Field
 # ------------------------------------------------------------------- missions
 
 MISSION_STATUSES = (
-    "PROPOSED", "VALIDATED", "APPROVED", "QUEUED", "ASSIGNED", "EXECUTING",
-    "TESTING", "VERIFIED", "COMPLETED", "BLOCKED", "FAILED", "PAUSED",
-    "CANCELLED", "ROLLED_BACK", "AWAITING_APPROVAL",
+    "PROPOSED",
+    "VALIDATED",
+    "APPROVED",
+    "QUEUED",
+    "ASSIGNED",
+    "EXECUTING",
+    "TESTING",
+    "VERIFIED",
+    "COMPLETED",
+    "BLOCKED",
+    "FAILED",
+    "PAUSED",
+    "CANCELLED",
+    "ROLLED_BACK",
+    "AWAITING_APPROVAL",
     "AWAITING_EXTERNAL_DEPENDENCY",
 )
 
@@ -30,8 +42,14 @@ RISK_CLASSES = ("LOW", "MEDIUM", "HIGH", "CRITICAL", "FINANCIAL", "GOVERNANCE")
 RISK_RANK = {r: i for i, r in enumerate(RISK_CLASSES)}
 
 MISSION_TYPES = (
-    "engineering", "infrastructure", "training", "certification",
-    "operational", "arena", "life", "discovery",
+    "engineering",
+    "infrastructure",
+    "training",
+    "certification",
+    "operational",
+    "arena",
+    "life",
+    "discovery",
 )
 
 # In-code mirror of missions.AllowedTransitions. (from, to, requires_approval)
@@ -67,7 +85,12 @@ ALLOWED_TRANSITIONS = {
 # ---------------------------------------------------------------- work items
 
 WORK_ITEM_STATUSES = (
-    "QUEUED", "LEASED", "COMPLETED", "FAILED", "DEAD_LETTERED", "CANCELLED",
+    "QUEUED",
+    "LEASED",
+    "COMPLETED",
+    "FAILED",
+    "DEAD_LETTERED",
+    "CANCELLED",
 )
 
 # ------------------------------------------------------------------- requests

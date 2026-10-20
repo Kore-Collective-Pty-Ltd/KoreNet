@@ -7,17 +7,17 @@ using KoreNet.Common.Persistence;
 namespace Sentinel.OmniView.Console.Services;
 
 /// <summary>
-/// Production PostgreSQL implementation of IKrptEventStore.
-/// Persists KRPT events to Azure PostgreSQL for durability across pod restarts.
+/// Production Azure SQL implementation of IKrptEventStore.
+/// Persists KRPT events to Azure Azure SQL for durability across pod restarts.
 /// </summary>
-public sealed class PostgresKrptEventStore : IKrptEventStore
+public sealed class SqlKrptEventStore : IKrptEventStore
 {
-    private readonly ILogger<PostgresKrptEventStore>? _logger;
+    private readonly ILogger<SqlKrptEventStore>? _logger;
     private readonly string _connectionString;
     private readonly bool _isConfigured;
 
-    // Azure PostgreSQL configuration
-    public PostgresKrptEventStore(ILogger<PostgresKrptEventStore>? logger = null)
+    // Azure Azure SQL configuration
+    public SqlKrptEventStore(ILogger<SqlKrptEventStore>? logger = null)
     {
         _logger = logger;
 
@@ -26,11 +26,11 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
             _connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb") ?? "";
 
             _isConfigured = true;
-            _logger?.LogInformation("PostgresKrptEventStore initialized");
+            _logger?.LogInformation("SqlKrptEventStore initialized");
         }
         catch (Exception ex)
         {
-            _logger?.LogWarning(ex, "Failed to initialize PostgreSQL connection - store will be unavailable");
+            _logger?.LogWarning(ex, "Failed to initialize Azure SQL connection - store will be unavailable");
             _isConfigured = false;
             _connectionString = "";
         }
@@ -46,7 +46,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - event not persisted");
+            _logger?.LogWarning("Azure SQL is not configured - event not persisted");
             return evt;
         }
 
@@ -57,8 +57,8 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
             await using var cmd = conn.Command(KoreDb.Sql(@"
                 INSERT INTO krpt_events (id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc)
-                VALUES (@id, @name, @severity, @raised_at_utc, @source_system, @payload_json, @ingested_at_utc)
-                ON CONFLICT (id) DO NOTHING", null, null));
+                SELECT @id, @name, @severity, @raised_at_utc, @source_system, @payload_json, @ingested_at_utc
+                WHERE NOT EXISTS (SELECT 1 FROM krpt_events WHERE id = @id)", null, null));
 
             cmd.AddParam("id", evt.Id);
             cmd.AddParam("name", evt.Name);
@@ -69,11 +69,11 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
             cmd.AddParam("ingested_at_utc", evt.IngestedAtUtc);
 
             await cmd.ExecuteNonQueryAsync(ct);
-            _logger?.LogDebug("Persisted KRPT event {EventId} to PostgreSQL", evt.Id);
+            _logger?.LogDebug("Persisted KRPT event {EventId} to Azure SQL", evt.Id);
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to persist KRPT event {EventId} to PostgreSQL", evt.Id);
+            _logger?.LogError(ex, "Failed to persist KRPT event {EventId} to Azure SQL", evt.Id);
         }
 
         return evt;
@@ -85,7 +85,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - returning empty list");
+            _logger?.LogWarning("Azure SQL is not configured - returning empty list");
             return Array.Empty<KrptEvent>(); // Production: empty array return
         }
 
@@ -102,7 +102,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
                 SELECT id, name, severity, raised_at_utc, source_system, payload_json, ingested_at_utc
                 FROM krpt_events
                 ORDER BY raised_at_utc DESC, ingested_at_utc DESC
-                LIMIT @take", null, null));
+                OFFSET 0 ROWS FETCH NEXT @take ROWS ONLY", null, null));
 
             cmd.AddParam("take", Math.Clamp(take, 1, 1000));
 
@@ -122,12 +122,12 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
                 });
             }
 
-            _logger?.LogDebug("Retrieved {Count} KRPT events from PostgreSQL", results.Count);
+            _logger?.LogDebug("Retrieved {Count} KRPT events from Azure SQL", results.Count);
             return results.AsReadOnly();
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get recent KRPT events from PostgreSQL");
+            _logger?.LogError(ex, "Failed to get recent KRPT events from Azure SQL");
             return Array.Empty<KrptEvent>(); // Production: empty array return
         }
     }
@@ -138,7 +138,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
 
         if (!_isConfigured)
         {
-            _logger?.LogWarning("PostgreSQL is not configured - returning 0");
+            _logger?.LogWarning("Azure SQL is not configured - returning 0");
             return 0;
         }
 
@@ -158,7 +158,7 @@ public sealed class PostgresKrptEventStore : IKrptEventStore
         }
         catch (Exception ex)
         {
-            _logger?.LogError(ex, "Failed to get KRPT event count from PostgreSQL");
+            _logger?.LogError(ex, "Failed to get KRPT event count from Azure SQL");
             return 0;
         }
     }

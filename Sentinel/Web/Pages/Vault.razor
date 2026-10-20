@@ -200,7 +200,18 @@
                         </span>
                     </div>
                 </div>
-                
+
+                <div class="approval-credentials">
+                    <div class="form-group">
+                        <label>Your signer ID (GUID):</label>
+                        <input type="text" @bind="approverSignerId" class="form-control" placeholder="Approver signer GUID" />
+                    </div>
+                    <div class="form-group">
+                        <label>Your LICK approval signature (base64):</label>
+                        <input type="password" @bind="approverSignature" class="form-control" placeholder="Paste LICK-signed approval" />
+                    </div>
+                </div>
+
                 <div class="pending-approvals">
                     <h4>Pending Approvals</h4>
                     @if (pendingPayments.Any())
@@ -683,6 +694,8 @@
     private int approvedToday = 12;
     private string securityScore = "98.7%";
     private string complianceStatus = "COMPLIANT";
+    private string approverSignerId = "";
+    private string approverSignature = "";
     
     private List<ActivityLogEntry> auditLogs = new();
     private List<ActivityLogEntry> filteredAuditLogs = new();
@@ -932,13 +945,20 @@
 
     private async Task ApprovePayment(PaymentApproval payment)
     {
+        if (!Guid.TryParse(approverSignerId, out var signerId) || signerId == Guid.Empty
+            || string.IsNullOrWhiteSpace(approverSignature))
+        {
+            await JSRuntime.InvokeVoidAsync("alert", "Enter your signer ID and LICK approval signature before approving. The server verifies both against your registered key.");
+            return;
+        }
+
         try
         {
             var request = new
             {
                 paymentId = payment.Id,
-                lickSignature = Environment.GetEnvironmentVariable("LICK_SIGNATURE_BASE64") ?? Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32)),
-                signerId = Guid.TryParse(Environment.GetEnvironmentVariable("DEMO_SIGNER_ID"), out var signerId) ? signerId : Guid.TryParse(Environment.GetEnvironmentVariable("VAULT_SIGNER_ID"), out var vaultSignerId) ? vaultSignerId : Guid.TryParse(Environment.GetEnvironmentVariable("FALLBACK_SIGNER_ID"), out var fallbackSignerId) ? fallbackSignerId : Guid.TryParse(Environment.GetEnvironmentVariable("DEFAULT_SIGNER_ID"), out var defaultSignerId) ? defaultSignerId : Guid.NewGuid(),
+                lickSignature = approverSignature.Trim(),
+                signerId = signerId.ToString(),
                 approvalReason = "Approved via vault management interface"
             };
 

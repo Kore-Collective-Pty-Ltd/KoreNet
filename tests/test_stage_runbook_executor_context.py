@@ -1,4 +1,6 @@
 import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -124,3 +126,30 @@ def test_rejects_copy_source_path_traversal(tmp_path):
 
     with pytest.raises(stager.StagingError, match="inside the repository"):
         stager.stage_context(repo, tmp_path / "stage", Path("Dockerfile"))
+
+
+@pytest.mark.parametrize("instruction", [
+    "COPY present.txt missing.txt /app/",
+    'COPY ["present.txt", "missing.txt", "/app/"]',
+])
+def test_validator_rejects_missing_secondary_copy_source(tmp_path, instruction):
+    write(tmp_path / "present.txt")
+    write(tmp_path / "Dockerfile", instruction)
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT.with_name("validate_acr_build_context.py")),
+         str(tmp_path), "Dockerfile"], capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 1
+    assert "missing: missing.txt" in result.stdout
+
+
+def test_validator_accepts_all_inputs_and_ignores_stage_copies(tmp_path):
+    write(tmp_path / "first.txt")
+    write(tmp_path / "second.txt")
+    write(tmp_path / "Dockerfile", 'COPY ["first.txt", "second.txt", "/app/"]\nCOPY --from=builder /out /app/out\n')
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT.with_name("validate_acr_build_context.py")),
+         str(tmp_path), "Dockerfile"], capture_output=True, text=True, check=False,
+    )
+    assert result.returncode == 0
+    assert "missing_copy_sources=0" in result.stdout

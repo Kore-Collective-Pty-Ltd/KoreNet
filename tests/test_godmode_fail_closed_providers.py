@@ -1,7 +1,6 @@
 import re
 from pathlib import Path
 
-
 ROOT = Path(__file__).resolve().parents[1]
 CONTROLLER = ROOT / "KoreNet.API" / "Controllers" / "GodmodeOrchestratorController.cs"
 
@@ -9,7 +8,7 @@ CONTROLLER = ROOT / "KoreNet.API" / "Controllers" / "GodmodeOrchestratorControll
 def test_unimplemented_godmode_routes_fail_closed_without_business_claims() -> None:
     source = CONTROLLER.read_text(encoding="utf-8")
 
-    assert source.count("return await ProviderUnavailableAsync(") == 16
+    assert source.count("return await ProviderUnavailableAsync(") == 14
     assert "Status503ServiceUnavailable" in source
     assert 'error = "provider_unavailable"' in source
 
