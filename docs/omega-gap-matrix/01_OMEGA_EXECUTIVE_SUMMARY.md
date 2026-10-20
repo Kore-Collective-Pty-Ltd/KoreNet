@@ -2,7 +2,7 @@
 
 KORE NATION / KORENET / L.I.F.E. — complete brownfield application, family, tier and deployment gap assessment
 
-**Generated:** 2026-10-20T01:13:56Z  
+**Generated:** 2026-10-20T09:55:41Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -42,7 +42,7 @@ assessment carries its evidence.
 
 This is a large, real system. It is not a shell.
 
-- **823 first-party components** discovered across 84 of 100 families, with
+- **824 first-party components** discovered across 84 of 100 families, with
   328 carrying source, tests, a deployment artifact and a CI
   reference simultaneously.
 - **Fail-closed engineering is the house style where it has been applied.** The custody guard,
@@ -61,9 +61,9 @@ This is a large, real system. It is not a shell.
 
 | Measure | Value |
 |---|---|
-| Components discovered | 823 |
+| Components discovered | 824 |
 | Deployable (deployment artifact exists) | 682 (83%) |
-| Referenced in a CI workflow | 490 (60%) |
+| Referenced in a CI workflow | 490 (59%) |
 | Carrying any test evidence | 629 (76%) |
 | Carrying a README | 120 (15%) |
 | Duplicate name groups | 19 |

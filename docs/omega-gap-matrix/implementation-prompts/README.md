@@ -1,6 +1,6 @@
 # Implementation prompts
 
-_Generated 2026-10-20T01:13:56Z._
+_Generated 2026-10-20T09:55:41Z._
 
 One repository-specific implementation prompt per open P0, P1 and P2 gap (48 prompts). Each is scoped to this codebase — no generic instructions.
 

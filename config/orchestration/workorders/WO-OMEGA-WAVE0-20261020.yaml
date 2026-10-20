@@ -1,10 +1,10 @@
 # OMEGA orchestration wave work order — GENERATED, do not hand-edit.
-# Source: Scripts/omega_orchestrate.py correlationId corr-omega-d76ff2b9925e
+# Source: Scripts/omega_orchestrate.py correlationId corr-omega-7c663b2453e7
 # Execution flows through the governed runbook-executor; this document
 # is a proposal, not an authorisation.
 workOrderId: WO-OMEGA-WAVE0-20261020
-generatedAt: 2026-10-20T01:15:55Z
-correlationId: corr-omega-d76ff2b9925e
+generatedAt: 2026-10-20T09:57:18Z
+correlationId: corr-omega-7c663b2453e7
 program: OMEGA
 wave: 0
 safetyBoundary:
