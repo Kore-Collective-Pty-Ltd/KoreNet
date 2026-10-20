@@ -1,4 +1,4 @@
-version: 1.1.0
+version: 1.2.0
 pairingId: CSRB-CURRENCY-VAULT-PAIRING-001
 mode: FAIL_CLOSED
 tag: SOVEREIGN_CSRB_ALLOCATION_PAIRING
@@ -27,13 +27,17 @@ sourceRegisters:
   - csrb-allocation-register.v1.19-amendments.json
   - csrb-allocation-register.v1.20-amendments.json
   - csrb-allocation-register.v1.21-amendments.json
+  - csrb-allocation-register.v1.22-amendments.json
+  - csrb-allocation-register.v1.23-amendments.json
+  - csrb-allocation-register.v1.24-amendments.json
   seals: v1.0 a7f75809ef8b6337… / v1.1 bdb07d2f0878ca68… / 1.1.0 03d4bb0789dd… / 1.2.0
     aa7ab4c99308… / 1.3.0 dd3e9bda73d4… / 1.4.0 2dff2aea4bab… / 1.5.0 e22fb0f8466b…
     / 1.6.0 d89df5dc52f9… / 1.7.0 ff233fd48c8d… / 1.8.0 4718134acddd… / 1.9.0 373ed9ec0020…
     / 1.10.0 e3f5e1828161… / 1.11.0 d14edbecd696… / 1.12.0 12ea10fc0cf2… / 1.13.0
     11fefc97ab26… / 1.14.0 06ab85ce14eb… / 1.15.0 654afb4d3067… / 1.16.0 5f920462c739…
     / 1.17.0 785abbebb1ab… / 1.18.0 c8d54d6336dc… / 1.19.0 4418736d909c… / 1.20.0
-    392f4453f740… / 1.21.0 d8430dff26b8…
+    392f4453f740… / 1.21.0 d8430dff26b8… / 1.22.0 844b4c3570c6… / 1.23.0 a6eb8784d6ff…
+    / 1.24.0 ef58e08465eb…
 governance: Pairing + initialisation declaration only. Nothing executes until RB-CSRB-DISBURSEMENT-001
   binds receiving identifier, source pool, KYC evidence and owner signature post-ceremony.
 executionStage: POST-DISBURSEMENT
@@ -47,7 +51,7 @@ currencyRouting:
     bic: IVESZAJJ
     pairingRef: config/vaults/investec-vault-pairing.yaml
     vaultPrefix: INV-ZAR
-    allocationCount: 110
+    allocationCount: 111
   USD:
     bank: JPMorgan Chase Bank N.A.
     bic: CHASUS33
@@ -125,7 +129,7 @@ sync:
     EUR: 23
     USD: 103
     GBP: 9
-    ZAR: 110
+    ZAR: 111
     MERGED: 2
     USDT: 2
     UGX: 1
@@ -144,7 +148,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1024426245830751
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -162,7 +168,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 3000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -180,7 +188,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -198,7 +208,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -216,7 +228,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -234,7 +248,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -252,7 +268,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -270,7 +288,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -288,7 +308,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 15000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -306,7 +328,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -324,7 +348,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -342,7 +368,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -360,7 +388,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -378,7 +408,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -396,7 +428,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 660000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -415,7 +449,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: split-leg funding - 10 child vaults aggregate 500,000,000,000 covers declared total
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -433,7 +469,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid MVR local as koregrants via beneficiary
     corridor
   rtn:
@@ -453,7 +491,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -471,7 +511,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -489,7 +531,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -507,7 +551,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -525,7 +571,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -543,7 +591,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -561,7 +611,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -579,7 +631,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -597,7 +651,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -615,7 +671,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -633,7 +691,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -651,7 +711,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -669,7 +731,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -687,7 +751,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 215000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -705,7 +771,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -723,7 +791,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -741,7 +811,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -759,7 +831,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -777,7 +851,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 400000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -795,7 +871,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -813,7 +891,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid PHP local as koregrants via beneficiary
     corridor
   rtn:
@@ -833,7 +913,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 12000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid EUR local as koregrants via beneficiary
     corridor
   rtn:
@@ -853,7 +935,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid CHF local as koregrants via beneficiary
     corridor
   rtn:
@@ -872,7 +956,9 @@ pairings:
   vaultId: CSRB-USDT-ALLOC-043
   bank: KoreSafe KC USDT Vault
   pairingRef: config/vaults/koresafe-kore-collective-usdt-vault.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ON-CHAIN
     rail: ONCHAIN
@@ -885,7 +971,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -903,7 +991,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -921,7 +1011,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -939,7 +1031,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -957,7 +1051,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -975,7 +1071,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -993,7 +1091,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1011,7 +1111,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1029,7 +1131,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1047,7 +1151,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1065,7 +1171,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1083,7 +1191,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1101,7 +1211,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1119,7 +1231,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1137,7 +1251,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1155,7 +1271,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1173,7 +1291,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 20000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1191,7 +1311,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -1209,7 +1331,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -1227,7 +1351,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1245,7 +1371,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1263,7 +1391,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1281,7 +1411,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 60000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1299,7 +1431,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1317,7 +1451,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1335,7 +1471,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 150000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1353,7 +1491,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared EUR at ABN AMRO; settles ZAR via Investec corridor
   rtn:
     rtnState: ROUTED
@@ -1373,7 +1513,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared EUR at ABN AMRO; settles ZAR via Investec corridor
   rtn:
     rtnState: ROUTED
@@ -1392,7 +1534,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared EUR at ABN AMRO; settles ZAR via Investec corridor
   rtn:
     rtnState: ROUTED
@@ -1411,7 +1555,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid ZAR local as koregrants via beneficiary
     corridor
   rtn:
@@ -1431,7 +1577,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 150000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid MZN local as koregrants via beneficiary
     corridor
   rtn:
@@ -1451,7 +1599,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid BWP local as koregrants via beneficiary
     corridor
   rtn:
@@ -1471,7 +1621,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid NAD local as koregrants via beneficiary
     corridor
   rtn:
@@ -1491,7 +1643,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid MUR local as koregrants via beneficiary
     corridor
   rtn:
@@ -1511,7 +1665,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid AOA local as koregrants via beneficiary
     corridor
   rtn:
@@ -1531,7 +1687,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid ZWG local as koregrants via beneficiary
     corridor
   rtn:
@@ -1551,7 +1709,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid ZMW local as koregrants via beneficiary
     corridor
   rtn:
@@ -1571,7 +1731,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1589,7 +1751,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid GHS local as koregrants via beneficiary
     corridor
   rtn:
@@ -1609,7 +1773,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1627,7 +1793,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2000000000
+  fundingBasis: split-leg funding - 2 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1645,7 +1813,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid CDF local as koregrants via beneficiary
     corridor
   rtn:
@@ -1665,7 +1835,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid UGX local as koregrants via beneficiary
     corridor
   rtn:
@@ -1686,7 +1858,9 @@ pairings:
   bank: Bank of Uganda
   bic: UGBAUGKA
   pairingRef: config/vaults/bank-of-uganda-corridor-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 150000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-bank-of-uganda-southafricanorth
@@ -1704,7 +1878,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid KES local as koregrants via beneficiary
     corridor
   rtn:
@@ -1724,7 +1900,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid LKR local as koregrants via beneficiary
     corridor
   rtn:
@@ -1744,7 +1922,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid SSP local as koregrants via beneficiary
     corridor
   rtn:
@@ -1764,7 +1944,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared USD at JPMorgan; paid EGP local as koregrants via beneficiary
     corridor
   rtn:
@@ -1784,7 +1966,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1802,7 +1986,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1820,7 +2006,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1856,7 +2044,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1892,7 +2082,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1910,7 +2102,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -1928,7 +2122,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   settlementNote: Declared EUR at ABN AMRO; settles ZAR via Investec corridor
   rtn:
     rtnState: ROUTED
@@ -1947,7 +2143,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1965,7 +2163,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -1983,7 +2183,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2001,7 +2203,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 150000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2019,7 +2223,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 250000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2037,7 +2243,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2055,7 +2263,9 @@ pairings:
   bank: Royal Bank of Canada
   bic: ROYCCAT2
   pairingRef: config/vaults/rbc-multi-currency-corridors.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 400000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-rbc-canadacentral
@@ -2070,7 +2280,9 @@ pairings:
   amount: 'COMPUTED: 12 months salary per CRM roster + applicable tax'
   currency: per-employee jurisdiction
   vaultId: UNPAIRED
-  state: PENDING-CURRENCY-OR-AMOUNT
+  state: PAIRED-FUNDED
+  fundedBalance: 4586932206
+  fundingBasis: split-leg funding - 10 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: UNROUTED
 - allocationId: ALLOC-109
@@ -2081,7 +2293,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 4150000000000
+  fundingBasis: split-leg funding - 25 child vaults funded; parent amount binds to roster extract at execution
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2099,7 +2313,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2117,7 +2333,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2135,7 +2353,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2153,7 +2373,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2171,7 +2393,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2189,7 +2413,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 20000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2207,7 +2433,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -2225,7 +2453,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2243,7 +2473,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 5000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2261,7 +2493,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2279,7 +2513,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2297,7 +2533,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2315,7 +2553,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2333,7 +2573,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2351,7 +2593,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2369,7 +2613,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2387,7 +2633,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2405,7 +2653,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2423,7 +2673,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2441,7 +2693,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2459,7 +2713,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2477,7 +2733,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2495,7 +2753,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2513,7 +2773,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2531,7 +2793,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2549,7 +2813,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2567,7 +2833,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2585,7 +2853,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2603,7 +2873,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2621,7 +2893,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2639,7 +2913,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2657,7 +2933,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2675,7 +2953,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2693,7 +2973,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2711,7 +2993,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2729,7 +3013,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2747,7 +3033,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2765,7 +3053,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2819,7 +3109,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2837,7 +3129,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2855,7 +3149,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2873,7 +3169,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2891,7 +3189,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2909,7 +3209,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2927,7 +3229,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2945,7 +3249,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 17000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2963,7 +3269,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 25000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -2981,7 +3289,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -2999,7 +3309,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3017,7 +3329,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 25000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3035,7 +3349,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 25000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3053,7 +3369,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3064,14 +3382,16 @@ pairings:
     rail: Fedwire
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-164
-  beneficiary: Nazim Siddiqi
+  beneficiary: Nasim Siddiqi
   amount: '500000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-164
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3089,7 +3409,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3107,7 +3429,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 777000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3125,7 +3449,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3143,7 +3469,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3161,7 +3489,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3178,7 +3508,9 @@ pairings:
   vaultId: CSRB-USDT-ALLOC-170
   bank: KoreSafe KC USDT Vault
   pairingRef: config/vaults/koresafe-kore-collective-usdt-vault.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 75000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ON-CHAIN
     rail: ONCHAIN
@@ -3191,7 +3523,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 150000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -3209,7 +3543,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -3227,7 +3563,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -3245,7 +3583,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -3263,7 +3603,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3281,7 +3623,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3299,7 +3643,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3317,7 +3663,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3335,7 +3683,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3353,7 +3703,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3371,7 +3723,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3389,7 +3743,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3407,7 +3763,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3425,7 +3783,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3443,7 +3803,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3461,7 +3823,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3479,7 +3843,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3497,7 +3863,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3515,7 +3883,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3533,7 +3903,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3551,7 +3923,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 28000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3569,7 +3943,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3587,7 +3963,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3605,7 +3983,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3623,7 +4003,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -3641,7 +4023,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3659,7 +4043,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3677,7 +4063,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3695,7 +4083,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3713,7 +4103,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3731,7 +4123,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3749,7 +4143,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3767,7 +4163,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3785,7 +4183,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3803,7 +4203,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3821,7 +4223,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3839,7 +4243,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3857,7 +4263,9 @@ pairings:
   bank: UBS Switzerland AG
   bic: UBSWCHZH
   pairingRef: config/vaults/ubs-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-ubs-switzerlandnorth
@@ -3875,7 +4283,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3893,7 +4303,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -3911,7 +4323,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3929,7 +4343,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3947,7 +4363,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3965,7 +4383,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -3983,7 +4403,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4001,7 +4423,9 @@ pairings:
   bank: The Saudi National Bank
   bic: NCBKSAJE
   pairingRef: config/vaults/saudi-national-bank-corridor-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-snb-uaenorth
@@ -4019,7 +4443,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -4037,7 +4463,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -4055,7 +4483,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -4073,7 +4503,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4091,7 +4523,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4109,7 +4543,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -4127,7 +4563,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4145,7 +4583,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4163,7 +4603,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -4181,7 +4623,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 200000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4199,7 +4643,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4217,7 +4663,9 @@ pairings:
   bank: UBS Switzerland AG
   bic: UBSWCHZH
   pairingRef: config/vaults/ubs-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-ubs-switzerlandnorth
@@ -4235,7 +4683,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4253,7 +4703,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 50000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4271,7 +4723,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 100000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4282,14 +4736,16 @@ pairings:
     rail: Fedwire
     endpoint: https://api.korenet.cloud
 - allocationId: ALLOC-195
-  beneficiary: Nazim Siddiqi
+  beneficiary: Nasim Siddiqi
   amount: '500000000'
   currency: USD
   vaultId: CSRB-USD-ALLOC-195
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4307,7 +4763,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4325,7 +4783,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 777000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4343,7 +4803,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2203647508
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4361,7 +4823,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 54655541
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4379,7 +4843,9 @@ pairings:
   bank: ABN AMRO Bank N.V.
   bic: ABNANL2A
   pairingRef: config/vaults/abn-amro-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10383972
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-abn-amro-westeurope
@@ -4397,7 +4863,9 @@ pairings:
   bank: Barclays Bank PLC
   bic: BARCGB22
   pairingRef: config/vaults/barclays-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 12167976
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-barclays-westeurope
@@ -4415,7 +4883,9 @@ pairings:
   bank: Royal Bank of Canada
   bic: ROYCCAT2
   pairingRef: config/vaults/rbc-multi-currency-corridors.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 2597556
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-rbc-canadacentral
@@ -4433,7 +4903,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4451,7 +4923,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 20000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4469,7 +4943,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 10000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4487,7 +4963,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4505,7 +4983,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4523,7 +5003,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4541,7 +5023,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4559,7 +5043,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4577,7 +5063,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4595,7 +5083,9 @@ pairings:
   vaultId: CSRB-REMAINDER-VAULT
   bank: KoreChain escrowVault 0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85 (chain 7777)
   pairingRef: config/vaults/vault-ecosystem-registry.yaml#korechain
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 430000000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ON-CHAIN
     rail: ONCHAIN
@@ -4608,7 +5098,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 17000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4626,7 +5118,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4644,7 +5138,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4662,7 +5158,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4680,7 +5178,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 500000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4698,7 +5198,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4716,7 +5218,9 @@ pairings:
   bank: JPMorgan Chase Bank N.A.
   bic: CHASUS33
   pairingRef: config/vaults/jpmorgan-treasury-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-jpmorgan-eastus
@@ -4734,7 +5238,9 @@ pairings:
   bank: Investec Bank Limited
   bic: IVESZAJJ
   pairingRef: config/vaults/investec-vault-pairing.yaml
-  state: PAIRED-PENDING-CEREMONY
+  state: PAIRED-FUNDED
+  fundedBalance: 17000000000
+  fundingBasis: fabric.Vaults live ledger balance covers award
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -4744,3 +5250,128 @@ pairings:
     region: south_africa
     rail: SAMOS
     endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-208
+  beneficiary: Steve Crawford
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-208
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/steve-crawford.yaml
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  vaultCredit:
+    postedAt: "2026-10-19T15:53Z"
+    settledAt: "2026-10-20"
+    correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
+    uetr: e5c56200-4514-5e3e-bb91-8993e1263d80
+    ledger: fabric.vault_forced_credits
+    classification: CSRB_DISBURSEMENT
+    amount: '1000000000'
+    status: SETTLED
+    isSpendable: true
+    settlementBatch: csrb-settle-20261020
+  fundingBasis: fabric.Vaults balance row present (CSRB-ZAR-ALLOC-208, ZAR
+    1,000,000,000) + vault-ledger credit posted via RB-CSRB-DISBURSEMENT-001 +
+    RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 (evidence efcd570c…/069f4285…),
+    settled to the receiving vault 2026-10-20 per owner directive —
+    disbursement is terminal in-vault; no bank-rail leg is dispatched
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-209
+  beneficiary: Phemelo Ntsimane
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-209
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/phemelo-ntsimane.yaml
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  vaultCredit:
+    postedAt: "2026-10-20T14:25Z"
+    settledAt: "2026-10-20"
+    correlationId: CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209
+    uetr: b47fe447-abcd-5a01-8f97-b57f577e4c9d
+    ledger: fabric.vault_forced_credits
+    classification: CSRB_DISBURSEMENT
+    amount: '1000000000'
+    status: SETTLED
+    isSpendable: true
+    settlementBatch: csrb-settle-20261020
+  fundingBasis: fabric.Vaults + VaultBalances seed pair inserted 2026-10-20
+    (CSRB-ZAR-ALLOC-209, declared balance ZAR 1,000,000,000) + vault-ledger
+    credit posted via RB-CSRB-DISBURSEMENT-001 and settled to the receiving
+    vault (evidence 42d3331a…/c4bd75d3…); disbursement is terminal in-vault —
+    no bank-rail leg is dispatched
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+
+
+fundingTransitions:
+  - at: 2026-10-20T14:25:08+00:00
+    basis: owner directive 2026-10-20 - ALLOC-209 (Phemelo Ntsimane, EMP-104385) seed pair with vault + disburse; RB-CSRB-DISBURSEMENT-001 EXECUTE (correlation CSRB-DISBURSE-ALLOC209-20261020) + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 vaultCreditOnly
+    fundedLegs: 1
+    pendingLegs: 0
+    note: >-
+      ALLOC-209 added seeded + credited: fabric.Vaults + VaultBalances seed
+      pair inserted (CSRB-ZAR-ALLOC-209, ZAR 1,000,000,000), instruction posted
+      to fabric.vault_forced_credits (uetr b47fe447-abcd-5a01-8f97-b57f577e4c9d)
+      and leg-1 reclassified to IN_VAULT_ONLY, then settled 2026-10-20 to the
+      receiving vault (SETTLED, is_spendable=1, batch csrb-settle-20261020).
+      Disbursement is terminal in-vault per owner directive - no bank-rail
+      leg is dispatched; funds sit in the beneficiary's vault.
+  - at: 2026-10-19T00:00:00+00:00
+    basis: owner directive 2026-10-19 - ALLOC-208 added OPEN (register amendment v1.23); no fabric.Vaults funding asserted
+    fundedLegs: 0
+    pendingLegs: 1
+    note: >-
+      New leg recorded OPEN (unfunded) per owner directive - vault declared
+      and routed, no vault-credit instruction emitted. Leg may only advance
+      to PAIRED-FUNDED when the fabric ledger shows CSRB-ZAR-ALLOC-208
+      holding a balance covering ZAR 1,000,000,000.
+  - at: 2026-10-19T15:53:49+00:00
+    basis: RB-CSRB-DISBURSEMENT-001 EXECUTE (correlation CSRB-DISBURSE-ALLOC208-20261019) + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 vaultCreditOnly
+    fundedLegs: 0
+    pendingLegs: 1
+    note: >-
+      ALLOC-208 advanced OPEN -> PAIRED-VAULT-CREDITED: instruction posted to
+      fabric.vault_forced_credits (ZAR 1,000,000,000, uetr
+      e5c56200-4514-5e3e-bb91-8993e1263d80) and leg-1 reclassified to
+      IN_VAULT_ONLY. Bank-rail leg (FNB -> Investec nostro -> SAMOS) NOT
+      dispatched - requires separate owner directive. is_spendable stays 0
+      until settlement evidence posts.
+  - at: 2026-10-16T15:08:33+00:00
+    basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
+    fundedLegs: 247
+    pendingLegs: 3
+    note: >-
+      Legs advanced PAIRED-PENDING-CEREMONY -> PAIRED-FUNDED only where the
+      fabric ledger shows the declared vaultId holding a balance covering the
+      full pairing amount. Ceremony pairing itself is unchanged; this records
+      that leg-1 vault funding has executed on-ledger.
+  - at: 2026-10-18T09:07:38+00:00
+    basis: fabric.Vaults live balance extract (artifacts/csrb-evidence/pack_evidence.json)
+    fundedLegs: 4
+    pendingLegs: 0
+    note: >-
+      Legs advanced PAIRED-PENDING-CEREMONY -> PAIRED-FUNDED only where the
+      fabric ledger shows the declared vaultId holding a balance covering the
+      full pairing amount. Ceremony pairing itself is unchanged; this records
+      that leg-1 vault funding has executed on-ledger.

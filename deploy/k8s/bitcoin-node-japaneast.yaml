@@ -1,0 +1,183 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bitcoin-node
+  namespace: korenet
+  labels:
+    app.kubernetes.io/name: bitcoin-node
+    mesh-region: japaneast
+spec:
+  serviceName: bitcoin-node
+  replicas: 1
+  selector:
+    matchLabels: &id001
+      app.kubernetes.io/instance: bitcoin-node
+      app.kubernetes.io/managed-by: Helm
+      app.kubernetes.io/name: bitcoin-node
+      app.kubernetes.io/version: 7.7.7
+      helm.sh/chart: bitcoin-node-7.7.7
+  template:
+    metadata:
+      labels: *id001
+    spec:
+      containers:
+      - env:
+        - name: KOREBTC_RPC_USER
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_USER
+              name: bitcoin-node-rpc-credentials
+        - name: KOREBTC_RPC_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_RPC_PASSWORD
+              name: bitcoin-node-rpc-credentials
+        - name: KOREBTC_FEDERATION_PUBKEYS
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_FEDERATION_PUBKEYS
+              name: korebtc-federation
+        - name: KOREBTC_FEDERATION_THRESHOLD
+          valueFrom:
+            secretKeyRef:
+              key: KOREBTC_FEDERATION_THRESHOLD
+              name: korebtc-federation
+        - name: KOREBTC_NETWORK
+          value: mainnet
+        - name: BITCOIN_DATA
+          value: /home/bitcoin/.bitcoin
+        - name: KOREBTC_EXTRA_CONF
+          valueFrom:
+            configMapKeyRef:
+              key: bitcoin-extra.conf
+              name: bitcoin-node-conf
+        image: korenetsacr.azurecr.io/bitcoin-node@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
+        imagePullPolicy: IfNotPresent
+        livenessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -ec
+            - bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD"
+              -rpcconnect=127.0.0.1 -rpcport=8332 getnetworkinfo
+          failureThreshold: 3
+          periodSeconds: 30
+          successThreshold: 1
+          timeoutSeconds: 5
+        name: bitcoin-node
+        ports:
+        - containerPort: 8332
+          name: rpc
+          protocol: TCP
+        - containerPort: 8333
+          name: p2p
+          protocol: TCP
+        readinessProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -ec
+            - bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD"
+              -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo
+          failureThreshold: 3
+          periodSeconds: 15
+          successThreshold: 1
+          timeoutSeconds: 5
+        securityContext:
+          allowPrivilegeEscalation: true
+          capabilities:
+            add:
+            - SETUID
+            - SETGID
+            - CHOWN
+            - FOWNER
+            - DAC_OVERRIDE
+            drop:
+            - ALL
+          readOnlyRootFilesystem: false
+          runAsGroup: 1000
+          runAsNonRoot: true
+          runAsUser: 1000
+          seccompProfile:
+            type: RuntimeDefault
+        startupProbe:
+          exec:
+            command:
+            - /bin/sh
+            - -ec
+            - bitcoin-cli -datadir="$BITCOIN_DATA" -rpcuser="$KOREBTC_RPC_USER" -rpcpassword="$KOREBTC_RPC_PASSWORD"
+              -rpcconnect=127.0.0.1 -rpcport=8332 getblockchaininfo
+          failureThreshold: 60
+          periodSeconds: 10
+          successThreshold: 1
+          timeoutSeconds: 5
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+        volumeMounts:
+        - mountPath: /home/bitcoin/.bitcoin
+          name: bitcoin-data
+        resources:
+          requests:
+            cpu: '4'
+            memory: 16Gi
+          limits:
+            cpu: '8'
+            memory: 32Gi
+      dnsPolicy: ClusterFirst
+      imagePullSecrets:
+      - name: korenetsacr-secret
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext:
+        fsGroup: 1000
+        runAsGroup: 1000
+        runAsNonRoot: false
+        runAsUser: 1000
+      serviceAccount: bitcoin-node
+      serviceAccountName: bitcoin-node
+      terminationGracePeriodSeconds: 30
+      tolerations:
+      - effect: NoSchedule
+        key: korenet.cloud/workload
+        operator: Equal
+        value: universal-core
+      - effect: NoSchedule
+        key: korenet.cloud/workload
+        operator: Equal
+        value: universal-validator
+  volumeClaimTemplates:
+  - apiVersion: v1
+    kind: PersistentVolumeClaim
+    metadata:
+      creationTimestamp: null
+      name: bitcoin-data
+    spec:
+      accessModes:
+      - ReadWriteOnce
+      resources:
+        requests:
+          storage: 16Ti
+      storageClassName: managed-csi
+      volumeMode: Filesystem
+    status:
+      phase: Pending
+  podManagementPolicy: OrderedReady
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: bitcoin-node
+  namespace: korenet
+spec:
+  selector:
+    app.kubernetes.io/instance: bitcoin-node
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/name: bitcoin-node
+    app.kubernetes.io/version: 7.7.7
+    helm.sh/chart: bitcoin-node-7.7.7
+  clusterIP: None
+  ports:
+  - name: rpc
+    port: 8332
+  - name: p2p
+    port: 8333
