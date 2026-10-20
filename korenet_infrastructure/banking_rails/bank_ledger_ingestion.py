@@ -25,6 +25,7 @@ import hashlib
 import json
 import logging
 import os
+import urllib.error
 import urllib.request
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -463,6 +464,24 @@ def _forward_to_bank_agent(
                 )
                 return False
             return True
+    except urllib.error.HTTPError as exc:
+        if exc.code == 409:
+            # Intake dedupe: the entry's deterministic identity already exists
+            # in the agent shadow ledger. The observation is stored — this is
+            # idempotent success, not a failure.
+            logger.info(
+                "bank-agent forward dedupe | url=%s status=409 corr=%s",
+                url,
+                correlation_id,
+            )
+            return True
+        logger.warning(
+            "bank-agent forward refused | url=%s status=%s corr=%s",
+            url,
+            exc.code,
+            correlation_id,
+        )
+        return False
     except Exception as exc:  # noqa: BLE001 - transport failure reported, not raised
         logger.warning(
             "bank-agent forward failed | url=%s error=%s corr=%s",

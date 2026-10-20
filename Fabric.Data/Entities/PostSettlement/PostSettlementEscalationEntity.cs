@@ -98,7 +98,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public string? ResolutionNotes { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

@@ -1,6 +1,6 @@
 """Populate the canonical payments store from all available sources (idempotent/dry-run).
 
-Per the data-model decision (2026-07-20): ``public.transactions`` is the canonical
+Per the data-model decision (2026-07-20): ``dbo.transactions`` is the canonical
 payments store and must be populated from every available source
 (``settlement_transactions``, ``ledger_finality.transactions``,
 ``payments_sa.transactions``). This module builds that backfill.
@@ -45,7 +45,7 @@ SOURCE_PRECEDENCE: tuple[Store, ...] = (Store.SETTLEMENT, Store.FINALITY, Store.
 
 @dataclass(frozen=True)
 class CanonicalRow:
-    """A row to be inserted into public.transactions (only when uetr is absent)."""
+    """A row to be inserted into dbo.transactions (only when uetr is absent)."""
 
     uetr: str
     status: str
@@ -112,27 +112,34 @@ class PopulationResult:
     by_source: dict[str, int] = field(default_factory=dict)
 
 
+# T-SQL claim-then-insert. HOLDLOCK serialises the existence check so the
+# registry PK is the final arbiter under concurrency. Single-statement
+# claim gives a deterministic rowcount (1 = claimed, 0 = already claimed).
+_CLAIM_SQL = (
+    "INSERT INTO dbo.payment_uetr_registry (uetr, claimed_by) "
+    "SELECT ?, 'payments-population' "
+    "WHERE NOT EXISTS ("
+    "SELECT 1 FROM dbo.payment_uetr_registry WITH (UPDLOCK, HOLDLOCK) "
+    "WHERE uetr = ?"
+    ")"
+)
 _INSERT_SQL = (
-    "WITH claimed AS ("
-    "INSERT INTO public.payment_uetr_registry (uetr, claimed_by) "
-    "VALUES ($1, 'payments-population') "
-    "ON CONFLICT (uetr) DO NOTHING RETURNING uetr"
-    ") INSERT INTO public.transactions "
+    "INSERT INTO dbo.transactions "
     "(uetr, status, amount, currency, payment_id, kore_id, settlement_reference, "
     "corridor_code, sync_status) "
-    "SELECT $1, $2, $3, $4, $5, $6, $7, $8, $9 FROM claimed"
+    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
 )
 
 
 class PopulationExecutor:
-    """Executes the backfill plan into public.transactions. DRY-RUN by default.
+    """Executes the backfill plan into dbo.transactions. DRY-RUN by default.
 
-    The caller owns the asyncpg connection and must pass ``dry_run=False`` explicitly
+    The caller owns the SQL connection and must pass ``dry_run=False`` explicitly
     (with write-capable creds) to actually insert. The registry primary key and atomic
-    claim/insert CTE make concurrent executions idempotent per UETR.
+    claim/insert make concurrent executions idempotent per UETR.
     """
 
-    def __init__(self, connection) -> None:  # connection: asyncpg.Connection
+    def __init__(self, connection) -> None:  # connection: asyncpg-shaped (e.g. _AsyncSqlConn)
         self._conn = connection
 
     async def execute(
@@ -149,21 +156,22 @@ class PopulationExecutor:
             return result
 
         for row in plan:
-            status = await self._conn.execute(
-                _INSERT_SQL,
-                row.uetr,
-                row.status,
-                row.amount,
-                row.currency,
-                row.payment_id,
-                row.kore_id,
-                row.settlement_reference,
-                row.corridor_code,
-                row.sync_status,
-            )
-            # asyncpg returns "INSERT 0 1" when claimed or "INSERT 0 0" on conflict.
-            if status.endswith(" 1"):
-                result.inserted += 1
+            async with self._conn.transaction():
+                claim = await self._conn.execute(_CLAIM_SQL, row.uetr, row.uetr)
+                if claim.endswith(" 1"):
+                    await self._conn.execute(
+                        _INSERT_SQL,
+                        row.uetr,
+                        row.status,
+                        row.amount,
+                        row.currency,
+                        row.payment_id,
+                        row.kore_id,
+                        row.settlement_reference,
+                        row.corridor_code,
+                        row.sync_status,
+                    )
+                    result.inserted += 1
         return result
 
 

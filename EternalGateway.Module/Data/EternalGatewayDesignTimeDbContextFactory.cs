@@ -11,7 +11,7 @@ public sealed class EternalGatewayDesignTimeDbContextFactory
     {
         var connectionString =
             Environment.GetEnvironmentVariable("ETERNAL_GATEWAY_DB_CONNECTION_STRING")
-            ?? "Host=localhost;Database=eternal_gateway;Username=postgres;Password=postgres";
+            ?? "Server=localhost,1433;Database=eternal_gateway;User Id=sa;Password=Korenet-dev-Strong1!;Encrypt=True;TrustServerCertificate=True";
 
         var options = new DbContextOptionsBuilder<EternalGatewayDbContext>()
             .UseKoreDb(connectionString)

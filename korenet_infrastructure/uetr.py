@@ -30,7 +30,9 @@ __all__ = [
     "coerce_uetr",
     "is_canonical_uetr",
     "is_uuid_v4",
+    "lookup_uetr",
     "new_uetr",
+    "uetr_lookup_forms",
 ]
 
 
@@ -103,6 +105,54 @@ def canonical_uetr(value: str) -> str:
             f"UETR failed canonical-form check after normalization: '{value}'"
         )
     return canonical
+
+
+def lookup_uetr(value: str) -> str:
+    """Normalize *value* for read-path lookups (search / track / reconcile).
+
+    Read paths must find whatever the ledger actually stores: any UUID
+    version (v1/v4/v5/…), 32-char hex, ``urn:uuid:`` envelope, braces, or
+    mixed case — all normalize to the canonical dashed lowercase form.
+    Only non-UUID input is rejected.
+
+    Dispatch/emission paths (writing a UETR onto a SWIFT gpi rail) MUST keep
+    using ``canonical_uetr``, which remains UUID-v4 fail-closed.
+    """
+    if not value:
+        raise ValueError(
+            "UETR is required for lookup; got empty value"
+        )
+    raw = str(value).strip().lower()
+    if UETR_CANONICAL_RE.match(raw):
+        return raw
+    if UETR_HEX32_RE.match(raw):
+        raw = f"{raw[0:8]}-{raw[8:12]}-{raw[12:16]}-{raw[16:20]}-{raw[20:32]}"
+    try:
+        parsed = uuid.UUID(raw)
+    except (ValueError, AttributeError, TypeError) as exc:
+        raise ValueError(
+            f"UETR is not a valid UUID: '{value}'. "
+            f"Must be a hyphenated UUID or 32-hex value (36/32 chars)."
+        ) from exc
+    return str(parsed)
+
+
+def uetr_lookup_forms(value: str) -> list[str]:
+    """All stored spellings a supplied UETR may take, for SQL matching.
+
+    Returns canonical dashed, dashless-hex, urn:uuid: wrapped, and case
+    variants so a single IN() covers every persisted representation.
+    """
+    canonical = lookup_uetr(value)
+    hex32 = canonical.replace("-", "")
+    return sorted({
+        canonical,
+        hex32,
+        f"urn:uuid:{canonical}",
+        f"urn:uuid:{hex32}",
+        canonical.upper(),
+        hex32.upper(),
+    })
 
 
 def coerce_uetr(value: Optional[str], *, allow_empty: bool = False) -> str:

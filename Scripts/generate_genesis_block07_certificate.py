@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -366,7 +367,7 @@ def build(path: Path) -> str:
     c.rect(34, 40, W - 68, 44, stroke=0, fill=1)
     c.setFont("Helvetica-Bold", 8)
     c.setFillColor(FOREST)
-    c.drawString(46, 68, "Schedule is declared, not disbursed - disbursement runs only through RB-CSRB-DISBURSEMENT-001 / RB-BANK-VAULT-SEEDING-001.")
+    c.drawString(46, 68, "CSRB disbursement EXECUTED 2026-10-05 via RB-CSRB-DISBURSEMENT-001 - 233/242 allocations posted, 9 skipped (register seal a7f75809).")
     c.setFont("Helvetica", 7)
     c.setFillColor(MUTED)
     c.drawString(46, 56, "All figures verbatim from config/blockchain/kusdv2-supply-schedule.v1.json and the sealed evidence pack")
@@ -380,6 +381,8 @@ def build(path: Path) -> str:
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     pdf = OUT / "KoreChain_Genesis_Block07_Sovereign_Certificate.pdf"
+    if len(sys.argv) > 1:
+        pdf = Path(sys.argv[1])
     digest = build(pdf)
     receipt = {
         "artifact": str(pdf),

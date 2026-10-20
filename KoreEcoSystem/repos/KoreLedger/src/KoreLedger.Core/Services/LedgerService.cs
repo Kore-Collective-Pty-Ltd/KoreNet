@@ -33,7 +33,7 @@ public sealed class LedgerService : IDisposable
     {
         await using var conn = await dataSource.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = LedgerDb.IsSqlServer ? """
+        cmd.CommandText = """
             IF OBJECT_ID(N'dbo.ledger_entries', N'U') IS NULL
             CREATE TABLE dbo.ledger_entries (
                 entry_id       NVARCHAR(64)   NOT NULL,
@@ -58,26 +58,6 @@ public sealed class LedgerService : IDisposable
                 credit_limit   DECIMAL(28,10) NOT NULL DEFAULT 0,
                 updated_at     DATETIMEOFFSET NOT NULL DEFAULT SYSUTCDATETIME(),
                 CONSTRAINT PK_credit_limits PRIMARY KEY (institution_id)
-            );
-            """ : """
-            CREATE TABLE IF NOT EXISTS ledger_entries (
-                entry_id       TEXT PRIMARY KEY,
-                account_id     TEXT NOT NULL,
-                transaction_id TEXT NOT NULL,
-                entry_type     TEXT NOT NULL,
-                amount         NUMERIC(28,10) NOT NULL,
-                currency       TEXT NOT NULL,
-                status         TEXT NOT NULL DEFAULT 'Posted',
-                posted_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-                narrative      TEXT,
-                correlation_id TEXT
-            );
-            CREATE INDEX IF NOT EXISTS ix_ledger_account ON ledger_entries(account_id);
-            CREATE INDEX IF NOT EXISTS ix_ledger_transaction ON ledger_entries(transaction_id);
-            CREATE TABLE IF NOT EXISTS credit_limits (
-                institution_id TEXT PRIMARY KEY,
-                credit_limit   NUMERIC(28,10) NOT NULL DEFAULT 0,
-                updated_at     TIMESTAMPTZ NOT NULL DEFAULT now()
             );
             """;
         await cmd.ExecuteNonQueryAsync();
@@ -110,11 +90,8 @@ public sealed class LedgerService : IDisposable
 
         await using var conn = await _dataSource!.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = LedgerDb.IsSqlServer ? """
+        cmd.CommandText = """
             INSERT INTO dbo.ledger_entries (entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative)
-            VALUES (@entryId, @accountId, @transactionId, @entryType, @amount, @currency, @status, @postedAt, @narrative)
-            """ : """
-            INSERT INTO ledger_entries (entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative)
             VALUES (@entryId, @accountId, @transactionId, @entryType, @amount, @currency, @status, @postedAt, @narrative)
             """;
         cmd.AddParam("entryId",        entry.EntryId);
@@ -143,9 +120,7 @@ public sealed class LedgerService : IDisposable
 
         await using var conn = await _dataSource!.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = LedgerDb.IsSqlServer
-            ? "SELECT COALESCE(SUM(amount), 0) FROM dbo.ledger_entries WHERE account_id = @accountId AND status = 'Posted'"
-            : "SELECT COALESCE(SUM(amount), 0) FROM ledger_entries WHERE account_id = @accountId AND status = 'Posted'";
+        cmd.CommandText = "SELECT COALESCE(SUM(amount), 0) FROM dbo.ledger_entries WHERE account_id = @accountId AND status = 'Posted'";
         cmd.AddParam("accountId", accountId);
         var result = await cmd.ExecuteScalarAsync();
         return Convert.ToDecimal(result);
@@ -166,9 +141,7 @@ public sealed class LedgerService : IDisposable
             limit = 0;
             await using var conn = await _dataSource!.OpenConnectionAsync();
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = LedgerDb.IsSqlServer
-                ? "SELECT credit_limit FROM dbo.credit_limits WHERE institution_id = @id"
-                : "SELECT credit_limit FROM credit_limits WHERE institution_id = @id";
+            cmd.CommandText = "SELECT credit_limit FROM dbo.credit_limits WHERE institution_id = @id";
             cmd.AddParam("id", institutionId);
             var result = await cmd.ExecuteScalarAsync();
             if (result != null && result != DBNull.Value)
@@ -199,15 +172,11 @@ public sealed class LedgerService : IDisposable
 
         await using var conn = await _dataSource!.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = LedgerDb.IsSqlServer ? """
+        cmd.CommandText = """
             UPDATE dbo.credit_limits SET credit_limit = @limit, updated_at = SYSUTCDATETIME() WHERE institution_id = @id;
             IF @@ROWCOUNT = 0
             INSERT INTO dbo.credit_limits (institution_id, credit_limit, updated_at)
             VALUES (@id, @limit, SYSUTCDATETIME())
-            """ : """
-            INSERT INTO credit_limits (institution_id, credit_limit, updated_at)
-            VALUES (@id, @limit, now())
-            ON CONFLICT (institution_id) DO UPDATE SET credit_limit = @limit, updated_at = now()
             """;
         cmd.AddParam("id",    institutionId);
         cmd.AddParam("limit", limit);
@@ -244,12 +213,9 @@ public sealed class LedgerService : IDisposable
         var entries = new List<LedgerEntry>();
         await using var conn = await _dataSource!.OpenConnectionAsync();
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = LedgerDb.IsSqlServer ? """
+        cmd.CommandText = """
             SELECT entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative, correlation_id
             FROM dbo.ledger_entries WHERE account_id = @accountId ORDER BY posted_at
-            """ : """
-            SELECT entry_id, account_id, transaction_id, entry_type, amount, currency, status, posted_at, narrative, correlation_id
-            FROM ledger_entries WHERE account_id = @accountId ORDER BY posted_at
             """;
         cmd.AddParam("accountId", accountId);
         await using var reader = await cmd.ExecuteReaderAsync();

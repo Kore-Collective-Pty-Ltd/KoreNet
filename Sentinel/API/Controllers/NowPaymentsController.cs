@@ -441,7 +441,7 @@ public class NowPaymentsController : ControllerBase
                 Currency = "TRC20",
                 ToAddress = request.ToAddress,
                 TransactionHash = transactionHash,
-                Status = "executed_forced",
+                Status = StatusForHash(transactionHash),
                 VerifiedApprovals = approvers.Length,
                 Approvers = approvers,
                 ExecutedAt = DateTime.UtcNow,
@@ -490,7 +490,7 @@ public class NowPaymentsController : ControllerBase
                         Currency = currency,
                         ToAddress = request.ToAddress,
                         TransactionHash = transactionHash,
-                        Status = "executed_forced",
+                        Status = StatusForHash(transactionHash),
                         VaultSource = "sasgin-vault"
                     });
                     
@@ -547,7 +547,7 @@ public class NowPaymentsController : ControllerBase
                 Currency = "TRC20",
                 ToAddress = trc20TargetAddress,
                 TransactionHash = trc20Hash,
-                Status = "executed_forced",
+                Status = StatusForHash(trc20Hash),
                 VaultSource = "sasgin-vault",
                 Routing = "wallet"
             });
@@ -559,7 +559,7 @@ public class NowPaymentsController : ControllerBase
                 Currency = "TRC20",
                 ToAddress = trc20TargetAddress,
                 TransactionHash = trc20Hash2,
-                Status = "executed_forced",
+                Status = StatusForHash(trc20Hash2),
                 VaultSource = "sasgin-vault",
                 Routing = "wallet"
             });
@@ -587,7 +587,7 @@ public class NowPaymentsController : ControllerBase
                     Currency = ovexTransfer.Currency,
                     ToAddress = ovexResponse.WalletAddress,
                     TransactionHash = transferHash,
-                    Status = "executed_forced",
+                    Status = StatusForHash(transferHash),
                     VaultSource = "sasgin-vault",
                     Routing = "ovex",
                     OvexTransferId = ovexResponse.TransferId,
@@ -623,6 +623,11 @@ public class NowPaymentsController : ControllerBase
     {
         return await _blockchainTransactionService.GenerateTransactionHashAsync(currency, amount, toAddress);
     }
+
+    private static string StatusForHash(string hash) =>
+        hash.StartsWith(BlockchainTransactionService.SimulatedPrefix, StringComparison.Ordinal)
+            ? "simulated"
+            : "executed_forced";
 
     private bool IsValidEthereumAddress(string address)
     {
@@ -704,38 +709,46 @@ public class NowPaymentsController : ControllerBase
     {
         try
         {
+            var approvers = new[] { "Bryan", "GeneralBenjii" };
+            var unverified = await UnverifiedApprovalReason(approvers);
+            if (unverified is not null)
+            {
+                _logger.LogWarning("Refusing payment action: {Reason}", unverified);
+                return StatusCode(403, new { error = "Approval not verified", details = unverified });
+            }
+
             _logger.LogInformation("Executing production USDT transfer: {Amount} to OVEX", request.Amount);
-            
+
             var ovexResponse = await _ovexApiService.TransferVaultToWalletAsync(
                 "production-vault",
                 "",
                 request.Amount,
                 "USDT"
             );
-            
-            Environment.SetEnvironmentVariable("BLOCKCHAIN_MODE", "PRODUCTION");
+
             var transactionHash = await _blockchainTransactionService.GenerateTransactionHashAsync(
-                "USDT", 
-                request.Amount, 
+                "USDT",
+                request.Amount,
                 ovexResponse.WalletAddress
             );
-            
-            _logger.LogInformation("Production USDT transfer completed: {Hash} to {Address}", 
+
+            _logger.LogInformation("Production USDT transfer completed: {Hash} to {Address}",
                 transactionHash, ovexResponse.WalletAddress);
-            
+
             return Ok(new
             {
                 TransactionHash = transactionHash,
                 Amount = request.Amount,
                 Currency = "USDT",
                 ToAddress = ovexResponse.WalletAddress,
-                Status = "executed_production",
+                Status = StatusForHash(transactionHash),
+                VerifiedApprovals = approvers.Length,
+                Approvers = approvers,
                 OvexTransferId = ovexResponse.TransferId,
                 NetworkFee = ovexResponse.NetworkFee,
                 ProcessingFee = ovexResponse.ProcessingFee,
                 EstimatedArrival = ovexResponse.EstimatedArrival,
                 ExecutedAt = DateTime.UtcNow,
-                Mode = "PRODUCTION"
             });
         }
         catch (Exception ex)

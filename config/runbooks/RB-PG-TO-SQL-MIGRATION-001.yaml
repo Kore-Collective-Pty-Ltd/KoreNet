@@ -8,7 +8,7 @@ defaultDryRun: true
 
 # ---------------------------------------------------------------------------
 # DC8 of the OmegaFinal data-convergence amendment (A1-A42). Copies the
-# PG-authoritative estate at korenetprog.postgres.database.azure.com /
+# PG-authoritative estate at korenet-sql-san-prod.database.windows.net /
 # korenet_fabric into the EF-owned Azure SQL target surface (KoreNetSqlDbContext;
 # schemas provisioned by db/azure-sql/001_schemas.sql, tables by EF migrations).
 #
@@ -29,13 +29,13 @@ defaultDryRun: true
 # ---------------------------------------------------------------------------
 
 registration:
-  registered: true
-  localCatalogRegistered: true
+  registered: false
+  localCatalogRegistered: false
   liveRegistrationVerified: false
-  executable: true
-  disabledForExecution: false
+  executable: false
+  disabledForExecution: true
   directExecutionSupported: false
-  implementationStatus: READY_IN_SOURCE
+  implementationStatus: RETIRED_COMPLETED
   preparationApproved: false
   executionApproved: false
   production: true
@@ -65,11 +65,11 @@ target:
   ddlOwner: EF Core migrations (KoreNetSqlDbContext) - this runbook issues no DDL
 
 source:
-  host: korenetprog.postgres.database.azure.com
+  host: korenet-sql-san-prod.database.windows.net
   database: korenet_fabric
   provider: PostgreSQL
   access: READ_ONLY
-  postRunState: POSTGRES_AUTHORITATIVE (unchanged until DC10)
+  postRunState: SQL_AUTHORITATIVE (KoreNetProd; source decommissioned)
 
 # Domains declared by config/omegafinal/data-authority.v1.yaml with
 # targetAuthority SQL:korenet-sql. Tables with no EF-owned target or no

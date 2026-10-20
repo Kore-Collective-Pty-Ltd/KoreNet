@@ -1,17 +1,17 @@
 # settlement_package
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00647 |
+| Module ID | KORE-MOD-00652 |
 | Kind | module |
 | Category | settlement |
 | Family | unclassified |
 | Path | `settlement_package` |
-| Files / size | 18 / 63843 B |
+| Files / size | 18 / 65066 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | settlement-card-rails |
@@ -26,5 +26,5 @@ Implementation lives at `settlement_package`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00647` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00652` for the full
 evidence map backing every truth state above.

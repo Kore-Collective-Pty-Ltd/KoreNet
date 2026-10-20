@@ -58,9 +58,22 @@ builder.Services.AddScoped<IStablecoinInteractionService, StablecoinInteractionS
 // pain.001/pacs.008 transmission remains separately gated by SWIFT_LIVE_OUTBOUND.
 builder.Services.Configure<SwiftConfirmationEscalationOptions>(
     builder.Configuration.GetSection(SwiftConfirmationEscalationOptions.SectionName));
-builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, PostgresCanonicalUnconfirmedPaymentReader>();
+builder.Services.AddScoped<ICanonicalUnconfirmedPaymentReader, SqlCanonicalUnconfirmedPaymentReader>();
 builder.Services.AddScoped<IUnconfirmedConfirmationSource, CanonicalUnconfirmedConfirmationSource>();
 builder.Services.AddHostedService<SwiftConfirmationEscalationWorker>();
+// The notice dispatcher is single-writer by design — it sweeps
+// fabric.StagedTransactions and marks dispatch state back into MetadataJson.
+// Run it only where explicitly enabled so multi-replica deployments (e.g.
+// the public koreswiftnet service) don't race the same rows.
+{
+    var dispatchEnabled = Environment.GetEnvironmentVariable("SWIFT_NOTICE_DISPATCHER_ENABLED");
+    if (string.Equals(dispatchEnabled, "1", StringComparison.Ordinal)
+        || string.Equals(dispatchEnabled, "true", StringComparison.OrdinalIgnoreCase)
+        || builder.Configuration.GetValue<bool>("SwiftNet:NoticeDispatch:Enabled"))
+    {
+        builder.Services.AddHostedService<SwiftNoticeDispatchWorker>();
+    }
+}
 
 builder.Services.AddHttpClient("SwiftNet", client =>
 {

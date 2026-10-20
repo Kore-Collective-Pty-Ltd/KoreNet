@@ -32,7 +32,7 @@ namespace Block07.Module.Migrations
                     AuditHash = table.Column<string>(type: "nvarchar(450)", nullable: false),
                     CorrelationId = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     ExtinguishedAt = table.Column<DateTimeOffset>(type: "datetimeoffset", nullable: false),
-                    PostgresRef = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    SqlRef = table.Column<string>(type: "nvarchar(max)", nullable: false)
                 },
                 constraints: table =>
                 {

@@ -71,7 +71,7 @@ public sealed class MultiPartyTrustedDelegateFramework : IMultiPartyTrustedDeleg
             ?? throw new KeyNotFoundException($"Delegation {delegationId} not found");
 
         var revoked = delegation with { Revoked = true };
-        await _registries.Delegation.PutAsync(delegationId, revoked, correlationId, ct);
+        await _registries.Delegation.ReplaceAsync(delegationId, delegation, revoked, correlationId, ct);
 
         await _registries.Revocation.PutAsync(
             $"REV-{delegationId}-{DateTimeOffset.UtcNow:yyyyMMddHHmmss}",

@@ -1,0 +1,2 @@
+command started at 2026-10-08 17:06:57+00:00, finished at 2026-10-08 17:06:57+00:00 with exitcode=0
+Y3VybDogKDMpIFVSTCB1c2luZyBiYWQvaWxsZWdhbCBmb3JtYXQgb3IgbWlzc2luZyBVUkwKDSANIA0NCi90bXAvcmVzeW5jLnNoOiAxMjogfQ06IG5vdCBmb3VuZAovdG1wL3Jlc3luYy5zaDogMjU6IFN5bnRheCBlcnJvcjogbmV3bGluZSB1bmV4cGVjdGVkIChleHBlY3RpbmcgIikiKQo=

@@ -350,6 +350,7 @@ if academy_factory_api is not None:
             all_credentials=_all_credentials,
             issue_credential=_issue_credential,
             attempt_store=_STORE if _STORE.backend == "mssql" else None,
+            assessment_store=_STORE if _STORE.backend == "mssql" else None,
             publish_event=(academy_eventbus.publish_event if academy_eventbus is not None else None),
         )
     )

@@ -50,8 +50,8 @@ autoscaling:
   maxReplicas: 20
   targetCPUUtilizationPercentage: 70
   targetMemoryUtilizationPercentage: 80
-postgresql:
-  enabled: false
+azureSql:
+  enabled: true
 redis:
   enabled: false
 azureServiceBus:

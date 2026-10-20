@@ -1,0 +1,1510 @@
+# Bank-agnostic ledger-sync workers — one Deployment per bank ledger-events
+# subscription. Generated from k8s-sync-worker.yaml semantics: peek-lock consume,
+# shadow-ledger reconcile, verdict emit. NO POSTING AUTHORITY — READ_LEDGER,
+# READ_BALANCE, RECONCILE, PUBLISH_LEDGER_EVENT only. Posting stays behind the
+# gated runbook executor; these workers produce the evidence a posting would be
+# based on. Single replica each: two consumers on one subscription only contend
+# for peek-locks.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bank-ledger-sync-config
+  namespace: korenet
+  labels:
+    app: bank-ledger-sync
+data:
+  # Generic BANK_* aliases — every FNB_* config name expands to {BANK}_* then
+  # BANK_* in config.py, so one ConfigMap serves every bank worker.
+  BANK_ENVIRONMENT: "production"
+  BANK_PROTOCOL: "https"
+  BANK_API_VERSION: "v1"
+  BANK_TLS_MODE: "tls1.2+"
+  BANK_MTLS_MODE: "optional"
+  BANK_LEDGER_REFERENCE: "KoreNetProd:ledger.LedgerEntries"
+  BANK_SHADOW_LEDGER_REFERENCE: "KoreNetProd:railsync.bank_shadow_ledger"
+  BANK_INWARD_CONFIRMATION_URL: "http://inward-confirmation-ingestor.default.svc.cluster.local/api/v1/inward/bank-api/statement"
+  BANK_TENANT_REFERENCE: "kore-collective"
+  BANK_VAULT_PERMISSIONS: "READ_LEDGER,READ_BALANCE,RECONCILE,PUBLISH_LEDGER_EVENT"
+  BANK_NODE_ENABLED: "true"
+  BANK_PRODUCTION_ENABLED: "false"
+  BANK_SYNC_INTERVAL_S: "300"
+  BANK_RECONCILIATION_INTERVAL_S: "900"
+  BANK_HEARTBEAT_INTERVAL_S: "60"
+  BANK_MAX_CLOCK_SKEW_S: "120"
+  BANK_TIMEOUT_S: "30"
+  BANK_RETRY_MAX_ATTEMPTS: "5"
+  BANK_RETRY_INITIAL_BACKOFF_S: "1"
+  BANK_RETRY_MAX_BACKOFF_S: "60"
+  BANK_RETRY_MULTIPLIER: "2"
+  BANK_CB_FAILURE_THRESHOLD: "5"
+  BANK_CB_RESET_TIMEOUT_S: "120"
+  BANK_CB_HALF_OPEN_MAX_CALLS: "1"
+  KORENET_REGION: "southafricanorth"
+  UNIVERSAL_SETTLEMENT_URL: "http://universal-settlement.korenet.svc.cluster.local:8080"
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: bank-ledger-sync
+  namespace: korenet
+  labels:
+    app: bank-ledger-sync
+    azure.workload.identity/use: "true"
+  annotations:
+    azure.workload.identity/client-id: "91c76eab-f657-4478-9848-6113d56e56c4"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: absa-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: absa-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "absa"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: absa-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: absa-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "absa"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: absa-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "ABSA"
+            - name: KORENET_BANK_NAME
+              value: "Absa Bank"
+            - name: KORENET_BANK_BIC
+              value: "ABSAZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bidvest-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: bidvest-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "bidvest"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: bidvest-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: bidvest-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "bidvest"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: bidvest-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "BIDVEST"
+            - name: KORENET_BANK_NAME
+              value: "Bidvest Bank"
+            - name: KORENET_BANK_BIC
+              value: ""
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: capitec-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: capitec-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "capitec"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: capitec-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: capitec-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "capitec"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: capitec-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "CAPITEC"
+            - name: KORENET_BANK_NAME
+              value: "Capitec Bank"
+            - name: KORENET_BANK_BIC
+              value: "CABLZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: cbza-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: cbza-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "cbza"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: cbza-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: cbza-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "cbza"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: cbza-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "CBZA"
+            - name: KORENET_BANK_NAME
+              value: "TymeBank"
+            - name: KORENET_BANK_BIC
+              value: "CBZAZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: discovery-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: discovery-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "discovery"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: discovery-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: discovery-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "discovery"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: discovery-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "DISCOVERY"
+            - name: KORENET_BANK_NAME
+              value: "Discovery Bank"
+            - name: KORENET_BANK_BIC
+              value: ""
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: investec-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: investec-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "investec"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: investec-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: investec-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "investec"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: investec-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "INVESTEC"
+            - name: KORENET_BANK_NAME
+              value: "Investec Bank"
+            - name: KORENET_BANK_BIC
+              value: "IVESZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jpm-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: jpm-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "jpm"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: jpm-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: jpm-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "jpm"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: jpm-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "JPM"
+            - name: KORENET_BANK_NAME
+              value: "JPMorgan Chase"
+            - name: KORENET_BANK_BIC
+              value: "CHASUS33XXX"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nedbank-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: nedbank-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "nedbank"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nedbank-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: nedbank-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "nedbank"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: nedbank-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "NEDBANK"
+            - name: KORENET_BANK_NAME
+              value: "Nedbank"
+            - name: KORENET_BANK_BIC
+              value: "NEDSZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rmb-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: rmb-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "rmb"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: rmb-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: rmb-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "rmb"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: rmb-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "RMB"
+            - name: KORENET_BANK_NAME
+              value: "Rand Merchant Bank"
+            - name: KORENET_BANK_BIC
+              value: ""
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sbsa-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: sbsa-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "sbsa"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: sbsa-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: sbsa-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "sbsa"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: sbsa-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "SBSA"
+            - name: KORENET_BANK_NAME
+              value: "Standard Bank of South Africa"
+            - name: KORENET_BANK_BIC
+              value: "SBZAZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usintl-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: usintl-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "usintl"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: usintl-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: usintl-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "usintl"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: usintl-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "USINTL"
+            - name: KORENET_BANK_NAME
+              value: "US International Nostro"
+            - name: KORENET_BANK_BIC
+              value: ""
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: wise-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: wise-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "wise"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: wise-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: wise-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "wise"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: wise-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "WISE"
+            - name: KORENET_BANK_NAME
+              value: "Wise"
+            - name: KORENET_BANK_BIC
+              value: ""
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: zerobank-ledger-sync-worker
+  namespace: korenet
+  labels:
+    app: zerobank-ledger-sync-worker
+    component: ledger-sync-worker
+    version: "1.0.0"
+    layer: "integrations"
+    bank: "zerobank"
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: zerobank-ledger-sync-worker
+  template:
+    metadata:
+      labels:
+        app: zerobank-ledger-sync-worker
+        component: ledger-sync-worker
+        version: "1.0.0"
+        bank: "zerobank"
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: bank-ledger-sync
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+      containers:
+        - name: zerobank-ledger-sync-worker
+          image: korenetsacr.azurecr.io/bank-ledger-sync:77.7.10@sha256:9b9c842b970e60b758c1031763b8780ab460f72e11fa7e35f8cfd768de08f0c0
+          imagePullPolicy: IfNotPresent
+          command: ["python", "sync_worker.py"]
+          readinessProbe:
+            exec:
+              command: ["python", "sync_worker.py", "--check-ready"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 1
+          envFrom:
+            - configMapRef:
+                name: bank-ledger-sync-config
+          env:
+            - name: KORENET_BANK_ID
+              value: "ZEROBANK"
+            - name: KORENET_BANK_NAME
+              value: "Bank Zero"
+            - name: KORENET_BANK_BIC
+              value: "ZERMZAJJ"
+            - name: TMPDIR
+              value: /tmp
+            - name: POD_NAMESPACE
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.namespace
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                configMapKeyRef:
+                  name: korenet-eventbus
+                  key: namespaceFqdn
+                  optional: true
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlConnectionString
+                  optional: true
+            - name: KORENET_SQL_READ_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: sqlReadConnectionString
+                  optional: true
+            - name: ICI_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: iciWebhookSecret
+                  optional: true
+            - name: RTN_CALLBACK_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bank-ledger-sync-secrets
+                  key: rtnCallbackToken
+                  optional: true
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "160Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"

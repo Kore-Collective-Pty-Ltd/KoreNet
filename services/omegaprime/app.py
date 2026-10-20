@@ -34,22 +34,27 @@ import os
 import sys
 from typing import Any, Dict, List, Optional
 
-from fastapi import FastAPI, HTTPException, Query
-from pydantic import BaseModel, Field
-
-import db as dbmod
 import models
 import store as storemod
 from events import EventPublisher, EventValidationError
+from fastapi import FastAPI, HTTPException, Query
 from kernel import KernelError, LeaseLost, PrimeKernel
-from registry import (ApprovalRequired, CycleError, DependencyViolation,
-                      MissionRegistry, RegistryError, TransitionDenied)
+from pydantic import BaseModel, Field
+from registry import (
+    ApprovalRequired,
+    CycleError,
+    DependencyViolation,
+    MissionRegistry,
+    RegistryError,
+    TransitionDenied,
+)
 
-VERSION = "0.1.0"
+import db as dbmod
+
+VERSION = "0.2.2"
 SERVICE = "omegaprime"
 
-logging.basicConfig(level=logging.INFO, stream=sys.stdout,
-                    format="%(message)s")
+logging.basicConfig(level=logging.INFO, stream=sys.stdout, format="%(message)s")
 _log = logging.getLogger(SERVICE)
 
 _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
@@ -137,8 +142,14 @@ def health() -> Dict[str, Any]:
 
 @app.post("/api/v1/programs", status_code=201)
 def upsert_program(req: ProgramRequest) -> Dict[str, Any]:
-    return _call(_registry.upsert_program, req.programId, req.programName,
-                 req.description, req.accountableOwner, req.actor)
+    return _call(
+        _registry.upsert_program,
+        req.programId,
+        req.programName,
+        req.description,
+        req.accountableOwner,
+        req.actor,
+    )
 
 
 @app.get("/api/v1/programs")
@@ -155,12 +166,13 @@ def register_mission(req: models.MissionRegisterRequest) -> Dict[str, Any]:
 
 
 @app.get("/api/v1/missions")
-def list_missions(status: Optional[str] = None,
-                  programId: Optional[str] = None,
-                  owner: Optional[str] = None,
-                  assignedAgent: Optional[str] = None) -> Dict[str, Any]:
-    return {"missions": _call(_registry.list, status, programId, owner,
-                              assignedAgent)}
+def list_missions(
+    status: Optional[str] = None,
+    programId: Optional[str] = None,
+    owner: Optional[str] = None,
+    assignedAgent: Optional[str] = None,
+) -> Dict[str, Any]:
+    return {"missions": _call(_registry.list, status, programId, owner, assignedAgent)}
 
 
 @app.get("/api/v1/missions/{mission_id}")
@@ -171,32 +183,39 @@ def get_mission(mission_id: str, detail: bool = False) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/missions/{mission_id}/transition")
-def transition_mission(mission_id: str,
-                       req: models.TransitionRequest) -> Dict[str, Any]:
+def transition_mission(
+    mission_id: str, req: models.TransitionRequest
+) -> Dict[str, Any]:
     return _call(_registry.transition, mission_id, req)
 
 
 @app.post("/api/v1/missions/{mission_id}/assign")
-def assign_mission(mission_id: str,
-                   req: models.AssignRequest) -> Dict[str, Any]:
-    return _call(_registry.update_assignment, mission_id,
-                 req.assignedAgent, req.assignedFleet, req.actor,
-                 req.correlationId)
+def assign_mission(mission_id: str, req: models.AssignRequest) -> Dict[str, Any]:
+    return _call(
+        _registry.update_assignment,
+        mission_id,
+        req.assignedAgent,
+        req.assignedFleet,
+        req.actor,
+        req.correlationId,
+    )
 
 
 @app.post("/api/v1/missions/{mission_id}/dependencies", status_code=201)
-def add_dependency(mission_id: str,
-                   req: models.DependencyRequest) -> Dict[str, Any]:
-    deps = _call(_registry.add_dependency, mission_id,
-                 req.dependsOnMissionId, "api", req.correlationId)
+def add_dependency(mission_id: str, req: models.DependencyRequest) -> Dict[str, Any]:
+    deps = _call(
+        _registry.add_dependency,
+        mission_id,
+        req.dependsOnMissionId,
+        "api",
+        req.correlationId,
+    )
     return {"missionId": mission_id, "dependencies": deps}
 
 
 @app.post("/api/v1/missions/{mission_id}/references", status_code=201)
-def add_reference(mission_id: str,
-                  req: models.ReferenceRequest) -> Dict[str, Any]:
-    return {"references": _call(_registry.add_reference, mission_id, req,
-                                "api")}
+def add_reference(mission_id: str, req: models.ReferenceRequest) -> Dict[str, Any]:
+    return {"references": _call(_registry.add_reference, mission_id, req, "api")}
 
 
 @app.get("/api/v1/missions/{mission_id}/history")
@@ -232,8 +251,9 @@ def status_view(view: str) -> Dict[str, Any]:
 
 
 @app.get("/api/v1/audit")
-def audit(missionId: Optional[str] = None,
-          correlationId: Optional[str] = None) -> Dict[str, Any]:
+def audit(
+    missionId: Optional[str] = None, correlationId: Optional[str] = None
+) -> Dict[str, Any]:
     return {"audit": _call(_registry.audit_trail, missionId, correlationId)}
 
 
@@ -249,16 +269,22 @@ def enqueue(req: models.EnqueueRequest) -> Dict[str, Any]:
 @app.post("/api/v1/missions/{mission_id}/dispatch", status_code=201)
 def dispatch(mission_id: str, req: models.DispatchRequest) -> Dict[str, Any]:
     _call(_registry.get, mission_id)
-    item, created = _call(_kernel.dispatch, mission_id, req.workType,
-                          req.payload, req.actor, req.idempotencyKey,
-                          req.priority, req.maxAttempts)
+    item, created = _call(
+        _kernel.dispatch,
+        mission_id,
+        req.workType,
+        req.payload,
+        req.actor,
+        req.idempotencyKey,
+        req.priority,
+        req.maxAttempts,
+    )
     return {"workItem": item, "created": created}
 
 
 @app.post("/api/v1/kernel/acquire")
 def acquire(req: models.AcquireRequest) -> Dict[str, Any]:
-    item = _call(_kernel.acquire, req.workerId, req.workTypes,
-                 req.leaseSeconds)
+    item = _call(_kernel.acquire, req.workerId, req.workTypes, req.leaseSeconds)
     return {"workItem": item}
 
 
@@ -269,8 +295,7 @@ def heartbeat(req: models.HeartbeatRequest) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/kernel/items/{work_item_id}/checkpoint")
-def checkpoint(work_item_id: str,
-               req: models.CheckpointRequest) -> Dict[str, Any]:
+def checkpoint(work_item_id: str, req: models.CheckpointRequest) -> Dict[str, Any]:
     seq = _call(_kernel.checkpoint, work_item_id, req)
     return {"workItemId": work_item_id, "seq": seq}
 
@@ -282,8 +307,7 @@ def latest_checkpoint(work_item_id: str) -> Dict[str, Any]:
 
 
 @app.post("/api/v1/kernel/items/{work_item_id}/complete")
-def complete(work_item_id: str,
-             req: models.CompleteRequest) -> Dict[str, Any]:
+def complete(work_item_id: str, req: models.CompleteRequest) -> Dict[str, Any]:
     item = _call(_kernel.complete, work_item_id, req)
     return {"workItem": item}
 
@@ -300,8 +324,9 @@ def sweep() -> Dict[str, Any]:
 
 
 @app.get("/api/v1/kernel/items")
-def list_items(status: Optional[str] = None,
-               missionId: Optional[str] = None) -> Dict[str, Any]:
+def list_items(
+    status: Optional[str] = None, missionId: Optional[str] = None
+) -> Dict[str, Any]:
     return {"workItems": _call(_kernel.list_work_items, status, missionId)}
 
 
@@ -325,3 +350,34 @@ def worker_heartbeat(worker_id: str) -> Dict[str, Any]:
 @app.get("/api/v1/kernel/workers")
 def list_workers() -> Dict[str, Any]:
     return {"workers": _call(_kernel.list_workers)}
+
+
+# ------------------------------------------------- agent registry (KUAO)
+
+
+@app.post("/api/v1/agents", status_code=201)
+def register_agent(req: models.AgentRegisterRequest) -> Dict[str, Any]:
+    return _call(_registry.register_agent, req)
+
+
+@app.get("/api/v1/agents")
+def list_agents(status: Optional[str] = None) -> Dict[str, Any]:
+    return {"agents": _call(_registry.list_agents, status)}
+
+
+@app.get("/api/v1/agents/{agent_id}")
+def get_agent(agent_id: str) -> Dict[str, Any]:
+    return _call(_registry.get_agent, agent_id)
+
+
+# ----------------------------------------------------- approval inbox
+
+
+@app.get("/api/v1/approvals/inbox")
+def approval_inbox() -> Dict[str, Any]:
+    return {"inbox": _call(_registry.approval_inbox)}
+
+
+@app.post("/api/v1/approvals/{mission_id}/grant")
+def grant_approval(mission_id: str, req: models.ApprovalGrantRequest) -> Dict[str, Any]:
+    return _call(_registry.grant_approval, mission_id, req)

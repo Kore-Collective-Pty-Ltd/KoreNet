@@ -207,7 +207,7 @@ describe('Genesis Reconcile bank-scoped runbook', () => {
     const source = fs.readFileSync(path.join(__dirname, 'genesisReconcileBankRunbook.ts'), 'utf8');
     const index = fs.readFileSync(path.join(__dirname, 'index.ts'), 'utf8');
 
-    expect(source).toContain('http://genesis-reconcile.default.svc.cluster.local:80/api/genesis/reconcile');
+    expect(source).toContain('http://genesis-reconcile.korenet.svc.cluster.local:80/api/genesis/reconcile');
     expect(source).toContain("if (parameters['execute'] !== true)");
     expect(source).toContain('const MODE_DRY_RUN = 0;');
     expect(source).toContain('requireHumanAck: true');

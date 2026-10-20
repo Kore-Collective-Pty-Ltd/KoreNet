@@ -65,10 +65,11 @@ public class GlobalTransactionDiscoveryService : IGlobalTransactionDiscoveryServ
         {
             try
             {
+                // Gateway anti-abuse bound: maxResults must be 1..1000 (MessagingRailObApiGatewayService).
                 var query = new RailMessageQuery(
                     FromDate: genesisTimestamp,
                     ToDate: cutoff,
-                    MaxResults: 50000);
+                    MaxResults: 1000);
                 var messages = await adapter.QueryMessagesAsync(query, ct);
                 transactionsByRail[adapter.RailName] = messages.Count;
                 transactionsBySource[$"Rail_{adapter.AdapterId}"] = messages.Count;
