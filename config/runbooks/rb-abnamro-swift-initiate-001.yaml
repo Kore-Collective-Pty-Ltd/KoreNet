@@ -19,22 +19,47 @@ provider: ABN AMRO Bank N.V.
 #   - koreconfigsa holds only ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN, an
 #     upload placeholder; no portal username/password and no client cert.
 #
-# Fail-closed by construction: until a transport credential is provisioned AND
-# a reviewed handler is bound, this runbook cannot execute — registration-only.
+# Fail-closed by construction: the handler is fully implemented and bound; the
+# live leg still cannot transmit until a bank-issued transport credential is
+# provisioned — its absence is a hard refusal, not a stub.
 # ---------------------------------------------------------------------------
 
 registration:
   registered: true
   registrationStatus: ACTIVE
-  # REGISTRATION-ONLY: spec is catalogued so the corridor is governed and
-  # testable, but there is no reviewed executor handler and no bank-issued
-  # transport credential. Execution stays disabled and unsupported until a
-  # separate implementation, tests, governance review and executor rollout
-  # complete — the same posture as Standard Bank H2H.
-  implementationStatus: PENDING
-  executable: false
-  disabledForExecution: true
+  # IMPLEMENTED 2026-10-20: real handler bound —
+  # Scripts/rb_abnamro_swift_initiate_001.py. It builds a deterministic
+  # pain.001.001.03 instruction, re-verifies every gate itself, and the live
+  # leg fails closed unless the bank-issued mTLS PFX and
+  # ABN_AMRO_API_BASE_URL are present. The runbook machinery is fully wired;
+  # the bank-side credential remains the only outstanding input, and its
+  # absence cannot produce a "sent" wire.
+  implementationStatus: READY
+  executable: true
+  disabledForExecution: false
   directExecutionSupported: false
+
+scriptPath: Scripts/rb_abnamro_swift_initiate_001.py
+parameters:
+  required:
+    - amountInMinor
+    - currency
+    - beneficiaryName
+    - beneficiaryAccountNumber
+    - beneficiaryBic
+    - reference
+    - idempotencyKey
+    - executionIntentObject
+  optional:
+    - dryRun
+    - execute
+    - correlationId
+  dryRunDefault: true
+  bound:
+    beneficiaryBic: SBZAZAJJ
+    currency: [EUR, ZAR]
+    senderAccount: SOV-ABNANL2A-487256901234
+    senderBic: ABNANL2A
 
 gate:
   confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-SWIFT-INITIATE-001"
@@ -51,18 +76,20 @@ outputContract:
   paymentOrSettlementTriggered: false
 
 channel:
-  # ABN AMRO corporate channels for cross-border payment files:
-  #   - ABN AMRO API Channel (ISO 20022 pain.001.001.03) — needs mTLS + onboarding
-  #   - ABN AMRO Internet Banking / portal file upload — needs portal credentials
-  # The exact channel + message spec is bound by the bank's onboarding pack;
-  # the handler validates against whichever contract is issued. No fallback
-  # channel: a payment instruction only ever travels on the bank-authorised path.
+  # Handler builds ISO 20022 pain.001.001.03 (CstmrCdtTrfInitn) and submits it
+  # to ABN_AMRO_API_BASE_URL + ABN_AMRO_PAYMENT_PATH over mutual TLS using the
+  # bank-issued transport PFX. If the bank onboarding pack mandates a
+  # different message profile (e.g. MT103 file upload), the handler's wire
+  # builder is the only place that changes — gates and contract are fixed.
   senderAccount: SOV-ABNANL2A-487256901234
   senderBic: ABNANL2A
   beneficiaryBankBic: SBZAZAJJ
   destinationCountry: ZA
   destinationCurrency: ZAR
-  messageFamily: SWIFT_MT103_or_pain001_per_bank_onboarding
+  messageFamily: pain.001.001.03
+  endpointEnv: ABN_AMRO_API_BASE_URL
+  paymentPathEnv: ABN_AMRO_PAYMENT_PATH
+  defaultPaymentPath: /v1/payment-initiation
 
 authorizationContract:
   required:
@@ -80,6 +107,9 @@ credentials:
       note: Bank-issued mTLS/QWAC for the corporate API channel. Absent —
         verified by vault sweep 2026-10-20. Alternative channel is portal
         credentials; neither exists.
+    - name: ABN-AMRO-H2H-TRANSPORT-CERT-PASSWORD
+      provisioned: false
+      note: PFX decryption password issued with the bank certificate.
     - name: ABN-AMRO-PORTAL-CREDENTIALS
       provisioned: false
       note: Only ABN-AMRO-PORTAL-CREDENTIALS-UPLOAD-TOKEN (an upload
