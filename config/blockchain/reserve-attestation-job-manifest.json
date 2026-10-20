@@ -1,5 +1,4 @@
 {
- "x-superseded": "RETIRED CHAIN (genesis 0xf2ce5d75) — targets retired MLV2 0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79. Retained as historical evidence of the completed RB-RESERVE-ATTESTATION-001 run; do NOT re-apply against new chain 7777 genesis 0xaef706e7.",
  "apiVersion": "v1",
  "kind": "List",
  "items": [
@@ -83,11 +82,11 @@
          },
          {
           "name": "REGISTRY_ADDRESS",
-          "value": "0xdD83410759485F0890D5F8b82093ae69700f69CE"
+          "value": "0x05c632E2693038B8f2D659E0FFb4547717dAC8bD"
          },
          {
           "name": "MONETARY_LAYER_ADDRESS",
-          "value": "0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79"
+          "value": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f"
          },
          {
           "name": "EXPECTED_TOTAL_USD6",
