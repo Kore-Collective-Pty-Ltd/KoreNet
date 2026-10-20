@@ -154,3 +154,73 @@ def test_health_requires_both_managed_stores():
     assert health.sql is True
     assert health.redis is True
     assert health.ready is True
+
+
+def test_health_replaces_a_dead_sql_connection_without_writing(monkeypatch):
+    events: list[str] = []
+    store = _store(events)
+
+    class Disconnected(_Conn):
+        def cursor(self):
+            raise ConnectionError("08S01", "Synthetic communication link failure")
+
+    broken = Disconnected(events)
+    replacement = _Conn(events, row=(1,))
+    store._conn = broken
+    store._redis = _Redis(events)
+    connections = []
+
+    def connect():
+        connections.append(replacement)
+        return replacement
+
+    monkeypatch.setattr(store, "_connect", connect)
+    health = _run(store.health())
+
+    assert health.ready is True
+    assert connections == [replacement]
+    assert broken.closed is True
+    assert replacement.closed is False
+    assert store._conn is replacement
+    assert [sql for sql, _ in replacement.executed] == ["SELECT 1"]
+    assert events == []
+
+
+def test_health_does_not_reconnect_an_authorization_failure(monkeypatch):
+    events: list[str] = []
+    store = _store(events)
+
+    class Denied(_Conn):
+        def cursor(self):
+            raise RuntimeError("28000", "Synthetic authentication failure")
+
+    store._conn = Denied(events)
+    store._redis = _Redis(events)
+    monkeypatch.setattr(store, "_connect", lambda: pytest.fail("must not retry authorization"))
+
+    health = _run(store.health())
+
+    assert health.sql is False
+    assert health.redis is True
+
+
+def test_persist_never_replays_an_uncertain_sql_write(monkeypatch):
+    events: list[str] = []
+    store = _store(events)
+
+    class Uncertain(_Conn):
+        def commit(self):
+            events.append("commit-attempt")
+            raise ConnectionError("08S01", "Synthetic lost commit response")
+
+    connection = Uncertain(events)
+    store._conn = connection
+    store._redis = _Redis(events)
+    monkeypatch.setattr(store, "_connect", lambda: pytest.fail("must not replay a write"))
+
+    with pytest.raises(ConnectionError):
+        _run(store.persist({"correlationId": "uncertain-cycle", "cycle": 1}))
+
+    assert len(connection.executed) == 1
+    assert events == ["commit-attempt", "rollback"]
+    assert store._redis.cached is None
