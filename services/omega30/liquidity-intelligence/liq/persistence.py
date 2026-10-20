@@ -17,9 +17,9 @@ from .models import LiquidityReport
 
 _LOG = logging.getLogger("omega30.liq.persistence")
 
-_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[liquidity_liq_report];'
+_SCHEMA_DDL = "SELECT TOP (0) * FROM dbo.[liquidity_liq_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.liquidity_liq_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.liquidity_liq_report (correlation_id, generated_at, position_count, clear, breach_count, at_risk_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, CAST(@p9 AS NVARCHAR(MAX)), CAST(@p10 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.liquidity_liq_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.liquidity_liq_report (correlation_id, generated_at, position_count, clear, breach_count, at_risk_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, CAST(@p9 AS NVARCHAR(MAX)), CAST(@p10 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
