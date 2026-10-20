@@ -110,12 +110,7 @@ def main():
             "AND NOT EXISTS (SELECT 1 FROM fabric.settlement_transactions s "
             "WHERE s.uetr COLLATE DATABASE_DEFAULT = t.Uetr "
             "OR s.settlement_reference COLLATE DATABASE_DEFAULT = t.KoreId)",
-            ATT_PENDING,
-            bic,
-            name,
-            NOW,
-            kore,
-            ATT_CONFIRMED,
+            ATT_PENDING, bic, name, NOW, kore, ATT_CONFIRMED,
         ).rowcount
         if rc:
             dem += rc
@@ -144,14 +139,9 @@ def main():
     rej = 0
     for txid, kore_id, chain, istatus in targets:
         dissolved = kore_id in DISSOLVED
-        etype = (
-            "ALLOCATION_DISSOLVED_V1.22"
-            if dissolved
-            else (
-                "VERIFICATION_REJECTED"
-                if istatus == "REJECTED_VERIFICATION_LEG"
-                else "INSTRUCTION_VOIDED"
-            )
+        etype = "ALLOCATION_DISSOLVED_V1.22" if dissolved else (
+            "VERIFICATION_REJECTED" if istatus == "REJECTED_VERIFICATION_LEG"
+            else "INSTRUCTION_VOIDED"
         )
         evidence = (
             "Allocation dissolved by sealed amendment v1.22; vaults locked/zeroed"
@@ -169,34 +159,20 @@ def main():
                 "FromState, ToState, TransitionedAt, EvidenceType, TriggerEvidence, "
                 "KoreId, TransitionHash, PreviousTransitionHash, WithinSla, "
                 "LickSignature) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                tid,
-                txid,
-                INITIATED,
-                REJECTED,
-                NOW,
-                etype,
+                tid, txid, INITIATED, REJECTED, NOW, etype,
                 f"{evidence}; correlationId={CORRELATION_ID}",
-                kore_id,
-                thash,
-                chain,
-                1,
-                lick_sign(data),
+                kore_id, thash, chain, 1, lick_sign(data),
             )
         cur.execute(
             "UPDATE ledger_finality.transactions SET PreviousState=CurrentState, "
             "CurrentState=?, StateVersion=StateVersion+1, UpdatedAt=?, "
             "StateChainHash=? WHERE Id=? AND CurrentState=?",
-            REJECTED,
-            NOW,
-            thash,
-            txid,
-            INITIATED,
+            REJECTED, NOW, thash, txid, INITIATED,
         )
         statement = (
             "Sovereign attestation withdrawn: allocation dissolved by sealed "
-            "amendment v1.22"
-            if dissolved
-            else f"Sovereign attestation withdrawn: instruction {istatus}; no "
+            "amendment v1.22" if dissolved else
+            f"Sovereign attestation withdrawn: instruction {istatus}; no "
             "settlement occurred"
         )
         cur.execute(
@@ -204,12 +180,7 @@ def main():
             "a.WithinSla=0, a.UpdatedAt=? "
             "FROM ledger_finality.posting_attestations a "
             "WHERE a.TransactionId=? AND a.Status=?",
-            ATT_REFUSED,
-            statement,
-            NOW,
-            NOW,
-            txid,
-            ATT_CONFIRMED,
+            ATT_REFUSED, statement, NOW, NOW, txid, ATT_CONFIRMED,
         )
         rej += 1
         if rej % 100 == 0:
