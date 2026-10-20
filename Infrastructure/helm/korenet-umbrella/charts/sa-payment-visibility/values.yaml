@@ -53,7 +53,7 @@ podAnnotations:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /healthz
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 15

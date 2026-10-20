@@ -7,7 +7,7 @@ service:
   type: ClusterIP
   http:
     port: 80
-    targetPort: 80
+    targetPort: 8080
 ingress:
   enabled: true
   className: nginx
@@ -243,7 +243,7 @@ env:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /health/live
+    path: /healthz
     port: 8000
   initialDelaySeconds: 5
   periodSeconds: 5

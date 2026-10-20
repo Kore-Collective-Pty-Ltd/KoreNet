@@ -55,11 +55,13 @@ spec:
               value: {{ .Values.ksscp.feedWatchDir | quote }}
             - name: KSSCP_FEEDS_CONFIG
               value: /etc/ksscp/feeds.v1.json
-            - name: KSSCP_SQL_CONNECTION
+            - name: KSSCP_SQL_WRITER_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: {{ .Values.secrets.name }}
                   key: {{ .Values.secrets.sqlKey }}
+            - name: KSSCP_SQL_TENANT_ID
+              value: {{ required "ksscp.sqlTenantId is required for the SQL registry" .Values.ksscp.sqlTenantId | quote }}
             - name: KSSCP_COSMOS_CONNECTION
               valueFrom:
                 secretKeyRef:
