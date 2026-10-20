@@ -117,7 +117,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         new KoreNetModule { Name = "OmniView", Category = ModuleCategory.Monitoring, Endpoint = "omniview.korenet.cloud", Features = new List<string> { "visibility", "tracking", "audit" } },
         new KoreNetModule { Name = "Monitoring", Category = ModuleCategory.Monitoring, Endpoint = "monitoring.korenet.cloud", Features = new List<string> { "metrics", "logs", "traces" } },
         new KoreNetModule { Name = "KoreDoctor", Category = ModuleCategory.Monitoring, Endpoint = "doctor.korenet.cloud", Features = new List<string> { "health", "diagnostics", "repair" } },
-        new KoreNetModule { Name = "Watchdog", Category = ModuleCategory.Monitoring, Endpoint = "watchdog.korenet.cloud", Features = new List<string> { "watchdog", "alerts", "recovery" } },
+        new KoreNetModule { Name = "Watchdog", Category = ModuleCategory.Monitoring, Endpoint = "watchdog.korenet.cloud", Features = new List<string> { "watchdog", "alerts", "recovery", "mcp-fleet-monitoring", "governance-guard" } },
 
         new KoreNetModule { Name = "KoreID", Category = ModuleCategory.Integration, Endpoint = "koreid.korenet.cloud", Features = new List<string> { "identity", "koreid", "auth" } },
         new KoreNetModule { Name = "KoreLedger", Category = ModuleCategory.Integration, Endpoint = "ledger.korenet.cloud", Features = new List<string> { "ledger", "accounting", "reconciliation" } },
@@ -2031,7 +2031,8 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         ["Hummingbird"] = "hummingbird.korenet.cloud",
         ["InspectorGadget"] = "inspectorgadget.korenet.cloud",
         ["KorePulse"] = "pulse.korenet.cloud",
-        ["KoreDoctor"] = "doctor.korenet.cloud"
+        ["KoreDoctor"] = "doctor.korenet.cloud",
+        ["Watchdog"] = "watchdog.korenet.cloud"
     };
 
     public async Task<SentinelIntegrationResult> ExecuteSentinelIntegrationAsync(
@@ -2065,7 +2066,32 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
         }
 
         var sentinelReachable = subsystemResults.GetValueOrDefault("Sentinel");
+        var watchdogReachable = subsystemResults.GetValueOrDefault("Watchdog");
         var allReachable = subsystemResults.Values.All(v => v);
+
+        // Fan out to the Watchdog control plane: report this integration pass so the
+        // MCP-fleet watchdog records the sweep against its own monitoring evidence.
+        // Fire-and-observe: the integration result is derived from the real probes
+        // above; a watchdog RPC failure degrades the fan-out signal, not the verdict.
+        try
+        {
+            var watchdogResponse = await _watchdogService.MonitorSystemAsync(new WatchdogRequest
+            {
+                CorrelationId = correlationId,
+                MonitorType = "SENTINEL_INTEGRATION_SWEEP",
+                MonitorData = new Dictionary<string, object>
+                {
+                    ["subsystems"] = subsystemResults,
+                    ["timestamp"] = DateTime.UtcNow
+                }
+            }, ct);
+            watchdogReachable = watchdogReachable
+                || string.Equals(watchdogResponse?.Status, "MONITORING", StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "Watchdog fan-out failed during sentinel integration sweep");
+        }
 
         // Derive ALL flags from real subsystem responses
         var result = new SentinelIntegrationResult
@@ -2081,7 +2107,7 @@ public class OmegaOmegaPrimeInfinityOrchestrationService : IOmegaOmegaPrimeInfin
             HummingbirdEnabled = subsystemResults.GetValueOrDefault("Hummingbird"),
             HummingbirdActive = subsystemResults.GetValueOrDefault("Hummingbird"),
             InspectorGadgetEnabled = subsystemResults.GetValueOrDefault("InspectorGadget"),
-            WatchdogActive = sentinelReachable,
+            WatchdogActive = watchdogReachable,
             KorePulseActive = subsystemResults.GetValueOrDefault("KorePulse"),
             KoreDoctorActive = subsystemResults.GetValueOrDefault("KoreDoctor"),
             ActiveAlerts = sentinelReachable ? 0 : -1,

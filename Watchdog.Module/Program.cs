@@ -50,23 +50,22 @@ builder.Services.AddGrpc();
 builder.Services.AddGrpcReflection();
 builder.Services.AddHttpClient();
 
-// Database configuration - uses Azure PostgreSQL for persistent metrics storage
+// Database configuration - SQL Server (Azure SQL) for persistent metrics storage
 var connectionString = builder.Configuration.GetConnectionString("WatchdogDb") 
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("WATCHDOG_DB_CONNECTION_STRING");
 
-if (!string.IsNullOrEmpty(connectionString))
+// Under the SqlServer provider UseKoreDb re-resolves via the FabricSqlDb /
+// KORENET_SQL_CONNECTION_STRING chain — treat that path as configured too.
+var persistenceConfigured = !string.IsNullOrEmpty(connectionString)
+    || !string.IsNullOrEmpty(KoreDb.ResolveConnectionString(builder.Configuration, "WatchdogDb"));
+
+if (persistenceConfigured)
 {
     builder.Services.AddDbContext<WatchdogDbContext>(options =>
-        options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        options.UseKoreDb(connectionString, builder.Configuration, csName: "WatchdogDb", sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
@@ -74,7 +73,7 @@ if (!string.IsNullOrEmpty(connectionString))
     
     // Use database-backed service for persistent metrics storage
     builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
-    Console.WriteLine("Using PostgreSQL database backend for Watchdog metrics storage");
+    Console.WriteLine("Using SQL Server database backend for Watchdog metrics storage");
 }
 else
 {
@@ -89,14 +88,17 @@ builder.Services.AddScoped<IWatchdogService, Watchdog.Module.Services.WatchdogSe
 builder.Services.AddHealthChecks();
 
 
+var watchdogHttpPort = int.TryParse(Environment.GetEnvironmentVariable("WATCHDOG_HTTP_PORT"), out var httpPort) ? httpPort : 8080;
+var watchdogGrpcPort = int.TryParse(Environment.GetEnvironmentVariable("WATCHDOG_GRPC_PORT"), out var grpcPort) ? grpcPort : 50051;
+
 builder.WebHost.ConfigureKestrel(options =>
 {
-    options.ListenAnyIP(8080, listenOptions =>
+    options.ListenAnyIP(watchdogHttpPort, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
-    options.ListenAnyIP(50051, listenOptions =>
+
+    options.ListenAnyIP(watchdogGrpcPort, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
     });
@@ -105,7 +107,7 @@ builder.WebHost.ConfigureKestrel(options =>
 var app = builder.Build();
 
 // Apply pending migrations on startup (if database is configured)
-if (!string.IsNullOrEmpty(connectionString))
+if (persistenceConfigured)
 {
     try
     {

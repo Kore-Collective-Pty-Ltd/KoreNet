@@ -174,3 +174,7 @@ nul
 
 # Verification scratch worktree (full repo copy + evidence dumps) - never commit
 _verify_main/
+
+# Hardhat build output (regenerable; never source of truth)
+KoreNet.Blockchain/artifacts/
+KoreNet.Blockchain/cache/

@@ -11,7 +11,7 @@ namespace Watchdog.Module.Services;
 
 /// <summary>
 /// PRODUCTION Watchdog UETR Search Service
-/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (PostgreSQL), and cross-service integration
+/// Wired to EventBus (Azure Service Bus), Graph API, Transaction Store (KoreDb-resolved provider), and cross-service integration
 /// No stubs, no simulations, no fallbacks
 /// </summary>
 public class WatchdogUetrSearchService : IWatchdogUetrSearchService
@@ -74,7 +74,7 @@ public class WatchdogUetrSearchService : IWatchdogUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure PostgreSQL)
+        // Query transaction store via Fabric (KoreDb-resolved provider)
         var connectionString = KoreDb.ResolveConnectionString(null, "FabricSqlDb");
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;

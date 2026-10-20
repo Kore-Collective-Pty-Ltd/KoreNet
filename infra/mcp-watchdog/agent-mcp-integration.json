@@ -446,7 +446,7 @@
     "sentinel-mcp": {
       "type": "http",
       "url": "https://mcp-sentinel.korenet.cloud/mcp",
-      "healthEndpoint": "https://mcp-sentinel.korenet.cloud/mcp",
+      "healthEndpoint": "https://mcp-sentinel.korenet.cloud/health",
       "applyToAgents": [
         "sentinel",
         "inspector-gadget",
