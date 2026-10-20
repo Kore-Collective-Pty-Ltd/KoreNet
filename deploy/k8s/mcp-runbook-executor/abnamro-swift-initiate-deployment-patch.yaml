@@ -1,0 +1,40 @@
+# Strategic-merge patch for mcp-runbook-executor.
+# DO NOT APPLY until ABN-AMRO-H2H-TRANSPORT-CERT-PFX and
+# ABN-AMRO-H2H-TRANSPORT-CERT-PASSWORD exist in vault koreconfigsa — the
+# secretKeyRef envs below fail pod startup while the backing secret is absent.
+# Apply with: kubectl patch deployment mcp-runbook-executor -n korenet-copilot
+#             --type strategic --patch-file abnamro-swift-initiate-deployment-patch.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-runbook-executor
+          env:
+            - name: RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE
+              value: "false"
+            - name: ABN_AMRO_H2H_TRANSPORT_CERT_PFX
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-abnamro-swift-initiate
+                  key: ABN_AMRO_H2H_TRANSPORT_CERT_PFX
+            - name: ABN_AMRO_H2H_TRANSPORT_CERT_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-abnamro-swift-initiate
+                  key: ABN_AMRO_H2H_TRANSPORT_CERT_PASSWORD
+          volumeMounts:
+            - name: abnamro-swift-initiate-kv
+              mountPath: /mnt/abnamro-swift-initiate
+              readOnly: true
+      volumes:
+        - name: abnamro-swift-initiate-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-abnamro-swift-initiate
