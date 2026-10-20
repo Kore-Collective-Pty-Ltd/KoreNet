@@ -1,4 +1,4 @@
-import { buildSelfRolloutJob, selfRolloutJobName } from './selfRolloutJob';
+import { buildSelfRolloutJob, selfRolloutJobName, selfRolloutHandoff } from './selfRolloutJob';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -54,7 +54,7 @@ describe('executor self-rollout Job', () => {
     expect(job.spec).toMatchObject({
       backoffLimit: 0,
       activeDeadlineSeconds: 2000,
-      ttlSecondsAfterFinished: 600,
+      ttlSecondsAfterFinished: 86400,
     });
     expect(spec).toMatchObject({
       restartPolicy: 'Never',
@@ -140,5 +140,22 @@ describe('executor self-rollout Job', () => {
       targetImage: DIGEST_B,
       ...override,
     })).toThrow();
+  });
+  it('retains a structured UID-bound handoff without pretending accepted work is complete', () => {
+    const job = build();
+    const uid = '11111111-1111-4111-8111-111111111111';
+    const created = { ...job, metadata: { ...(job.metadata as object), uid } };
+    const handoff = selfRolloutHandoff(job, JSON.stringify(created));
+    expect(handoff.job.uid).toBe(uid);
+    expect(handoff.target.image).toBe(DIGEST_B);
+    expect(handoff.previousImage).toBe(DIGEST_A);
+    expect(handoff.outcomeVerified).toBe(false);
+    expect(handoff.retryAllowed).toBe(false);
+    for (const metadata of [{ ...created.metadata, uid: undefined }, { ...created.metadata, namespace: 'other' },
+      { ...created.metadata, annotations: { 'korenet.cloud/correlation-id': uid } }])
+      expect(() => selfRolloutHandoff(job, JSON.stringify({ ...created, metadata }))).toThrow();
+    const altered = JSON.parse(JSON.stringify(created));
+    altered.spec.template.spec.containers[0].image = DIGEST_B;
+    expect(() => selfRolloutHandoff(job, JSON.stringify(altered))).toThrow('scope');
   });
 });

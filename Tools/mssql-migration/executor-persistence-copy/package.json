@@ -1,0 +1,39 @@
+{
+  "name": "korenet-executor-historical-copy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated one-time legacy-source to SQL Server history-copy validation; never a production executor dependency",
+  "scripts": {
+    "build": "esbuild src/server.ts --bundle --platform=node --target=node22 --packages=external --outfile=dist/server.cjs",
+    "start": "node dist/server.cjs",
+    "invoke": "node runtime/invoke.cjs",
+    "prepare:host": "node runtime/prepare-host.cjs",
+    "observe:target": "node runtime/observe-target.cjs",
+    "recover:archive": "node runtime/recover-rollout-evidence.cjs",
+    "typecheck": "tsc --noEmit",
+    "test": "jest --runInBand && npm run build && node --test runtime/invoke.test.cjs runtime/prepare-host.test.cjs runtime/catalog.test.cjs runtime/observe-target.test.cjs runtime/recover-rollout-evidence.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@azure/data-tables": "^13.3.1",
+    "@azure/identity": "^4.4.1",
+    "@azure/keyvault-keys": "^4.10.0",
+    "@azure/service-bus": "^7.9.5",
+    "@modelcontextprotocol/sdk": "^1.10.2",
+    "mssql": "^11.0.1",
+    "pg": "^8.23.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/jest": "^30.0.0",
+    "@types/mssql": "^12.3.0",
+    "@types/node": "^20.14.10",
+    "@types/pg": "^8.23.1",
+    "esbuild": "^0.25.12",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.3",
+    "typescript": "^5.5.3"
+  }
+}

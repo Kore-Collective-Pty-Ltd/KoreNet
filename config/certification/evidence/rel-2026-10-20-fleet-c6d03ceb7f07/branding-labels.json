@@ -1,0 +1,33 @@
+{
+ "schema": "korenet.certification-evidence/v1",
+ "releaseId": "rel-2026-10-20-fleet-c6d03ceb7f07",
+ "gate": "BRANDING",
+ "collectedAt": "2026-10-20T17:26:20.751532+00:00",
+ "required": {
+  "org.korenet.delivery.profile": "omegafinal",
+  "org.korenet.branding.profile": "omega_full",
+  "org.korenet.brand": "KoreNet",
+  "org.korenet.sovereignty": "sovereign"
+ },
+ "perImageCompliant": {
+  "atomic-settlement": true,
+  "control-plane": true,
+  "devin": true,
+  "escrow-smart-contracts": true,
+  "eventbus": true,
+  "fabric-proxy": true,
+  "foundry-toolkit": true,
+  "github": true,
+  "golive": true,
+  "graph": true,
+  "korenet": true,
+  "koreoracle": true,
+  "payments": true,
+  "redis": true,
+  "runbook-executor": true,
+  "settlement": true,
+  "sql": true,
+  "ull": true
+ },
+ "verified": true
+}

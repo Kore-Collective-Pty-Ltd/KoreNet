@@ -27,10 +27,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -71,10 +67,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -115,10 +107,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -159,10 +147,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -203,10 +187,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -247,10 +227,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -291,10 +267,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -335,10 +307,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -379,10 +347,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -423,10 +387,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -467,10 +427,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -511,10 +467,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -555,10 +507,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -599,10 +547,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -643,10 +587,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -687,10 +627,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -731,10 +667,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -775,10 +707,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -819,10 +747,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -863,10 +787,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -907,10 +827,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -951,10 +867,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -995,10 +907,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1039,10 +947,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1083,10 +987,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1127,10 +1027,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1171,10 +1067,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1215,10 +1107,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1259,10 +1147,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1303,10 +1187,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1347,10 +1227,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1391,10 +1267,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:
@@ -1411,50 +1283,6 @@ spec:
   tls:
     - hosts:
         - mcp-treasury-efficiency-intelligence.korenet.cloud
-      secretName: wildcardcloudcert-fullchain
----
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: mcp-vectormesh
-  namespace: default
-  labels:
-    app.kubernetes.io/name: mcp-vectormesh
-    app.kubernetes.io/part-of: korenet-mcp
-    korenet.cloud/managed-by: mcp-intelligence-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/backend-protocol: "HTTP"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
-    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    nginx.ingress.kubernetes.io/enable-global-auth: "false"
-    nginx.ingress.kubernetes.io/affinity: "cookie"
-    nginx.ingress.kubernetes.io/affinity-mode: "persistent"
-    nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
-    korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
-spec:
-  ingressClassName: nginx
-  rules:
-    - host: mcp-vectormesh.korenet.cloud
-      http:
-        paths:
-          - path: /
-            pathType: Prefix
-            backend:
-              service:
-                name: mcp-vectormesh
-                port:
-                  number: 8080
-  tls:
-    - hosts:
-        - mcp-vectormesh.korenet.cloud
       secretName: wildcardcloudcert-fullchain
 ---
 apiVersion: networking.k8s.io/v1
@@ -1479,10 +1307,6 @@ metadata:
     nginx.ingress.kubernetes.io/affinity-mode: "persistent"
     nginx.ingress.kubernetes.io/session-cookie-name: "KORENET_AFFINITY"
     korenet.cloud/integration-boundary: "korenet-tools"
-    nginx.ingress.kubernetes.io/auth-tls-secret: "default/korenet-client-mtls"
-    nginx.ingress.kubernetes.io/auth-tls-verify-client: "on"
-    nginx.ingress.kubernetes.io/auth-tls-verify-depth: "2"
-    nginx.ingress.kubernetes.io/auth-tls-pass-certificate-to-upstream: "true"
 spec:
   ingressClassName: nginx
   rules:

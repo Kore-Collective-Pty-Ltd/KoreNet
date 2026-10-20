@@ -496,10 +496,10 @@ export async function executeGlobalPiOutbound(
         beneficiaryBank: spec.beneficiaryBank,
         beneficiaryBic: spec.beneficiaryBic,
         beneficiaryAccountNumber,
-        // The bank API requires the decimal as a JSON number, not a quoted
-        // string. The spec value stays a string for round-trip validation;
-        // amountNumber is proven identical above, so no drift is possible.
-        amount: amountNumber,
+        // JpmorganTreasuryPaymentOrderRequest.Amount is a string on the API
+        // model — a JSON number fails model binding with HTTP 400. The
+        // amountNumber round-trip check above still proves no drift.
+        amount: spec.amount,
         currency: spec.currency,
         rail: spec.rail,
         corridor: spec.corridor,
