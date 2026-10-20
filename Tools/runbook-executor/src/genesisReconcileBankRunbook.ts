@@ -9,7 +9,7 @@ export type GenesisReconcileBankResult = {
   stderrTail: string;
 };
 
-const BASE_URL = 'http://genesis-reconcile.default.svc.cluster.local:80/api/genesis/reconcile';
+const BASE_URL = (process.env.GENESIS_RECONCILE_BASE_URL ?? 'http://genesis-reconcile.korenet.svc.cluster.local:80/api/genesis/reconcile').replace(/\/+$/, '');
 const HEALTH_URL = `${BASE_URL}/health`;
 const WEBHOOK_URL = `${BASE_URL}/webhook`;
 const REQUESTED_ACTION = 'PLAN_GENESIS_RECONCILE_FOR_BANK';
