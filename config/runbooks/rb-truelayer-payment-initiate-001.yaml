@@ -109,8 +109,13 @@ credentials:
       provisioned: true
       note: EC P-521 (ES512), generated 2026-08-04, verified from vault.
     - name: TRUELAYER-SIGNING-KEY-ID
-      provisioned: true
-      note: Console-issued kid. Verified present in koreconfigsa.
+      provisioned: false
+      note: >-
+        Secret name exists but the VALUE is wrong — it holds PEM key material,
+        not a console-issued kid (live-verified 2026-10-20; hash-compared
+        against the public/private key, matches neither). The real kid is
+        issued by the TrueLayer console when the signing public key is
+        registered. Signing would be rejected until the correct kid is stored.
     - name: TRUELAYER-REDIRECT-URI
       provisioned: true
 
@@ -124,8 +129,17 @@ safety:
   successInferenceProhibited: true
 
 openQuestions:
-  - TrueLayer is a PSD2 provider (UK/EU). Coverage of South African banks is unconfirmed;
-    korenet_infrastructure/banking_rails/base.py separates OPEN_BANKING_SA (Stitch,
-    TymeBank) from OPEN_BANKING_PSD2. Confirm with TrueLayer before relying on this rail.
+  - "Live verify 2026-10-20 (app korenet-7f6790): 'payments' scope returns
+    invalid_scope — the payments product is NOT enabled on this TrueLayer app.
+    TrueLayer console approval is required before any initiation; this is a
+    provider-side gate, not a code or config gap."
+  - TRUELAYER-SIGNING-KEY-ID holds PEM material, not the console-issued kid
+    (see credentials). Signing is blocked until the correct kid is stored.
+  - TrueLayer is a PSD2 provider (UK/EU). South African bank accounts are NOT
+    reachable on this rail — a ZA beneficiary (e.g. SBZAZAJJ) cannot receive a
+    TrueLayer payment; cross-border ZA requires SWIFT
+    (see RB-ABNAMRO-SWIFT-INITIATE-001). Beneficiaries must be EEA/UK accounts.
   - Production TrueLayer payments generally require regulated TPP status (PISP) or agent
     status under another firm's permission. Confirm before first live use.
+  - PISP initiation creates a payment resource; the account holder must still
+    authorise via the bank's PSU consent flow before money moves.

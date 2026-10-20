@@ -595,4 +595,14 @@ Copy-RepoPath "config/runbooks/RB-ETERNAL-SEAL-001.yaml"
 Copy-RepoPath "Scripts/rb_ethereum_stack_verify_001.py"
 Copy-RepoPath "config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml"
 
+# RB-TRUELAYER-PAYMENT-INITIATE-001 handler + spec + credential mounts
+Copy-RepoPath "Scripts/rb_truelayer_payment_initiate_001.py"
+Copy-RepoPath "config/runbooks/rb-truelayer-payment-initiate-001.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-secretproviderclass.yaml"
+Copy-RepoPath "deploy/k8s/mcp-runbook-executor/truelayer-payment-initiate-deployment-patch.yaml"
+
+# RB-ABNAMRO-SWIFT-INITIATE-001 registration-only spec (no handler — blocked
+# on bank-issued credential; fail-closed until implementation lands)
+Copy-RepoPath "config/runbooks/rb-abnamro-swift-initiate-001.yaml"
+
 Write-Output $StageRoot
