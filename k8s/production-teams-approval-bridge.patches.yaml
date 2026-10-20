@@ -1,0 +1,35 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-korenet-msteams
+  namespace: default
+spec:
+  template:
+    spec:
+      containers:
+        - name: korenet-msteams
+          env:
+            - name: Teams__ApprovalBridge__TenantId
+              value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+            - name: Teams__ApprovalBridge__OAuthConnectionName
+              value: TeamsApprovalBridge
+            - name: Teams__ApprovalBridge__Endpoint
+              value: https://teams.korenet.cloud/api/teams/approval-bridge/invoke
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-akskoreneet-teams-teams-integration
+  namespace: korenet
+spec:
+  template:
+    spec:
+      containers:
+        - name: teams-integration
+          env:
+            - name: Teams__ApprovalBridge__TenantId
+              value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+            - name: Teams__ApprovalBridge__Audience
+              value: ec240c51-f030-4c33-8691-55d7a9dffb0b
+            - name: Teams__ApprovalBridge__Scope
+              value: ApprovalDecision.Execute

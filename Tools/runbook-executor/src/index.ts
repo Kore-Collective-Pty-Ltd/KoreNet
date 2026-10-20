@@ -27,6 +27,7 @@ import { ingressAtomicRolloutRegistration, INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID, IN
 import { bobExecutorKeyvaultMountRegistration, BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID, BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT } from './bobExecutorKeyvaultMountRegistration';
 import { startEvidenceSharePointSync } from './sharepointEvidence';
 import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -54,6 +55,8 @@ import {
 import { evaluateChangeFreeze } from './changeFreeze';
 import { createRunbookFailureResult, serializeRunbookErrorChain } from './runbookFailureResult';
 import { runbookExecuteInputSchema } from './runbookExecuteSchema';
+import { verifyDualApproval } from './dualApproval';
+import { resolveDualApprovalRequirement } from './dualApprovalSpec';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
@@ -6026,6 +6029,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised KoreNet cheque disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-ABSAZA-12345 pairing and BEN-FNB-63143136273 onboarding. Source is ABSA Omega777 nostro 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR) — 2026-10-10 owner directive: send from ABSA; settlement is a KoreNet cheque instrument on our own rails under Universal Settlement, no bank wire. Supersedes the Investec-bound record (UETR 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — the cheque instrument is issued from the ABSA treasury nostro; credit is recognised only on deposit/collection evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001',
+    title: 'Standard Bank nostro 421058796 to FNB Kore Chain (Pty) Ltd ZAR 7,777,777.77 via SAMOS',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR7777777', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-fnb-kore-chain-zar7777777-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-SBZAZAJJ nostro pairing and BEN-FNB-63193784006 onboarding. Source is Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR) per 2026-10-07 owner directive (switched from the Investec nostro; beneficiary formalised on FNB-issued account confirmation letter, e-stamp VODS2ZBR731Q). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the SAMOS instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-ZAR-BATCH-RAIL-DISPATCH-001',
     title: 'ZAR batch rail dispatch — six approved legs via real bank connectors',
     registered: true,
@@ -11388,9 +11411,25 @@ function createMcpServer(): McpServer {
             },
           ];
 
+          // Annotate each listed runbook with the maker/checker requirement
+          // declared by its shipped spec so an operator knows a second
+          // (checker) envelope must accompany the request.
+          const annotatedRunbooks = listedRunbooks.map((entry) => {
+            const id = (entry as { runbookId?: string }).runbookId;
+            if (!id) return entry;
+            const requirement = resolveDualApprovalRequirement(id, REPO_ROOT);
+            if (requirement.status === 'REQUIRED') {
+              return { ...entry, dualApprovalRequired: true };
+            }
+            if (requirement.status === 'SPEC_UNREADABLE') {
+              return { ...entry, dualApprovalRequired: 'SPEC_UNREADABLE' };
+            }
+            return entry;
+          });
+
           return {
-            runbooks: listedRunbooks,
-            count: listedRunbooks.length,
+            runbooks: annotatedRunbooks,
+            count: annotatedRunbooks.length,
           };
         })()),
       },
@@ -11568,6 +11607,7 @@ function createMcpServer(): McpServer {
   [
     'Execute an approved KoreNet runbook.',
     'REQUIRES an RS256-signed approval envelope from an enabled authority in the trusted registry.',
+    'Runbooks whose spec declares contract.dualApprovalRequired: true additionally REQUIRE checkerApprovalEnvelope — a second RS256 envelope from a distinct enabled authority bound to the same runbookId, correlationId and parametersSha256.',
     'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
     'Every call — success or failure — emits an immutable audit event to Service Bus.',
     'HIGH/CRITICAL runbooks also post Teams alert.',
@@ -11580,7 +11620,7 @@ function createMcpServer(): McpServer {
     idempotentHint: false,
     openWorldHint: true,
   },
-  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
+  async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope, checkerApprovalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope; checkerApprovalEnvelope?: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
     let executionStore: ExecutorStore | undefined;
     let executionTenant = '';
@@ -11671,18 +11711,89 @@ function createMcpServer(): McpServer {
       }
     }
 
+    if (approvalEnvelope) {
+      // Sovereign demand: opening an approval envelope is itself an auditable
+      // event — raised unconditionally, before and regardless of the verdict.
+      await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-events', {
+        event: 'APPROVAL_ENVELOPE_OPENED',
+        runbookId,
+        approvalPosition: 'maker',
+        authorityId: approvalEnvelope.authorityId,
+        authorityRole: approvalEnvelope.authorityRole,
+        algorithm: approvalEnvelope.algorithm,
+        parametersSha256: approvalEnvelope.parametersSha256,
+        nonceSha256: createHash('sha256').update(String(approvalEnvelope.nonce), 'utf8').digest('hex'),
+        issuedAt: approvalEnvelope.issuedAt,
+        expiresAt: approvalEnvelope.expiresAt,
+        sovereignInstruction: 'VIEW_PAYLOAD_INSTRUCTIONS',
+        outcomePending: true,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish envelope-open audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+    }
+
+    if (checkerApprovalEnvelope) {
+      // Same sovereign demand applied to the checker envelope — every envelope
+      // presented is audited on open, regardless of the verification outcome.
+      await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-events', {
+        event: 'APPROVAL_ENVELOPE_OPENED',
+        runbookId,
+        approvalPosition: 'checker',
+        authorityId: checkerApprovalEnvelope.authorityId,
+        authorityRole: checkerApprovalEnvelope.authorityRole,
+        algorithm: checkerApprovalEnvelope.algorithm,
+        parametersSha256: checkerApprovalEnvelope.parametersSha256,
+        nonceSha256: createHash('sha256').update(String(checkerApprovalEnvelope.nonce), 'utf8').digest('hex'),
+        issuedAt: checkerApprovalEnvelope.issuedAt,
+        expiresAt: checkerApprovalEnvelope.expiresAt,
+        sovereignInstruction: 'VIEW_PAYLOAD_INSTRUCTIONS',
+        outcomePending: true,
+      }).catch((pubErr: unknown) => {
+        log(corrId, 'CRITICAL', `Failed to publish checker envelope-open audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+      });
+    }
+
     let approvalDecision;
     try {
-      approvalDecision = await verifyApprovalEnvelope(
-        approvalEnvelope,
-        getTrustedAuthorities(),
-        getApprovalNonceStore(),
-        { runbookId, correlationId: corrId, parameters },
-        getApprovalReceiptSigner(),
-        fabricAmountOuterApprovalOptions(runbookId)
-          ?? fnbSyncOuterApprovalOptions(runbookId)
-          ?? ledgerFreezeOuterApprovalOptions(runbookId),
-      );
+      const outerApprovalOptions = fabricAmountOuterApprovalOptions(runbookId)
+        ?? fnbSyncOuterApprovalOptions(runbookId)
+        ?? ledgerFreezeOuterApprovalOptions(runbookId);
+      const dualRequirement = resolveDualApprovalRequirement(runbookId, REPO_ROOT);
+      if (dualRequirement.status === 'SPEC_UNREADABLE') {
+        // The runbook's contract cannot be confirmed — fail closed rather than
+        // guess at its approval topology.
+        approvalDecision = {
+          allowed: false as const,
+          reason: 'APPROVAL_SPEC_UNREADABLE',
+          detail: dualRequirement.detail,
+        };
+      } else if (dualRequirement.status === 'REQUIRED' && outerApprovalOptions) {
+        // Deferred-nonce migration approvals cannot carry a second signer —
+        // a spec that declares both is a contract defect, fail closed.
+        approvalDecision = {
+          allowed: false as const,
+          reason: 'APPROVAL_SPEC_CONFLICT',
+          detail: 'Runbook spec declares dualApprovalRequired but the dispatch path uses deferred outer approval; the two gates cannot be composed',
+        };
+      } else if (dualRequirement.status === 'REQUIRED') {
+        approvalDecision = await verifyDualApproval(
+          approvalEnvelope,
+          checkerApprovalEnvelope,
+          getTrustedAuthorities(),
+          getApprovalNonceStore(),
+          { runbookId, correlationId: corrId, parameters },
+          getApprovalReceiptSigner(),
+        );
+      } else {
+        approvalDecision = await verifyApprovalEnvelope(
+          approvalEnvelope,
+          getTrustedAuthorities(),
+          getApprovalNonceStore(),
+          { runbookId, correlationId: corrId, parameters },
+          getApprovalReceiptSigner(),
+          outerApprovalOptions,
+        );
+      }
     } catch (error: unknown) {
       approvalDecision = {
         allowed: false as const,
@@ -11709,16 +11820,33 @@ function createMcpServer(): McpServer {
       throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
     }
 
-    log(corrId, 'HIGH', (fabricAmountOuterApprovalOptions(runbookId)
-      ?? fnbSyncOuterApprovalOptions(runbookId)
-      ?? ledgerFreezeOuterApprovalOptions(runbookId))
-      ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
-      : 'Signed approval envelope accepted', {
-      runbookId,
-      authorityId: approvalDecision.authorityId,
-      authorityRole: approvalDecision.authorityRole,
-      nonceSha256: approvalDecision.nonceSha256,
-    });
+    if ('maker' in approvalDecision) {
+      log(corrId, 'HIGH', 'Dual approval accepted — distinct maker and checker envelopes verified', {
+        runbookId,
+        maker: approvalDecision.maker,
+        checker: approvalDecision.checker,
+      });
+    } else {
+      log(corrId, 'HIGH', (fabricAmountOuterApprovalOptions(runbookId)
+        ?? fnbSyncOuterApprovalOptions(runbookId)
+        ?? ledgerFreezeOuterApprovalOptions(runbookId))
+        ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
+        : 'Signed approval envelope accepted', {
+        runbookId,
+        authorityId: approvalDecision.authorityId,
+        authorityRole: approvalDecision.authorityRole,
+        nonceSha256: approvalDecision.nonceSha256,
+      });
+    }
+
+    // Normalized principal for audit + persistence: under maker/checker the
+    // maker remains the recorded approver; the checker's acceptance rides the
+    // RUNBOOK_EXECUTION_AUTHORIZED event alongside it.
+    const approvalAuthorityId = 'maker' in approvalDecision ? approvalDecision.maker.authorityId : approvalDecision.authorityId;
+    const approvalAuthorityRole = 'maker' in approvalDecision ? approvalDecision.maker.authorityRole : approvalDecision.authorityRole;
+    const approvalNonceSha256 = 'maker' in approvalDecision ? approvalDecision.maker.nonceSha256 : approvalDecision.nonceSha256;
+    const approvalAcceptanceReceipt = 'maker' in approvalDecision ? approvalDecision.maker.acceptanceReceipt : approvalDecision.acceptanceReceipt;
+    const checkerApproval = 'maker' in approvalDecision ? approvalDecision.checker : undefined;
 
     const freezeDecision = evaluateChangeFreeze(runbookId);
     if (!freezeDecision.allowed) {
@@ -11959,10 +12087,16 @@ function createMcpServer(): McpServer {
       event: 'RUNBOOK_EXECUTION_AUTHORIZED',
       runbookId,
       parametersSha256: approvalEnvelope.parametersSha256,
-      approvalAuthorityId: approvalDecision.authorityId,
-      approvalAuthorityRole: approvalDecision.authorityRole,
-      approvalNonceSha256: approvalDecision.nonceSha256,
-      approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+      approvalAuthorityId,
+      approvalAuthorityRole,
+      approvalNonceSha256,
+      approvalAcceptanceReceipt,
+      ...(checkerApproval ? {
+        checkerAuthorityId: checkerApproval.authorityId,
+        checkerAuthorityRole: checkerApproval.authorityRole,
+        checkerNonceSha256: checkerApproval.nonceSha256,
+        checkerAcceptanceReceipt: checkerApproval.acceptanceReceipt,
+      } : {}),
       severity,
       status: 'PENDING',
     });
@@ -11977,8 +12111,8 @@ function createMcpServer(): McpServer {
       const claimed = await executionStore.claim({
         tenantId: executionTenant, correlationId: corrId, runbookId,
         idempotencyKey: corrId, parametersSha256: approvalEnvelope.parametersSha256,
-        authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
-        acceptanceReceipt: approvalDecision.acceptanceReceipt,
+        authorityId: approvalAuthorityId ?? approvalEnvelope.authorityId,
+        acceptanceReceipt: approvalAcceptanceReceipt,
       });
       if (!claimed) {
         // Idempotent read-back: a prior request (possibly on another replica)
@@ -13784,6 +13918,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
@@ -13809,6 +13944,7 @@ function createMcpServer(): McpServer {
         'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
         'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
         'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+        'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
@@ -13833,6 +13969,7 @@ function createMcpServer(): McpServer {
           || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+          || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
           || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
@@ -16273,7 +16410,7 @@ function createMcpServer(): McpServer {
         : 'korenet-infrastructure-errors';
       try {
         await executionStore.finish(executionTenant, corrId, resultStatus, {
-          result, approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt, cascadeCompletionReceipt,
+          result, approvalAcceptanceReceipt, cascadeCompletionReceipt,
         });
         executionRecorded = true;
       } catch {
@@ -16298,7 +16435,7 @@ function createMcpServer(): McpServer {
             type: 'text',
             text: JSON.stringify({
               ...result,
-              approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+              approvalAcceptanceReceipt,
               cascadeCompletionReceipt,
             }),
           },

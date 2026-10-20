@@ -197,7 +197,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: ledger-finality-db-connection
         optional: true
   - name: ServiceBus__Namespace
     value: korenet-servicebus.servicebus.windows.net
@@ -440,8 +440,9 @@ env:
         key: storage-connection-string
 livenessProbe: {}
 readinessProbe:
-  tcpSocket:
-    port: http
+  httpGet:
+    path: /healthz
+    port: 8080
   initialDelaySeconds: 10
   periodSeconds: 5
   timeoutSeconds: 3
