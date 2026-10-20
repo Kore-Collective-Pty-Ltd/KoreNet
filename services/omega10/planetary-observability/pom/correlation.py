@@ -32,8 +32,9 @@ def _parse_ts(raw: Optional[str]) -> Optional[datetime]:
     return parsed.astimezone(timezone.utc)
 
 
-def _severity(region_count: int, active_regions: int, mean_health: float,
-              settings: Settings) -> str:
+def _severity(
+    region_count: int, active_regions: int, mean_health: float, settings: Settings
+) -> str:
     majority = max(2, (active_regions + 1) // 2)
     if mean_health <= settings.critical_health_floor or region_count >= majority:
         return "CRITICAL"

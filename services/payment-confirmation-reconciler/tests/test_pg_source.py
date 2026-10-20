@@ -16,7 +16,8 @@ from pcr.models import ConfirmationEvidence, PendingPayment
 
 def _settings() -> Settings:
     return dataclasses.replace(
-        Settings(), pg_connection_string="Server=offline;Database=fixture;Trusted_Connection=yes"
+        Settings(),
+        pg_connection_string="Server=offline;Database=fixture;Trusted_Connection=yes",
     )
 
 
@@ -201,28 +202,50 @@ def test_sql_config_ignores_legacy_environment(monkeypatch) -> None:
     monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
     monkeypatch.setenv("POSTGRES_CONNECTION_STRING", "postgresql://offline/fixture")
     assert Settings().pg_connection_string == ""
-    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture")
+    monkeypatch.setenv(
+        "KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture"
+    )
     assert Settings().pg_connection_string == "Server=offline;Database=fixture"
 
 
 def test_odbc_rejects_unsafe_and_ambiguous_options():
     import pytest
 
-    for suffix in ("Encrypt=no", "TrustServerCertificate=yes", "ApplicationIntent=ReadWrite",
-                   "Driver={ODBC Driver 17 for SQL Server}", "Server=other", "Host=other"):
+    for suffix in (
+        "Encrypt=no",
+        "TrustServerCertificate=yes",
+        "ApplicationIntent=ReadWrite",
+        "Driver={ODBC Driver 17 for SQL Server}",
+        "Server=other",
+        "Host=other",
+    ):
         with pytest.raises(ValueError):
             pg_source._normalize_conn("Server=offline;Database=fixture;" + suffix)
-    normalized = pg_source._normalize_conn("Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}")
+    normalized = pg_source._normalize_conn(
+        "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}"
+    )
     assert "pwd={semi;brace}}value}" in normalized
 
 
 def test_invalid_evidence_is_not_confirmation(monkeypatch):
     uetr = "11111111-2222-4333-8444-555555555555"
-    for reference, bic, row_uetr in ((uetr, "CITIUS33", uetr), ("REF", " ", uetr),
-                                     (" ", "CITIUS33", uetr), ("REF", "CITIUS33", "other")):
-        monkeypatch.setattr(pg_source, "_pg_query_sync", lambda *args: [{
-            "uetr": row_uetr, "settlement_reference": reference, "bank_swift": bic,
-        }])
+    for reference, bic, row_uetr in (
+        (uetr, "CITIUS33", uetr),
+        ("REF", " ", uetr),
+        (" ", "CITIUS33", uetr),
+        ("REF", "CITIUS33", "other"),
+    ):
+        monkeypatch.setattr(
+            pg_source,
+            "_pg_query_sync",
+            lambda *args: [
+                {
+                    "uetr": row_uetr,
+                    "settlement_reference": reference,
+                    "bank_swift": bic,
+                }
+            ],
+        )
         assert pg_source.PgSources(_settings()).get_evidence(uetr) is None
 
 
@@ -231,14 +254,26 @@ def test_sql_timestamp_text_and_exact_amount_are_preserved(monkeypatch):
 
     timestamp = "2026-10-11T05:06:07.1234567+02:00"
     amount = Decimal("12345678901234567890.12345678")
-    monkeypatch.setattr(pg_source, "_pg_query_sync", lambda *args: [{
-        "uetr": "11111111-2222-4333-8444-555555555555", "created_at": timestamp,
-        "amount": amount, "currency": "ZAR", "beneficiary_bic": "CITIUS33",
-        "source_id": "source-original", "source": "pg.payments_sa.transactions",
-    }])
+    monkeypatch.setattr(
+        pg_source,
+        "_pg_query_sync",
+        lambda *args: [
+            {
+                "uetr": "11111111-2222-4333-8444-555555555555",
+                "created_at": timestamp,
+                "amount": amount,
+                "currency": "ZAR",
+                "beneficiary_bic": "CITIUS33",
+                "source_id": "source-original",
+                "source": "pg.payments_sa.transactions",
+            }
+        ],
+    )
     source = pg_source.PgSources(_settings())
-    for payment in (source.get_pending_payments(1)[0],
-                    source.get_historical_unconfirmed_payments(["CITIUS33"], 1)[0]):
+    for payment in (
+        source.get_pending_payments(1)[0],
+        source.get_historical_unconfirmed_payments(["CITIUS33"], 1)[0],
+    ):
         assert payment.dispatched_at == timestamp
         assert payment.amount == "12345678901234567890.12345678"
         assert payment.age_minutes is None
@@ -249,6 +284,7 @@ def test_odbc_static_queries_parameters_cleanup_and_exact_values(monkeypatch):
     import sys
     from decimal import Decimal
     from types import SimpleNamespace
+
     import pytest
 
     calls = []
@@ -288,8 +324,11 @@ def test_odbc_static_queries_parameters_cleanup_and_exact_values(monkeypatch):
     cases = [
         (pg_source._PENDING_SQL, {"limit": 4, "window_minutes": 2880}, (4, 2880)),
         (pg_source._EVIDENCE_SQL, {"uetr": "quote'--"}, ("quote'--",)),
-        (pg_source._HISTORICAL_UNCONFIRMED_SQL, {"limit": 4, "bank_bics": ["CITIUS33"]},
-         (json.dumps(["CITIUS33"]), json.dumps(["CITIUS33"]), 4)),
+        (
+            pg_source._HISTORICAL_UNCONFIRMED_SQL,
+            {"limit": 4, "bank_bics": ["CITIUS33"]},
+            (json.dumps(["CITIUS33"]), json.dumps(["CITIUS33"]), 4),
+        ),
     ]
     for sql, params, expected in cases:
         calls.clear()
@@ -302,7 +341,11 @@ def test_odbc_static_queries_parameters_cleanup_and_exact_values(monkeypatch):
         assert connections[-1][1] == {"autocommit": False, "timeout": 2}
     fail[0] = True
     with pytest.raises(RuntimeError):
-        pg_source._pg_query_sync(connection_string, pg_source._EVIDENCE_SQL, {"uetr": "U1"}, 1000)
+        pg_source._pg_query_sync(
+            connection_string, pg_source._EVIDENCE_SQL, {"uetr": "U1"}, 1000
+        )
     assert calls[-3:] == ["cursor-close", "rollback", "connection-close"]
     with pytest.raises(ValueError):
-        pg_source._pg_query_sync(connection_string, "DELETE FROM dbo.settlement_transactions", {}, 1000)
+        pg_source._pg_query_sync(
+            connection_string, "DELETE FROM dbo.settlement_transactions", {}, 1000
+        )
