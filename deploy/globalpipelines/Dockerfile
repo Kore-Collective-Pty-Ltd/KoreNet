@@ -1,4 +1,4 @@
-FROM python:3.12-slim AS dependencies
+FROM python:3.12-slim-bookworm AS dependencies
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -9,10 +9,13 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends build-essential unixodbc-dev \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements.txt /app/requirements.txt
+COPY deploy/globalpipelines/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r /app/requirements.txt
+RUN python -c "from importlib.metadata import distributions; blocked={'psycopg','psycopg-binary','psycopg2','psycopg2-binary','asyncpg','pg8000'}; installed={item.metadata['Name'].lower().replace('_','-') for item in distributions()}; assert not installed & blocked, 'PostgreSQL drivers are prohibited'"
 
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim-bookworm AS runtime
+ARG SOURCE_SHA
+LABEL org.opencontainers.image.revision="${SOURCE_SHA}"
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
