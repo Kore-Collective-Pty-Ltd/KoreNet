@@ -19,9 +19,9 @@ from .models import IncidentReport
 
 _LOG = logging.getLogger("omega10.aic.persistence")
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[aic_incident_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[aic_incident_report];"
 
-_INSERT_REPORT = 'INSERT INTO dbo.aic_incident_report (correlation_id, open_count, sev1_count, total_value_at_risk, report) VALUES (@p1, @p2, @p3, @p4, CAST(@p5 AS NVARCHAR(MAX)))'
+_INSERT_REPORT = "INSERT INTO dbo.aic_incident_report (correlation_id, open_count, sev1_count, total_value_at_risk, report) VALUES (@p1, @p2, @p3, @p4, CAST(@p5 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:

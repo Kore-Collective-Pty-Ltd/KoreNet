@@ -17,9 +17,9 @@ from .models import KycReport
 
 _LOG = logging.getLogger("omega30.kyc.persistence")
 
-_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[kyc_kyc_report];'
+_SCHEMA_DDL = "SELECT TOP (0) * FROM dbo.[kyc_kyc_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.kyc_kyc_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.kyc_kyc_report (correlation_id, generated_at, case_count, clear, review_due_count, review_overdue_count, doc_expiring_count, doc_expired_count, edd_required_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, CAST(@p12 AS NVARCHAR(MAX)), CAST(@p13 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.kyc_kyc_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.kyc_kyc_report (correlation_id, generated_at, case_count, clear, review_due_count, review_overdue_count, doc_expiring_count, doc_expired_count, edd_required_count, worst_severity, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, CAST(@p12 AS NVARCHAR(MAX)), CAST(@p13 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:

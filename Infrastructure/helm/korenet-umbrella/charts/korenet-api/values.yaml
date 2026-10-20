@@ -696,7 +696,7 @@ env:
     value: /v1/payments/cross-border/iso20022/status/{uetr}
   # H2H armed 2026-10-10: rail goes through the KoreNet edge gateway
   # (StandardBankApi__EdgeBaseUrl -> standardbank.edge.korenet.cloud,
-  # bank-issued TLS + api-token in bank-sbzazajj), not api.standardbank.co.za.
+  # bank-issued TLS + api-token in bank-sbzazajj), not an unverified public hostname.
   # Owner-directed delivery of RB-STANDARD-BANK-INTRABANK-BW-MAIDEN-ZAR7777777-001.
   - name: STANDARD_BANK_ISO20022_LIVE
     value: 'true'
@@ -790,9 +790,11 @@ env:
   - name: FABRIC_GRPC_URL
     value: http://fabric-data.default.svc.cluster.local:8080
   - name: KORECHAIN_ENDPOINT
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080
   - name: KoreChain__Endpoint
-    value: http://korechain-api.korenet.svc:80
+    value: http://korechain-api.korenet.svc:8080/api
+  - name: KoreChain__ApiEndpoint
+    value: http://korenet-akskoreneet-korenet-api.korenet.svc:80/api/v1/korechain
   - name: VALE_ENDPOINT
     value: http://vale.korenet.svc:80
   - name: CRYPTOHOST_ENDPOINT

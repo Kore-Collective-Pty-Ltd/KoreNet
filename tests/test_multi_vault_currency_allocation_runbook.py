@@ -113,13 +113,13 @@ def test_runbook_preserves_exact_nine_allocation_matrix_and_totals() -> None:
 def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> None:
     registration = json.loads(REGISTRATION_PATH.read_text(encoding="utf-8"))
     index_source = EXECUTOR_INDEX_PATH.read_text(encoding="utf-8")
-    pending_start = index_source.index(
-        "const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = ["
+    inert_start = index_source.index(
+        "const AUTHORED_INERT_SPEC_RUNBOOKS: RunbookRegistration[] = ["
     )
-    pending_end = index_source.index(
-        "].map(([runbookId, title, risk, specPath]) => ({", pending_start
+    inert_end = index_source.index(
+        "const PENDING_SPEC_RUNBOOKS: RunbookRegistration[]", inert_start
     )
-    pending_registry = index_source[pending_start:pending_end]
+    inert_registry = index_source[inert_start:inert_end]
 
     assert registration["runbookId"] == load_runbook()["runbookId"]
     assert registration["moneyMovement"] is True
@@ -134,12 +134,15 @@ def test_registration_is_unsigned_and_catalog_entry_remains_non_executable() -> 
         "executorBound": False,
         "executionAuthorized": False,
     }
-    assert "RB-MULTI-VAULT-CURRENCY-ALLOCATION-001" in pending_registry
-    mapping_end = index_source.index("}));", pending_end)
-    pending_mapping = index_source[pending_end:mapping_end]
-    assert "disabledForExecution: true" in pending_mapping
-    assert "executable: false" in pending_mapping
-    assert "directExecutionSupported: false" in pending_mapping
+    registration_start = inert_registry.index(
+        "runbookId: 'RB-MULTI-VAULT-CURRENCY-ALLOCATION-001'"
+    )
+    registration_end = inert_registry.index("\n  },", registration_start)
+    registration_block = inert_registry[registration_start:registration_end]
+    assert "disabledForExecution: true" in registration_block
+    assert "executable: false" in registration_block
+    assert "directExecutionSupported: false" in registration_block
+    assert "implementationStatus: 'AUTHORED_INERT'" in registration_block
 
 
 def test_operator_checklist_is_complete_but_remains_blocked() -> None:
