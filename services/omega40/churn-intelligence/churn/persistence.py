@@ -21,9 +21,9 @@ if not logger.handlers:
     logger.addHandler(_handler)
     logger.setLevel(logging.INFO)
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[churn_churn_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[churn_churn_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.churn_churn_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.churn_churn_report (correlation_id, generated_at, customer_count, all_healthy, degraded_count, failing_count, breach_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.churn_churn_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.churn_churn_report (correlation_id, generated_at, customer_count, all_healthy, degraded_count, failing_count, breach_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)"
 
 
 class ReportStore:

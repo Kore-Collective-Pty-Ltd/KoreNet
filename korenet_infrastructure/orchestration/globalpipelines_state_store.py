@@ -25,15 +25,15 @@ logger = logging.getLogger(__name__)
 # the database component of the parsed DSN; host, credentials and TLS are
 # untouched.
 _SQL_DATABASE_ENV = "GLOBALPIPELINES_SQL_DATABASE"
-_SQL_DATABASE_ENV_LEGACY = "GLOBALPIPELINES_PG_DATABASE"  # pre-cutover alias
 _SQL_DATABASE_RE = re.compile(r"^[A-Za-z0-9_][A-Za-z0-9_$-]{0,127}$")
 
 
 def _database_override() -> str | None:
-    value = (
-        os.environ.get(_SQL_DATABASE_ENV, "").strip()
-        or os.environ.get(_SQL_DATABASE_ENV_LEGACY, "").strip()
-    )
+    if os.environ.get("GLOBALPIPELINES_PG_DATABASE", "").strip():
+        raise ValueError(
+            "PostgreSQL database configuration is retired; use GLOBALPIPELINES_SQL_DATABASE"
+        )
+    value = os.environ.get(_SQL_DATABASE_ENV, "").strip()
     if not value:
         return None
     if not _SQL_DATABASE_RE.fullmatch(value):
@@ -136,6 +136,8 @@ class AzureManagedPipelineStateStore:
                 "KORENET_SQL_CONNECTION_STRING is required "
                 "(Azure SQL only; PostgreSQL is retired)"
             )
+        if re.match(r"(?i)^postgres(?:ql)?(?:\+[^:/]+)?://", raw):
+            raise ValueError("PostgreSQL connection URLs are not permitted; use Azure SQL")
         # format_pyodbc_connstr normalizes ADO/ODBC connstrings and rewires
         # retired PG hosts to the canonical Azure SQL server (fail-closed on
         # unparseable input).
@@ -218,6 +220,40 @@ class AzureManagedPipelineStateStore:
         finally:
             cursor.close()
 
+    def _read_sql_sync(self, sql: str) -> Any:
+        with self._lock:
+            conn = self._conn
+            try:
+                return self._query_scalar(conn, sql)
+            except Exception as exc:
+                disconnected = any(
+                    re.match(r"^(?:08S01|08003|08006)(?:\b|$)", str(argument))
+                    for argument in exc.args
+                )
+                if not disconnected:
+                    raise
+                replacement = self._connect()
+                try:
+                    value = self._query_scalar(replacement, sql)
+                except Exception:
+                    try:
+                        replacement.close()
+                    except Exception as close_error:
+                        logger.error(
+                            "GlobalPipelines replacement SQL close failed: %s",
+                            type(close_error).__name__,
+                        )
+                    raise
+                self._conn = replacement
+                try:
+                    conn.close()
+                except Exception as close_error:
+                    logger.error(
+                        "GlobalPipelines disconnected SQL close failed: %s",
+                        type(close_error).__name__,
+                    )
+                return value
+
     async def close(self) -> None:
         if self._redis is not None:
             await self._redis.aclose()
@@ -263,6 +299,7 @@ class AzureManagedPipelineStateStore:
         encoded: str,
     ) -> None:
         with self._lock:
+            conn = self._conn
             self._exec(
                 conn, _INSERT_SQL,
                 correlation_id, correlation_id, causation_id,
@@ -278,11 +315,7 @@ class AzureManagedPipelineStateStore:
         except Exception as exc:
             logger.warning("GlobalPipelines Redis cache read failed: %s", exc)
 
-        conn = self._conn
-        with self._lock:
-            value = await asyncio.to_thread(
-                self._query_scalar, conn, _LATEST_SQL
-            )
+        value = await asyncio.to_thread(self._read_sql_sync, _LATEST_SQL)
         if value is None:
             return None
         snapshot = value if isinstance(value, dict) else json.loads(value)
@@ -301,11 +334,7 @@ class AzureManagedPipelineStateStore:
         sql_ok = False
         redis_ok = False
         try:
-            conn = self._conn
-            with self._lock:
-                sql_ok = await asyncio.to_thread(
-                    self._query_scalar, conn, "SELECT 1"
-                ) == 1
+            sql_ok = await asyncio.to_thread(self._read_sql_sync, "SELECT 1") == 1
         except Exception as exc:
             logger.error("GlobalPipelines SQL health failed: %s", exc)
         try:

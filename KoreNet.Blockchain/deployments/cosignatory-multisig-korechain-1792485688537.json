@@ -1,0 +1,32 @@
+{
+  "operation": "cosignatory-multisig-deploy",
+  "network": "korechain",
+  "chainId": "7777",
+  "multisig": "0xD2Fb2545333DD76e08Efe1707c7E8bf99803Ff78",
+  "owners": [
+    "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+    "0xfded8728b1FD7518Be6E0945F14beF342C242721",
+    "0xAf4ca70896EFcbd6A02cC1ba64FE6f2631281a1e"
+  ],
+  "required": 2,
+  "deployTxHash": null,
+  "timestamp": "2026-10-20T08:41:22.431Z",
+  "ownershipTransfers": [
+    {
+      "symbol": "KORE-TF1",
+      "address": "0x3D6b997071d49cC623E31631812ba1a01372F161",
+      "previousOwner": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "txHash": "0x2b7b8a0b806be0e7d8606b40cce3da4b8219ced6a9e3d51afed0acff79641320",
+      "finalOwner": "0xD2Fb2545333DD76e08Efe1707c7E8bf99803Ff78",
+      "status": "TRANSFERRED"
+    },
+    {
+      "symbol": "KORE-M1E",
+      "address": "0x8552CE8421C2A8772624f08Aea737304602C473b",
+      "previousOwner": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "txHash": "0xf0cd07f64c5a8eb680325e8d9454619c3b85979eae00668204f01981fb621f9f",
+      "finalOwner": "0xD2Fb2545333DD76e08Efe1707c7E8bf99803Ff78",
+      "status": "TRANSFERRED"
+    }
+  ]
+}
