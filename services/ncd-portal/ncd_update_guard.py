@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from copy import deepcopy
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
-import re
 from typing import Any, Callable
 
+from identifier_registry import CINS_COUNTRY_LETTERS as _CINS_COUNTRY_LETTERS
 from identifier_registry import (
-    CINS_COUNTRY_LETTERS as _CINS_COUNTRY_LETTERS,
     validate_cins_format,
     validate_cusip_format,
     validate_isin_format,
@@ -41,7 +41,9 @@ class ProtectedAssetBoundaryViolation(ValueError):
         return "Protected Asset Boundary Violation"
 
 
-def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_code: int) -> dict[str, Any]:
+def save_failure_contract(
+    payload: dict[str, Any], correlation_id: str, status_code: int
+) -> dict[str, Any]:
     labels = {
         "isinValid": "Valid ISIN",
         "cusipValid": "Valid CUSIP",
@@ -60,8 +62,13 @@ def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_c
     validation = validation if isinstance(validation, dict) else {}
     failed_checks = validation.get("failedChecks")
     missing = [
-        label for key, label in labels.items()
-        if (key in failed_checks if isinstance(failed_checks, list) else validation.get(key) is False)
+        label
+        for key, label in labels.items()
+        if (
+            key in failed_checks
+            if isinstance(failed_checks, list)
+            else validation.get(key) is False
+        )
     ]
     if validation.get("crossRecordImpactDetected") is True:
         missing.append("Update limited to the selected instrument")
@@ -69,23 +76,43 @@ def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_c
         missing.append("Exactly one changed instrument")
     supplied_missing = payload.get("missing")
     if isinstance(supplied_missing, list):
-        missing.extend(item for item in supplied_missing if isinstance(item, str) and item not in missing)
+        missing.extend(
+            item
+            for item in supplied_missing
+            if isinstance(item, str) and item not in missing
+        )
     message = payload.get("message") or payload.get("error")
     if status_code >= 500:
-        message = "NCD save could not be completed. Contact support with the correlation ID."
+        message = (
+            "NCD save could not be completed. Contact support with the correlation ID."
+        )
         validation = {}
         missing = []
-    elif not isinstance(message, str) or not message or message == "Protected Asset Boundary Violation":
-        message = "Validation failed" if missing else "Instrument update rejected. Reload the record and review its requirements."
+    elif (
+        not isinstance(message, str)
+        or not message
+        or message == "Protected Asset Boundary Violation"
+    ):
+        message = (
+            "Validation failed"
+            if missing
+            else "Instrument update rejected. Reload the record and review its requirements."
+        )
     return {
         "success": False,
         "status": "BLOCKED",
-        **{key: payload[key] for key in ("transaction", "rollback", "reason") if key in payload and status_code < 500},
+        **{
+            key: payload[key]
+            for key in ("transaction", "rollback", "reason")
+            if key in payload and status_code < 500
+        },
         "code": "NCD-SAVE-001" if status_code >= 500 else "NCD-VAL-001",
         "message": message,
         "error": message,
         "missing": missing,
-        "validationResults": {key: value for key, value in validation.items() if key != "reason"},
+        "validationResults": {
+            key: value for key, value in validation.items() if key != "reason"
+        },
         "correlationId": correlation_id,
     }
 
@@ -93,17 +120,26 @@ def save_failure_contract(payload: dict[str, Any], correlation_id: str, status_c
 def save_input_errors(data: dict[str, Any]) -> dict[str, str]:
     errors = {}
     for field, label in {
-        "bank_name": "Bank name", "issuer_name": "Issuer", "bank_jurisdiction": "Jurisdiction"
+        "bank_name": "Bank name",
+        "bank_jurisdiction": "Jurisdiction",
+        "issuer_name": "Issuer",
     }.items():
-        if field in data and (not isinstance(data[field], str) or not data[field].strip()):
+        if field in data and (
+            not isinstance(data[field], str) or not data[field].strip()
+        ):
             errors[field] = f"{label} must be provided as non-empty text"
-    for field, label in {"swift_code": "SWIFT/BIC", "beneficiary_swift_code": "Beneficiary SWIFT/BIC"}.items():
+    for field, label in {
+        "swift_code": "SWIFT/BIC",
+        "beneficiary_swift_code": "Beneficiary SWIFT/BIC",
+    }.items():
         if field not in data:
             continue
         value = data[field]
         if field == "beneficiary_swift_code" and value in (None, ""):
             continue
-        if not isinstance(value, str) or not re.fullmatch(r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value.strip().upper()):
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?", value.strip().upper()
+        ):
             errors[field] = f"{label} must be a valid 8 or 11 character code"
     for field in ("amount", "deposit_amount", "coupon_rate", "period_years"):
         if field not in data:
@@ -121,10 +157,15 @@ def save_input_errors(data: dict[str, Any]) -> dict[str, str]:
             errors[field] = "deposit_amount cannot be negative"
         elif field == "coupon_rate" and not Decimal("0") <= value <= Decimal("100"):
             errors[field] = "coupon_rate must be between 0 and 100"
-        elif field == "period_years" and (not 1 <= value <= 30 or value != value.to_integral_value()):
+        elif field == "period_years" and (
+            not 1 <= value <= 30 or value != value.to_integral_value()
+        ):
             errors[field] = "period_years must be a whole number between 1 and 30"
     for field in ("currency", "deposit_currency"):
-        if field in data and (not isinstance(data[field], str) or not re.fullmatch(r"[A-Z]{3}", data[field].strip().upper())):
+        if field in data and (
+            not isinstance(data[field], str)
+            or not re.fullmatch(r"[A-Z]{3}", data[field].strip().upper())
+        ):
             errors[field] = f"{field} must be a three-letter currency code"
     return errors
 
@@ -134,7 +175,9 @@ def assess_evidence_mapping(record: dict[str, Any]) -> dict[str, Any]:
     mapping = mapping if isinstance(mapping, dict) else {}
     binding_fields = ("instrument_kore_id", "isin", "amount", "currency")
     binding = {field: record.get(field) for field in binding_fields}
-    binding_complete = all(value is not None and str(value).strip() for value in binding.values())
+    binding_complete = all(
+        value is not None and str(value).strip() for value in binding.values()
+    )
     source_fields = ("connector_id", "provider_transaction_id", "settlement_id")
     source_ids_valid = all(
         isinstance(mapping.get(field), str)
@@ -145,19 +188,27 @@ def assess_evidence_mapping(record: dict[str, Any]) -> dict[str, Any]:
     reviewer = mapping.get("reviewed_by")
     checks = {
         "mappingPresent": bool(mapping),
-        "mappingVersionValid": type(mapping.get("version")) is int and mapping["version"] > 0,
+        "mappingVersionValid": type(mapping.get("version")) is int
+        and mapping["version"] > 0,
         "instrumentBindingComplete": bool(binding_complete),
         "instrumentBindingValid": (
-            isinstance(binding["instrument_kore_id"], str) and bool(binding["instrument_kore_id"].strip())
-            and isinstance(binding["isin"], str) and validate_isin_format(binding["isin"])
-            and not save_input_errors({"amount": binding["amount"], "currency": binding["currency"]})
+            isinstance(binding["instrument_kore_id"], str)
+            and bool(binding["instrument_kore_id"].strip())
+            and isinstance(binding["isin"], str)
+            and validate_isin_format(binding["isin"])
+            and not save_input_errors(
+                {"amount": binding["amount"], "currency": binding["currency"]}
+            )
         ),
-        "instrumentBindingCurrent": bool(binding_complete) and mapping.get("binding") == binding,
+        "instrumentBindingCurrent": bool(binding_complete)
+        and mapping.get("binding") == binding,
         "sourceIdentifiersValid": source_ids_valid,
         "mappingApproved": mapping.get("status") == "APPROVED",
         "independentReviewRecorded": (
-            isinstance(proposer, str) and bool(proposer.strip())
-            and isinstance(reviewer, str) and bool(reviewer.strip())
+            isinstance(proposer, str)
+            and bool(proposer.strip())
+            and isinstance(reviewer, str)
+            and bool(reviewer.strip())
             and proposer != reviewer
         ),
     }
@@ -165,27 +216,43 @@ def assess_evidence_mapping(record: dict[str, Any]) -> dict[str, Any]:
     return {
         "schemaVersion": 1,
         "assessmentType": "NCD_EVIDENCE_MAPPING",
-        "mappingStatus": mapping.get("status") if isinstance(mapping.get("status"), str) else "NOT_RECORDED",
-        "mappingVersion": mapping.get("version") if checks["mappingVersionValid"] else None,
+        "mappingStatus": (
+            mapping.get("status")
+            if isinstance(mapping.get("status"), str)
+            else "NOT_RECORDED"
+        ),
+        "mappingVersion": (
+            mapping.get("version") if checks["mappingVersionValid"] else None
+        ),
         "reviewReadyForVerification": not blockers,
         "checks": checks,
         "blockingChecks": blockers,
         "providerVerification": "NOT_PERFORMED",
         "registryReadiness": "NOT_DETERMINED",
-        "limitations": ["Human review does not verify provider artifacts, funding, or settlement"],
+        "limitations": [
+            "Human review does not verify provider artifacts, funding, or settlement"
+        ],
     }
 
 
 def invalidate_stale_evidence_mapping(record: dict[str, Any]) -> bool:
     mapping = record.get("evidence_mapping")
-    if not isinstance(mapping, dict) or mapping.get("status") not in {"APPROVED", "PENDING_REVIEW"}:
+    if not isinstance(mapping, dict) or mapping.get("status") not in {
+        "APPROVED",
+        "PENDING_REVIEW",
+    }:
         return False
-    binding = {field: record.get(field) for field in ("instrument_kore_id", "isin", "amount", "currency")}
+    binding = {
+        field: record.get(field)
+        for field in ("instrument_kore_id", "isin", "amount", "currency")
+    }
     if mapping.get("binding") == binding:
         return False
     version = mapping.get("version")
     if type(version) is not int or version < 1:
-        raise ProtectedAssetBoundaryViolation({"outcome": "BLOCKED", "evidenceMappingVersionValid": False})
+        raise ProtectedAssetBoundaryViolation(
+            {"outcome": "BLOCKED", "evidenceMappingVersionValid": False}
+        )
     record["evidence_mapping"] = {
         **mapping,
         "status": "STALE",
@@ -196,7 +263,9 @@ def invalidate_stale_evidence_mapping(record: dict[str, Any]) -> bool:
     return True
 
 
-def transition_evidence_mapping(record: dict[str, Any], body: dict[str, Any], actor: str, timestamp: str) -> dict[str, Any]:
+def transition_evidence_mapping(
+    record: dict[str, Any], body: dict[str, Any], actor: str, timestamp: str
+) -> dict[str, Any]:
     if not isinstance(actor, str) or not actor.strip():
         raise PermissionError("An authenticated reviewer identity is required")
     current = record.get("evidence_mapping", {})
@@ -205,43 +274,70 @@ def transition_evidence_mapping(record: dict[str, Any], body: dict[str, Any], ac
     version = current.get("version", 0)
     if type(version) is not int or version < 0 or (current and version == 0):
         raise ValueError("Stored mapping version is invalid; contact support")
-    if type(body.get("expected_version")) is not int or body["expected_version"] != version:
+    if (
+        type(body.get("expected_version")) is not int
+        or body["expected_version"] != version
+    ):
         raise ValueError("Mapping changed; reload before submitting")
-    binding = {field: record.get(field) for field in ("instrument_kore_id", "isin", "amount", "currency")}
+    binding = {
+        field: record.get(field)
+        for field in ("instrument_kore_id", "isin", "amount", "currency")
+    }
     if any(value is None or str(value).strip() == "" for value in binding.values()):
-        raise ValueError("KoreID, ISIN, amount and currency are required before mapping evidence")
+        raise ValueError(
+            "KoreID, ISIN, amount and currency are required before mapping evidence"
+        )
     action = body.get("action")
     if action == "propose":
         fields = {"connector_id", "provider_transaction_id", "settlement_id"}
         if set(body) != fields | {"action", "expected_version"}:
-            raise ValueError("Provide only connector, provider transaction, settlement ID and expected version")
+            raise ValueError(
+                "Provide only connector, provider transaction, settlement ID and expected version"
+            )
         for field in fields:
-            if not isinstance(body[field], str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", body[field]):
+            if not isinstance(body[field], str) or not re.fullmatch(
+                r"[A-Za-z0-9_.:-]{1,128}", body[field]
+            ):
                 raise ValueError(f"{field} must be a 1-128 character source identifier")
         return {
             **{field: body[field] for field in sorted(fields)},
-            "version": version + 1, "status": "PENDING_REVIEW", "binding": binding,
-            "proposed_by": actor, "proposed_at": timestamp,
+            "version": version + 1,
+            "status": "PENDING_REVIEW",
+            "binding": binding,
+            "proposed_by": actor,
+            "proposed_at": timestamp,
             "verification_status": "UNVERIFIED",
         }
-    if action not in {"approve", "reject"} or set(body) != {"action", "expected_version"}:
+    if action not in {"approve", "reject"} or set(body) != {
+        "action",
+        "expected_version",
+    }:
         raise ValueError("Review requires approve or reject and the expected version")
     if current.get("status") != "PENDING_REVIEW":
         raise ValueError("No pending evidence mapping to review")
-    if not isinstance(current.get("proposed_by"), str) or not current["proposed_by"].strip():
+    if (
+        not isinstance(current.get("proposed_by"), str)
+        or not current["proposed_by"].strip()
+    ):
         raise ValueError("Mapping proposer is missing; submit a new mapping proposal")
     for field in ("connector_id", "provider_transaction_id", "settlement_id"):
         value = current.get(field)
-        if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9_.:-]{1,128}", value):
-            raise ValueError("Stored source identifiers are invalid; submit a new mapping proposal")
+        if not isinstance(value, str) or not re.fullmatch(
+            r"[A-Za-z0-9_.:-]{1,128}", value
+        ):
+            raise ValueError(
+                "Stored source identifiers are invalid; submit a new mapping proposal"
+            )
     if current.get("proposed_by") == actor:
         raise PermissionError("A different authenticated user must review this mapping")
     if current.get("binding") != binding:
         raise ValueError("Instrument details changed; submit a new mapping proposal")
     return {
-        **current, "version": version + 1,
+        **current,
+        "version": version + 1,
         "status": "APPROVED" if action == "approve" else "REJECTED",
-        "reviewed_by": actor, "reviewed_at": timestamp,
+        "reviewed_by": actor,
+        "reviewed_at": timestamp,
         "verification_status": "UNVERIFIED",
     }
 
@@ -389,9 +485,15 @@ def validate_instrument_registration(
             {
                 name: bool(results[name])
                 for name in (
-                    "isinValid", "cusipValid", "cusipMatchesIsin", "cinsValid",
-                    "cinsMatchesIsinCountry", "euroclearStateConsistent",
-                    "euroclearVerification", "euroclearReferenceMatches", "fundsEvidenceLinked",
+                    "isinValid",
+                    "cusipValid",
+                    "cusipMatchesIsin",
+                    "cinsValid",
+                    "cinsMatchesIsinCountry",
+                    "euroclearStateConsistent",
+                    "euroclearVerification",
+                    "euroclearReferenceMatches",
+                    "fundsEvidenceLinked",
                 )
             }
         )
@@ -516,9 +618,16 @@ def validate_single_instrument_transition(
             "euroclearVerification": bool(results["euroclearVerification"]),
             "euroclearReferenceMatches": bool(results["euroclearReferenceMatches"]),
             "fundsEvidenceLinked": bool(results["fundsEvidenceLinked"]),
-            **{name: identifier_fields_unchanged or bool(results[name]) for name in (
-                "isinValid", "cusipValid", "cusipMatchesIsin", "cinsValid", "cinsMatchesIsinCountry",
-            )},
+            **{
+                name: identifier_fields_unchanged or bool(results[name])
+                for name in (
+                    "isinValid",
+                    "cusipValid",
+                    "cusipMatchesIsin",
+                    "cinsValid",
+                    "cinsMatchesIsinCountry",
+                )
+            },
         }
     )
     if not allowed:

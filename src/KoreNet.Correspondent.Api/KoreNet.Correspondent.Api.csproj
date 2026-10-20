@@ -14,6 +14,7 @@
     <ProjectReference Include="..\modules\KoreNet.PreGenesisReadiness\KoreNet.PreGenesisReadiness.Host\KoreNet.PreGenesisReadiness.Host.csproj" />
     <ProjectReference Include="..\modules\KoreNet.GenesisFinalization\KoreNet.GenesisFinalization.Host\KoreNet.GenesisFinalization.Host.csproj" />
     <ProjectReference Include="../modules/KoreNet.PostGenesisVerification/KoreNet.PostGenesisVerification.Host/KoreNet.PostGenesisVerification.Host.csproj" />
+    <ProjectReference Include="..\..\KoreNet.Common\KoreNet.Common.csproj" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.3" />

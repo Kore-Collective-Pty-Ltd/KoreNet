@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Master Vault Sync — Sovereign Vault State Synchronisation
 
 Synchronises vault state across all KoreNet sovereign nodes:
@@ -130,7 +130,10 @@ class MasterVaultSync:
     def _snapshot_node(self, node: str, entry_count: int = 0) -> VaultSnapshot:
         """Snapshot a single vault node."""
         snapshot_id = f"VSNAP-{node}-{uuid.uuid4().hex.upper()[:8]}"
-        ledger_hash = hashlib.sha256(f"{node}:{entry_count}:{VERSION}".encode()).hexdigest()
+        # ledger_hash must be content-derived (entries + version) so that
+        # replicas holding identical ledger state reach consensus; node
+        # identity lives in the snapshot fields, not the hash.
+        ledger_hash = hashlib.sha256(f"{entry_count}:{VERSION}".encode()).hexdigest()
 
         snapshot = VaultSnapshot(
             snapshot_id=snapshot_id,

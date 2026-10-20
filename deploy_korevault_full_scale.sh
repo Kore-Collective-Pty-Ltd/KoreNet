@@ -1,4 +1,8 @@
 #!/usr/bin/env bash
+# RETIRED (PostgreSQL retirement): PG-era ops tooling targeting a decommissioned
+# in-cluster PostgreSQL. KoreNetProd (Azure SQL) is authoritative; provenance only - do not run.
+echo "RETIRED: PostgreSQL-era tool - provenance only, cannot run." >&2
+exit 13
 
 set -euo pipefail
 
@@ -376,7 +380,7 @@ generate_korevault_manifests() {
 
   mkdir -p "$MANIFEST_DIR"
 
-  
+
 
   cat <<YAML > "$MANIFEST_DIR/korevault-api-deployment.yaml"
 
@@ -892,9 +896,7 @@ if [[ -n "${PROC_API_BASE:-}" && -n "${PROC_API_KEY:-}" ]]; then
 
       -H "Content-Type: application/json" \
 
-      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" \
-
-      | jq '.' || true
+      -d "{\"url\":\"${PROC_WEBHOOK_URL}\",\"secret\":\"${PROC_WEBHOOK_SECRET}\",\"events\":[\"payment.auth\",\"payment.capture\",\"refund.created\"]}" | jq '.' || true
 
     log "Processor webhook upserted (best-effort)"
 
@@ -936,7 +938,7 @@ run_e2e() {
 
   API_SVC="korenet-korevault-api.${NS}.svc.cluster.local:80"
 
-  
+
 
   PI_JSON=$(kubectl -n "${NS}" exec -it deployment/korenet-korevault-api --\
 
@@ -1099,4 +1101,3 @@ echo "- Compatible with KoreNet's monitoring and observability stack"
 
 
 exit 0
-

@@ -1,0 +1,84 @@
+# Generic native blockchain client. Per-chain values overlays live beside this
+# file as values-<chain>.yaml. Every overlay MUST pin image.digest before
+# rollout — tag-only references fail the immutableImage gate.
+enabled: true
+chain: generic
+tier: tier3
+replicaCount: 1
+
+image:
+  repository: ""          # e.g. ghcr.io/bnb-chain/bsc
+  tag: ""                 # pinned upstream release, >= 7 days old
+  digest: ""              # sha256:... required for governed rollout
+  pullPolicy: IfNotPresent
+
+# Main process. `command` overrides entrypoint; `args` is the argv list.
+command: []
+args: []
+env: []
+envFrom: []
+sidecars: []              # e.g. polygon heimdall alongside bor
+initContainers: []
+extraVolumes: []          # additional pod volumes
+extraVolumeMounts: []     # mounts for the main container
+
+service:
+  type: ClusterIP
+  headless: true          # emit a second headless Service for p2p discovery
+  ports: []               # [{name, port, targetPort?, protocol?}]
+
+configFiles: {}           # filename -> file content, mounted at /etc/chain-config
+configMountPath: /etc/chain-config
+
+serviceMonitor:
+  enabled: false          # requires a service port named `metrics`
+  interval: 15s
+  path: /metrics
+  labels:
+    release: prometheus
+
+persistence:
+  enabled: true
+  storageClass: managed-csi-premium
+  size: 1Ti
+  mountPath: /var/lib/chain
+  accessModes: ["ReadWriteOnce"]
+
+serviceAccount:
+  create: true
+  name: ""                # defaults to <release>-native-chain-node
+  workloadIdentityClientId: ""   # azure.workload.identity annotation when set
+
+resources:
+  requests:
+    cpu: "4"
+    memory: 16Gi
+  limits:
+    cpu: "8"
+    memory: 32Gi
+
+probes:
+  # mode: tcp | http | exec ; port/path/command resolved per mode
+  mode: tcp
+  port: rpc
+  httpPath: /health
+  execCommand: []
+  readiness: { initialDelaySeconds: 60, periodSeconds: 30, failureThreshold: 10 }
+  liveness:  { initialDelaySeconds: 120, periodSeconds: 60, failureThreshold: 6 }
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  fsGroup: 1000
+containerSecurityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: false
+  runAsNonRoot: true
+  runAsUser: 1000
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+topologySpread:
+  enabled: true
+  topologyKey: topology.kubernetes.io/zone

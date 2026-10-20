@@ -4,7 +4,7 @@
   "namespace": "KoreNetTools",
   "name_for_human": "KoreNet Tools",
   "description_for_human": "KoreNet orchestration, fleet routing, Teams messaging, EventBus, EventHub callbacks, GitHub, cluster",
-  "description_for_model": "Assist KoreNet operations as Benjii Prime (agentId: 0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35). Set agentId='0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35' and senderAgentId='0f9e7c3a-5b1d-4e28-9a6f-2c8d4b7e1a35' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): settlement.route.decided, settlement.state.changed, prime.orchestration.cycle. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
+  "description_for_model": "Assist KoreNet operations as Benjii Prime (agentId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3). Set agentId='8d24ea6f-a117-424c-88e9-1cbf04b67cd3' and senderAgentId='8d24ea6f-a117-424c-88e9-1cbf04b67cd3' on API calls. Error topics (publish errors here): korenet-settlement-errors, korenet-compliance-errors, korenet-infrastructure-errors. Domain topics (receive events on): settlement.route.decided, settlement.state.changed, prime.orchestration.cycle. Use orchestration, Teams messaging, EventBus, fleet registry (queryFleet, routeToAgent, getAgentStatus), and posture tools per OpenAPI. Include correlationId and causationId. Call publishError on any tool error before returning to the user.",
   "runtimes": [
     {
       "type": "OpenApi",
@@ -127,7 +127,7 @@
     },
     {
       "name": "listMcpServers",
-      "description": "List every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one."
+      "description": "List every MCP server reachable through the Sovereign Gateway (korenet, eventbus, graph, runbook, payments, bank, settlement, ull, koreoracle, atomic-settlement, escrow, control-plane, github, fabric-proxy, postgres, devin). Use to discover MCP capabilities before invoking one."
     },
     {
       "name": "invokeMcp",

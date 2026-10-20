@@ -81,6 +81,8 @@ spec:
               value: "Production"
             - name: ASPNETCORE_HTTP_PORTS
               value: "8080"
+            - name: Entra__Audience
+              value: "40509499-c09d-481f-ba4b-8e514efcad0f"
           resources:
             requests:
               cpu: "200m"

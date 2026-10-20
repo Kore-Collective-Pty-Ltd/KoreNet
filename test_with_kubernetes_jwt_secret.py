@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints with actual Kubernetes JWT secret
 """

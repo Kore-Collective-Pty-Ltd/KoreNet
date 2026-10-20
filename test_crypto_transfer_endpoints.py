@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Test crypto-transfer endpoints to investigate 401 authorization errors
 """

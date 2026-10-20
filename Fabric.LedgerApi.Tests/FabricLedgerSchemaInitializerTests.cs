@@ -4,6 +4,7 @@ using Fabric.Data.Data;
 using Fabric.LedgerApi.Services;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using KoreNet.Common.Persistence;
 
 namespace Fabric.LedgerApi.Tests;
 
@@ -15,7 +16,7 @@ public class FabricLedgerSchemaInitializerTests
         // The DDL declares jsonb columns with a '{}' default. ExecuteSqlRaw runs the SQL through
         // string.Format, which reads '{' as a placeholder and throws before opening a connection.
         var options = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseNpgsql("Host=127.0.0.1;Port=1;Database=unreachable;Username=none;Password=none;Timeout=1;Command Timeout=1")
+            .UseKoreDb("Host=127.0.0.1;Port=1;Database=unreachable;Username=none;Password=none;Timeout=1;Command Timeout=1")
             .Options;
 
         await using var db = new FabricDbContext(options);

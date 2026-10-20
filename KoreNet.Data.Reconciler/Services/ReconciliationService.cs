@@ -1,16 +1,19 @@
+using System.Data.Common;
 using System.Security.Cryptography;
 using System.Text;
+using KoreNet.Common.Persistence;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 
 namespace KoreNet.Data.Reconciler.Services;
 
-// PostgreSQL intra-schema parity validator:
+// Intra-database schema parity validator:
 // Compares public.* tables against ledger.* counterparts within the same
-// Azure PostgreSQL Flexible Server instance.
+// managed database instance (Azure SQL under the sqlserver provider;
+// legacy pg arm retained until WO-2026-1005 WS-07).
 public class ReconciliationService
 {
-    private readonly string _pgCs;
+    private readonly string _cs;
+    private readonly bool _isSql;
     private readonly ILogger<ReconciliationService> _logger;
 
     private static readonly HashSet<string> FinancialTables = new(StringComparer.OrdinalIgnoreCase)
@@ -19,9 +22,10 @@ public class ReconciliationService
         "settlement_transactions", "treasury_reservations", "staged_transactions"
     };
 
-    public ReconciliationService(string pgCs, ILogger<ReconciliationService> logger)
+    public ReconciliationService(string connectionString, ILogger<ReconciliationService> logger)
     {
-        _pgCs = pgCs;
+        _cs = connectionString;
+        _isSql = KoreDb.IsSqlServer(KoreDb.Provider());
         _logger = logger;
     }
 
@@ -31,7 +35,7 @@ public class ReconciliationService
 
         try
         {
-            var publicTables = await GetPostgresTablesAsync("public", ct);
+            var publicTables = await GetSourceTablesAsync("public", ct);
             report.TotalTables = publicTables.Count;
             _logger.LogInformation("Found {Count} public schema tables to reconcile against ledger schema", publicTables.Count);
 
@@ -50,7 +54,7 @@ public class ReconciliationService
 
                 try
                 {
-                    result.PgRowCount = await GetPgRowCountAsync(ledgerFqn, ct);
+                    result.PgRowCount = await GetRowCountAsync(ledgerFqn, ct);
                     result.RowCountMatch = result.SqlRowCount == result.PgRowCount;
 
                     report.TotalSqlRows += result.SqlRowCount;
@@ -106,36 +110,41 @@ public class ReconciliationService
         return report;
     }
 
-    private async Task<List<(string TableName, long RowCount)>> GetPostgresTablesAsync(string schema, CancellationToken ct)
+    private async Task<List<(string TableName, long RowCount)>> GetSourceTablesAsync(string schema, CancellationToken ct)
     {
         var tables = new List<(string, long)>();
 
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_cs);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new NpgsqlCommand(@"
-            SELECT t.table_name,
-                   (xpath('/row/cnt/text()', query_to_xml(format('SELECT COUNT(*) AS cnt FROM %I.%I', t.table_schema, t.table_name), false, true, '')))[1]::text::bigint AS row_count
-            FROM information_schema.tables t
-            WHERE t.table_schema = @schema
-              AND t.table_type = 'BASE TABLE'
-            ORDER BY t.table_name", conn);
+        var names = new List<string>();
+        await using (var cmd = conn.CreateCommand())
+        {
+            cmd.CommandText = @"
+                SELECT t.table_name
+                FROM information_schema.tables t
+                WHERE t.table_schema = @schema
+                  AND t.table_type = 'BASE TABLE'
+                ORDER BY t.table_name";
+            cmd.AddParam("schema", schema);
+            await using var reader = await cmd.ExecuteReaderAsync(ct);
+            while (await reader.ReadAsync(ct))
+                names.Add(reader.GetString(0));
+        }
 
-        cmd.Parameters.AddWithValue("schema", schema);
-
-        await using var reader = await cmd.ExecuteReaderAsync(ct);
-        while (await reader.ReadAsync(ct))
-            tables.Add((reader.GetString(0), reader.GetInt64(1)));
+        foreach (var name in names)
+            tables.Add((name, await GetRowCountAsync($"{schema}.{name}", ct)));
 
         return tables;
     }
 
-    private async Task<long> GetPgRowCountAsync(string tableName, CancellationToken ct)
+    private async Task<long> GetRowCountAsync(string tableName, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_cs);
         await conn.OpenAsync(ct);
 
-        await using var cmd = new NpgsqlCommand($"SELECT COUNT(*) FROM {tableName}", conn);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT COUNT(*) FROM {KoreDb.QuoteFqn(tableName)}";
         cmd.CommandTimeout = 120;
         var result = await cmd.ExecuteScalarAsync(ct);
         return Convert.ToInt64(result);
@@ -144,21 +153,21 @@ public class ReconciliationService
     private async Task<(string PublicHash, string LedgerHash)> ComputeHashesAsync(
         string publicTable, string ledgerTable, CancellationToken ct)
     {
-        var publicHash = await ComputePgHashAsync(publicTable, ct);
-        var ledgerHash = await ComputePgHashAsync(ledgerTable, ct);
+        var publicHash = await ComputeTableHashAsync(publicTable, ct);
+        var ledgerHash = await ComputeTableHashAsync(ledgerTable, ct);
         return (publicHash, ledgerHash);
     }
 
-    private async Task<string> ComputePgHashAsync(string tableName, CancellationToken ct)
+    private async Task<string> ComputeTableHashAsync(string tableName, CancellationToken ct)
     {
-        await using var conn = new NpgsqlConnection(_pgCs);
+        await using var conn = KoreDb.CreateResolved(_cs);
         await conn.OpenAsync(ct);
 
         var parts = tableName.Split('.');
-        var pkCol = await GetPgPrimaryKeyColumnAsync(conn, parts[0], parts[1], ct);
+        var pkCol = await GetPrimaryKeyColumnAsync(conn, parts[0], parts[1], ct);
 
-        await using var cmd = new NpgsqlCommand(
-            $"SELECT * FROM {tableName} ORDER BY \"{pkCol}\"", conn);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = $"SELECT * FROM {KoreDb.QuoteFqn(tableName)} ORDER BY {KoreDb.QuoteIdent(pkCol)}";
         cmd.CommandTimeout = 600;
         await using var reader = await cmd.ExecuteReaderAsync(ct);
 
@@ -178,19 +187,32 @@ public class ReconciliationService
         return Convert.ToHexStringLower(hash.GetHashAndReset());
     }
 
-    private static async Task<string> GetPgPrimaryKeyColumnAsync(
-        NpgsqlConnection conn, string schema, string table, CancellationToken ct)
+    private async Task<string> GetPrimaryKeyColumnAsync(
+        DbConnection conn, string schema, string table, CancellationToken ct)
     {
-        await using var cmd = new NpgsqlCommand(@"
-            SELECT a.attname
-            FROM pg_index i
-            JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
-            WHERE i.indrelid = ($1 || '.' || $2)::regclass
-              AND i.indisprimary
-            ORDER BY array_position(i.indkey, a.attnum)
-            LIMIT 1", conn);
-        cmd.Parameters.AddWithValue(schema);
-        cmd.Parameters.AddWithValue(table);
+        await using var cmd = conn.CreateCommand();
+        cmd.CommandText = _isSql
+            ? """
+              SELECT TOP 1 c.name
+              FROM sys.indexes i
+              JOIN sys.index_columns ic ON ic.object_id = i.object_id AND ic.index_id = i.index_id
+              JOIN sys.columns c ON c.object_id = ic.object_id AND c.column_id = ic.column_id
+              JOIN sys.tables t ON t.object_id = i.object_id
+              JOIN sys.schemas s ON s.schema_id = t.schema_id
+              WHERE i.is_primary_key = 1 AND s.name = @schema AND t.name = @table
+              ORDER BY ic.key_ordinal
+              """
+            : """
+              SELECT a.attname
+              FROM pg_index i
+              JOIN pg_attribute a ON a.attrelid = i.indrelid AND a.attnum = ANY(i.indkey)
+              WHERE i.indrelid = (@schema || '.' || @table)::regclass
+                AND i.indisprimary
+              ORDER BY array_position(i.indkey, a.attnum)
+              LIMIT 1
+              """;
+        cmd.AddParam("schema", schema);
+        cmd.AddParam("table", table);
 
         try
         {

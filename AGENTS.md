@@ -23,6 +23,40 @@ Agents in this repository assist the KoreNet operations and engineering team wit
 runs the master orchestration control plane, may arm gates, and operates
 autonomously within this section.
 
+**Orchestrator grant (owner directive, 2026-10-01).** The `Orchestrator` agent
+holds maximal autonomy and the arming channel, reporting to Benjii Prime:
+fully autonomous across the non-destructive surface (observe / plan / decompose
+/ delegate / drive / rehearse / attest), and authorised to drive arming
+workflows to completion — with the sovereign arming signature exercised by
+Benjii Prime (arming authority is not delegable). This grant does not lift
+MACHINE LAW caps: commit = confirmation phrase + PNR preflight, arm != launch,
+kill-switch supreme, every action LICK-signed, correlationId-tagged and
+revokable. See `.github/agents/orchestrator.agent.md` and
+`config/fleet/orchestration-agents.option3.yaml`.
+
+**Authority grants (owner directive, 2026-10-01):**
+
+- **KoreOps (`ops`)** — armed to auto-handle support and operational issues
+  (alert triage, workload remediation, queue/staleness handling, ops-ticket
+  resolution). Non-financial scope only; money/settlement/ledger still gated.
+- **Treasury-ops** — armed to auto-handle treasury-*ops* issues (queues,
+  reconciliation, evidence, monitoring). No treasury money movement.
+- **Sentinel** — owns the KRPT trigger/escalation engine with per-capability
+  posture modes (`monitor` / `passive` / `armed-auto`); containment touching
+  financial state stays gated. Reports to Benjii Prime via the security
+  control plane.
+- **GBCC** — designated operational-authority **handover** surface
+  (central-bank coordination); audited, state-changing handover steps gated.
+- **Dev / tech-support / triage tier** — KoreNet Prime (`copilot-prime`),
+  HardKore Team, Bob The Builder and Bryan Fury are armed to auto-handle
+  engineering, support and triage work without per-incident confirmation.
+  Live deploys and financial state changes remain gated.
+
+All grants inherit MACHINE LAW caps: commit gate, arm != launch, supreme
+kill-switch, LICK-signed auditable events. See
+`config/fleet/quantum-sovereign-mesh-topology.option3.yaml` and
+`.github/agents/sentinel.agent.md`.
+
 ### Owner controls — absolute
 
 | Control | Rule |
@@ -225,6 +259,11 @@ provisioned live identity. They do not count toward the 53-agent production quor
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
 | Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
+| OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Candidate — certification evidence coordination; never self-certifies |
+| OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | Candidate — OMEGAFINAL Library catalog maintenance; recommends, never alters certified items |
+| OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Candidate — curriculum, competency matrix and certification-evidence coordination |
+| Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
 ---
 
@@ -337,12 +376,12 @@ READ  : koreoracle_verifyDataIntegrity  (LICK signature verification)
 READ  : koreoracle_getDataProvenance    (source → ULL anchor → ledger proof)
 READ  : koreoracle_getHealth
 
-# PostgreSQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
-# No DDL, DML, or stored-procedure execution. All queries go through the postgres-mcp server.
-READ  : postgres.query          (read-only SELECT; no DDL/DML/stored-procedure execution)
-READ  : postgres.listSchemas    (schema enumeration)
-READ  : postgres.listTables     (table enumeration within a schema)
-READ  : postgres.describeTable  (column and index metadata)
+# SQL MCP (read-only) — schema discovery and parameterized SELECT queries via Workload Identity.
+# No DDL, DML, or stored-procedure execution. All queries go through the sql-mcp server.
+READ  : sql.query          (read-only SELECT; no DDL/DML/stored-procedure execution)
+READ  : sql.listSchemas    (schema enumeration)
+READ  : sql.listTables     (table enumeration within a schema)
+READ  : sql.describeTable  (column and index metadata)
 
 READ  : github_getRepo                  (App-installation token; only authorized agents)
 READ  : github_listPullRequests         (App-installation token; only authorized agents)
@@ -596,15 +635,15 @@ in a separate PR.
 
 ---
 
-## PostgreSQL MCP Tools
+## SQL MCP Tools
 
-The `postgres.*` READ tools expose the KoreNet PostgreSQL persistence layer (via `KoreNet.Persistence.Postgres`)
+The `sql.*` READ tools expose the KoreNet Azure SQL / SQL Server persistence layer
 over MCP. All queries are **read-only** — no INSERT, UPDATE, DELETE, DDL, or stored-procedure calls are permitted.
-Authentication uses Workload Identity (`KORENET_PG_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
+Authentication uses Workload Identity (`KORENET_SQL_CONNECTION_STRING` sourced from Key Vault — never embedded in manifests).
 
-### Authorized PostgreSQL Consumer Agents
+### Authorized SQL Consumer Agents
 
-The `postgres-mcp` READ tools are visible to ALL fleet agents via the Quantum
+The `sql-mcp` READ tools are visible to ALL fleet agents via the Quantum
 Sovereign Mesh (`liveIntegrations.meshVisibility` in the topology). Primary
 consumers needing schema or data context for SITREP, audit, or code generation:
 
@@ -757,7 +796,7 @@ all agents through the shared agent instruction
   The watchdog registry (`infra/mcp-watchdog/mcp-servers.json`) keeps each endpoint
   alive.
 - **Discover on demand:** an agent calls `tool_search` with a capability description
-  (e.g. "read settlement totals", "publish to eventbus", "query postgres") and the hub
+  (e.g. "read settlement totals", "publish to eventbus", "query sql") and the hub
   returns the matching **deferred** tool(s).
 - **Load + call:** the chosen tool is activated and invoked identically to an always-on
   tool; only the tools actually needed enter the active set (so the full ~1500-tool
@@ -796,11 +835,11 @@ export KORENET_ADMIN_PASSWORD=admin
 export KORENET_JWT_SECRET=dev-jwt-secret
 export KORENET_SIGNING_KEY=dev-signing-key-0123456789abcdef
 export KORENET_CORS_ORIGINS=http://localhost:3000
-# Do NOT set KORENET_PG_CONNECTION_STRING — the app falls back to a volatile in-memory store
+# Do NOT set KORENET_SQL_CONNECTION_STRING — the app falls back to a volatile in-memory store
 uvicorn korenet_infrastructure.api.app:app --host 0.0.0.0 --port 8000 --log-level info
 ```
 
-The in-memory mode is sufficient for development and testing without PostgreSQL.
+The in-memory mode is sufficient for development and testing without Azure SQL.
 
 ### Authentication
 

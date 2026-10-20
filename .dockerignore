@@ -20,11 +20,18 @@ payroll_payslips
 # Scratch trees that no Dockerfile copies from; .tmp-* also keeps recovery
 # scratch (which can hold secret material) out of the uploaded build context.
 .tmp-*
+# Linked git worktrees / scratch checkouts — never part of a build context.
+.wt-*
+.wt-*/**
+.cutover-tmp
+.cutover-tmp/**
 kn-purge
 docker-deploy-*
 *-m365-*
 korenet-api-m365-deploy-*
 KoreNet.API.Tests
+korenet-fresh
+deliverables
 docs/
 **/__pycache__
 *.pdf
@@ -113,7 +120,11 @@ docs/
 
 # Rendered/scratch + evidence dirs (not needed for .NET module image builds).
 .acr/
+.rbrepair/
 evidence/
+# Stray NT device-name file ('nul') — tar encodes it as a device node and the
+# daemon refuses to create it (EPERM on untar). Exclude; do not ship.
+nul
 **/__pycache__/
 
 # --- mcp/runbook-executor build context (appended, last-match-wins) ---
@@ -253,6 +264,16 @@ artifacts/virtual_card_readiness/2026-05/*
 artifacts/*
 !artifacts/isin_registration_proof_20260424T121636Z.json
 
+# --- Duplicate/scratch source trees (last-match-wins) ---
+# korenet-fresh/ is a ~10GB stale copy of the entire repo and no Dockerfile
+# COPYs from it; .gpctx/ and .buildctx-executor/ are generated build scratch.
+korenet-fresh
+korenet-fresh/**
+.gpctx
+.gpctx/**
+.buildctx-executor
+.buildctx-executor/**
+
 # --- runbook-executor build context: remaining COPY'd sources (last-match-wins) ---
 # Tools/runbook-executor/Dockerfile COPYs these paths; without the re-includes
 # below a repo-root build fails on missing context files.
@@ -263,6 +284,12 @@ artifacts/*
 !Infrastructure/helm/korenet-umbrella/charts/korepulse/**
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/
 !Infrastructure/helm/korenet-umbrella/charts/watchdog/**
+!Infrastructure/helm/KoreNet-umbrella/
+!Infrastructure/helm/KoreNet-umbrella/charts/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/
+!Infrastructure/helm/KoreNet-umbrella/charts/korepulse/**
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/
+!Infrastructure/helm/KoreNet-umbrella/charts/watchdog/**
 !Infrastructure/helm/releases/
 !Infrastructure/helm/releases/watchdog.yaml
 !Infrastructure/k8s/abnamro-ingress.yaml
@@ -287,3 +314,94 @@ artifacts/*
 !docs/runbooks/RB-PLATFORM-ROLLOUT-001.yaml
 !docs/runbooks/registration/
 !docs/runbooks/registration/QUORUM_REQUEST_RB-INVESTEC-PB-SECRET-PROVISION-001.json
+
+# --- CryptoHostService: never exclude (owner directive). Re-include the module
+# source tree and its helm chart so any repo-root build context carries them. ---
+!CryptoHostService.Module/
+!CryptoHostService.Module/**
+!CryptoHostService.Module/**/*.md
+!CryptoHostService.Module/**/*.json
+!charts/cryptohost-service/
+!charts/cryptohost-service/**
+!charts/cryptohostservice/
+!charts/cryptohostservice/**
+!charts/cryptohostservice-module/
+!charts/cryptohostservice-module/**
+
+# --- Final artifacts inclusions (must be LAST: broad `artifacts/*` patterns
+# above re-ignore these directories; dockerignore is last-match-wins) ---
+!artifacts/
+artifacts/*
+!artifacts/isin_registration_proof_20260424T121636Z.json
+!artifacts/virtual_card_readiness/
+artifacts/virtual_card_readiness/*
+!artifacts/virtual_card_readiness/2026-05/
+artifacts/virtual_card_readiness/2026-05/*
+!artifacts/virtual_card_readiness/2026-05/emergency_payroll_virtual_cards_attestation_payload.json
+
+# --- Broken path + credential material: never in any build context ---
+ABN_AMRO_KORENET_BRANDED
+ABN_AMRO_KORENET_BRANDED/**
+!Infrastructure/helm/KoreNet-umbrella/**
+
+# --- runbook-executor build: remaining COPY'd doc/evidence/deliverable paths ---
+# The Dockerfile COPYs specific runbook docs, evidence packs and the matilda
+# welcome-pack zip that the broad exclusions above (docs/, deliverables,
+# **/sovereign_evidence/**, *.zip, *.py) would otherwise drop from the context.
+!docs/
+!docs/runbooks/
+!docs/runbooks/**
+!docs/treasury/
+!docs/treasury/sovereign-liquidity/
+!docs/treasury/sovereign-liquidity/scripts/
+!docs/treasury/sovereign-liquidity/scripts/**
+!deliverables/
+!deliverables/matilda/
+!deployments/
+!deployments/sovereign_evidence/
+!deployments/sovereign_evidence/signoffs/
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
+!deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007/**
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260929.json
+!deployments/sovereign_evidence/stage-d-demote-evidence-pack-20260930.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/fnb_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_plan.json
+!deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json
+!deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
+!deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_registration_request.json
+!Infrastructure/edge-nodes/terraform-mssql/
+!Infrastructure/edge-nodes/terraform-mssql/**
+!MSTeamsNotification.Module/Runbooks/
+!MSTeamsNotification.Module/Runbooks/rb_infrastructure_events_teams_dispatcher_rollout_001.py
+!runbooks/
+!runbooks/*.py
+
+# --- DC17 SQL-cutover rebuilds: module build sources ---
+!GSSC.Module/
+!GSSC.Module/**
+!KoreOracle.Module/
+!KoreOracle.Module/**
+!KoreChain.Validators/
+!KoreChain.Validators/**
+!Common.Fabric/
+!Common.Fabric/**
+!Fabric.Data/
+!Fabric.Data/**
+!KoreNet.Common/
+!KoreNet.Common/**
+!src/KoreNet.Messaging/
+!src/KoreNet.Messaging/**
+!RailSync.Contracts/
+!RailSync.Contracts/**
+!Directory.Build.props
+!Directory.Build.targets

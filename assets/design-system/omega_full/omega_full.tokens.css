@@ -1,0 +1,105 @@
+/* omega_full — KoreNation Sovereign Experience v1.0.0
+   Source of truth: omega_full.tokens.json (same directory).
+   Authority: Kore Brand Identity & Publication Standard, Final Publication
+   Release Oct 2026. Palette sampled from supplied masters. */
+
+:root {
+  /* Sovereign navy family */
+  --omega-navy: #07182B;
+  --omega-navy-deep: #041423;
+  --omega-navy-panel: #0F2A3D;
+  --omega-navy-royal: #0A3A67;
+  --omega-blue-royal: #1E5A9E;
+  --omega-blue-bright: #3D8BFD;
+
+  /* Gold — emphasis material, never body text */
+  --omega-gold: #C8A349;
+  --omega-gold-metallic: #D4AF37;
+  --omega-gold-deep: #8F7226;
+  --omega-gold-rule: rgba(200,163,73,.4);
+
+  /* Neutrals */
+  --omega-ivory: #F5F0E4;
+  --omega-parchment: #FBF8F1;
+  --omega-white: #FFFFFF;
+  --omega-offwhite: #F4F6F8;
+  --omega-slate: #5B6B7C;
+  --omega-ink: #16202C;
+  --omega-navy-10: #E8ECF2;
+
+  /* System accent (sparing) */
+  --omega-cyan: #3EC6D8;
+
+  /* Functional state */
+  --omega-success: #2E9E6B;
+  --omega-warning: #C9922E;
+  --omega-danger: #D05555;
+  --omega-info: #3D8BFD;
+  --omega-unobserved: #8A94A6;
+
+  /* Finality vector — one token per leg, never collapse to PAID */
+  --omega-fin-accepted: #3D8BFD;
+  --omega-fin-settlement-final: #1E5A9E;
+  --omega-fin-bank-received: #6A7FD8;
+  --omega-fin-bank-gl: #C8A349;
+  --omega-fin-customer-ledger: #C8A349;
+  --omega-fin-visible: #3EC6D8;
+  --omega-fin-available: #2E9E6B;
+  --omega-fin-spendable: #2E9E6B;
+  --omega-fin-confirmed: #2E9E6B;
+  --omega-fin-reconciled: #D4AF37;
+  --omega-fin-exception: #D05555;
+
+  /* Environment */
+  --omega-env-prod: #C8A349;
+  --omega-env-uat: #3D8BFD;
+  --omega-env-test: #C9922E;
+  --omega-env-dev: #8A94A6;
+
+  /* Typography */
+  --omega-font-display: "Cormorant Garamond", "Playfair Display", Georgia, "Times New Roman", serif;
+  --omega-font-ui: "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --omega-font-mono: "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --omega-ls-label: 0.14em;
+
+  /* Space / radius / border / shadow / motion */
+  --omega-space-unit: 4px;
+  --omega-radius-sm: 4px; --omega-radius-md: 8px; --omega-radius-lg: 12px; --omega-radius-xl: 20px;
+  --omega-border-hairline: 1px solid var(--omega-gold-rule);
+  --omega-shadow-md: 0 4px 16px rgba(4,20,35,.32);
+  --omega-shadow-gold-glow: 0 0 0 1px rgba(200,163,73,.35), 0 0 24px rgba(200,163,73,.12);
+  --omega-motion-base: 200ms cubic-bezier(.2,.6,.2,1);
+
+  color-scheme: dark;
+}
+
+/* ---- SOVEREIGN DARK (default) ---- */
+[data-omega-mode="sovereign-dark"], :root {
+  --omega-bg: var(--omega-navy);
+  --omega-bg-deep: var(--omega-navy-deep);
+  --omega-surface: var(--omega-navy-panel);
+  --omega-surface-raised: #12334B;
+  --omega-border: #1E3A52;
+  --omega-text: var(--omega-offwhite);
+  --omega-text-muted: #9FB0C3;
+  --omega-brand: var(--omega-gold);
+  --omega-interactive: var(--omega-blue-bright);
+}
+
+/* ---- SOVEREIGN LIGHT ---- */
+[data-omega-mode="sovereign-light"] {
+  --omega-bg: var(--omega-offwhite);
+  --omega-bg-deep: var(--omega-navy-10);
+  --omega-surface: var(--omega-white);
+  --omega-surface-raised: var(--omega-ivory);
+  --omega-border: #D9DEE7;
+  --omega-text: var(--omega-ink);
+  --omega-text-muted: var(--omega-slate);
+  --omega-brand: var(--omega-gold-deep);
+  --omega-interactive: var(--omega-blue-royal);
+  color-scheme: light;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --omega-motion-base: 0s linear; }
+}

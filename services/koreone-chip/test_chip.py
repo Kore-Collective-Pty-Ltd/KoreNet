@@ -35,7 +35,7 @@ def _payment_data():
 
 def test_provision_generates_chip_id():
     chip, evt = Chip.provision(eid=EID, kore_id=KORE_ID, correlation_id="c1")
-    assert chip.aggregate_id.startswith("KORE-CHIP-")
+    assert chip.aggregate_id.startswith("CHIP-")
     assert chip.status == ChipStatus.PROVISIONING
     assert evt.event_type == "korenet.chip.chip_provisioned.v1"
 

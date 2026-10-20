@@ -27,8 +27,8 @@ def validate_plan(parameters: dict, root: Path) -> tuple[dict, tuple[bytes, ...]
     if parameters["tenantId"] != TENANT_ID:
         raise ValueError("Unexpected migration tenant")
     host, database = parameters["expectedHost"], parameters["expectedDatabase"]
-    if not isinstance(host, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.postgres\.database\.azure\.com", host):
-        raise ValueError("An approved managed PostgreSQL host is required")
+    if not isinstance(host, str) or not re.fullmatch(r"[a-z0-9][a-z0-9-]*\.database\.windows\.net", host):
+        raise ValueError("An approved Azure SQL host is required")
     if not isinstance(database, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,62}", database):
         raise ValueError("An explicit database name is required")
     intent = parameters["executionIntentObject"]
@@ -86,12 +86,19 @@ def migrate(
         if connection.autocommit:
             raise ValueError("Migration requires a transaction")
         with connection.cursor() as cursor:
-            cursor.execute("SELECT current_database(), pg_try_advisory_xact_lock(746920261001)")
-            database, locked = cursor.fetchone()
-            if database != plan["expectedDatabase"] or locked is not True:
+            cursor.execute("SELECT DB_NAME()")
+            database = cursor.fetchone()[0]
+            cursor.execute(
+                "DECLARE @r int;"
+                " EXEC @r = sp_getapplock @Resource = N'koreid-foundation-migration',"
+                " @LockMode = N'Exclusive', @LockOwner = N'Transaction', @LockTimeout = 0;"
+                " SELECT @r"
+            )
+            locked = cursor.fetchone()[0]
+            if database != plan["expectedDatabase"] or locked < 0:
                 raise ValueError("Database identity mismatch or migration already running")
-            cursor.execute("SET LOCAL lock_timeout = '10s'")
-            cursor.execute("SET LOCAL statement_timeout = '120s'")
+            cursor.execute("SET LOCK_TIMEOUT 10000")
+            cursor.execute("SET TRANSACTION ISOLATION LEVEL SNAPSHOT")
             snapshot_receipt = snapshot(plan, correlation_id)
             if not isinstance(snapshot_receipt, dict) or not all((
                 snapshot_receipt.get("verified") is True,
@@ -107,32 +114,36 @@ def migrate(
             if authorize(plan, correlation_id) is not True:
                 raise PermissionError("Immediate pre-migration authorization denied")
             for script in scripts:
-                cursor.execute(script.decode("utf-8-sig"))
+                for batch in re.split(r"(?im)^\s*GO\s*$", script.decode("utf-8-sig")):
+                    if batch.strip():
+                        cursor.execute(batch)
             cursor.execute("""
                 SELECT
-                  to_regclass('koreid.entanglements') IS NOT NULL,
-                  to_regclass('koreid.entanglement_audit') IS NOT NULL,
-                  to_regclass('koreid.entanglement_outbox') IS NOT NULL,
-                  (SELECT count(*) FROM pg_trigger
-                   WHERE (tgrelid = 'koreid.entanglements'::regclass
-                          AND tgname = 'koreid_entanglement_mutation_guard'
-                          OR tgrelid = 'koreid.entanglement_audit'::regclass
-                          AND tgname = 'koreid_entanglement_audit_guard')
-                     AND tgenabled = 'O' AND NOT tgisinternal) = 2
+                  CASE WHEN OBJECT_ID(N'koreid.entanglements', 'U') IS NOT NULL THEN 1 ELSE 0 END,
+                  CASE WHEN OBJECT_ID(N'koreid.entanglement_audit', 'U') IS NOT NULL THEN 1 ELSE 0 END,
+                  CASE WHEN OBJECT_ID(N'koreid.entanglement_outbox', 'U') IS NOT NULL THEN 1 ELSE 0 END,
+                  (SELECT count(*) FROM sys.triggers t
+                     JOIN sys.objects o ON t.parent_id = o.object_id
+                     JOIN sys.schemas s ON o.schema_id = s.schema_id
+                   WHERE s.name = 'koreid'
+                     AND ((o.name = 'entanglements' AND t.name = 'koreid_entanglement_mutation_guard')
+                          OR (o.name = 'entanglement_audit' AND t.name = 'koreid_entanglement_audit_guard'))
+                     AND t.is_disabled = 0 AND t.parent_class = 1) = 2
                 """)
-            if tuple(cursor.fetchone()) != (True, True, True, True):
+            if tuple(cursor.fetchone()) != (1, 1, 1, True):
                 raise ValueError("KoreID migration postconditions failed")
             cursor.execute("""
-                CREATE TABLE IF NOT EXISTS koreid.foundation_migration_receipts (
-                    correlation_id uuid PRIMARY KEY,
-                    tenant_id uuid NOT NULL,
-                    receipt jsonb NOT NULL,
-                    created_at_utc timestamptz NOT NULL DEFAULT now()
+                IF OBJECT_ID(N'koreid.foundation_migration_receipts', 'U') IS NULL
+                CREATE TABLE koreid.foundation_migration_receipts (
+                    correlation_id uniqueidentifier PRIMARY KEY,
+                    tenant_id uniqueidentifier NOT NULL,
+                    receipt nvarchar(max) NOT NULL CHECK (ISJSON(receipt) = 1),
+                    created_at_utc datetime2 NOT NULL DEFAULT sysutcdatetime()
                 )
                 """)
             result = {**receipt, "status": "COMPLETED", "executed": True, "snapshot": snapshot_receipt}
             cursor.execute(
-                "INSERT INTO koreid.foundation_migration_receipts (correlation_id, tenant_id, receipt) VALUES (%s, %s, %s::jsonb)",
+                "INSERT INTO koreid.foundation_migration_receipts (correlation_id, tenant_id, receipt) VALUES (?, ?, ?)",
                 (correlation_id, TENANT_ID, json.dumps(result, sort_keys=True)),
             )
     return result

@@ -5,14 +5,15 @@ using KoreNet.Correspondent.Infrastructure.Services;
 using KoreNet.PreGenesisReadiness.Host;
 using KoreNet.GenesisFinalization.Host;
 using Microsoft.EntityFrameworkCore;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-var connectionString = builder.Configuration.GetValue<string>("Data:PostgresConnectionString");
+var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "CorrespondentDb");
 
 if (!string.IsNullOrEmpty(connectionString))
 {
-    builder.Services.AddDbContext<CorrespondentDbContext>(opts => opts.UseNpgsql(connectionString));
+    builder.Services.AddDbContext<CorrespondentDbContext>(opts => opts.UseKoreDb(connectionString, builder.Configuration));
 }
 else
 {

@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
+using Common.Fabric.Security;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 
@@ -118,6 +119,7 @@ namespace Common.Fabric.GAPA
         /// <param name="request">GAPA run request</param>
         /// <param name="ct">Cancellation token</param>
         /// <returns>GAPA release result</returns>
+        [RequireWebhookSignature]
         [HttpPost("{globalOperationId}/run")]
         [ProducesResponseType(typeof(GapaRunResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(GapaRunResponse), StatusCodes.Status409Conflict)]
@@ -396,6 +398,7 @@ namespace Common.Fabric.GAPA
         /// <summary>
         /// Execute individual GAPA patch operation
         /// </summary>
+        [RequireWebhookSignature]
         [HttpPost("patch/{patchType}")]
         [ProducesResponseType(typeof(GapaPatchResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
@@ -457,6 +460,7 @@ namespace Common.Fabric.GAPA
         /// <summary>
         /// Enforce final state
         /// </summary>
+        [RequireWebhookSignature]
         [HttpPost("enforce/final-state")]
         [ProducesResponseType(typeof(GapaPatchResult), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]
@@ -497,6 +501,7 @@ namespace Common.Fabric.GAPA
         /// <summary>
         /// Lock trigger and confirm release
         /// </summary>
+        [RequireWebhookSignature]
         [HttpPost("{globalOperationId}/lock")]
         [ProducesResponseType(typeof(LockConfirmResponse), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status500InternalServerError)]

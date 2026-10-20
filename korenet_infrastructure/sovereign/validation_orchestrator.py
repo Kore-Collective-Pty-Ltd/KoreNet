@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Validation Orchestrator — Sovereign Payment Data Validation
 
 Validates payment data structures across all KoreNet rails:

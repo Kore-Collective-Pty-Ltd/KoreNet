@@ -22,16 +22,16 @@ data:
   REDIS_RETRY_ON_TIMEOUT: "true"
   REDIS_HEALTH_CHECK_INTERVAL: "30"
   
-  # PostgreSQL Configuration
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-  POSTGRES_PORT: "5432"
-  POSTGRES_DATABASE: "korenet"
-  POSTGRES_USER: "korenet_user"
-  POSTGRES_SSL: "true"
-  POSTGRES_MAX_CONNECTIONS: "20"
-  POSTGRES_MIN_CONNECTIONS: "5"
-  POSTGRES_CONNECT_TIMEOUT: "30"
-  POSTGRES_COMMAND_TIMEOUT: "60"
+  # SQL Server / Azure SQL Configuration
+  SQL_HOST: "korenet-sql-san-prod.database.windows.net"
+  SQL_PORT: "1433"
+  SQL_DATABASE: "KoreNetProd"
+  SQL_USER: "korenet_user"
+  SQL_ENCRYPT: "true"
+  SQL_MAX_CONNECTIONS: "20"
+  SQL_MIN_CONNECTIONS: "5"
+  SQL_CONNECT_TIMEOUT: "30"
+  SQL_COMMAND_TIMEOUT: "60"
   
   # MongoDB Configuration
   MONGODB_HOST: "mongodb-service"
@@ -147,20 +147,20 @@ data:
   REDIS_PORT: "6380"
   REDIS_SSL: "true"
 ---
-# DO NOT APPLY — PostgreSQL runs only on Azure Database for PostgreSQL (managed).
-# Host: korenetprog.postgres.database.azure.com:5432 (SSL). Secret: koreconfigsa / FabricDb-ConnectionString
+# DO NOT APPLY — database runs only on Azure SQL (managed).
+# Host: korenet-sql-san-prod.database.windows.net:1433 (Encrypted). Secret: koreconfigsa / sql-connection-string
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: postgresql-config
+  name: sqlserver-config
   namespace: korenet-database
   labels:
-    app: azure-postgresql
+    app: azure-sql
     component: config
 data:
-  POSTGRES_HOST: "korenetprog.postgres.database.azure.com"
-  POSTGRES_PORT: "5432"
-  POSTGRES_SSL: "true"
+  SQL_HOST: "korenet-sql-san-prod.database.windows.net"
+  SQL_PORT: "1433"
+  SQL_ENCRYPT: "true"
 ---
 # DO NOT APPLY — Messaging uses Azure Service Bus only (managed). No in-cluster RabbitMQ.
 # Namespace: korenet-servicebus.servicebus.windows.net. Secret: koreconfigsa / ServiceBus-ConnectionString

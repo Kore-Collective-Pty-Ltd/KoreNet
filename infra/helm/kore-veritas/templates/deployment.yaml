@@ -47,6 +47,32 @@ spec:
               port: http
             initialDelaySeconds: 10
             periodSeconds: 10
+          env:
+            - name: GENESIS_WEBHOOK_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: GENESIS_WEBHOOK_SECRET
+            - name: SERVICE_BUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: AZURE_SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: SERVICEBUS_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
+            - name: ConnectionStrings__ServiceBus
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.webhookSecretName | default "korenet-secrets" }}
+                  key: SERVICEBUS_CONNECTION_STRING
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
           securityContext:

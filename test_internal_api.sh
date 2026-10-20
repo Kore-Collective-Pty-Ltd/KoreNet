@@ -24,4 +24,3 @@ curl -v -X POST http://korenet-api.korenet.svc.cluster.local/api/v1/transfer/exe
   --connect-timeout 10 \
   --max-time 30
 "
-

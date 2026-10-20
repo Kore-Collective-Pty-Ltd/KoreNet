@@ -14,6 +14,13 @@ rules:
     resources: ["deployments"]
     resourceNames: ["mcp-runbook-executor"]
     verbs: ["get", "watch", "patch", "update"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    resourceNames: ["runbook-executor-deploy-lock"]
+    verbs: ["get", "watch", "update", "patch", "delete"]
+  - apiGroups: ["coordination.k8s.io"]
+    resources: ["leases"]
+    verbs: ["create"]
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding

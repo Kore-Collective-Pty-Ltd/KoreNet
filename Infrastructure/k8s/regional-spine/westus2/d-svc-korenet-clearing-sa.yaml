@@ -1,0 +1,32 @@
+apiVersion: v1
+kind: Service
+metadata:
+  annotations:
+    meta.helm.sh/release-name: korenet
+    meta.helm.sh/release-namespace: default
+  labels:
+    app: korenet-clearing-sa
+    app.kubernetes.io/managed-by: Helm
+  name: korenet-clearing-sa
+  namespace: default
+spec:
+  clusterIP: 10.0.32.4
+  clusterIPs:
+  - 10.0.32.4
+  internalTrafficPolicy: Cluster
+  ipFamilies:
+  - IPv4
+  ipFamilyPolicy: SingleStack
+  ports:
+  - name: http
+    port: 80
+    protocol: TCP
+    targetPort: 8080
+  - name: app
+    port: 8091
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: korenet-clearing-sa
+  sessionAffinity: None
+  type: ClusterIP

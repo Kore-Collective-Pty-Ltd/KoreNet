@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using KoreVault.CreditReconciliation.Infrastructure;
 using KoreVault.CreditReconciliation.Services;
-using Npgsql;
 using Serilog;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -30,8 +30,8 @@ builder.Services.AddSwaggerGen(c =>
 
 
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
+    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
 
@@ -43,18 +43,20 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 if (builder.Environment.IsProduction() &&
-    connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase))
+    (connectionString.Contains("Host=localhost", StringComparison.OrdinalIgnoreCase)
+     || connectionString.Contains("Server=localhost", StringComparison.OrdinalIgnoreCase)
+     || connectionString.Contains("Server=.", StringComparison.OrdinalIgnoreCase)))
 {
-    throw new InvalidOperationException("Production credit reconciliation must not use the local postgres fallback connection string.");
+    throw new InvalidOperationException("Production credit reconciliation must not use a local database fallback connection string.");
 }
 
 // Force the resolved runtime database target back into configuration so every
 // consumer (DbContext, health checks, and hosted services) sees the same value.
 builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
+builder.Configuration["ConnectionStrings:FabricSqlDb"] = connectionString;
 
 builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString, builder.Configuration));
 
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<CreditReconciliationDbContext>();
@@ -118,12 +120,14 @@ catch (Exception ex)
 
 Log.Information("KoreVault Credit Reconciliation System v2.0 starting...");
 Log.Information("Environment: {Environment}", app.Environment.EnvironmentName);
-var dbTarget = new NpgsqlConnectionStringBuilder(connectionString);
+var dbTarget = new System.Data.Common.DbConnectionStringBuilder { ConnectionString = connectionString };
+string? DbValue(params string[] keys) =>
+    keys.Select(k => dbTarget.TryGetValue(k, out var v) ? v as string : null)
+        .FirstOrDefault(v => !string.IsNullOrWhiteSpace(v));
 Log.Information(
-    "Database target: Host={Host};Port={Port};Database={Database};Username={Username}",
-    dbTarget.Host,
-    dbTarget.Port,
-    dbTarget.Database,
-    dbTarget.Username);
+    "Database target: Host={Host};Database={Database};Username={Username}",
+    DbValue("Host", "Server", "Data Source"),
+    DbValue("Database", "Initial Catalog"),
+    DbValue("Username", "User ID", "UID"));
 
 app.Run();

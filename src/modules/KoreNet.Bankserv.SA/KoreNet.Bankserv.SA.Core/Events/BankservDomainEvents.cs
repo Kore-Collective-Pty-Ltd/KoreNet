@@ -1,5 +1,5 @@
 using KoreNet.Bankserv.SA.Core.Enums;
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.Bankserv.SA.Core.Events;
 

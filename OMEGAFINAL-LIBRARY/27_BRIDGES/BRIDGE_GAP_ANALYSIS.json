@@ -1,0 +1,108 @@
+{
+ "generatedAt": "2026-09-30T00:57:43+00:00",
+ "EXISTING_BRIDGES": [
+  "BRG-CENTRAL-BANK",
+  "BRG-PAYMENTS",
+  "BRG-SETTLEMENT",
+  "BRG-TREASURY",
+  "BRG-LEDGER",
+  "BRG-RECON",
+  "BRG-VAULT",
+  "BRG-NODE",
+  "BRG-SUPERNODE",
+  "BRG-EDGE",
+  "BRG-AGENT",
+  "BRG-API",
+  "BRG-MCP",
+  "BRG-DATA",
+  "BRG-EVENT",
+  "BRG-SERVICEBUS",
+  "BRG-EVENTGRID",
+  "BRG-SIGNALR",
+  "BRG-IDENTITY",
+  "BRG-KOREID",
+  "BRG-KORS",
+  "BRG-SENTINEL",
+  "BRG-GBCC",
+  "BRG-KOREOPS",
+  "BRG-CRM",
+  "BRG-SHAREPOINT",
+  "BRG-KNOWLEDGE",
+  "BRG-FOUNDRY",
+  "BRG-TEAMS",
+  "BRG-PARTNER",
+  "BRG-EXCHANGE",
+  "BRG-CUSTODY",
+  "BRG-CSD",
+  "BRG-CLEARING",
+  "BRG-ORACLE",
+  "BRG-FIAT",
+  "BRG-LIFE",
+  "BRG-SWIFT"
+ ],
+ "PARTIAL_BRIDGES": [
+  "BRG-BANKING",
+  "BRG-SHADOW-LEDGER"
+ ],
+ "MISSING_REQUIRED_BRIDGES": [
+  "BRG-CONTINENTAL",
+  "BRG-EVENTHUB",
+  "BRG-BPM",
+  "BRG-PMO"
+ ],
+ "DUPLICATE_BRIDGES": [
+  "BRG-CHAIN",
+  "BRG-OMNI"
+ ],
+ "BRIDGES_BLOCKED": [],
+ "detail": [
+  {
+   "bridgeId": "BRG-CONTINENTAL",
+   "name": "Continental Bridge",
+   "status": "MISSING",
+   "evidence": "no workload or code evidence found"
+  },
+  {
+   "bridgeId": "BRG-BANKING",
+   "name": "Banking Bridge",
+   "status": "PARTIAL",
+   "evidence": "implementation present (C:\\Code\\KoreNetFinal\\KoreNet\\korenet_infrastructure\\api\\bank_bridge_router.py), no live workload"
+  },
+  {
+   "bridgeId": "BRG-SHADOW-LEDGER",
+   "name": "Shadow Ledger Bridge",
+   "status": "PARTIAL",
+   "evidence": "implementation present (C:\\Code\\KoreNetFinal\\KoreNet\\korenet_infrastructure\\ledger), no live workload"
+  },
+  {
+   "bridgeId": "BRG-EVENTHUB",
+   "name": "Event Hub Bridge",
+   "status": "MISSING",
+   "evidence": "no workload or code evidence found"
+  },
+  {
+   "bridgeId": "BRG-BPM",
+   "name": "BPM Bridge",
+   "status": "MISSING",
+   "evidence": "no workload or code evidence found"
+  },
+  {
+   "bridgeId": "BRG-PMO",
+   "name": "Project Office Bridge",
+   "status": "MISSING",
+   "evidence": "no workload or code evidence found"
+  },
+  {
+   "bridgeId": "BRG-CHAIN",
+   "name": "Chain Bridge (crypto rails)",
+   "status": "DUPLICATE",
+   "evidence": "41 ready workload(s); 41 workloads claim this bridge \u2014 dedupe required"
+  },
+  {
+   "bridgeId": "BRG-OMNI",
+   "name": "Omni / Sovereign Bridge",
+   "status": "DUPLICATE",
+   "evidence": "7 ready workload(s); 7 workloads claim this bridge \u2014 dedupe required"
+  }
+ ]
+}

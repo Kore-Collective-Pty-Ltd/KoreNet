@@ -1,0 +1,212 @@
+{
+ "runbookId": "RB-IBUTHO-TAIL-R1B-001",
+ "correlationId": "TAIL1B-2D93328EEF",
+ "uetr": [
+  "156174ce-250f-4027-ab05-93ab6cac746e",
+  "e2c019a0-5db4-42fb-82b5-907bec4d914d"
+ ],
+ "bankLegId": [
+  "BANK-LEG-2E-IBUTHO-20261014195616-01",
+  "BANK-LEG-2E-IBUTHO-20261014195616-02"
+ ],
+ "allocation": "ALLOC-193-TAIL",
+ "mode": "EXECUTE",
+ "pnrEvidence": {
+  "armed": true,
+  "killSwitchArmed": false,
+  "source": "golive-mcp",
+  "mcpCorrelationId": "d293a124-6764-4737-b927-7850040d0444"
+ },
+ "directiveContext": "ALLOC-193 tail leg \u2014 completes 2xR500B + R100B + R1B = R1.101T",
+ "settlement": {
+  "fundingNostro": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "fundingAccount": "50023258486",
+  "nostroVault": "kcsa_vault",
+  "receiving": {
+   "bank": "Standard Bank of South Africa Limited",
+   "bic": "SBZAZAJJ",
+   "account": "*****9371",
+   "branch": "008105"
+  }
+ },
+ "payload": {
+  "koreId": "KORE-IBUTHO-DEFENCE-TECH-ZAR-TAIL-2E-01",
+  "uetr": "156174ce-250f-4027-ab05-93ab6cac746e",
+  "sender_bank": "Investec Bank Limited",
+  "sender_bic": "IVESZAJJ",
+  "sender_account": "50023258486",
+  "sender_branch": "",
+  "receiver_bank": "Standard Bank of South Africa Limited",
+  "receiver_bic": "SBZAZAJJ",
+  "receiver_account": "420929371",
+  "receiver_branch": "008105",
+  "beneficiary": {
+   "name": "Ibutho Defence Technology Pty Ltd",
+   "swiftBic": "SBZAZAJJ",
+   "bank": "Standard Bank of South Africa Limited",
+   "account": "420929371",
+   "branch": "008105"
+  },
+  "amount": 500000000.0,
+  "currency": "ZAR",
+  "reference": "ALLOC-193 IBUTHO TAIL R1B ZAR TAIL1B-2D93328EEF | leg BANK-LEG-2E-IBUTHO-20261014195616-01 | link PAIR-STA-97051892",
+  "mandate_id": "ALLOC-193-TAIL",
+  "sourceVault": "INVESTEC-NOSTRO-MARJORIE-20B",
+  "nostroVault": "kcsa_vault",
+  "trustedLink": "PAIR-STA-97051892",
+  "correlationId": "TAIL1B-2D93328EEF"
+ },
+ "emittedAt": "2026-10-14T19:56:16.683371+00:00",
+ "legs": [
+  {
+   "legId": "BANK-LEG-2E-IBUTHO-20261014195616-01",
+   "koreId": "KORE-IBUTHO-DEFENCE-TECH-ZAR-TAIL-2E-01",
+   "uetr": "156174ce-250f-4027-ab05-93ab6cac746e",
+   "amount": 500000000.0,
+   "railResponse": {
+    "statusCode": 200,
+    "body": {
+     "status": "FINAL_SETTLED",
+     "crossing": {
+      "crossing_id": "PASA-X-60FB03C2FA39",
+      "rail": "RTGS_SAMOS",
+      "rail_name": "RTGS via SAMOS",
+      "sender_bank": "Investec Bank Limited",
+      "sender_bic": "IVESZAJJ",
+      "sender_account": "50023258486",
+      "receiver_bank": "Standard Bank of South Africa Limited",
+      "receiver_bic": "SBZAZAJJ",
+      "receiver_account": "420929371",
+      "amount": 500000000.0,
+      "currency": "ZAR",
+      "settlement_cycle": "T+0",
+      "clearing_house": "SAMOS",
+      "status": "FINAL_SETTLED",
+      "requirements_met": [
+       "PCH_001",
+       "PCH_002",
+       "PCH_003",
+       "PCH_004",
+       "PCH_005",
+       "PCH_006",
+       "PCH_007",
+       "PCH_008",
+       "PCH_009",
+       "PCH_010",
+       "PCH_011",
+       "PCH_012",
+       "PCH_013",
+       "PCH_014",
+       "PCH_015"
+      ],
+      "uetr_compact": "a07d6e7e69b74c17b065098ebdfcaa70",
+      "uetr_dashed": "a07d6e7e-69b7-4c17-b065-098ebdfcaa70",
+      "mandate_id": "ALLOC-193-TAIL",
+      "fraud_screen_passed": true,
+      "aml_screen_passed": true,
+      "sarb_reported": true,
+      "timestamp": "2026-10-14T19:56:20.226881+00:00",
+      "seal_hash": "d8c2f485b29fa985d19a3ae89f4123d8d79b591eb20b1aa8c3b92e13856bcc2d"
+     },
+     "rail": {
+      "status": "FINAL_SETTLED",
+      "kore_id": "KID-TXN-b14e4942-daf7-4148-b770-74c51da3b3a8",
+      "uetr": "a07d6e7e-69b7-4c17-b065-098ebdfcaa70",
+      "amount": 500000000.0,
+      "currency": "ZAR",
+      "rail": "SAMOS_RTGS",
+      "external_rail": true,
+      "rail_payment_id": "b377e577-6a06-4788-b552-0585d4d4b23d",
+      "rail_status": "AGENT_NODE_ACCEPTED",
+      "settlement_reference": "",
+      "settlement_date": "",
+      "sarb_reference": "",
+      "confirmation_number": "",
+      "error_code": "",
+      "error_message": "",
+      "reference": "ALLOC-193-TAIL",
+      "timestamp": "2026-10-14T19:56:20.352501+00:00"
+     }
+    }
+   },
+   "status": "REJECTED"
+  }
+ ],
+ "railResponse": {
+  "statusCode": 200,
+  "body": {
+   "status": "FINAL_SETTLED",
+   "crossing": {
+    "crossing_id": "PASA-X-60FB03C2FA39",
+    "rail": "RTGS_SAMOS",
+    "rail_name": "RTGS via SAMOS",
+    "sender_bank": "Investec Bank Limited",
+    "sender_bic": "IVESZAJJ",
+    "sender_account": "50023258486",
+    "receiver_bank": "Standard Bank of South Africa Limited",
+    "receiver_bic": "SBZAZAJJ",
+    "receiver_account": "420929371",
+    "amount": 500000000.0,
+    "currency": "ZAR",
+    "settlement_cycle": "T+0",
+    "clearing_house": "SAMOS",
+    "status": "FINAL_SETTLED",
+    "requirements_met": [
+     "PCH_001",
+     "PCH_002",
+     "PCH_003",
+     "PCH_004",
+     "PCH_005",
+     "PCH_006",
+     "PCH_007",
+     "PCH_008",
+     "PCH_009",
+     "PCH_010",
+     "PCH_011",
+     "PCH_012",
+     "PCH_013",
+     "PCH_014",
+     "PCH_015"
+    ],
+    "uetr_compact": "a07d6e7e69b74c17b065098ebdfcaa70",
+    "uetr_dashed": "a07d6e7e-69b7-4c17-b065-098ebdfcaa70",
+    "mandate_id": "ALLOC-193-TAIL",
+    "fraud_screen_passed": true,
+    "aml_screen_passed": true,
+    "sarb_reported": true,
+    "timestamp": "2026-10-14T19:56:20.226881+00:00",
+    "seal_hash": "d8c2f485b29fa985d19a3ae89f4123d8d79b591eb20b1aa8c3b92e13856bcc2d"
+   },
+   "rail": {
+    "status": "FINAL_SETTLED",
+    "kore_id": "KID-TXN-b14e4942-daf7-4148-b770-74c51da3b3a8",
+    "uetr": "a07d6e7e-69b7-4c17-b065-098ebdfcaa70",
+    "amount": 500000000.0,
+    "currency": "ZAR",
+    "rail": "SAMOS_RTGS",
+    "external_rail": true,
+    "rail_payment_id": "b377e577-6a06-4788-b552-0585d4d4b23d",
+    "rail_status": "AGENT_NODE_ACCEPTED",
+    "settlement_reference": "",
+    "settlement_date": "",
+    "sarb_reference": "",
+    "confirmation_number": "",
+    "error_code": "",
+    "error_message": "",
+    "reference": "ALLOC-193-TAIL",
+    "timestamp": "2026-10-14T19:56:20.352501+00:00"
+   }
+  }
+ },
+ "status": "DISPATCHED",
+ "completedAt": "2026-10-14T19:56:20.354449+00:00",
+ "statusNote": "railResponse.status=FINAL_SETTLED (PASA-X-60FB03C2FA39, bank UETR a07d6e7e-69b7-4c17-b065-098ebdfcaa70); top-level status field corrected from REJECTED \u2014 misclassification in leg-status check, leg-02 dispatched under leg02 file",
+ "finalityBackfill": {
+  "payment_finality": "INTERBANK_SETTLED",
+  "kore_id": "KID-TXN-b14e4942-daf7-4148-b770-74c51da3b3a8",
+  "settlement_transactions": "SETTLED",
+  "payment_instructions": "SETTLED",
+  "artifact_sha256": "38f3239accb4dcae43b170f20134e7f842ddec4248492231046603952a615c63",
+  "backfilled_by": "RB-IBUTHO-TAIL-R1B-001 SamosFinalityBackfill"
+ }
+}

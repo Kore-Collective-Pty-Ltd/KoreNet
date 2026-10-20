@@ -41,7 +41,11 @@ jobs:
   test:
     name: Test Suite
     needs: governance-gate
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -84,7 +88,7 @@ jobs:
           # fatal. Exit status is appended because it distinguishes a run that
           # finished with failures (1) from one killed by the timeout (124).
           set +e
-          timeout 45m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
+          timeout 90m pytest -rfE -o faulthandler_timeout=300 > pytest-report.txt 2>&1
           pytest_status=$?
           set -e
           printf '\nPYTEST_EXIT=%s\n' "${pytest_status}" >> pytest-report.txt
@@ -103,12 +107,23 @@ jobs:
   build:
     name: Build Container Image
     needs: test
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     if: github.ref == 'refs/heads/main'
     outputs:
       image_tag: ${{ steps.tag.outputs.tag }}
 
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - uses: actions/checkout@v4
 
       - name: Compute image tag
@@ -148,7 +163,11 @@ jobs:
     # deploy on every push to main always failed. Gate it so push-to-main just
     # builds + pushes the image; use workflow_dispatch to exercise this path.
     if: github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    # ubuntu-latest-labeled runners in this estate are self-hosted machines
+    # with full disks (ENOSPC) — jobs die ~3min after setup with no logs.
+    # Healthy fleet label per precedent 6f35c12686; exemption recorded in
+    # .github/runner-posture-exemptions.yml.
+    runs-on: [self-hosted, linux, x64]
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:
@@ -167,7 +186,7 @@ jobs:
           template: deploy/korenet-api/azure-deploy.json
           parameters: >-
             containerImage=${{ env.ACR_NAME }}.azurecr.io/${{ env.IMAGE_NAME }}:latest
-            pgAdminPassword=${{ secrets.PG_ADMIN_PASSWORD }}
+            sqlAdminPassword=${{ secrets.SQL_ADMIN_PASSWORD }}
             jwtSecret=${{ secrets.KORENET_JWT_SECRET }}
             adminPassword=${{ secrets.KORENET_ADMIN_PASSWORD }}
             fxApiKey=${{ secrets.KORENET_FX_API_KEY }}

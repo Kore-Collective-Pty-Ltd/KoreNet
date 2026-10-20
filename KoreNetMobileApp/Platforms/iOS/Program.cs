@@ -1,7 +1,7 @@
 using ObjCRuntime;
 using UIKit;
 
-namespace SentinelMobileApp;
+namespace KoreNetMobileApp;
 
 public class Program
 {

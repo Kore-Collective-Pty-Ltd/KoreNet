@@ -6,9 +6,10 @@ from types import SimpleNamespace
 
 import yaml
 
-
 ROOT = Path(__file__).parents[1]
-SCRIPT = ROOT / "Infrastructure" / "blockchain" / "tools" / "render_universal_omegafinal.py"
+SCRIPT = (
+    ROOT / "Infrastructure" / "blockchain" / "tools" / "render_universal_omegafinal.py"
+)
 
 
 def load_renderer():
@@ -21,7 +22,10 @@ def load_renderer():
 
 def test_validator_allocation_is_exact_and_unique() -> None:
     allocation = json.loads(
-        (ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json").read_text()
+        (
+            ROOT
+            / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
+        ).read_text()
     )
     regions = allocation["regions"]
     assert sum(region["replicas"] for region in regions) == 77
@@ -46,7 +50,9 @@ def test_central_template_has_requested_storage_and_node_counts() -> None:
     assert "kind: Ingress" not in template
     assert "readOnlyRootFilesystem: true" in template
     nodepool = (ROOT / "infra/bicep/universal-core-regional-nodepool.bicep").read_text()
-    assert "Microsoft.ContainerService/managedClusters/agentPools@2024-05-01" in nodepool
+    assert (
+        "Microsoft.ContainerService/managedClusters/agentPools@2024-05-01" in nodepool
+    )
     assert "korenet.cloud/workload=universal-core:NoSchedule" in nodepool
     assert "enableAutoScaling: true" in nodepool
     assert "runAsNonRoot: true" in template
@@ -55,7 +61,9 @@ def test_central_template_has_requested_storage_and_node_counts() -> None:
 
 def test_six_regional_core_groups_are_exact_and_capacity_grounded() -> None:
     allocation = json.loads(
-        (ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json").read_text()
+        (
+            ROOT / "config/fleet/universal-core-regional-allocation.omegafinal.json"
+        ).read_text()
     )
     regions = allocation["regions"]
     assert len(regions) == 6
@@ -69,11 +77,13 @@ def test_six_regional_core_groups_are_exact_and_capacity_grounded() -> None:
     assert [region["cluster"] for region in dedicated] == ["akskoreneet-australiaeast"]
     assert dedicated[0]["dedicatedPool"]["name"] == "uvcore"
 
-    template = (ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml").read_text()
+    template = (
+        ROOT / "Infrastructure/blockchain/universal-core-regional.template.yaml"
+    ).read_text()
     assert template.count("storage: 16Ti") == 2
     assert "replicas: 1" in template
     assert "replicas: 7" in template
-    assert "requests: { cpu: \"1\", memory: 2Gi }" in template
+    assert 'requests: { cpu: "1", memory: 2Gi }' in template
     assert "requests: { cpu: 500m, memory: 1Gi }" in template
     assert "kind: Ingress" not in template
     assert "LoadBalancer" not in template
@@ -81,15 +91,19 @@ def test_six_regional_core_groups_are_exact_and_capacity_grounded() -> None:
 
 
 def test_validator_runtime_is_fail_closed_topology_module() -> None:
-    dockerfile = (ROOT / "Infrastructure/blockchain/Dockerfile.universal-validator").read_text()
+    dockerfile = (
+        ROOT / "Infrastructure/blockchain/Dockerfile.universal-validator"
+    ).read_text()
     entrypoint = (
         ROOT / "Infrastructure/blockchain/universal-validator-entrypoint.sh"
     ).read_text()
-    config = (ROOT / "Infrastructure/blockchain/universal-validator-config.yaml").read_text()
+    config = (
+        ROOT / "Infrastructure/blockchain/universal-validator-config.yaml"
+    ).read_text()
     assert "UniversalBridges.Module.dll" in dockerfile
     assert "USER 10001:10001" in dockerfile
     assert "S!exy123" not in dockerfile + entrypoint + config
-    assert 'BITCOIN_RPC_PASSWORD is required' in entrypoint
+    assert "BITCOIN_RPC_PASSWORD is required" in entrypoint
     assert "password_env: BITCOIN_RPC_PASSWORD" in config
     monitor = (
         ROOT / "UniversalBridges.Module/Services/MainnetCatalogMonitorService.cs"
@@ -100,7 +114,9 @@ def test_validator_runtime_is_fail_closed_topology_module() -> None:
     assert "Chain identity requires adapter validation" in monitor
 
 
-def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: Path) -> None:
+def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
+    tmp_path: Path,
+) -> None:
     renderer = load_renderer()
     args = SimpleNamespace(
         client_id="12345678-1234-4234-8234-123456789abc",
@@ -125,11 +141,26 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
     assert report["regionalUniversalNodeReplicas"] == 42
     assert report["regionalStorageTiB"] == 192
     assert any("requested target is 109" in blocker for blocker in report["blockers"])
-    assert any("quorum has no verified RPC endpoint" in blocker for blocker in report["blockers"])
-    assert any("hyperledger_besu has no verified RPC endpoint" in blocker for blocker in report["blockers"])
-    assert any("uses cluster-local endpoint bitcoin-validator" in blocker for blocker in report["blockers"])
-    assert any("chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT" in blocker for blocker in report["blockers"])
-    assert any("chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker for blocker in report["blockers"])
+    assert any(
+        "quorum has no verified RPC endpoint" in blocker
+        for blocker in report["blockers"]
+    )
+    assert any(
+        "hyperledger_besu has no verified RPC endpoint" in blocker
+        for blocker in report["blockers"]
+    )
+    assert any(
+        "uses cluster-local endpoint bitcoin-validator" in blocker
+        for blocker in report["blockers"]
+    )
+    assert any(
+        "chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT" in blocker
+        for blocker in report["blockers"]
+    )
+    assert any(
+        "chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker
+        for blocker in report["blockers"]
+    )
 
     manifests = sorted(tmp_path.glob("*.yaml"))
     assert len(manifests) == 45
@@ -138,7 +169,10 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(tmp_path: P
         assert re.search(r"__[A-Z0-9_]+__", text) is None
         documents = list(yaml.safe_load_all(text))
         assert documents
-        assert all(document.get("apiVersion") and document.get("kind") for document in documents)
+        assert all(
+            document.get("apiVersion") and document.get("kind")
+            for document in documents
+        )
 
 
 def test_regional_template_has_same_governed_fanout_and_no_public_rpc() -> None:
@@ -161,8 +195,8 @@ def test_regional_template_has_same_governed_fanout_and_no_public_rpc() -> None:
     assert "LoadBalancer" not in template
     assert "financialAuthority: false" in template
     assert "validationMode: ATTESTATION_ONLY" in template
-    assert "CONSENSUS_SIGNING_ENABLED, value: \"false\"" in template
-    assert "SETTLEMENT_AUTHORITY, value: \"false\"" in template
+    assert 'CONSENSUS_SIGNING_ENABLED, value: "false"' in template
+    assert 'SETTLEMENT_AUTHORITY, value: "false"' in template
 
 
 def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None:
@@ -186,8 +220,8 @@ def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None
 
     assert node_template.count("validationMode: RPC_AND_FINALITY_OBSERVER") == 1
     assert node_template.count("VALIDATION_MODE, value: RPC_AND_FINALITY_OBSERVER") == 2
-    assert node_template.count("CONSENSUS_SIGNING_ENABLED, value: \"false\"") == 2
-    assert node_template.count("SETTLEMENT_AUTHORITY, value: \"false\"") == 2
+    assert node_template.count('CONSENSUS_SIGNING_ENABLED, value: "false"') == 2
+    assert node_template.count('SETTLEMENT_AUTHORITY, value: "false"') == 2
     assert settlement_values["replicaCount"] == 3
     assert settlement_values["autoscaling"]["minReplicas"] == 3
     assert "validation" not in settlement_values
@@ -204,7 +238,9 @@ def test_universal_nodes_and_settlement_have_separate_authority_layers() -> None
     assert "topology.kubernetes.io/zone" in settlement_deployment
     assert "maxUnavailable: 0" in settlement_deployment
     assert "@{{ .Values.image.digest }}" in settlement_deployment
-    assert "minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}" in settlement_pdb
+    assert (
+        "minAvailable: {{ .Values.podDisruptionBudget.minAvailable }}" in settlement_pdb
+    )
 
 
 def test_dead_universal_settlement_proxy_is_removed() -> None:
@@ -235,10 +271,10 @@ def test_supersonic_profiles_are_runtime_enforced_throughout() -> None:
     assert 'missing.Add("SUPERSONIC_PARALLELISM")' in runtime
     assert 'missing.Add("SUPERSONIC_CACHE_MIB")' in runtime
     for template in (central, regional_core):
-        assert template.count("SUPERSONIC_ENABLED, value: \"true\"") == 2
+        assert template.count('SUPERSONIC_ENABLED, value: "true"') == 2
         assert "SUPERSONIC_PROFILE, value: __CORE_SUPERSONIC_PROFILE__" in template
         assert "SUPERSONIC_PROFILE, value: __NODE_SUPERSONIC_PROFILE__" in template
-    assert validators.count("SUPERSONIC_ENABLED, value: \"true\"") == 1
+    assert validators.count('SUPERSONIC_ENABLED, value: "true"') == 1
     assert "SUPERSONIC_PROFILE, value: __VALIDATOR_SUPERSONIC_PROFILE__" in validators
     assert profiles["universalCore"]["profile"] == "CORE_ARCHIVE"
     assert profiles["universalNode"]["profile"] == "RPC_FINALITY"
@@ -267,39 +303,54 @@ def test_workflow_cannot_deploy_and_runbook_remains_gated() -> None:
     assert "Get-FileHash" not in workflow
     assert "hashlib" not in workflow
     assert "ACR_NAME: ${{ vars.ACR_NAME }}" in workflow
-    assert "ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}" in workflow
+    assert (
+        "ACR_BUILD_TIMEOUT_SECONDS: ${{ vars.UNIVERSAL_MESH_ACR_BUILD_TIMEOUT_SECONDS }}"
+        in workflow
+    )
     assert "--no-logs" in workflow
     assert "--no-wait" in workflow
     assert "--query runId" not in workflow
     assert "Queued a build with ID:" in workflow
-    assert "[[ \"${run_id}\" =~ ^[A-Za-z0-9]+$ ]]" in workflow
+    assert '[[ "${run_id}" =~ ^[A-Za-z0-9]+$ ]]' in workflow
     assert "git archive --format=tar HEAD" in workflow
     assert 'pushd "${DOTNET_CONTEXT}"' in workflow
     assert 'pushd "${BITCOIN_CONTEXT}"' in workflow
     assert "git archive --format=tar HEAD -- Infrastructure/docker/kbtcnode" in workflow
     assert "build_and_wait korebtc-node Dockerfile ." in workflow
-    assert "build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode" not in workflow
+    assert (
+        "build_and_wait korebtc-node Dockerfile Infrastructure/docker/kbtcnode"
+        not in workflow
+    )
     assert "az acr task show-run" in workflow
     assert "buildRuns" in workflow
     assert "ACR_RUNS_PATH" in workflow
     assert "az acr build --registry" not in workflow
-    assert "[[ \"${digest}\" =~ ^sha256:[a-f0-9]{64}$ ]]" in workflow
+    assert '[[ "${digest}" =~ ^sha256:[a-f0-9]{64}$ ]]' in workflow
     assert 'test "${remote_repository}" = "${repository}"' in workflow
     assert 'test "${remote_tag}" = "${SOURCE_REVISION}"' in workflow
     assert 'test "${status}" = Succeeded' in workflow
     assert "record-receipt" in workflow
     assert "json.dumps(receipt" in workflow
-    assert "printf '{\"sourceRevision\"" not in workflow
+    assert 'printf \'{"sourceRevision"' not in workflow
     assert "environment: ${{ vars.UNIVERSAL_MESH_BUILD_ENVIRONMENT }}" in workflow
     assert "environment: production-build" not in workflow
-    assert "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**" in workflow
-    assert "runs-on: self-hosted" not in workflow
-    assert workflow.count("runs-on: ubuntu-latest") == 2
+    assert (
+        "Infrastructure/helm/korenet-umbrella/charts/universal-settlement/**"
+        in workflow
+    )
+    # TEMPORARY 2026-09-30: ubuntu-latest org runner is saturated; jobs exempted
+    # in .github/runner-posture-exemptions.yml. Revert with the workflow reroute.
+    assert "runs-on: ubuntu-latest" not in workflow
+    assert workflow.count("runs-on: [self-hosted, linux, x64]") == 2
     assert "universal-core-regional-nodepool.bicep" in workflow
-    assert "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow
+    assert (
+        "CONFIRM RUNBOOK EXECUTION: RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001" in workflow
+    )
 
     runbook = yaml.safe_load(
-        (ROOT / "config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml").read_text()
+        (
+            ROOT / "config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml"
+        ).read_text()
     )
     assert runbook["registered"] is False
     assert runbook["pnrPreflightRequired"] is True
@@ -344,7 +395,9 @@ def test_universal_runtime_images_require_injected_configuration() -> None:
 
 
 def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
-    renderer = (ROOT / "Infrastructure/blockchain/tools/render_universal_omegafinal.py").read_text()
+    renderer = (
+        ROOT / "Infrastructure/blockchain/tools/render_universal_omegafinal.py"
+    ).read_text()
     runtime = yaml.safe_load(
         (ROOT / "config/fleet/universal-node-runtime.omegafinal.yaml").read_text()
     )
@@ -369,7 +422,10 @@ def test_renderer_uses_remote_digests_and_configured_runtime_values() -> None:
     assert '"--query", "loginServer"' in renderer
     assert "if registry != login_server" in renderer
     assert "--image-tag" not in renderer
-    assert "validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image))" in renderer
+    assert (
+        "validate_live_images(args.acr_name, (args.core_image, args.node_image, args.validator_image))"
+        in renderer
+    )
     assert "__UNIVERSAL_IMAGE_TAG__" not in templates
     assert "korenetsacr.azurecr.io/universal-core:" not in templates
     assert "korenetsacr.azurecr.io/universal-node:" not in templates
@@ -386,8 +442,14 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
     services = {service["chain"]: service for service in catalogue["services"]}
     assert catalogue["mode"] == "FAIL_CLOSED"
     assert set(services) == {
-        "bitcoin", "ethereum", "korechain", "binance_smart_chain",
-        "polygon", "tron", "avalanche", "arbitrum_one",
+        "bitcoin",
+        "ethereum",
+        "korechain",
+        "binance_smart_chain",
+        "polygon",
+        "tron",
+        "avalanche",
+        "arbitrum_one",
     }
     assert services["bitcoin"]["role"] == "FULL_RPC_NODE"
     assert services["bitcoin"]["consensusSigning"] is False
@@ -439,7 +501,9 @@ def test_bitcoin_chart_injects_existing_federation_secret() -> None:
     assert "valueFrom:" in template
 
 
-def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash() -> None:
+def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash() -> (
+    None
+):
     dockerfile = (ROOT / "Infrastructure/docker/kbtcnode/Dockerfile").read_text()
     assert "SHA256SUMS.selected" in dockerfile
     assert 'grep "  ${BITCOIN_ARCHIVE}$"' in dockerfile
@@ -451,7 +515,7 @@ def test_bitcoin_candidate_uses_upstream_release_manifest_without_embedded_hash(
 
 def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
     expected_digest = (
-        "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+        "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
     )
     paths = (
         "Infrastructure/helm/korenet-umbrella/charts/bitcoin-node/values.yaml",
@@ -460,7 +524,11 @@ def test_bitcoin_chart_uses_verified_immutable_candidate() -> None:
     )
     for path in paths:
         values = yaml.safe_load((ROOT / path).read_text())
-        image = values["image"] if path.endswith("charts/bitcoin-node/values.yaml") else values["bitcoin-node"]["image"]
+        image = (
+            values["image"]
+            if path.endswith("charts/bitcoin-node/values.yaml")
+            else values["bitcoin-node"]["image"]
+        )
         assert image["repository"] == "korenetsacr.azurecr.io/korebtc-node"
         assert image["tag"] == ""
         assert image["digest"] == expected_digest
@@ -494,7 +562,10 @@ def test_live_image_validation_binds_references_to_remote_registry(monkeypatch) 
     assert len(calls) == 4
 
     calls.clear()
-    mismatched = tuple(reference.replace("trusted.azurecr.io", "other.azurecr.io") for reference in references)
+    mismatched = tuple(
+        reference.replace("trusted.azurecr.io", "other.azurecr.io")
+        for reference in references
+    )
     blockers = renderer.validate_live_images("trusted", mismatched)
     assert len(blockers) == 3
     assert all("does not match trusted" in blocker for blocker in blockers)

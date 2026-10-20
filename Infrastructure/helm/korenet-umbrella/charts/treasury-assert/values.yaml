@@ -62,11 +62,6 @@ env:
     value: Production
   - name: DOTNET_ENVIRONMENT
     value: Production
-  - name: POSTGRES_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: postgres-connection-string
   - name: Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -266,11 +261,6 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
-  - name: Azure__Storage__ConnectionString
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: storage-connection-string
 treasuryCapabilities:
   creditAssertion:
     enabled: true
@@ -614,3 +604,11 @@ enhancedCrossIntegration:
   koreoracle:
     enabled: true
     endpoint: http://koreoracle.korenet.svc:80
+fleetIdentity:
+  # Projects the fleet RS256 verification key + LICK HMAC key from Key Vault.
+  # The service fails closed (503) on protected routes without them.
+  enabled: true
+  keyVaultName: koreconfigsa
+  tenantId: c44685be-fd01-4433-a3b6-c46d3e11b82c
+  jwtPublicKeySecret: korenet-jwt-public-key
+  lickKeySecret: KORE-LICK-HMAC-KEY

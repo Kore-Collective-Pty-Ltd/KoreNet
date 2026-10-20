@@ -1,0 +1,371 @@
+{
+ "generated": "2026-10-06T20:45:33.230425+00:00",
+ "itemCount": 26,
+ "note": null,
+ "items": [
+  {
+   "LibraryItemId": "LIB-SKILL-F3BBA1480845",
+   "Name": "aks-deployment",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/aks-deployment/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-CB751CAD0E91",
+   "Name": "golive-orchestration",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/golive-orchestration/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-CC2F1D7CF749",
+   "Name": "helm-secret-injection",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/helm-secret-injection/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-B0CA85D93F93",
+   "Name": "ncd-pack-testing",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/ncd-pack-testing/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-C0E0AE568394",
+   "Name": "pr-governance",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/pr-governance/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-3886054E1E15",
+   "Name": "quest-diagnostics",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/quest-diagnostics/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-09E8A9B926BD",
+   "Name": "shadow-mode-governance",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/shadow-mode-governance/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-48681FD21B01",
+   "Name": "shadow-mode-orchestration",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/shadow-mode-orchestration/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-6FAF190904E3",
+   "Name": "testing-agent-manifests",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-agent-manifests/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-609E5F448D46",
+   "Name": "testing-crm-module",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-crm-module/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-5AB7EDEF75D4",
+   "Name": "testing-grant-packs",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-grant-packs/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-AB4780A70BEF",
+   "Name": "testing-kcm1-launch",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-kcm1-launch/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-93FCA2AE7013",
+   "Name": "testing-koreacademy",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-koreacademy/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-02E4859D889A",
+   "Name": "testing-koreid-portal",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-koreid-portal/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-2AB0D0B767F9",
+   "Name": "testing-korenet-api",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-korenet-api/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-D2D966045728",
+   "Name": "testing-korenet-deployment",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-korenet-deployment/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-899F669AB8A8",
+   "Name": "testing-korenet-infrastructure",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-korenet-infrastructure/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-73F9EF051578",
+   "Name": "testing-korenet",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-korenet/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-8F8D0C27F321",
+   "Name": "testing-payment-execution",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-payment-execution/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-46D84667DA22",
+   "Name": "testing-payment-packs",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-payment-packs/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-03ACCB6A9ADF",
+   "Name": "testing-portals",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-portals/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-2597170A7AB2",
+   "Name": "testing-vault-pdfs",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".agents/skills/testing-vault-pdfs/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-B941BF39962B",
+   "Name": "design-module",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/skills/design-module/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-5B5208AD3DFC",
+   "Name": "implement-ecosystem",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/skills/implement-ecosystem/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-A306D6867AB0",
+   "Name": "implement-feature",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/skills/implement-feature/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  },
+  {
+   "LibraryItemId": "LIB-SKILL-77E0891CD0D5",
+   "Name": "review-governance-impact",
+   "Type": "AGENT_SKILL",
+   "Repository": "KoreNetFinal/KoreNet",
+   "Path": ".github/skills/review-governance-impact/SKILL.md",
+   "Version": "0.0.0",
+   "Status": "DISCOVERED",
+   "CertificationStatus": "UNCERTIFIED",
+   "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+   "Tags": [
+    "skill"
+   ]
+  }
+ ]
+}

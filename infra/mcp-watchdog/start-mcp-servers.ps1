@@ -483,13 +483,78 @@ function Get-PidOnPort {
     return $null
 }
 
+function Sync-KoreNetAuthEnvironment {
+    # The process env is inherited from whatever launched the supervisor (logon
+    # Run key, IDE parent, stale shell) and may carry an outdated or non-JWT
+    # bearer (e.g. a raw HS256 signing secret, which produces 403s). Canonical
+    # order: an existing real JWT in the process env wins -> User-scope env ->
+    # Key Vault fleet superadmin JWT. Non-JWT values are treated as stale.
+    $vaultName = [Environment]::GetEnvironmentVariable('KORENET_KEYVAULT_NAME', 'Process')
+    if ([string]::IsNullOrWhiteSpace($vaultName)) { $vaultName = 'koreconfigsa' }
+
+    $bearerVars = @('KORENET_MCP_JWT', 'KORENET_API_TOKEN', 'KORENET_BEARER_TOKEN')
+    $isJwt = { param($v) (-not (Is-UnsetLike $v)) -and ($v.Trim().Split('.').Count -eq 3) }
+
+    $resolved = $null
+    $source = $null
+    foreach ($n in $bearerVars) {
+        $u = [Environment]::GetEnvironmentVariable($n, 'User')
+        if (& $isJwt $u) { $resolved = $u; $source = "env:User/$n"; break }
+    }
+    if (-not $resolved) {
+        $resolved = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @('fleet-korenet-fleet-jwt-superadmin', 'JWT-API-KEY')
+        if (& $isJwt $resolved) { $source = "keyvault:$vaultName" } else { $resolved = $null }
+    }
+    if (-not $resolved) {
+        Write-Log 'WARN' 'No KoreNet fleet JWT available; API-calling servers will fail closed (403)'
+        return
+    }
+    foreach ($n in $bearerVars) {
+        $current = [Environment]::GetEnvironmentVariable($n, 'Process')
+        if (-not (& $isJwt $current) -or $current -ne $resolved) {
+            [Environment]::SetEnvironmentVariable($n, $resolved, 'Process')
+        }
+    }
+    Write-Log 'INFO' "KoreNet bearer envs synced from $source"
+
+    # HS256 fleet signing secret for clients that mint per-request tokens.
+    if (Is-UnsetLike ([Environment]::GetEnvironmentVariable('KORENET_JWT_SECRET', 'Process'))) {
+        $s = [Environment]::GetEnvironmentVariable('KORENET_JWT_SECRET', 'User')
+        if (Is-UnsetLike $s) { $s = Resolve-FirstSecretValue -VaultName $vaultName -SecretCandidates @('KORENET-JWT-SECRET', 'JWT-SECRET-KEY') }
+        if (-not (Is-UnsetLike $s)) {
+            [Environment]::SetEnvironmentVariable('KORENET_JWT_SECRET', $s, 'Process')
+            Write-Log 'INFO' 'Set KORENET_JWT_SECRET'
+        }
+    }
+
+    # Teams/Graph env for graph-mcp: refresh User-scope values into the process
+    # env so respawned children always carry the provisioned set.
+    foreach ($n in @('GRAPH_TENANT_ID','GRAPH_CLIENT_ID','GRAPH_CLIENT_SECRET','TEAMS_TEAM_ID','TEAMS_CHANNEL_ID','TEAMS_WEBHOOK_URL')) {
+        if (Is-UnsetLike ([Environment]::GetEnvironmentVariable($n, 'Process'))) {
+            $u = [Environment]::GetEnvironmentVariable($n, 'User')
+            if (-not (Is-UnsetLike $u)) { [Environment]::SetEnvironmentVariable($n, $u, 'Process') }
+        }
+    }
+
+    # M365 agent-plugin key for /api/v1/fleet/* calls (foundry.evalStatus etc).
+    # Canonical source is the cluster secret korenet-agent-auth-key; fall back to
+    # the User-scope env the provisioning script captured at logon.
+    if (Is-UnsetLike ([Environment]::GetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', 'Process'))) {
+        $k = [Environment]::GetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', 'User')
+        if (-not (Is-UnsetLike $k)) {
+            [Environment]::SetEnvironmentVariable('KORENET_AGENT_AUTH_KEY', $k, 'Process')
+            Write-Log 'INFO' 'Set KORENET_AGENT_AUTH_KEY from env:User'
+        }
+    }
+}
+
 Load-DotEnv -Path $DotEnvPath
 # Foundry/OpenAI bootstrap + optional AKS secret sync are best-effort: a missing
 # Key Vault, unreachable cluster, or kubectl error must NEVER block starting the
 # local MCP servers. Each step is isolated so the fleet always comes up.
 $prevEap = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-foreach ($bootstrapStep in @('Bootstrap-FoundryFromKoreConfigSa', 'Normalize-FoundryOpenAIEnvironment', 'Sync-FoundrySecretsToAksSecret')) {
+foreach ($bootstrapStep in @('Sync-KoreNetAuthEnvironment', 'Bootstrap-FoundryFromKoreConfigSa', 'Normalize-FoundryOpenAIEnvironment', 'Sync-FoundrySecretsToAksSecret')) {
     try {
         & $bootstrapStep
     }
@@ -498,6 +563,16 @@ foreach ($bootstrapStep in @('Bootstrap-FoundryFromKoreConfigSa', 'Normalize-Fou
     }
 }
 $ErrorActionPreference = $prevEap
+
+# KoreNet API base URL for the local servers that proxy api.korenet.cloud.
+# Default only - an explicit env value always wins (servers still fail closed
+# when neither env nor this default applies, e.g. spawned outside this script).
+foreach ($apiUrlVar in @('KORENET_API_URL', 'KORENET_API_BASE_URL')) {
+    if (Is-UnsetLike ([Environment]::GetEnvironmentVariable($apiUrlVar, 'Process'))) {
+        [Environment]::SetEnvironmentVariable($apiUrlVar, 'https://api.korenet.cloud', 'Process')
+        Write-Log 'INFO' "Defaulted $apiUrlVar to https://api.korenet.cloud"
+    }
+}
 
 # Kill existing if requested or if port is busy
 foreach ($srv in $Servers) {

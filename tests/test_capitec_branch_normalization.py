@@ -28,7 +28,27 @@ def test_capitec_connector_normalizes_legacy_branch_alias() -> None:
 
 
 def test_dispatch_payment_normalizes_legacy_capitec_branch() -> None:
+    from types import SimpleNamespace
+
     dispatcher = _make_initialized_dispatcher()
+    # Fail-closed init leaves SBZAZAJJ disconnected without bank credentials;
+    # the behaviour under test is beneficiary normalization upstream of the
+    # sender rail, so a connected stand-in sender is sufficient.
+    def _initiate(payment_request, **_kwargs):
+        from korenet_infrastructure.banking_rails.base import PaymentResponse
+
+        return PaymentResponse(
+            kore_id=payment_request.kore_id,
+            uetr=payment_request.uetr,
+            status=RailPaymentStatus.DISPATCHED,
+            rail_payment_id="rail-cap-legacy-1",
+            rail_type=payment_request.rail_type,
+        )
+
+    sender_bic = dispatcher._resolve_connector_bic("SBZAZAJJ")
+    dispatcher._connectors[sender_bic] = SimpleNamespace(
+        connected=True, initiate_payment=_initiate
+    )
     request = RailPaymentRequest(
         kore_id="KID-TXN-cap-legacy-branch",
         uetr="test-uetr-cap-legacy-branch",

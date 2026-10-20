@@ -583,4 +583,3 @@ record NotificationRequest(string Message, string? Title, string Level);
 /// <param name="Title">Optional card title; defaults to the persona's display name.</param>
 record ProactiveMessageRequest(string ConversationId, string? BotAppId, string Message, string? Title);
 record ChannelProactiveRequest(string? ChannelId, string? TeamId, string? BotAppId, string? Text, string? Message, string? Title, string? Severity, string? CorrelationId, object? AdaptiveCard);
-

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace GSSC.Module.Data;
 
@@ -9,11 +10,12 @@ public class DesignTimeGSSCDbContextFactory : IDesignTimeDbContextFactory<GSSCDb
     {
         var optionsBuilder = new DbContextOptionsBuilder<GSSCDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-            ?? throw new InvalidOperationException("Set GSSC_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+            ?? throw new InvalidOperationException("Set GSSC_DB_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
         });
         return new GSSCDbContext(optionsBuilder.Options);
     }

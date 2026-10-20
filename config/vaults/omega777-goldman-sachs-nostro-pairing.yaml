@@ -1,0 +1,139 @@
+# OMEGA777 sovereign nostro vault — KoreNet nostro held at Goldman Sachs,
+# cross-paired to the Goldman Sachs nostro position on KoreNet books.
+# Owner instruction 2026-10-02: ALLOC-178 (Joy Hughes, 2B USD) settles into a
+# KoreNet sovereign nostro at GSLTUS33, then onward via GS book transfer to
+# the 5066060 Manitoba Ltd. custody account at GS — BOTH accounts required.
+# The nostro↔nostro pairing mirrors the
+# FNB<->Standard Bank cross-pair pattern (observe/reconcile scope on the
+# counterparty leg; settlement only via the KoreNet-owned nostro leg).
+# All bank-side values are registry declarations — evidence_state
+# UNVERIFIED_AT_BANK until Goldman Sachs issues the nostro account
+# coordinates and the first statement/callback evidence arrives.
+version: "1.0.0"
+pairingId: OMEGA777-GS-NOSTRO-PAIRING-001
+parentPairingId: PAIR-GSLTUS33
+mode: FAIL_CLOSED
+tag: SOVEREIGN_OMEGA777_NOSTRO
+region: northeurope
+corridorId: GSLTUS33_CORRIDOR
+swiftBic: GSLTUS33
+
+vaults:
+  - vault_id: OMEGA777-NOSTRO-GSLTUS33-USD
+    vault_name: Omega777 Nostro Vault — KoreNet at Goldman Sachs USD
+    currency: USD
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: PAIRED-PENDING-ACCOUNT-OPENING
+    funded_by_allocation: ALLOC-178
+    funded_amount_usd: 2000000000
+    beneficiary_of_record: Joy Hughes
+    custodian_entity: "5066060 Manitoba Ltd."
+    custodian_authority: "Resolution of Sole Director (Joy Hughes) - Articles of Revival, The Corporations Act (Manitoba)"
+    treaty_ref: sovereign/payroll/EMP-406077
+    onward_custody_account_ref: "PENDING-ACCOUNT-OPENING-5066060-MANITOBA"
+    onward_custody_account_name: "5066060 Manitoba Ltd."
+    onward_rail: GS_BOOK_TRANSFER
+    ssi_ref: PENDING-GS-ISSUANCE
+    swift_bic: GSLTUS33
+    bank_name: Goldman Sachs Bank USA
+    account_owner_bic: KORENET
+    account_owner_name: KoreNet Sovereign Treasury
+    account_held_at_bic: GSLTUS33
+    account_ref: PENDING-NOSTRO-ACCOUNT-ISSUANCE
+    treasury_account_id: PENDING
+    nostro_ref: NOSTRO-KORENET-AT-GS-USD-001
+    pairing_row_id: PAIR-OMEGA777-GS-NOSTRO-001
+    railsync_node: korenet.bank-rail.goldmansachs.production.northeurope
+    liquidity_pool_id: POOL-GSLTUS33
+    instruction_rails:
+      - FEDWIRE
+      - SWIFT
+      - FedACH
+    venue_rails:
+      - RTGS
+    pairings:
+      - PAIR-OMEGA777-GS-NOSTRO-001     # KoreNet nostro held AT Goldman Sachs
+      - PAIR-OMG777-GSXGS-MIRROR-001    # cross-pair -> GS nostro position on KoreNet books
+      - PAIR-OMG777-JOYXGS-CITI-001     # cross-pair -> GS nostro held at Citibank (clearing leg)
+    escrow_vault_ref: CSRB-USD-ALLOC-178-ESCROW   # joint escrow vault holding ALLOC-178 funds
+    # Internal vault record only — bank-side balance unverified until
+    # first statement/callback evidence arrives via the GS channel.
+    evidence_state: UNVERIFIED_AT_BANK
+
+  - vault_id: OMEGA777-NOSTRO-CITIUS33-GS-USD
+    vault_name: Omega777 Nostro Vault — Goldman Sachs nostro held at Citibank USD
+    currency: USD
+    role: nostro_vault
+    vault_class: OMEGA777
+    state: PAIRED
+    swift_bic: CITIUS33
+    bank_name: Citibank, N.A.
+    account_owner_bic: GSLTUS33
+    account_owner_name: Goldman Sachs Bank USA
+    account_held_at_bic: CITIUS33
+    account_ref: "10958274"
+    treasury_account_id: SOV-GSLTUS33-AT-CITI
+    nostro_ref: NOSTRO-GS-AT-CITI-USD-001
+    pairing_row_id: PAIR-OMG777-JOYXGS-CITI-001
+    railsync_node: korenet.bank-rail.citibank.production.northeurope
+    liquidity_pool_id: POOL-CITIUS33
+    # GS USD clearing nostro at Citi — the correspondent leg Joy's vault
+    # pairs against while the direct GS nostro account is pending issuance.
+    instruction_rails:
+      - FEDWIRE
+      - SWIFT
+    pairings:
+      - PAIR-OMG777-JOYXGS-CITI-001     # cross-pair <- KoreNet nostro at GS (Joy's vault)
+    evidence_state: UNVERIFIED_AT_BANK
+
+  - vault_id: OMEGA777-NOSTRO-GS-MIRROR-USD
+    vault_name: Omega777 Nostro Mirror — Goldman Sachs nostro on KoreNet books
+    currency: USD
+    role: nostro_mirror
+    vault_class: OMEGA777
+    state: PAIRED
+    swift_bic: GSLTUS33
+    bank_name: Goldman Sachs Bank USA
+    account_owner_bic: GSLTUS33
+    account_owner_name: Goldman Sachs Bank USA
+    account_held_at_bic: KORENET
+    nostro_ref: NOSTRO-GS-USD-001       # GS nostro / KoreNet vostro mirror
+    railsync_node: korenet.bank-rail.goldmansachs.production.northeurope
+    pairings:
+      - PAIR-OMG777-GSXGS-MIRROR-001    # cross-pair -> KoreNet nostro at GS
+    evidence_state: UNVERIFIED_AT_BANK
+
+crossPairing:
+  pairing_id: PAIR-OMG777-GSXGS-MIRROR-001
+  direction: BIDIRECTIONAL
+  description: >
+    The KoreNet sovereign nostro vault held at Goldman Sachs
+    (OMEGA777-NOSTRO-GSLTUS33-USD) is paired to the Goldman Sachs nostro
+    position on KoreNet books (NOSTRO-GS-USD-001). Cross-pairing enables
+    mirror-position reconciliation between the KoreNet nostro held at GS
+    and the GS nostro held at KoreNet; it grants observe/reconcile scope
+    only — no settlement or posting rights on the mirror leg.
+  settlement_mode: OBSERVE_ONLY
+
+authorisers:
+  ceo: Bryan Maiden
+  cfo_primary: Zaheer Sheikh
+
+# KoreOracle wiring — canonical valuation & provenance feed for this pairing.
+# Every vault leg resolves prices/attestations through the koreoracle control
+# plane; a stale or unreachable feed fails closed, never values stale.
+oracle:
+  provider: koreoracle
+  role: valuation-and-provenance
+  endpointRef: MCP_KOREORACLE_URL
+  transports: [mcp, https, servicebus]
+  valuation:
+    source: koreoracle
+    cadenceSeconds: 60
+    stalenessThresholdSeconds: 300
+    failClosedOnStale: true
+  provenance:
+    emitTo: [servicebus, koreoracle]
+    correlationIdRequired: true
+    evidenceBackedOnly: true

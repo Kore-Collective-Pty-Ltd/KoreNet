@@ -56,7 +56,7 @@ FINANCIAL_TABLES = {
 
 _WRITE_RE = re.compile(
     r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+"
-    r'["\']?(?:public\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
+    r'["\']?(?:[A-Za-z_][A-Za-z0-9_]*\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
     re.IGNORECASE,
 )
 
@@ -67,6 +67,9 @@ EXCLUDED_PARTS = {
     ".git",
     ".venv",
     ".tmp",
+    ".acr",
+    "korenet-fresh",
+    "build-stage-edge",
     "node_modules",
     "migrations",
     "migrations-sql",
@@ -81,7 +84,13 @@ LATCH_CALLS = {"require_autonomy", "read_latch", "assert_may_act"}
 
 
 def _is_excluded_dir(name: str) -> bool:
-    return name in EXCLUDED_PARTS or name.startswith(".tmp-") or name.startswith("_")
+    return (
+        name in EXCLUDED_PARTS
+        or name.startswith(".tmp-")
+        or name.startswith(".wt-")
+        or name.startswith(".buildctx")
+        or name.startswith("_")
+    )
 
 
 def _python_files(root: Path):

@@ -10,6 +10,7 @@ using Microsoft.Extensions.Logging;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.Persistence;
+using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 
 namespace Common.Fabric.ALIE.Services;
@@ -24,7 +25,7 @@ public sealed class AlieAuditService : IAlieAuditService
     private static readonly JsonSerializerOptions StateJsonOptions = new(JsonSerializerDefaults.Web);
 
     private readonly ILogger<AlieAuditService> _logger;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
     private readonly List<AuditTrailEntry> _entries = new();
     private readonly SemaphoreSlim _gate = new(1, 1);
     private string _lastHash = string.Empty;
@@ -33,7 +34,7 @@ public sealed class AlieAuditService : IAlieAuditService
     public AlieAuditService(ILogger<AlieAuditService> logger, IConfiguration configuration)
     {
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     public async Task<AuditTrailEntry> RecordAsync(
@@ -146,7 +147,7 @@ public sealed class AlieDecisionService : IAlieDecisionService
 
     private readonly IAlieAuditService _audit;
     private readonly IAlieEventService _events;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
     private readonly ConcurrentDictionary<string, Decision> _decisions = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
     private bool _loaded;
@@ -155,7 +156,7 @@ public sealed class AlieDecisionService : IAlieDecisionService
     {
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _events = events ?? throw new ArgumentNullException(nameof(events));
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     public async Task<Decision> RecordDecisionAsync(Decision decision, CancellationToken ct = default)

@@ -147,9 +147,9 @@ global:
   database:
     # Connection strings are sourced from Azure Key Vault (koreconfigsa) at runtime via the
     # secrets-store CSI provider; keep these EMPTY in git (matches base values.yaml convention).
-    # koreconfigsa: Fabric-ConnectionString / Postgres-ConnectionString / LedgerFinality-ConnectionString
+    # koreconfigsa: Fabric-ConnectionString / Sql-ConnectionString / LedgerFinality-ConnectionString
     connectionString: ""
-    postgresConnectionString: ""
+    sqlConnectionString: ""
     ledgerFinalityConnectionString: ""
   messageBus:
     # SharedAccessKey sourced from Azure Key Vault: koreconfigsa/ServiceBus-ConnectionString
@@ -180,9 +180,9 @@ ingress:
 bitcoin-node:
   enabled: true
   image:
-    repository: korenetsacr.azurecr.io/korebtc-node
-    tag: ""
-    digest: "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+    repository: bitcoin/bitcoin
+    tag: "27.0"
+    digest: ""
   persistence:
     enabled: true
     size: "16Ti"
@@ -213,7 +213,7 @@ globalmeshDashboard:
     tag: "77.7.7"
     pullPolicy: Always
   ingress:
-    enabled: true
+    enabled: false
     className: nginx
     hosts:
       - host: "globalmesh.korenet.cloud"
@@ -360,9 +360,20 @@ treasury:
   metrics:
     enabled: false
 
-# kbtcnode disabled: required secrets (kbtcnode-federation, kbtcnode-rpc-credentials, korenetsacr-secret) not yet provisioned
+# kbtcnode: watcher-only mode — the KoreBTC node runs as the standalone
+# `korebtc-node` helm release in namespace korebtc. This renders the finality
+# watcher + fork-spec against the live node and its existing secrets.
 kbtcnode:
-  enabled: false
+  enabled: true
+  node:
+    enabled: false
+  namespaceOverride: "korebtc"
+  rpcCredentialsSecret: "korebtc-rpc-auth"
+  rpcUserKey: "user"
+  rpcPasswordKey: "password"
+  watcher:
+    enabled: true
+    rpcHost: "korebtc-node-korebtc-node"
 
 
 korechain-besu:
@@ -409,3 +420,239 @@ koretradex:
 microsoftfabric-integration:
   serviceAccount:
     workloadIdentityClientId: 153559a8-cfd1-4b80-b370-44b03a2ba721
+
+# deployment.yaml dereferences .Values.azureIdentity.secretsName directly, so the
+# block must exist; values below match the template's own `default` fallbacks and
+# the shared korenet-secrets identity contract used across the namespace.
+koreone-card-issuance:
+  azureIdentity:
+    secretsName: korenet-secrets
+    clientIdKey: azure-client-id
+
+# === OMEGAFINAL REGIONAL SCOPE (2026-10-06): payment lifecycle + assurance + mandated portals ===
+acquisition-bond:
+  enabled: false
+afri-commodity-nexus:
+  enabled: false
+afri-token:
+  enabled: false
+africa-dashboard:
+  enabled: false
+alie:
+  enabled: false
+azureaifoundry:
+  enabled: false
+benjii-allocation:
+  enabled: false
+benjii-commandcenter:
+  enabled: false
+benjii-dashboard:
+  enabled: false
+benjii-frontend:
+  enabled: false
+binance:
+  enabled: false
+bitcoin-service:
+  enabled: false
+bitcoinservice:
+  enabled: false
+bonds:
+  enabled: false
+bridge-bsc-polygon:
+  enabled: false
+bridge-deployment:
+  enabled: false
+bridge-eth-btc:
+  enabled: false
+bridge-tron-eth:
+  enabled: false
+bullion-backed-carbon:
+  enabled: false
+carbon-credits:
+  enabled: false
+cardcorrespondence:
+  enabled: false
+cardportal:
+  enabled: false
+cardprocessor:
+  enabled: false
+cardtokenvault:
+  enabled: false
+certifications:
+  enabled: false
+chain-deployment:
+  enabled: false
+command-dashboard:
+  enabled: false
+community-projects-tax:
+  enabled: false
+deploy-job:
+  enabled: false
+dex-dashboard:
+  enabled: false
+dex2:
+  enabled: false
+diamond-certification:
+  enabled: false
+digitalbridge:
+  enabled: false
+emirates-islamic-bank-module:
+  enabled: false
+energy-credits:
+  enabled: false
+ethereum-node:
+  enabled: false
+exchange-dashboard:
+  enabled: false
+extensions:
+  enabled: false
+flashloan-service:
+  enabled: false
+flashmint:
+  enabled: false
+fleet-persona-modules:
+  enabled: false
+form-43-101:
+  enabled: false
+frontliners:
+  enabled: false
+fux-token:
+  enabled: false
+gfv-tokens:
+  enabled: false
+globalmesh-dashboard:
+  enabled: false
+globalpassport:
+  enabled: false
+gold-tourism:
+  enabled: false
+governance-dashboard:
+  enabled: false
+grafana-dashboard:
+  enabled: false
+grandmaster:
+  enabled: false
+green-bonds:
+  enabled: false
+gssc:
+  enabled: false
+help-token:
+  enabled: false
+ifich:
+  enabled: false
+inspectorgadget:
+  enabled: false
+iot-rfid-tracking:
+  enabled: false
+itt:
+  enabled: false
+itt-dashboard:
+  enabled: false
+jurist:
+  enabled: false
+kcsa:
+  enabled: false
+kesf:
+  enabled: false
+kip:
+  enabled: false
+kma:
+  enabled: false
+kore-aegis:
+  enabled: false
+kore-diplomat:
+  enabled: false
+kore-praetor:
+  enabled: false
+kore-veritas:
+  enabled: false
+korebtc-node:
+  enabled: false
+korecard:
+  enabled: false
+korecardgateway:
+  enabled: false
+korecardorchestrator:
+  enabled: false
+korecrm:
+  enabled: false
+koredex:
+  enabled: false
+koreexchange:
+  enabled: false
+korefleet:
+  enabled: false
+korepaymentmirror:
+  enabled: false
+korevirtualcardmanager:
+  enabled: false
+kraken:
+  enabled: false
+morrison:
+  enabled: false
+network-token-service:
+  enabled: false
+nft:
+  enabled: false
+nomfc-community:
+  enabled: false
+nvidiaaifoundry-integration:
+  enabled: false
+okx:
+  enabled: false
+onofframp:
+  enabled: false
+payblockx:
+  enabled: false
+paylocksx:
+  enabled: false
+paylockx-monitor:
+  enabled: false
+paystack:
+  enabled: false
+physical-storage-network:
+  enabled: false
+rememberme:
+  enabled: false
+revolut:
+  enabled: false
+rrr:
+  enabled: false
+sahara:
+  enabled: false
+skr-issuance:
+  enabled: false
+smartcity:
+  enabled: false
+spot-commodity-exchange:
+  enabled: false
+stablecoin:
+  enabled: false
+stripe-webhook-injector:
+  enabled: false
+stripehook:
+  enabled: false
+sustainable-gold:
+  enabled: false
+toggle-management:
+  enabled: false
+token-launch:
+  enabled: false
+tokenization:
+  enabled: false
+ual:
+  enabled: false
+ucc:
+  enabled: false
+ufg:
+  enabled: false
+usa:
+  enabled: false
+vale:
+  enabled: false
+wise:
+  enabled: false
+alchemy-node:
+  enabled: false
+ethereum-beacon:
+  enabled: false

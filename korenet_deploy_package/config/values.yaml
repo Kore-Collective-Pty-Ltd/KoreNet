@@ -14,9 +14,9 @@ global:
 
   storageClass: ""
 
-  
 
-  
+
+
 
   domains:
 
@@ -134,15 +134,15 @@ global:
 
     stripe: "stripe.korenet.cloud"
 
-    
+
 
 
 
   database:
 
-    host: "korenetprog.postgres.database.azure.com"
+    host: "korenet-sql-san-prod.database.windows.net"
 
-    port: 5432
+    port: 1433
 
     name: "korenet"
 
@@ -154,7 +154,7 @@ global:
 
     hmacKey: ""
 
-    
+
 
   messageBus:
 
@@ -166,7 +166,7 @@ global:
 
     namespace: "korenet-servicebus"
 
-    
+
 
   redis:
 
@@ -174,7 +174,7 @@ global:
 
     port: 6380
 
-    
+
 
   security:
 
@@ -182,7 +182,7 @@ global:
 
     encryptionKey: ""  # Set via environment variable ENCRYPTION_KEY
 
-    
+
 
   azure:
 
@@ -192,7 +192,7 @@ global:
 
     managedIdentityClientId: ""
 
-  
+
 
   paylockx:
 
@@ -1177,9 +1177,9 @@ postgresql:
 
   external:
 
-    host: "korenetprog.postgres.database.azure.com"
+    host: "korenet-sql-san-prod.database.windows.net"
 
-    port: 5432
+    port: 1433
 
     database: "korenet"
 
@@ -2473,4 +2473,3 @@ stripe-webhook:
     - name: SETTLEMENT_RELAY_URL
 
       value: "http://korenet-api:80/api/settlement/relay"
-

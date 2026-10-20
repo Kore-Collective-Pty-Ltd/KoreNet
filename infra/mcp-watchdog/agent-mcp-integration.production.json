@@ -252,16 +252,28 @@
       "healthEndpoint": "https://mcp-foundry-toolkit.korenet.cloud/health",
       "applyToAgents": "all"
     },
-    "postgres-mcp": {
+    "sql-mcp": {
       "type": "http",
-      "url": "https://mcp-postgres.korenet.cloud/mcp",
+      "url": "https://mcp-sql.korenet.cloud/mcp",
       "tools": [
-        "postgres.query",
-        "postgres.listSchemas",
-        "postgres.listTables",
-        "postgres.describeTable"
+        "sql.query",
+        "sql.listSchemas",
+        "sql.listTables",
+        "sql.describeTable"
       ],
-      "healthEndpoint": "https://mcp-postgres.korenet.cloud/health",
+      "healthEndpoint": "https://mcp-sql.korenet.cloud/health",
+      "applyToAgents": "all"
+    },
+    "sql-mcp": {
+      "type": "http",
+      "url": "https://mcp-sql.korenet.cloud/mcp",
+      "tools": [
+        "sql.query",
+        "sql.listSchemas",
+        "sql.listTables",
+        "sql.describeTable"
+      ],
+      "healthEndpoint": "https://mcp-sql.korenet.cloud/health",
       "applyToAgents": "all"
     },
     "devin-mcp": {

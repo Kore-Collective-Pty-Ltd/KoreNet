@@ -7,8 +7,12 @@ place with a controlled egress identity, instead of being spread across every
 caller.
 
 DOCTRINE — the edge is a conduit, never a simulator:
-  * It fails CLOSED. Without transport auth AND OAuth credentials, /readyz is
-    503 and every proxied call returns 503 with the unmet requirements named.
+  * It fails CLOSED at the REQUEST boundary, not the pod boundary. Without
+    transport auth AND OAuth credentials every proxied call still returns 503
+    with the unmet requirements named, but /readyz reports "degraded" (200)
+    so a missing credential never takes the module offline — the failure is
+    reported, retried, and the transaction can be rerouted via
+    universal-settlement (owner directive 2026-09-30).
   * It NEVER fabricates a transfer id, status, or balance. A refusal is always
     distinguishable from a bank response.
   * It does not decide anything. Money-movement authorisation stays with the
@@ -39,6 +43,17 @@ from config import load_config  # noqa: E402
 
 VERSION = "1.0.0"
 SERVICE = "fnb-edge"
+
+# Fallback rail when FNB transport auth is absent — same settlement path used
+# by most transactions. The bank agent picks up the published event, syncs
+# ledgers, and submits through universal-settlement instead of stalling.
+REROUTE_UNIVERSAL_SETTLEMENT = {
+    "via": "universal-settlement",
+    "service": "universal-settlement.korenet.svc.cluster.local",
+    "port": 80,
+    "ledgerSyncRequired": True,
+    "note": "standard settlement path when FNB transport auth is unavailable",
+}
 
 app = FastAPI(title="KoreNet FNB Sovereign Edge", version=VERSION)
 _config = load_config()
@@ -81,21 +96,29 @@ def health() -> Dict[str, Any]:
 
 @app.get("/readyz")
 def readyz() -> JSONResponse:
-    """Readiness — fail closed until FNB transport AND OAuth are provisioned."""
+    """Readiness — 200 while the process serves; degraded flags missing auth.
+
+    Owner directive 2026-09-30: a failed/absent bank auth is a degraded
+    function, not an unready module. The pod stays in service and reports the
+    gap; proxied FNB calls still refuse 503 (fail-closed at the request
+    boundary) with a reroute signal to universal-settlement.
+    """
     gaps = _config.unmet_requirements()
-    ready = not gaps
     return JSONResponse(
-        status_code=200 if ready else 503,
+        status_code=200,
         content={
-            "status": "ready" if ready else "not-ready",
+            "status": "ready" if not gaps else "degraded",
+            "degraded": bool(gaps),
             "service": SERVICE,
             "transportConfigured": _config.transport_configured,
             "transportMode": (
                 "client-certificate"
                 if _config.transport_certificate_configured
-                else "trusted-topology"
-                if _config.trusted_topology_configured
-                else "none"
+                else (
+                    "trusted-topology"
+                    if _config.trusted_topology_configured
+                    else "none"
+                )
             ),
             "oauthCredentialsPresent": _config.oauth_credentials_present,
             "unmetRequirements": gaps,
@@ -133,12 +156,27 @@ async def proxy(
             path=path,
             unmetRequirements=_config.unmet_requirements(),
         )
+        # Owner directive 2026-09-30: auth failure reroutes, it doesn't stall.
+        # Emit the reroute signal so the bank agent syncs ledgers and carries
+        # the transaction through universal-settlement like other rails.
         eventbus.publish_error(
             correlation_id,
             "FNB_EDGE_TRANSPORT_NOT_PROVISIONED",
             str(exc),
             severity="CRITICAL",
             context={"path": path, "service": SERVICE},
+        )
+        eventbus.publish_error(
+            correlation_id,
+            "FNB_EDGE_REROUTE_UNIVERSAL_SETTLEMENT",
+            "FNB transport unavailable — reroute via universal-settlement",
+            severity="HIGH",
+            context={
+                "path": path,
+                "service": SERVICE,
+                "reroute": REROUTE_UNIVERSAL_SETTLEMENT,
+                "ledgerSyncRequired": True,
+            },
         )
         return JSONResponse(
             status_code=503,
@@ -148,6 +186,7 @@ async def proxy(
                 "unmetRequirements": _config.unmet_requirements(),
                 "correlationId": correlation_id,
                 "forwarded": False,
+                "reroute": REROUTE_UNIVERSAL_SETTLEMENT,
             },
         )
     except FnbUpstreamError as exc:

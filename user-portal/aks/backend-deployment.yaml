@@ -48,13 +48,13 @@ spec:
                   key: JWT_SECRET
             - name: M365_CLIENT_ID
               valueFrom:
-                secretKeyRef:
-                  name: dragon-crown-secrets
+                configMapKeyRef:
+                  name: dragon-crown-config
                   key: M365_CLIENT_ID
             - name: M365_SUPERADMINS
               valueFrom:
-                secretKeyRef:
-                  name: dragon-crown-secrets
+                configMapKeyRef:
+                  name: dragon-crown-config
                   key: M365_SUPERADMINS
           readinessProbe:
             httpGet:
@@ -75,8 +75,21 @@ spec:
             limits:
               cpu: 500m
               memory: 512Mi
+          volumeMounts:
+            - name: kv-secrets
+              mountPath: /mnt/secrets-store
+              readOnly: true
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
+      # Mounting the SecretProviderClass syncs dragon-crown-jwt-secret from
+      # koreconfigsa into the dragon-crown-secrets k8s Secret consumed above.
+      volumes:
+        - name: kv-secrets
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: dragon-crown-secrets-spc

@@ -1,0 +1,46 @@
+[
+  {
+    "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+    "chainId": "1",
+    "status": "exact_match",
+    "verificationId": "ee0c435e-6462-47c5-a7c9-66d3d4281170",
+    "contract": {
+      "match": "exact_match",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "chainId": "1",
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "verifiedAt": "2026-10-10T18:20:48Z",
+      "matchId": "55888589"
+    }
+  },
+  {
+    "address": "0x7c32038230BD38Bcc075498b21542D30CeE9775D",
+    "chainId": "1",
+    "status": "exact_match",
+    "verificationId": "780d71ba-81f1-4177-a418-d8d9eb21d65c",
+    "contract": {
+      "match": "exact_match",
+      "creationMatch": "exact_match",
+      "runtimeMatch": "exact_match",
+      "chainId": "1",
+      "address": "0x7c32038230BD38Bcc075498b21542D30CeE9775D",
+      "verifiedAt": "2026-10-10T18:20:54Z",
+      "matchId": "55888590"
+    }
+  },
+  {
+    "address": "0x838ed514cb404E5e08F130BFDb5498a31916d770",
+    "chainId": "7777",
+    "status": "SUBMIT_FAILED",
+    "http": 400,
+    "detail": "{\"customCode\":\"unsupported_chain\",\"message\":\"Chain 7777 not found\",\"errorId\":\"f0920cd1-3eb7-4f5f-b9f9-5e1ebcfa37c5\"}"
+  },
+  {
+    "address": "0xDDCF75BCC161e134f1f59d0dd578bf68b67d24aF",
+    "chainId": "7777",
+    "status": "SUBMIT_FAILED",
+    "http": 400,
+    "detail": "{\"customCode\":\"unsupported_chain\",\"message\":\"Chain 7777 not found\",\"errorId\":\"428382d8-b406-43f6-97d0-f4cbdd340c59\"}"
+  }
+]

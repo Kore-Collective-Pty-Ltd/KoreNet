@@ -59,7 +59,7 @@ namespace RailSync.Module.Entities
         /// <summary>Currency code (ISO 4217)</summary>
         [Required]
         [Column("currency")]
-        [MaxLength(3)]
+        [MaxLength(10)]
         public string Currency { get; set; } = string.Empty;
 
         /// <summary>Payer identifier (account, BIC, etc.)</summary>
@@ -157,7 +157,8 @@ namespace RailSync.Module.Entities
 
         /// <summary>SWIFT UETR (Unique End-to-End Transaction Reference)</summary>
         [Column("uetr")]
-        public Guid? Uetr { get; set; }
+        [MaxLength(36)]
+        public string? Uetr { get; set; }
 
         /// <summary>Transaction Reference Number</summary>
         [Column("trn")]
@@ -226,7 +227,7 @@ namespace RailSync.Module.Entities
         public Guid? CorrelationId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Last update timestamp</summary>

@@ -1,0 +1,1034 @@
+{
+  "generated": "2026-10-06T20:45:33.230425+00:00",
+  "itemCount": 59,
+  "note": "Write access tiered via mcp-hub.json: WriteGated -> fabric-proxy + PNR preflight.",
+  "items": [
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-52A6768FB579",
+      "Name": "benjii-controlplane",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://benjii-controlplane.default.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://benjii-controlplane.default.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-2A23BA69FE0B",
+      "Name": "mcp-control-plane",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-control-plane.korenet.cloud",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "https://mcp-control-plane.korenet.cloud"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-71CBF4E85959",
+      "Name": "korenet-platform",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://korenet-platform.korenet-copilot.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://korenet-platform.korenet-copilot.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-DFBD4A6372CF",
+      "Name": "apex-elite",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://apex.korenet.cloud",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "https://apex.korenet.cloud"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-907F6B3BD089",
+      "Name": "pnr",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://koreops-pnr.korenet.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://koreops-pnr.korenet.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-9CDB5B1FB15C",
+      "Name": "sentinel",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://mcp-sentinel.korenet-copilot.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-CE1F2087631F",
+      "Name": "koreoracle",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://koreoracle.korenet.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://koreoracle.korenet.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-BE93F16C51D3",
+      "Name": "korenet",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-korenet.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-korenet.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-DA4AB74C545A",
+      "Name": "eventbus",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-eventbus.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-eventbus.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-60F9F375D1D1",
+      "Name": "graph",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-graph.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-graph.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-4A84463C893D",
+      "Name": "runbook",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-runbook-executor.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-runbook-executor.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-86E8CBC09168",
+      "Name": "payments",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-payments.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-payments.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-BBA464D40BDD",
+      "Name": "bank",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-bank.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-bank.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-C9CE71820037",
+      "Name": "settlement",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-settlement.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-settlement.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-F70C1F177EF1",
+      "Name": "ull",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-ull.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-ull.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-F7ABD193BBAE",
+      "Name": "koreoracle-mcp",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-koreoracle.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-koreoracle.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-326E2B8B4858",
+      "Name": "atomic-settlement",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-atomic-settlement.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-atomic-settlement.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-C5D950718D82",
+      "Name": "escrow-smart-contracts",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-escrow-smart-contracts.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-16E621E8848E",
+      "Name": "control-plane",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-control-plane.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-control-plane.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-EBEF92D8A0ED",
+      "Name": "github",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-github.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-github.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-558A59405A84",
+      "Name": "fabric-proxy",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-fabric-proxy.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-fabric-proxy.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-1AEC04F50CEF",
+      "Name": "postgres",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-sql.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "RETIRED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-sql.korenet.cloud/mcp",
+      "RetiredReason": "PostgreSQL MCP retired \u2014 Azure SQL (KoreNetProd) is authoritative; mcp-postgres scaled to 0"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-9B60FFA3A8C7",
+      "Name": "sql",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-sql.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-sql.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-858D70DE4665",
+      "Name": "devin",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-devin.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-devin.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-974C60A5C5B2",
+      "Name": "logicapps",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-logicapps.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-logicapps.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-C6D3693E1ED0",
+      "Name": "verification",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-verification.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-verification.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-03CF0487F65A",
+      "Name": "skills",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-skills.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-skills.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-EE946577DEA1",
+      "Name": "testing",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "https://mcp-testing.korenet.cloud/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mcp",
+      "Endpoint": "https://mcp-testing.korenet.cloud/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-9DEEB77A1EBF",
+      "Name": "fleet-topology",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://127.0.0.1",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mesh",
+      "Endpoint": "http://127.0.0.1"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-6ACE91096EFF",
+      "Name": "vectormesh",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://benjii-prime.default.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Memory",
+      "Endpoint": "http://benjii-prime.default.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-E52201F71447",
+      "Name": "eternal-gateway",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://eternal-gateway.korenet.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://eternal-gateway.korenet.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-F85FAB6BCCD9",
+      "Name": "fastpass",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://fastpass.korenet.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://fastpass.korenet.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-AC268E1D1B25",
+      "Name": "swiftnet",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://swift-gateway.default.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://swift-gateway.default.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-6884F52AFFD0",
+      "Name": "koreops",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://korenet-akskoreneet-koreops.korenet.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-24FCFF723E0B",
+      "Name": "gbcc",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://gbcc.default.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://gbcc.default.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-6D1E2A661D1C",
+      "Name": "watchdog",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://korenet-watchdog.korenet.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://korenet-watchdog.korenet.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-9A13698A802B",
+      "Name": "kors",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://kors-golive.default.svc.cluster.local:8080",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://kors-golive.default.svc.cluster.local:8080"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-AFD54EB640AC",
+      "Name": "memory",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Memory",
+      "Endpoint": "http://mcp-memory.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-ED0D7ED112A3",
+      "Name": "presence",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mesh",
+      "Endpoint": "http://mcp-presence.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-65A3F496EC1A",
+      "Name": "knowledge-graph",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Memory",
+      "Endpoint": "http://mcp-knowledge-graph.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-3D374BDA4F90",
+      "Name": "intent",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-intent.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mesh",
+      "Endpoint": "http://mcp-intent.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-1CADD2A02330",
+      "Name": "coordinator",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-coordinator.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Mesh",
+      "Endpoint": "http://mcp-coordinator.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-4051550C0080",
+      "Name": "dream",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-dream.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "Memory",
+      "Endpoint": "http://mcp-dream.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-A76ABB657FDA",
+      "Name": "genesis",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-genesis.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "WriteGated"
+      ],
+      "WriteTier": "WriteGated",
+      "Kind": "ControlPlane",
+      "Endpoint": "http://mcp-genesis.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-D79E595E249E",
+      "Name": "economic-brain",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-economic-brain.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "http://mcp-economic-brain.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-B9A0F65E336F",
+      "Name": "simulation",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://mcp-simulation.korenet-copilot.svc.cluster.local:8080/mcp",
+      "Version": "0.0.0",
+      "Status": "DEPLOYED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "Mcp",
+      "Endpoint": "http://mcp-simulation.korenet-copilot.svc.cluster.local:8080/mcp"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-F12592FF0FC4",
+      "Name": "kore-library",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "http://kore-library.default.svc.cluster.local",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "mcp-hub",
+        "Read"
+      ],
+      "WriteTier": "Read",
+      "Kind": "LibraryControlPlane",
+      "Endpoint": "http://kore-library.default.svc.cluster.local"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "memory-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "genesis-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "economic-brain-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "dream-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "coordinator-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "knowledge-graph-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "presence-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "intent-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "sovereign-signing-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-545EA5384610",
+      "Name": "simulation-mcp-local",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "node",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-227028575BBF",
+      "Name": "kubernetes",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "C:\\Program Files\\nodejs\\npx.cmd",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    },
+    {
+      "LibraryItemId": "LIB-MCP_SERVER-D548C5B83FA6",
+      "Name": "io.github.github/github-mcp-server",
+      "Type": "MCP_SERVER",
+      "Repository": "KoreNetFinal/KoreNet",
+      "Path": "docker",
+      "Version": "0.0.0",
+      "Status": "REGISTERED",
+      "CertificationStatus": "UNCERTIFIED",
+      "LastValidated": "2026-10-06T20:45:33.230425+00:00",
+      "Tags": [
+        "vscode-mcp"
+      ],
+      "Kind": "stdio"
+    }
+  ]
+}

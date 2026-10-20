@@ -8,8 +8,11 @@ The .NET ``KoreNetToolsController`` exposes this contract, but the deployed
 routes -- so every MCP read returned ``404 {"detail":"Not Found"}``.
 
 This router restores the contract against the real ``settlement_transactions``
-schema (columns: ``status, amount, currency, corridor, uetr, posted_at,
-settled_at, reconciled_at, created_at``). It is intentionally anonymous -- the
+schema (columns: ``status, amount, currency, bank_swift, uetr, posted_at,
+settled_at, reconciled_at, created_at``). The MCP contract groups by
+``corridor``; the table has no such column, so ``bank_swift`` (the
+counterparty/correspondent route) is surfaced as ``corridor``. It is
+intentionally anonymous -- the
 ingress mTLS client certificate is the security boundary, mirroring
 ``fleet_heartbeat_router`` -- and read-only. Every failure is reported with a
 correlationId; a missing table degrades to an empty result rather than a hard
@@ -48,79 +51,56 @@ _EXCEPTION_STATES = (
 )
 
 
-def _settlement_db_dsn() -> Optional[dict[str, Any]]:
-    """Resolve asyncpg connect kwargs for the settlement DB (korenet_fabric).
+def _settlement_db_conninfo() -> Optional[tuple[str, str]]:
+    """Resolve (raw_connstr, database) for the settlement DB (korenet_fabric).
 
-    Accepts either a libpq/asyncpg URI or an ADO-style ``Key=Value;`` string
-    from the usual KoreNet environment variables. Never returns hardcoded
-    credentials. The database is forced to ``korenet_fabric`` (where
-    ``settlement_transactions`` lives) unless the connection string already
-    specifies one.
+    Uses the canonical SQL env precedence (KORENET_SQL_CONNECTION_STRING ->
+    SQL_CONNECTION_STRING -> ConnectionStrings__* -> SQL_SERVER+SQL_DATABASE).
+    Never returns hardcoded credentials. The database is forced to
+    ``korenet_fabric`` (where ``settlement_transactions`` lives) via the
+    pyodbc connect call's ``database`` override.
     """
-    raw = ""
-    for key in (
-        "KORENET_PG_CONNECTION_STRING",
-        "POSTGRES_CONNECTION_STRING",
-        "ConnectionStrings__PostgresConnection",
-        "AZURE_POSTGRESQL_CONNECTION_STRING",
-        "DATABASE_CONNECTION_STRING",
-        "DATABASE_URL",
-    ):
-        val = os.environ.get(key, "").strip()
-        if val:
-            raw = val
-            break
+    from korenet_infrastructure.persistence.sync_ledger_schema import (
+        resolve_sql_connection_string,
+    )
+
+    raw = resolve_sql_connection_string()
     if not raw:
         return None
-
     fabric_db = os.environ.get("KORENET_DB_FABRIC", "korenet_fabric")
-
-    if raw.startswith("postgresql://") or raw.startswith("postgres://"):
-        return {"dsn": raw}
-
-    # ADO-style "Host=...;Database=...;Username=...;Password=...;" string.
-    params: dict[str, str] = {}
-    for pair in raw.split(";"):
-        pair = pair.strip()
-        if not pair or "=" not in pair:
-            continue
-        k, _, v = pair.partition("=")
-        params[k.strip().lower()] = v.strip()
-
-    host = params.get("host") or params.get("server")
-    if not host:
-        # Unknown format -- hand the raw string to asyncpg as a DSN and let it
-        # decide; forcing kwargs would risk dropping credentials.
-        return {"dsn": raw}
-
-    kwargs: dict[str, Any] = {
-        "host": host,
-        "port": int(params.get("port", "5432")),
-        "user": params.get("user id") or params.get("username") or params.get("user"),
-        "password": params.get("password"),
-        "database": params.get("database") or params.get("initial catalog") or fabric_db,
-    }
-    ssl_mode = (params.get("ssl mode") or params.get("sslmode") or "require").lower()
-    if ssl_mode not in ("disable", "allow", "prefer"):
-        kwargs["ssl"] = True
-    return kwargs
+    return raw, fabric_db
 
 
-async def _connect() -> Any:
-    import asyncpg  # imported lazily so the router loads even if asyncpg is absent
+def _connect() -> Any:
+    """Open a pyodbc connection to the settlement DB (fail-closed)."""
+    from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
 
-    cfg = _settlement_db_dsn()
-    if cfg is None:
+    info = _settlement_db_conninfo()
+    if info is None:
         raise RuntimeError("Settlement DB connection string not configured")
-    if "dsn" in cfg:
-        return await asyncpg.connect(cfg["dsn"], timeout=10)
-    return await asyncpg.connect(timeout=10, **cfg)
+    raw, fabric_db = info
+    return pyodbc_connect(raw, database=fabric_db)
+
+
+def _run_query(sql: str, params: tuple[Any, ...]) -> list[dict[str, Any]]:
+    conn = _connect()
+    try:
+        cur = conn.cursor()
+        cur.execute(sql, *params)
+        cols = [c[0] for c in cur.description] if cur.description else []
+        return _rows_to_dicts([dict(zip(cols, r)) for r in cur.fetchall()])
+    finally:
+        conn.close()
 
 
 def _parse_window(window: Optional[str]) -> tuple[datetime, datetime]:
     now = datetime.now(timezone.utc)
     midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
     key = (window or "today").lower()
+    if key in ("all", "alltime", "all_time"):
+        return datetime(2000, 1, 1, tzinfo=timezone.utc), now
+    if key in ("24h", "day"):
+        return now - _days(1), now
     if key == "today":
         return midnight, now
     if key == "yesterday":
@@ -155,29 +135,30 @@ def _rows_to_dicts(rows: Any) -> list[dict[str, Any]]:
 
 
 def _correlation_id(request: Request) -> str:
-    return request.headers.get("X-Correlation-Id") or request.headers.get(
-        "x-correlation-id"
-    ) or str(uuid.uuid4())
+    return (
+        request.headers.get("X-Correlation-Id")
+        or request.headers.get("x-correlation-id")
+        or str(uuid.uuid4())
+    )
 
 
-async def _safe_query(sql: str, *args: Any) -> tuple[list[dict[str, Any]], Optional[str]]:
+async def _safe_query(
+    sql: str, *args: Any
+) -> tuple[list[dict[str, Any]], Optional[str]]:
     """Run a read-only query; return (rows, error). Missing table -> ([], None)."""
-    conn = None
+    import asyncio
+
     try:
-        conn = await _connect()
-        rows = await conn.fetch(sql, *args)
-        return _rows_to_dicts(rows), None
+        return await asyncio.to_thread(_run_query, sql, args), None
     except Exception as exc:  # noqa: BLE001 - report, never crash the MCP
-        msg = str(exc)
-        if "does not exist" in msg or "UndefinedTable" in type(exc).__name__:
+        # Only a genuinely missing table (SQL Server error 208 / ODBC SQLSTATE
+        # 42S02 "Invalid object name") degrades silently to an empty result;
+        # schema drift such as an undefined column is surfaced as an error
+        # rather than a misleading empty payload.
+        sqlstate = exc.args[0] if getattr(exc, "args", None) else None
+        if sqlstate == "42S02" or "Invalid object name" in str(exc):
             return [], None
-        return [], msg
-    finally:
-        if conn is not None:
-            try:
-                await conn.close()
-            except Exception:  # noqa: BLE001
-                pass
+        return [], str(exc)
 
 
 @korenet_tools_router.get("/settlement/totals")
@@ -189,16 +170,16 @@ async def get_settlement_totals(
     correlation_id = _correlation_id(request)
     frm, to = _parse_window(window)
     sql = """
-        SELECT corridor, currency, status,
+        SELECT bank_swift AS corridor, currency, status,
                SUM(amount) AS total_amount, COUNT(*) AS tx_count,
                MIN(created_at) AS window_open, MAX(created_at) AS window_close
         FROM settlement_transactions
-        WHERE created_at >= $1 AND created_at <= $2
-              AND ($3::text IS NULL OR corridor = $3)
-        GROUP BY corridor, currency, status
-        ORDER BY total_amount DESC NULLS LAST
+        WHERE created_at >= ? AND created_at <= ?
+              AND (? IS NULL OR bank_swift = ?)
+        GROUP BY bank_swift, currency, status
+        ORDER BY total_amount DESC
     """
-    totals, err = await _safe_query(sql, frm, to, corridor)
+    totals, err = await _safe_query(sql, frm, to, corridor, corridor)
     return {
         "correlationId": correlation_id,
         "window": window,
@@ -214,16 +195,16 @@ async def get_settlement_totals(
 @korenet_tools_router.get("/settlement/pending")
 async def get_pending_settlements(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
-    sql = """
-        SELECT id, corridor, amount, currency,
+    pending_in = ", ".join(f"'{s}'" for s in _PENDING_STATES)
+    sql = f"""
+        SELECT TOP 500 id, bank_swift AS corridor, amount, currency,
                settlement_reference AS reference, created_at,
-               EXTRACT(EPOCH FROM (NOW() - created_at)) / 3600 AS age_hours
+               DATEDIFF(SECOND, created_at, SYSUTCDATETIME()) / 3600.0 AS age_hours
         FROM settlement_transactions
-        WHERE lower(status) = ANY($1::text[])
+        WHERE LOWER(status) IN ({pending_in})
         ORDER BY created_at ASC
-        LIMIT 500
     """
-    rows, err = await _safe_query(sql, list(_PENDING_STATES))
+    rows, err = await _safe_query(sql)
 
     def _age(row: dict[str, Any]) -> float:
         try:
@@ -248,40 +229,49 @@ async def get_pending_settlements(request: Request) -> dict[str, Any]:
     }
 
 
+@korenet_tools_router.get("/settlement/reconciliation/summary")
 @korenet_tools_router.get("/settlement/reconciliation")
-async def get_reconciliation_summary(request: Request) -> dict[str, Any]:
+async def get_reconciliation_summary(
+    request: Request, window: str = Query("24h")
+) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
+    frm, to = _parse_window(window)
     sql = """
         SELECT CASE WHEN reconciled_at IS NOT NULL THEN 'reconciled'
                     ELSE 'unreconciled' END AS recon_status,
                currency, COUNT(*) AS count, SUM(amount) AS total_amount
         FROM settlement_transactions
-        WHERE created_at >= NOW() - INTERVAL '24 hours'
-        GROUP BY recon_status, currency
+        WHERE created_at >= ? AND created_at <= ?
+        GROUP BY CASE WHEN reconciled_at IS NOT NULL THEN 'reconciled'
+                      ELSE 'unreconciled' END, currency
         ORDER BY recon_status
     """
-    recon, err = await _safe_query(sql)
+    recon, err = await _safe_query(sql, frm, to)
     return {
         "correlationId": correlation_id,
-        "windowHours": 24,
+        "window": window,
+        "windowFrom": frm.isoformat(),
+        "windowTo": to.isoformat(),
         "recon": recon,
         "timestamp": datetime.now(timezone.utc).isoformat(),
         **({"error": err} if err else {}),
     }
 
 
+@korenet_tools_router.get("/settlement/exceptions/summary")
 @korenet_tools_router.get("/settlement/exceptions")
 async def get_exception_summary(request: Request) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
-    sql = """
+    exception_in = ", ".join(f"'{s}'" for s in _EXCEPTION_STATES)
+    sql = f"""
         SELECT status AS exception_type, COUNT(*) AS count,
                MIN(created_at) AS oldest_at, MAX(created_at) AS newest_at
         FROM settlement_transactions
-        WHERE lower(status) = ANY($1::text[])
+        WHERE LOWER(status) IN ({exception_in})
         GROUP BY status
         ORDER BY count DESC
     """
-    exceptions, err = await _safe_query(sql, list(_EXCEPTION_STATES))
+    exceptions, err = await _safe_query(sql)
     return {
         "correlationId": correlation_id,
         "openExceptions": exceptions,
@@ -290,25 +280,36 @@ async def get_exception_summary(request: Request) -> dict[str, Any]:
     }
 
 
+@korenet_tools_router.get("/settlement/sla/status")
 @korenet_tools_router.get("/settlement/sla")
-async def get_sla_status(request: Request) -> dict[str, Any]:
+async def get_sla_status(
+    request: Request, window: str = Query("24h")
+) -> dict[str, Any]:
     correlation_id = _correlation_id(request)
-    sql = """
-        SELECT corridor,
-               COUNT(*) FILTER (WHERE lower(status) = ANY($1::text[])) AS completed,
-               COUNT(*) FILTER (WHERE lower(status) = ANY($2::text[])) AS pending,
+    frm, to = _parse_window(window)
+    completed_in = ", ".join(f"'{s}'" for s in _COMPLETED_STATES)
+    pending_in = ", ".join(f"'{s}'" for s in _PENDING_STATES)
+    sql = f"""
+        SELECT bank_swift AS corridor,
+               SUM(CASE WHEN LOWER(status) IN ({completed_in})
+                        THEN 1 ELSE 0 END) AS completed,
+               SUM(CASE WHEN LOWER(status) IN ({pending_in})
+                        THEN 1 ELSE 0 END) AS pending,
                COUNT(*) AS total,
-               AVG(EXTRACT(EPOCH FROM (settled_at - created_at)) / 60)
-                   FILTER (WHERE settled_at IS NOT NULL) AS avg_settlement_mins
+               AVG(CASE WHEN settled_at IS NOT NULL
+                        THEN DATEDIFF(SECOND, created_at, settled_at) / 60.0
+                   END) AS avg_settlement_mins
         FROM settlement_transactions
-        WHERE created_at >= NOW() - INTERVAL '24 hours'
-        GROUP BY corridor
+        WHERE created_at >= ? AND created_at <= ?
+        GROUP BY bank_swift
         ORDER BY total DESC
     """
-    corridors, err = await _safe_query(sql, list(_COMPLETED_STATES), list(_PENDING_STATES))
+    corridors, err = await _safe_query(sql, frm, to)
     return {
         "correlationId": correlation_id,
-        "windowHours": 24,
+        "window": window,
+        "windowFrom": frm.isoformat(),
+        "windowTo": to.isoformat(),
         "slaTarget": "T+2 hours",
         "corridors": corridors,
         "timestamp": datetime.now(timezone.utc).isoformat(),

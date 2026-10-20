@@ -1,5 +1,5 @@
 using KoreNet.Payments.SA.Core.Enums;
-using KoreNet.Persistence.Postgres.Abstractions;
+using KoreNet.Persistence.SqlServer.Abstractions;
 
 namespace KoreNet.Payments.SA.Core.Events;
 

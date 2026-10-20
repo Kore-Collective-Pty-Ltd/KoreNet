@@ -71,19 +71,28 @@ def test_m0_m4_taxonomy_is_complete_and_requested_balances_are_excluded() -> Non
 
 def test_datasource_catalog_is_shared_by_trading_kcm1_and_kcm2() -> None:
     documents = [document for document in yaml.safe_load_all(TRADING.read_text()) if document]
-    config_map = next(
+    # The datasource catalog moved from a plaintext ConfigMap into the CSI
+    # SecretProviderClass (tier-one-trading-panel-urls); allowed hosts remain
+    # declared inline on the Deployment.
+    spc = next(
         document
         for document in documents
-        if document["kind"] == "ConfigMap"
-        and document["metadata"]["name"] == "tier-one-trading-upstreams"
+        if document["kind"] == "SecretProviderClass"
+        and document["metadata"]["name"] == "tier-one-trading-keyvault"
     )
-    assert config_map["metadata"]["name"] == "tier-one-trading-upstreams"
-    assert config_map["data"]["TIER_ONE_DATA_SOURCES_URL"].endswith(
-        "cardportal.korenet.svc.cluster.local"
-    )
-    assert "cardportal.korenet.svc.cluster.local" in config_map["data"][
-        "TIER_ONE_ALLOWED_UPSTREAM_HOSTS"
-    ]
+    secret_names = {
+        secret["secretName"]: secret for secret in spc["spec"]["secretObjects"]
+    }
+    panel = secret_names["tier-one-trading-panel-urls"]
+    object_keys = {item["objectName"]: item["key"] for item in panel["data"]}
+    assert object_keys["TIER-ONE-DATA-SOURCES-URL"] == "TIER_ONE_DATA_SOURCES_URL"
+
+    deployment = next(document for document in documents if document["kind"] == "Deployment")
+    env = {
+        item["name"]: item.get("value")
+        for item in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    assert "cardportal.korenet.svc.cluster.local" in env["TIER_ONE_ALLOWED_UPSTREAM_HOSTS"]
 
     nginx = KCM1_NGINX.read_text(encoding="utf-8")
     assert "location = /api/kcm2/data-sources" in nginx

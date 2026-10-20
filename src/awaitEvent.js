@@ -33,4 +33,3 @@ function awaitEvent(eventName, correlation, timeoutMs = 30000) {
 }
 
 module.exports = { awaitEvent };
-

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 Production card resync for MR C KOTZE Capitec card using auto approval mechanisms
 Bypasses signature requirements using AllowAnonymous endpoints and LICK authentication

@@ -13,6 +13,9 @@ from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 import asyncio
 
+PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
+ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
+
 if PRODUCTION_MODE and ALLOW_MOCKS:
     print("❌ FATAL: Cannot enable ALLOW_MOCKS in PRODUCTION_MODE")
     sys.exit(1)

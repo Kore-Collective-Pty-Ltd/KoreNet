@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Omega777 Global Mesh — Supreme Global Settlement Mesh
 
 The Omega777 Global Mesh coordinates sovereign settlement directives

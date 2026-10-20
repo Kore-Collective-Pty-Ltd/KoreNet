@@ -47,13 +47,18 @@ jobs:
     
     - name: Restore dependencies
       run: dotnet restore KoreNetMobileApp/KoreNetMobileApp.csproj
-    
+
+    - name: Unit tests
+      run: dotnet test KoreNetMobileApp.Tests/KoreNetMobileApp.Tests.csproj -c Release
+
     - name: Build APK - Release
+      shell: pwsh
       run: |
         dotnet publish KoreNetMobileApp/KoreNetMobileApp.csproj `
           -c Release `
           -f net10.0-android `
           -p:AndroidPackageFormat=apk `
+          -p:AppEnvironment=Production `
           -p:AndroidSdkDirectory=$env:ANDROID_HOME
     
     - name: Upload APK

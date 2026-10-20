@@ -1,0 +1,17 @@
+{
+  "name": "omega40",
+  "kind": "service-app",
+  "registerPath": "services/omega40",
+  "manifestPath": "deploy/omega40",
+  "hasK8s": true,
+  "manifestSha256": "5e5035daa69701f1254a628cf6becb12ed9a83ae7316a5d9c8bba8e90193e6c3",
+  "imageRef": [
+    "korenetsacr.azurecr.io/omega40-churn-intelligence:77.7.7",
+    "korenetsacr.azurecr.io/mcp-churn-intelligence-server:77.7.7",
+    "korenetsacr.azurecr.io/omega40-corridor-intelligence:77.7.7@sha256:31ee876a8c4d2d27b73637a4a679156816bee7bc26a746346f8d94d301c87716",
+    "korenetsacr.azurecr.io/mcp-corridor-intelligence-server:77.7.7@sha256:e76c4ef00f40211f42e007bfb21f28f933f2f56fe9e2327fc2b7cd27927b2b5f"
+  ],
+  "imageDigest": "sha256:31ee876a8c4d2d27b73637a4a679156816bee7bc26a746346f8d94d301c87716",
+  "verdict": "WAVE-READY",
+  "notes": "sha256 over 3 k8s manifests under deploy/omega40; covers 2 of 3 sub-services (cx-intelligence has no manifest); churn images unpinned tags and absent from acr_repos.txt; ACR-resolved corridor:77.7.7 matches pinned digest"
+}

@@ -1,87 +1,32 @@
-using System.Net.Http.Json;
+using KoreNetMobileApp.Services.Api;
 
 namespace KoreNetMobileApp.Services;
 
 public class EscrowService : IEscrowService
 {
     private readonly IKoreNetApiService _apiService;
-    private readonly HttpClient _httpClient;
-    private readonly string _baseUrl;
 
-    public EscrowService(IKoreNetApiService apiService, HttpClient httpClient)
+    public EscrowService(IKoreNetApiService apiService)
     {
         _apiService = apiService;
-        _httpClient = httpClient;
-        _baseUrl = Environment.GetEnvironmentVariable("KORENET_API_URL") ?? "https://api.korenet.cloud/api";
     }
 
-    public async Task<bool> CreateEscrowAsync(Guid transactionId, decimal amount, string currency)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/escrow/create", new
-            {
-                TransactionId = transactionId,
-                Amount = amount,
-                Currency = currency,
-                CreatedAt = DateTime.UtcNow
-            });
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public Task<ApiResult<object>> CreateEscrowAsync(Guid transactionId, decimal amount, string currency,
+        string idempotencyScope, CancellationToken cancellationToken = default) =>
+        _apiService.CreateEscrowAsync(transactionId, amount, currency, idempotencyScope, cancellationToken);
 
-    public async Task<bool> ReleaseEscrowAsync(Guid escrowId)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/escrow/{escrowId}/release", new
-            {
-                EscrowId = escrowId,
-                ReleasedAt = DateTime.UtcNow
-            });
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public Task<ApiResult<object>> ReleaseEscrowAsync(Guid escrowId, string idempotencyScope,
+        CancellationToken cancellationToken = default) =>
+        _apiService.ReleaseEscrowAsync(escrowId, idempotencyScope, cancellationToken);
 
-    public async Task<bool> RefundEscrowAsync(Guid escrowId)
-    {
-        try
-        {
-            var response = await _httpClient.PostAsJsonAsync($"{_baseUrl}/escrow/{escrowId}/refund", new
-            {
-                EscrowId = escrowId,
-                RefundedAt = DateTime.UtcNow
-            });
-            return response.IsSuccessStatusCode;
-        }
-        catch
-        {
-            return false;
-        }
-    }
+    public Task<ApiResult<object>> RefundEscrowAsync(Guid escrowId, string idempotencyScope,
+        CancellationToken cancellationToken = default) =>
+        _apiService.RefundEscrowAsync(escrowId, idempotencyScope, cancellationToken);
 
-    public async Task<string> GetEscrowStatusAsync(Guid escrowId)
+    /// <summary>Null = status unavailable; never guessed.</summary>
+    public async Task<string?> GetEscrowStatusAsync(Guid escrowId, CancellationToken cancellationToken = default)
     {
-        try
-        {
-            var response = await _httpClient.GetAsync($"{_baseUrl}/escrow/{escrowId}/status");
-            if (response.IsSuccessStatusCode)
-            {
-                return await response.Content.ReadAsStringAsync() ?? "Unknown";
-            }
-            return "Unknown";
-        }
-        catch
-        {
-            return "Unknown";
-        }
+        var result = await _apiService.GetEscrowStatusAsync(escrowId, cancellationToken);
+        return result.Success ? result.Data : null;
     }
 }

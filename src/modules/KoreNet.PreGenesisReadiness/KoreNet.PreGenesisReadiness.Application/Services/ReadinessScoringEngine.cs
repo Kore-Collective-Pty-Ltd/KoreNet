@@ -18,7 +18,7 @@ public sealed class ReadinessScoringEngine : IReadinessScoringEngine
     private static readonly ReadinessDomain[] CriticalDomains =
     {
         ReadinessDomain.SignatoryAuthority,
-        ReadinessDomain.PostgreSqlReadiness,
+        ReadinessDomain.AzureSqlReadiness,
         ReadinessDomain.TreasuryTopology,
         ReadinessDomain.VaultTopology,
         ReadinessDomain.CorridorReadiness,

@@ -203,7 +203,7 @@ class PASARailsCrossing:
     AML/KYC compliance, and SARB reporting.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, real_submitter=None) -> None:
         self.engine_id = f"PASA-{uuid.uuid4().hex[:8].upper()}"
         self.version = PASA_VERSION
         self.crossings: Dict[str, PASACrossing] = {}
@@ -213,6 +213,10 @@ class PASARailsCrossing:
         self.clearing_houses = list(CLEARING_HOUSES)
         self.requirements = list(PASA_REQUIREMENTS)
         self.initialized = False
+        # Real rail submission hook — injected by the API layer
+        # (KorePaymentInterceptor -> RailDispatcher). FAIL CLOSED: when no
+        # submitter is bound, crossings are recorded FAILED, never COMPLETED.
+        self._real_submitter = real_submitter
 
     def initialize(self) -> Dict:
         self.initialized = True
@@ -235,6 +239,7 @@ class PASARailsCrossing:
         receiver_account: str,
         amount: float,
         mandate_id: str = "",
+        receiver_branch: str = "",
     ) -> Dict:
         """Execute a PASA rail crossing with full requirement validation."""
         rail_info = None
@@ -275,12 +280,51 @@ class PASARailsCrossing:
             mandate_id=mandate_id,
             requirements_met=[req.split(":")[0] for req in self.requirements],
         )
+
+        if self._real_submitter is None:
+            # FAIL CLOSED — never fabricate a rail settlement.
+            crossing.status = "FAILED"
+            crossing.sarb_reported = False
+            crossing.seal_hash = hashlib.sha256(
+                f"{crossing.crossing_id}:{crossing.timestamp}:{amount}".encode()
+            ).hexdigest()
+            self.crossings[crossing.crossing_id] = crossing
+            return {
+                "status": "FAILED",
+                "reason": "Real rail pipeline not bound — crossing not submitted",
+                "crossing": crossing.to_dict(),
+            }
+
+        rail_result = self._real_submitter(
+            rail_code=r_code,
+            sender_bank=sender_bank,
+            sender_bic=sender_bic,
+            sender_account=sender_account,
+            receiver_bank=receiver_bank,
+            receiver_bic=receiver_bic,
+            receiver_account=receiver_account,
+            receiver_branch=receiver_branch,
+            amount=amount,
+            currency=crossing.currency,
+            reference=mandate_id or f"PASA-{r_code}",
+        )
+
+        crossing.status = rail_result.get("status", "FAILED")
+        if rail_result.get("uetr"):
+            crossing.uetr_compact = rail_result["uetr"].replace("-", "")
+            crossing.uetr_dashed = rail_result["uetr"]
+        crossing.sarb_reported = crossing.status == "FINAL_SETTLED"
         crossing.seal_hash = hashlib.sha256(
-            f"{crossing.crossing_id}:{crossing.timestamp}:{amount}".encode()
+            f"{rail_result.get('kore_id', crossing.crossing_id)}:"
+            f"{rail_result.get('uetr', crossing.uetr_dashed)}:{amount}".encode()
         ).hexdigest()
         self.crossings[crossing.crossing_id] = crossing
 
-        return {"status": "COMPLETED", "crossing": crossing.to_dict()}
+        return {
+            "status": crossing.status,
+            "crossing": crossing.to_dict(),
+            "rail": rail_result,
+        }
 
     def create_mandate(
         self,

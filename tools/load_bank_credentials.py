@@ -229,6 +229,29 @@ BANKS: Dict[str, BankSpec] = {
             CredentialSpec("CSOB_SK_ORIGINATOR_NAME", ("CSOB-SK-ORIGINATOR-NAME",)),
         ],
     ),
+    # EFG Bank (Luxembourg) — SWIFT/H2H. Reserved names only; no connection
+    # sheet has been issued by EFG and the beneficiary account is UNVERIFIED,
+    # so every secret here is expected MISSING until real onboarding.
+    "efg_lu": BankSpec(
+        key="efg_lu",
+        display="EFG Bank (Luxembourg) S.A. (EFGBLULL) - SWIFT/H2H",
+        connector_module="korenet_infrastructure.banking_rails.efg_lu_connector",
+        connector_class="EfgLuConnector",
+        credentials=[
+            CredentialSpec("EFG_LU_H2H_HOST", ("EFG-LU-H2H-HOST",)),
+            CredentialSpec("EFG_LU_H2H_PORT", ("EFG-LU-H2H-PORT",), required=False),
+            CredentialSpec("EFG_LU_H2H_USERNAME", ("EFG-LU-H2H-USERNAME",)),
+            CredentialSpec("EFG_LU_H2H_PASSWORD", ("EFG-LU-H2H-PASSWORD",)),
+            CredentialSpec(
+                "EFG_LU_H2H_HOST_KEY_SHA256", ("EFG-LU-H2H-HOST-KEY-SHA256",)
+            ),
+            CredentialSpec("EFG_LU_H2H_OUTBOUND_DIR", ("EFG-LU-H2H-OUTBOUND-DIR",)),
+            CredentialSpec("EFG_LU_H2H_INBOUND_DIR", ("EFG-LU-H2H-INBOUND-DIR",)),
+            CredentialSpec("EFG_LU_BENEFICIARY_IBAN", ("EFG-LU-BENEFICIARY-IBAN",)),
+            CredentialSpec("EFG_LU_BENEFICIARY_NAME", ("EFG-LU-BENEFICIARY-NAME",)),
+            CredentialSpec("EFG_LU_BIC", ("EFG-LU-BIC",), required=False),
+        ],
+    ),
     # Standard Bank inbound statement collection (SFTP). Distinct from the H2H
     # payment-rail aliases; collection is read-only with its own credentials.
     # No default host: every previously recorded SB host is NXDOMAIN, so the

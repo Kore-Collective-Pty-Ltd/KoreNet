@@ -149,16 +149,16 @@ class Settings:
         default_factory=lambda: _env("AZURE_OPENAI_AD_TOKEN")
     )
     # Azure chain: Foundry model-router picks the GPT tier per request, then
-    # gpt-6-astra, then gpt-5.5. All three are deployed on KoreHubServices.
+    # gpt-6.1-sol, gpt-6-astra, gpt-5.5. All are deployed on KoreHubServices.
     azure_chat_deployment: str = field(
         default_factory=lambda: _env("AZURE_OPENAI_DEPLOYMENT", "model-router")
     )
     azure_fallback_deployments: tuple[str, ...] = field(
         default_factory=lambda: tuple(
             d.strip()
-            for d in _env("CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-6-astra,gpt-5.5").split(
-                ","
-            )
+            for d in _env(
+                "CHAT_GATEWAY_AZURE_FALLBACKS", "gpt-6.1-sol,gpt-6-astra,gpt-5.5"
+            ).split(",")
             if d.strip()
         )
     )
