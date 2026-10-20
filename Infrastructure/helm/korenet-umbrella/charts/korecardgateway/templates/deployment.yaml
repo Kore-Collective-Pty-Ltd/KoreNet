@@ -55,12 +55,12 @@ spec:
           - name: JWT__SecretKey
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: jwt-secret }
-          - name: ConnectionStrings__PostgresConnection
+          - name: ConnectionStrings__KoreNetDb
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: postgres-connection-string }
-          - name: POSTGRES_CONNECTION_STRING
+              secretKeyRef: { name: korenet-secrets, key: sql-connection-string }
+          - name: KORENET_SQL_CONNECTION_STRING
             valueFrom:
-              secretKeyRef: { name: korenet-secrets, key: postgres-connection-string }
+              secretKeyRef: { name: korenet-secrets, key: sql-connection-string }
           - name: ConnectionStrings__FabricDb
             valueFrom:
               secretKeyRef: { name: korenet-secrets, key: database-connection-string }

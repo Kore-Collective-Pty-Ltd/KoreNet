@@ -7,7 +7,7 @@ namespace KoreNet.Data.Configuration
     /// <summary>
     /// Entity Framework configuration for EvidenceBundleEntity.
     /// </summary>
-    public class EvidenceBundleConfiguration(bool isSqlServer) : IEntityTypeConfiguration<EvidenceBundleEntity>
+    public class EvidenceBundleConfiguration() : IEntityTypeConfiguration<EvidenceBundleEntity>
     {
         public void Configure(EntityTypeBuilder<EvidenceBundleEntity> builder)
         {
@@ -16,7 +16,7 @@ namespace KoreNet.Data.Configuration
             builder.HasKey(e => e.Id);
 
             builder.Property(e => e.Id)
-                .HasDefaultValueSql((isSqlServer ? "NEWID()" : "gen_random_uuid()"));
+                .HasDefaultValueSql("NEWID()");
 
             builder.HasIndex(e => e.BundleId)
                 .IsUnique();
@@ -53,7 +53,7 @@ namespace KoreNet.Data.Configuration
                 .HasDefaultValue("ACTIVE");
 
             builder.Property(e => e.CreatedAt)
-                .HasDefaultValueSql(isSqlServer ? "SYSUTCDATETIME()" : "now()");
+                .HasDefaultValueSql("SYSUTCDATETIME()");
 
             builder.HasOne(e => e.GenesisAnchor)
                 .WithMany()

@@ -39,20 +39,13 @@ namespace PaymentFinality.Module
 
             services.AddDbContext<PaymentFinalityDbContext>(options =>
             {
-                options.UseKoreDb(dbConnectionString, configuration, npgsql: npgsqlOptions =>
+                options.UseKoreDb(dbConnectionString, configuration, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                }, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
+                    sqlOptions.CommandTimeout(60);
                 });
             });
 
@@ -107,6 +100,9 @@ namespace PaymentFinality.Module
 
             // Register parallel processor service - "paralel 30" implementation
             services.AddScoped<IParallelFinalityProcessorService, ParallelFinalityProcessorService>();
+
+            // RTN two-ACK evidence -> payment_finalities projection
+            services.AddScoped<IRtnFinalityProjectionService, RtnFinalityProjectionService>();
 
             return services;
         }

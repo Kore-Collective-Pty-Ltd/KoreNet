@@ -67,28 +67,33 @@ WEALTH_API_BASE = os.getenv(
 ).rstrip("/")
 _SERVICE_KEY = os.getenv("KORENET_SERVICE_SECRET", "")
 
-# Primary wealth source: read-only Postgres ledger (real balances). Falls back
-# to in-cluster API endpoints per-domain when Postgres is not configured.
-try:
-    import wealth_pg
-except Exception:  # pragma: no cover
-    wealth_pg = None  # type: ignore
+# Primary wealth source: read-only SQL Server ledger (real balances).
+import wealth_pg
+from korenet_observability import KoreSovereignLogger
+
+_wealth_log = KoreSovereignLogger("bank-dashboard.wealth")
 
 
-def _pg_domain(key, label, icon, reader):
-    """Resolve a wealth domain from the read-only Postgres ledger."""
+def _sql_domain(key, label, icon, reader):
+    """Resolve a wealth domain from the read-only SQL Server ledger."""
     try:
         items = reader()
         if isinstance(items, dict):
             items = [items]
         return {
             "key": key, "label": label, "icon": icon,
-            "status": "linked", "source": "ledger (postgres, read-only)",
+            "status": "linked", "source": "ledger (SQL Server, read-only)",
             "count": len(items), "items": items[:10],
         }
     except Exception as exc:
-        log.warning("wealth pg domain %s failed: %s", key, exc)
-        return None
+        _wealth_log.error("Wealth domain query failed", operation="wealth_domain",
+                          category="infrastructure", domain=key,
+                          error_type=type(exc).__name__)
+        return {
+            "key": key, "label": label, "icon": icon,
+            "status": "error", "source": "ledger (SQL Server, read-only)",
+            "detail": "Authoritative ledger query failed.",
+        }
 
 # Per-domain candidate endpoints on the in-cluster API. The aggregator tries
 # each in order and uses the first that returns HTTP 200 JSON. If none respond,
@@ -163,11 +168,11 @@ def _summarise(payload):
 def _wealth_domain(domain):
     """Resolve a single wealth domain against real sources. Never fabricates.
 
-    Order: 1) read-only Postgres ledger (authoritative balances),
+    Order: 1) read-only SQL Server ledger (authoritative balances),
            2) in-cluster API endpoints, 3) honest 'unlinked'.
     """
     if wealth_pg is not None and wealth_pg.available():
-        pg_readers = {
+        sql_readers = {
             "accounts": lambda: wealth_pg.korenet_accounts(),
             "korenet_account": lambda: [
                 a for a in wealth_pg.korenet_accounts() if a["type"] == "MASTER"
@@ -175,9 +180,9 @@ def _wealth_domain(domain):
             "cards": lambda: wealth_pg.cards(),
             "treasuries": lambda: wealth_pg.treasury_positions(),
         }
-        reader = pg_readers.get(domain["key"])
+        reader = sql_readers.get(domain["key"])
         if reader is not None:
-            resolved = _pg_domain(
+            resolved = _sql_domain(
                 domain["key"], domain["label"], domain["icon"], reader
             )
             if resolved is not None:
@@ -599,12 +604,13 @@ def wealth_domain_detail(key):
 def wealth_settlement_alerts():
     """Live unconfirmed settlement gaps (operational only, historical excluded)."""
     if wealth_pg is None or not wealth_pg.available():
-        return jsonify({"status": "unlinked", "operationalCount": 0}), 200
+        return jsonify({"status": "unlinked", "operationalCount": None}), 200
     try:
         return jsonify({"status": "linked", **wealth_pg.unconfirmed_settlement_gaps()})
     except Exception as exc:
-        log.warning("settlement alerts failed: %s", exc)
-        return jsonify({"status": "error", "operationalCount": 0}), 502
+        _wealth_log.error("Settlement alerts query failed", operation="settlement_alerts",
+                  category="settlement", error_type=type(exc).__name__)
+        return jsonify({"status": "error", "operationalCount": None}), 502
 
 
 @app.route("/api/wealth/payments")
@@ -620,14 +626,15 @@ def wealth_payments():
                         "summary": wealth_pg.payments_summary(),
                         "payments": wealth_pg.payments(limit)})
     except Exception as exc:
-        logging.getLogger("korenet.wealth").warning("wealth payments failed: %s", exc)
+        _wealth_log.error("Wealth payments query failed", operation="wealth_payments",
+                  category="payment", error_type=type(exc).__name__)
         return jsonify({"status": "error", "payments": [],
                         "detail": "Payments query failed."}), 502
 
 
 @app.route("/api/wealth/transactions")
 def wealth_transactions():
-    """Recent REAL ledger entries from the KoreNet Postgres ledger."""
+    """Recent REAL ledger entries from the KoreNet SQL Server ledger."""
     if wealth_pg is None or not wealth_pg.available():
         return jsonify({"status": "unlinked", "entries": [],
                         "detail": "Ledger database not configured."}), 200
@@ -637,7 +644,8 @@ def wealth_transactions():
         return jsonify({"status": "linked", "source": "ledger.ledger_entries",
                         "entries": wealth_pg.recent_entries(limit)})
     except Exception as exc:
-        log.warning("wealth transactions failed: %s", exc)
+        _wealth_log.error("Wealth transactions query failed", operation="wealth_transactions",
+                  category="infrastructure", error_type=type(exc).__name__)
         return jsonify({"status": "error", "entries": [],
                         "detail": "Ledger query failed."}), 502
 
@@ -716,6 +724,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 </div>
 <script>
 function esc(s){return (''+(s==null?'':s)).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));}
+function exactMoney(value){return esc(value==null?'Unavailable':value);}
 async function load(){
   let d;
   try{ const r=await fetch('/api/wealth/summary',{headers:{'Accept':'application/json'},credentials:'same-origin'}); d=await r.json(); }
@@ -734,7 +743,7 @@ async function load(){
     var body;
     if(x.status==='linked'){
       var rows=(x.items||[]).slice(0,5).map(function(it){
-        if(it.balance!==undefined){ return '<div class="metricrow"><span>'+esc(it.name||it.accountId)+'</span><b>'+esc(it.currency||'')+' '+esc(it.balance)+'</b></div>'; }
+        if(it.balance!==undefined){ return '<div class="metricrow"><span>'+esc(it.name||it.accountId)+'</span><b>'+esc(it.currency||'')+' '+exactMoney(it.balance)+'</b></div>'; }
         if(it.maskedPan!==undefined){ return '<div class="metricrow"><span>'+esc(it.scheme||'')+' '+esc(it.tier||'')+'</span><b>'+esc(it.maskedPan)+' · '+esc(it.status||'')+'</b></div>'; }
         var k=Object.keys(it).slice(0,2).map(function(kk){return esc(kk)+': '+esc(typeof it[kk]==='object'?JSON.stringify(it[kk]).slice(0,40):it[kk]);}).join(' · ');
         return '<div class="metricrow"><span>'+k+'</span></div>';
@@ -753,7 +762,7 @@ async function load(){
     var sc=document.getElementById('settleCount'), sl=document.getElementById('settleList');
     if(sj.operationalCount>0){
       sc.textContent='(⚠️ '+sj.operationalCount+' operational, '+sj.historicalCount+' historical ingestion)';
-      sl.innerHTML=(sj.operational||[]).map(function(g){return '<div class="metricrow" style="border-color:#4a2020"><span>'+esc(g.createdAt?g.createdAt.slice(0,10):'')+' · '+esc(g.rail)+' · '+esc(g.koreId)+' · '+esc(g.creditorBank||'')+' · <b style="color:#ffb454">MISSING BANK ACK</b></span><b style="color:#ff7b7b">'+esc(g.currency)+' '+esc(Number(g.amount).toLocaleString())+'</b></div>';}).join('');
+    sl.innerHTML=(sj.operational||[]).map(function(g){return '<div class="metricrow" style="border-color:#4a2020"><span>'+esc(g.createdAt?g.createdAt.slice(0,10):'')+' · '+esc(g.rail)+' · '+esc(g.koreId)+' · '+esc(g.creditorBank||'')+' · <b style="color:#ffb454">MISSING BANK ACK</b></span><b style="color:#ff7b7b">'+esc(g.currency)+' '+exactMoney(g.amount)+'</b></div>';}).join('');
     } else if(sj.status==='linked'){ sc.textContent='(all confirmed)'; sl.innerHTML='<div style="color:#00ff88">&#10003; All operational transactions have bank confirmations.</div>'; }
     else { sc.textContent=''; sl.textContent=sj.detail||'Not linked.'; }
   }catch(e){ document.getElementById('settleList').textContent='Settlement alerts unavailable.'; }
@@ -762,15 +771,15 @@ async function load(){
     var pl=document.getElementById('paylist'), ps=document.getElementById('paysummary');
     if(pj.status==='linked'){
       var agg=(pj.summary&&pj.summary.byCurrency)||[];
-      ps.innerHTML=agg.filter(function(a){return a.status==='Completed';}).map(function(a){return '<span class="pill" style="margin-right:6px">'+esc(a.currency)+' '+esc(Number(a.total).toLocaleString())+' · '+a.count+' completed</span>';}).join('');
-      pl.innerHTML=(pj.payments||[]).map(function(p){return '<div class="metricrow"><span>'+esc(p.valueDate?p.valueDate.slice(0,10):'')+' · '+esc(p.rail||'')+' · '+esc((p.remittance||p.type||'').slice(0,60))+' · <i style="color:#5a7a9e">'+esc(p.status||'')+'/'+esc(p.visibility||'')+'</i></span><b>'+esc(p.currency||'')+' '+esc(Number(p.amount).toLocaleString())+'</b></div>';}).join('') || 'No payments.';
+    ps.innerHTML=agg.filter(function(a){return a.status==='Completed';}).map(function(a){return '<span class="pill" style="margin-right:6px">'+esc(a.currency)+' '+exactMoney(a.total)+' · '+a.count+' completed</span>';}).join('');
+    pl.innerHTML=(pj.payments||[]).map(function(p){return '<div class="metricrow"><span>'+esc(p.valueDate?p.valueDate.slice(0,10):'')+' · '+esc(p.rail||'')+' · '+esc((p.remittance||p.type||'').slice(0,60))+' · <i style="color:#5a7a9e">'+esc(p.status||'')+'/'+esc(p.visibility||'')+'</i></span><b>'+esc(p.currency||'')+' '+exactMoney(p.amount)+'</b></div>';}).join('') || 'No payments.';
     } else { pl.textContent=pj.detail||'Payments not linked.'; }
   }catch(e){ document.getElementById('paylist').textContent='Payments unavailable.'; }
   try{
     var tr=await fetch('/api/wealth/transactions?count=15',{credentials:'same-origin'}); var tj=await tr.json();
     var el=document.getElementById('txlist');
     if(tj.status==='linked' && (tj.entries||[]).length){
-      el.innerHTML=tj.entries.map(function(e){return '<div class="metricrow"><span>'+esc(e.at?e.at.slice(0,16).replace('T',' '):'')+' · '+esc(e.accountId||'')+' · '+esc(e.description||e.type||'')+'</span><b>'+esc(e.currency||'')+' '+esc(e.amount||'')+'</b></div>';}).join('');
+    el.innerHTML=tj.entries.map(function(e){return '<div class="metricrow"><span>'+esc(e.at?e.at.slice(0,16).replace('T',' '):'')+' · '+esc(e.accountId||'')+' · '+esc(e.description||e.type||'')+'</span><b>'+esc(e.currency||'')+' '+exactMoney(e.amount)+'</b></div>';}).join('');
     } else if(tj.status==='linked'){ el.textContent='No ledger entries yet.'; }
     else { el.textContent=tj.detail||'Ledger not linked.'; }
   }catch(e){ document.getElementById('txlist').textContent='Ledger unavailable.'; }

@@ -11,12 +11,12 @@ using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Always use Azure PostgreSQL
+// Always use Azure SQL
 var connectionString = Environment.GetEnvironmentVariable("KV_DB_DSN") ??
     builder.Configuration.GetConnectionString("KoreVaultDb") ??
     KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb") ??
-    Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ??
-    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, KORENET_SQL_CONNECTION_STRING, or POSTGRES_CONNECTION_STRING (legacy pg arm).");
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING") ??
+    throw new InvalidOperationException("KoreVaultDb connection string is not configured. Set KV_DB_DSN, ConnectionStrings__KoreVaultDb, KORENET_SQL_CONNECTION_STRING.");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration));
@@ -54,6 +54,6 @@ app.UseCors();
 app.UseRouting();
 app.MapControllers();
 
-app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow, database = "postgresql" }));
+app.MapGet("/health", () => Results.Ok(new { status = "healthy", timestamp = DateTime.UtcNow, database = "azuresql" }));
 
 app.Run();

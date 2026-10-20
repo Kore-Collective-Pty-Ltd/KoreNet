@@ -60,6 +60,8 @@ serviceDomains:
     services: [korenet-prime, omegaprime, gadget-portal]
   - name: compliance-observability
     services: [event-compliance-monitor]
+  - name: sovereign-lifecycle
+    services: [golden-age-system]
 
 services:
   - key: koremessages
@@ -107,6 +109,25 @@ services:
         servicebus-consumer,
         compliance-fanout,
         silence-detection,
+      ]
+
+  - key: golden-age-system
+    aliases: [goldenage, gas, golden-age]
+    host: gas.korenet.cloud
+    namespace: default
+    domain: sovereign-lifecycle
+    expected:
+      root: 200
+      health: 200
+    adapterHints:
+      [
+        production-read-only,
+        evidence-verification,
+        genesis-lifecycle,
+        certification-gates,
+        mssql-durable,
+        servicebus-outbox,
+        fail-closed,
       ]
 
   - key: superadmin

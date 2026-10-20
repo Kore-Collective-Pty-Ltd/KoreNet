@@ -41,16 +41,22 @@ from .sa_rail_connector import SAST, SARailConnector
 logger = logging.getLogger("KoreNet.BankingRails.StandardBank")
 
 # Standard Bank API configuration
-# NOTE: the default hosts below do not resolve in public DNS (verified
-# 2026-09-22 from two networks; see tests/test_no_unreachable_bank_endpoints.py).
-# The real endpoints come from Key Vault (STANDARD-BANK-API-BASE-URL /
-# STANDARD-BANK-H2H-API-BASE-URL) via the STANDARD_BANK_* env wiring; the
-# hardcoded values are fallback defaults only, not working endpoints.
+# Defaults corrected 2026-10-13: api./identity.standardbank.co.za were NXDOMAIN
+# (see tests/test_no_unreachable_bank_endpoints.py). The live host is
+# openbanking.standardbank.co.za — its /.well-known/openid-configuration is
+# served (PingFederate) and advertises token endpoint /as/token.oauth2 and
+# JWKS /pf/JWKS. The token endpoint sits behind Cloudflare Access and requires
+# a service-token header pair (CF-Access-Client-Id / CF-Access-Client-Secret,
+# env-wired via *_CF_ACCESS_* below); without it the edge answers HTTP 403.
+# Key Vault (STANDARD-BANK-API-BASE-URL / STANDARD-BANK-H2H-API-BASE-URL)
+# env wiring still overrides these defaults.
 SB_API_BASE = os.environ.get(
-    "STANDARD_BANK_API_BASE_URL", "https://api.standardbank.co.za/open-banking/v3.1"
+    "STANDARD_BANK_API_BASE_URL",
+    "https://openbanking.standardbank.co.za/open-banking/v3.1",
 )
 SB_AUTH_URL = os.environ.get(
-    "STANDARD_BANK_AUTH_URL", "https://identity.standardbank.co.za/oauth2/token"
+    "STANDARD_BANK_AUTH_URL",
+    "https://openbanking.standardbank.co.za/as/token.oauth2",
 )
 SB_BIC = "SBZAZAJJ"
 SB_BRANCH = "051001"
@@ -105,6 +111,35 @@ class StandardBankConnector(SARailConnector):
         self._fail_gated_no_fallback = False
         self._lick_variants: List[str] = []
         self._uv_variants: List[str] = []
+
+    def _cf_access_headers(self) -> Dict[str, str]:
+        """Cloudflare Access service-token headers for the SB edge.
+
+        ``openbanking.standardbank.co.za`` fronts PingFederate with Cloudflare
+        Access (verified 2026-10-13: /as/* answers 403 Cloudflare Access page
+        without a service token). Returns {} when unset — identical behaviour
+        to before, fail-closed. Secrets are env/KV-wired only; never logged.
+        Resolution order mirrors _resolve_egress_proxy: per-bank BIC8, bank
+        name, then fleet-wide.
+        """
+        cid = (
+            os.environ.get("SBZAZAJJ_CF_ACCESS_CLIENT_ID")
+            or os.environ.get("STANDARD_BANK_CF_ACCESS_CLIENT_ID")
+            or os.environ.get("KORENET_BANK_CF_ACCESS_CLIENT_ID")
+            or ""
+        ).strip()
+        secret = (
+            os.environ.get("SBZAZAJJ_CF_ACCESS_CLIENT_SECRET")
+            or os.environ.get("STANDARD_BANK_CF_ACCESS_CLIENT_SECRET")
+            or os.environ.get("KORENET_BANK_CF_ACCESS_CLIENT_SECRET")
+            or ""
+        ).strip()
+        if not cid or not secret:
+            return {}
+        return {
+            "CF-Access-Client-Id": cid,
+            "CF-Access-Client-Secret": secret,
+        }
 
     @property
     def is_sovereign(self) -> bool:
@@ -183,13 +218,18 @@ class StandardBankConnector(SARailConnector):
         Uses sovereign LICK/UV authentication when available.
         Falls back to standard OAuth2 client credentials.
         """
+        # RFC 6749 default: client_secret_basic — credentials as the Basic
+        # auth header, not in the form body.
         form_data = {
             "grant_type": "client_credentials",
-            "client_id": self._client_id,
-            "client_secret": self._client_secret,
             "scope": "payments accounts balances",
         }
-        result = self._http_post_form(token_url or SB_AUTH_URL, form_data, timeout=10)
+        result = self._http_post_form(
+            token_url or SB_AUTH_URL,
+            form_data,
+            timeout=10,
+            basic_auth=(self._client_id, self._client_secret),
+        )
         if result["ok"]:
             body = result["body"]
             if isinstance(body, str):
@@ -252,15 +292,30 @@ class StandardBankConnector(SARailConnector):
             errors.append("Missing Standard Bank API key")
         return errors
 
-    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+    def _http_post_form(
+        self,
+        url: str,
+        form_data: dict,
+        timeout: int = 10,
+        basic_auth: Optional[tuple] = None,
+    ) -> dict:
         if not self._fail_gated_no_fallback:
-            return super()._http_post_form(url, form_data, timeout)
+            return super()._http_post_form(
+                url, form_data, timeout, basic_auth=basic_auth
+            )
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": "7.7.7",
         }
         if self._api_key:
             headers["x-api-key"] = self._api_key
+        if basic_auth:
+            import base64
+
+            headers["Authorization"] = "Basic " + base64.b64encode(
+                f"{basic_auth[0]}:{basic_auth[1]}".encode()
+            ).decode()
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 
@@ -270,6 +325,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()
@@ -300,6 +356,7 @@ class StandardBankConnector(SARailConnector):
             headers["x-api-key"] = self._api_key
         if extra_headers:
             headers.update(extra_headers)
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 
@@ -309,6 +366,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()
@@ -337,6 +395,7 @@ class StandardBankConnector(SARailConnector):
             headers["x-api-key"] = self._api_key
         if extra_headers:
             headers.update(extra_headers)
+        headers.update(self._cf_access_headers())
         try:
             import requests as _requests
 
@@ -345,6 +404,7 @@ class StandardBankConnector(SARailConnector):
                 headers=headers,
                 timeout=timeout,
                 verify=True,
+                proxies=self._resolve_egress_proxy(),
             )
             try:
                 body = resp.json()
@@ -810,8 +870,10 @@ class StandardBankConnector(SARailConnector):
         API credentials (Key Vault-sourced); without them the account is skipped
         explicitly, and a non-OK HTTP response raises so the puller records it.
         """
-        if not getattr(self, "_client_id", "") or not getattr(
-            self, "_client_secret", ""
+        sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
+        if (
+            getattr(self, "_client_id", "") in sentinels
+            or getattr(self, "_client_secret", "") in sentinels
         ):
             raise NotImplementedError(
                 "Standard Bank statement retrieval requires "
@@ -831,9 +893,53 @@ class StandardBankConnector(SARailConnector):
                 f"Standard Bank statement fetch failed for {account}: "
                 f"HTTP {sb.get('http_status')}"
             )
+        bal = self.get_account_balance(account)
+        if not bal.get("ok"):
+            raise ConnectionError(
+                f"Standard Bank balance fetch failed for {account}: "
+                f"HTTP {bal.get('http_status')}"
+            )
+        closing = bal.get("available_balance") or bal.get("booked_balance")
+        if closing is None:
+            raise ConnectionError(
+                f"Standard Bank balance missing for {account}"
+            )
+
+        # Standard Bank exposes no opening balance; derive it exactly as
+        # closing - net(entries).
+        from decimal import Decimal
+
+        net = Decimal("0")
+        for t in sb.get("transactions", []):
+            if not isinstance(t, dict):
+                continue
+            amt = t.get("amount") or t.get("TransactionAmount")
+            if isinstance(amt, dict):
+                amt = amt.get("Amount") or amt.get("amount")
+            if amt is None:
+                continue
+            indicator = str(
+                t.get("creditDebitIndicator")
+                or t.get("CreditDebitIndicator")
+                or t.get("CdtDbtInd")
+                or t.get("side")
+                or t.get("type")
+                or t.get("direction")
+                or t.get("transactionType")
+                or ""
+            ).upper()
+            signed = Decimal(str(amt))
+            net += signed if indicator in ("CRDT", "CREDIT", "C", "CR", "INFLOW") else -signed
+        opening = Decimal(str(closing)) - net
+
         return statement_from_api(
             account,
-            {"transactions": sb.get("transactions", [])},
+            {
+                "currency": bal.get("currency") or "ZAR",
+                "openingBalance": str(opening),
+                "closingBalance": str(closing),
+                "transactions": sb.get("transactions", []),
+            },
             default_currency="ZAR",
         )
 

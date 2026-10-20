@@ -22,17 +22,11 @@ spec:
         ports:
         - containerPort: 8080
         env:
-        - name: KORENET_PG_CONNECTION_STRING
+        - name: KORENET_SQL_CONNECTION_STRING
           valueFrom:
             secretKeyRef:
               name: korenet-secrets
-              key: KORENET_PG_CONNECTION_STRING
-              optional: true
-        - name: POSTGRES_CONNECTION_STRING
-          valueFrom:
-            secretKeyRef:
-              name: korenet-secrets
-              key: ConnectionStrings__KoreNetDb
+              key: KORENET_SQL_CONNECTION_STRING
               optional: true
         readinessProbe:
           httpGet:

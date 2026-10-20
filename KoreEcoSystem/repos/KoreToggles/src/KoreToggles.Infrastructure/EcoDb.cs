@@ -1,7 +1,5 @@
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
-using Npgsql;
-
 namespace KoreToggles.Infrastructure;
 
 /// <summary>
@@ -15,21 +13,31 @@ internal static class EcoDb
     {
         get
         {
+            // Mirrors KoreDb.Provider env precedence; invalid values fail closed.
             var p = (Environment.GetEnvironmentVariable("KORENET_DB_PROVIDER")
-                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("KORE_DB_PROVIDER")
                 ?? Environment.GetEnvironmentVariable("FABRIC_DB_PROVIDER")
+                ?? Environment.GetEnvironmentVariable("DB_PROVIDER")
                 ?? "sqlserver").Trim().ToLowerInvariant();
-            return p is not ("postgres" or "postgresql" or "npgsql");
+            return p switch
+            {
+                "sqlserver" or "mssql" or "azuresql" => true,
+                _ => throw new InvalidOperationException(
+                    "[EcoDb] Unsupported database provider '" + p + "'. Configure sqlserver, mssql or azuresql; " +
+                    "Legacy provider selection is no longer supported; SQL Server is the only provider.")
+            };
         }
     }
 
     public static DbConnection Create(string connectionString) =>
-        IsSqlServer ? new SqlConnection(connectionString) : new NpgsqlConnection(connectionString);
+        new SqlConnection(connectionString);
 
     public static DbParameter AddParam(this DbCommand command, string name, object? value)
     {
         var parameter = command.CreateParameter();
-        parameter.ParameterName = name;
+        parameter.ParameterName = name.StartsWith('@') || name.StartsWith(':') || name.StartsWith('?')
+            ? name
+            : "@" + name;
         parameter.Value = value ?? DBNull.Value;
         command.Parameters.Add(parameter);
         return parameter;

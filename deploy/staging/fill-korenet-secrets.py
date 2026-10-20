@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the full korenet-secrets for STAGING and apply it.
 
-Real staging endpoints (SB / Postgres / Storage / Redis) are read from the
+Real staging endpoints (SB / Azure SQL / Storage / Redis) are read from the
 existing staging secrets; everything else is a generated NON-PROD placeholder so
 the korenet-api monolith clears CreateContainerConfigError. Backing services are
-Azure-managed only; there is no in-cluster RabbitMQ, Postgres or Redis.
+Azure-managed only; there is no in-cluster RabbitMQ, SQL or Redis.
 """
 
 import base64
@@ -39,7 +39,7 @@ def rand(n=32):
 
 
 # --- pull the real endpoints we already provisioned ---
-pg = get_secret_value("korenet-postgres-secret", "POSTGRES_CONNECTION_STRING") or ""
+
 sql = (
     get_secret_value("korenet-sql-connection", "KORENET_SQL_CONNECTION_STRING")
     or get_secret_value("korenet-secrets", "KORENET_SQL_CONNECTION_STRING")
@@ -58,9 +58,7 @@ if ".redis.cache.windows.net" not in redis_cs:
 redis_pw = ""
 if "password=" in redis_cs:
     redis_pw = redis_cs.split("password=", 1)[1].split(",", 1)[0]
-pg_pw = ""
-if "Password=" in pg:
-    pg_pw = pg.split("Password=", 1)[1].split(";", 1)[0]
+
 
 lick = rand(32)
 jwt = rand(48)
@@ -68,12 +66,8 @@ jwt = rand(48)
 # --- categorised key -> value map (all 87+ referenced keys) ---
 values = {}
 
-# DB connection strings. When the cluster carries a SQL connection
-# (korenet-sql-connection / KORENET_SQL_CONNECTION_STRING) the environment
-# is SQL-authoritative (post-DC10): generic and migrated-database keys take
-# the SQL string, and PG-format strings stay on explicitly PG-named keys
-# only. With no SQL secret the environment is PG-authoritative — the
-# legacy staging behaviour is preserved unchanged.
+# DB connection strings — Azure SQL (KoreNetProd-style) is the only
+# authority. All connection keys take the SQL string.
 sql_db_keys = [
     "ConnectionStrings__DefaultConnection",
     "ConnectionStrings__FabricDb",
@@ -98,23 +92,15 @@ sql_db_keys = [
     "sql-connection-string",
     "KORENET_SQL_CONNECTION_STRING",
 ]
-pg_db_keys = [
-    "KORENET_CRM_PG_CONNECTION_STRING",
-    "ConnectionStrings__PostgresConnection",
-    "postgres-connection-string",
-    "POSTGRES_CONNECTION_STRING",
-    "KORENET_PG_CONNECTION_STRING",
-    "AZURE_POSTGRESQL_CONNECTION_STRING",
+sql_db_keys += [
+    "ConnectionStrings__FabricSqlDb",
+    "AZURE_SQL_CONNECTION_STRING",
 ]
 if sql:
     for k in sql_db_keys:
         values[k] = sql
-    if pg:
-        for k in pg_db_keys:
-            values[k] = pg
 else:
-    for k in sql_db_keys + pg_db_keys:
-        values[k] = pg
+    sys.exit("No Azure SQL connection secret found; run provision-backing-and-secrets.sh first")
 
 # Service Bus -> real
 for k in [
@@ -164,7 +150,6 @@ for k in [
 values["korevault-jwt-secret"] = jwt
 values["encryption-key"] = rand(32)
 values["KORENET_SERVICE_SECRET"] = rand(32)
-values["postgres-password"] = pg_pw
 
 # Azure identity / graph (dev placeholders)
 for k in [

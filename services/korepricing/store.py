@@ -1,7 +1,7 @@
 """KorePricing event store, repository & event publishing (generic, reusable).
 
 Same substrate as the other sovereign-stack verticals. In-memory by default;
-PostgreSQL ``pricing_events`` when KORENET_PG_CONNECTION_STRING is present.
+SQL Server ``pricing_events`` when KORENET_SQL_CONNECTION_STRING is present.
 Optimistic concurrency on version; errors route to mapped korenet-*-errors
 topics. Every event is published to Service Bus (best-effort) and always logged
 as a canonical envelope on stdout (NO_EVENT_NO_ACTION).
@@ -17,6 +17,8 @@ import threading
 from datetime import datetime, timezone
 from typing import Callable, Dict, List, Optional, TypeVar
 
+from sql_event_store import SqlEventStore
+
 from domain import DomainEvent, PricingDomainError
 
 _log = logging.getLogger("korepricing")
@@ -31,87 +33,9 @@ class ConcurrencyError(PricingDomainError):
     """Raised when an append is attempted with a stale expected version."""
 
 
-class EventStore:
+class EventStore(SqlEventStore):
     def __init__(self) -> None:
-        self._lock = threading.RLock()
-        self._streams: Dict[str, List[DomainEvent]] = {}
-        self._pg_dsn = os.getenv("KORENET_PG_CONNECTION_STRING", "").strip() or None
-        self._pg_ready = False
-        if self._pg_dsn:
-            self._init_pg()
-
-    def _init_pg(self) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                conn.execute("""CREATE TABLE IF NOT EXISTS pricing_events (
-                           aggregate_id TEXT NOT NULL, version INTEGER NOT NULL,
-                           event_id TEXT NOT NULL, event_type TEXT NOT NULL,
-                           correlation_id TEXT NOT NULL, occurred_at TIMESTAMPTZ NOT NULL,
-                           envelope JSONB NOT NULL,
-                           PRIMARY KEY (aggregate_id, version))""")
-                conn.commit()
-            self._pg_ready = True
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error(
-                "infrastructure", "PG_INIT_FAILED", str(exc), correlation_id="startup"
-            )
-
-    def append(
-        self, aggregate_id: str, expected_version: int, events: List[DomainEvent]
-    ) -> None:
-        if not events:
-            return
-        with self._lock:
-            stream = self._streams.setdefault(aggregate_id, [])
-            if len(stream) != expected_version:
-                raise ConcurrencyError(
-                    f"stale version for {aggregate_id}: expected {expected_version}, "
-                    f"store has {len(stream)}"
-                )
-            stream.extend(events)
-            if self._pg_ready:
-                self._persist_pg(aggregate_id, expected_version, events)
-
-    def load(self, aggregate_id: str) -> List[DomainEvent]:
-        with self._lock:
-            return list(self._streams.get(aggregate_id, []))
-
-    def all_ids(self) -> List[str]:
-        with self._lock:
-            return list(self._streams.keys())
-
-    def _persist_pg(
-        self, aggregate_id: str, base_version: int, events: List[DomainEvent]
-    ) -> None:
-        try:
-            import psycopg  # type: ignore
-
-            with psycopg.connect(self._pg_dsn) as conn:  # type: ignore[arg-type]
-                for i, evt in enumerate(events):
-                    conn.execute(
-                        """INSERT INTO pricing_events (aggregate_id, version, event_id,
-                               event_type, correlation_id, occurred_at, envelope)
-                           VALUES (%s,%s,%s,%s,%s,%s,%s)""",
-                        (
-                            aggregate_id,
-                            base_version + i + 1,
-                            evt.event_id,
-                            evt.event_type,
-                            evt.correlation_id,
-                            evt.occurred_at,
-                            json.dumps(evt.envelope()),
-                        ),
-                    )
-                conn.commit()
-        except Exception as exc:  # pragma: no cover - infra dependent
-            emit_error(
-                "infrastructure",
-                "PG_APPEND_FAILED",
-                str(exc),
-                correlation_id=events[0].correlation_id,
-            )
+        super().__init__(SERVICE, DomainEvent, PricingDomainError, ConcurrencyError, emit_error)
 
 
 class Repository:

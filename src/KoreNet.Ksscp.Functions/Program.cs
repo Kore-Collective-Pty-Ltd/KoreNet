@@ -13,43 +13,27 @@ using Microsoft.Extensions.Hosting;
 
 var host = new HostBuilder()
     .ConfigureFunctionsWorkerDefaults()
-    .ConfigureServices(services =>
+    .ConfigureServices((context, services) =>
     {
-        // Event sink: Service Bus when the connection is provisioned, otherwise
-        // the in-memory sink (dev/local). Every decision still emits.
-        services.AddSingleton<IKsscpEventSink>(sp =>
+        var development = context.HostingEnvironment.IsDevelopment();
+        var connection = Environment.GetEnvironmentVariable("KSSCP_EVENTS_BUS_CONNECTION");
+        var topic = Environment.GetEnvironmentVariable("KSSCP_EVENTS_TOPIC") ?? "ksscp-events";
+        if (string.IsNullOrWhiteSpace(topic))
+            throw new InvalidOperationException("KSSCP event delivery requires an explicit nonempty topic.");
+        if (string.IsNullOrWhiteSpace(connection))
         {
-            var conn = Environment.GetEnvironmentVariable("KSSCP_EVENTS_BUS_CONNECTION");
-            var topic = Environment.GetEnvironmentVariable("KSSCP_EVENTS_TOPIC") ?? "ksscp-events";
-            if (!string.IsNullOrWhiteSpace(conn))
-            {
-                var sender = new ServiceBusClient(conn).CreateSender(topic);
-                return new ServiceBusKsscpEventSink(new AzureServiceBusSender(sender));
-            }
-            return new InMemoryKsscpEventSink();
-        });
+            if (!development)
+                throw new InvalidOperationException("KSSCP production requires Service Bus event delivery; no in-memory event fallback is permitted.");
+            services.AddSingleton<IKsscpEventSink, InMemoryKsscpEventSink>();
+        }
+        else
+        {
+            services.AddSingleton(_ => new ServiceBusClient(connection));
+            services.AddSingleton<IKsscpEventSink>(provider => new ServiceBusKsscpEventSink(
+                new AzureServiceBusSender(provider.GetRequiredService<ServiceBusClient>().CreateSender(topic))));
+        }
 
-        // Registry persistence: memory | jsonfile | postgres | cosmos.
-        IKsscpRegistryFactory factory =
-            (Environment.GetEnvironmentVariable("KSSCP_REGISTRY_STORE") ?? "memory")
-            .ToLowerInvariant() switch
-            {
-                "postgres" => new PostgresKsscpRegistryFactory(
-                    Environment.GetEnvironmentVariable("KSSCP_PG_CONNECTION")
-                        ?? throw new InvalidOperationException(
-                            "KSSCP_REGISTRY_STORE=postgres requires KSSCP_PG_CONNECTION")),
-                "cosmos" => new CosmosKsscpRegistryFactory(
-                    new Microsoft.Azure.Cosmos.CosmosClient(
-                        Environment.GetEnvironmentVariable("KSSCP_COSMOS_CONNECTION")
-                            ?? throw new InvalidOperationException(
-                                "KSSCP_REGISTRY_STORE=cosmos requires KSSCP_COSMOS_CONNECTION")),
-                    Environment.GetEnvironmentVariable("KSSCP_COSMOS_DATABASE") ?? "ksscp",
-                    Environment.GetEnvironmentVariable("KSSCP_COSMOS_CONTAINER") ?? "ksscp_registry"),
-                "jsonfile" => new JsonFileKsscpRegistryFactory(
-                    Environment.GetEnvironmentVariable("KSSCP_REGISTRY_PATH")
-                        ?? Path.Combine(Path.GetTempPath(), "ksscp-registry")),
-                _ => new InMemoryKsscpRegistryFactory()
-            };
+        var factory = KsscpRegistryStoreConfiguration.Create(Environment.GetEnvironmentVariable, development);
         services.AddKoreNetKsscp(factory);
     })
     .Build();

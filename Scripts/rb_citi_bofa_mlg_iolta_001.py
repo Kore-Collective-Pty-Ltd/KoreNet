@@ -75,25 +75,32 @@ def main() -> int:
     if mismatches:
         fail(f"parameter binding mismatch: {mismatches}")
 
-    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "POSTGRES_CONNECTION_STRING")
+    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
     if not conn_str:
         fail("no Postgres connection string in environment")
 
-    import psycopg2  # noqa: E402 — imported after gates pass
-    import psycopg2.extras  # noqa: E402
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
     uetr = corr or hashlib.sha256(
         json.dumps(BOUND, sort_keys=True).encode()).hexdigest()[:32]
 
-    conn = psycopg2.connect(conn_str)
+    conn = _sql_connect(conn_str)
     conn.autocommit = False
     try:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
-            cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (RUNBOOK,))
+        with conn.dict_cursor() as cur:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtext(?))", (RUNBOOK,))
 
             cur.execute(
-                'SELECT "Id","IsActive" FROM public."BankAccountPairings"'
+                'SELECT "Id","IsActive" FROM dbo."BankAccountPairings"'
                 " WHERE \"VaultId\"='CITIUS33_CORRIDOR'"
                 " AND \"BankName\" ILIKE 'Citibank%' LIMIT 1")
             pairing = cur.fetchone()
@@ -101,7 +108,7 @@ def main() -> int:
                 fail("source pairing for CITIUS33_CORRIDOR missing/inactive")
 
             cur.execute(
-                "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=%s",
+                "SELECT id, finality_state FROM railsync.canonical_payment WHERE uetr=?",
                 (uetr,))
             existing = cur.fetchone()
             if existing:
@@ -123,8 +130,8 @@ def main() -> int:
                    source_rail, nostro_account_id,
                    nostro_posted, gl_posted, subledger_posted,
                    reconciliation_status, updated_at, metadata_json)
-                VALUES
-                  (gen_random_uuid(), 'BEN-BOFA-138135116634', %(uetr)s,
+                OUTPUT INSERTED.id VALUES
+                  (NEWID(), 'BEN-BOFA-138135116634', %(uetr)s,
                    'outbound', 'CITIUS33-BOFAUS3N-US',
                    7777777.77, 7777777.77, 'USD',
                    'SOV-CITIUS33-USD-TREASURY',
@@ -134,15 +141,13 @@ def main() -> int:
                    'Media Law Group Inc IOLTA Attorney Trust Account',
                    '138135116634', 'BOFAUS3N',
                    '1095827401', '138135116634',
-                   NOW(), CURRENT_DATE,
+                   SYSUTCDATETIME(), CURRENT_DATE,
                    'MANUAL_PLACEMENT_PENDING',
                    ARRAY['DUAL_APPROVAL_REQUIRED','BENEFICIARY_COLLISION_UNRESOLVED'],
                    'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
                    'FEDWIRE', 'CITIUS33-TREASURY-1095827401',
                    false, false, false,
-                   'PENDING_EVIDENCE', NOW(), %(meta)s::jsonb)
-                RETURNING id
-                """,
+                   'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "meta": json.dumps({
                     "runbookId": RUNBOOK,
                     "correlationId": corr,

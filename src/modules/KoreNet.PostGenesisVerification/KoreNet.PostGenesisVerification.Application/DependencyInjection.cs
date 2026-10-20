@@ -20,7 +20,7 @@ public static class DependencyInjection
         services.AddScoped<ISectionVerifier, V08_SignatoryAuthorityVerificationVerifier>();
         services.AddScoped<ISectionVerifier, V09_PaymentReconciliationVerificationVerifier>();
         services.AddScoped<ISectionVerifier, V10_LedgerIntegrityScanVerifier>();
-        services.AddScoped<ISectionVerifier, V11_PostgreSqlHealthVerificationVerifier>();
+        services.AddScoped<ISectionVerifier, V11_DatabaseHealthVerificationVerifier>();
         services.AddScoped<ISectionVerifier, V12_AzureManagedServicesVerificationVerifier>();
         services.AddScoped<ISectionVerifier, V13_ApiHealthVerificationVerifier>();
         services.AddScoped<ISectionVerifier, V14_WorkerSystemVerificationVerifier>();

@@ -6,7 +6,7 @@ Provision 13 Royal Dragon Vaults into korenet_fabric (Vaults + VaultBalances + v
 Aligns with config/vaults/royal-dragon-vault-cluster.yaml and Eternal Dragon Kingdom fleet.
 Safe to re-run (ON CONFLICT upsert). correlationId: ROYAL-DRAGON-PROVISION-20260607
 
-Requires KORENET_PG_PASS or postgresql-password from Key Vault.
+Requires KORENET_SQL_PASSWORD or postgresql-password from Key Vault.
 """
 from __future__ import annotations
 
@@ -16,7 +16,13 @@ import os
 import sys
 from datetime import datetime, timezone
 
-import psycopg2
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,11 +34,11 @@ logger = logging.getLogger(__name__)
 CORRELATION_ID = "ROYAL-DRAGON-PROVISION-20260607"
 OWNER = "eternal-dragon-kingdom"
 
-DB_HOST = os.getenv("KORENET_PG_HOST", "korenetprog.postgres.database.azure.com")
-DB_NAME = os.getenv("KORENET_PG_DB", "korenet_fabric")
-DB_USER = os.getenv("KORENET_PG_USER", "bryanadmin")
-DB_PASS = os.getenv("KORENET_PG_PASS", "")
-DB_PORT = int(os.getenv("KORENET_PG_PORT", "5432"))
+DB_HOST = os.getenv("KORENET_SQL_HOST", "korenetprog.postgres.database.azure.com")
+DB_NAME = os.getenv("KORENET_SQL_DATABASE", "korenet_fabric")
+DB_USER = os.getenv("KORENET_SQL_USER", "bryanadmin")
+DB_PASS = os.getenv("KORENET_SQL_PASSWORD", "")
+DB_PORT = int(os.getenv("KORENET_SQL_PORT", "5432"))
 
 ROYAL_DRAGON_VAULTS = [
     ("I", "Liquidity", "USD", "t0_liquidity"),
@@ -78,7 +84,7 @@ def build_vault_defs() -> list[dict]:
 def seed(dry_run: bool = False) -> dict:
     vaults = build_vault_defs()
     if not DB_PASS and not dry_run:
-        raise SystemExit("KORENET_PG_PASS not set")
+        raise SystemExit("KORENET_SQL_PASSWORD not set")
 
     now = datetime.now(timezone.utc)
     results = {
@@ -93,7 +99,7 @@ def seed(dry_run: bool = False) -> dict:
         results["would_seed"] = [v["id"] for v in vaults]
         return results
 
-    conn = psycopg2.connect(
+    conn = _sql_connect(
         host=DB_HOST,
         dbname=DB_NAME,
         user=DB_USER,
@@ -124,15 +130,15 @@ def seed(dry_run: bool = False) -> dict:
                 "PairedWallets", "IssuedCards"
             )
             VALUES (
-                %s, %s, %s, '',
-                %s, 0, FALSE,
+                ?, ?, ?, '',
+                ?, 0, FALSE,
                 2, '{bryan-maiden,eternal-dragon-kingdom}',
-                %s, %s, %s,
+                ?, ?, ?,
                 '', 'TIER_A',
                 TRUE, TRUE, TRUE, 'Eternal Dragon Kingdom / KoreNet Custody',
-                %s::text[], %s, %s,
-                FALSE, %s, %s,
-                %s::text[], '{}'
+                TRY_CONVERT(NVARCHAR(MAX), ?)[], ?, ?,
+                FALSE, ?, ?,
+                TRY_CONVERT(NVARCHAR(MAX), ?)[], '{}'
             )
             ON CONFLICT ("Id") DO UPDATE SET
                 "VaultName" = EXCLUDED."VaultName",
@@ -161,7 +167,7 @@ def seed(dry_run: bool = False) -> dict:
         cur.execute(
             """
             INSERT INTO "VaultBalances" ("VaultId", "Currency", "AvailableBalance", "ReservedBalance", "UpdatedAt")
-            VALUES (%s, %s, %s, 0, %s)
+            VALUES (?, ?, ?, 0, ?)
             ON CONFLICT ("VaultId") DO UPDATE SET
                 "Currency" = EXCLUDED."Currency",
                 "UpdatedAt" = EXCLUDED."UpdatedAt"
@@ -179,9 +185,9 @@ def seed(dry_run: bool = False) -> dict:
                     enable_infinity_features, enable_drawdown_management,
                     enable_immediate_settlement, is_pay_lockx_vault,
                     custodian, created_at, last_modified)
-                VALUES (%s, %s, %s, %s, %s, false, %s, 0, 0, 'TIER_A', 2,
+                VALUES (?, ?, ?, ?, ?, false, ?, 0, 0, 'TIER_A', 2,
                     0, 0, 0, true, true, true, false,
-                    'Eternal Dragon Kingdom / KoreNet Custody', %s, %s)
+                    'Eternal Dragon Kingdom / KoreNet Custody', ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
                     vault_name = EXCLUDED.vault_name,
                     currency = EXCLUDED.currency,
@@ -200,10 +206,10 @@ def seed(dry_run: bool = False) -> dict:
                 ),
             )
         except Exception as exc:
-            logger.warning("Python vaults table skip %s: %s", v["id"], exc)
+            logger.warning("Python vaults table skip ?: ?", v["id"], exc)
 
         cur.execute(
-            'SELECT "Id", "Balance", "Currency", "VaultName" FROM "Vaults" WHERE "Id" = %s',
+            'SELECT "Id", "Balance", "Currency", "VaultName" FROM "Vaults" WHERE "Id" = ?',
             (v["id"],),
         )
         row = cur.fetchone()
@@ -225,7 +231,7 @@ def seed(dry_run: bool = False) -> dict:
 if __name__ == "__main__":
     dry = "--dry-run" in sys.argv
     if not dry and not DB_PASS:
-        logger.error("Set KORENET_PG_PASS or pass via Key Vault before running")
+        logger.error("Set KORENET_SQL_PASSWORD or pass via Key Vault before running")
         sys.exit(1)
     out = seed(dry_run=dry)
     print(json.dumps(out, indent=2))

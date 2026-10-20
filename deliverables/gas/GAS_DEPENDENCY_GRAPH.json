@@ -1,0 +1,124 @@
+{
+  "artifact": "GAS_DEPENDENCY_GRAPH",
+  "commit": "0f132cc648de7fdaba7655a608b2eb9ebe2cbd27",
+  "edges": [
+    {
+      "from": "golden-age-system",
+      "guard": "test_vendored_engine_is_byte_identical_to_canonical",
+      "to": "transaction-blueprint-engine",
+      "type": "vendored-byte-identical"
+    },
+    {
+      "from": "golden-age-system",
+      "to": "evidence-primitives",
+      "type": "vendored-import"
+    },
+    {
+      "fallback": "volatile-degraded-mode (honest, never claims durable)",
+      "from": "golden-age-system",
+      "required": true,
+      "to": "mssql-azure-sql",
+      "type": "persistence"
+    },
+    {
+      "fallback": "events queue in gas.outbox until identity granted",
+      "from": "golden-age-system",
+      "required": true,
+      "to": "service-bus",
+      "type": "outbox-dispatch"
+    },
+    {
+      "blocks": "GENESIS_BLOCK07_VERIFICATION and all later states",
+      "from": "golden-age-system",
+      "required": true,
+      "to": "korechain-rpc",
+      "type": "block07-verification-probe"
+    },
+    {
+      "from": "golden-age-system",
+      "required": true,
+      "to": "keyvault-csi",
+      "type": "secret-resolution"
+    },
+    {
+      "from": "golden-age-system",
+      "required": true,
+      "to": "aks-workload-identity",
+      "type": "service-bus-auth"
+    },
+    {
+      "from": "golden-age-system",
+      "to": "genesis-block-07",
+      "type": "lifecycle-anchor"
+    },
+    {
+      "from": "golden-age-system",
+      "key": "golden-age-system",
+      "to": "fleet-inventory",
+      "type": "registered-as"
+    }
+  ],
+  "generatedAtUtc": "2026-10-14T08:13:41.326704+00:00",
+  "nodes": [
+    {
+      "id": "golden-age-system",
+      "kind": "service",
+      "path": "services/golden-age-system"
+    },
+    {
+      "id": "transaction-blueprint-engine",
+      "kind": "library",
+      "path": "korenet_infrastructure/sovereign/transaction_blueprint.py"
+    },
+    {
+      "id": "evidence-primitives",
+      "kind": "library",
+      "path": "korenet_infrastructure/sovereign/_evidence.py"
+    },
+    {
+      "env": "GAS_SQL_CONNECTION_STRING",
+      "id": "mssql-azure-sql",
+      "kind": "persistence",
+      "schema": "gas"
+    },
+    {
+      "env": "SERVICE_BUS_NAMESPACE_FQDN",
+      "id": "service-bus",
+      "kind": "eventing",
+      "topics": [
+        "korenet-gas-events",
+        "korenet-infrastructure-errors"
+      ]
+    },
+    {
+      "env": "KORECHAIN_RPC_URL",
+      "id": "korechain-rpc",
+      "kind": "chain-probe"
+    },
+    {
+      "id": "keyvault-csi",
+      "kind": "secrets",
+      "provides": [
+        "GAS_RECEIPT_LICK_KEY",
+        "GAS_SIGNING_LICK_KEY",
+        "GAS_JWT_PUBLIC_KEY",
+        "GAS_SQL_CONNECTION_STRING"
+      ]
+    },
+    {
+      "env": "GAS_WORKLOAD_IDENTITY_CLIENT_ID",
+      "id": "aks-workload-identity",
+      "kind": "identity"
+    },
+    {
+      "docs": "docs/Genesis_Block_07_LIFE_Sovereign_Monetary_Layer_Top100.md",
+      "id": "genesis-block-07",
+      "kind": "genesis-anchor"
+    },
+    {
+      "id": "fleet-inventory",
+      "kind": "registry",
+      "path": "config/fleet/service-inventory.option3.yaml"
+    }
+  ]
+}

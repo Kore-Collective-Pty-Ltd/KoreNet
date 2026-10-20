@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 Historical Payments & Instruments Importer
-Scans workspace root JSON files and upserts records into TreasuryTransfers (PostgreSQL).
+Scans workspace root JSON files and upserts records into TreasuryTransfers (KoreNetProd, Azure SQL).
 Uses ThreadPoolExecutor(max_workers=10) for parallel processing.
 
 Usage:
@@ -18,10 +18,12 @@ import sys
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
+from pathlib import Path
 from typing import Optional
 
-import psycopg2
-from psycopg2.extras import execute_values
+_REPO = Path(__file__).resolve().parent
+sys.path.insert(0, str(_REPO / "Scripts"))
+from _sql_env import connect, sql_connection_string  # noqa: E402
 
 logging.basicConfig(
     level=logging.INFO,
@@ -56,33 +58,8 @@ DEFAULT_TYPE = "PAYMENT"
 
 # ── DB helpers ──────────────────────────────────────────────────────────────────
 
-def parse_connection_string(cs: str) -> dict:
-    """Parse .NET style 'Key=Val;Key=Val' connection string into psycopg2 kwargs."""
-    mapping = {
-        "host": "host",
-        "server": "host",
-        "port": "port",
-        "database": "dbname",
-        "initial catalog": "dbname",
-        "username": "user",
-        "user id": "user",
-        "password": "password",
-    }
-    kwargs = {}
-    for part in cs.split(";"):
-        part = part.strip()
-        if "=" not in part:
-            continue
-        key, _, val = part.partition("=")
-        norm = key.strip().lower()
-        if norm in mapping:
-            kwargs[mapping[norm]] = val.strip()
-    return kwargs
-
-
 def get_connection(conn_str: str):
-    kwargs = parse_connection_string(conn_str)
-    return psycopg2.connect(**kwargs)
+    return connect(conn_str)
 
 
 # ── Type detection ──────────────────────────────────────────────────────────────
@@ -366,19 +343,21 @@ EXTRACTORS = {
 # ── Upsert ──────────────────────────────────────────────────────────────────────
 
 UPSERT_SQL = """
-INSERT INTO "TreasuryTransfers" (
-    "TransferId", "FromVaultId", "ToRecipientCode", "Amount", "Currency",
-    "TransferType", "Status", "Provider", "Method", "DestinationDetails",
-    "Metadata", "ProviderReference", "CreatedAt", "CompletedAt",
-    "InitiatedBy", "ReservationId", "ErrorMessage", "WebhookUrl"
+UPDATE [TreasuryTransfers] SET
+    [Status] = ?,
+    [Metadata] = ?,
+    [CompletedAt] = COALESCE(?, [TreasuryTransfers].[CompletedAt]),
+    [ErrorMessage] = ?,
+    [ProviderReference] = COALESCE(?, [TreasuryTransfers].[ProviderReference])
+WHERE [TransferId] = ?;
+IF @@ROWCOUNT = 0
+INSERT INTO [TreasuryTransfers] (
+    [TransferId], [FromVaultId], [ToRecipientCode], [Amount], [Currency],
+    [TransferType], [Status], [Provider], [Method], [DestinationDetails],
+    [Metadata], [ProviderReference], [CreatedAt], [CompletedAt],
+    [InitiatedBy], [ReservationId], [ErrorMessage], [WebhookUrl]
 )
-VALUES %s
-ON CONFLICT ("TransferId") DO UPDATE SET
-    "Status"            = EXCLUDED."Status",
-    "Metadata"          = EXCLUDED."Metadata",
-    "CompletedAt"       = COALESCE(EXCLUDED."CompletedAt", "TreasuryTransfers"."CompletedAt"),
-    "ErrorMessage"      = EXCLUDED."ErrorMessage",
-    "ProviderReference" = COALESCE(EXCLUDED."ProviderReference", "TreasuryTransfers"."ProviderReference")
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 """
 
 COLUMNS = [
@@ -393,8 +372,12 @@ def upsert_record(conn, record: dict, dry_run: bool) -> str:
     row = tuple(record[c] for c in COLUMNS)
     if dry_run:
         return f"[DRY-RUN] Would upsert: {record['TransferId']}"
+    update_params = (
+        record["Status"], record["Metadata"], record["CompletedAt"],
+        record["ErrorMessage"], record["ProviderReference"], record["TransferId"],
+    )
     with conn.cursor() as cur:
-        execute_values(cur, UPSERT_SQL, [row])
+        cur.execute(UPSERT_SQL, update_params + row)
     conn.commit()
     return f"Upserted: {record['TransferId']}"
 
@@ -453,10 +436,7 @@ def main():
     parser.add_argument("--workers", type=int, default=MAX_WORKERS, help="Parallel workers (default: 10)")
     args = parser.parse_args()
 
-    conn_str = os.getenv(
-        "DATABASE_CONNECTION_STRING",
-        "Host=korenetprog.postgres.database.azure.com;Port=5432;Database=koreops;Username=${DB_USERNAME};Password=${DB_PASSWORD};SSL Mode=Require"
-    )
+    conn_str = sql_connection_string("DATABASE_CONNECTION_STRING")
 
     scan_dir = os.path.abspath(args.dir)
     all_json = glob.glob(os.path.join(scan_dir, "*.json"))

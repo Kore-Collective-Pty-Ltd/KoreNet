@@ -34,6 +34,18 @@ def test_readyz_propose_only():
     assert "RB-TREASURY-SWEEP-001" in body["runbooks"]
 
 
+def test_readyz_returns_503_when_persistence_is_unavailable(monkeypatch):
+    import app as treasury_app
+
+    monkeypatch.setattr(treasury_app._store, "persistence_health", lambda _cid: {
+        "ready": False, "provider": "sqlserver", "reason": "SQL persistence unavailable"
+    })
+    response = client.get("/readyz", headers={"X-Correlation-Id": "readiness-test"})
+    assert response.status_code == 503
+    assert response.json()["status"] == "not-ready"
+    assert response.json()["correlationId"] == "readiness-test"
+
+
 def test_read_only_mirror_and_compatibility_routes():
     headers = {"X-Correlation-Id": "mirror-route-test"}
     mirror = client.get("/api/v1/treasury-mirror/snapshot", headers=headers)

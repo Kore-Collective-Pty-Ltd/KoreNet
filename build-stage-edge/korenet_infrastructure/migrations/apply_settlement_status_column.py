@@ -21,18 +21,21 @@ import logging
 import os
 from datetime import datetime, timezone
 
-import asyncpg
+from korenet_infrastructure.persistence.sync_ledger_schema import (
+    asyncpg_connect,
+    resolve_sql_connection_string,
+)
 
 logger = logging.getLogger(__name__)
 
 _COLUMNS: list[tuple[str, str]] = [
-    ("settlement_status",   "TEXT NOT NULL DEFAULT 'PENDING'"),
-    ("ledger_truth",        "TEXT NOT NULL DEFAULT 'UNVERIFIED'"),
-    ("finality_at",         "TIMESTAMPTZ"),
-    ("reconciled_at",       "TIMESTAMPTZ"),
-    ("reconciliation_ref",  "TEXT"),
-    ("settlement_cycle",    "TEXT"),
-    ("ledger_hash",         "TEXT"),
+    ("settlement_status",   "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_settlement_status DEFAULT 'PENDING'"),
+    ("ledger_truth",        "NVARCHAR(32) NOT NULL CONSTRAINT df_tl_ledger_truth DEFAULT 'UNVERIFIED'"),
+    ("finality_at",         "DATETIMEOFFSET NULL"),
+    ("reconciled_at",       "DATETIMEOFFSET NULL"),
+    ("reconciliation_ref",  "NVARCHAR(64) NULL"),
+    ("settlement_cycle",    "NVARCHAR(16) NULL"),
+    ("ledger_hash",         "NVARCHAR(128) NULL"),
 ]
 
 _INDEXES = [
@@ -43,25 +46,24 @@ _INDEXES = [
 
 
 async def _run(conn_str: str) -> dict:
-    conn = await asyncpg.connect(conn_str)
+    conn = await asyncpg_connect(conn_str)
     applied: list[str] = []
     skipped: list[str] = []
     try:
         async with conn.transaction():
             # 1. Check table exists
             exists = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM information_schema.tables "
-                "WHERE table_name = 'transaction_legs')"
+                "SELECT CASE WHEN OBJECT_ID(N'transaction_legs', N'U') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if not exists:
                 logger.warning("transaction_legs table does not exist — creating minimal shell")
                 await conn.execute("""
-                    CREATE TABLE IF NOT EXISTS transaction_legs (
-                        id               UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-                        transaction_id   UUID NOT NULL,
-                        current_state    TEXT NOT NULL DEFAULT 'CREATED',
-                        created_at       TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-                        updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
+                    CREATE TABLE transaction_legs (
+                        id               UNIQUEIDENTIFIER NOT NULL CONSTRAINT pk_transaction_legs PRIMARY KEY DEFAULT NEWID(),
+                        transaction_id   NVARCHAR(64) NOT NULL,
+                        current_state    NVARCHAR(32) NOT NULL CONSTRAINT df_tl_state DEFAULT 'CREATED',
+                        created_at       DATETIMEOFFSET NOT NULL CONSTRAINT df_tl_created DEFAULT SYSUTCDATETIME(),
+                        updated_at       DATETIMEOFFSET NOT NULL CONSTRAINT df_tl_updated DEFAULT SYSUTCDATETIME()
                     )
                 """)
                 applied.append("CREATE TABLE transaction_legs (shell)")
@@ -69,13 +71,12 @@ async def _run(conn_str: str) -> dict:
             # 2. Add missing columns
             for col_name, col_def in _COLUMNS:
                 exists_col = await conn.fetchval(
-                    "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
-                    "WHERE table_name = 'transaction_legs' AND column_name = $1)",
+                    "SELECT CASE WHEN COL_LENGTH('transaction_legs', $1) IS NOT NULL THEN 1 ELSE 0 END",
                     col_name,
                 )
                 if not exists_col:
                     await conn.execute(
-                        f"ALTER TABLE transaction_legs ADD COLUMN {col_name} {col_def}"
+                        f"ALTER TABLE transaction_legs ADD {col_name} {col_def}"
                     )
                     applied.append(f"ADD COLUMN {col_name}")
                     logger.info("Added column transaction_legs.%s", col_name)
@@ -87,8 +88,7 @@ async def _run(conn_str: str) -> dict:
             # does not exist, derive from the parent transaction's status
             # (transaction_legs.transaction_id is TEXT -> public.transactions.id uuid).
             has_current_state = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
-                "WHERE table_name = 'transaction_legs' AND column_name = 'current_state')"
+                "SELECT CASE WHEN COL_LENGTH('transaction_legs', 'current_state') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if has_current_state:
                 await conn.execute("""
@@ -104,16 +104,17 @@ async def _run(conn_str: str) -> dict:
                 applied.append("BACKFILL settlement_status (current_state)")
             else:
                 await conn.execute("""
-                    UPDATE transaction_legs tl
+                    UPDATE tl
                     SET settlement_status = CASE
                         WHEN t.status IN ('SETTLED','FINALIZED','COMPLETED','RELEASED') THEN 'SETTLED'
                         WHEN t.status IN ('FAILED','REJECTED','CANCELLED')             THEN 'REJECTED'
                         WHEN t.status IN ('PROCESSING','CLEARING')                     THEN 'IN_PROGRESS'
                         ELSE 'PENDING'
                     END
-                    FROM public.transactions t
-                    WHERE tl.transaction_id = t.id::text
-                      AND (tl.settlement_status = 'PENDING' OR tl.settlement_status IS NULL)
+                    FROM transaction_legs tl
+                    INNER JOIN public.transactions t
+                        ON tl.transaction_id = CONVERT(NVARCHAR(36), t.id)
+                    WHERE tl.settlement_status = 'PENDING' OR tl.settlement_status IS NULL
                 """)
                 applied.append("BACKFILL settlement_status (parent transaction status)")
 
@@ -132,13 +133,11 @@ async def _run(conn_str: str) -> dict:
             # 5. Provision the transaction-level ledger anchor column used by the
             # orchestrator's ledger_truth cycle.
             anchor_exists = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
-                "WHERE table_schema = 'public' AND table_name = 'transactions' "
-                "AND column_name = 'ledger_hash_sha256')"
+                "SELECT CASE WHEN COL_LENGTH('public.transactions', 'ledger_hash_sha256') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if not anchor_exists:
                 await conn.execute(
-                    "ALTER TABLE public.transactions ADD COLUMN ledger_hash_sha256 TEXT"
+                    "ALTER TABLE public.transactions ADD ledger_hash_sha256 NVARCHAR(128) NULL"
                 )
                 applied.append("ADD COLUMN public.transactions.ledger_hash_sha256")
             else:
@@ -151,11 +150,11 @@ async def _run(conn_str: str) -> dict:
             # surfaces. Every value written here is derived from columns the
             # settlement pipeline already wrote; nothing is invented.
             sync_cols = {
-                r["column_name"]
+                r["COLUMN_NAME"].lower()
                 for r in await conn.fetch(
-                    "SELECT column_name FROM information_schema.columns "
-                    "WHERE table_schema = 'public' AND table_name = 'transactions' "
-                    "AND column_name IN ('core_status','kore_status','reconciled_at',"
+                    "SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS "
+                    "WHERE TABLE_SCHEMA = 'public' AND TABLE_NAME = 'transactions' "
+                    "AND COLUMN_NAME IN ('core_status','kore_status','reconciled_at',"
                     "'posted_at','ledger_hash_sha256','kore_id','status')"
                 )
             }
@@ -188,8 +187,7 @@ async def _run(conn_str: str) -> dict:
                 applied.append("BACKFILL public.transactions.kore_status")
 
             uv_exists = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM information_schema.tables "
-                "WHERE table_name = 'uv_sync_ledger')"
+                "SELECT CASE WHEN OBJECT_ID(N'uv_sync_ledger', N'U') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if uv_exists:
                 await conn.execute("""
@@ -206,8 +204,7 @@ async def _run(conn_str: str) -> dict:
                 applied.append("BACKFILL uv_sync_ledger")
 
             usl_exists = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM information_schema.tables "
-                "WHERE table_name = 'uetr_sync_ledger')"
+                "SELECT CASE WHEN OBJECT_ID(N'uetr_sync_ledger', N'U') IS NOT NULL THEN 1 ELSE 0 END"
             )
             if usl_exists:
                 await conn.execute("""
@@ -220,15 +217,18 @@ async def _run(conn_str: str) -> dict:
                 """)
                 applied.append("BACKFILL uetr_sync_ledger")
 
-        # 6. Create indexes — CREATE INDEX CONCURRENTLY cannot run inside a
-        # transaction block, so these run after the transaction commits.
+        # 6. Create indexes — run after the transaction commits so index
+        # creation is not coupled to the data backfill batch.
         for idx_name, idx_expr in _INDEXES:
             idx_exists = await conn.fetchval(
-                "SELECT EXISTS(SELECT 1 FROM pg_indexes WHERE indexname = $1)", idx_name
+                "SELECT CASE WHEN EXISTS(SELECT 1 FROM sys.indexes "
+                "WHERE name = $1 AND object_id = OBJECT_ID(N'transaction_legs')) "
+                "THEN 1 ELSE 0 END",
+                idx_name,
             )
             if not idx_exists:
                 await conn.execute(
-                    f"CREATE INDEX CONCURRENTLY IF NOT EXISTS {idx_name} ON {idx_expr}"
+                    f"CREATE INDEX {idx_name} ON {idx_expr}"
                 )
                 applied.append(f"CREATE INDEX {idx_name}")
             else:
@@ -246,9 +246,9 @@ async def _run(conn_str: str) -> dict:
 
 
 def run(conn_str: str | None = None) -> dict:
-    conn_str = conn_str or os.environ.get("KORENET_PG_CONNECTION_STRING", "")
+    conn_str = conn_str or resolve_sql_connection_string()
     if not conn_str:
-        raise ValueError("KORENET_PG_CONNECTION_STRING not set")
+        raise ValueError("no SQL connection string configured")
     return asyncio.run(_run(conn_str))
 
 

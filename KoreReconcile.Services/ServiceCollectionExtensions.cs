@@ -60,14 +60,10 @@ namespace KoreReconcile.Services
             if (!string.IsNullOrEmpty(connectionString))
             {
                 services.AddDbContext<ReconcileDbContext>(options =>
-                    options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                    options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
                     {
-                        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
-                        npgsqlOptions.EnableRetryOnFailure(3);
-                    }, sqlserver: npgsqlOptions =>
-                    {
-                        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
-                        npgsqlOptions.EnableRetryOnFailure(3);
+                        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "reconcile");
+                        sqlOptions.EnableRetryOnFailure(3);
                     }));
             }
             else
@@ -76,8 +72,7 @@ namespace KoreReconcile.Services
                 var azureConnectionString = configuration.GetConnectionString("ReconcileDb")
                     ?? Environment.GetEnvironmentVariable("RECONCILE_DB_CONNECTION_STRING")
                     ?? KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(configuration, "FabricSqlDb")
-                    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                    ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
+                       ?? throw new InvalidOperationException("ReconcileDb connection string is not configured.");
                 services.AddDbContext<ReconcileDbContext>(options =>
                     options.UseKoreDb(azureConnectionString, configuration));
             }

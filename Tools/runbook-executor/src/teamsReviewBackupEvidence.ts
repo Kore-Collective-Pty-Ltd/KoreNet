@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { Client } from 'pg';
+import { Client } from './sqlFacade';
 import { z } from 'zod';
 import type { ReleaseDatabase } from './teamsR1ReviewReleaseRunbook';
 
@@ -11,8 +11,8 @@ export const REQUIRED_TABLES = ['teams.teams_case', 'teams.teams_approval',
   'teams.teams_approval_decision', 'teams.teams_audit_log'] as const;
 
 export const backupEvidenceRequestSchema = z.object({
-  sourceHost: z.string().regex(/^[a-z0-9-]+\.postgres\.database\.azure\.com$/),
-  restoredHost: z.string().regex(/^[a-z0-9-]+\.postgres\.database\.azure\.com$/),
+  sourceHost: z.string().regex(/^[a-z0-9-]+\.database\.windows\.net$/),
+  restoredHost: z.string().regex(/^[a-z0-9-]+\.database\.windows\.net$/),
   sourceSha: z.string().regex(/^[a-f0-9]{40}$/),
   evidenceId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/),
 }).strict().refine(request => request.sourceHost !== request.restoredHost,
@@ -29,10 +29,10 @@ const defaults: BackupEvidenceDependencies = {
     if (!raw) throw new Error('TEAMS_RESTORE_VERIFY_DATABASE_URL is not configured');
     let url: URL;
     try { url = new URL(raw); } catch { throw new Error('Invalid restored-database projection'); }
-    if (!['postgres:', 'postgresql:'].includes(url.protocol) || url.hostname !== restoredHost
-      || url.pathname !== '/korenet_fabric' || url.search || url.hash || !url.username)
+    if (!['mssql:', 'sqlserver:'].includes(url.protocol) || url.hostname !== restoredHost
+      || url.pathname !== '/KoreNetProd' || url.search || url.hash || !url.username)
       throw new Error('Restored-database projection does not match the supplied restored host/database');
-    return new Client({ host: url.hostname, port: Number(url.port || '5432'), database: 'korenet_fabric',
+    return new Client({ host: url.hostname, port: Number(url.port || '1433'), database: 'KoreNetProd',
       user: decodeURIComponent(url.username), password: decodeURIComponent(url.password),
       ssl: { rejectUnauthorized: true }, connectionTimeoutMillis: 10000, statement_timeout: 60000 });
   },
@@ -48,20 +48,20 @@ export async function buildTeamsRestoreEvidence(input: unknown,
     await database.connect();
     await database.query('BEGIN READ ONLY');
     const identity = (await database.query(
-      'SELECT current_database() AS database, inet_server_addr() IS NOT NULL AS remote')).rows[0];
-    if (identity?.['database'] !== 'korenet_fabric')
+      `SELECT DB_NAME() AS database, CASE WHEN CONNECTIONPROPERTY('client_net_address') IS NOT NULL THEN 1 ELSE 0 END AS remote`)).rows[0];
+    if (identity?.['database'] !== 'KoreNetProd')
       throw new Error('Restored server does not expose the expected database');
     for (const table of REQUIRED_TABLES) {
-      const present = (await database.query('SELECT to_regclass($1) IS NOT NULL AS present', [table])).rows[0];
-      if (present?.['present'] !== true) throw new Error(`Restored copy is missing ${table}`);
-      const counted = (await database.query(`SELECT count(*)::int AS rows FROM ${table}`)).rows[0];
+      const present = (await database.query(`SELECT CASE WHEN OBJECT_ID(@p1, 'U') IS NOT NULL THEN 1 ELSE 0 END AS present`, [table])).rows[0];
+      if (present?.['present'] !== 1) throw new Error(`Restored copy is missing ${table}`);
+      const counted = (await database.query(`SELECT CAST(COUNT(*) AS int) AS rows FROM ${table}`)).rows[0];
       tableCounts[table] = z.number().int().nonnegative().parse(counted?.['rows']);
     }
     await database.query('ROLLBACK');
   } finally { await database.end(); }
 
   const evidence = {
-    database: 'korenet_fabric' as const,
+    database: 'KoreNetProd' as const,
     host: request.sourceHost,
     restoreVerified: true as const,
     verifiedAtUtc: dependencies.now().toISOString(),

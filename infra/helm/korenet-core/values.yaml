@@ -729,12 +729,7 @@ redis:
       enabled: true
       size: 8Gi
 
-postgresql:
-  enabled: false  # Disabled - using external Azure PostgreSQL (korenetprog.postgres.database.azure.com)
-  auth:
-    existingSecret: postgresql-auth
-    secretKeys:
-      adminPasswordKey: postgres-password
+# Embedded database removed — KoreNetProd (Azure SQL) is authoritative.
   primary:
     persistence:
       enabled: true
