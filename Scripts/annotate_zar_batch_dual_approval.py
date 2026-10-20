@@ -49,10 +49,9 @@ def _normalize_dsn(raw: str) -> str:
 
 def main() -> int:
     execute = "--execute" in sys.argv
-    dsn = os.environ.get("KORENET_PG_CONNECTION_STRING") or os.environ.get(
-        "POSTGRES_CONNECTION_STRING")
+    dsn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING") or _sql_connstr_opt("SQL_CONNECTION_STRING")
     if not dsn:
-        print("KORENET_PG_CONNECTION_STRING required", file=sys.stderr)
+        print("KORENET_SQL_CONNECTION_STRING required", file=sys.stderr)
         return 1
     if not EVIDENCE.exists():
         print(f"evidence file missing: {EVIDENCE}", file=sys.stderr)
@@ -65,18 +64,26 @@ def main() -> int:
     if not execute:
         return 0
 
-    import psycopg2
-    import psycopg2.extras
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
     recorded_at = datetime.now(timezone.utc).isoformat()
-    conn = psycopg2.connect(_normalize_dsn(dsn))
+    conn = _sql_connect(_normalize_dsn(dsn))
     updated, skipped, missing = 0, 0, []
     try:
-        with conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+        with conn.dict_cursor() as cur:
             for uetr, request_id in approvals.items():
                 cur.execute(
                     "SELECT id, kore_id, metadata_json "
-                    "FROM railsync.canonical_payment WHERE uetr=%s", (uetr,))
+                    "FROM railsync.canonical_payment WHERE uetr=?", (uetr,))
                 row = cur.fetchone()
                 if not row:
                     missing.append(uetr)
@@ -110,8 +117,8 @@ def main() -> int:
                 }
                 cur.execute(
                     "UPDATE railsync.canonical_payment "
-                    "SET metadata_json=%s::jsonb, updated_at=NOW() "
-                    "WHERE id=%s",
+                    "SET metadata_json=?, updated_at=SYSUTCDATETIME() "
+                    "WHERE id=?",
                     (json.dumps(meta), row["id"]))
                 updated += 1
         conn.commit()

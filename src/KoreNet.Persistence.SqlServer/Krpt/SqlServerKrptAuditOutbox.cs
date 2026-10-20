@@ -1,8 +1,8 @@
+using System.Data;
 using System.Data.Common;
 using KoreNet.Common.Persistence;
 using KoreNet.Persistence.SqlServer.Abstractions;
 using Microsoft.Extensions.Logging;
-using NpgsqlTypes;
 
 namespace KoreNet.Persistence.SqlServer.Krpt;
 
@@ -62,7 +62,7 @@ public sealed class SqlServerKrptAuditOutbox
         command.AddParam(message.TenantId);
         command.AddParam(message.EventType);
         command.AddParam(message.Topic);
-        command.AddParam(NpgsqlDbType.Jsonb, message.Payload);
+        command.AddParam(message.Payload).DbType = DbType.String;
         command.AddParam(message.CorrelationId);
         command.AddParam(message.IdempotencyKey);
         return await command.ExecuteScalarAsync(ct) is Guid id
@@ -131,7 +131,7 @@ public sealed class SqlServerKrptAuditOutbox
         update.AddParam(message.Id);
         update.AddParam(status);
         update.AddParam(attempts);
-        update.AddParam(NpgsqlDbType.Text, deliveryFailed ? "AUDIT_DELIVERY_FAILED" : DBNull.Value);
+        update.AddParam(deliveryFailed ? "AUDIT_DELIVERY_FAILED" : DBNull.Value).DbType = DbType.String;
         await update.ExecuteNonQueryAsync(ct);
         await transaction.CommitAsync(ct);
         if (deliveryFailed)

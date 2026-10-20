@@ -8,7 +8,7 @@
 runbookId: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001
 version: "1.0.0"
 status: ACTIVE
-title: Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via SAMOS
+title: Standard Bank Treasury 421058796 to Standard Bank BW Maiden ZAR 7,777,777.77 via book transfer
 risk: CRITICAL
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001"
 
@@ -65,10 +65,13 @@ limits:
   amountWithinConfiguredSingleLimit: true
 
 rail:
-  selected: SAMOS_RTGS
+  # 2026-10-10: source switched to SBSA treasury makes this leg intra-bank;
+  # a book transfer settles inside Standard Bank without touching SAMOS.
+  selected: INTRA_BANK_BOOK_TRANSFER
   # PayShap is a low-value rail and cannot carry this amount.
   excluded:
     - PAYSHAP
+    - SAMOS_RTGS
 
 settlementStack:
   ledgerSync:
@@ -81,7 +84,7 @@ settlementStack:
     finalityOn: credit_evidence
   rtn:
     # Rail Termination Node — built into the destination bank agent; terminates
-    # the SAMOS leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
+    # the leg and emits beneficiary-bank credit evidence (pacs.002/MT910).
     railTerminationNode: bank-standard-bank-southafricanorth
     edgeNode: edge-standard-bank-southafricanorth
     namespace: bank-sbzazajj
@@ -114,7 +117,7 @@ ackWorkflow:
 
 implementation:
   # KoreNet transmits nothing; the sealed-register handler records the
-  # instruction and an authorised human places the SAMOS payment at
+  # instruction and an authorised human places the intra-bank transfer at
   # Standard Bank. Evidence is recorded back through the pacs.002 surface.
   executionPath: python-script-sealed-register-disbursement
   operatorPlacementEndpoint: http://korenet-api.default.svc.cluster.local:8080/api/v1/standardbank/iso20022/initiate
@@ -130,7 +133,7 @@ manualSettlement:
   requiredEvidence:
     - Standard Bank debit advice or statement line on treasury account 421058796
     - Standard Bank credit advice or statement line on account 10277185279
-    - Bank reference or UETR issued by Standard Bank for the SAMOS instruction
+    - Bank reference or UETR issued by Standard Bank for the instruction
   ledgerEffect:
     reserveBeforeInstruction: true
     commitOnCreditEvidence: true

@@ -1,0 +1,100 @@
+# One-off operator pod for L.I.F.E. Bridge VALE_EXCHANGE transfers.
+# Runs the repo's Python bridge code with korenet-secrets env so the
+# fail-closed preflight (corridor / oracle / escrow / PNR) can pass
+# in-cluster. Not a service — kubectl exec only. Delete after use.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: life-bridge-vale-operator
+  namespace: korenet
+  labels:
+    app: life-bridge-vale-operator
+    korenet.io/managed: "false"
+spec:
+  restartPolicy: Never
+  containers:
+    - name: operator
+      image: python:3.11-slim
+      command: ["sleep", "7200"]
+      resources:
+        requests:
+          cpu: 50m
+          memory: 128Mi
+        limits:
+          cpu: 500m
+          memory: 512Mi
+      env:
+        # Corridor endpoints
+        - name: EXCHANGE_LIQUIDITY_URL
+          value: "http://exchangeliquidity.default.svc"
+        - name: PNR_PREFLIGHT_URL
+          value: "http://koreops-pnr.korenet.svc"
+        - name: ETHEREUM_NODE_URL
+          value: "https://ethereum.publicnode.com"
+        - name: KORECHAIN_RPC_URL
+          value: "https://rpc.korenet.cloud"
+        - name: KORENET_K8S_NAMESPACE
+          value: "korenet"
+        - name: LIFE_BRIDGE_VALE_EXCHANGE
+          value: "true"
+        # Secret-backed env (dashed keys mapped to env-safe names)
+        - name: KORE_RELAYER_SUBMITTER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE-RELAYER-SUBMITTER-KEY
+        - name: KORE_RELAYER_FEDERATION_KEYS
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE-RELAYER-FEDERATION-KEYS
+        - name: KORE_LICK_HMAC_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+        - name: JWT__SecretKey
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: JWT__SecretKey
+        - name: KRAKEN_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KRAKEN_API_KEY
+        - name: KRAKEN_API_SECRET
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KRAKEN_API_SECRET
+        - name: CRM_API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: CRM_API_KEY
+              optional: true
+        # PNR sentinel bearer (PnrSentinelAuthAttribute accepts Bearer SENTINEL_BEARER)
+        - name: SENTINEL_BEARER
+          valueFrom:
+            secretKeyRef:
+              name: pnr-ops-auth
+              key: SENTINEL_BEARER
+        # Oracle attestor quorum — 3 distinct internal HMAC keys, quorum 2-of-3
+        - name: ORACLE_KEY_KORE_LICK
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: KORE_LICK_HMAC_KEY
+        - name: ORACLE_KEY_UNIVERSAL
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: UNIVERSAL_LICK_HMAC_KEY
+        - name: ORACLE_KEY_VAULT
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: korevault-hmac-key
+        - name: LIFE_BRIDGE_ORACLE_SIGNERS
+          value: '{"kore-lick":"$(ORACLE_KEY_KORE_LICK)","universal-lick":"$(ORACLE_KEY_UNIVERSAL)","korevault":"$(ORACLE_KEY_VAULT)"}'

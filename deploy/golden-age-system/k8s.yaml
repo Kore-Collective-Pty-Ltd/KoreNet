@@ -1,0 +1,196 @@
+# KoreNet — Golden Age System (G.A.S.) production manifests.
+#
+#   Apply (CI fills ${...} via envsubst):
+#     envsubst '$GAS_WORKLOAD_IDENTITY_CLIENT_ID' \
+#       < deploy/golden-age-system/k8s.yaml | kubectl apply -f -
+#     kubectl apply -f deploy/golden-age-system/ingress.yaml
+#
+# Evidence-verification and genesis-lifecycle service: it ingests LICK-signed
+# sovereign transaction receipts, evaluates chain completeness, drives the
+# GENESIS_* lifecycle against verified evidence, and emits certification
+# manifests. It executes no financial action — executionAuthorized is a
+# structural invariant and is always false.
+#
+# Persistence: SQL Server / Azure SQL only (gas.* schema, migration
+# migrations/001_golden_age_system.sql via the reviewed db/azure-sql pipeline).
+# Without GAS_SQL_CONNECTION_STRING the service runs volatile (readiness
+# reports durable=false — honest degraded mode, never a false durable claim).
+# Service Bus publish uses the pod's workload identity; events queue in the
+# gas.outbox table until Data-Sender is granted.
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: golden-age-system
+  namespace: default
+  labels:
+    app: golden-age-system
+    tier: sovereign-lifecycle
+  annotations:
+    azure.workload.identity/client-id: "${GAS_WORKLOAD_IDENTITY_CLIENT_ID}"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: golden-age-system-config
+  namespace: default
+  labels:
+    app: golden-age-system
+data:
+  GAS_ENVIRONMENT: "production"
+  GAS_EVENTS_TOPIC: "korenet-gas-events"
+  GAS_ERROR_TOPIC: "korenet-infrastructure-errors"
+  SERVICE_BUS_NAMESPACE_FQDN: "korenet-servicebus.servicebus.windows.net"
+  # Route-level JWT enforcement — set "true" once GAS_JWT_PUBLIC_KEY is
+  # provisioned through the CSI driver. Receipt signatures are enforced
+  # regardless of this toggle.
+  GAS_AUTH_ENFORCE: "true"
+  GAS_JWT_AUDIENCE: "korenet-fleet"
+  GAS_JWT_ISSUER: "https://auth.korenet.cloud"
+  GAS_OUTBOX_DISPATCH_SECONDS: "10"
+  KORECHAIN_RPC_URL: "https://rpc.korenet.cloud"
+  KORECHAIN_ANCHOR_BLOCK: "7"
+  KORENET_SOVEREIGN_EVIDENCE_DIR: "/tmp/gas-evidence"
+  HEALTH_PORT: "8080"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: golden-age-system
+  namespace: default
+  labels:
+    app: golden-age-system
+    version: "1.0.0"
+    tier: sovereign-lifecycle
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: golden-age-system
+  template:
+    metadata:
+      labels:
+        app: golden-age-system
+        version: "1.0.0"
+        tier: sovereign-lifecycle
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: golden-age-system
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: golden-age-system
+      containers:
+        - name: goldenage
+          image: korenetsacr.azurecr.io/golden-age-system:77.7.7@sha256:81b164cda954b81df14e742c6aec35a425e4989b20d163a1170dc3f954ae9b02
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: golden-age-system-config
+            - secretRef:
+                name: golden-age-system-secrets
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 20
+            timeoutSeconds: 5
+      volumes:
+        - name: tmp
+          emptyDir: {}
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: golden-age-system-spc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: golden-age-system
+  namespace: default
+  labels:
+    app: golden-age-system
+spec:
+  type: ClusterIP
+  selector:
+    app: golden-age-system
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: golden-age-system-pdb
+  namespace: default
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels:
+      app: golden-age-system
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: golden-age-system-hpa
+  namespace: default
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: golden-age-system
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

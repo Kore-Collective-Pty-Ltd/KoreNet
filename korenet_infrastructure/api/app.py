@@ -3404,6 +3404,23 @@ def create_app(
         history = rail_dispatcher.get_dispatch_history()
         return {"total": len(history), "history": history}
 
+    # Rail dispatch POSTs (RTGS/PASA/SWIFT) — real bank-side instructions,
+    # so they sit behind the payment:create permission like /api/v1/payments.
+    # GETs in rails_router shadow the inline handlers above (same shape).
+    from korenet_infrastructure.api.rails_router import (
+        rails_router,
+        swift_pacs_router,
+    )
+
+    app.include_router(
+        rails_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+    app.include_router(
+        swift_pacs_router,
+        dependencies=[Depends(auth_mw.require_permission("payment:create"))],
+    )
+
     # ── System health ────────────────────────────────────────────
 
     @app.get("/api/v1/health", response_model=HealthResponse, tags=["System"])
@@ -74191,10 +74208,10 @@ async def postgres_schemas():
         raise
     except Exception as exc:  # noqa: BLE001
         _emit_tool_error(
-            "postgres", "INFRA_POSTGRES_SCHEMAS_FAILED", str(exc), correlation_id
+            "sql", "INFRA_SQL_SCHEMAS_FAILED", str(exc), correlation_id
         )
         raise HTTPException(
-            status_code=502, detail=f"Postgres schemas failed. Error published: {exc}"
+            status_code=502, detail=f"SQL schemas failed. Error published: {exc}"
         ) from exc
 
 
@@ -74217,10 +74234,10 @@ async def postgres_tables(schema: str = Query(default="public", min_length=1)):
         raise
     except Exception as exc:  # noqa: BLE001
         _emit_tool_error(
-            "postgres", "INFRA_POSTGRES_TABLES_FAILED", str(exc), correlation_id
+            "sql", "INFRA_SQL_TABLES_FAILED", str(exc), correlation_id
         )
         raise HTTPException(
-            status_code=502, detail=f"Postgres tables failed. Error published: {exc}"
+            status_code=502, detail=f"SQL tables failed. Error published: {exc}"
         ) from exc
 
 
@@ -74251,10 +74268,10 @@ async def postgres_describe(
         raise
     except Exception as exc:  # noqa: BLE001
         _emit_tool_error(
-            "postgres", "INFRA_POSTGRES_DESCRIBE_FAILED", str(exc), correlation_id
+            "sql", "INFRA_SQL_DESCRIBE_FAILED", str(exc), correlation_id
         )
         raise HTTPException(
-            status_code=502, detail=f"Postgres describe failed. Error published: {exc}"
+            status_code=502, detail=f"SQL describe failed. Error published: {exc}"
         ) from exc
 
 
@@ -74292,10 +74309,10 @@ async def postgres_query_route(payload: Dict[str, Any] = Body(default_factory=di
         raise
     except Exception as exc:  # noqa: BLE001
         _emit_tool_error(
-            "postgres", "INFRA_POSTGRES_QUERY_FAILED", str(exc), correlation_id
+            "sql", "INFRA_SQL_QUERY_FAILED", str(exc), correlation_id
         )
         raise HTTPException(
-            status_code=502, detail=f"Postgres query failed. Error published: {exc}"
+            status_code=502, detail=f"SQL query failed. Error published: {exc}"
         ) from exc
 
 

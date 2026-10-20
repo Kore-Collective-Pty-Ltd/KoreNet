@@ -1,0 +1,58 @@
+# AJ HIEPNER INC — RMB Private Bank juristic receiving account
+#
+# Owner-supplied details 2026-10-12 from an RMB Private Bank account
+# confirmation letter dated 2026-03-20 (FNB electronic stamp reference
+# VODS2YJRQY1P). The letter states it is valid for 3 months from issue —
+# it EXPIRED ~2026-06-20 and must be refreshed/re-verified via the FNB
+# verification channel (fnb.co.za > Contact us/Tools > Verify Account
+# Confirmation, ref + account number) before any payout. AS-STATED.
+version: "1.0.0"
+status: PENDING_KYC_VERIFICATION
+mode: FAIL_CLOSED
+
+beneficiary:
+  beneficiaryId: AJHIEPNER-RMB-001
+  legalName: AJ HIEPNER INC
+  registrationNumber: "2012/080753/21"   # per confirmation letter
+  trustStatus: PENDING_KYC
+  screeningStatus: PENDING              # sanctions/AML screening required before payout
+
+provenance:
+  source: owner-supplied RMB account confirmation letter (image), dated 2026-03-20
+  bankStampReference: VODS2YJRQY1P
+  letterValidity: "3 months from issue — EXPIRED ~2026-06-20, refresh required"
+  receivedUtc: "2026-10-12"
+  verificationStatus: AS-STATED-BY-OWNER
+  independentlyVerified: false
+
+accounts:
+  - key: rmb-juristic-zar
+    bank: RMB Private Bank (a division of FirstRand Limited)
+    accountType: RMB PRIVATE BANK JURISTIC ACCOUNT
+    accountHolder: AJ HIEPNER INC
+    accountNumber: "62643029003"
+    branchCode: "258605"
+    branchName: FNB PRIVATE WEALTH SANDTON
+    swift: FIRNZAJJ                      # FirstRand group BIC — intra-group book transfer likely
+    currency: ZAR
+    dateOpened: "2016-09-26"             # per confirmation letter
+    accountStatus: "Active Account — per letter dated 2026-03-20"
+
+paymentContext:
+  reference: JIHF NPC
+  note: >-
+    Payment reference (JIHF NPC) differs from account holder name
+    (AJ HIEPNER INC). Confirm beneficiary/reference relationship
+    out-of-band before release.
+  defaultBopCode: "297"                  # per config/payments/bop-reporting-defaults.yaml
+
+guardrails:
+  fundsAvailable: false
+  liveExecutionBlockedUntil:
+    - fresh bank verification of account (expired letter refreshed)
+    - beneficiary/reference mismatch confirmed with owner
+    - KYC + sanctions/AML screening CLEAR
+    - funded source verified (bank-confirmed) per leg
+    - signed approval envelope + confirmation phrase
+  moneyCreationEnabled: false
+  defaultDryRun: true

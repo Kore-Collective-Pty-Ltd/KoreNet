@@ -88,8 +88,8 @@ jobs:
           cleanup_pnr
           trap - EXIT
 
-          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-brain-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
-          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-vectormesh-db -o jsonpath='{.data.POSTGRES_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-brain-db -o jsonpath='{.data.SQL_CONNECTION_STRING}')"
+          test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-vectormesh-db -o jsonpath='{.data.SQL_CONNECTION_STRING}')"
           test -n "$(kubectl -n "${NAMESPACE}" get secret mcp-signing-ed25519 -o jsonpath='{.data.private\.pem}')"
           kubectl -n "${NAMESPACE}" get configmap mcp-brain-config >/dev/null
 

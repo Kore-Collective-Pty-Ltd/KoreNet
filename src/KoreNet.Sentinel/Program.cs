@@ -79,15 +79,16 @@ builder.Services.AddSingleton<SentinelModeConfig>(sp => new SentinelModeConfig
 // PRODUCTION ENFORCEMENT: Repositories must use PostgreSQL — no InMemory fallback
 var sentinelDbCs = builder.Configuration.GetConnectionString("SentinelDb")
     ?? Environment.GetEnvironmentVariable("SENTINEL_DB_CONNECTION_STRING")
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "SentinelDb")
     ?? throw new InvalidOperationException(
         "[PRODUCTION ENFORCEMENT] SentinelDb connection string is required. No InMemory fallback allowed.");
 
 builder.Services.AddSingleton<IAnomalyRepository>(sp =>
-    new PostgresAnomalyRepository(sentinelDbCs, sp.GetRequiredService<ILogger<PostgresAnomalyRepository>>()));
+    new SqlAnomalyRepository(sentinelDbCs, sp.GetRequiredService<ILogger<SqlAnomalyRepository>>()));
 builder.Services.AddSingleton<IOpsPackRepository>(sp =>
-    new PostgresOpsPackRepository(sentinelDbCs, sp.GetRequiredService<ILogger<PostgresOpsPackRepository>>()));
+    new SqlOpsPackRepository(sentinelDbCs, sp.GetRequiredService<ILogger<SqlOpsPackRepository>>()));
 builder.Services.AddSingleton<IHumanGateRepository>(sp =>
-    new PostgresHumanGateRepository(sentinelDbCs, sp.GetRequiredService<ILogger<PostgresHumanGateRepository>>()));
+    new SqlHumanGateRepository(sentinelDbCs, sp.GetRequiredService<ILogger<SqlHumanGateRepository>>()));
 
 builder.Services.AddSingleton<ISentinelModeService, SentinelModeService>();
 builder.Services.AddSingleton<IAnomalyDetectionService, AnomalyDetectionService>();
@@ -124,15 +125,15 @@ app.Run();
 namespace KoreNet.Sentinel.Services
 {
     /// <summary>
-    /// PRODUCTION: PostgreSQL-backed anomaly repository.
+    /// PRODUCTION: Azure SQL-backed anomaly repository.
     /// Version 7.7.7 — No InMemory fallback.
     /// </summary>
-    public class PostgresAnomalyRepository : IAnomalyRepository
+    public class SqlAnomalyRepository : IAnomalyRepository
     {
         private readonly string _connectionString;
-        private readonly ILogger<PostgresAnomalyRepository> _logger;
+        private readonly ILogger<SqlAnomalyRepository> _logger;
 
-        public PostgresAnomalyRepository(string connectionString, ILogger<PostgresAnomalyRepository> logger)
+        public SqlAnomalyRepository(string connectionString, ILogger<SqlAnomalyRepository> logger)
         {
             _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
             _logger = logger;
@@ -145,7 +146,7 @@ namespace KoreNet.Sentinel.Services
             await using var cmd = conn.CreateCommand();
             cmd.CommandText = KoreDb.Sql(@"INSERT INTO sentinel_anomalies (anomaly_id, epoch_id, vault_id, anomaly_type, severity, status, description, detected_at, evidence_json)
                 VALUES (@anomalyId, @epochId, @vaultId, @type, @severity, @status, @description, @detectedAt, @evidence)
-                RETURNING id", null, null);
+                OUTPUT INSERTED.id", null, null);
             cmd.AddParam("anomalyId", anomaly.AnomalyId);
             cmd.AddParam("epochId", (object?)anomaly.EpochId ?? DBNull.Value);
             cmd.AddParam("vaultId", (object?)anomaly.VaultId ?? DBNull.Value);
@@ -249,7 +250,7 @@ namespace KoreNet.Sentinel.Services
             await using var conn = KoreDb.CreateResolved(_connectionString);
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC LIMIT 1", null, null);
+            cmd.CommandText = KoreDb.Sql("SELECT state_json FROM sentinel_balance_states WHERE vault_id = @vaultId ORDER BY recorded_at DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY", null, null);
             cmd.AddParam("vaultId", vaultId);
             var json = await cmd.ExecuteScalarAsync(ct) as string;
             return json != null ? System.Text.Json.JsonSerializer.Deserialize<BalanceState>(json) : null;
@@ -257,15 +258,15 @@ namespace KoreNet.Sentinel.Services
     }
 
     /// <summary>
-    /// PRODUCTION: PostgreSQL-backed ops pack repository.
+    /// PRODUCTION: Azure SQL-backed ops pack repository.
     /// Version 7.7.7 — No InMemory fallback.
     /// </summary>
-    public class PostgresOpsPackRepository : IOpsPackRepository
+    public class SqlOpsPackRepository : IOpsPackRepository
     {
         private readonly string _connectionString;
-        private readonly ILogger<PostgresOpsPackRepository> _logger;
+        private readonly ILogger<SqlOpsPackRepository> _logger;
 
-        public PostgresOpsPackRepository(string connectionString, ILogger<PostgresOpsPackRepository> logger)
+        public SqlOpsPackRepository(string connectionString, ILogger<SqlOpsPackRepository> logger)
         {
             _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
             _logger = logger;
@@ -316,15 +317,15 @@ namespace KoreNet.Sentinel.Services
     }
 
     /// <summary>
-    /// PRODUCTION: PostgreSQL-backed human gate repository.
+    /// PRODUCTION: Azure SQL-backed human gate repository.
     /// Version 7.7.7 — No InMemory fallback.
     /// </summary>
-    public class PostgresHumanGateRepository : IHumanGateRepository
+    public class SqlHumanGateRepository : IHumanGateRepository
     {
         private readonly string _connectionString;
-        private readonly ILogger<PostgresHumanGateRepository> _logger;
+        private readonly ILogger<SqlHumanGateRepository> _logger;
 
-        public PostgresHumanGateRepository(string connectionString, ILogger<PostgresHumanGateRepository> logger)
+        public SqlHumanGateRepository(string connectionString, ILogger<SqlHumanGateRepository> logger)
         {
             _connectionString = connectionString ?? throw new ArgumentNullException(nameof(connectionString));
             _logger = logger;

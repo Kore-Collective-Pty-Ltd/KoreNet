@@ -46,10 +46,7 @@ class SignalCorrelator:
             return True
         if a.service and b.service and a.service == b.service:
             return True
-        if (
-            a.category == b.category
-            and a.category != Category.UNKNOWN
-        ):
+        if a.category == b.category and a.category != Category.UNKNOWN:
             return True
         return False
 

@@ -1,27 +1,27 @@
-"""Provision a least-privilege PostgreSQL role for the FNB Agent.Node.
+"""Provision a least-privilege SQL Server login/user for the FNB Agent.Node.
 
 WHY NOT REUSE THE ADMIN CONNECTION STRING
 -----------------------------------------
 The node's whole design is least privilege: it observes what the bank reported,
-reconciles it, and has no authority to post or move anything. Handing it
-`bryanadmin` would make that a promise enforced only by application code. This
-role makes it enforced by the database.
+reconciles it, and has no authority to post or move anything. Handing it the
+admin login would make that a promise enforced only by application code. This
+user makes it enforced by the database.
 
 The grant is deliberately narrow:
 
-  SELECT           public."Vaults", "VaultBalances", "ShadowLedgerEntries"
-  SELECT           public."LedgerEntries", public.linked_bank_accounts
+  SELECT           dbo."Vaults", "VaultBalances", "ShadowLedgerEntries"
+  SELECT           dbo."LedgerEntries", dbo.linked_bank_accounts
   SELECT, INSERT   railsync.bank_shadow_ledger, bank_ledger_sync,
                    bank_reconciliation, bank_node_readiness
   UPDATE (cols)    railsync.bank_shadow_ledger — ONLY the derived projection
-                   columns. A column-level grant means the role cannot rewrite an
+                   columns. A column-level grant means the user cannot rewrite an
                    amount, currency, identifier or hash even if the append-only
                    TRIGGER were dropped. Defence in depth, not duplication.
   SELECT,INSERT,
   UPDATE           railsync.bank_agent_node (registration + heartbeat timestamps)
   SELECT           railsync.bank_vault_binding
 
-NOT granted anywhere: DELETE, TRUNCATE, any DDL, and any access at all to the
+NOT granted anywhere: DELETE, any DDL, and any access at all to the
 payment, settlement, treasury or vault-mutation tables.
 
 The password is generated here, written straight to Key Vault, and never printed,
@@ -36,20 +36,30 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import pathlib
+import pathlib as _sqle_plib
 import re
 import secrets
 import string
 import subprocess
 import sys
+import sys as _sqle_sys
 from typing import Dict, List, Tuple
-from urllib.parse import urlsplit
 
-import psycopg2
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
+        break
+from _sql_env import connect as _sql_connect  # noqa: E402
+from _sql_env import sql_cmd as _sql_cmd
+from _sql_env import sql_connection_string as _sql_connstr
+from _sql_env import sql_errors as _sql_errors
+from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 DATABASE = "korenet_fabric"
 ROLE = "fnb_agent_node"
 KEY_VAULT = "koreconfigsa"
-KV_SECRET = "FNB-AGENT-PG-CONNECTION-STRING"
+KV_SECRET = "FNB-AGENT-SQL-CONNECTION-STRING"
 
 # Only these columns of the observation may ever move. Everything else the bank
 # told us is immutable.
@@ -61,23 +71,30 @@ MUTABLE_SHADOW_COLUMNS = (
 )
 
 GRANTS: List[str] = [
-    f"GRANT CONNECT ON DATABASE {DATABASE} TO {ROLE}",
-    f"GRANT USAGE ON SCHEMA public TO {ROLE}",
-    f"GRANT USAGE ON SCHEMA railsync TO {ROLE}",
-    f'GRANT SELECT ON public."Vaults" TO {ROLE}',
-    f'GRANT SELECT ON public."VaultBalances" TO {ROLE}',
-    f'GRANT SELECT ON public."ShadowLedgerEntries" TO {ROLE}',
-    f'GRANT SELECT ON public."LedgerEntries" TO {ROLE}',
-    f"GRANT SELECT ON public.linked_bank_accounts TO {ROLE}",
-    f"GRANT SELECT, INSERT ON railsync.bank_shadow_ledger TO {ROLE}",
-    f"GRANT UPDATE ({', '.join(MUTABLE_SHADOW_COLUMNS)}) "
-    f"ON railsync.bank_shadow_ledger TO {ROLE}",
-    f"GRANT SELECT, INSERT ON railsync.bank_ledger_sync TO {ROLE}",
-    f"GRANT SELECT, INSERT ON railsync.bank_reconciliation TO {ROLE}",
-    f"GRANT SELECT, INSERT ON railsync.bank_node_readiness TO {ROLE}",
-    f"GRANT SELECT, INSERT, UPDATE ON railsync.bank_agent_node TO {ROLE}",
-    f"GRANT SELECT ON railsync.bank_vault_binding TO {ROLE}",
+    f"GRANT SELECT ON OBJECT::[dbo].[Vaults] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[VaultBalances] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[ShadowLedgerEntries] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[LedgerEntries] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[dbo].[linked_bank_accounts] TO [{ROLE}]",
+    f"GRANT SELECT, INSERT ON OBJECT::[railsync].[bank_shadow_ledger] TO [{ROLE}]",
+    f"GRANT UPDATE ON OBJECT::[railsync].[bank_shadow_ledger] "
+    f"({', '.join(MUTABLE_SHADOW_COLUMNS)}) TO [{ROLE}]",
+    f"GRANT SELECT, INSERT ON OBJECT::[railsync].[bank_ledger_sync] TO [{ROLE}]",
+    f"GRANT SELECT, INSERT ON OBJECT::[railsync].[bank_reconciliation] TO [{ROLE}]",
+    f"GRANT SELECT, INSERT ON OBJECT::[railsync].[bank_node_readiness] TO [{ROLE}]",
+    f"GRANT SELECT, INSERT, UPDATE ON OBJECT::[railsync].[bank_agent_node] TO [{ROLE}]",
+    f"GRANT SELECT ON OBJECT::[railsync].[bank_vault_binding] TO [{ROLE}]",
 ]
+
+
+def _split_ado(connstr: str) -> Dict[str, str]:
+    parts: Dict[str, str] = {}
+    for chunk in connstr.split(";"):
+        if "=" not in chunk:
+            continue
+        key, _, value = chunk.partition("=")
+        parts[key.strip().lower()] = value.strip()
+    return parts
 
 
 def admin_conn_string(db: str = DATABASE) -> str:
@@ -87,41 +104,62 @@ def admin_conn_string(db: str = DATABASE) -> str:
             "--context",
             "akskoreneet",
             "-n",
-            "korenet-copilot",
+            "default",
             "get",
             "secret",
-            "mcp-postgres-db",
+            "korenet-sql-connection",
             "-o",
-            "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "jsonpath={.data.KORENET_SQL_CONNECTION_STRING}",
         ],
         capture_output=True,
         text=True,
         check=True,
     ).stdout.strip()
     conn = base64.b64decode(raw).decode()
-    return re.sub(r"/([A-Za-z0-9_\-]+)(\?|$)", f"/{db}\\2", conn, count=1)
+    if re.search(r"(?i)(database|initial catalog)\s*=", conn):
+        return re.sub(
+            r"(?i)(database|initial catalog)\s*=\s*[^;]*",
+            f"Database={db}",
+            conn,
+            count=1,
+        )
+    return f"{conn};Database={db}"
 
 
 def generate_password() -> str:
-    # Excludes characters that need URL-escaping in a connection string, so the
-    # projected value cannot be silently mangled by a consumer that forgets to
-    # unquote it.
+    # Excludes characters that would need escaping inside an ADO connection
+    # string or a quoted T-SQL literal, so the projected value cannot be
+    # silently mangled by a consumer that forgets to unquote it.
     alphabet = string.ascii_letters + string.digits + "-._~"
     return "".join(secrets.choice(alphabet) for _ in range(48))
 
 
 def build_role_conn_string(admin: str, password: str) -> str:
-    parts = urlsplit(admin)
-    host = parts.hostname
-    port = parts.port or 5432
-    query = f"?{parts.query}" if parts.query else "?sslmode=require"
-    return f"postgresql://{ROLE}:{password}@{host}:{port}/{DATABASE}{query}"
+    parts = _split_ado(admin)
+    server = (
+        parts.get("server") or parts.get("data source") or parts.get("address") or ""
+    )
+    server = re.sub(r"(?i)^tcp:", "", server)
+    if not server:
+        raise RuntimeError("admin connection string carries no Server=")
+    return (
+        f"Server={server};Database={DATABASE};User Id={ROLE};"
+        f"Password={password};Encrypt=yes;TrustServerCertificate=no"
+    )
 
 
 def inspect(cur) -> Dict[str, object]:
-    cur.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (ROLE,))
+    cur.execute(
+        "SELECT 1 FROM sys.server_principals WHERE name = ? AND type = 'S'",
+        (ROLE,),
+    )
+    login_exists = cur.fetchone() is not None
+    cur.execute(
+        "SELECT 1 FROM sys.database_principals WHERE name = ? AND type = 'S'",
+        (ROLE,),
+    )
     exists = cur.fetchone() is not None
-    out: Dict[str, object] = {"roleExists": exists}
+    out: Dict[str, object] = {"loginExists": login_exists, "roleExists": exists}
     if not exists:
         return out
 
@@ -129,7 +167,7 @@ def inspect(cur) -> Dict[str, object]:
         """
         SELECT table_schema, table_name, privilege_type
         FROM information_schema.table_privileges
-        WHERE grantee = %s
+        WHERE grantee = ?
         ORDER BY 1, 2, 3
         """,
         (ROLE,),
@@ -140,7 +178,7 @@ def inspect(cur) -> Dict[str, object]:
         """
         SELECT table_schema, table_name, column_name, privilege_type
         FROM information_schema.column_privileges
-        WHERE grantee = %s
+        WHERE grantee = ?
         ORDER BY 1, 2, 3
         """,
         (ROLE,),
@@ -152,29 +190,28 @@ def inspect(cur) -> Dict[str, object]:
 def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
     """Inspect effective privileges without attempting financial or DDL writes."""
     results: Dict[str, str] = {}
-    conn = psycopg2.connect(role_conn)
+    conn = _sql_connect(role_conn)
     conn.autocommit = False
+    conn.set_session(readonly=True)  # advisory; the verification is SELECT-only
     try:
         cur = conn.cursor()
-        cur.execute("SET TRANSACTION READ ONLY")
-        cur.execute(
-            "SELECT current_user, rolsuper FROM pg_roles WHERE rolname=current_user"
-        )
+        cur.execute("SELECT USER_NAME(), IS_SRVROLEMEMBER('sysadmin')")
         identity = cur.fetchone()
         if (
             not identity
             or len(identity) != 2
             or identity[0] != ROLE
-            or identity[1] is not False
+            or not isinstance(identity[1], int)
+            or int(identity[1]) != 0
         ):
             raise RuntimeError("Unexpected or privileged verification identity")
 
         def read_privilege(statement: str, parameters: tuple) -> bool:
             cur.execute(statement, parameters)
             row = cur.fetchone()
-            if row is None or len(row) != 1 or type(row[0]) is not bool:
+            if row is None or len(row) != 1 or not isinstance(row[0], int):
                 raise RuntimeError("Effective privilege result unavailable")
-            return row[0]
+            return bool(row[0])
 
         checks = [
             (
@@ -198,17 +235,17 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
                 "UPDATE",
                 False,
             ),
-            ("insertVault", 'public."Vaults"', None, "INSERT", False),
+            ("insertVault", "dbo.Vaults", None, "INSERT", False),
             (
                 "updateVaultBalance",
-                'public."VaultBalances"',
+                "dbo.VaultBalances",
                 "AvailableBalance",
                 "UPDATE",
                 False,
             ),
             (
                 "insertCanonicalLedger",
-                'public."ShadowLedgerEntries"',
+                "dbo.ShadowLedgerEntries",
                 None,
                 "INSERT",
                 False,
@@ -220,7 +257,7 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
                 "DELETE",
                 False,
             ),
-            ("readVaults", 'public."Vaults"', None, "SELECT", True),
+            ("readVaults", "dbo.Vaults", None, "SELECT", True),
             ("readShadowLedger", "railsync.bank_shadow_ledger", None, "SELECT", True),
             (
                 "updateProjectionColumn",
@@ -230,40 +267,40 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
                 True,
             ),
             ("readVaultBinding", "railsync.bank_vault_binding", None, "SELECT", True),
-            ("readCanonicalLedger", 'public."LedgerEntries"', None, "SELECT", True),
+            ("readCanonicalLedger", "dbo.LedgerEntries", None, "SELECT", True),
             (
                 "readLinkedBankAccounts",
-                "public.linked_bank_accounts",
+                "dbo.linked_bank_accounts",
                 None,
                 "SELECT",
                 True,
             ),
-            ("insertCanonicalEntry", 'public."LedgerEntries"', None, "INSERT", False),
+            ("insertCanonicalEntry", "dbo.LedgerEntries", None, "INSERT", False),
             (
                 "updateCanonicalEntry",
-                'public."LedgerEntries"',
+                "dbo.LedgerEntries",
                 "Amount",
                 "UPDATE",
                 False,
             ),
-            ("deleteCanonicalEntry", 'public."LedgerEntries"', None, "DELETE", False),
+            ("deleteCanonicalEntry", "dbo.LedgerEntries", None, "DELETE", False),
             (
                 "insertLinkedBankAccount",
-                "public.linked_bank_accounts",
+                "dbo.linked_bank_accounts",
                 None,
                 "INSERT",
                 False,
             ),
             (
                 "updateLinkedBankAccount",
-                "public.linked_bank_accounts",
+                "dbo.linked_bank_accounts",
                 "vault_id",
                 "UPDATE",
                 False,
             ),
             (
                 "deleteLinkedBankAccount",
-                "public.linked_bank_accounts",
+                "dbo.linked_bank_accounts",
                 None,
                 "DELETE",
                 False,
@@ -272,17 +309,12 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
         for name, relation, column, privilege, expected in checks:
             if column is not None:
                 observed = read_privilege(
-                    "SELECT has_column_privilege(current_user,%s,%s,%s)",
-                    (relation, column, privilege),
-                )
-            elif privilege == "INSERT":
-                observed = read_privilege(
-                    "SELECT has_any_column_privilege(current_user,%s,%s)",
-                    (relation, privilege),
+                    "SELECT HAS_PERMS_BY_NAME(?, 'OBJECT', ?, ?, 'COLUMN')",
+                    (relation, privilege, column),
                 )
             else:
                 observed = read_privilege(
-                    "SELECT has_table_privilege(current_user,%s,%s)",
+                    "SELECT HAS_PERMS_BY_NAME(?, 'OBJECT', ?)",
                     (relation, privilege),
                 )
             if observed == expected:
@@ -296,17 +328,14 @@ def verify_denials(role_conn: str) -> Tuple[Dict[str, str], bool]:
                     else "ALLOWED - PRIVILEGE TOO BROAD"
                 )
         can_create = read_privilege(
-            "SELECT has_schema_privilege(current_user,%s,'CREATE')", ("railsync",)
+            "SELECT HAS_PERMS_BY_NAME(DB_NAME(), 'DATABASE', 'CREATE TABLE')", ()
         )
         results["createTable"] = (
             "ALLOWED - PRIVILEGE TOO BROAD"
             if can_create
             else "denied (effective privilege)"
         )
-        is_owner = read_privilege(
-            "SELECT pg_has_role(current_user,relowner,'USAGE') FROM pg_class WHERE oid=%s::regclass",
-            ("railsync.bank_shadow_ledger",),
-        )
+        is_owner = read_privilege("SELECT IS_MEMBER('db_owner')", ())
         results["dropTrigger"] = (
             "ALLOWED - PRIVILEGE TOO BROAD" if is_owner else "denied (not owner)"
         )
@@ -332,7 +361,7 @@ def main() -> int:
 
     admin = admin_conn_string()
 
-    with psycopg2.connect(admin) as c, c.cursor() as cur:
+    with _sql_connect(admin) as c, c.cursor() as cur:
         before = inspect(cur)
     print("BEFORE:", json.dumps(before, indent=2))
     if args.check:
@@ -340,41 +369,50 @@ def main() -> int:
 
     password = generate_password()
 
-    with psycopg2.connect(admin) as conn:
+    with _sql_connect(admin) as conn:
         conn.autocommit = True
         with conn.cursor() as cur:
-            if before["roleExists"]:
-                cur.execute(f"ALTER ROLE {ROLE} WITH LOGIN PASSWORD %s", (password,))
+            # CREATE/ALTER LOGIN do not accept parameters; the generated
+            # alphabet contains no quote characters, but escape defensively.
+            safe_password = password.replace("'", "''")
+            if before["loginExists"]:
+                cur.execute(f"ALTER LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'")
             else:
-                cur.execute(f"CREATE ROLE {ROLE} WITH LOGIN PASSWORD %s", (password,))
+                cur.execute(f"CREATE LOGIN [{ROLE}] WITH PASSWORD = N'{safe_password}'")
+            if not before["roleExists"]:
+                cur.execute(f"CREATE USER [{ROLE}] FOR LOGIN [{ROLE}]")
 
-            # Assert rather than set: NOSUPERUSER/NOBYPASSRLS can only be altered
-            # by a superuser, and they are already the CREATE ROLE defaults. If a
-            # future edit ever escalates this role, the run fails here instead of
-            # silently shipping an over-privileged credential to Key Vault.
+            # Assert rather than set: server-role membership can only be granted
+            # by an administrator, and none is granted here. If a future edit
+            # ever escalates this login, the run fails here instead of silently
+            # shipping an over-privileged credential to Key Vault.
             cur.execute(
-                "SELECT rolsuper, rolcreatedb, rolcreaterole, rolbypassrls, rolcanlogin "
-                "FROM pg_roles WHERE rolname = %s",
-                (ROLE,),
+                "SELECT IS_SRVROLEMEMBER('sysadmin', ?), "
+                "IS_SRVROLEMEMBER('dbcreator', ?), "
+                "IS_SRVROLEMEMBER('securityadmin', ?), "
+                "IS_SRVROLEMEMBER('serveradmin', ?), "
+                "CASE WHEN is_disabled = 0 THEN 1 ELSE 0 END "
+                "FROM sys.server_principals WHERE name = ? AND type = 'S'",
+                (ROLE, ROLE, ROLE, ROLE, ROLE),
             )
             sup, createdb, createrole, bypassrls, canlogin = cur.fetchone()
             escalated = {
-                "superuser": sup,
-                "createdb": createdb,
-                "createrole": createrole,
-                "bypassrls": bypassrls,
+                "sysadmin": sup,
+                "dbcreator": createdb,
+                "securityadmin": createrole,
+                "serveradmin": bypassrls,
             }
-            if any(escalated.values()):
+            if any(int(v or 0) for v in escalated.values()):
                 raise SystemExit(
-                    f"refusing to proceed: role has elevated attributes {escalated}"
+                    f"refusing to proceed: login has elevated attributes {escalated}"
                 )
             if not canlogin:
-                raise SystemExit("role cannot log in; the node could never connect")
+                raise SystemExit("login is disabled; the node could never connect")
 
             for grant in GRANTS:
                 cur.execute(grant)
 
-    with psycopg2.connect(admin) as c, c.cursor() as cur:
+    with _sql_connect(admin) as c, c.cursor() as cur:
         after = inspect(cur)
     print("AFTER:", json.dumps(after, indent=2))
 
@@ -401,7 +439,7 @@ def main() -> int:
             "--value",
             role_conn,
             "--content-type",
-            "application/x-postgresql-connection-string",
+            "application/x-sqlserver-connection-string",
             "--output",
             "none",
         ],

@@ -7,10 +7,16 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>KoreNet.Persistence.SqlServer</RootNamespace>
     <AssemblyName>KoreNet.Persistence.SqlServer</AssemblyName>
-    <Version>7.7.7</Version>
+    <Version>7.7.8</Version>
     <Authors>Kore Collective</Authors>
     <Company>Kore Collective Pty Ltd</Company>
-    <Description>KoreNet Canonical MSSQL/Azure SQL Persistence - Tenant isolation, audit interceptors, naming conventions, outbox pattern. MSSQL parallel of KoreNet.Persistence.Postgres per WO-2026-1004 (PD-1 owner decision: MSSQL-only target).</Description>
+    <Description>KoreNet Persistence SDK - Canonical MSSQL/Azure SQL persistence for the KoreNet fleet. Tenant isolation, audit interceptors, naming conventions, outbox pattern, KRPT posture, health checks, EF Core migrations. SQL-only (per WO-2026-1004 PD-1 owner decision: MSSQL-only target).</Description>
+    <PackageId>KoreNet.Persistence.SqlServer</PackageId>
+    <IsPackable>true</IsPackable>
+    <PackageTags>korenet;sqlserver;azure-sql;persistence;efcore;tenancy;audit;outbox</PackageTags>
+    <RepositoryUrl>https://github.com/Kore-Collective-Pty-Ltd/KoreNet</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReleaseNotes>First packable SDK build. SQL-only dependency surface — no relational driver other than Microsoft.Data.SqlClient.</PackageReleaseNotes>
   </PropertyGroup>
 
   <ItemGroup>

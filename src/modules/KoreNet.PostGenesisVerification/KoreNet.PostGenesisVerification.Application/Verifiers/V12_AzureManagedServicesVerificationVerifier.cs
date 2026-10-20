@@ -70,25 +70,25 @@ public sealed class V12_AzureManagedServicesVerificationVerifier : ISectionVerif
             hasAiConfig ? CheckResult.Pass : CheckResult.Warning, "configured", hasAiConfig ? "configured" : "not configured"));
         if (hasAiConfig) passed++; else warnings++;
 
-        // Check 5: PostgreSQL connection (always available if we got this far)
-        var pgConnection = _configuration.GetConnectionString("GenesisDb")
+        // Check 5: Azure SQL connection (always available if we got this far)
+        var sqlConnection = _configuration.GetConnectionString("GenesisDb")
             ?? _configuration.GetConnectionString("DefaultConnection")
-            ?? _configuration.GetValue<string>("Data:PostgresConnectionString");
-        var hasPgConfig = !string.IsNullOrWhiteSpace(pgConnection);
-        checks.Add(Chk(context, "postgres_connection", "PostgreSQL connection configured",
-            hasPgConfig ? CheckResult.Pass : CheckResult.Fail, "configured", hasPgConfig ? "configured" : "not configured",
-            hasPgConfig ? null : "PostgreSQL connection string missing", hasPgConfig ? null : FindingSeverity.Critical));
-        if (hasPgConfig) passed++; else failed++;
+            ?? _configuration.GetConnectionString("FabricSqlDb");
+        var hasSqlConfig = !string.IsNullOrWhiteSpace(sqlConnection);
+        checks.Add(Chk(context, "azuresql_connection", "Azure SQL connection configured",
+            hasSqlConfig ? CheckResult.Pass : CheckResult.Fail, "configured", hasSqlConfig ? "configured" : "not configured",
+            hasSqlConfig ? null : "Azure SQL connection string missing", hasSqlConfig ? null : FindingSeverity.Critical));
+        if (hasSqlConfig) passed++; else failed++;
 
         // Check 6: Required secrets accessible (connection strings resolve)
-        var secretsAccessible = hasPgConfig; // At minimum, DB secret must be accessible
+        var secretsAccessible = hasSqlConfig; // At minimum, DB secret must be accessible
         checks.Add(Chk(context, "secrets_accessible", "Required secrets accessible",
             secretsAccessible ? CheckResult.Pass : CheckResult.Fail, "accessible", secretsAccessible ? "accessible" : "inaccessible"));
         if (secretsAccessible) passed++; else failed++;
 
         await _checkRepo.AddRangeAsync(checks, ct); await _checkRepo.SaveChangesAsync(ct);
         return Res(passed, failed, warnings, checks.Count,
-            JsonSerializer.Serialize(new { hasKeyVault = hasKvConfig, hasServiceBus = hasSbConfig, hasStorage = hasStorageConfig, hasAppInsights = hasAiConfig, hasPostgres = hasPgConfig }));
+            JsonSerializer.Serialize(new { hasKeyVault = hasKvConfig, hasServiceBus = hasSbConfig, hasStorage = hasStorageConfig, hasAppInsights = hasAiConfig, hasAzureSql = hasSqlConfig }));
     }
 
     private VerificationCheckEntry Chk(VerificationContext ctx, string name, string desc, CheckResult result, string? expected = null, string? actual = null, string? msg = null, FindingSeverity? sev = null)

@@ -1,17 +1,17 @@
 # UniversalOnboarding.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06659 |
+| Module ID | KORE-MOD-06672 |
 | Kind | test-project |
 | Category | test |
 | Family | unclassified |
 | Path | `UniversalOnboarding.Module.Tests` |
-| Files / size | 34 / 372987 B |
+| Files / size | 38 / 391329 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED |
 | Dependencies | universalonboarding.module |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `UniversalOnboarding.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06659` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06672` for the full
 evidence map backing every truth state above.

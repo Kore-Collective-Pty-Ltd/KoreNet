@@ -17,7 +17,7 @@ public sealed class BryanDbContext : DbContext
             entity.HasIndex(x => x.EntityId);
             entity.HasIndex(x => x.CorrelationId);
             entity.Property(x => x.Score).HasPrecision(5, 2);
-            entity.Property(x => x.RiskFactorsJson).HasColumnType("jsonb");
+            entity.Property(x => x.RiskFactorsJson).HasColumnType("nvarchar(max)");
         });
     }
 }
