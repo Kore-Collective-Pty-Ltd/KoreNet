@@ -36878,55 +36878,82 @@ items:
           - name: BotAgents__90__AppId
             value: 5b263293-e22b-42ae-8fa0-64e29c765b1c
           - name: BotAgents__90__AppPassword
-            value: ${BOT_SECRET_ANNA}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_ANNA
+                name: korenet-bot-agents
           - name: BotAgents__91__Name
             value: Bunny
           - name: BotAgents__91__AppId
             value: 7432b262-e0b0-4e5e-9116-f932e20dbb62
           - name: BotAgents__91__AppPassword
-            value: ${BOT_SECRET_BUNNY}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_BUNNY
+                name: korenet-bot-agents
           - name: BotAgents__92__Name
             value: Hummingbird
           - name: BotAgents__92__AppId
             value: 4f057869-1c5c-4186-b116-658c6576bf17
           - name: BotAgents__92__AppPassword
-            value: ${BOT_SECRET_HUMMINGBIRD}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_HUMMINGBIRD
+                name: korenet-bot-agents
           - name: BotAgents__93__Name
             value: KoreHQ
           - name: BotAgents__93__AppId
             value: 2a711324-b907-4c32-a794-05716a312528
           - name: BotAgents__93__AppPassword
-            value: ${BOT_SECRET_KOREHQ}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_KOREHQ
+                name: korenet-bot-agents
           - name: BotAgents__94__Name
             value: KoreNetFleet
           - name: BotAgents__94__AppId
             value: 22db0c7d-6204-4c83-b06f-c972cc12dbf2
           - name: BotAgents__94__AppPassword
-            value: ${BOT_SECRET_KORENETFLEET}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_KORENETFLEET
+                name: korenet-bot-agents
           - name: BotAgents__95__Name
             value: Krypto
           - name: BotAgents__95__AppId
             value: dc26128c-8652-449b-8ae0-c8a96da59f10
           - name: BotAgents__95__AppPassword
-            value: ${BOT_SECRET_KRYPTO}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_KRYPTO
+                name: korenet-bot-agents
           - name: BotAgents__96__Name
             value: Livinci
           - name: BotAgents__96__AppId
             value: fde76c51-a003-4ab3-8396-f5b6f2a78c68
           - name: BotAgents__96__AppPassword
-            value: ${BOT_SECRET_LIVINCI}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_LIVINCI
+                name: korenet-bot-agents
           - name: BotAgents__97__Name
             value: SniffSniff
           - name: BotAgents__97__AppId
             value: f974d3d5-87d9-451f-aba8-a8f32d641619
           - name: BotAgents__97__AppPassword
-            value: ${BOT_SECRET_SNIFFSNIFF}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_SNIFFSNIFF
+                name: korenet-bot-agents
           - name: BotAgents__98__Name
             value: SovereignCloud
           - name: BotAgents__98__AppId
             value: f57bb68d-3c80-47d4-8bf8-67f41acdb7fa
           - name: BotAgents__98__AppPassword
-            value: ${BOT_SECRET_SOVEREIGNCLOUD}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_SOVEREIGNCLOUD
+                name: korenet-bot-agents
           - name: BOT_SECRET_GENERALBENJII
             valueFrom:
               secretKeyRef:
@@ -36937,7 +36964,10 @@ items:
           - name: BotAgents__99__AppId
             value: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
           - name: BotAgents__99__AppPassword
-            value: ${BOT_SECRET_GENERALBENJII}
+            valueFrom:
+              secretKeyRef:
+                key: bot-secret-general-benjii
+                name: korenet-secrets
           - name: BOT_SECRET_LIVINCICODEX
             valueFrom:
               secretKeyRef:
@@ -36983,49 +37013,73 @@ items:
           - name: BotAgents__80__AppId
             value: 86d9c3a6-504a-4d79-8bbb-ddbaf379df07
           - name: BotAgents__80__AppPassword
-            value: ${BOT_SECRET_THECOMMANDER}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_THECOMMANDER
+                name: korenet-bot-agents
           - name: BotAgents__81__Name
             value: CaptainBalto
           - name: BotAgents__81__AppId
             value: 03901b0d-dd4e-46d5-bacd-8d825323f448
           - name: BotAgents__81__AppPassword
-            value: ${BOT_SECRET_CAPTAINBALTO}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_CAPTAINBALTO
+                name: korenet-bot-agents
           - name: BotAgents__82__Name
             value: CopilotPrime
           - name: BotAgents__82__AppId
             value: 6479bf13-bfc5-4524-ac92-229400f56156
           - name: BotAgents__82__AppPassword
-            value: ${BOT_SECRET_COPILOTPRIME}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_COPILOTPRIME
+                name: korenet-bot-agents
           - name: BotAgents__83__Name
             value: Frontliners
           - name: BotAgents__83__AppId
             value: 1a5f94df-60e2-4bff-83b5-0da9afba2dc7
           - name: BotAgents__83__AppPassword
-            value: ${BOT_SECRET_FRONTLINERS}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_FRONTLINERS
+                name: korenet-bot-agents
           - name: BotAgents__84__Name
             value: HardKoreTeam
           - name: BotAgents__84__AppId
             value: 84e5a88f-f0a9-418a-91a9-0a989221f761
           - name: BotAgents__84__AppPassword
-            value: ${BOT_SECRET_HARDKORETEAM}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_HARDKORETEAM
+                name: korenet-bot-agents
           - name: BotAgents__85__Name
             value: LiVinciCodex
           - name: BotAgents__85__AppId
             value: 6d201236-5ab5-4ac1-b36c-8f902fbdfe3d
           - name: BotAgents__85__AppPassword
-            value: ${BOT_SECRET_LIVINCICODEX}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_LIVINCICODEX
+                name: korenet-bot-agents
           - name: BotAgents__86__Name
             value: QuantumSatelliteMesh
           - name: BotAgents__86__AppId
             value: ed9e6eda-e675-4a43-aedb-88c094d2c25b
           - name: BotAgents__86__AppPassword
-            value: ${BOT_SECRET_QUANTUMSATELLITEMESH}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_QUANTUMSATELLITEMESH
+                name: korenet-bot-agents
           - name: BotAgents__87__Name
             value: EternalDragonKingdom
           - name: BotAgents__87__AppId
             value: 15d501a1-c147-40b5-b071-a9b8fb22d198
           - name: BotAgents__87__AppPassword
-            value: ${BOT_SECRET_ETERNALDRAGONKINGDOM}
+            valueFrom:
+              secretKeyRef:
+                key: BOT_SECRET_ETERNALDRAGONKINGDOM
+                name: korenet-bot-agents
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           - name: REDIS_CONNECTION_STRING
@@ -57606,7 +57660,7 @@ items:
           - name: ASPNETCORE_ENVIRONMENT
             value: Production
           - name: API_BASE_URL
-            value: ${SENTINEL_API_BASE_URL:-https://sentinelapi.korenet.cloud}
+            value: https://sentinelapi.korenet.cloud
           - name: ENABLE_PWA
             value: "true"
           image: korenetsacr.azurecr.io/sentinel-web:77.7.7@sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e
