@@ -1,7 +1,7 @@
 {
-  "generated": "2026-10-20T01:13:56Z",
+  "generated": "2026-10-20T09:55:41Z",
   "scanScope": "first-party component directories (repo root + services/Tools/apps/portals/src/modules/charts/clients/cmd)",
-  "componentCount": 823,
+  "componentCount": 824,
   "statusVocabulary": {
     "COMPLETE": "source + tests + deployment artifact + CI reference all present in the repository. Repository-evidence only; runtime behaviour NOT verified.",
     "PARTIAL": "source present, at least one of tests / deployment artifact / CI reference missing.",
@@ -11,13 +11,13 @@
     "UNKNOWN": "build manifest present but no recognisable source."
   },
   "totals": {
-    "components": 823,
+    "components": 824,
     "withTests": 629,
     "deployable": 682,
     "inCi": 490,
     "withReadme": 120,
     "statusCounts": {
-      "PARTIAL": 376,
+      "PARTIAL": 377,
       "TEST_ONLY": 69,
       "COMPLETE": 328,
       "DUPLICATE": 38,
@@ -29,7 +29,7 @@
       "csharp": 400,
       "python": 243,
       "none": 12,
-      "javascript": 15,
+      "javascript": 16,
       "go": 4,
       "sql": 7,
       "solidity": 1
@@ -7179,14 +7179,14 @@
       "primaryFamilyName": "KORENET",
       "language": "python",
       "languages": {
-        "python": 1134,
+        "python": 1138,
         "javascript": 7,
         "sql": 12
       },
       "buildManifests": {
         "requirements.txt": 1
       },
-      "sourceFiles": 1153,
+      "sourceFiles": 1157,
       "testFiles": 10,
       "hasTests": true,
       "hasDockerfile": true,
@@ -7831,6 +7831,35 @@
     },
     {
       "componentId": "KC-0256",
+      "componentName": "tmp",
+      "path": "tmp",
+      "families": [
+        "F02"
+      ],
+      "primaryFamily": "F02",
+      "primaryFamilyName": "KORENET",
+      "language": "javascript",
+      "languages": {
+        "javascript": 3,
+        "python": 2
+      },
+      "buildManifests": {},
+      "sourceFiles": 5,
+      "testFiles": 0,
+      "hasTests": false,
+      "hasDockerfile": false,
+      "hasHelmChart": false,
+      "hasK8sManifest": false,
+      "referencedInCi": false,
+      "hasReadme": false,
+      "deployable": false,
+      "status": "PARTIAL",
+      "statusBasis": "repository-evidence",
+      "runtimeVerified": false,
+      "confidence": "MEDIUM"
+    },
+    {
+      "componentId": "KC-0257",
       "componentName": "UAL.Module",
       "path": "UAL.Module",
       "families": [
@@ -7861,7 +7890,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0257",
+      "componentId": "KC-0258",
       "componentName": "UFG.Module",
       "path": "UFG.Module",
       "families": [
@@ -7893,7 +7922,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0258",
+      "componentId": "KC-0259",
       "componentName": "ULL.Module",
       "path": "ULL.Module",
       "families": [
@@ -7925,7 +7954,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0259",
+      "componentId": "KC-0260",
       "componentName": "UMA.Module",
       "path": "UMA.Module",
       "families": [
@@ -7957,7 +7986,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0260",
+      "componentId": "KC-0261",
       "componentName": "umbrella-services",
       "path": "umbrella-services",
       "families": [
@@ -7988,7 +8017,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0261",
+      "componentId": "KC-0262",
       "componentName": "UnifiedAccountView.Module",
       "path": "UnifiedAccountView.Module",
       "families": [
@@ -8019,7 +8048,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0262",
+      "componentId": "KC-0263",
       "componentName": "UniversalOnboarding.Module",
       "path": "UniversalOnboarding.Module",
       "families": [
@@ -8051,7 +8080,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0263",
+      "componentId": "KC-0264",
       "componentName": "UniversalOnboarding.Module.Tests",
       "path": "UniversalOnboarding.Module.Tests",
       "families": [
@@ -8081,7 +8110,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0264",
+      "componentId": "KC-0265",
       "componentName": "vale",
       "path": "charts/vale",
       "families": [
@@ -8109,7 +8138,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0265",
+      "componentId": "KC-0266",
       "componentName": "Validation.Module",
       "path": "Validation.Module",
       "families": [
@@ -8140,7 +8169,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0266",
+      "componentId": "KC-0267",
       "componentName": "WCF-Integration",
       "path": "WCF-Integration",
       "families": [
@@ -8171,7 +8200,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0267",
+      "componentId": "KC-0268",
       "componentName": "BlockchainMonitor.Module",
       "path": "BlockchainMonitor.Module",
       "families": [
@@ -8203,7 +8232,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0268",
+      "componentId": "KC-0269",
       "componentName": "ChainDeployment.Module",
       "path": "ChainDeployment.Module",
       "families": [
@@ -8234,7 +8263,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0269",
+      "componentId": "KC-0270",
       "componentName": "korechain-api",
       "path": "charts/korechain-api",
       "families": [
@@ -8265,7 +8294,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0270",
+      "componentId": "KC-0271",
       "componentName": "korechain-listener",
       "path": "charts/korechain-listener",
       "families": [
@@ -8295,7 +8324,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0271",
+      "componentId": "KC-0272",
       "componentName": "korechain-settlement",
       "path": "services/korechain-settlement",
       "families": [
@@ -8327,7 +8356,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0272",
+      "componentId": "KC-0273",
       "componentName": "KoreChain.Module",
       "path": "KoreChain.Module",
       "families": [
@@ -8359,7 +8388,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0273",
+      "componentId": "KC-0274",
       "componentName": "KoreChain.Orchestration.Module",
       "path": "KoreChain.Orchestration.Module",
       "families": [
@@ -8390,7 +8419,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0274",
+      "componentId": "KC-0275",
       "componentName": "KoreChain.Validators",
       "path": "KoreChain.Validators",
       "families": [
@@ -8420,7 +8449,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0275",
+      "componentId": "KC-0276",
       "componentName": "KoreChain.Validators.Tests",
       "path": "KoreChain.Validators.Tests",
       "families": [
@@ -8450,7 +8479,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0276",
+      "componentId": "KC-0277",
       "componentName": "mcp-blockchainmonitor-server",
       "path": "Tools/mcp-blockchainmonitor-server",
       "families": [
@@ -8481,7 +8510,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0277",
+      "componentId": "KC-0278",
       "componentName": "koreid-bank-settlement-control",
       "path": "apps/koreid-bank-settlement-control",
       "families": [
@@ -8514,7 +8543,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0278",
+      "componentId": "KC-0279",
       "componentName": "koreid-module",
       "path": "charts/koreid-module",
       "families": [
@@ -8545,7 +8574,7 @@
       ]
     },
     {
-      "componentId": "KC-0279",
+      "componentId": "KC-0280",
       "componentName": "koreid-platform",
       "path": "services/koreid-platform",
       "families": [
@@ -8576,7 +8605,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0280",
+      "componentId": "KC-0281",
       "componentName": "koreid-portal",
       "path": "koreid-portal",
       "families": [
@@ -8611,7 +8640,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0281",
+      "componentId": "KC-0282",
       "componentName": "KoreID.Module",
       "path": "KoreID.Module",
       "families": [
@@ -8646,7 +8675,7 @@
       ]
     },
     {
-      "componentId": "KC-0282",
+      "componentId": "KC-0283",
       "componentName": "KoreID.Module.Tests",
       "path": "KoreID.Module.Tests",
       "families": [
@@ -8676,7 +8705,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0283",
+      "componentId": "KC-0284",
       "componentName": "KoreIdBankSettlement.Module",
       "path": "KoreIdBankSettlement.Module",
       "families": [
@@ -8709,7 +8738,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0284",
+      "componentId": "KC-0285",
       "componentName": "mcp-koreid-server",
       "path": "Tools/mcp-koreid-server",
       "families": [
@@ -8740,7 +8769,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0285",
+      "componentId": "KC-0286",
       "componentName": "CardTokenVault.Module",
       "path": "CardTokenVault.Module",
       "families": [
@@ -8772,7 +8801,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0286",
+      "componentId": "KC-0287",
       "componentName": "korevault",
       "path": "src/korevault",
       "families": [
@@ -8803,7 +8832,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0287",
+      "componentId": "KC-0288",
       "componentName": "korevault-ledger",
       "path": "charts/korevault-ledger",
       "families": [
@@ -8834,7 +8863,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0288",
+      "componentId": "KC-0289",
       "componentName": "KoreVault.CreditReconciliation",
       "path": "KoreVault.CreditReconciliation",
       "families": [
@@ -8867,7 +8896,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0289",
+      "componentId": "KC-0290",
       "componentName": "KoreVault.Master",
       "path": "KoreVault.Master",
       "families": [
@@ -8897,7 +8926,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0290",
+      "componentId": "KC-0291",
       "componentName": "KoreVault.Master.Tests",
       "path": "KoreVault.Master.Tests",
       "families": [
@@ -8927,7 +8956,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0291",
+      "componentId": "KC-0292",
       "componentName": "KoreVault.Module",
       "path": "KoreVault.Module",
       "families": [
@@ -8959,7 +8988,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0292",
+      "componentId": "KC-0293",
       "componentName": "KoreVaultDAO.Module",
       "path": "KoreVaultDAO.Module",
       "families": [
@@ -8990,7 +9019,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0293",
+      "componentId": "KC-0294",
       "componentName": "KoreVaultDAO.Module.Tests",
       "path": "KoreVaultDAO.Module.Tests",
       "families": [
@@ -9020,7 +9049,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0294",
+      "componentId": "KC-0295",
       "componentName": "mcp-korevaults-server",
       "path": "Tools/mcp-korevaults-server",
       "families": [
@@ -9051,7 +9080,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0295",
+      "componentId": "KC-0296",
       "componentName": "vault-dashboard",
       "path": "services/vault-dashboard",
       "families": [
@@ -9082,7 +9111,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0296",
+      "componentId": "KC-0297",
       "componentName": "korerouter-module",
       "path": "charts/korerouter-module",
       "families": [
@@ -9113,7 +9142,7 @@
       ]
     },
     {
-      "componentId": "KC-0297",
+      "componentId": "KC-0298",
       "componentName": "KoreRouter.Module",
       "path": "KoreRouter.Module",
       "families": [
@@ -9148,7 +9177,7 @@
       ]
     },
     {
-      "componentId": "KC-0298",
+      "componentId": "KC-0299",
       "componentName": "mcp-korerouter-server",
       "path": "Tools/mcp-korerouter-server",
       "families": [
@@ -9179,7 +9208,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0299",
+      "componentId": "KC-0300",
       "componentName": "mcp-railsync-server",
       "path": "Tools/mcp-railsync-server",
       "families": [
@@ -9211,7 +9240,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0300",
+      "componentId": "KC-0301",
       "componentName": "MessagingRail.Adapters.Module",
       "path": "MessagingRail.Adapters.Module",
       "families": [
@@ -9241,7 +9270,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0301",
+      "componentId": "KC-0302",
       "componentName": "MessagingRail.Adapters.Module.Tests",
       "path": "MessagingRail.Adapters.Module.Tests",
       "families": [
@@ -9271,7 +9300,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0302",
+      "componentId": "KC-0303",
       "componentName": "Rails.Module",
       "path": "Rails.Module",
       "families": [
@@ -9302,7 +9331,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0303",
+      "componentId": "KC-0304",
       "componentName": "RailSync.Contracts",
       "path": "RailSync.Contracts",
       "families": [
@@ -9335,7 +9364,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0304",
+      "componentId": "KC-0305",
       "componentName": "RailSync.Module",
       "path": "RailSync.Module",
       "families": [
@@ -9366,7 +9395,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0305",
+      "componentId": "KC-0306",
       "componentName": "RailSync.Module.Tests",
       "path": "RailSync.Module.Tests",
       "families": [
@@ -9397,7 +9426,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0306",
+      "componentId": "KC-0307",
       "componentName": "koreoracle-module",
       "path": "charts/koreoracle-module",
       "families": [
@@ -9429,7 +9458,7 @@
       ]
     },
     {
-      "componentId": "KC-0307",
+      "componentId": "KC-0308",
       "componentName": "KoreOracle.Module",
       "path": "KoreOracle.Module",
       "families": [
@@ -9465,7 +9494,7 @@
       ]
     },
     {
-      "componentId": "KC-0308",
+      "componentId": "KC-0309",
       "componentName": "KoreOracle.Module.Tests",
       "path": "KoreOracle.Module.Tests",
       "families": [
@@ -9496,7 +9525,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0309",
+      "componentId": "KC-0310",
       "componentName": "mcp-koreoracle-server",
       "path": "Tools/mcp-koreoracle-server",
       "families": [
@@ -9528,7 +9557,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0310",
+      "componentId": "KC-0311",
       "componentName": "korepulse-module",
       "path": "charts/korepulse-module",
       "families": [
@@ -9559,7 +9588,7 @@
       ]
     },
     {
-      "componentId": "KC-0311",
+      "componentId": "KC-0312",
       "componentName": "KorePulse.Module",
       "path": "KorePulse.Module",
       "families": [
@@ -9594,7 +9623,7 @@
       ]
     },
     {
-      "componentId": "KC-0312",
+      "componentId": "KC-0313",
       "componentName": "korevalues-module",
       "path": "charts/korevalues-module",
       "families": [
@@ -9625,7 +9654,7 @@
       ]
     },
     {
-      "componentId": "KC-0313",
+      "componentId": "KC-0314",
       "componentName": "KoreValues.Module",
       "path": "KoreValues.Module",
       "families": [
@@ -9660,7 +9689,7 @@
       ]
     },
     {
-      "componentId": "KC-0314",
+      "componentId": "KC-0315",
       "componentName": "korepay",
       "path": "services/korepay",
       "families": [
@@ -9691,7 +9720,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0315",
+      "componentId": "KC-0316",
       "componentName": "KorePay.Module",
       "path": "KorePay.Module",
       "families": [
@@ -9723,7 +9752,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0316",
+      "componentId": "KC-0317",
       "componentName": "KorePaymentMirror.Module",
       "path": "KorePaymentMirror.Module",
       "families": [
@@ -9744,7 +9773,7 @@
       "hasTests": true,
       "hasDockerfile": true,
       "hasHelmChart": true,
-      "hasK8sManifest": true,
+      "hasK8sManifest": false,
       "referencedInCi": false,
       "hasReadme": false,
       "deployable": true,
@@ -9754,7 +9783,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0317",
+      "componentId": "KC-0318",
       "componentName": "KorePaymentMirror.Module.Tests",
       "path": "KorePaymentMirror.Module.Tests",
       "families": [
@@ -9785,7 +9814,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0318",
+      "componentId": "KC-0319",
       "componentName": "KorePayX.Module",
       "path": "KorePayX.Module",
       "families": [
@@ -9817,7 +9846,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0319",
+      "componentId": "KC-0320",
       "componentName": "mcp-korepay-server",
       "path": "Tools/mcp-korepay-server",
       "families": [
@@ -9848,7 +9877,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0320",
+      "componentId": "KC-0321",
       "componentName": "PayBlockX.Module",
       "path": "PayBlockX.Module",
       "families": [
@@ -9879,7 +9908,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0321",
+      "componentId": "KC-0322",
       "componentName": "PayLocksX.Module",
       "path": "PayLocksX.Module",
       "families": [
@@ -9910,7 +9939,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0322",
+      "componentId": "KC-0323",
       "componentName": "PayLockX",
       "path": "PayLockX",
       "families": [
@@ -9941,7 +9970,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0323",
+      "componentId": "KC-0324",
       "componentName": "koreops-autorem",
       "path": "services/koreops-autorem",
       "families": [
@@ -9971,7 +10000,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0324",
+      "componentId": "KC-0325",
       "componentName": "KoreOps.Module",
       "path": "KoreOps.Module",
       "families": [
@@ -10001,7 +10030,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0325",
+      "componentId": "KC-0326",
       "componentName": "KoreOps.Module.Tests",
       "path": "KoreOps.Module.Tests",
       "families": [
@@ -10031,7 +10060,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0326",
+      "componentId": "KC-0327",
       "componentName": "KoreOps.PNR.Module",
       "path": "KoreOps.PNR.Module",
       "families": [
@@ -10061,7 +10090,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0327",
+      "componentId": "KC-0328",
       "componentName": "KoreOps.PNR.Module.Tests",
       "path": "KoreOps.PNR.Module.Tests",
       "families": [
@@ -10091,7 +10120,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0328",
+      "componentId": "KC-0329",
       "componentName": "KoreOps.PNR.StandaloneHost",
       "path": "KoreOps.PNR.StandaloneHost",
       "families": [
@@ -10122,7 +10151,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0329",
+      "componentId": "KC-0330",
       "componentName": "KORS.GoLive.Module",
       "path": "KORS.GoLive.Module",
       "families": [
@@ -10152,7 +10181,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0330",
+      "componentId": "KC-0331",
       "componentName": "KORS.GoLive.Module.Tests",
       "path": "KORS.GoLive.Module.Tests",
       "families": [
@@ -10182,7 +10211,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0331",
+      "componentId": "KC-0332",
       "componentName": "CredentialLifecycle.Host",
       "path": "CredentialLifecycle.Host",
       "families": [
@@ -10214,7 +10243,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0332",
+      "componentId": "KC-0333",
       "componentName": "KoreNet.Auth",
       "path": "KoreNet.Auth",
       "families": [
@@ -10245,7 +10274,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0333",
+      "componentId": "KC-0334",
       "componentName": "QuantumHandshake.Module",
       "path": "QuantumHandshake.Module",
       "families": [
@@ -10277,7 +10306,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0334",
+      "componentId": "KC-0335",
       "componentName": "symbolic-login",
       "path": "symbolic-login",
       "families": [
@@ -10308,7 +10337,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0335",
+      "componentId": "KC-0336",
       "componentName": "governance",
       "path": "governance",
       "families": [
@@ -10337,7 +10366,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0336",
+      "componentId": "KC-0337",
       "componentName": "governance-dashboard",
       "path": "services/governance-dashboard",
       "families": [
@@ -10368,7 +10397,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0337",
+      "componentId": "KC-0338",
       "componentName": "KoreNet.Governance",
       "path": "KoreNet.Governance",
       "families": [
@@ -10399,7 +10428,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0338",
+      "componentId": "KC-0339",
       "componentName": "KoreNet.Governance.Tests",
       "path": "KoreNet.Governance.Tests",
       "families": [
@@ -10429,7 +10458,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0339",
+      "componentId": "KC-0340",
       "componentName": "KoreNet.GovernanceDashboard",
       "path": "KoreNet.GovernanceDashboard",
       "families": [
@@ -10462,7 +10491,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0340",
+      "componentId": "KC-0341",
       "componentName": "layer-7-governance",
       "path": "layer-7-governance",
       "families": [
@@ -10490,7 +10519,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0341",
+      "componentId": "KC-0342",
       "componentName": "mcp-governance-server",
       "path": "Tools/mcp-governance-server",
       "families": [
@@ -10521,7 +10550,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0342",
+      "componentId": "KC-0343",
       "componentName": "compliance",
       "path": "compliance",
       "families": [
@@ -10549,7 +10578,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0343",
+      "componentId": "KC-0344",
       "componentName": "compliance-dashboard",
       "path": "services/compliance-dashboard",
       "families": [
@@ -10580,7 +10609,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0344",
+      "componentId": "KC-0345",
       "componentName": "event-compliance-monitor",
       "path": "services/event-compliance-monitor",
       "families": [
@@ -10610,7 +10639,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0345",
+      "componentId": "KC-0346",
       "componentName": "KoreCompliance.Module",
       "path": "KoreCompliance.Module",
       "families": [
@@ -10642,7 +10671,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0346",
+      "componentId": "KC-0347",
       "componentName": "mcp-compliance-mesh-server",
       "path": "Tools/mcp-compliance-mesh-server",
       "families": [
@@ -10673,7 +10702,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0347",
+      "componentId": "KC-0348",
       "componentName": "mcp-compliance-server",
       "path": "Tools/mcp-compliance-server",
       "families": [
@@ -10704,7 +10733,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0348",
+      "componentId": "KC-0349",
       "componentName": "iso20022",
       "path": "iso20022",
       "families": [
@@ -10733,7 +10762,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0349",
+      "componentId": "KC-0350",
       "componentName": "Kore.ISO20022",
       "path": "src/Kore.ISO20022",
       "families": [
@@ -10764,7 +10793,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0350",
+      "componentId": "KC-0351",
       "componentName": "koreiso",
       "path": "services/koreiso",
       "families": [
@@ -10794,7 +10823,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0351",
+      "componentId": "KC-0352",
       "componentName": "KoreISO20022.Module",
       "path": "KoreISO20022.Module",
       "families": [
@@ -10826,7 +10855,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0352",
+      "componentId": "KC-0353",
       "componentName": "ToggleManagement.Module",
       "path": "ToggleManagement.Module",
       "families": [
@@ -10857,7 +10886,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0353",
+      "componentId": "KC-0354",
       "componentName": "CelestialQuantumOrchestrator.Module",
       "path": "CelestialQuantumOrchestrator.Module",
       "families": [
@@ -10889,7 +10918,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0354",
+      "componentId": "KC-0355",
       "componentName": "DeploymentOrchestrator.Module",
       "path": "DeploymentOrchestrator.Module",
       "families": [
@@ -10921,7 +10950,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0355",
+      "componentId": "KC-0356",
       "componentName": "Enterprise.Orchestration.Module",
       "path": "Enterprise.Orchestration.Module",
       "families": [
@@ -10953,7 +10982,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0356",
+      "componentId": "KC-0357",
       "componentName": "KoreOrch.Module",
       "path": "KoreOrch.Module",
       "families": [
@@ -10985,7 +11014,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0357",
+      "componentId": "KC-0358",
       "componentName": "KoreOrchestrator.Module",
       "path": "KoreOrchestrator.Module",
       "families": [
@@ -11016,7 +11045,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0358",
+      "componentId": "KC-0359",
       "componentName": "LIFE.Orchestrator",
       "path": "LIFE.Orchestrator",
       "families": [
@@ -11048,7 +11077,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0359",
+      "componentId": "KC-0360",
       "componentName": "mcp-koreorchestrator-server",
       "path": "Tools/mcp-koreorchestrator-server",
       "families": [
@@ -11079,7 +11108,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0360",
+      "componentId": "KC-0361",
       "componentName": "AfricanAI.Engine",
       "path": "AfricanAI.Engine",
       "families": [
@@ -11114,7 +11143,7 @@
       ]
     },
     {
-      "componentId": "KC-0361",
+      "componentId": "KC-0362",
       "componentName": "AzureAIFoundry.Module",
       "path": "AzureAIFoundry.Module",
       "families": [
@@ -11145,7 +11174,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0362",
+      "componentId": "KC-0363",
       "componentName": "DevinAI.Integration.Module",
       "path": "DevinAI.Integration.Module",
       "families": [
@@ -11177,7 +11206,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0363",
+      "componentId": "KC-0364",
       "componentName": "KoreAI.Integration.Module",
       "path": "KoreAI.Integration.Module",
       "families": [
@@ -11208,7 +11237,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0364",
+      "componentId": "KC-0365",
       "componentName": "KoreAI.Integration.Module.Tests",
       "path": "KoreAI.Integration.Module.Tests",
       "families": [
@@ -11238,7 +11267,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0365",
+      "componentId": "KC-0366",
       "componentName": "NvidiaAIFoundry.Integration.Module",
       "path": "NvidiaAIFoundry.Integration.Module",
       "families": [
@@ -11270,7 +11299,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0366",
+      "componentId": "KC-0367",
       "componentName": "KoreNet.Sentinel",
       "path": "src/KoreNet.Sentinel",
       "families": [
@@ -11300,7 +11329,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0367",
+      "componentId": "KC-0368",
       "componentName": "KoreNet.Sentinel.Contracts",
       "path": "KoreNet.Sentinel.Contracts",
       "families": [
@@ -11332,7 +11361,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0368",
+      "componentId": "KC-0369",
       "componentName": "KoreNet.SentinelEnforce",
       "path": "src/KoreNet.SentinelEnforce",
       "families": [
@@ -11362,7 +11391,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0369",
+      "componentId": "KC-0370",
       "componentName": "mcp-sentinel-monitor-server",
       "path": "Tools/mcp-sentinel-monitor-server",
       "families": [
@@ -11393,7 +11422,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0370",
+      "componentId": "KC-0371",
       "componentName": "mcp-sentinel-server",
       "path": "Tools/mcp-sentinel-server",
       "families": [
@@ -11424,7 +11453,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0371",
+      "componentId": "KC-0372",
       "componentName": "Sentinel",
       "path": "Sentinel",
       "families": [
@@ -11458,7 +11487,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0372",
+      "componentId": "KC-0373",
       "componentName": "sentinel-dashboard",
       "path": "services/sentinel-dashboard",
       "families": [
@@ -11489,7 +11518,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0373",
+      "componentId": "KC-0374",
       "componentName": "sentinel-krpt-api",
       "path": "services/sentinel-krpt-api",
       "families": [
@@ -11521,7 +11550,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0374",
+      "componentId": "KC-0375",
       "componentName": "sentinel-omniview",
       "path": "services/sentinel-omniview",
       "families": [
@@ -11553,7 +11582,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0375",
+      "componentId": "KC-0376",
       "componentName": "Sentinel.Core",
       "path": "Sentinel.Core",
       "families": [
@@ -11584,7 +11613,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0376",
+      "componentId": "KC-0377",
       "componentName": "Sentinel.Core.Client",
       "path": "Sentinel.Core.Client",
       "families": [
@@ -11616,7 +11645,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0377",
+      "componentId": "KC-0378",
       "componentName": "Sentinel.DatabaseRotation.Tests",
       "path": "Sentinel.DatabaseRotation.Tests",
       "families": [
@@ -11647,7 +11676,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0378",
+      "componentId": "KC-0379",
       "componentName": "Sentinel.Escalation.Module",
       "path": "Sentinel.Escalation.Module",
       "families": [
@@ -11678,7 +11707,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0379",
+      "componentId": "KC-0380",
       "componentName": "Sentinel.Escalation.Tests",
       "path": "Sentinel.Escalation.Tests",
       "families": [
@@ -11708,7 +11737,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0380",
+      "componentId": "KC-0381",
       "componentName": "Sentinel.FailClosed.Tests",
       "path": "Sentinel.FailClosed.Tests",
       "families": [
@@ -11738,7 +11767,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0381",
+      "componentId": "KC-0382",
       "componentName": "Sentinel.ForceClear",
       "path": "Sentinel.ForceClear",
       "families": [
@@ -11769,7 +11798,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0382",
+      "componentId": "KC-0383",
       "componentName": "Sentinel.ForceClear.Engine",
       "path": "Sentinel.ForceClear.Engine",
       "families": [
@@ -11800,7 +11829,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0383",
+      "componentId": "KC-0384",
       "componentName": "Sentinel.ForceClear.Service",
       "path": "Sentinel.ForceClear.Service",
       "families": [
@@ -11831,7 +11860,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0384",
+      "componentId": "KC-0385",
       "componentName": "Sentinel.ForceClear.Smoke",
       "path": "Sentinel.ForceClear.Smoke",
       "families": [
@@ -11862,7 +11891,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0385",
+      "componentId": "KC-0386",
       "componentName": "Sentinel.ForceClear.Tests",
       "path": "Sentinel.ForceClear.Tests",
       "families": [
@@ -11892,7 +11921,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0386",
+      "componentId": "KC-0387",
       "componentName": "Sentinel.Inbound.Module",
       "path": "Sentinel.Inbound.Module",
       "families": [
@@ -11923,7 +11952,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0387",
+      "componentId": "KC-0388",
       "componentName": "Sentinel.Inbound.Worker",
       "path": "Sentinel.Inbound.Worker",
       "families": [
@@ -11954,7 +11983,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0388",
+      "componentId": "KC-0389",
       "componentName": "Sentinel.LedgerFinality",
       "path": "Sentinel.LedgerFinality",
       "families": [
@@ -11985,7 +12014,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0389",
+      "componentId": "KC-0390",
       "componentName": "Sentinel.LedgerFinality.Tests",
       "path": "Sentinel.LedgerFinality.Tests",
       "families": [
@@ -12016,7 +12045,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0390",
+      "componentId": "KC-0391",
       "componentName": "Sentinel.Module",
       "path": "Sentinel.Module",
       "families": [
@@ -12047,7 +12076,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0391",
+      "componentId": "KC-0392",
       "componentName": "Sentinel.Module.Tests",
       "path": "Sentinel.Module.Tests",
       "families": [
@@ -12077,7 +12106,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0392",
+      "componentId": "KC-0393",
       "componentName": "Sentinel.Persona.Module",
       "path": "Sentinel.Persona.Module",
       "families": [
@@ -12109,7 +12138,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0393",
+      "componentId": "KC-0394",
       "componentName": "SentinelCLI",
       "path": "SentinelCLI",
       "families": [
@@ -12143,7 +12172,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0394",
+      "componentId": "KC-0395",
       "componentName": "SentinelDesktop",
       "path": "SentinelDesktop",
       "families": [
@@ -12174,7 +12203,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0395",
+      "componentId": "KC-0396",
       "componentName": "SentinelLiveMonitor.Module",
       "path": "SentinelLiveMonitor.Module",
       "families": [
@@ -12205,7 +12234,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0396",
+      "componentId": "KC-0397",
       "componentName": "SentinelMobileApp",
       "path": "SentinelMobileApp",
       "families": [
@@ -12236,7 +12265,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0397",
+      "componentId": "KC-0398",
       "componentName": "SentinelWebApi",
       "path": "SentinelWebApi",
       "families": [
@@ -12269,7 +12298,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0398",
+      "componentId": "KC-0399",
       "componentName": "SentinelWebApp",
       "path": "SentinelWebApp",
       "families": [
@@ -12301,7 +12330,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0399",
+      "componentId": "KC-0400",
       "componentName": "KoreNet.Krpt.Tests",
       "path": "KoreNet.Krpt.Tests",
       "families": [
@@ -12331,7 +12360,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0400",
+      "componentId": "KC-0401",
       "componentName": "IFICH.Module",
       "path": "IFICH.Module",
       "families": [
@@ -12362,7 +12391,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0401",
+      "componentId": "KC-0402",
       "componentName": "AFRA.Module",
       "path": "AFRA.Module",
       "families": [
@@ -12394,7 +12423,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0402",
+      "componentId": "KC-0403",
       "componentName": "AFRA_GLOBAL",
       "path": "AFRA_GLOBAL",
       "families": [
@@ -12422,7 +12451,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0403",
+      "componentId": "KC-0404",
       "componentName": "ACB.Module",
       "path": "ACB.Module",
       "families": [
@@ -12453,7 +12482,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0404",
+      "componentId": "KC-0405",
       "componentName": "EmperorSatoshi.Module",
       "path": "EmperorSatoshi.Module",
       "families": [
@@ -12484,7 +12513,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0405",
+      "componentId": "KC-0406",
       "componentName": "SATOSHI.Settlement.Core",
       "path": "SATOSHI.Settlement.Core",
       "families": [
@@ -12516,7 +12545,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0406",
+      "componentId": "KC-0407",
       "componentName": "GRU.Module",
       "path": "GRU.Module",
       "families": [
@@ -12547,7 +12576,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0407",
+      "componentId": "KC-0408",
       "componentName": "koreup",
       "path": "services/koreup",
       "families": [
@@ -12577,7 +12606,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0408",
+      "componentId": "KC-0409",
       "componentName": "UBI.Module",
       "path": "UBI.Module",
       "families": [
@@ -12608,7 +12637,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0409",
+      "componentId": "KC-0410",
       "componentName": "Healthcare.Module",
       "path": "Healthcare.Module",
       "families": [
@@ -12639,7 +12668,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0410",
+      "componentId": "KC-0411",
       "componentName": "Education.Module",
       "path": "Education.Module",
       "families": [
@@ -12670,7 +12699,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0411",
+      "componentId": "KC-0412",
       "componentName": "koreacademy",
       "path": "services/koreacademy",
       "families": [
@@ -12701,7 +12730,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0412",
+      "componentId": "KC-0413",
       "componentName": "KorePassport.Module",
       "path": "KorePassport.Module",
       "families": [
@@ -12733,7 +12762,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0413",
+      "componentId": "KC-0414",
       "componentName": "KoreDiplomat.Module",
       "path": "KoreDiplomat.Module",
       "families": [
@@ -12763,7 +12792,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0414",
+      "componentId": "KC-0415",
       "componentName": "KoreDiplomat.Module.Tests",
       "path": "KoreDiplomat.Module.Tests",
       "families": [
@@ -12793,7 +12822,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0415",
+      "componentId": "KC-0416",
       "componentName": "Treaty.Module",
       "path": "Treaty.Module",
       "families": [
@@ -12824,7 +12853,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0416",
+      "componentId": "KC-0417",
       "componentName": "green-bonds",
       "path": "charts/green-bonds",
       "families": [
@@ -12852,7 +12881,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0417",
+      "componentId": "KC-0418",
       "componentName": "korefx-treasury",
       "path": "services/korefx-treasury",
       "families": [
@@ -12883,7 +12912,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0418",
+      "componentId": "KC-0419",
       "componentName": "KoreNet.TreasuryAssert",
       "path": "src/KoreNet.TreasuryAssert",
       "families": [
@@ -12913,7 +12942,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0419",
+      "componentId": "KC-0420",
       "componentName": "KoreNet.TreasuryGrant",
       "path": "src/KoreNet.TreasuryGrant",
       "families": [
@@ -12943,7 +12972,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0420",
+      "componentId": "KC-0421",
       "componentName": "koretreasury",
       "path": "services/koretreasury",
       "families": [
@@ -12974,7 +13003,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0421",
+      "componentId": "KC-0422",
       "componentName": "koretreasury-foundation",
       "path": "services/koretreasury-foundation",
       "families": [
@@ -13004,7 +13033,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0422",
+      "componentId": "KC-0423",
       "componentName": "KoreTreasury.Module",
       "path": "KoreTreasury.Module",
       "families": [
@@ -13036,7 +13065,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0423",
+      "componentId": "KC-0424",
       "componentName": "mcp-treasury-efficiency-intelligence-server",
       "path": "Tools/mcp-treasury-efficiency-intelligence-server",
       "families": [
@@ -13067,7 +13096,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0424",
+      "componentId": "KC-0425",
       "componentName": "mcp-treasury-ops-server",
       "path": "Tools/mcp-treasury-ops-server",
       "families": [
@@ -13098,7 +13127,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0425",
+      "componentId": "KC-0426",
       "componentName": "mcp-treasury-os-server",
       "path": "Tools/mcp-treasury-os-server",
       "families": [
@@ -13129,7 +13158,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0426",
+      "componentId": "KC-0427",
       "componentName": "treasury-assert",
       "path": "services/treasury-assert",
       "families": [
@@ -13157,7 +13186,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0427",
+      "componentId": "KC-0428",
       "componentName": "treasury-dashboard",
       "path": "services/treasury-dashboard",
       "families": [
@@ -13188,7 +13217,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0428",
+      "componentId": "KC-0429",
       "componentName": "treasury-dashboard-build",
       "path": "treasury-dashboard-build",
       "families": [
@@ -13219,7 +13248,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0429",
+      "componentId": "KC-0430",
       "componentName": "Treasury.Module",
       "path": "Treasury.Module",
       "families": [
@@ -13251,7 +13280,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0430",
+      "componentId": "KC-0431",
       "componentName": "treasury_enablement_ops_pack",
       "path": "treasury_enablement_ops_pack",
       "families": [
@@ -13279,7 +13308,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0431",
+      "componentId": "KC-0432",
       "componentName": "M1TokenDeployment.Module",
       "path": "M1TokenDeployment.Module",
       "families": [
@@ -13311,7 +13340,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0432",
+      "componentId": "KC-0433",
       "componentName": "MoneySupply.Module",
       "path": "MoneySupply.Module",
       "families": [
@@ -13343,7 +13372,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0433",
+      "componentId": "KC-0434",
       "componentName": "NFT.Module",
       "path": "NFT.Module",
       "families": [
@@ -13374,7 +13403,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0434",
+      "componentId": "KC-0435",
       "componentName": "Tokenization.Module",
       "path": "Tokenization.Module",
       "families": [
@@ -13406,7 +13435,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0435",
+      "componentId": "KC-0436",
       "componentName": "TokenLaunch.Module",
       "path": "TokenLaunch.Module",
       "families": [
@@ -13437,7 +13466,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0436",
+      "componentId": "KC-0437",
       "componentName": "FlashMint.Module",
       "path": "FlashMint.Module",
       "families": [
@@ -13468,7 +13497,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0437",
+      "componentId": "KC-0438",
       "componentName": "ExchangeLiquidity.Module",
       "path": "ExchangeLiquidity.Module",
       "families": [
@@ -13500,7 +13529,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0438",
+      "componentId": "KC-0439",
       "componentName": "FlashLoan.Module",
       "path": "FlashLoan.Module",
       "families": [
@@ -13531,7 +13560,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0439",
+      "componentId": "KC-0440",
       "componentName": "koreliquidity-intel",
       "path": "services/koreliquidity-intel",
       "families": [
@@ -13561,7 +13590,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0440",
+      "componentId": "KC-0441",
       "componentName": "Liquidity.Oracle",
       "path": "src/Liquidity.Oracle",
       "families": [
@@ -13592,7 +13621,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0441",
+      "componentId": "KC-0442",
       "componentName": "Liquidity.Oracle.Tests",
       "path": "src/Liquidity.Oracle.Tests",
       "families": [
@@ -13623,7 +13652,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0442",
+      "componentId": "KC-0443",
       "componentName": "Liquidity.Reservations",
       "path": "src/Liquidity.Reservations",
       "families": [
@@ -13653,7 +13682,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0443",
+      "componentId": "KC-0444",
       "componentName": "Liquidity.Reservations.Tests",
       "path": "src/Liquidity.Reservations.Tests",
       "families": [
@@ -13683,7 +13712,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0444",
+      "componentId": "KC-0445",
       "componentName": "LiquidityCard.Module",
       "path": "LiquidityCard.Module",
       "families": [
@@ -13715,7 +13744,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0445",
+      "componentId": "KC-0446",
       "componentName": "mcp-flashloan-server",
       "path": "Tools/mcp-flashloan-server",
       "families": [
@@ -13746,7 +13775,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0446",
+      "componentId": "KC-0447",
       "componentName": "mcp-liquidity-intelligence-server",
       "path": "Tools/mcp-liquidity-intelligence-server",
       "families": [
@@ -13777,7 +13806,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0447",
+      "componentId": "KC-0448",
       "componentName": "KoreDex.Module",
       "path": "KoreDex.Module",
       "families": [
@@ -13809,7 +13838,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0448",
+      "componentId": "KC-0449",
       "componentName": "KoreExchange.Module",
       "path": "KoreExchange.Module",
       "families": [
@@ -13840,7 +13869,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0449",
+      "componentId": "KC-0450",
       "componentName": "koretradex-platform",
       "path": "services/koretradex-platform",
       "families": [
@@ -13871,7 +13900,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0450",
+      "componentId": "KC-0451",
       "componentName": "KoreTradeX.Module",
       "path": "KoreTradeX.Module",
       "families": [
@@ -13901,7 +13930,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0451",
+      "componentId": "KC-0452",
       "componentName": "KoreTradeX.Module.Tests",
       "path": "KoreTradeX.Module.Tests",
       "families": [
@@ -13931,7 +13960,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0452",
+      "componentId": "KC-0453",
       "componentName": "mcp-koretradex-server",
       "path": "Tools/mcp-koretradex-server",
       "families": [
@@ -13962,7 +13991,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0453",
+      "componentId": "KC-0454",
       "componentName": "AtomicSwap.Module",
       "path": "AtomicSwap.Module",
       "families": [
@@ -13994,7 +14023,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0454",
+      "componentId": "KC-0455",
       "componentName": "swift-gpi-oracle",
       "path": "services/swift-gpi-oracle",
       "families": [
@@ -14023,7 +14052,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0455",
+      "componentId": "KC-0456",
       "componentName": "bridge-bsc-polygon",
       "path": "charts/bridge-bsc-polygon",
       "families": [
@@ -14051,7 +14080,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0456",
+      "componentId": "KC-0457",
       "componentName": "bridge-eth-btc",
       "path": "charts/bridge-eth-btc",
       "families": [
@@ -14079,7 +14108,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0457",
+      "componentId": "KC-0458",
       "componentName": "bridge-tron-eth",
       "path": "charts/bridge-tron-eth",
       "families": [
@@ -14107,7 +14136,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0458",
+      "componentId": "KC-0459",
       "componentName": "BridgeDeployment.Module",
       "path": "BridgeDeployment.Module",
       "families": [
@@ -14138,7 +14167,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0459",
+      "componentId": "KC-0460",
       "componentName": "continental-bridge",
       "path": "services/continental-bridge",
       "families": [
@@ -14168,7 +14197,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0460",
+      "componentId": "KC-0461",
       "componentName": "korebridge-federation-signer",
       "path": "Tools/korebridge-federation-signer",
       "families": [
@@ -14199,7 +14228,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0461",
+      "componentId": "KC-0462",
       "componentName": "korebridge-relayer",
       "path": "Tools/korebridge-relayer",
       "families": [
@@ -14230,7 +14259,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0462",
+      "componentId": "KC-0463",
       "componentName": "KoreBridge.Module",
       "path": "KoreBridge.Module",
       "families": [
@@ -14262,7 +14291,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0463",
+      "componentId": "KC-0464",
       "componentName": "KoreBridge.Module.Tests",
       "path": "KoreBridge.Module.Tests",
       "families": [
@@ -14292,7 +14321,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0464",
+      "componentId": "KC-0465",
       "componentName": "mcp-korebridge-server",
       "path": "Tools/mcp-korebridge-server",
       "families": [
@@ -14323,7 +14352,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0465",
+      "componentId": "KC-0466",
       "componentName": "sovereignbridge",
       "path": "services/sovereignbridge",
       "families": [
@@ -14352,7 +14381,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0466",
+      "componentId": "KC-0467",
       "componentName": "UniversalBridges.Module",
       "path": "UniversalBridges.Module",
       "families": [
@@ -14382,7 +14411,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0467",
+      "componentId": "KC-0468",
       "componentName": "UniversalBridges.Module.Tests",
       "path": "UniversalBridges.Module.Tests",
       "families": [
@@ -14412,7 +14441,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0468",
+      "componentId": "KC-0469",
       "componentName": "UniversalBridges.Service",
       "path": "UniversalBridges.Service",
       "families": [
@@ -14443,7 +14472,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0469",
+      "componentId": "KC-0470",
       "componentName": "Block07.Module",
       "path": "Block07.Module",
       "families": [
@@ -14474,7 +14503,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0470",
+      "componentId": "KC-0471",
       "componentName": "Genesis.Reconcile.Service",
       "path": "Genesis.Reconcile.Service",
       "families": [
@@ -14506,7 +14535,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0471",
+      "componentId": "KC-0472",
       "componentName": "GenesisBlock07.Module",
       "path": "GenesisBlock07.Module",
       "families": [
@@ -14538,7 +14567,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0472",
+      "componentId": "KC-0473",
       "componentName": "KoreNet.Genesis",
       "path": "src/KoreNet.Genesis",
       "families": [
@@ -14568,7 +14597,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0473",
+      "componentId": "KC-0474",
       "componentName": "KoreNet.JPM.Genesis.Module",
       "path": "KoreNet.JPM.Genesis.Module",
       "families": [
@@ -14600,7 +14629,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0474",
+      "componentId": "KC-0475",
       "componentName": "mcp-genesis-server",
       "path": "Tools/mcp-genesis-server",
       "families": [
@@ -14632,7 +14661,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0475",
+      "componentId": "KC-0476",
       "componentName": "balkc-ledger",
       "path": "charts/balkc-ledger",
       "families": [
@@ -14660,7 +14689,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0476",
+      "componentId": "KC-0477",
       "componentName": "Fabric.LedgerApi",
       "path": "Fabric.LedgerApi",
       "families": [
@@ -14692,7 +14721,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0477",
+      "componentId": "KC-0478",
       "componentName": "Fabric.LedgerApi.Tests",
       "path": "Fabric.LedgerApi.Tests",
       "families": [
@@ -14724,7 +14753,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0478",
+      "componentId": "KC-0479",
       "componentName": "korebank-ledger",
       "path": "services/korebank-ledger",
       "families": [
@@ -14756,7 +14785,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0479",
+      "componentId": "KC-0480",
       "componentName": "KoreLedger.Module",
       "path": "KoreLedger.Module",
       "families": [
@@ -14788,7 +14817,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0480",
+      "componentId": "KC-0481",
       "componentName": "KoreNet.Ledger.Core",
       "path": "KoreNet.Ledger.Core",
       "families": [
@@ -14818,7 +14847,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0481",
+      "componentId": "KC-0482",
       "componentName": "KoreNet.Ledger.Core.Tests",
       "path": "KoreNet.Ledger.Core.Tests",
       "families": [
@@ -14848,7 +14877,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0482",
+      "componentId": "KC-0483",
       "componentName": "KoreNet.LedgerTruth",
       "path": "src/KoreNet.LedgerTruth",
       "families": [
@@ -14878,7 +14907,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0483",
+      "componentId": "KC-0484",
       "componentName": "ledger-dashboard",
       "path": "services/ledger-dashboard",
       "families": [
@@ -14909,7 +14938,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0484",
+      "componentId": "KC-0485",
       "componentName": "ledger-device-sync",
       "path": "Tools/ledger-device-sync",
       "families": [
@@ -14941,7 +14970,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0485",
+      "componentId": "KC-0486",
       "componentName": "mcp-ledger-server",
       "path": "Tools/mcp-ledger-server",
       "families": [
@@ -14972,7 +15001,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0486",
+      "componentId": "KC-0487",
       "componentName": "KoreNet.Verification",
       "path": "src/KoreNet.Verification",
       "families": [
@@ -15002,7 +15031,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0487",
+      "componentId": "KC-0488",
       "componentName": "mcp-verification-server",
       "path": "Tools/mcp-verification-server",
       "families": [
@@ -15033,7 +15062,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0488",
+      "componentId": "KC-0489",
       "componentName": "satellite-verification",
       "path": "charts/satellite-verification",
       "families": [
@@ -15061,7 +15090,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0489",
+      "componentId": "KC-0490",
       "componentName": "verification-portal",
       "path": "services/verification-portal",
       "families": [
@@ -15092,7 +15121,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0490",
+      "componentId": "KC-0491",
       "componentName": "Verify.Service",
       "path": "Verify.Service",
       "families": [
@@ -15123,7 +15152,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0491",
+      "componentId": "KC-0492",
       "componentName": "bank-agent-node",
       "path": "services/bank-agent-node",
       "families": [
@@ -15154,7 +15183,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0492",
+      "componentId": "KC-0493",
       "componentName": "bank-dashboard",
       "path": "services/bank-dashboard",
       "families": [
@@ -15185,7 +15214,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0493",
+      "componentId": "KC-0494",
       "componentName": "bank-korenet-deployment",
       "path": "bank-korenet-deployment",
       "families": [
@@ -15215,7 +15244,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0494",
+      "componentId": "KC-0495",
       "componentName": "bank-node",
       "path": "services/bank-node",
       "families": [
@@ -15245,7 +15274,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0495",
+      "componentId": "KC-0496",
       "componentName": "banking",
       "path": "banking",
       "families": [
@@ -15273,7 +15302,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0496",
+      "componentId": "KC-0497",
       "componentName": "banking-portal",
       "path": "services/banking-portal",
       "families": [
@@ -15304,7 +15333,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0497",
+      "componentId": "KC-0498",
       "componentName": "Banking.Module",
       "path": "Banking.Module",
       "families": [
@@ -15335,7 +15364,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0498",
+      "componentId": "KC-0499",
       "componentName": "BankOnboarding.Module",
       "path": "BankOnboarding.Module",
       "families": [
@@ -15366,7 +15395,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0499",
+      "componentId": "KC-0500",
       "componentName": "Banks.Module",
       "path": "Banks.Module",
       "families": [
@@ -15397,7 +15426,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0500",
+      "componentId": "KC-0501",
       "componentName": "CoreBanking.Connectors.Module",
       "path": "CoreBanking.Connectors.Module",
       "families": [
@@ -15428,7 +15457,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0501",
+      "componentId": "KC-0502",
       "componentName": "elite-bank",
       "path": "services/elite-bank",
       "families": [
@@ -15458,7 +15487,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0502",
+      "componentId": "KC-0503",
       "componentName": "EmiratesIslamicBank.Module",
       "path": "EmiratesIslamicBank.Module",
       "families": [
@@ -15489,7 +15518,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0503",
+      "componentId": "KC-0504",
       "componentName": "fnb-bank-node",
       "path": "services/fnb-bank-node",
       "families": [
@@ -15519,7 +15548,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0504",
+      "componentId": "KC-0505",
       "componentName": "GBCC.PerBankAutomation.Module",
       "path": "GBCC.PerBankAutomation.Module",
       "families": [
@@ -15551,7 +15580,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0505",
+      "componentId": "KC-0506",
       "componentName": "InternationalReceptors.Module",
       "path": "InternationalReceptors.Module",
       "families": [
@@ -15583,7 +15612,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0506",
+      "componentId": "KC-0507",
       "componentName": "JPM.Module",
       "path": "JPM.Module",
       "families": [
@@ -15614,7 +15643,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0507",
+      "componentId": "KC-0508",
       "componentName": "JPMPrimevalSource.Module",
       "path": "JPMPrimevalSource.Module",
       "families": [
@@ -15645,7 +15674,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0508",
+      "componentId": "KC-0509",
       "componentName": "korenet-bank-overlay",
       "path": "charts/korenet-bank-overlay",
       "families": [
@@ -15673,7 +15702,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0509",
+      "componentId": "KC-0510",
       "componentName": "KoreNet.Banking.FNB",
       "path": "src/KoreNet.Banking.FNB",
       "families": [
@@ -15703,7 +15732,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0510",
+      "componentId": "KC-0511",
       "componentName": "KoreNet.BankingLayers",
       "path": "KoreNet.BankingLayers",
       "families": [
@@ -15734,7 +15763,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0511",
+      "componentId": "KC-0512",
       "componentName": "KoreNet.JPM.Totality",
       "path": "KoreNet.JPM.Totality",
       "families": [
@@ -15766,7 +15795,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0512",
+      "componentId": "KC-0513",
       "componentName": "mcp-bank-server",
       "path": "Tools/mcp-bank-server",
       "families": [
@@ -15797,7 +15826,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0513",
+      "componentId": "KC-0514",
       "componentName": "mcp-corebanking-server",
       "path": "Tools/mcp-corebanking-server",
       "families": [
@@ -15828,7 +15857,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0514",
+      "componentId": "KC-0515",
       "componentName": "morrisonbank",
       "path": "services/morrisonbank",
       "families": [
@@ -15858,7 +15887,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0515",
+      "componentId": "KC-0516",
       "componentName": "FastPass.Module",
       "path": "FastPass.Module",
       "families": [
@@ -15889,7 +15918,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0516",
+      "componentId": "KC-0517",
       "componentName": "KoreNet.SAPaymentVisibility.Module",
       "path": "KoreNet.SAPaymentVisibility.Module",
       "families": [
@@ -15920,7 +15949,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0517",
+      "componentId": "KC-0518",
       "componentName": "KoreSwiftNet.Module",
       "path": "KoreSwiftNet.Module",
       "families": [
@@ -15951,7 +15980,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0518",
+      "componentId": "KC-0519",
       "componentName": "KoreSwiftNet.Module.Tests",
       "path": "KoreSwiftNet.Module.Tests",
       "families": [
@@ -15982,7 +16011,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0519",
+      "componentId": "KC-0520",
       "componentName": "local-manual-payment",
       "path": "local-manual-payment",
       "families": [
@@ -16014,7 +16043,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0520",
+      "componentId": "KC-0521",
       "componentName": "mcp-payments-server",
       "path": "Tools/mcp-payments-server",
       "families": [
@@ -16045,7 +16074,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0521",
+      "componentId": "KC-0522",
       "componentName": "OnOffRamp.Module",
       "path": "OnOffRamp.Module",
       "families": [
@@ -16077,7 +16106,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0522",
+      "componentId": "KC-0523",
       "componentName": "payment",
       "path": "services/payment",
       "families": [
@@ -16107,7 +16136,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0523",
+      "componentId": "KC-0524",
       "componentName": "payment-confirmation-fabric",
       "path": "services/payment-confirmation-fabric",
       "families": [
@@ -16139,7 +16168,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0524",
+      "componentId": "KC-0525",
       "componentName": "payment-confirmation-reconciler",
       "path": "services/payment-confirmation-reconciler",
       "families": [
@@ -16171,7 +16200,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0525",
+      "componentId": "KC-0526",
       "componentName": "payment-processor",
       "path": "charts/payment-processor",
       "families": [
@@ -16199,7 +16228,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0526",
+      "componentId": "KC-0527",
       "componentName": "PaymentDiagnostics.Module",
       "path": "PaymentDiagnostics.Module",
       "families": [
@@ -16230,7 +16259,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0527",
+      "componentId": "KC-0528",
       "componentName": "PaymentFinality.Module",
       "path": "PaymentFinality.Module",
       "families": [
@@ -16262,7 +16291,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0528",
+      "componentId": "KC-0529",
       "componentName": "PaymentReconciliation.Module",
       "path": "PaymentReconciliation.Module",
       "families": [
@@ -16296,7 +16325,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0529",
+      "componentId": "KC-0530",
       "componentName": "PaymentReconciliation.Module.Tests",
       "path": "PaymentReconciliation.Module.Tests",
       "families": [
@@ -16327,7 +16356,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0530",
+      "componentId": "KC-0531",
       "componentName": "RTGSConnector.Module",
       "path": "RTGSConnector.Module",
       "families": [
@@ -16357,7 +16386,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0531",
+      "componentId": "KC-0532",
       "componentName": "RTGSConnector.Module.Tests",
       "path": "RTGSConnector.Module.Tests",
       "families": [
@@ -16387,7 +16416,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0532",
+      "componentId": "KC-0533",
       "componentName": "SwiftGateway.Module",
       "path": "SwiftGateway.Module",
       "families": [
@@ -16420,7 +16449,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0533",
+      "componentId": "KC-0534",
       "componentName": "swift-dashboard",
       "path": "services/swift-dashboard",
       "families": [
@@ -16451,7 +16480,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0534",
+      "componentId": "KC-0535",
       "componentName": "SettlementClearing.Module",
       "path": "SettlementClearing.Module",
       "families": [
@@ -16483,7 +16512,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0535",
+      "componentId": "KC-0536",
       "componentName": "AtomicSettlement.Module",
       "path": "AtomicSettlement.Module",
       "families": [
@@ -16514,7 +16543,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0536",
+      "componentId": "KC-0537",
       "componentName": "escrow-contracts",
       "path": "charts/escrow-contracts",
       "families": [
@@ -16543,7 +16572,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0537",
+      "componentId": "KC-0538",
       "componentName": "escrow-mirror-sync",
       "path": "services/escrow-mirror-sync",
       "families": [
@@ -16571,7 +16600,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0538",
+      "componentId": "KC-0539",
       "componentName": "escrow-webhook",
       "path": "services/escrow-webhook",
       "families": [
@@ -16601,7 +16630,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0539",
+      "componentId": "KC-0540",
       "componentName": "Escrow.Module",
       "path": "Escrow.Module",
       "families": [
@@ -16632,7 +16661,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0540",
+      "componentId": "KC-0541",
       "componentName": "Escrow.Module.Tests",
       "path": "Escrow.Module.Tests",
       "families": [
@@ -16662,7 +16691,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0541",
+      "componentId": "KC-0542",
       "componentName": "EscrowWebhook.Module",
       "path": "EscrowWebhook.Module",
       "families": [
@@ -16694,7 +16723,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0542",
+      "componentId": "KC-0543",
       "componentName": "ITT-Transmission-Settlement-Escrow",
       "path": "ITT-Transmission-Settlement-Escrow",
       "families": [
@@ -16727,7 +16756,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0543",
+      "componentId": "KC-0544",
       "componentName": "KoreSettlement",
       "path": "KoreSettlement",
       "families": [
@@ -16755,7 +16784,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0544",
+      "componentId": "KC-0545",
       "componentName": "KoreSettlement.Module",
       "path": "KoreSettlement.Module",
       "families": [
@@ -16788,7 +16817,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0545",
+      "componentId": "KC-0546",
       "componentName": "mcp-atomic-settlement-server",
       "path": "Tools/mcp-atomic-settlement-server",
       "families": [
@@ -16819,7 +16848,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0546",
+      "componentId": "KC-0547",
       "componentName": "mcp-escrow-smart-contracts-server",
       "path": "Tools/mcp-escrow-smart-contracts-server",
       "families": [
@@ -16851,7 +16880,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0547",
+      "componentId": "KC-0548",
       "componentName": "mcp-settlement-intelligence-server",
       "path": "Tools/mcp-settlement-intelligence-server",
       "families": [
@@ -16882,7 +16911,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0548",
+      "componentId": "KC-0549",
       "componentName": "mcp-settlement-risk-intelligence-server",
       "path": "Tools/mcp-settlement-risk-intelligence-server",
       "families": [
@@ -16914,7 +16943,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0549",
+      "componentId": "KC-0550",
       "componentName": "mcp-settlement-server",
       "path": "Tools/mcp-settlement-server",
       "families": [
@@ -16945,7 +16974,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0550",
+      "componentId": "KC-0551",
       "componentName": "Settlement.RoutePlanner",
       "path": "src/Settlement.RoutePlanner",
       "families": [
@@ -16975,7 +17004,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0551",
+      "componentId": "KC-0552",
       "componentName": "Settlement.RoutePlanner.Tests",
       "path": "src/Settlement.RoutePlanner.Tests",
       "families": [
@@ -17005,7 +17034,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0552",
+      "componentId": "KC-0553",
       "componentName": "Settlement.StateMachine",
       "path": "src/Settlement.StateMachine",
       "families": [
@@ -17035,7 +17064,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0553",
+      "componentId": "KC-0554",
       "componentName": "Settlement.StateMachine.Tests",
       "path": "src/Settlement.StateMachine.Tests",
       "families": [
@@ -17065,7 +17094,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0554",
+      "componentId": "KC-0555",
       "componentName": "settlement_package",
       "path": "settlement_package",
       "families": [
@@ -17095,7 +17124,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0555",
+      "componentId": "KC-0556",
       "componentName": "settlements-dashboard",
       "path": "services/settlements-dashboard",
       "families": [
@@ -17126,7 +17155,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0556",
+      "componentId": "KC-0557",
       "componentName": "SovereignEscrow.Module",
       "path": "SovereignEscrow.Module",
       "families": [
@@ -17158,7 +17187,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0557",
+      "componentId": "KC-0558",
       "componentName": "KoreReconcile.Core",
       "path": "KoreReconcile.Core",
       "families": [
@@ -17189,7 +17218,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0558",
+      "componentId": "KC-0559",
       "componentName": "KoreReconcile.Data",
       "path": "KoreReconcile.Data",
       "families": [
@@ -17221,7 +17250,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0559",
+      "componentId": "KC-0560",
       "componentName": "KoreReconcile.Module",
       "path": "KoreReconcile.Module",
       "families": [
@@ -17253,7 +17282,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0560",
+      "componentId": "KC-0561",
       "componentName": "KoreReconcile.Services",
       "path": "KoreReconcile.Services",
       "families": [
@@ -17285,7 +17314,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0561",
+      "componentId": "KC-0562",
       "componentName": "KoreReconcile.Tests",
       "path": "KoreReconcile.Tests",
       "families": [
@@ -17315,7 +17344,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0562",
+      "componentId": "KC-0563",
       "componentName": "mcp-reconciliation-server",
       "path": "Tools/mcp-reconciliation-server",
       "families": [
@@ -17346,7 +17375,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0563",
+      "componentId": "KC-0564",
       "componentName": "reconciliation-cron",
       "path": "charts/reconciliation-cron",
       "families": [
@@ -17376,7 +17405,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0564",
+      "componentId": "KC-0565",
       "componentName": "Reconciliation.Engine",
       "path": "src/Reconciliation.Engine",
       "families": [
@@ -17406,7 +17435,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0565",
+      "componentId": "KC-0566",
       "componentName": "Reconciliation.Engine.Tests",
       "path": "src/Reconciliation.Engine.Tests",
       "families": [
@@ -17436,7 +17465,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0566",
+      "componentId": "KC-0567",
       "componentName": "NostroManagement.Module",
       "path": "NostroManagement.Module",
       "families": [
@@ -17467,7 +17496,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0567",
+      "componentId": "KC-0568",
       "componentName": "korecollateral",
       "path": "services/korecollateral",
       "families": [
@@ -17498,7 +17527,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0568",
+      "componentId": "KC-0569",
       "componentName": "KoreNet.CrossIntegration",
       "path": "KoreNet.CrossIntegration",
       "families": [
@@ -17530,7 +17559,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0569",
+      "componentId": "KC-0570",
       "componentName": "KoreAegis.Module",
       "path": "KoreAegis.Module",
       "families": [
@@ -17560,7 +17589,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0570",
+      "componentId": "KC-0571",
       "componentName": "KoreAegis.Module.Tests",
       "path": "KoreAegis.Module.Tests",
       "families": [
@@ -17590,7 +17619,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0571",
+      "componentId": "KC-0572",
       "componentName": "KoreGuard.Module",
       "path": "KoreGuard.Module",
       "families": [
@@ -17622,7 +17651,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0572",
+      "componentId": "KC-0573",
       "componentName": "KoreQuantum.Module",
       "path": "KoreQuantum.Module",
       "families": [
@@ -17655,7 +17684,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0573",
+      "componentId": "KC-0574",
       "componentName": "KoreQuantum.Security",
       "path": "KoreQuantum.Security",
       "families": [
@@ -17687,7 +17716,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0574",
+      "componentId": "KC-0575",
       "componentName": "security",
       "path": "charts/security",
       "families": [
@@ -17715,7 +17744,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0575",
+      "componentId": "KC-0576",
       "componentName": "KoreRecognition.Module",
       "path": "KoreRecognition.Module",
       "families": [
@@ -17747,7 +17776,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0576",
+      "componentId": "KC-0577",
       "componentName": "KoreVeritas.Module",
       "path": "KoreVeritas.Module",
       "families": [
@@ -17777,7 +17806,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0577",
+      "componentId": "KC-0578",
       "componentName": "KoreVeritas.Module.Tests",
       "path": "KoreVeritas.Module.Tests",
       "families": [
@@ -17807,7 +17836,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0578",
+      "componentId": "KC-0579",
       "componentName": "KoreNet.Tools.LickSigner",
       "path": "KoreNet.Tools.LickSigner",
       "families": [
@@ -17839,7 +17868,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0579",
+      "componentId": "KC-0580",
       "componentName": "KoreSafe.Module",
       "path": "KoreSafe.Module",
       "families": [
@@ -17871,7 +17900,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0580",
+      "componentId": "KC-0581",
       "componentName": "lick-dashboard",
       "path": "services/lick-dashboard",
       "families": [
@@ -17902,7 +17931,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0581",
+      "componentId": "KC-0582",
       "componentName": "lick-module",
       "path": "charts/lick-module",
       "families": [
@@ -17933,7 +17962,7 @@
       ]
     },
     {
-      "componentId": "KC-0582",
+      "componentId": "KC-0583",
       "componentName": "LICK.Module",
       "path": "LICK.Module",
       "families": [
@@ -17968,7 +17997,7 @@
       ]
     },
     {
-      "componentId": "KC-0583",
+      "componentId": "KC-0584",
       "componentName": "LICKCLI",
       "path": "LICKCLI",
       "families": [
@@ -18000,7 +18029,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0584",
+      "componentId": "KC-0585",
       "componentName": "LICKSovereign.Module",
       "path": "LICKSovereign.Module",
       "families": [
@@ -18032,7 +18061,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0585",
+      "componentId": "KC-0586",
       "componentName": "mcp-lickdashboard-server",
       "path": "Tools/mcp-lickdashboard-server",
       "families": [
@@ -18064,7 +18093,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0586",
+      "componentId": "KC-0587",
       "componentName": "SovereignEnvelope",
       "path": "SovereignEnvelope",
       "families": [
@@ -18095,7 +18124,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0587",
+      "componentId": "KC-0588",
       "componentName": "SovereignEnvelope.Tests",
       "path": "SovereignEnvelope.Tests",
       "families": [
@@ -18126,7 +18155,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0588",
+      "componentId": "KC-0589",
       "componentName": "TestLickSignature",
       "path": "TestLickSignature",
       "families": [
@@ -18156,7 +18185,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0589",
+      "componentId": "KC-0590",
       "componentName": "universal_lick",
       "path": "universal_lick",
       "families": [
@@ -18185,7 +18214,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0590",
+      "componentId": "KC-0591",
       "componentName": "QuantumSovereignLauncher",
       "path": "QuantumSovereignLauncher",
       "families": [
@@ -18216,7 +18245,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0591",
+      "componentId": "KC-0592",
       "componentName": "SatelliteMesh.Module",
       "path": "SatelliteMesh.Module",
       "families": [
@@ -18247,7 +18276,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0592",
+      "componentId": "KC-0593",
       "componentName": "autoheal-monitoring",
       "path": "charts/autoheal-monitoring",
       "families": [
@@ -18276,7 +18305,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0593",
+      "componentId": "KC-0594",
       "componentName": "KoreNet.Observability",
       "path": "src/KoreNet.Observability",
       "families": [
@@ -18306,7 +18335,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0594",
+      "componentId": "KC-0595",
       "componentName": "KorePerformance.Benchmarking",
       "path": "KorePerformance.Benchmarking",
       "families": [
@@ -18337,7 +18366,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0595",
+      "componentId": "KC-0596",
       "componentName": "KorePerformance.Monitoring",
       "path": "KorePerformance.Monitoring",
       "families": [
@@ -18368,7 +18397,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0596",
+      "componentId": "KC-0597",
       "componentName": "mcp-omniview-server",
       "path": "Tools/mcp-omniview-server",
       "families": [
@@ -18399,7 +18428,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0597",
+      "componentId": "KC-0598",
       "componentName": "monitoring",
       "path": "charts/monitoring",
       "families": [
@@ -18430,7 +18459,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0598",
+      "componentId": "KC-0599",
       "componentName": "Monitoring.Module",
       "path": "Monitoring.Module",
       "families": [
@@ -18461,7 +18490,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0599",
+      "componentId": "KC-0600",
       "componentName": "OmniView",
       "path": "OmniView",
       "families": [
@@ -18497,7 +18526,7 @@
       ]
     },
     {
-      "componentId": "KC-0600",
+      "componentId": "KC-0601",
       "componentName": "omniview",
       "path": "services/omniview",
       "families": [
@@ -18531,7 +18560,7 @@
       ]
     },
     {
-      "componentId": "KC-0601",
+      "componentId": "KC-0602",
       "componentName": "OmniView.Module",
       "path": "OmniView.Module",
       "families": [
@@ -18562,7 +18591,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0602",
+      "componentId": "KC-0603",
       "componentName": "omniview_godmode_12month",
       "path": "omniview_godmode_12month",
       "families": [
@@ -18590,7 +18619,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0603",
+      "componentId": "KC-0604",
       "componentName": "prometheus",
       "path": "charts/prometheus",
       "families": [
@@ -18621,7 +18650,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0604",
+      "componentId": "KC-0605",
       "componentName": "koredoctor",
       "path": "cmd/koredoctor",
       "families": [
@@ -18649,7 +18678,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0605",
+      "componentId": "KC-0606",
       "componentName": "koredoctor-module",
       "path": "charts/koredoctor-module",
       "families": [
@@ -18680,7 +18709,7 @@
       ]
     },
     {
-      "componentId": "KC-0606",
+      "componentId": "KC-0607",
       "componentName": "KoreDoctor.Module",
       "path": "KoreDoctor.Module",
       "families": [
@@ -18715,7 +18744,7 @@
       ]
     },
     {
-      "componentId": "KC-0607",
+      "componentId": "KC-0608",
       "componentName": "Watchdog.Module",
       "path": "Watchdog.Module",
       "families": [
@@ -18747,7 +18776,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0608",
+      "componentId": "KC-0609",
       "componentName": "DeadManSwitch.Module",
       "path": "DeadManSwitch.Module",
       "families": [
@@ -18778,7 +18807,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0609",
+      "componentId": "KC-0610",
       "componentName": "agents",
       "path": "agents",
       "families": [
@@ -18806,7 +18835,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0610",
+      "componentId": "KC-0611",
       "componentName": "build-stage-agent",
       "path": "build-stage-agent",
       "families": [
@@ -18836,7 +18865,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0611",
+      "componentId": "KC-0612",
       "componentName": "fnb-agent-node",
       "path": "services/fnb-agent-node",
       "families": [
@@ -18867,7 +18896,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0612",
+      "componentId": "KC-0613",
       "componentName": "mcp-workiq-copilot-server",
       "path": "Tools/mcp-workiq-copilot-server",
       "families": [
@@ -18898,7 +18927,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0613",
+      "componentId": "KC-0614",
       "componentName": "BRYAN.Module",
       "path": "BRYAN.Module",
       "families": [
@@ -18929,7 +18958,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0614",
+      "componentId": "KC-0615",
       "componentName": "ALIE.Module",
       "path": "ALIE.Module",
       "families": [
@@ -18961,7 +18990,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0615",
+      "componentId": "KC-0616",
       "componentName": "LAURA.Module",
       "path": "LAURA.Module",
       "families": [
@@ -18992,7 +19021,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0616",
+      "componentId": "KC-0617",
       "componentName": "Genesys.Module",
       "path": "Genesys.Module",
       "families": [
@@ -19023,7 +19052,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0617",
+      "componentId": "KC-0618",
       "componentName": "life-os",
       "path": "services/life-os",
       "families": [
@@ -19053,7 +19082,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0618",
+      "componentId": "KC-0619",
       "componentName": "mcp-life-os-server",
       "path": "Tools/mcp-life-os-server",
       "families": [
@@ -19085,7 +19114,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0619",
+      "componentId": "KC-0620",
       "componentName": "ApiKoreMesh.Module",
       "path": "ApiKoreMesh.Module",
       "families": [
@@ -19117,7 +19146,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0620",
+      "componentId": "KC-0621",
       "componentName": "GlobalMesh.Dashboard",
       "path": "GlobalMesh.Dashboard",
       "families": [
@@ -19149,7 +19178,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0621",
+      "componentId": "KC-0622",
       "componentName": "GlobalMesh.Module",
       "path": "GlobalMesh.Module",
       "families": [
@@ -19181,7 +19210,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0622",
+      "componentId": "KC-0623",
       "componentName": "KoreMesh.Module",
       "path": "KoreMesh.Module",
       "families": [
@@ -19213,7 +19242,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0623",
+      "componentId": "KC-0624",
       "componentName": "KoreNext.Module",
       "path": "KoreNext.Module",
       "families": [
@@ -19244,7 +19273,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0624",
+      "componentId": "KC-0625",
       "componentName": "korenow",
       "path": "src/korenow",
       "families": [
@@ -19274,7 +19303,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0625",
+      "componentId": "KC-0626",
       "componentName": "KoreNow.Module",
       "path": "KoreNow.Module",
       "families": [
@@ -19306,7 +19335,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0626",
+      "componentId": "KC-0627",
       "componentName": "KoreNow.Module.Tests",
       "path": "KoreNow.Module.Tests",
       "families": [
@@ -19336,7 +19365,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0627",
+      "componentId": "KC-0628",
       "componentName": "koreone-chip",
       "path": "services/koreone-chip",
       "families": [
@@ -19367,7 +19396,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0628",
+      "componentId": "KC-0629",
       "componentName": "GSSC.Module",
       "path": "GSSC.Module",
       "families": [
@@ -19399,7 +19428,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0629",
+      "componentId": "KC-0630",
       "componentName": "KCSA.Module",
       "path": "KCSA.Module",
       "families": [
@@ -19431,7 +19460,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0630",
+      "componentId": "KC-0631",
       "componentName": "KoreNet.Sovereign",
       "path": "src/KoreNet.Sovereign",
       "families": [
@@ -19461,7 +19490,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0631",
+      "componentId": "KC-0632",
       "componentName": "KoreNet.Sovereign.Core",
       "path": "KoreNet.Sovereign.Core",
       "families": [
@@ -19491,7 +19520,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0632",
+      "componentId": "KC-0633",
       "componentName": "KoreNet.Sovereign.Core.Tests",
       "path": "KoreNet.Sovereign.Core.Tests",
       "families": [
@@ -19521,7 +19550,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0633",
+      "componentId": "KC-0634",
       "componentName": "mcp-sovereign-signing-server",
       "path": "Tools/mcp-sovereign-signing-server",
       "families": [
@@ -19553,7 +19582,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0634",
+      "componentId": "KC-0635",
       "componentName": "SovereignDomains.Module",
       "path": "SovereignDomains.Module",
       "families": [
@@ -19584,7 +19613,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0635",
+      "componentId": "KC-0636",
       "componentName": "SovereignGlobal.Module",
       "path": "SovereignGlobal.Module",
       "families": [
@@ -19615,7 +19644,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0636",
+      "componentId": "KC-0637",
       "componentName": "Sahara.Module",
       "path": "Sahara.Module",
       "families": [
@@ -19647,7 +19676,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0637",
+      "componentId": "KC-0638",
       "componentName": "USA.Module",
       "path": "USA.Module",
       "families": [
@@ -19678,7 +19707,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0638",
+      "componentId": "KC-0639",
       "componentName": "Binance.Module",
       "path": "Binance.Module",
       "families": [
@@ -19709,7 +19738,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0639",
+      "componentId": "KC-0640",
       "componentName": "Kraken.Module",
       "path": "Kraken.Module",
       "families": [
@@ -19740,7 +19769,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0640",
+      "componentId": "KC-0641",
       "componentName": "OKX.Module",
       "path": "OKX.Module",
       "families": [
@@ -19771,7 +19800,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0641",
+      "componentId": "KC-0642",
       "componentName": "gbcc-dashboard",
       "path": "services/gbcc-dashboard",
       "families": [
@@ -19802,7 +19831,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0642",
+      "componentId": "KC-0643",
       "componentName": "GBCC.Module",
       "path": "GBCC.Module",
       "families": [
@@ -19834,7 +19863,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0643",
+      "componentId": "KC-0644",
       "componentName": "GBCC.TransactionFlow",
       "path": "GBCC.TransactionFlow",
       "families": [
@@ -19867,7 +19896,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0644",
+      "componentId": "KC-0645",
       "componentName": "mcp-gbcc-server",
       "path": "Tools/mcp-gbcc-server",
       "families": [
@@ -19898,7 +19927,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0645",
+      "componentId": "KC-0646",
       "componentName": "RegulatoryGateway.Module",
       "path": "RegulatoryGateway.Module",
       "families": [
@@ -19929,7 +19958,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0646",
+      "componentId": "KC-0647",
       "componentName": "KESF.Module",
       "path": "KESF.Module",
       "families": [
@@ -19960,7 +19989,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0647",
+      "componentId": "KC-0648",
       "componentName": "alchemy-node-gateway",
       "path": "Tools/alchemy-node-gateway",
       "families": [
@@ -19990,7 +20019,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0648",
+      "componentId": "KC-0649",
       "componentName": "benjii-controlplane",
       "path": "Tools/benjii-controlplane",
       "families": [
@@ -20021,7 +20050,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0649",
+      "componentId": "KC-0650",
       "componentName": "BicDirectoryDump",
       "path": "Tools/BicDirectoryDump",
       "families": [
@@ -20051,7 +20080,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0650",
+      "componentId": "KC-0651",
       "componentName": "clients",
       "path": "clients",
       "families": [
@@ -20083,7 +20112,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0651",
+      "componentId": "KC-0652",
       "componentName": "counterparty-attestation",
       "path": "Tools/counterparty-attestation",
       "families": [
@@ -20111,7 +20140,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0652",
+      "componentId": "KC-0653",
       "componentName": "dlq-inspector",
       "path": "Tools/dlq-inspector",
       "families": [
@@ -20141,7 +20170,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0653",
+      "componentId": "KC-0654",
       "componentName": "dlq-purge",
       "path": "Tools/dlq-purge",
       "families": [
@@ -20171,7 +20200,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0654",
+      "componentId": "KC-0655",
       "componentName": "finality-resync",
       "path": "Tools/finality-resync",
       "families": [
@@ -20201,7 +20230,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0655",
+      "componentId": "KC-0656",
       "componentName": "FleetToolsClient",
       "path": "FleetToolsClient",
       "families": [
@@ -20232,7 +20261,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0656",
+      "componentId": "KC-0657",
       "componentName": "graph-export",
       "path": "Tools/graph-export",
       "families": [
@@ -20262,7 +20291,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0657",
+      "componentId": "KC-0658",
       "componentName": "jwt-issuance-service",
       "path": "Tools/jwt-issuance-service",
       "families": [
@@ -20292,7 +20321,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0658",
+      "componentId": "KC-0659",
       "componentName": "kcm1-trading",
       "path": "clients/kcm1-trading",
       "families": [
@@ -20320,7 +20349,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0659",
+      "componentId": "KC-0660",
       "componentName": "kore-library-mcp-server",
       "path": "Tools/kore-library-mcp-server",
       "families": [
@@ -20350,7 +20379,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0660",
+      "componentId": "KC-0661",
       "componentName": "korenet-companion",
       "path": "clients/korenet-companion",
       "families": [
@@ -20380,7 +20409,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0661",
+      "componentId": "KC-0662",
       "componentName": "korenet-signing",
       "path": "Tools/korenet-signing",
       "families": [
@@ -20411,7 +20440,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0662",
+      "componentId": "KC-0663",
       "componentName": "KoreNet.TestClient",
       "path": "src/KoreNet.TestClient",
       "families": [
@@ -20441,7 +20470,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0663",
+      "componentId": "KC-0664",
       "componentName": "KoreNet.Tools.Verify",
       "path": "src/KoreNet.Tools.Verify",
       "families": [
@@ -20471,7 +20500,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0664",
+      "componentId": "KC-0665",
       "componentName": "mcp-access-intelligence-server",
       "path": "Tools/mcp-access-intelligence-server",
       "families": [
@@ -20501,7 +20530,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0665",
+      "componentId": "KC-0666",
       "componentName": "mcp-aml-intelligence-server",
       "path": "Tools/mcp-aml-intelligence-server",
       "families": [
@@ -20532,7 +20561,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0666",
+      "componentId": "KC-0667",
       "componentName": "mcp-api-contract-intelligence-server",
       "path": "Tools/mcp-api-contract-intelligence-server",
       "families": [
@@ -20564,7 +20593,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0667",
+      "componentId": "KC-0668",
       "componentName": "mcp-bob-server",
       "path": "Tools/mcp-bob-server",
       "families": [
@@ -20594,7 +20623,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0668",
+      "componentId": "KC-0669",
       "componentName": "mcp-capacity-intelligence-server",
       "path": "Tools/mcp-capacity-intelligence-server",
       "families": [
@@ -20624,7 +20653,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0669",
+      "componentId": "KC-0670",
       "componentName": "mcp-carbon-intelligence-server",
       "path": "Tools/mcp-carbon-intelligence-server",
       "families": [
@@ -20654,7 +20683,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0670",
+      "componentId": "KC-0671",
       "componentName": "mcp-churn-intelligence-server",
       "path": "Tools/mcp-churn-intelligence-server",
       "families": [
@@ -20684,7 +20713,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0671",
+      "componentId": "KC-0672",
       "componentName": "mcp-collective-intelligence-server",
       "path": "Tools/mcp-collective-intelligence-server",
       "families": [
@@ -20714,7 +20743,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0672",
+      "componentId": "KC-0673",
       "componentName": "mcp-config-drift-intelligence-server",
       "path": "Tools/mcp-config-drift-intelligence-server",
       "families": [
@@ -20744,7 +20773,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0673",
+      "componentId": "KC-0674",
       "componentName": "mcp-control-plane-server",
       "path": "Tools/mcp-control-plane-server",
       "families": [
@@ -20775,7 +20804,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0674",
+      "componentId": "KC-0675",
       "componentName": "mcp-coordinator-server",
       "path": "Tools/mcp-coordinator-server",
       "families": [
@@ -20806,7 +20835,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0675",
+      "componentId": "KC-0676",
       "componentName": "mcp-corridor-intelligence-server",
       "path": "Tools/mcp-corridor-intelligence-server",
       "families": [
@@ -20836,7 +20865,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0676",
+      "componentId": "KC-0677",
       "componentName": "mcp-counterparty-intelligence-server",
       "path": "Tools/mcp-counterparty-intelligence-server",
       "families": [
@@ -20866,7 +20895,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0677",
+      "componentId": "KC-0678",
       "componentName": "mcp-cx-intelligence-server",
       "path": "Tools/mcp-cx-intelligence-server",
       "families": [
@@ -20896,7 +20925,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0678",
+      "componentId": "KC-0679",
       "componentName": "mcp-data-quality-intelligence-server",
       "path": "Tools/mcp-data-quality-intelligence-server",
       "families": [
@@ -20927,7 +20956,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0679",
+      "componentId": "KC-0680",
       "componentName": "mcp-devin-server",
       "path": "Tools/mcp-devin-server",
       "families": [
@@ -20957,7 +20986,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0680",
+      "componentId": "KC-0681",
       "componentName": "mcp-dr-intelligence-server",
       "path": "Tools/mcp-dr-intelligence-server",
       "families": [
@@ -20987,7 +21016,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0681",
+      "componentId": "KC-0682",
       "componentName": "mcp-dream-server",
       "path": "Tools/mcp-dream-server",
       "families": [
@@ -21018,7 +21047,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0682",
+      "componentId": "KC-0683",
       "componentName": "mcp-economic-brain-server",
       "path": "Tools/mcp-economic-brain-server",
       "families": [
@@ -21049,7 +21078,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0683",
+      "componentId": "KC-0684",
       "componentName": "mcp-enterprise-kg-server",
       "path": "Tools/mcp-enterprise-kg-server",
       "families": [
@@ -21079,7 +21108,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0684",
+      "componentId": "KC-0685",
       "componentName": "mcp-enterprise-operations-server",
       "path": "Tools/mcp-enterprise-operations-server",
       "families": [
@@ -21109,7 +21138,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0685",
+      "componentId": "KC-0686",
       "componentName": "mcp-eventbus-server",
       "path": "Tools/mcp-eventbus-server",
       "families": [
@@ -21141,7 +21170,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0686",
+      "componentId": "KC-0687",
       "componentName": "mcp-eventgrid-server",
       "path": "Tools/mcp-eventgrid-server",
       "families": [
@@ -21172,7 +21201,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0687",
+      "componentId": "KC-0688",
       "componentName": "mcp-fabric-proxy-server",
       "path": "Tools/mcp-fabric-proxy-server",
       "families": [
@@ -21203,7 +21232,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0688",
+      "componentId": "KC-0689",
       "componentName": "mcp-finops-intelligence-server",
       "path": "Tools/mcp-finops-intelligence-server",
       "families": [
@@ -21233,7 +21262,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0689",
+      "componentId": "KC-0690",
       "componentName": "mcp-forex-server",
       "path": "Tools/mcp-forex-server",
       "families": [
@@ -21263,7 +21292,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0690",
+      "componentId": "KC-0691",
       "componentName": "mcp-foundry-toolkit-server",
       "path": "Tools/mcp-foundry-toolkit-server",
       "families": [
@@ -21293,7 +21322,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0691",
+      "componentId": "KC-0692",
       "componentName": "mcp-fraud-intelligence-server",
       "path": "Tools/mcp-fraud-intelligence-server",
       "families": [
@@ -21323,7 +21352,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0692",
+      "componentId": "KC-0693",
       "componentName": "mcp-fundstracker-server",
       "path": "Tools/mcp-fundstracker-server",
       "families": [
@@ -21353,7 +21382,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0693",
+      "componentId": "KC-0694",
       "componentName": "mcp-github-server",
       "path": "Tools/mcp-github-server",
       "families": [
@@ -21384,7 +21413,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0694",
+      "componentId": "KC-0695",
       "componentName": "mcp-golive-server",
       "path": "Tools/mcp-golive-server",
       "families": [
@@ -21415,7 +21444,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0695",
+      "componentId": "KC-0696",
       "componentName": "mcp-graph-server",
       "path": "Tools/mcp-graph-server",
       "families": [
@@ -21446,7 +21475,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0696",
+      "componentId": "KC-0697",
       "componentName": "mcp-incident-pattern-intelligence-server",
       "path": "Tools/mcp-incident-pattern-intelligence-server",
       "families": [
@@ -21476,7 +21505,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0697",
+      "componentId": "KC-0698",
       "componentName": "mcp-intent-server",
       "path": "Tools/mcp-intent-server",
       "families": [
@@ -21507,7 +21536,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0698",
+      "componentId": "KC-0699",
       "componentName": "mcp-knowledge-graph-server",
       "path": "Tools/mcp-knowledge-graph-server",
       "families": [
@@ -21538,7 +21567,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0699",
+      "componentId": "KC-0700",
       "componentName": "mcp-koreaudit-server",
       "path": "Tools/mcp-koreaudit-server",
       "families": [
@@ -21569,7 +21598,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0700",
+      "componentId": "KC-0701",
       "componentName": "mcp-korehq-server",
       "path": "Tools/mcp-korehq-server",
       "families": [
@@ -21599,7 +21628,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0701",
+      "componentId": "KC-0702",
       "componentName": "mcp-korenet-server",
       "path": "Tools/mcp-korenet-server",
       "families": [
@@ -21629,7 +21658,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0702",
+      "componentId": "KC-0703",
       "componentName": "mcp-koreops-server",
       "path": "Tools/mcp-koreops-server",
       "families": [
@@ -21660,7 +21689,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0703",
+      "componentId": "KC-0704",
       "componentName": "mcp-kors-server",
       "path": "Tools/mcp-kors-server",
       "families": [
@@ -21691,7 +21720,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0704",
+      "componentId": "KC-0705",
       "componentName": "mcp-kyc-intelligence-server",
       "path": "Tools/mcp-kyc-intelligence-server",
       "families": [
@@ -21722,7 +21751,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0705",
+      "componentId": "KC-0706",
       "componentName": "mcp-lineage-intelligence-server",
       "path": "Tools/mcp-lineage-intelligence-server",
       "families": [
@@ -21752,7 +21781,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0706",
+      "componentId": "KC-0707",
       "componentName": "mcp-logicapps-server",
       "path": "Tools/mcp-logicapps-server",
       "families": [
@@ -21783,7 +21812,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0707",
+      "componentId": "KC-0708",
       "componentName": "mcp-memory-server",
       "path": "Tools/mcp-memory-server",
       "families": [
@@ -21814,7 +21843,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0708",
+      "componentId": "KC-0709",
       "componentName": "mcp-network-intelligence-server",
       "path": "Tools/mcp-network-intelligence-server",
       "families": [
@@ -21844,7 +21873,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0709",
+      "componentId": "KC-0710",
       "componentName": "mcp-obs-coverage-intelligence-server",
       "path": "Tools/mcp-obs-coverage-intelligence-server",
       "families": [
@@ -21874,7 +21903,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0710",
+      "componentId": "KC-0711",
       "componentName": "mcp-onboarding-server",
       "path": "Tools/mcp-onboarding-server",
       "families": [
@@ -21904,7 +21933,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0711",
+      "componentId": "KC-0712",
       "componentName": "mcp-onekore-server",
       "path": "Tools/mcp-onekore-server",
       "families": [
@@ -21934,7 +21963,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0712",
+      "componentId": "KC-0713",
       "componentName": "mcp-pnr-server",
       "path": "Tools/mcp-pnr-server",
       "families": [
@@ -21964,7 +21993,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0713",
+      "componentId": "KC-0714",
       "componentName": "mcp-presence-server",
       "path": "Tools/mcp-presence-server",
       "families": [
@@ -21995,7 +22024,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0714",
+      "componentId": "KC-0715",
       "componentName": "mcp-recon-intelligence-server",
       "path": "Tools/mcp-recon-intelligence-server",
       "families": [
@@ -22025,7 +22054,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0715",
+      "componentId": "KC-0716",
       "componentName": "mcp-redis-server",
       "path": "Tools/mcp-redis-server",
       "families": [
@@ -22056,7 +22085,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0716",
+      "componentId": "KC-0717",
       "componentName": "mcp-regreporting-intelligence-server",
       "path": "Tools/mcp-regreporting-intelligence-server",
       "families": [
@@ -22087,7 +22116,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0717",
+      "componentId": "KC-0718",
       "componentName": "mcp-release-intelligence-server",
       "path": "Tools/mcp-release-intelligence-server",
       "families": [
@@ -22117,7 +22146,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0718",
+      "componentId": "KC-0719",
       "componentName": "mcp-residency-intelligence-server",
       "path": "Tools/mcp-residency-intelligence-server",
       "families": [
@@ -22147,7 +22176,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0719",
+      "componentId": "KC-0720",
       "componentName": "mcp-resilience-intelligence-server",
       "path": "Tools/mcp-resilience-intelligence-server",
       "families": [
@@ -22177,7 +22206,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0720",
+      "componentId": "KC-0721",
       "componentName": "mcp-sanctions-intelligence-server",
       "path": "Tools/mcp-sanctions-intelligence-server",
       "families": [
@@ -22208,7 +22237,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0721",
+      "componentId": "KC-0722",
       "componentName": "mcp-secrets-intelligence-server",
       "path": "Tools/mcp-secrets-intelligence-server",
       "families": [
@@ -22238,7 +22267,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0722",
+      "componentId": "KC-0723",
       "componentName": "mcp-self-healing-server",
       "path": "Tools/mcp-self-healing-server",
       "families": [
@@ -22268,7 +22297,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0723",
+      "componentId": "KC-0724",
       "componentName": "mcp-servicebus-server",
       "path": "Tools/mcp-servicebus-server",
       "families": [
@@ -22299,7 +22328,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0724",
+      "componentId": "KC-0725",
       "componentName": "mcp-simulation-server",
       "path": "Tools/mcp-simulation-server",
       "families": [
@@ -22331,7 +22360,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0725",
+      "componentId": "KC-0726",
       "componentName": "mcp-skills-server",
       "path": "Tools/mcp-skills-server",
       "families": [
@@ -22361,7 +22390,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0726",
+      "componentId": "KC-0727",
       "componentName": "mcp-slo-intelligence-server",
       "path": "Tools/mcp-slo-intelligence-server",
       "families": [
@@ -22391,7 +22420,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0727",
+      "componentId": "KC-0728",
       "componentName": "mcp-software-factory-server",
       "path": "Tools/mcp-software-factory-server",
       "families": [
@@ -22421,7 +22450,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0728",
+      "componentId": "KC-0729",
       "componentName": "mcp-sql-server",
       "path": "Tools/mcp-sql-server",
       "families": [
@@ -22451,7 +22480,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0729",
+      "componentId": "KC-0730",
       "componentName": "mcp-stablecoin-server",
       "path": "Tools/mcp-stablecoin-server",
       "families": [
@@ -22481,7 +22510,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0730",
+      "componentId": "KC-0731",
       "componentName": "mcp-suite-products-server",
       "path": "Tools/mcp-suite-products-server",
       "families": [
@@ -22511,7 +22540,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0731",
+      "componentId": "KC-0732",
       "componentName": "mcp-supplychain-intelligence-server",
       "path": "Tools/mcp-supplychain-intelligence-server",
       "families": [
@@ -22541,7 +22570,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0732",
+      "componentId": "KC-0733",
       "componentName": "mcp-surveillance-intelligence-server",
       "path": "Tools/mcp-surveillance-intelligence-server",
       "families": [
@@ -22571,7 +22600,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0733",
+      "componentId": "KC-0734",
       "componentName": "mcp-testing-server",
       "path": "Tools/mcp-testing-server",
       "families": [
@@ -22601,7 +22630,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0734",
+      "componentId": "KC-0735",
       "componentName": "mcp-ull-server",
       "path": "Tools/mcp-ull-server",
       "families": [
@@ -22631,7 +22660,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0735",
+      "componentId": "KC-0736",
       "componentName": "mcp-vectormesh-server",
       "path": "Tools/mcp-vectormesh-server",
       "families": [
@@ -22663,7 +22692,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0736",
+      "componentId": "KC-0737",
       "componentName": "mcp-vendor-intelligence-server",
       "path": "Tools/mcp-vendor-intelligence-server",
       "families": [
@@ -22693,7 +22722,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0737",
+      "componentId": "KC-0738",
       "componentName": "mcp-workiq-onedrive-server",
       "path": "Tools/mcp-workiq-onedrive-server",
       "families": [
@@ -22723,7 +22752,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0738",
+      "componentId": "KC-0739",
       "componentName": "mcp-workiq-sharepoint-server",
       "path": "Tools/mcp-workiq-sharepoint-server",
       "families": [
@@ -22753,7 +22782,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0739",
+      "componentId": "KC-0740",
       "componentName": "mcp-workiq-teams-server",
       "path": "Tools/mcp-workiq-teams-server",
       "families": [
@@ -22783,7 +22812,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0740",
+      "componentId": "KC-0741",
       "componentName": "mssql-migration",
       "path": "Tools/mssql-migration",
       "families": [
@@ -22812,7 +22841,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0741",
+      "componentId": "KC-0742",
       "componentName": "omegafinal-loader",
       "path": "Tools/omegafinal-loader",
       "families": [
@@ -22842,7 +22871,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0742",
+      "componentId": "KC-0743",
       "componentName": "omegafinal-verify",
       "path": "Tools/omegafinal-verify",
       "families": [
@@ -22872,7 +22901,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0743",
+      "componentId": "KC-0744",
       "componentName": "runbook-executor",
       "path": "Tools/runbook-executor",
       "families": [
@@ -22908,7 +22937,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0744",
+      "componentId": "KC-0745",
       "componentName": "Tools",
       "path": "Tools",
       "families": [
@@ -22945,7 +22974,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0745",
+      "componentId": "KC-0746",
       "componentName": "api",
       "path": "api",
       "families": [
@@ -22975,7 +23004,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0746",
+      "componentId": "KC-0747",
       "componentName": "api-gateway",
       "path": "charts/api-gateway",
       "families": [
@@ -23003,7 +23032,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0747",
+      "componentId": "KC-0748",
       "componentName": "business-suite-api",
       "path": "services/business-suite-api",
       "families": [
@@ -23033,7 +23062,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0748",
+      "componentId": "KC-0749",
       "componentName": "ExecuteCapitecCreditLine",
       "path": "ExecuteCapitecCreditLine",
       "families": [
@@ -23064,7 +23093,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0749",
+      "componentId": "KC-0750",
       "componentName": "Explorer.ApiGateway",
       "path": "src/Explorer.ApiGateway",
       "families": [
@@ -23094,7 +23123,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0750",
+      "componentId": "KC-0751",
       "componentName": "korenet-api",
       "path": "charts/korenet-api",
       "families": [
@@ -23125,7 +23154,7 @@
       ]
     },
     {
-      "componentId": "KC-0751",
+      "componentId": "KC-0752",
       "componentName": "KoreNet.Correspondent.Api",
       "path": "src/KoreNet.Correspondent.Api",
       "families": [
@@ -23155,7 +23184,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0752",
+      "componentId": "KC-0753",
       "componentName": "layer-5-api",
       "path": "layer-5-api",
       "families": [
@@ -23183,7 +23212,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0753",
+      "componentId": "KC-0754",
       "componentName": "mt910-force-api",
       "path": "services/mt910-force-api",
       "families": [
@@ -23213,7 +23242,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0754",
+      "componentId": "KC-0755",
       "componentName": "simple-validator-api",
       "path": "simple-validator-api",
       "families": [
@@ -23241,7 +23270,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0755",
+      "componentId": "KC-0756",
       "componentName": "simple-validator-api-production",
       "path": "simple-validator-api-production",
       "families": [
@@ -23269,7 +23298,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0756",
+      "componentId": "KC-0757",
       "componentName": "swagger-static",
       "path": "swagger-static",
       "families": [
@@ -23300,7 +23329,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0757",
+      "componentId": "KC-0758",
       "componentName": "v13api",
       "path": "v13api",
       "families": [
@@ -23330,7 +23359,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0758",
+      "componentId": "KC-0759",
       "componentName": "Common.Fabric",
       "path": "Common.Fabric",
       "families": [
@@ -23361,7 +23390,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0759",
+      "componentId": "KC-0760",
       "componentName": "Common.Fabric.Tests",
       "path": "Common.Fabric.Tests",
       "families": [
@@ -23391,7 +23420,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0760",
+      "componentId": "KC-0761",
       "componentName": "database",
       "path": "services/database",
       "families": [
@@ -23420,7 +23449,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0761",
+      "componentId": "KC-0762",
       "componentName": "database",
       "path": "charts/database",
       "families": [
@@ -23448,7 +23477,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0762",
+      "componentId": "KC-0763",
       "componentName": "fabric-data",
       "path": "charts/fabric-data",
       "families": [
@@ -23479,7 +23508,7 @@
       ]
     },
     {
-      "componentId": "KC-0763",
+      "componentId": "KC-0764",
       "componentName": "Fabric.Data",
       "path": "Fabric.Data",
       "families": [
@@ -23515,7 +23544,7 @@
       ]
     },
     {
-      "componentId": "KC-0764",
+      "componentId": "KC-0765",
       "componentName": "FinancialDataProviders.Module",
       "path": "FinancialDataProviders.Module",
       "families": [
@@ -23546,7 +23575,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0765",
+      "componentId": "KC-0766",
       "componentName": "KoreNet.Persistence.SqlServer",
       "path": "src/KoreNet.Persistence.SqlServer",
       "families": [
@@ -23576,7 +23605,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0766",
+      "componentId": "KC-0767",
       "componentName": "KoreNet.Persistence.SqlServer.Tests",
       "path": "src/KoreNet.Persistence.SqlServer.Tests",
       "families": [
@@ -23606,7 +23635,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0767",
+      "componentId": "KC-0768",
       "componentName": "layer-2-data",
       "path": "layer-2-data",
       "families": [
@@ -23634,7 +23663,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0768",
+      "componentId": "KC-0769",
       "componentName": "MicrosoftFabric.Integration.Module",
       "path": "MicrosoftFabric.Integration.Module",
       "families": [
@@ -23665,7 +23694,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0769",
+      "componentId": "KC-0770",
       "componentName": "MicrosoftFabric.Integration.Module.Tests",
       "path": "MicrosoftFabric.Integration.Module.Tests",
       "families": [
@@ -23695,7 +23724,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0770",
+      "componentId": "KC-0771",
       "componentName": "AzureEventGrid.Integration.Module",
       "path": "AzureEventGrid.Integration.Module",
       "families": [
@@ -23727,7 +23756,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0771",
+      "componentId": "KC-0772",
       "componentName": "ControlPlaneEvents",
       "path": "ControlPlaneEvents",
       "families": [
@@ -23758,7 +23787,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0772",
+      "componentId": "KC-0773",
       "componentName": "SignalR.Integration.Module",
       "path": "SignalR.Integration.Module",
       "families": [
@@ -23790,7 +23819,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0773",
+      "componentId": "KC-0774",
       "componentName": "KoreApprovals.Module",
       "path": "KoreApprovals.Module",
       "families": [
@@ -23822,7 +23851,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0774",
+      "componentId": "KC-0775",
       "componentName": "runbooks",
       "path": "runbooks",
       "families": [
@@ -23850,7 +23879,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0775",
+      "componentId": "KC-0776",
       "componentName": "workflow-job",
       "path": "charts/workflow-job",
       "families": [
@@ -23878,7 +23907,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0776",
+      "componentId": "KC-0777",
       "componentName": "admin-portal",
       "path": "services/admin-portal",
       "families": [
@@ -23911,7 +23940,7 @@
       ]
     },
     {
-      "componentId": "KC-0777",
+      "componentId": "KC-0778",
       "componentName": "AdminPortal",
       "path": "AdminPortal",
       "families": [
@@ -23946,7 +23975,7 @@
       ]
     },
     {
-      "componentId": "KC-0778",
+      "componentId": "KC-0779",
       "componentName": "africa-dashboard",
       "path": "services/africa-dashboard",
       "families": [
@@ -23977,7 +24006,7 @@
       ]
     },
     {
-      "componentId": "KC-0779",
+      "componentId": "KC-0780",
       "componentName": "africa-dashboard",
       "path": "charts/africa-dashboard",
       "families": [
@@ -24008,7 +24037,7 @@
       ]
     },
     {
-      "componentId": "KC-0780",
+      "componentId": "KC-0781",
       "componentName": "aile-dashboard",
       "path": "services/aile-dashboard",
       "families": [
@@ -24038,7 +24067,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0781",
+      "componentId": "KC-0782",
       "componentName": "auth-dashboard",
       "path": "services/auth-dashboard",
       "families": [
@@ -24068,7 +24097,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0782",
+      "componentId": "KC-0783",
       "componentName": "benjii-dashboard",
       "path": "services/benjii-dashboard",
       "families": [
@@ -24098,7 +24127,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0783",
+      "componentId": "KC-0784",
       "componentName": "business-suite-portal",
       "path": "services/business-suite-portal",
       "families": [
@@ -24128,7 +24157,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0784",
+      "componentId": "KC-0785",
       "componentName": "card-pairing-portal",
       "path": "portals/card-pairing-portal",
       "families": [
@@ -24159,7 +24188,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0785",
+      "componentId": "KC-0786",
       "componentName": "CardManagementPortal.Module",
       "path": "CardManagementPortal.Module",
       "families": [
@@ -24191,7 +24220,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0786",
+      "componentId": "KC-0787",
       "componentName": "cards-portal",
       "path": "portals/cards-portal",
       "families": [
@@ -24222,7 +24251,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0787",
+      "componentId": "KC-0788",
       "componentName": "command-dashboard",
       "path": "services/command-dashboard",
       "families": [
@@ -24252,7 +24281,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0788",
+      "componentId": "KC-0789",
       "componentName": "crm-portal",
       "path": "services/crm-portal",
       "families": [
@@ -24283,7 +24312,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0789",
+      "componentId": "KC-0790",
       "componentName": "customer-portal",
       "path": "services/customer-portal",
       "families": [
@@ -24313,7 +24342,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0790",
+      "componentId": "KC-0791",
       "componentName": "dashboards",
       "path": "dashboards",
       "families": [
@@ -24344,7 +24373,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0791",
+      "componentId": "KC-0792",
       "componentName": "dex-dashboard",
       "path": "services/dex-dashboard",
       "families": [
@@ -24374,7 +24403,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0792",
+      "componentId": "KC-0793",
       "componentName": "exchange-dashboard",
       "path": "services/exchange-dashboard",
       "families": [
@@ -24404,7 +24433,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0793",
+      "componentId": "KC-0794",
       "componentName": "gadget-portal",
       "path": "services/gadget-portal",
       "families": [
@@ -24436,7 +24465,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0794",
+      "componentId": "KC-0795",
       "componentName": "grafana-dashboard",
       "path": "charts/grafana-dashboard",
       "families": [
@@ -24464,7 +24493,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0795",
+      "componentId": "KC-0796",
       "componentName": "irr-dashboard",
       "path": "services/irr-dashboard",
       "families": [
@@ -24494,7 +24523,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0796",
+      "componentId": "KC-0797",
       "componentName": "itt-dashboard",
       "path": "itt-dashboard",
       "families": [
@@ -24522,7 +24551,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0797",
+      "componentId": "KC-0798",
       "componentName": "kip-dashboard",
       "path": "services/kip-dashboard",
       "families": [
@@ -24553,7 +24582,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0798",
+      "componentId": "KC-0799",
       "componentName": "KoreNet.Ops.Dashboard",
       "path": "src/KoreNet.Ops.Dashboard",
       "families": [
@@ -24583,7 +24612,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0799",
+      "componentId": "KC-0800",
       "componentName": "korenet_portal",
       "path": "korenet_portal",
       "families": [
@@ -24614,7 +24643,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0800",
+      "componentId": "KC-0801",
       "componentName": "live-transaction-dashboard",
       "path": "live-transaction-dashboard",
       "families": [
@@ -24642,7 +24671,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0801",
+      "componentId": "KC-0802",
       "componentName": "ncd-portal",
       "path": "services/ncd-portal",
       "families": [
@@ -24674,7 +24703,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0802",
+      "componentId": "KC-0803",
       "componentName": "OmegaOmega.KoreNet.PortalModule",
       "path": "OmegaOmega.KoreNet.PortalModule",
       "families": [
@@ -24706,7 +24735,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0803",
+      "componentId": "KC-0804",
       "componentName": "onboarding-portal",
       "path": "services/onboarding-portal",
       "families": [
@@ -24736,7 +24765,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0804",
+      "componentId": "KC-0805",
       "componentName": "one-dashboard",
       "path": "services/one-dashboard",
       "families": [
@@ -24766,7 +24795,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0805",
+      "componentId": "KC-0806",
       "componentName": "overdraft-dashboard",
       "path": "services/overdraft-dashboard",
       "families": [
@@ -24796,7 +24825,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0806",
+      "componentId": "KC-0807",
       "componentName": "portals",
       "path": "portals",
       "families": [
@@ -24828,7 +24857,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0807",
+      "componentId": "KC-0808",
       "componentName": "superadmin-dashboard",
       "path": "services/superadmin-dashboard",
       "families": [
@@ -24858,7 +24887,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0808",
+      "componentId": "KC-0809",
       "componentName": "user-portal",
       "path": "user-portal",
       "families": [
@@ -24890,7 +24919,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0809",
+      "componentId": "KC-0810",
       "componentName": "wise-portal",
       "path": "services/wise-portal",
       "families": [
@@ -24920,7 +24949,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0810",
+      "componentId": "KC-0811",
       "componentName": "kip",
       "path": "kip",
       "families": [
@@ -24952,7 +24981,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0811",
+      "componentId": "KC-0812",
       "componentName": "kip_pack",
       "path": "kip_pack",
       "families": [
@@ -24980,7 +25009,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0812",
+      "componentId": "KC-0813",
       "componentName": "KoreAudit.Module",
       "path": "KoreAudit.Module",
       "families": [
@@ -25012,7 +25041,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0813",
+      "componentId": "KC-0814",
       "componentName": "SmartContractDeployment.Module",
       "path": "SmartContractDeployment.Module",
       "families": [
@@ -25043,7 +25072,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0814",
+      "componentId": "KC-0815",
       "componentName": "SmartContracts.Module",
       "path": "SmartContracts.Module",
       "families": [
@@ -25075,7 +25104,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0815",
+      "componentId": "KC-0816",
       "componentName": "UCC.Module",
       "path": "UCC.Module",
       "families": [
@@ -25107,7 +25136,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0816",
+      "componentId": "KC-0817",
       "componentName": "InspectorGadget.Module",
       "path": "InspectorGadget.Module",
       "families": [
@@ -25139,7 +25168,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0817",
+      "componentId": "KC-0818",
       "componentName": "InspectorGadget.Module.Tests",
       "path": "InspectorGadget.Module.Tests",
       "families": [
@@ -25169,7 +25198,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0818",
+      "componentId": "KC-0819",
       "componentName": "InspectorGadget.Web",
       "path": "InspectorGadget.Web",
       "families": [
@@ -25201,7 +25230,7 @@
       "confidence": "HIGH"
     },
     {
-      "componentId": "KC-0819",
+      "componentId": "KC-0820",
       "componentName": "Quest.Module",
       "path": "Quest.Module",
       "families": [
@@ -25232,7 +25261,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0820",
+      "componentId": "KC-0821",
       "componentName": "Quest.Module.Tests",
       "path": "Quest.Module.Tests",
       "families": [
@@ -25262,7 +25291,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0821",
+      "componentId": "KC-0822",
       "componentName": "korekyc",
       "path": "apps/korekyc",
       "families": [
@@ -25293,7 +25322,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0822",
+      "componentId": "KC-0823",
       "componentName": "korekyc-register-sync",
       "path": "services/korekyc-register-sync",
       "families": [
@@ -25323,7 +25352,7 @@
       "confidence": "MEDIUM"
     },
     {
-      "componentId": "KC-0823",
+      "componentId": "KC-0824",
       "componentName": "SniffSniff.Module",
       "path": "SniffSniff.Module",
       "families": [

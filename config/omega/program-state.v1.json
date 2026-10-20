@@ -1,7 +1,7 @@
 {
   "schema": "korenet/omega-program-state/v1",
-  "generatedAt": "2026-10-20T01:15:55Z",
-  "correlationId": "corr-omega-d76ff2b9925e",
+  "generatedAt": "2026-10-20T09:57:18Z",
+  "correlationId": "corr-omega-7c663b2453e7",
   "integrity": {
     "rule": "NO CLAIM WITHOUT EVIDENCE \u2014 every tier, verdict and wave assignment is computed from discovery.json + capability_probe.json + gap_catalog.py measured against this repository checkout",
     "inputs": {
@@ -13,7 +13,7 @@
   "system": {
     "tier": 0,
     "tierName": "TIER 0 DISCOVERY",
-    "componentCount": 823,
+    "componentCount": 824,
     "familyCount": 100,
     "openGaps": {
       "P0": 21,
@@ -1627,7 +1627,7 @@
     "F02": {
       "familyName": "KORENET",
       "owned": true,
-      "componentCount": 260,
+      "componentCount": 261,
       "currentTier": 2,
       "tierName": "TIER 2 CORE",
       "rawTier": 2,
@@ -4894,7 +4894,7 @@
     }
   ],
   "artifactSha256": {
-    "masterAudit": "d01316b49d80585949caed7550fe4902cb5817817ea4c758c004beb8d6e898dc",
-    "waveWorkOrder": "5ceb13b75f13d689b855c6ab9f793d21aa4f3eef447b68ba63a361bde1604ed1"
+    "masterAudit": "197d62a365714daf817567ba02d9e5c1c67b6c0f82f7b08c0520923eaafe2247",
+    "waveWorkOrder": "76f95f43ca08db496b6aec9e9038729d981e438b4cf3f307d527f4741ba3e9ed"
   }
 }
