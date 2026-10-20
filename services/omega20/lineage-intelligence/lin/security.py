@@ -178,7 +178,6 @@ class JwtVerifier:
                 http_status=401,
             )
 
-
         # Fleet service-token path: MCP intelligence callers authenticate with a
         # shared HS256 JWT (KORENET_JWT_SECRET) under the service-token contract.
         # Signature, exp/iat, iss and aud are all verified; anything else falls

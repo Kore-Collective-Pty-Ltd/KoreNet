@@ -18,7 +18,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import IntelligenceReport
 
-_SCHEMA = 'SELECT TOP (0) * FROM dbo.[sie_intelligence_report];\nSELECT TOP (0) * FROM dbo.[sie_certainty_score];'
+_SCHEMA = "SELECT TOP (0) * FROM dbo.[sie_intelligence_report];\nSELECT TOP (0) * FROM dbo.[sie_certainty_score];"
 
 
 class Repository:
@@ -82,7 +82,7 @@ class Repository:
             liq = report.liquidity_at_risk
             async with self._pool.acquire() as conn:
                 report_id = await conn.fetchval(
-                    'INSERT INTO dbo.sie_intelligence_report (correlation_id, window, generated_at, mean_certainty, at_risk_value, forecast_compliance_rate, forecast_breaches, total_at_risk, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)',
+                    "INSERT INTO dbo.sie_intelligence_report (correlation_id, window, generated_at, mean_certainty, at_risk_value, forecast_compliance_rate, forecast_breaches, total_at_risk, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)",
                     report.correlation_id,
                     report.window,
                     report.generated_at,
@@ -100,7 +100,7 @@ class Repository:
                 )
                 if outcome and outcome.scores:
                     await conn.executemany(
-                        'INSERT INTO dbo.sie_certainty_score (report_id, settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)',
+                        "INSERT INTO dbo.sie_certainty_score (report_id, settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)",
                         [
                             (
                                 report_id,
@@ -138,13 +138,13 @@ class Repository:
             async with self._pool.acquire() as conn:
                 if window:
                     rows = await conn.fetch(
-                        'SELECT TOP (@p2) report FROM dbo.sie_intelligence_report WHERE window = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                        "SELECT TOP (@p2) report FROM dbo.sie_intelligence_report WHERE window = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                         window,
                         limit,
                     )
                 else:
                     rows = await conn.fetch(
-                        'SELECT TOP (@p1) report FROM dbo.sie_intelligence_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                        "SELECT TOP (@p1) report FROM dbo.sie_intelligence_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                         limit,
                     )
             return [json.loads(r["report"]) for r in rows]
@@ -171,7 +171,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    'SELECT TOP (@p2) settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention, generated_at FROM dbo.sie_certainty_score WHERE settlement_id = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                    "SELECT TOP (@p2) settlement_id, corridor, certainty, band, predicted_outcome, predicted_completion_minutes, requires_attention, generated_at FROM dbo.sie_certainty_score WHERE settlement_id = @p1 ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                     settlement_id,
                     limit,
                 )

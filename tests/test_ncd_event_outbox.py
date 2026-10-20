@@ -124,7 +124,7 @@ def test_portal_cannot_enable_outbox_with_file_registry(
     function = next(
         node
         for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "_pg_registry_enabled"
+        if isinstance(node, ast.FunctionDef) and node.name == "_sql_registry_enabled"
     )
     namespace = {"os": os}
     exec(
@@ -132,7 +132,7 @@ def test_portal_cannot_enable_outbox_with_file_registry(
         namespace,
     )
     with pytest.raises(RuntimeError, match="authoritative MSSQL"):
-        namespace["_pg_registry_enabled"]()
+        namespace["_sql_registry_enabled"]()
 
 
 @pytest.mark.parametrize("limit", [0, 101, True, 1.5, "20"])
