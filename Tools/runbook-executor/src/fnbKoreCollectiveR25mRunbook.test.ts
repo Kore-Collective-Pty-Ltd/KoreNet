@@ -34,7 +34,7 @@ const config: FnbKoreCollectiveConfig = {
   apiToken: 'test-token',
   allowedHosts: ['korenet-api.default.svc.cluster.local'],
   timeoutMs: 330000,
-  jwtSecretFile: '/not-used-with-test-token',
+  jwtSigningKeyFile: '/not-used-with-test-token',
 };
 
 describe('executeFnbKoreCollectiveR25m', () => {
@@ -59,7 +59,7 @@ describe('executeFnbKoreCollectiveR25m', () => {
 
   it('mints from the canonical mounted JWT file when no test token is injected', async () => {
     const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'fnb-r25m-jwt-'));
-    const secretFile = path.join(directory, 'KORENET_API_JWT_SECRET');
+    const secretFile = path.join(directory, 'KORENET_TENANT_PROVISIONING_SIGNING_KEY');
     fs.writeFileSync(secretFile, 'mounted-api-secret', { mode: 0o600 });
     const request: FnbKoreCollectiveRequest = jest.fn(async (_url, init) => {
       const token = String((init.headers as Record<string, string>).authorization).slice('Bearer '.length);
@@ -77,7 +77,7 @@ describe('executeFnbKoreCollectiveR25m', () => {
     });
     try {
       await executeFnbKoreCollectiveR25m({
-        parameters, correlationId, config: { ...config, apiToken: undefined, jwtSecretFile: secretFile }, request,
+        parameters, correlationId, config: { ...config, apiToken: undefined, jwtSigningKeyFile: secretFile }, request,
       });
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });

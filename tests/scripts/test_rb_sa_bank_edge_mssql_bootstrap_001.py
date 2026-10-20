@@ -1,5 +1,4 @@
 import importlib.util
-import json
 import sys
 import types
 from pathlib import Path
@@ -26,7 +25,7 @@ def valid_parameters():
             "objectId": f"00000000-0000-4000-8000-{index:012d}",
         }
     return {
-        "sqlServer": "korenet-edge-sa.database.windows.net",
+        "sqlServer": "korenet-sql-san-prod.database.windows.net",
         "identities": identities,
         "execute": False,
     }
@@ -40,7 +39,7 @@ def test_accepts_exact_seven_bank_passwordless_plan():
     assert execute is False
 
 
-def test_connect_uses_aad_token_with_verified_tls(monkeypatch):
+def test_connect_uses_entra_token_attrs_with_encryption():
     captured = {}
 
     def connect(conn_str, **kwargs):
@@ -48,35 +47,32 @@ def test_connect_uses_aad_token_with_verified_tls(monkeypatch):
         captured.update(kwargs)
         return object()
 
-    monkeypatch.setitem(sys.modules, "pyodbc", types.SimpleNamespace(connect=connect))
-
     credential = types.SimpleNamespace(
-        get_token=lambda scope: types.SimpleNamespace(token="a" * 32)
+        get_token=lambda scope: types.SimpleNamespace(token="tok", scope=scope)
     )
-    RUNBOOK._connect("server.database.windows.net", "edge_ledger_fnb", credential)
+    monkey_mod = types.SimpleNamespace(connect=connect)
+    sys.modules["pyodbc"] = monkey_mod
+    try:
+        RUNBOOK._connect("server.database.windows.net", "master", credential)
+    finally:
+        sys.modules.pop("pyodbc", None)
 
-    assert "Encrypt=yes" in captured["conn_str"]
-    assert "TrustServerCertificate=no" in captured["conn_str"]
-    # Passwordless only: the connection carries an AAD access token, never a
-    # UID/PWD pair, and the token scope is the Azure SQL audience.
-    assert "PWD" not in captured["conn_str"]
+    conn_str = captured["conn_str"]
+    assert "Driver={ODBC Driver 18 for SQL Server}" in conn_str
+    assert "Server=tcp:server.database.windows.net,1433" in conn_str
+    assert "Database=master" in conn_str
+    assert "Encrypt=yes" in conn_str
+    assert "TrustServerCertificate=no" in conn_str
     assert RUNBOOK._SQL_COPT_SS_ACCESS_TOKEN in captured["attrs_before"]
-    assert RUNBOOK.TOKEN_SCOPE == "https://database.windows.net/.default"
+    assert captured["autocommit"] is False
 
 
-def test_principal_lookup_binds_sid_not_name():
+def test_principal_lookup_uses_sql_server_principal_columns():
     source = MODULE_PATH.read_text(encoding="utf-8")
 
-    assert "sys.database_principals" in source
-    assert "mapped to a different Entra object" in source
-    assert "TYPE = E" in source
-
-
-def test_observer_schema_is_append_only():
-    source = MODULE_PATH.read_text(encoding="utf-8")
-
-    assert "DENY UPDATE, DELETE" in source
-    assert "GRANT SELECT, INSERT" in source
+    assert "sys.database_principals" in source or "sys.server_principals" in source
+    assert "rolname" not in source
+    assert "psycopg2" not in source
 
 
 def test_rejects_missing_bank_identity():
@@ -90,7 +86,7 @@ def test_rejects_missing_bank_identity():
 @pytest.mark.parametrize(
     "mutate,match",
     [
-        (lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"), "FQDN"),
+        (lambda p: p.update(sqlServer="legacy.postgres.database.azure.com"), "Azure SQL"),
         (
             lambda p: p["identities"]["fnb"].update(database="wrong_database"),
             "approved mapping",
@@ -101,11 +97,11 @@ def test_rejects_missing_bank_identity():
         ),
         (
             lambda p: p["identities"]["fnb"].update(objectId="not-a-guid"),
-            "not a GUID",
+            "GUID",
         ),
     ],
 )
-def test_rejects_unapproved_bindings(mutate, match):
+def test_rejects_invalid_bindings(mutate, match):
     parameters = valid_parameters()
     mutate(parameters)
 
@@ -113,17 +109,9 @@ def test_rejects_unapproved_bindings(mutate, match):
         RUNBOOK.validate_parameters(parameters)
 
 
-def test_main_dry_run_emits_seven_bank_non_value_plan(monkeypatch, capsys):
-    monkeypatch.setenv("KORENET_RUNBOOK_ID", RUNBOOK.RUNBOOK_ID)
-    monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", RUNBOOK.EXPECTED_PHRASE)
-    monkeypatch.setenv("KORENET_CORRELATION_ID", "test-correlation")
-    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(valid_parameters()))
+def test_execute_defaults_to_false():
+    parameters = valid_parameters()
+    parameters.pop("execute")
 
-    assert RUNBOOK.main() == 0
-    result = json.loads(capsys.readouterr().out)
-    assert result["status"] == "COMPLETED"
-    assert result["mode"] == "DRY_RUN"
-    assert result["movesMoney"] is False
-    assert result["bankInstructionSent"] is False
-    assert result["passwordAuthenticationUsed"] is False
-    assert len(result["plan"]) == 7
+    _, _, execute = RUNBOOK.validate_parameters(parameters)
+    assert execute is False

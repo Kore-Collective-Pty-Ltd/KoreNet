@@ -1,0 +1,23 @@
+{
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-runbook-executor",
+  "container": "mcp-runbook-executor",
+  "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:70cca913a040641499ce0407cc8a6666547cc7cbe8911ee87d2cc3935577e5c4",
+  "dryRun": false,
+  "executionIntentObject": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "requestedAction": "ROLLOUT_RUNBOOK_EXECUTOR",
+    "verificationOnly": false,
+    "diagnosticsOnly": false,
+    "buildRunId": "df8jm",
+    "imageTag": "koreid-per-tx-20261010",
+    "observedPreviousImage": "korenetsacr.azurecr.io/runbook-executor@sha256:9af5356a0840f6b7ca989dc8914506277e3c12fbfb3915eba7fd1a29423b590d",
+    "observedResourceVersion": "1342532413",
+    "evidenceClaim": "runbook-executor-evidence",
+    "movesMoney": false,
+    "financialExecution": false,
+    "changesPermissions": false,
+    "changesEvidenceStorage": false,
+    "reason": "Deploy verified executor image koreid-per-tx-20261010 (ACR build df8jm) carrying the per-transaction kore_id fix in four disbursement handlers: rb_stdbank_sbsa_bw_maiden_samos_001, rb_investec_fnb_bw_maiden_samos_001, rb_investec_capitec_kore_collective_samos_001, rb_investec_kore_collective_samos_001. Fix derives kore_id from the instruction UETR so repeat payments to the same beneficiary no longer collide on ix_canonical_payment_kore_id. Owner instructed: deploy and ensure SQL-backed handler. Do not execute any disbursement handler; rollout only. Preserve existing secrets and env."
+  }
+}

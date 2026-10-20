@@ -50,8 +50,8 @@ import uuid
 from typing import Any, Dict, Optional
 
 import requests
-from flask import Blueprint, Response, jsonify, request
 from ai_chat_popout import _agent_chat_url, _service_headers
+from flask import Blueprint, Response, jsonify, request
 
 log = logging.getLogger("korenet.benjii-search")
 
@@ -60,7 +60,9 @@ bp = Blueprint("benjii_search_bar", __name__, url_prefix="/benjii-search")
 # ─── Widget config (upstream/auth are shared with ai_chat_popout) ───────────
 PORTAL_BRAND = os.getenv("PORTAL_BRAND", "KoreNet")
 PORTAL_SERVICE = os.getenv("PORTAL_SERVICE", "korenet-portal")
-QUERY_TIMEOUT = float(os.getenv("BENJII_SEARCH_TIMEOUT", os.getenv("AI_CHAT_TIMEOUT", "20")))
+QUERY_TIMEOUT = float(
+    os.getenv("BENJII_SEARCH_TIMEOUT", os.getenv("AI_CHAT_TIMEOUT", "20"))
+)
 
 # Benjii persona (matches ai_chat_popout registry entry).
 _BENJII_PERSONA: Dict[str, str] = {
@@ -99,7 +101,11 @@ def _post(url: str, body: Dict[str, Any], corr: str) -> Dict[str, Any]:
         try:
             return {"ok": True, "status": r.status_code, "data": r.json()}
         except ValueError:
-            return {"ok": False, "status": r.status_code, "error": "invalid_upstream_response"}
+            return {
+                "ok": False,
+                "status": r.status_code,
+                "error": "invalid_upstream_response",
+            }
     except requests.exceptions.RequestException as exc:
         return {"ok": False, "status": 0, "error": "network", "detail": str(exc)[:200]}
 
@@ -109,7 +115,11 @@ def _extract_answer(env: Dict[str, Any]) -> str:
     data = (env or {}).get("data") or {}
     if isinstance(data, str):
         return data
-    if not isinstance(data, dict) or data.get("success") is False or data.get("ok") is False:
+    if (
+        not isinstance(data, dict)
+        or data.get("success") is False
+        or data.get("ok") is False
+    ):
         return ""
     for key in ("answer", "text", "response", "message", "content", "reply", "output"):
         val = data.get(key)
@@ -152,10 +162,16 @@ def query() -> Response:
     corr = _correlation_id()
     body = request.get_json(silent=True) or {}
     if not isinstance(body, dict):
-        return jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}), 400
+        return (
+            jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}),
+            400,
+        )
     raw_query = body.get("q") or body.get("prompt") or ""
     if not isinstance(raw_query, str):
-        return jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}), 400
+        return (
+            jsonify({"ok": False, "error": "invalid_query", "correlation_id": corr}),
+            400,
+        )
     q = raw_query.strip()
     if not q:
         return (
@@ -267,8 +283,13 @@ def _widget_js(brand: str, service: str) -> str:
     wrap.appendChild(form);
     wrap.appendChild(panel);
     bar.appendChild(wrap);
-    // Insert as the very first child of <body> so it sits above page content.
-    document.body.insertBefore(bar, document.body.firstChild);
+    // Mount at the top of the main content column so the bar occupies the
+    // page's search-bar position. Inserting directly under <body> breaks
+    // sidebar layouts where <body> is display:flex — the bar collapses into
+    // a vertical strip on the left instead of a top bar.
+    var host = document.querySelector('main,[role="main"],#main,.main,.page-content,#content,.content');
+    if (host && host !== document.body) host.insertBefore(bar, host.firstChild);
+    else document.body.insertBefore(bar, document.body.firstChild);
 
     var input = document.getElementById('kn-benjii-input');
     var send = document.getElementById('kn-benjii-send');
@@ -362,7 +383,9 @@ def widget_css() -> Response:
 
 @bp.route("/widget.js", methods=["GET"])
 def widget_js() -> Response:
-    return Response(_widget_js(PORTAL_BRAND, PORTAL_SERVICE), mimetype="application/javascript")
+    return Response(
+        _widget_js(PORTAL_BRAND, PORTAL_SERVICE), mimetype="application/javascript"
+    )
 
 
 # ─── Registration + auto-injection ────────────────────────────────────────────
@@ -408,7 +431,7 @@ def register(app, brand: Optional[str] = None, service: Optional[str] = None) ->
             if resp.direct_passthrough:
                 return resp
             # Skip our own asset endpoints.
-            path = (request.path or "")
+            path = request.path or ""
             if path.startswith("/benjii-search/") or path.startswith("/ai-chat/"):
                 return resp
             data = resp.get_data()
@@ -417,11 +440,15 @@ def register(app, brand: Optional[str] = None, service: Optional[str] = None) ->
             if not _BODY_CLOSE_RE.search(data):
                 return resp  # not a full HTML doc
             resp.set_data(
-                _BODY_CLOSE_RE.sub(_INJECT_TAGS.encode("utf-8") + b"</body>", data, count=1)
+                _BODY_CLOSE_RE.sub(
+                    _INJECT_TAGS.encode("utf-8") + b"</body>", data, count=1
+                )
             )
             resp.headers.pop("Content-Length", None)
         except Exception:  # noqa: BLE001 — injection must never break the page
             log.exception("benjii-search injection skipped")
         return resp
 
-    log.info("benjii-search bar registered brand=%s service=%s", PORTAL_BRAND, PORTAL_SERVICE)
+    log.info(
+        "benjii-search bar registered brand=%s service=%s", PORTAL_BRAND, PORTAL_SERVICE
+    )

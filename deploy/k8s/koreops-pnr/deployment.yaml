@@ -62,12 +62,12 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: jwt-secret
-            # Postgres
+            # Azure SQL
             - name: ConnectionStrings__DefaultConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             # LICK
             - name: LICK__HmacKey
               valueFrom:

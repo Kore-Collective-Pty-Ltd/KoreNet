@@ -25,7 +25,7 @@ var sbConn = builder.Configuration["ServiceBus:ConnectionString"]
 builder.Services.AddKoreNetEventing(sbConn);
 builder.Services.AddTeamsNotifier(o => builder.Configuration.GetSection("TeamsNotifier").Bind(o));
 
-builder.Services.AddSingleton<ISettlementRepository, PostgresSettlementRepository>();
+builder.Services.AddSingleton<ISettlementRepository, SqlSettlementRepository>();
 builder.Services.AddSingleton<SettlementStateMachineService>();
 
 builder.Services.AddEndpointsApiExplorer();

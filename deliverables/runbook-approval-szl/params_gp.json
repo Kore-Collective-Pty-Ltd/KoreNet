@@ -1,0 +1,14 @@
+{
+ "execute": true,
+ "executionFlag": true,
+ "image": "korenetsacr.azurecr.io/korenet/globalpipelines@sha256:21469aa440b558606bbb009ec1fb70cfc865ac67e73c71e9922783bd04a35cc6",
+ "manifestSha256": "7f76b9335ff2565507100452c502d41168696aa197575cc8bd1d3bc0eb7b1006",
+ "executionIntentObject": {
+  "runbookId": "RB-GLOBALPIPELINES-ROLLOUT-001",
+  "requestedAction": "ROLL_OUT_GLOBALPIPELINES_SHADOW_SERVICE",
+  "valueBearingOutbound": false,
+  "movesMoney": false,
+  "intent": "Deploy globalpipelines event-loop starvation fix (asyncio.to_thread connect + 10s budget) to stop CrashLoopBackOff",
+  "requestedBy": "Bryan Maiden"
+ }
+}

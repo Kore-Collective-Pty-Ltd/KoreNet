@@ -8,7 +8,7 @@ namespace KoreNet.Ksscp.Persistence;
 /// Durable <see cref="IKsscpRegistry{T}"/> backed by a single JSON file per
 /// registry (one record per line is unnecessary — a snapshot document is written
 /// atomically via temp-file + replace). Suitable for node-local persistence and
-/// dev/test hosts; production fleet hosts should use PostgresKsscpRegistry.
+/// dev/test hosts; production fleet hosts should use MssqlKsscpRegistry.
 /// </summary>
 public sealed class JsonFileKsscpRegistry<T> : IKsscpRegistry<T>
 {

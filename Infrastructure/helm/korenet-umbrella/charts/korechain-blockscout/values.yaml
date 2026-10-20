@@ -24,7 +24,7 @@ keyVault:
   useVMManagedIdentity: "true"
   secrets:
     # Postgres connection string for Blockscout DB (separate DB from korechain-api).
-    # Must point at korenetprog.postgres.database.azure.com / DB blockscout.
+    # Must point at korenet-sql-san-prod.database.windows.net / DB blockscout.
     postgresConnectionString:
       keyVaultSecretName: BLOCKSCOUT-PG-CONNECTION-STRING
       envVar: DATABASE_URL
@@ -39,11 +39,11 @@ backend:
     - name: ETHEREUM_JSONRPC_VARIANT
       value: besu
     - name: ETHEREUM_JSONRPC_HTTP_URL
-      value: "http://korechain-besu:8545"
+      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
     - name: ETHEREUM_JSONRPC_TRACE_URL
-      value: "http://korechain-besu:8545"
+      value: "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545"
     - name: ETHEREUM_JSONRPC_WS_URL
-      value: "ws://korechain-besu:8546"
+      value: "ws://korechain-rpc.korechain-mainnet.svc.cluster.local:8546"
     - name: NETWORK
       value: "KoreChain"
     - name: SUBNETWORK

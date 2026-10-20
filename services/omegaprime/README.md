@@ -45,6 +45,26 @@ components, one store, one deployable unit:
 | POST | `/api/v1/kernel/items/{id}/complete` / `/fail` | settle a lease |
 | POST | `/api/v1/kernel/sweep` | recover expired leases |
 | GET | `/api/v1/kernel/dead-letters` | triage exhausted items |
+| POST/GET | `/api/v1/agents` | agent capability registry (KUAO) |
+| GET | `/api/v1/approvals/inbox` | missions parked on a human decision |
+| POST | `/api/v1/approvals/{id}/grant` | recorded approval → `APPROVED` |
+
+## KUAO work types (Wave 002)
+
+`worker.py` HANDLERS now includes the §3 autonomy surface:
+`plan` (template decomposition into child missions), `delegate` (capability
+matching against `agents.Registry`, risk-ceiling enforced), `verify_external`
+(evidence-driven `TESTING→VERIFIED`), `escalate` (`ANY→AWAITING_APPROVAL` +
+approval event), `discover` (read-only snapshot → EVIDENCE ref), `reconcile`
+(currentState vs desiredState drift → remediation child or escalation) and
+`evaluate` (durable outcome rows in `agents.Outcomes`).
+
+Every gated action first passes the `policy.py` evaluator — static risk rules
+by default, an external endpoint when `OMEGAPRIME_POLICY_ENDPOINT` is set.
+Unreachable policy fails closed into `AWAITING_APPROVAL`; HIGH+ and
+FINANCIAL/GOVERNANCE always require a recorded approval before plan/delegate.
+
+Schema: `db/azure-sql/120_kuao_agent_registry.sql` (schemas `agents`).
 
 ## Persistence
 

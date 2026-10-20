@@ -1,0 +1,93 @@
+"""Static SQL Server import SELECTs. Generated offline; review before cutover."""
+
+SOURCE_CATALOG = {
+    "vaults": {
+        "environment": "KORENET_CRM_VAULTS_SQL_CONNECTION_STRING",
+        "label": "korenet.vaults",
+        "queries": {
+            "korenet_vaults": "SELECT id, vault_name, balance, currency, custodian, owner_id, created_at FROM dbo.vaults ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at"
+        },
+    },
+    "payments": {
+        "environment": "KORENET_CRM_PAYMENTS_SQL_CONNECTION_STRING",
+        "label": "korenet_payments.cases",
+        "queries": {
+            "cases": "SELECT TOP 10000 id, case_type, status, severity, created_at FROM dbo.cases ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END DESC, created_at DESC"
+        },
+    },
+    "fabric": {
+        "environment": "KORENET_CRM_FABRIC_SQL_CONNECTION_STRING",
+        "label": "korenet_fabric",
+        "queries": {
+            "fabric_vaults_upper": "SELECT [Id], [VaultName], [Balance], [Currency], [Custodian], [OwnerId], [VaultType], [IsLocked], [CreatedAt] FROM public.[Vaults] ORDER BY CASE WHEN [CreatedAt] IS NULL THEN 1 ELSE 0 END, [CreatedAt]",
+            "fabric_vaults_lower": "SELECT TOP 10000 id, owner_id, balance, currency, custodian, vault_type, is_locked, created_at FROM public.vaults ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_txns": "SELECT TOP 10000 id, kore_id, uetr, transaction_type, status, amount, currency, creditor_account_number, creditor_account_holder, creditor_bank_name, creditor_swift_bic, clearing_rail, remittance_information, value_date, created_at FROM payments_sa.transactions ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_settlements": "SELECT TOP 10000 id, payment_id, status, amount, currency, customer_name, bank_name, bank_swift, account_number, settlement_reference, description, created_at FROM public.settlement_transactions ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_nostros": "SELECT TOP 10000 transaction_id, payment_id, uetr, amount, currency, payment_reference, payment_purpose, status, executed_at, created_at FROM public.nostro_transactions ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_treasury": "SELECT TOP 10000 [TransferId], [FromVaultId], [ToRecipientCode], [Amount], [Currency], [TransferType], [Status], [DestinationDetails], [Metadata], [CreatedAt], [CompletedAt] FROM public.[TreasuryTransfers] ORDER BY CASE WHEN [CreatedAt] IS NULL THEN 1 ELSE 0 END, [CreatedAt]",
+            "fabric_forced": {
+                "probe": "SELECT CASE WHEN EXISTS (SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA='public' AND TABLE_NAME='vault_forced_credits' AND COLUMN_NAME='created_at') THEN CAST(1 AS bit) ELSE CAST(0 AS bit) END AS has_created_at",
+                "present": "SELECT TOP 10000 id, vault_id, uetr, amount, currency, beneficiary_name, beneficiary_account_number, target_bank_name, target_bank_swift, settlement_reference, status, classification, created_at FROM public.vault_forced_credits ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+                "absent": "SELECT TOP 10000 id, vault_id, uetr, amount, currency, beneficiary_name, beneficiary_account_number, target_bank_name, target_bank_swift, settlement_reference, status, classification FROM public.vault_forced_credits",
+            },
+            "fabric_credit_audit": "SELECT TOP 10000 id, transaction_id, action, status, amount, currency, vault_id, user_id, timestamp FROM public.credit_audit ORDER BY CASE WHEN timestamp IS NULL THEN 1 ELSE 0 END, timestamp",
+            "fabric_bonds": "SELECT TOP 10000 id, bond_id, bond_type, face_value, currency, beneficiary, counterparty, guarantor, status, issue_date, maturity_date, is_active, vault_id, lloyds_policy_id, binance_trading_symbol, certificate_hash FROM public.bond_records ORDER BY CASE WHEN issue_date IS NULL THEN 1 ELSE 0 END, issue_date",
+            "fabric_crypto_tx": "SELECT TOP 10000 id, transaction_id, tx_hash, wallet_id, transaction_type, amount, symbol, network, status, from_address, to_address, fee, block_number, created_at FROM public.crypto_transactions ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_crypto_wallets": "SELECT TOP 10000 id, wallet_id, user_id, wallet_name, wallet_type, chain_id, address, status, is_active, vault_id, created_at FROM public.crypto_wallets ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_ledger": "SELECT TOP 10000 [Id], [KoreId], [Amount], [Currency], [SourceAccountId], [TargetAccountId], [ValueDate], [Narrative], [ExternalReference], [EntryType], [LegalStatus], [CreatedAtUtc] FROM public.[LedgerEntries] ORDER BY CASE WHEN [CreatedAtUtc] IS NULL THEN 1 ELSE 0 END, [CreatedAtUtc]",
+            "fabric_crypto_intents": "SELECT TOP 10000 [Id], [KoreId], [AmountUsd], [SourceCurrency], [TargetAsset], [OrderType], [WithdrawalNetwork], [DestinationWallet], [Status], [CreatedAt] FROM treasury_crypto.treasury_crypto_payment_intents ORDER BY CASE WHEN [CreatedAt] IS NULL THEN 1 ELSE 0 END, [CreatedAt]",
+            "fabric_bic": "SELECT TOP 100000 [InstitutionId], [InstitutionName], [SwiftBic], [Country], [PrimaryCurrency], [NormalAccountNumber], [PrimaryConnector], [ProfileStatus] FROM public.bic_directory ORDER BY CASE WHEN [Id] IS NULL THEN 1 ELSE 0 END, [Id]",
+            "fabric_nostro_accts": "SELECT TOP 1000 nostro_account_id, bank_name, swift_code, account_number, currency, jurisdiction, status, is_active, created_at FROM public.nostro_accounts",
+            "fabric_treasury_rec": "SELECT TOP 1000 [RecipientId], [RecipientCode], [Name], [RecipientType], [AccountIdentifier], [Status], [CreatedAt] FROM public.[TreasuryRecipients]",
+            "fabric_bank_pairs": "SELECT TOP 1000 [Id], [VaultId], [BankName], [SwiftCode], [AccountNumber], [Jurisdiction], [IsActive], [CreatedAt] FROM public.[BankAccountPairings]",
+            "fabric_linked_banks": "SELECT TOP 1000 id, vault_id, account_name, bank_name, swift_code, account_number, currency, linked_at FROM public.linked_bank_accounts",
+            "fabric_beneficiaries": "SELECT TOP 1000 id, beneficiary_id, beneficiary_name, beneficiary_type, account_number, bank_name, swift_code, country_code, kore_id, kyc_status, created_at FROM public.beneficiaries",
+            "fabric_ledger_accts": "SELECT TOP 1000 id, account_id, account_name, currency, owner_id, vault_id, status, created_at FROM ledger.ledger_accounts",
+            "fabric_escrow_sett": "SELECT TOP 1000 [EscrowId], [Amount], [Currency], [Purpose], [BeneficiaryAccountName], [BeneficiaryAccountNumber], [BeneficiaryBankName], [BeneficiaryRoutingNumber], [FinalStatus], [Uetr], [InitiatedAt] FROM public.[EscrowSettlements]",
+            "fabric_staged_tx": "SELECT TOP 1000 [Id], [VaultId], [Type], [Amount], [Currency], [State], [PreparedAt] FROM public.[StagedTransactions]",
+            "fabric_card_tx": "SELECT TOP 1000 [Id], [CardId], [VaultId], [TransactionType], [Amount], [Currency], [TransactionStatus], [Reference], [CreatedAt] FROM public.[CardTransactions]",
+            "fabric_nostro_ledger": "SELECT TOP 10000 id, region, txn_id, amount, currency, direction, status, created_at, nostro_ref FROM public.nostro_ledger ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_clearing_conf": "SELECT TOP 10000 id, transaction_id, clearing_rail, confirmation_reference, swift_ack_nak, confirmation_timestamp, payload, is_successful, created_at FROM payments_sa.clearing_confirmations ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_bankserv_conf": "SELECT TOP 10000 id, transaction_id, settlement_reference, settlement_timestamp, payload_json, created_at FROM public.bankserv_settlement_confirmations ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_ledger_entries2": "SELECT TOP 10000 id, entry_id, account_id, entry_type, amount_cents, currency, description, transaction_id, vault_id, kore_id, created_at FROM ledger.ledger_entries ORDER BY CASE WHEN created_at IS NULL THEN 1 ELSE 0 END, created_at",
+            "fabric_cards": "SELECT TOP 1000 [Id], [VaultId], [CardType], [CardBrand], [LastFourDigits], [CardholderName], [Status], [DailyLimit], [MonthlyLimit], [Currency], [CreatedAt] FROM public.[CardRecords]",
+            "fabric_credit_lines": "SELECT TOP 1000 id, account_id, account_type, limit_amount, currency, status, expires_at, bank_name, bank_swift_code, account_number, is_active, created_at FROM public.credit_lines",
+            "fabric_issued_cards": "SELECT TOP 1000 id, external_card_id, program_code, masked_pan, expiry_mmyy, scheme, product_tier, card_type, lifecycle_status, cardholder_name FROM card_issuance.issued_cards",
+            "fabric_vault_bindings": "SELECT TOP 1000 vault_id, instrument_type, kore_id, binding_state FROM card_issuance.vault_instrument_bindings",
+            "fabric_limits_profiles": "SELECT TOP 1000 profile_name, program_code, currency, daily_limit, monthly_limit FROM card_issuance.limits_profiles",
+            "fabric_card_vault_pairs": "SELECT TOP 1000 [CardId], [VaultId], [PairingType], [Status] FROM public.[CardVaultPairings]",
+            "fabric_card_net_reg": "SELECT TOP 1000 [CardId], [Network], [RegistrationStatus], [Pan] FROM public.[CardNetworkRegistrations]",
+            "fabric_card_iss_reg": "SELECT TOP 1000 [CardId], [IssuerName], [Network] FROM public.[CardIssuerRegistrations]",
+            "fabric_mc_routing": "SELECT TOP 1000 [CardId], [Bin], [RoutingStatus] FROM public.[MastercardNetworkRouting]",
+            "fabric_fund_reg": "SELECT TOP 1000 [CardId], [VaultId], [OwnerName], [Network] FROM public.[FundingSourceRegistrations]",
+            "fabric_fund_configs": "SELECT TOP 1000 [CardId], [VaultId], [FundingMode], [Status] FROM public.[FundingSourceConfigs]",
+            "fabric_issuer_proc": "SELECT TOP 1000 [Id], [CardId], [Pan], [IssuerName], [ProcessorName], [Network], [ProductTier], [ProgramCode], [RegistrationStatus], [CardholderName], [ExpiryMonth], [ExpiryYear] FROM public.[IssuerProcessorRegistrations]",
+            "fabric_3ds": "SELECT TOP 1000 [Id], [CardId], [Pan], [CardholderName], [EnrollmentStatus], [Network], [Issuer] FROM public.[ThreeDSecureEnrollments]",
+            "fabric_treasury_wallets": "SELECT TOP 1000 [Address], [Network], [Label] FROM public.[TreasuryWhitelistedWallets]",
+            "fabric_bank_profiles": "SELECT TOP 1000 [Id], [BankCode], [BankName], [SwiftBic], [CountryCode], [MaxTransactionAmount], [DailyLimit], [IsActive] FROM ops.bank_profile",
+            "fabric_sentinel_rules": "SELECT TOP 1000 [Id], [RuleCode], [RuleName], [Description], [RuleCategory], [IsEnabled], [Priority] FROM ops.sentinel_rule",
+            "fabric_corridor_cfg": "SELECT TOP 1000 id, corridor_code, corridor_name, currency, country_code, region, is_active FROM reconcile.reconcile_corridor_configuration",
+            "fabric_ull_snapshots": "SELECT TOP 1000 [Id], [VaultId], [UllValue], [Aggregated], [SnapshotAt] FROM public.[ULLSnapshots]",
+        },
+    },
+    "blockscout": {
+        "environment": "KORENET_CRM_BLOCKSCOUT_SQL_CONNECTION_STRING",
+        "label": "blockscout",
+        "queries": {
+            "bs_tokens": "SELECT TOP 1000 contract_address_hash, name, symbol, total_supply, type, decimals, inserted_at FROM dbo.tokens ORDER BY CASE WHEN inserted_at IS NULL THEN 1 ELSE 0 END, inserted_at",
+            "bs_transfers": "SELECT TOP 10000 transaction_hash, from_address_hash, to_address_hash, token_contract_address_hash, amount, block_number, inserted_at FROM dbo.token_transfers ORDER BY CASE WHEN inserted_at IS NULL THEN 1 ELSE 0 END, inserted_at",
+        },
+    },
+    "registry": {
+        "environment": "KORENET_CRM_REGISTRY_SQL_CONNECTION_STRING",
+        "label": "postgres.genesis",
+        "queries": {
+            "genesis_institutions": "SELECT TOP 1000 id, institution_name, country, type, is_active, created_at FROM genesis_finalization.institution_records",
+            "genesis_accounts": "SELECT TOP 1000 id, institution_id, account_class, currency, account_label, account_number, is_active, created_at FROM genesis_finalization.account_records",
+            "genesis_corridors": "SELECT TOP 1000 id, institution_id, corridor_name, correspondent, is_active, is_bidirectional, supported_rails_json, currency_routes_json FROM genesis_finalization.corridor_records",
+            "genesis_liquidity": "SELECT TOP 1000 id, institution_id, direction, route_name, is_active, liquidity_bands_json, exposure_caps_json FROM genesis_finalization.liquidity_routes",
+            "genesis_vault_recs": "SELECT TOP 1000 id, institution_id, vault_type, vault_name, is_active, currency_buckets_json FROM genesis_finalization.vault_records",
+            "genesis_treasury_profiles": "SELECT TOP 1000 id, treasury_name, institution_id, desk, is_active FROM genesis_finalization.treasury_profiles",
+        },
+    },
+}

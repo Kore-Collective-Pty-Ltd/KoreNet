@@ -38,7 +38,10 @@ class BridgeOutbox:
                 from azure.identity import DefaultAzureCredential
                 from azure.servicebus import ServiceBusClient
 
-                self._client = ServiceBusClient(os.environ["SERVICE_BUS_FQDN"], credential=DefaultAzureCredential())
+                # An empty AZURE_CLIENT_SECRET makes the environment credential raise at construction.
+                skip_env = bool(os.environ.get("AZURE_FEDERATED_TOKEN_FILE")) or not os.environ.get("AZURE_CLIENT_SECRET")
+                credential = DefaultAzureCredential(exclude_environment_credential=skip_env)
+                self._client = ServiceBusClient(os.environ["SERVICE_BUS_FQDN"], credential=credential)
             elif os.environ.get("SERVICE_BUS_CONNECTION_STRING"):
                 from azure.servicebus import ServiceBusClient
 

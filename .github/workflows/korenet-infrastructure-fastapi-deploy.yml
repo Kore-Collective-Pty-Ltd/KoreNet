@@ -64,7 +64,7 @@ jobs:
       - name: Run bank onboarding compat route tests
         env:
           # Run the app in volatile in-memory mode so importing it for tests
-          # does not require KORENET_PG_CONNECTION_STRING (no Postgres in CI).
+          # does not require KORENET_SQL_CONNECTION_STRING (no database in CI).
           KORENET_DEV_VOLATILE: "1"
         run: |
           . .venv/bin/activate
@@ -140,6 +140,10 @@ jobs:
   deploy:
     name: Roll out to AKS
     needs: build-push
+    # Manual-dispatch only: push-to-main builds and pushes the candidate image;
+    # production rollout goes through the golive proposal + runbook-executor
+    # confirmation gate (or an explicit operator workflow_dispatch).
+    if: github.event_name == 'workflow_dispatch'
     runs-on: [self-hosted, linux, x64]
     environment: production
     env:

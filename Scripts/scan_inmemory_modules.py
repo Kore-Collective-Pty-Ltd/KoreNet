@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Scan top-level *.Module and services/* / src/* dirs; classify persistence posture.
 
-PERSISTED   : module contains EF/Npgsql/Dapper/SqlClient/psycopg2 persistence code
+PERSISTED   : module contains EF/SqlClient/Dapper/pyodbc persistence code
 FILE_BASED  : no DB persistence, but writes files (json/jsonl/sqlite)
 IN_MEMORY   : no DB/file persistence; state held in process collections
 NO_STATE    : no persistence signals found at all
@@ -16,8 +16,8 @@ SKIP = {'.git', '.stubs', '.buildctx-edge', 'bin', 'obj', 'node_modules', '.vs',
 EXTS = {'.cs', '.py', '.ts', '.js'}
 
 PERSIST = re.compile(
-    r'DbContext|DbSet|UseNpgsql|Npgsql|SqlConnection|SqlCommand|Dapper|'
-    r'DbConnection|psycopg2|sqlalchemy|asyncpg|pyodbc|Microsoft\.Data\.SqlClient',
+    r'DbContext|DbSet|SqlConnection|SqlCommand|Dapper|'
+    r'DbConnection|sqlalchemy|pyodbc|Microsoft\.Data\.SqlClient',
     re.IGNORECASE)
 SQLITE = re.compile(r'sqlite3|\.db\b|\.sqlite', re.IGNORECASE)
 FILEWR = re.compile(r'File\.Write|File\.Append|StreamWriter|\.jsonl|json\.dump|'

@@ -10,7 +10,7 @@ signer's own identity (JWT sub/email == SignerEmail) and the roster fixes the
 role. Signatures are real LICK HMAC-SHA256 values generated server-side by the
 API — nothing is fabricated locally.
 
-Env: KORENET_PG_CONNECTION_STRING, KORENET_JWT_SECRET (platform JWT HMAC secret).
+Env: KORENET_SQL_CONNECTION_STRING, KORENET_JWT_SECRET (platform JWT HMAC secret).
 Run inside the runbook-executor pod.
 """
 import base64
@@ -25,8 +25,16 @@ import urllib.request
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 _ADO_MAP = {"host": "host", "server": "host", "port": "port",
             "database": "dbname", "username": "user", "user id": "user",
@@ -102,10 +110,10 @@ def sign(tok: str, escrow_id: str, role: str, signer: dict) -> dict:
 
 def main():
     execute = "--execute" in sys.argv
-    dsn = os.environ["KORENET_PG_CONNECTION_STRING"]
+    dsn = _sql_connstr("KORENET_SQL_CONNECTION_STRING")
     secret = os.environ.get("KORENET_JWT_SECRET") or os.environ["JWT_SECRET"]
-    conn = psycopg2.connect(_normalize_dsn(dsn))
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    conn = _sql_connect(_normalize_dsn(dsn))
+    cur = conn.dict_cursor()
     cur.execute(
         '''SELECT "EscrowId",
                   ("TreasurySignature" IS NULL OR "TreasurySignature"='') AS need_t,

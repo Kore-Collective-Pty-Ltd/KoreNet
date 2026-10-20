@@ -63,7 +63,7 @@ namespace Block07.Module.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
 
-                    b.Property<string>("PostgresRef")
+                    b.Property<string>("SqlRef")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 

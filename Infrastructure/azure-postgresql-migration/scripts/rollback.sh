@@ -1,3 +1,4 @@
+# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/usr/bin/env bash
 # =============================================================================
 # PostgreSQL Migration Rollback Script

@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
 """
+NOTE (PostgreSQL retirement): this module is unwired enhanced-layer
+scaffolding. The PostgreSQL connection defaults were removed; supply a
+SQL Server URL (mssql+pyodbc:// / mssql+aioodbc://) via database_url or
+KORENET_SQLALCHEMY_URL. Nothing here may connect to PostgreSQL.
+
 KoreNet Global Secure Settlement Network
 Layer 6: Enhanced Application & Orchestration Layer
 Event Coordinator
@@ -42,7 +47,6 @@ import aioredis
 import asyncio_mqtt
 
 # Database and caching
-import asyncpg
 import confluent_kafka
 
 # Event sourcing and CQRS
@@ -427,7 +431,7 @@ class EventCoordinator:
 
         # Event store
         self.event_store = EventStore(
-            config.get("database_url", "postgresql://localhost/events")
+            config.get("database_url")
         )
 
         # Redis for caching and coordination
@@ -1411,7 +1415,7 @@ async def main():
         config = {
             "kafka_bootstrap_servers": "localhost:9092",
             "schema_registry_url": "https://api.korenet.cloud",
-            "database_url": "postgresql://localhost/korenet_events",
+            "database_url": os.environ.get("KORENET_SQLALCHEMY_URL"),
             "redis_url": "redis://korenet-redis.redis.cache.windows.net:6380,ssl=True,abortConnect=False",
             "dead_letter_topic": "korenet-dead-letter",
         }

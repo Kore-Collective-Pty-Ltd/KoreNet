@@ -25,7 +25,7 @@ public sealed class ReadinessDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        var jsonColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "jsonb";
+        var jsonColumnType = "nvarchar(max)";
         var textColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "text";
 
         base.OnModelCreating(modelBuilder);

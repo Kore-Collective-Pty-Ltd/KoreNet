@@ -277,7 +277,7 @@
    "kind": "Memory",
    "baseUrlEnvVar": "VECTORMESH_GATEWAY_URL",
    "defaultBaseUrl": "http://benjii-prime.default.svc.cluster.local",
-   "statusPath": "/api/memory/health",
+    "statusPath": "/healthz",
    "tier": "WriteGated",
    "deployed": true,
    "description": "VectorMesh unified durable memory (retrieve is read; write is gated)."

@@ -44,12 +44,6 @@ spec:
                   name: korenet-prime-secrets
                   key: redis-url
                   optional: true
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-prime-secrets
-                  key: pg-connection-string
-                  optional: true
             - name: KORENET_SIGNING_KEY
               valueFrom:
                 secretKeyRef:

@@ -5,10 +5,10 @@
  "authorityRole": "sovereign-signer",
  "sourceChannel": "sovereign-quorum-approvals",
  "runbookId": "RB-DEFAULT-KORENET-API-ROLLOUT-001",
- "correlationId": "d6dd1234-d322-4684-83c7-5a0959282627",
- "parametersSha256": "ff5b17fea4cf3d530552f3954202226c281d85e5708e0d744f048ca371249a98",
- "nonce": "4760fa96cc8f6d86dfd0e42ea92f66218de06edea3d9bc2f8d2ba6ba5c52b9e5",
- "issuedAt": "2026-10-10T00:56:43Z",
- "expiresAt": "2026-10-10T01:00:43Z",
- "signature": "Ym/XAuKoQD0GJmvV14JVPq6emWZQD2CDRBrLgmHU43JoAmopJhTxdZyxDgFrfv5YrI1CLbLp0vE/drKqSgvrC3qJC1+J6RWc5w17W78rminebCugp5Dk6vgGM+yxsBUq+kDMs0f+YJeixaecGt+mnMG6yYIkOXWuDiacp6IxZytVxH9eFQgKJnktGaq6aVpqyg/QJ35FYY6cNuyJxFNf8KKINk0HNsAU/Ir9rXzP3+uo2N5cNvQHDg3cQz6eRPRvRjE/1o3kzJMN19xdXXv8jYIc1leNH0p0yShcK/KdSb0XnoiIOkjFv3N5/n7r2V8paRBFo7LcqPMaDxEepyO+0y6ktHVrziP6hmpuxIKfrkl9CKAEaMnWPmXDG4+4hOo8lhgrmS6Zix1a8KUYfic2dEphafR1J0iXc99ZMpszUhe/wifc7nRJjSn1lhBrmsiABI3bPKT9R9bYInq7YVIB9eC0xY4c9YFNeIJy190OD4J9ikMA4CISEJhW8IB35hhF"
+ "correlationId": "9453ad0b-2350-4e9d-82ad-3ed2b9104e0f",
+ "parametersSha256": "26755ea2d049d19d7671aeb248e2e8d8dbb5ebdae04ec6f95d8fdca0ad431a1d",
+ "nonce": "08139d03a771701c8c1670bd2b991213a5b8cb58da4aa51aa217a78dc6e10e7f",
+ "issuedAt": "2026-10-10T00:57:31Z",
+ "expiresAt": "2026-10-10T01:01:31Z",
+ "signature": "WdNuVveLQdBLKNc6ERgQzxU6jflHmieFDsIMeCXmltFctd71OHKFUcd6xYzYb+/LNOnRlHFtFCAfwyaGTvJ01h3Fo6CulGPhBr74BpJkgOYMIz32VZ0m7tfrB8y7qbpE4+gIW1u77xqVh59u6sCi86z94aeGs7ouRx9+vNW9Gf1iv7fBkxJi2aTeHBKAmp1G0PQC6FABw4Kr+4yX8neoPV1EG063qekKq4gy6P+cxhTris4Gtdpefa762ZxpGtt9PGMgB1DSRHKFXKBb9jkqFyGIvrF/jhaZip75IjyBITYT78Wjk1Y76A4aCV6N2d8lQgtcsRrG88jBECZ0Ra2IKdswz3G/7vHyvOEJqkHB0xMhwiCmd5ZrjoRCh82P4kOs7x0YDZuU/3VM+JfKGdkE3tWKFcrNLRKAZHsfsmVHfWN6EBLRU3yZ78BMQfCzGmXcG6K/sBbJn2Hz9M4YftG7mYPpXnpVpn3hkXexOy79ecgN+AWoiF2TWg+EfyzVi5n3"
 }

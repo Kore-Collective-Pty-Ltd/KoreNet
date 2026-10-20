@@ -489,16 +489,13 @@ namespace Fabric.Data.Data
 
         protected override void OnModelCreating(ModelBuilder model)
         {
-            // Provider-conditional storage types: PostgreSQL jsonb/text[] map to
-            // nvarchar(max) JSON under SQL Server (EF serialises primitive
-            // collections); unqualified entities land in the ported `fabric`
-            // schema rather than dbo.
-            var isSqlServer = Database.IsSqlServer();
-            var jsonColumnType = isSqlServer ? "nvarchar(max)" : "jsonb";
-            var textArrayColumnType = isSqlServer ? "nvarchar(max)" : "text[]";
-            var textColumnType = isSqlServer ? "nvarchar(max)" : "text";
-            if (isSqlServer)
-                model.HasDefaultSchema("fabric");
+            // Azure SQL is the sole provider: JSON/array storage maps to
+            // nvarchar(max) (EF serialises primitive collections); unqualified
+            // entities land in the `fabric` schema rather than dbo.
+            var jsonColumnType = "nvarchar(max)";
+            var textArrayColumnType = "nvarchar(max)";
+            var textColumnType = "nvarchar(max)";
+            model.HasDefaultSchema("fabric");
 
             model.Entity<SequenceRecord>()
                  .HasKey(s => new { s.Type, s.MonthYear });
@@ -512,16 +509,10 @@ namespace Fabric.Data.Data
 
             // Empty-set defaults: a NULL array fails materialisation into the
             // non-nullable string[] properties and takes the whole vault list down.
-            // Provider-dependent: PostgreSQL stores native text[]; SQL Server stores
-            // the EF primitive-collection JSON column.
-            var isNpgsql = Database.IsNpgsql();
+            // SQL Server stores the EF primitive-collection JSON column.
             void ConfigureStringArray(System.Linq.Expressions.Expression<Func<VaultRecord, string[]>> selector)
             {
-                var prop = model.Entity<VaultRecord>().Property(selector);
-                if (isNpgsql)
-                    prop.HasColumnType("text[]").HasDefaultValueSql("'{}'::text[]");
-                else
-                    prop.HasDefaultValueSql("'[]'");
+                model.Entity<VaultRecord>().Property(selector).HasDefaultValueSql("'[]'");
             }
             ConfigureStringArray(e => e.AuthorizedSigners);
             ConfigureStringArray(e => e.PairedWallets);
@@ -1981,9 +1972,7 @@ namespace Fabric.Data.Data
                 // per user; partial unique index makes that idempotent across replicas.
                 entity.HasIndex(e => new { e.KoreId, e.AccountType })
                     .IsUnique()
-                    .HasFilter(isSqlServer
-                        ? "[AccountType] IN ('koresafe_wallet', 'koresafe_vault')"
-                        : "\"AccountType\" IN ('koresafe_wallet', 'koresafe_vault')");
+                    .HasFilter("[AccountType] IN ('koresafe_wallet', 'koresafe_vault')");
             });
             model.Entity<KmaRecentActivityEntity>(entity =>
             {
@@ -2006,7 +1995,7 @@ namespace Fabric.Data.Data
                 // binding so the identifier may be re-issued.
                 entity.HasIndex(e => new { e.FacetType, e.FacetValue })
                     .IsUnique()
-                    .HasFilter(isSqlServer ? "[Revoked] = 0" : "\"Revoked\" = FALSE");
+                    .HasFilter("[Revoked] = 0");
             });
             model.Entity<QgmKoreIdAliasEntity>(entity =>
             {
@@ -3642,56 +3631,53 @@ namespace Fabric.Data.Data
                 entity.HasIndex(e => e.OccurredAt);
             });
 
-            if (isSqlServer)
+            // Post-pass: entities also pin PostgreSQL store types via
+            // [Column(TypeName=...)] attributes and fluent calls outside this
+            // method. Rewrite any that remain to SqlServer equivalents.
+            foreach (var entityType in model.Model.GetEntityTypes())
+            foreach (var property in entityType.GetProperties())
             {
-                // Post-pass: entities also pin PostgreSQL store types via
-                // [Column(TypeName=...)] attributes and fluent calls outside this
-                // method. Rewrite any that remain to SqlServer equivalents.
-                foreach (var entityType in model.Model.GetEntityTypes())
-                foreach (var property in entityType.GetProperties())
+                var columnType = property.GetColumnType();
+                var mapped = columnType switch
                 {
-                    var columnType = property.GetColumnType();
-                    var mapped = columnType switch
-                    {
-                        "jsonb" or "text" or "text[]" => "nvarchar(max)",
-                        "uuid" => "uniqueidentifier",
-                        "timestamptz" or "timestamp with time zone" or "timestamp without time zone" => "datetime2",
-                        "bytea" => "varbinary(max)",
-                        _ => columnType
-                    };
-                    if (!string.Equals(mapped, columnType, StringComparison.Ordinal))
-                        property.SetColumnType(mapped);
-                }
+                    "jsonb" or "text" or "text[]" => "nvarchar(max)",
+                    "uuid" => "uniqueidentifier",
+                    "timestamptz" or "timestamp with time zone" or "timestamp without time zone" => "datetime2",
+                    "bytea" => "varbinary(max)",
+                    _ => columnType
+                };
+                if (!string.Equals(mapped, columnType, StringComparison.Ordinal))
+                    property.SetColumnType(mapped);
+            }
 
-                // SQL Server rejects cascade/set-null referential actions that
-                // produce cycles or multiple cascade paths (PostgreSQL allows
-                // them). Map to the Client* behaviours: EF still performs the
-                // cascade/null fixup on tracked entities while the database
-                // keeps plain referential integrity (fail-closed deletes).
-                foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+            // SQL Server rejects cascade/set-null referential actions that
+            // produce cycles or multiple cascade paths (PostgreSQL allows
+            // them). Map to the Client* behaviours: EF still performs the
+            // cascade/null fixup on tracked entities while the database
+            // keeps plain referential integrity (fail-closed deletes).
+            foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+            {
+                fk.DeleteBehavior = fk.DeleteBehavior switch
                 {
-                    fk.DeleteBehavior = fk.DeleteBehavior switch
-                    {
-                        DeleteBehavior.Cascade => DeleteBehavior.ClientCascade,
-                        DeleteBehavior.SetNull => DeleteBehavior.ClientSetNull,
-                        _ => fk.DeleteBehavior
-                    };
-                }
+                    DeleteBehavior.Cascade => DeleteBehavior.ClientCascade,
+                    DeleteBehavior.SetNull => DeleteBehavior.ClientSetNull,
+                    _ => fk.DeleteBehavior
+                };
+            }
 
-                // SQL Server requires FK and referenced PK columns to share
-                // length and scale (PostgreSQL text columns always match).
-                // Align every string FK column with its principal key column.
-                foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+            // SQL Server requires FK and referenced PK columns to share
+            // length and scale (PostgreSQL text columns always match).
+            // Align every string FK column with its principal key column.
+            foreach (var fk in model.Model.GetEntityTypes().SelectMany(e => e.GetDeclaredForeignKeys()))
+            {
+                var principal = fk.PrincipalKey.Properties;
+                for (var i = 0; i < fk.Properties.Count && i < principal.Count; i++)
                 {
-                    var principal = fk.PrincipalKey.Properties;
-                    for (var i = 0; i < fk.Properties.Count && i < principal.Count; i++)
-                    {
-                        var dependent = fk.Properties[i];
-                        var principalMax = principal[i].GetMaxLength();
-                        if (dependent.ClrType == typeof(string) && principalMax.HasValue &&
-                            dependent.GetMaxLength() != principalMax)
-                            dependent.SetMaxLength(principalMax);
-                    }
+                    var dependent = fk.Properties[i];
+                    var principalMax = principal[i].GetMaxLength();
+                    if (dependent.ClrType == typeof(string) && principalMax.HasValue &&
+                        dependent.GetMaxLength() != principalMax)
+                        dependent.SetMaxLength(principalMax);
                 }
             }
         }

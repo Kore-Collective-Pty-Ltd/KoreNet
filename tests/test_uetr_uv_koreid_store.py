@@ -28,10 +28,10 @@ def failover_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "failover"
     monkeypatch.setattr(store, "FAILOVER_ROOT", root)
 
-    async def _fail_pg(*_args, **_kwargs):
-        raise RuntimeError("pg unavailable")
+    async def _fail_sql(*_args, **_kwargs):
+        raise RuntimeError("sql unavailable")
 
-    monkeypatch.setattr(store, "_pg_connect", _fail_pg)
+    monkeypatch.setattr(store, "_sql_connect", _fail_sql)
     return root
 
 

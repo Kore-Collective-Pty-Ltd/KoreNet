@@ -20,7 +20,7 @@ Gates (fail-closed):
       maxSettlements optional bound
       executionIntentObject strict {movesMoney:true, PAYROLL_BATCH_DUAL_SIGNOFF}
 
-Requires KORENET_PG_CONNECTION_STRING + universal-settlement base + JWT.
+Requires KORENET_SQL_CONNECTION_STRING + universal-settlement base + JWT.
 """
 from __future__ import annotations
 
@@ -138,7 +138,7 @@ def _pending_rows(cur, pay_period: str, limit: int | None):
     cur.execute(
         '''SELECT "EscrowId","Amount","Currency","Purpose","TreasurySignature","LegalSignature"
            FROM "EscrowSettlements"
-           WHERE "Purpose" ILIKE %s
+           WHERE "Purpose" LIKE ?
            ORDER BY "InitiatedAt"''',
         (f"PAYROLL%{pay_period}%",),
     )
@@ -237,9 +237,15 @@ def main() -> int:
         )
         return 1
 
-    import psycopg2
+    import sys as _sqle_sys, pathlib as _sqle_plib
+    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                          sql_errors as _sql_errors)  # noqa: E402
 
-    conn = psycopg2.connect(os.environ["KORENET_PG_CONNECTION_STRING"])
+    conn = _sql_connect(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     cur = conn.cursor()
     rows = _pending_rows(cur, pay_period, limit)
     actionable = [r for r in rows if r["needsTreasury"] or r["needsLegal"]]
