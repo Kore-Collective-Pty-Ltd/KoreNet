@@ -86,9 +86,13 @@ def _split_sql_block(block: str) -> List[str]:
 def up() -> List[str]:
     schema = SCHEMA
     statements = [_SCHEMA_ENSURE.format(schema=schema).strip()]
-    statements.extend(_split_sql_block(_PERSISTENCE_MIGRATIONS_AUDIT.format(schema=schema)))
     statements.extend(
-        _split_sql_block(_schema_qualify_block(TRANSACTIONS_PARTY_REFERENCE_ALTER, schema))
+        _split_sql_block(_PERSISTENCE_MIGRATIONS_AUDIT.format(schema=schema))
+    )
+    statements.extend(
+        _split_sql_block(
+            _schema_qualify_block(TRANSACTIONS_PARTY_REFERENCE_ALTER, schema)
+        )
     )
     statements.append(
         f"""

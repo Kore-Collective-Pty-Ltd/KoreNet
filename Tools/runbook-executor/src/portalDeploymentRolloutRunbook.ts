@@ -49,7 +49,7 @@ const NAMESPACE = 'default';
 const ROLLOUT_TIMEOUT = '600s';
 const OMEGAPRIME_API_INTERNAL_URLS = [
   'http://omegaprime.default.svc.cluster.local/health',
-  'http://omegaprime.default.svc.cluster.local/api/v1/capabilities',
+  'http://omegaprime.default.svc.cluster.local/api/v1/agents',
 ] as const;
 
 function parseJsonObject(label: string, value: string): Record<string, unknown> {
@@ -203,13 +203,13 @@ const DEFINITIONS: Record<string, PortalDefinition> = {
       ) {
         return 'health response must report status=healthy, service=omegaprime, durable=true and mssqlConnected=true';
       }
-      const caps = parseJsonObject(
-        'capabilities',
-        responses.get('http://omegaprime.default.svc.cluster.local/api/v1/capabilities') ?? '',
+      const agents = parseJsonObject(
+        'agents',
+        responses.get('http://omegaprime.default.svc.cluster.local/api/v1/agents') ?? '',
       );
-      return Array.isArray(caps['capabilities'])
+      return Array.isArray(agents['agents'])
         ? null
-        : 'capabilities response must contain a capabilities array (KUAO surface present)';
+        : 'agents response must contain an agents array (KUAO agent-registry surface present)';
     },
   },
   [OMEGAPRIME_WORKER_ROLLOUT_RUNBOOK_ID]: {
