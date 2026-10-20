@@ -61,9 +61,7 @@ class LiquidityClient:
             "nbf": now,
             "exp": now + _SERVICE_TOKEN_TTL_SECONDS,
         }
-        return jwt.encode(
-            payload, self._settings.korenet_jwt_secret, algorithm="HS256"
-        )
+        return jwt.encode(payload, self._settings.korenet_jwt_secret, algorithm="HS256")
 
     async def fetch_snapshot(self, correlation_id: str) -> LiquiditySnapshot:
         if not self.configured:

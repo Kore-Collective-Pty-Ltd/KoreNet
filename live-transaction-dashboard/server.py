@@ -4,7 +4,8 @@ KoreNet Approved-Payments + Live Payment Queue Dashboard
 ========================================================
 
 Read-only observability surface over Azure SQL (KoreNetProd) via the governed
-sql-crm-mcp HTTP endpoint (https://mcp-sql-crm.korenet.cloud/mcp).
+sql-crm-mcp endpoint (in-cluster http://mcp-sql-crm.korenet-copilot:8080/mcp;
+override via KORENET_MCP_SQL_HOST/PORT/TLS).
 NO Postgres — per owner order.
 
 Three views:
@@ -43,8 +44,10 @@ from flask import Flask, jsonify, request
 
 app = Flask(__name__)
 
-MCP_HOST = "mcp-sql-crm.korenet.cloud"
-MCP_PATH = "/mcp"
+MCP_HOST = os.environ.get("KORENET_MCP_SQL_HOST", "mcp-sql-crm.korenet-copilot")
+MCP_PORT = int(os.environ.get("KORENET_MCP_SQL_PORT", "8080"))
+MCP_TLS = os.environ.get("KORENET_MCP_SQL_TLS", "0").lower() in ("1", "true", "yes")
+MCP_PATH = os.environ.get("KORENET_MCP_SQL_PATH", "/mcp")
 QUEUE_FILE = Path(__file__).parent / "queued-resends.json"
 ROSTER_FIXTURE = (
     Path(__file__).parent.parent
@@ -215,7 +218,8 @@ def _mcp_post(msg, sid=None):
     }
     if sid:
         headers["Mcp-Session-Id"] = sid
-    conn = http.client.HTTPSConnection(MCP_HOST, timeout=30)
+    conn_cls = http.client.HTTPSConnection if MCP_TLS else http.client.HTTPConnection
+    conn = conn_cls(MCP_HOST, MCP_PORT, timeout=30)
     try:
         conn.request("POST", MCP_PATH, body=json.dumps(msg), headers=headers)
         r = conn.getresponse()

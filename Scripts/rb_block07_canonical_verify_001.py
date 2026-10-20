@@ -172,6 +172,7 @@ def _write_anchor(parameters, envelope, result, target: Path):
     payload = envelope.get("evidence") or {}
     burn = payload.get("m1_burn") or {}
     fields = {
+        "id": str(uuid.uuid4()),
         "anchor_id": str(uuid.uuid4()),
         "anchor_type": "block07-genesis",
         "anchor_hash": result.commitment,
@@ -180,6 +181,8 @@ def _write_anchor(parameters, envelope, result, target: Path):
         "payload_json": json.dumps(envelope, sort_keys=True, default=str),
         "previous_anchor_hash": payload.get("previous_block_hash"),
         "genesis_block": int(payload.get("anchor_block") or 0),
+        "genesis_timestamp": payload.get("finished_at")
+        or datetime.now(timezone.utc).isoformat(),
         "signature_algorithm": envelope.get("sovereign_signature_algorithm", "RS256"),
         "signature": envelope.get("sovereign_signature_base64")
         or envelope.get("lick_signature_hex"),

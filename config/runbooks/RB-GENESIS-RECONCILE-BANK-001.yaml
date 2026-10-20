@@ -23,7 +23,7 @@ registration:
 execution:
   path: in-process-exact-target-http
   idempotent: true
-  endpoint: http://genesis-reconcile.default.svc.cluster.local:80/api/genesis/reconcile/webhook
+  endpoint: http://genesis-reconcile.korenet.svc.cluster.local:80/api/genesis/reconcile/webhook
   targetScopeType: BANK
   mode: DRY_RUN
   bankApiCalled: false
