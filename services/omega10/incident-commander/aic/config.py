@@ -78,12 +78,16 @@ class Settings:
         default_factory=lambda: (os.getenv("KORENET_JWT_PUBLIC_KEY") or "").strip()
         or None
     )
-    auth_enforce: bool = field(default_factory=lambda: _get_bool("AIC_AUTH_ENFORCE", False))
+    auth_enforce: bool = field(
+        default_factory=lambda: _get_bool("AIC_AUTH_ENFORCE", False)
+    )
     auth_audience: str = field(
         default_factory=lambda: os.getenv("AIC_AUTH_AUDIENCE", "korenet-fleet")
     )
     auth_issuer: str = field(
-        default_factory=lambda: os.getenv("AIC_AUTH_ISSUER", "https://auth.korenet.cloud")
+        default_factory=lambda: os.getenv(
+            "AIC_AUTH_ISSUER", "https://auth.korenet.cloud"
+        )
     )
 
     # ---- LICK signing ----------------------------------------------------
@@ -110,7 +114,9 @@ class Settings:
 
     # ---- Persistence (SQL Server) ----------------------------------------
     sql_connection_string: Optional[str] = field(
-        default_factory=lambda: (os.getenv("KORENET_SQL_CONNECTION_STRING") or "").strip()
+        default_factory=lambda: (
+            os.getenv("KORENET_SQL_CONNECTION_STRING") or ""
+        ).strip()
         or None
     )
     sql_min_pool: int = field(default_factory=lambda: _get_int("AIC_SQL_MIN_POOL", 1))

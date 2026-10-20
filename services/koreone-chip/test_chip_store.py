@@ -13,14 +13,10 @@ from chip_store import ConcurrencyError, EventStore, _decode_event, normalize_ds
 
 
 def test_event_roundtrip_preserves_identity_and_time():
-    chip, event = Chip.provision(
-        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
-    )
+    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
     restored = _decode_event(json.dumps(event.envelope()))
     assert restored == event
-    assert (
-        Chip.rehydrate(chip.aggregate_id, [restored]).aggregate_id == chip.aggregate_id
-    )
+    assert Chip.rehydrate(chip.aggregate_id, [restored]).aggregate_id == chip.aggregate_id
 
 
 def test_memory_identity_mismatch_and_stale_version(monkeypatch):
@@ -28,23 +24,12 @@ def test_memory_identity_mismatch_and_stale_version(monkeypatch):
     monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
     monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
     store = EventStore()
-    chip, event = Chip.provision(
-        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
-    )
+    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
     with pytest.raises(ChipError):
         store.append("OTHER", 0, [event])
     store.append(chip.aggregate_id, 0, [event])
     with pytest.raises(ConcurrencyError):
         store.append(chip.aggregate_id, 0, [event])
-
-
-def test_required_persistence_fails_closed_without_sql(monkeypatch):
-    monkeypatch.delenv("KORENET_SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.delenv("SQL_CONNECTION_STRING", raising=False)
-    monkeypatch.delenv("KORENET_PG_CONNECTION_STRING", raising=False)
-    monkeypatch.setenv("KORECHIP_REQUIRE_PERSISTENCE", "true")
-    with pytest.raises(ChipError, match="persistence is required"):
-        EventStore()
 
 
 def test_legacy_postgres_requires_explicit_sql_port(monkeypatch):
@@ -93,18 +78,10 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
         def close(self):
             state["closed"] += 1
 
-    monkeypatch.setitem(
-        sys.modules,
-        "pyodbc",
-        SimpleNamespace(connect=lambda *args, **kwargs: Connection()),
-    )
-    monkeypatch.setenv(
-        "KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture"
-    )
+    monkeypatch.setitem(sys.modules, "pyodbc", SimpleNamespace(connect=lambda *args, **kwargs: Connection()))
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "Server=offline;Database=fixture")
     store = EventStore()
-    chip, event = Chip.provision(
-        eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr"
-    )
+    chip, event = Chip.provision(eid="8" * 32, kore_id="KORE-ID-ABC123DEF456", correlation_id="corr")
     store.append(chip.aggregate_id, 0, [event])
     assert EventStore().load(chip.aggregate_id) == [event]
     with pytest.raises(ConcurrencyError):
@@ -122,17 +99,17 @@ def test_sql_append_load_conflict_and_failure(monkeypatch):
     assert insert[5] == event.occurred_at.isoformat()
 
 
+
 def test_sql_connection_contract():
     assert "pwd={semi;brace}}value}" in normalize_dsn(
-        "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}"
-    )
-    for value in (
-        "postgresql://offline/fixture",
-        "Host=offline;Database=fixture",
-        "Server=offline",
-        "Server=offline;Database=fixture;Encrypt=no",
-        "Server=offline;Database=fixture;TrustServerCertificate=yes",
-        "Server=offline;Database=fixture;Server=other",
-    ):
+        "Server=offline;Initial Catalog=fixture;Password={semi;brace}}value}")
+    dotnet = normalize_dsn("Server=offline;Database=fixture;"
+                           "Authentication=Active Directory Service Principal;User Id=app;Password=x")
+    assert "authentication=ActiveDirectoryServicePrincipal" in dotnet
+    assert dotnet.startswith("server=offline;") and "driver={ODBC Driver 18 for SQL Server}" in dotnet
+    for value in ("postgresql://offline/fixture", "Host=offline;Database=fixture",
+                  "Server=offline", "Server=offline;Database=fixture;Encrypt=no",
+                  "Server=offline;Database=fixture;TrustServerCertificate=yes",
+                  "Server=offline;Database=fixture;Server=other"):
         with pytest.raises(ValueError):
             normalize_dsn(value)

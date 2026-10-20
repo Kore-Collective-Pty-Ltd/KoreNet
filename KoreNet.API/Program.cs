@@ -3984,6 +3984,13 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
+// Probe-compatibility alias: deployments and charts have used both /health and
+// /healthz for startup/readiness; map the alias so a probe convention change
+// cannot black-hole a healthy pod again (startup probe 404 churn, Oct 2026).
+app.MapHealthChecks("/healthz", new HealthCheckOptions
+{
+    Predicate = _ => false
+}).AllowAnonymous();
 
 // Zero-trust nginx auth_request gate.
 // ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).
