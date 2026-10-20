@@ -47,10 +47,11 @@ entitlements:
     amount: "1000000000"
     currency: ZAR
     source: CSRB
-    status: PAIRED-VAULT-CREDITED — vault-ledger credit posted 2026-10-19 (IN_VAULT_ONLY, is_spendable=0); bank-side settlement + spendability remain gated
+    status: DISBURSED — settled to receiving vault 2026-10-20 (SETTLED, is_spendable=1); disbursement is terminal in-vault, no bank-rail leg dispatched
     vaultCredit:
       correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
       uetr: e5c56200-4514-5e3e-bb91-8993e1263d80
+      settlementBatch: csrb-settle-20261020
     distinctFrom: ALLOC-114 ("Steve", ZAR 1,000,000,000, PAIRED-FUNDED at Investec) — owner directed a NEW allocation; ALLOC-114 identity unresolved and left untouched
 
 guardrails:
