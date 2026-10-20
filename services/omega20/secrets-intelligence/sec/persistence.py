@@ -16,9 +16,9 @@ from .models import SecretsReport
 
 _LOG = logging.getLogger("omega20.sec.persistence")
 
-_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[secrets_sec_report];'
+_SCHEMA_DDL = "SELECT TOP (0) * FROM dbo.[secrets_sec_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.secrets_sec_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.secrets_sec_report (report_id, correlation_id, generated_at, item_count, healthy_count, expiring_count, expired_count, rotation_stale_count, exposed_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, CAST(@p12 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.secrets_sec_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.secrets_sec_report (report_id, correlation_id, generated_at, item_count, healthy_count, expiring_count, expired_count, rotation_stale_count, exposed_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, @p11, CAST(@p12 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:

@@ -422,9 +422,7 @@ def test_jwt_hs256_expired_rejected() -> None:
     verifier = JwtVerifier(_svc_settings())
     now = int(time.time())
     with pytest.raises(SecurityError) as excinfo:
-        verifier.verify(
-            _service_token("svc-secret", iat=now - 600, exp=now - 300)
-        )
+        verifier.verify(_service_token("svc-secret", iat=now - 600, exp=now - 300))
     assert excinfo.value.code == "JWT_INVALID"
     assert excinfo.value.http_status == 401
 

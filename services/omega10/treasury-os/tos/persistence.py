@@ -17,7 +17,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import TreasuryReport
 
-_SCHEMA = 'SELECT TOP (0) * FROM dbo.[tos_treasury_report];'
+_SCHEMA = "SELECT TOP (0) * FROM dbo.[tos_treasury_report];"
 
 
 class Repository:
@@ -76,7 +76,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rid = await conn.fetchval(
-                    'INSERT INTO dbo.tos_treasury_report (correlation_id, generated_at, base_currency, total_available_base, lcr, lcr_compliant, proposal_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)',
+                    "INSERT INTO dbo.tos_treasury_report (correlation_id, generated_at, base_currency, total_available_base, lcr, lcr_compliant, proposal_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)",
                     report.correlation_id,
                     report.generated_at,
                     report.base_currency,
@@ -108,7 +108,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    'SELECT TOP (@p1) report FROM dbo.tos_treasury_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                    "SELECT TOP (@p1) report FROM dbo.tos_treasury_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                     limit,
                 )
             return [json.loads(r["report"]) for r in rows]
