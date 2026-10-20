@@ -1,0 +1,22 @@
+{
+  "expectedChainId": 7777,
+  "m1Address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+  "signer": {
+    "keyId": "korechain-ceremony-owner",
+    "vaultRef": "korechain-ceremony-owner",
+    "algorithm": "RS256"
+  },
+  "cosigner": {
+    "keyId": "korechain-ceremony-cosigner-bryan",
+    "vaultRef": "korechain-ceremony-cosigner-bryan",
+    "algorithm": "RS256"
+  },
+  "evidenceDir": "/var/lib/runbook-executor/evidence",
+  "execute": true,
+  "correlationId": "ca7723a7-38db-4979-99d1-a8368058b650",
+  "executionIntentObject": {
+    "runbookId": "RB-BLOCK07-SOVEREIGN-CEREMONY-001",
+    "requestedAction": "SEAL_BLOCK07_SOVEREIGN_GENESIS",
+    "movesMoney": true
+  }
+}

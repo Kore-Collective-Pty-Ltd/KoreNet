@@ -1,0 +1,15 @@
+{
+  "apiVersion": "v1",
+  "kind": "ConfigMap",
+  "metadata": {
+    "name": "korechain-genesis",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/name": "korechain-validator",
+      "korenet.cloud/genesis-reset": "block07-canonical"
+    }
+  },
+  "data": {
+    "genesis.json": "{\n  \"config\": {\n    \"chainId\": 7777,\n    \"homesteadBlock\": 0,\n    \"eip150Block\": 0,\n    \"eip155Block\": 0,\n    \"eip158Block\": 0,\n    \"byzantiumBlock\": 0,\n    \"constantinoplefixBlock\": 0,\n    \"istanbulBlock\": 0,\n    \"berlinBlock\": 0,\n    \"londonBlock\": 0,\n    \"zeroBaseFee\": true,\n    \"clique\": {\n      \"blockperiodseconds\": 5,\n      \"epochlength\": 30000,\n      \"createemptyblocks\": false\n    }\n  },\n  \"nonce\": \"0x0\",\n  \"timestamp\": \"0x6ad60e18\",\n  \"extraData\": \"0x0000000000000000000000000000000000000000000000000000000000000000fe0df97e10f04cb100065334cd2117f01baf6f90ae8c8b9010f9937f1eecf0270453092b7d4c76b08e0f8bcef57b4890b3d0d454c5c25365dbe0d68b0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000\",\n  \"gasLimit\": \"0x1fffffffffffff\",\n  \"difficulty\": \"0x1\",\n  \"mixHash\": \"0x0000000000000000000000000000000000000000000000000000000000000000\",\n  \"coinbase\": \"0x0000000000000000000000000000000000000000\",\n  \"alloc\": {\n    \"0xfe0df97e10f04cb100065334cd2117f01baf6f90\": {\n      \"balance\": \"0xd3c21bcecceda1000000\"\n    },\n    \"0xae8c8b9010f9937f1eecf0270453092b7d4c76b0\": {\n      \"balance\": \"0xd3c21bcecceda1000000\"\n    },\n    \"0x8e0f8bcef57b4890b3d0d454c5c25365dbe0d68b\": {\n      \"balance\": \"0xd3c21bcecceda1000000\"\n    },\n    \"0xb3a2783fc828eedd59dd5d547ab97019c4deeb2b\": {\n      \"balance\": \"0xd3c21bcecceda1000000\"\n    },\n    \"0x703f3be1a79cd275fea740b134ce0f57f05329f5\": {\n      \"balance\": \"0xd3c21bcecceda1000000\"\n    }\n  }\n}\n"
+  }
+}

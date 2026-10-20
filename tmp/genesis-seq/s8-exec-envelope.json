@@ -1,0 +1,64 @@
+{
+  "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+  "parameters": {
+    "registrations": [
+      {
+        "table": "instrument_registry",
+        "schema": "fabric",
+        "match": {
+          "smart_contract_address": "0x4E46a1Fc8f86e6eD9AeD7049db4e4E9e636F74Eb"
+        },
+        "set": {
+          "smart_contract_address": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+        },
+        "expectedRows": 1
+      },
+      {
+        "table": "instrument_registry",
+        "schema": "fabric",
+        "match": {
+          "smart_contract_address": "0x589CD15CE41Cf2d91517317Ce37Ca1F7dD2A087b"
+        },
+        "set": {
+          "smart_contract_address": "0x0ABFa6Cc23f0A2151531Ec67aF94cf36E648E38F"
+        },
+        "expectedRows": 1
+      },
+      {
+        "table": "instrument_registry",
+        "schema": "fabric",
+        "match": {
+          "smart_contract_address": "0x7a1FEB0F2CD070521FAe48f0D09e0c1037a74b39"
+        },
+        "set": {
+          "smart_contract_address": "0x6DC817b0B5Cd9b1Df83b767ECF8F106B193727EA"
+        },
+        "expectedRows": 1
+      }
+    ],
+    "evidenceDir": "/var/lib/runbook-executor/evidence",
+    "execute": true,
+    "executionIntentObject": {
+      "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+      "requestedAction": "REPOINT_CONTRACT_REGISTRY",
+      "verificationOnly": false
+    }
+  },
+  "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-KORECHAIN-CONTRACT-REGISTRY-001",
+  "correlationId": "bac85d5e-b03e-4ba1-9016-e4b85c9b3c4c",
+  "severity": "CRITICAL",
+  "approvalEnvelope": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "bryan-maiden",
+    "authorityRole": "sovereign-signer",
+    "sourceChannel": "sovereign-quorum-approvals",
+    "runbookId": "RB-KORECHAIN-CONTRACT-REGISTRY-001",
+    "correlationId": "bac85d5e-b03e-4ba1-9016-e4b85c9b3c4c",
+    "parametersSha256": "d01899545d2662194302d4029ff2d7b81babdabcdad1fab611ec918730ea88e2",
+    "nonce": "TYStEOSY7JCqB3ZJd_EvIzfYncgXRbXbccAhvF1sbLk",
+    "issuedAt": "2026-10-19T18:36:55Z",
+    "expiresAt": "2026-10-19T18:40:55Z",
+    "signature": "LQ1eu4X9HPOGoGceA98zJpbKOch3Tyq5HKfftI8Z2/MnD6FoUCR5Y2o4H1GWLx/ckdDHn/bnNGFVtJrzGK4Y516pRN79qSZS698X5z7RxUt/Vt17B2N+q5ps9DybH83969Bl4TxRuE9HZAmThVUvUa1Bn3w/z7XszXz1x+a/6hT30icTQN9OrWpVqHOOcR083kOiJt6Nu690KE68urCMQfB4p48VQgOkwMLA6+5TYOrYC39x6Z/2E8vOOLvkbVaUcbYYEE0BUj0VIU4jOn2nQWJW4CLPX7Lv6NSWOxRRGN+rzQoMYdeLqBmCciOLvE1gxwQpD0KaYn+IBIhAH/XFflDsUEJEpyEv3v4haybD9ye87O7wM8tsHQxQW4KaaejLZyfuggu2NJCaSVPxGsSTbtaz4lUci8Hb2ikl2Qi6+E10LaWbmNd/AYnS2pN7RuDWBcoJCZGtjPylMyCMgLQ+kF9+uCJSB5W+dd0YjMhMYVNa4UhSdgdpmGxWQafSkPlP"
+  }
+}

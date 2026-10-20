@@ -1,0 +1,48 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-runbook-executor
+  namespace: korenet-copilot
+spec:
+  template:
+    spec:
+      containers:
+        - name: mcp-runbook-executor
+          env:
+            - name: RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE
+              value: "false"
+            - name: TRUELAYER_API_BASE_URL
+              value: "https://api.truelayer.com"
+            - name: TRUELAYER_AUTH_BASE_URL
+              value: "https://auth.truelayer.com"
+            - name: TRUELAYER_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-truelayer-payment-initiate
+                  key: TRUELAYER_CLIENT_ID
+            - name: TRUELAYER_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-truelayer-payment-initiate
+                  key: TRUELAYER_CLIENT_SECRET
+            - name: TRUELAYER_SIGNING_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-truelayer-payment-initiate
+                  key: TRUELAYER_SIGNING_KEY_ID
+            - name: TRUELAYER_SIGNING_PRIVATE_KEY_PEM
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-truelayer-payment-initiate
+                  key: TRUELAYER_SIGNING_PRIVATE_KEY_PEM
+          volumeMounts:
+            - name: truelayer-payment-initiate-kv
+              mountPath: /mnt/truelayer-payment-initiate
+              readOnly: true
+      volumes:
+        - name: truelayer-payment-initiate-kv
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: runbook-executor-truelayer-payment-initiate

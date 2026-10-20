@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-06-25T22:02:44.605679+00:00",
   "source": "SOVEREIGN-BWM-FNB-VISIBILITY-PROMOTION-20260625",
-  "count": 371,
+  "count": 372,
   "payrollEmployeeCount": 232,
   "settlements": [
     {
@@ -16765,6 +16765,24 @@
         "phases": 6,
         "status": "COMPLETE"
       }
+    },
+    {
+      "reference": "CSRB-ALLOC-208",
+      "koreId": "CSRB-ALLOC-208-EMP-726869",
+      "amount": 1000000000.0,
+      "currency": "ZAR",
+      "beneficiary": "Steve Crawford",
+      "customerId": "EMP-726869",
+      "customerEmail": "steve.crawford@korenet.cloud",
+      "bank": "Investec Bank Limited (CSRB-ZAR-ALLOC-208)",
+      "status": "IN_VAULT_ONLY",
+      "portalVisibility": "FULLY_VISIBLE",
+      "customerVisible": true,
+      "visibilityState": "VAULT_CREDITED",
+      "spendableAmount": 0.0,
+      "source": "CSRB allocation register v1.23 + csrb-currency-vault-pairing.v1.yaml",
+      "notes": "Vault-ledger credit posted 2026-10-19 via RB-CSRB-DISBURSEMENT-001 (correlation CSRB-DISBURSE-ALLOC208-20261019). Not spendable - bank-side settlement + owner gate pending.",
+      "uetr": "e5c56200-4514-5e3e-bb91-8993e1263d80"
     }
   ]
 }

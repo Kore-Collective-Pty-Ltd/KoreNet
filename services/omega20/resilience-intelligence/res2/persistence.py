@@ -16,9 +16,9 @@ from .models import ResilienceReport
 
 _LOG = logging.getLogger("omega20.res2.persistence")
 
-_SCHEMA_DDL = 'SELECT TOP (0) * FROM dbo.[resilience_res2_report];'
+_SCHEMA_DDL = "SELECT TOP (0) * FROM dbo.[resilience_res2_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.resilience_res2_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.resilience_res2_report (report_id, correlation_id, generated_at, node_count, healthy_count, drill_stale_count, high_blast_radius_count, spof_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, CAST(@p11 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.resilience_res2_report WITH (UPDLOCK, HOLDLOCK) WHERE [report_id] = @p1)\nINSERT INTO dbo.resilience_res2_report (report_id, correlation_id, generated_at, node_count, healthy_count, drill_stale_count, high_blast_radius_count, spof_count, worst_severity, lick_key_id, report_json) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10, CAST(@p11 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
