@@ -1,12 +1,12 @@
 # Verify.Service
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00519 |
+| Module ID | KORE-MOD-00523 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
@@ -26,5 +26,5 @@ Implementation lives at `Verify.Service`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00519` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00523` for the full
 evidence map backing every truth state above.

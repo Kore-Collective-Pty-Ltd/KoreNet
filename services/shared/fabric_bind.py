@@ -8,7 +8,7 @@ The fabric-proxy exposes its tools over the MCP **Streamable HTTP** transport at
 ``FABRIC_PROXY_URL`` (the in-cluster gate
 ``http://mcp-fabric-proxy.korenet-copilot.svc.cluster.local:8080/mcp``):
 ``fabric.execute``, ``fabric.confirmRoute``, ``fabric.query``,
-``fabric.postgresExecute``. Every ``fabric.execute`` is PNR-preflight gated at
+``fabric.sqlExecute``. Every ``fabric.execute`` is PNR-preflight gated at
 the proxy, so writes remain fail-closed under the sovereign go-live gate.
 
 This client is stdlib-only (urllib). It performs the MCP session handshake

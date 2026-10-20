@@ -1,3 +1,4 @@
+# RETIRED (PostgreSQL retirement): completed PG->Azure SQL cutover tooling. KoreNetProd is authoritative; provenance only - do not run.
 #!/bin/bash
 # KoreNet PostgreSQL Migration Script
 # Migrates Fabric.Data from Kubernetes PostgreSQL to Azure PostgreSQL Flexible Server

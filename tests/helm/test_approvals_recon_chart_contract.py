@@ -42,6 +42,6 @@ def test_teams_approvals_uses_dedicated_digest_and_fail_closed_dependencies() ->
     assert values["secretProvider"]["enabled"] is True
     assert "ApprovalsConsumer__RequireLickSignature" in str(values["env"])
     assert "mountPath: /mnt/secrets-store" in deployment
-    assert "POSTGRES_CONNECTION_STRING" in secret_provider
+    assert "KORENET_SQL_CONNECTION_STRING" in secret_provider
     assert "APPROVALS_SERVICEBUS_CONNECTION_STRING" in secret_provider
     assert "KORE_LICK_HMAC_KEY" in secret_provider

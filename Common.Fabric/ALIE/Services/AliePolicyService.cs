@@ -24,7 +24,7 @@ public sealed class AliePolicyService : IAliePolicyService
 
     private readonly IAlieAuditService _audit;
     private readonly IAlieEventService _events;
-    private readonly PostgresJsonStateStore? _stateStore;
+    private readonly SqlJsonStateStore? _stateStore;
     private readonly ConcurrentDictionary<string, Policy> _policies = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _byIdempotencyKey = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -34,7 +34,7 @@ public sealed class AliePolicyService : IAliePolicyService
     {
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _events = events ?? throw new ArgumentNullException(nameof(events));
-        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+        _stateStore = SqlJsonStateStore.TryCreate(configuration);
     }
 
     public async Task<Policy> CreatePolicyAsync(CreatePolicyRequest request, CancellationToken ct = default)

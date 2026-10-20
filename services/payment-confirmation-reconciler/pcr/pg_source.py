@@ -1,4 +1,4 @@
-"""Read-only PostgreSQL source for pending payments and bank-confirmation evidence.
+"""Read-only SQL Server source; module and source labels retain compatibility.
 
 This is the production data path for the reconciler. It reads the authoritative
 KoreNet settlement tables directly (READ-ONLY) and applies an *honest* definition
@@ -8,15 +8,15 @@ real ``bank_swift``. Synthetic rows whose ``settlement_reference`` merely echoes
 the UETR — and which have no bank SWIFT — are treated as UNCONFIRMED, never as a
 real confirmation. Nothing is ever written; nothing is fabricated.
 
-Auth: the connection string is sourced from Key Vault (``POSTGRES_CONNECTION_STRING``
-/ ``KORENET_PG_CONNECTION_STRING``) — never hardcoded. Every statement runs inside a
-``READ ONLY`` transaction with a statement timeout (defence in depth against a
-mis-supplied writable string).
+Auth: SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING must contain an ODBC
+connection string for a SELECT-only database principal. ApplicationIntent=ReadOnly
+is a routing hint, not authorization; SQL Server grants enforce the read boundary.
 """
 
 from __future__ import annotations
 
 import logging
+import re
 from typing import Any, Dict, List, Optional
 
 from .config import Settings
@@ -35,14 +35,15 @@ _HARD_ROW_CAP = 500
 # just the UETR echoed back, AND a real bank SWIFT/BIC. This is the fail-closed
 # gate that separates a true confirmation from a placeholder row.
 _EVIDENCE_SQL = """
-SELECT uetr, settlement_reference, bank_swift, settlement_status, status
-FROM settlement_transactions
-WHERE uetr = %(uetr)s
+SELECT TOP (1) uetr, settlement_reference, bank_swift, settlement_status, status
+FROM dbo.settlement_transactions
+WHERE uetr = ?
   AND settlement_reference IS NOT NULL
+    AND LTRIM(RTRIM(settlement_reference)) <> ''
   AND settlement_reference <> uetr
   AND bank_swift IS NOT NULL
-ORDER BY settled_at DESC NULLS LAST
-LIMIT 1
+    AND LTRIM(RTRIM(bank_swift)) <> ''
+ORDER BY settled_at DESC
 """
 
 # Dispatched payments that do NOT yet carry a genuine bank confirmation — the
@@ -50,19 +51,21 @@ LIMIT 1
 # and annotated with age (minutes) so the engine can distinguish PENDING (still
 # within the ACK window) from UNCONFIRMED (likely dropped).
 _PENDING_SQL = """
-SELECT uetr, status, settlement_status, settlement_reference, bank_swift,
-       amount, currency, bank_swift AS beneficiary_bic, created_at,
-       floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
-FROM settlement_transactions
+SELECT TOP (?) uetr, status, settlement_status, settlement_reference, bank_swift,
+    amount, currency, bank_swift AS beneficiary_bic,
+    CONVERT(nvarchar(48), created_at, 127) AS created_at,
+    FLOOR(DATEDIFF_BIG(SECOND, created_at, SYSUTCDATETIME()) / 60.0) AS age_minutes
+FROM dbo.settlement_transactions
 WHERE uetr IS NOT NULL
   AND NOT (
         settlement_reference IS NOT NULL
+        AND LTRIM(RTRIM(settlement_reference)) <> ''
     AND settlement_reference <> uetr
     AND bank_swift IS NOT NULL
+        AND LTRIM(RTRIM(bank_swift)) <> ''
   )
-  AND created_at > now() - (%(window_minutes)s * interval '1 minute')
+    AND created_at > DATEADD(MINUTE, -?, SYSUTCDATETIME())
 ORDER BY created_at DESC
-LIMIT %(limit)s
 """
 
 # Historical, bank-filtered union. ``public.settlement_transactions`` remains the
@@ -74,119 +77,111 @@ WITH candidates AS (
         SELECT uetr, payment_id AS source_id, amount, currency,
                      upper(bank_swift) AS beneficiary_bic, created_at,
                      settlement_reference, 'pg.settlement_transactions' AS source, 1 AS priority
-        FROM public.settlement_transactions
+        FROM dbo.settlement_transactions
         WHERE uetr IS NOT NULL
-            AND upper(bank_swift) = ANY(%(bank_bics)s)
+            AND upper(bank_swift) IN (SELECT value FROM OPENJSON(?))
         UNION ALL
         SELECT uetr, kore_id AS source_id, amount, currency,
                      upper(creditor_swift_bic) AS beneficiary_bic, created_at,
                      settlement_reference, 'pg.payments_sa.transactions' AS source, 2 AS priority
         FROM payments_sa.transactions
         WHERE uetr IS NOT NULL
-            AND upper(creditor_swift_bic) = ANY(%(bank_bics)s)
+            AND upper(creditor_swift_bic) IN (SELECT value FROM OPENJSON(?))
 ), ranked AS (
         SELECT *, row_number() OVER (PARTITION BY uetr ORDER BY priority, created_at) AS rn
         FROM candidates
 )
-SELECT uetr, source_id, amount, currency, beneficiary_bic, created_at, source,
-             floor(EXTRACT(EPOCH FROM (now() - created_at)) / 60)::bigint AS age_minutes
+SELECT TOP (?) uetr, source_id, amount, currency, beneficiary_bic,
+             CONVERT(nvarchar(48), created_at, 127) AS created_at, source,
+             FLOOR(DATEDIFF_BIG(SECOND, created_at, SYSUTCDATETIME()) / 60.0) AS age_minutes
 FROM ranked
 WHERE rn = 1
-    AND (settlement_reference IS NULL OR btrim(settlement_reference) = '' OR settlement_reference = uetr)
+    AND (settlement_reference IS NULL OR LTRIM(RTRIM(settlement_reference)) = '' OR settlement_reference = uetr)
 ORDER BY created_at
-LIMIT %(limit)s
 """
 
 
 def _pg_query_sync(
     conn_string: str, sql: str, params: Dict[str, Any], timeout_ms: int
 ) -> List[Dict[str, Any]]:
-    """Run one bounded, READ-ONLY query and return rows as dicts.
+    """Execute only one of the static SELECT contracts; always rollback and close."""
+    import json
 
-    Isolated at module scope so tests can monkeypatch it without a live database.
-    """
-    import psycopg
-    from psycopg.rows import dict_row
+    import pyodbc
 
-    connect_timeout = max(1, timeout_ms // 1000)
-    kwargs = _normalize_conn(conn_string)
-    kwargs["connect_timeout"] = connect_timeout
-    with psycopg.connect(autocommit=False, **kwargs) as conn:
-        conn.read_only = True
-        with conn.cursor(row_factory=dict_row) as cur:
-            cur.execute(f"SET LOCAL statement_timeout = {int(timeout_ms)}")
-            cur.execute(sql, params)
-            rows = cur.fetchall()
-        conn.rollback()
-        return [dict(r) for r in rows]
+    if sql == _PENDING_SQL:
+        values = (params["limit"], params["window_minutes"])
+    elif sql == _EVIDENCE_SQL:
+        values = (params["uetr"],)
+    elif sql == _HISTORICAL_UNCONFIRMED_SQL:
+        bics = json.dumps(params["bank_bics"])
+        values = (bics, bics, params["limit"])
+    else:
+        raise ValueError("Only registered read-only source queries are permitted")
+    conn = pyodbc.connect(
+        _normalize_conn(conn_string),
+        autocommit=False,
+        timeout=max(1, (timeout_ms + 999) // 1000),
+    )
+    try:
+        conn.timeout = max(1, (timeout_ms + 999) // 1000)
+        cur = conn.cursor()
+        try:
+            cur.execute(sql, values)
+            columns = [column[0] for column in cur.description]
+            return [dict(zip(columns, row)) for row in cur.fetchall()]
+        finally:
+            cur.close()
+    finally:
+        try:
+            conn.rollback()
+        finally:
+            conn.close()
 
 
-# .NET/Npgsql key -> psycopg (libpq) keyword.
-_DOTNET_KEYMAP = {
-    "host": "host",
-    "server": "host",
-    "port": "port",
-    "database": "dbname",
-    "username": "user",
-    "user id": "user",
-    "userid": "user",
-    "uid": "user",
-    "password": "password",
-    "pwd": "password",
-}
-
-
-def _normalize_conn(conn_string: str) -> Dict[str, Any]:
-    """Return psycopg connect() kwargs for either a libpq URI/keyword string or a
-    .NET/Npgsql ``Host=...;Database=...;`` string.
-
-    A URI (``postgresql://``) or libpq keyword string is passed through as
-    ``conninfo``. A .NET-style string (which psycopg rejects with
-    ``invalid connection option "Host"``) is parsed into explicit kwargs and its
-    ``Ssl Mode`` mapped to libpq ``sslmode``.
-    """
+def _normalize_conn(conn_string: str) -> str:
+    """Require ODBC syntax; never reinterpret a PostgreSQL DSN as SQL Server."""
     cs = (conn_string or "").strip()
-    if "://" in cs or ("=" not in cs.split(";", 1)[0]):
-        return {"conninfo": cs}
-    # Heuristic: .NET style if it contains a "Host=" / "Server=" / "Database=" token.
-    lowered = cs.lower()
-    if not any(k in lowered for k in ("host=", "server=", "database=")):
-        return {"conninfo": cs}
-    out: Dict[str, Any] = {}
-    sslmode: Optional[str] = None
-    for part in cs.split(";"):
-        if "=" not in part:
-            continue
-        raw_key, _, raw_val = part.partition("=")
-        key = raw_key.strip().lower()
-        val = raw_val.strip()
-        if not val:
-            continue
-        if key in _DOTNET_KEYMAP:
-            out[_DOTNET_KEYMAP[key]] = val
-        elif key in ("ssl mode", "sslmode"):
-            sslmode = {
-                "require": "require",
-                "prefer": "prefer",
-                "disable": "disable",
-                "allow": "allow",
-                "verifyca": "verify-ca",
-                "verify-ca": "verify-ca",
-                "verifyfull": "verify-full",
-                "verify-full": "verify-full",
-            }.get(val.lower().replace(" ", ""), "require")
-    # Azure Database for PostgreSQL requires TLS; default to require when unset.
-    out["sslmode"] = sslmode or "require"
-    return {"conninfo": psycopg_make_conninfo(out)}
-
-
-def psycopg_make_conninfo(kwargs: Dict[str, Any]) -> str:
-    """Build a libpq keyword/value conninfo string from kwargs (quote-safe)."""
-    parts: List[str] = []
-    for k, v in kwargs.items():
-        s = str(v).replace("\\", "\\\\").replace("'", "\\'")
-        parts.append(f"{k}='{s}'" if (" " in s or "'" in s) else f"{k}={s}")
-    return " ".join(parts)
+    if not cs or cs.lower().startswith(("postgres://", "postgresql://")):
+        raise ValueError("A SQL Server ODBC connection string is required")
+    aliases = {
+        "data source": "server",
+        "initial catalog": "database",
+        "user id": "uid",
+        "username": "uid",
+        "password": "pwd",
+    }
+    options = {}
+    pattern = re.compile(r"\s*([^;=]+?)\s*=\s*(\{(?:[^}]|}})*\}|[^;{}]*)(?:;|$)")
+    position = 0
+    while position < len(cs):
+        match = pattern.match(cs, position)
+        if match is None:
+            raise ValueError("Malformed SQL Server connection string")
+        key = aliases.get(match[1].lower(), match[1].lower())
+        if key in options or key in {"host", "port", "dbname", "sslmode", "ssl mode"}:
+            raise ValueError("Duplicate or PostgreSQL connection option")
+        options[key] = match[2].strip()
+        position = match.end()
+    for key, allowed, default in (
+        (
+            "driver",
+            {"odbc driver 18 for sql server"},
+            "{ODBC Driver 18 for SQL Server}",
+        ),
+        ("encrypt", {"yes", "true", "mandatory", "strict"}, "yes"),
+        ("trustservercertificate", {"no", "false"}, "no"),
+        ("applicationintent", {"readonly"}, "ReadOnly"),
+    ):
+        value = options.get(key, default)
+        if value.strip("{}").lower() not in allowed:
+            raise ValueError("Unsafe SQL Server connection option")
+        options[key] = {"true": "yes", "false": "no"}.get(
+            value.strip("{}").lower(), value
+        )
+    if not options.get("server") or not options.get("database"):
+        raise ValueError("Explicit SQL Server and database are required")
+    return ";".join(f"{key}={value}" for key, value in options.items()) + ";"
 
 
 class PgSources:
@@ -228,8 +223,8 @@ class PgSources:
         except Exception as exc:
             emit_error(
                 self._settings,
-                code="PENDING_POSTGRES_SOURCE_FAILED",
-                message=f"postgres pending scan failed (fail-closed): {exc}",
+                code="PENDING_SQL_SOURCE_FAILED",
+                message=f"SQL Server pending scan failed (fail-closed): {type(exc).__name__}",
                 correlation_id=correlation_id or "source-unscoped",
                 causation_id=causation_id,
                 category="settlement",
@@ -252,7 +247,7 @@ class PgSources:
                         r["created_at"].isoformat()
                         if r.get("created_at") is not None
                         and hasattr(r["created_at"], "isoformat")
-                        else None
+                        else r.get("created_at")
                     ),
                     age_minutes=(
                         int(r["age_minutes"])
@@ -290,8 +285,8 @@ class PgSources:
         except Exception as exc:
             emit_error(
                 self._settings,
-                code="HISTORICAL_POSTGRES_SOURCE_FAILED",
-                message=f"historical payment scan failed (fail-closed): {exc}",
+                code="HISTORICAL_SQL_SOURCE_FAILED",
+                message=f"historical payment scan failed (fail-closed): {type(exc).__name__}",
                 correlation_id=correlation_id or "source-unscoped",
                 causation_id=causation_id,
                 category="settlement",
@@ -308,7 +303,7 @@ class PgSources:
                     row["created_at"].isoformat()
                     if row.get("created_at") is not None
                     and hasattr(row["created_at"], "isoformat")
-                    else None
+                    else row.get("created_at")
                 ),
                 age_minutes=(
                     int(row["age_minutes"])
@@ -337,8 +332,8 @@ class PgSources:
         except Exception as exc:
             emit_error(
                 self._settings,
-                code="EVIDENCE_POSTGRES_SOURCE_FAILED",
-                message=f"postgres evidence lookup failed (fail-closed): {exc}",
+                code="EVIDENCE_SQL_SOURCE_FAILED",
+                message=f"SQL Server evidence lookup failed (fail-closed): {type(exc).__name__}",
                 correlation_id=correlation_id or "source-unscoped",
                 causation_id=causation_id,
                 category="settlement",
@@ -348,7 +343,8 @@ class PgSources:
             return None
         row = rows[0]
         ref = (row.get("settlement_reference") or "").strip()
-        if not ref:
+        bic = (row.get("bank_swift") or "").strip()
+        if not ref or ref == uetr or not bic or str(row.get("uetr")) != uetr:
             return None
         return ConfirmationEvidence(
             uetr=uetr,

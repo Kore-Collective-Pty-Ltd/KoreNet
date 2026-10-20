@@ -1,17 +1,17 @@
 # k8s-deploy
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T01:20:30.218124+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00610 |
+| Module ID | KORE-MOD-00614 |
 | Kind | module |
 | Category | infrastructure |
 | Family | unclassified |
 | Path | `k8s-deploy` |
-| Files / size | 18 / 273855 B |
+| Files / size | 18 / 273848 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | none detected |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `k8s-deploy`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00610` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00614` for the full
 evidence map backing every truth state above.

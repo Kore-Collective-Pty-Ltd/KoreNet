@@ -1,0 +1,36 @@
+# Static PV + PVC binding for the Japan bitcoin-node datadir copy.
+# Source: snapshot of primary bitcoin-data disk (pvc-5389efe6, eastus)
+# copied cross-region to japaneast, restored as disk btc-node-datadir-copy.
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: bitcoin-data-japan-copy
+spec:
+  capacity:
+    storage: 16Ti
+  accessModes:
+    - ReadWriteOnce
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: managed-csi
+  volumeMode: Filesystem
+  csi:
+    driver: disk.csi.azure.com
+    fsType: ext4
+    volumeHandle: /subscriptions/5ebb02ce-71f3-409b-91d3-e33bd7352b03/resourceGroups/MC_korenetprod_akskoreneet-japaneast_japaneast/providers/Microsoft.Compute/disks/btc-node-datadir-copy
+  claimRef:
+    namespace: korenet
+    name: bitcoin-data-bitcoin-node-0
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: bitcoin-data-bitcoin-node-0
+  namespace: korenet
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: managed-csi
+  volumeName: bitcoin-data-japan-copy
+  resources:
+    requests:
+      storage: 16Ti

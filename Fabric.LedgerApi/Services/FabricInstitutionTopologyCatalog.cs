@@ -67,7 +67,6 @@ public static class FabricInstitutionTopologyCatalog
         foreach (var seed in Seeds)
         {
             var entity = ToEntity(seed, now);
-            if (db.Database.IsSqlServer())
             {
                 await db.Database.ExecuteSqlInterpolatedAsync(
                     $"""
@@ -93,25 +92,6 @@ public static class FabricInstitutionTopologyCatalog
                         s.identity_status, s.topology_registration_status, s.external_trust_status,
                         s.credential_status, s.fabric_ledger_status, s.readiness_blocker,
                         s.transaction_execution_enabled, s.execution_mode, s.created_at, s.updated_at);
-                    """,
-                    ct);
-            }
-            else
-            {
-                await db.Database.ExecuteSqlInterpolatedAsync(
-                    $"""
-                    INSERT INTO fabric_institution_topologies (
-                        id, institution_key, display_name, bic, evidence_source, identity_status,
-                        topology_registration_status, external_trust_status, credential_status,
-                        fabric_ledger_status, readiness_blocker, transaction_execution_enabled,
-                        execution_mode, created_at, updated_at)
-                    VALUES (
-                        {entity.Id}, {entity.InstitutionKey}, {entity.DisplayName}, {entity.Bic},
-                        {entity.EvidenceSource}, {entity.IdentityStatus}, {entity.TopologyRegistrationStatus},
-                        {entity.ExternalTrustStatus}, {entity.CredentialStatus}, {entity.FabricLedgerStatus},
-                        {entity.ReadinessBlocker}, {entity.TransactionExecutionEnabled}, {entity.ExecutionMode},
-                        {entity.CreatedAt}, {entity.UpdatedAt})
-                    ON CONFLICT (institution_key) DO NOTHING;
                     """,
                     ct);
             }

@@ -12,7 +12,7 @@ public class DesignTimeMLGAnomalyHuntDbContextFactory : IDesignTimeDbContextFact
         var connectionString = Environment.GetEnvironmentVariable("MLG_ANOMALY_HUNT_DB_CONNECTION")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING") ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING (or POSTGRES_CONNECTION_STRING for the legacy pg arm) for EF migrations.");
+            ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING for EF migrations.");
         optionsBuilder.UseKoreDb(connectionString);
         return new MLGAnomalyHuntDbContext(optionsBuilder.Options);
     }

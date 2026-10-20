@@ -11,18 +11,14 @@ public class DesignTimeBlock07DbContextFactory : IDesignTimeDbContextFactory<Blo
     {
         var optionsBuilder = new DbContextOptionsBuilder<Block07DbContext>();
         var connectionString = Environment.GetEnvironmentVariable("BLOCK07_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set BLOCK07_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations; " +
+                "Set BLOCK07_DB_CONNECTION_STRING for EF migrations; " +
                 "under the sqlserver provider set KORENET_SQL_CONNECTION_STRING or KORENET_SQL_SERVER_CONNECTION_STRING.");
-        optionsBuilder.UseKoreDb(connectionString, npgsql: npgsqlOptions =>
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07");
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07");
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07");
         });
         return new Block07DbContext(optionsBuilder.Options);
     }

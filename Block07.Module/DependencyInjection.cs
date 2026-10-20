@@ -17,9 +17,8 @@ public static class DependencyInjection
             ?? Environment.GetEnvironmentVariable("BLOCK07_DB_CONNECTION_STRING")
             ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
         services.AddDbContextFactory<Block07DbContext>(options =>
-            options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07"), sqlserver: npgsqlOptions =>
-                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07")));
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07")));
 
         // IFabricClient (gRPC to Fabric.Data) — singleton so the singleton ledger service can
         // anchor extinguishment audit hashes through Fabric without crossing into other modules.
