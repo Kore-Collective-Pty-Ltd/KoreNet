@@ -1,0 +1,122 @@
+runbookId: RB-INFRA-AUDIT-BACKLOG-RECOVERY-001
+version: "0.1.0"
+status: PROPOSED
+title: Evidence-Preserving Infrastructure Audit Backlog Recovery
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INFRA-AUDIT-BACKLOG-RECOVERY-001"
+
+contract:
+  executable: false
+  dryRunByDefault: true
+  movesMoney: false
+  setsCustomerVisible: false
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  executionIntentRequired: true
+  killSwitchHonored: true
+  correlationIdRequired: true
+  causationIdRequired: true
+  tenantBoundaryRequired: true
+  lickSignedAuditRequired: true
+  directExecutionSupported: false
+
+fixedTarget:
+  subscriptionId: 5ebb02ce-71f3-409b-91d3-e33bd7352b03
+  resourceGroup: korenetprod
+  namespace: korenet-servicebus
+  topic: korenet-infrastructure-errors
+  eligibleSubscription: error-archiver
+  subQueue: active
+  unapprovedSubscriptionsRemainUntouched: true
+requiredParameters:
+  - expectedTopicResourceId
+  - expectedSubscriptionResourceId
+  - approvedArchiveResourceId
+  - approvedReceiptVerifierIdentity
+  - subscriptionOwnerApprovalReceiptSha256
+  - archiveContractSha256
+  - maxMessages
+  - maxRunSeconds
+  - sourceSha
+  - verificationReceiptSha256
+  - executionIntentObject
+optionalParameters: [execute]
+executionIntent:
+  runbookId: RB-INFRA-AUDIT-BACKLOG-RECOVERY-001
+  requestedAction: RECOVER_INFRA_AUDIT_ARCHIVER_BACKLOG
+  movesMoney: false
+  setsCustomerVisible: false
+
+preflight:
+  - requireExecutorValidatedApprovalAndPnrBeforeReceiveOrWrite
+  - bindApprovalToExactResourcesBoundsAndArchiveContract
+  - requireSubscriptionOwnerApprovalForArchiveAndSettlementSemantics
+  - requireWorkloadIdentityAndExplicitTenantMatchForAllResources
+  - requireArchiveAndIndependentVerifierAvailability
+  - requireApprovedImmutableRetentionAndEncryption
+  - requireWritableIndependentAuditSinkBeforeReceive
+  - requireFinitePositiveIntegerMessageAndDurationBounds
+  - refuseDeadLetterAndTransferQueues
+dryRun:
+  writesPermitted: false
+  receivesPermitted: false
+  acknowledgementsPermitted: false
+  inspect: resource-metadata-counts-and-approved-archive-contract-only
+  outputContainsSecrets: false
+  result: bounded-archiver-recovery-plan-not-topic-recovery-success
+
+archiveBeforeAck:
+  receiveMode: peek-lock
+  preserve: [bodyBytes, applicationProperties, brokerProperties, sourceIdentity]
+  sourceIdentity: [namespace, topic, subscription, sequenceNumber, enqueuedTimeUtc]
+  contentIntegrity: sha256-of-versioned-lossless-archive-envelope
+  archiveKey: deterministic-source-identity-and-content-digest
+  createMode: conditional-create-never-overwrite
+  existingArchive: verify-exact-content-and-retention-never-assume-success
+  durableReceipt: independently-verified-signed-resource-identity-and-content-digest
+  completeOnlyAfter: durable-archive-and-independent-receipt-verification
+  completionIsIrreversible: true
+  completionLimitedTo: approved-archiver-subscription
+  lockRenewal: bounded-by-approved-run-duration
+  lockLossOrAmbiguousCompletion: retain-archive-and-reconcile-before-retry
+  archiveOrVerificationFailure: abandon-valid-lock-and-stop
+  cancellationOrKillSwitch: stop-receive-abandon-valid-uncompleted-locks-and-retain-evidence
+  noRollbackClaimForCompletedMessages: true
+verification:
+  - everyCompletedMessageHasIndependentlyVerifiedDurableReceipt
+  - archivedButUncompletedMessagesRemainRecoverable
+  - noOtherSubscriptionWasReceivedFromOrAcknowledged
+  - freshTopicSizeAndEverySubscriptionCountRecorded
+  - noTopicRecoveryClaimUntilHeadroomAndApprovedPublicationProbeVerified
+  - remainingOwnerSpecificBacklogsReportedWithoutAutomaticAcknowledgement
+  - signedCompletionOrPartialProgressReceiptRetained
+scopeLimitations:
+  - archiverCompletionDoesNotReleaseCopiesHeldByOtherSubscriptions
+  - otherConsumersRequireTheirOwnOwnerApprovedProcessingAndReceiptContracts
+  - recoveryOfOneSubscriptionDoesNotEstablishTopicWideRecovery
+audit:
+  errorTopic: korenet-infrastructure-errors
+  bootstrapAuditTopic: quest-decision-log
+  bootstrapRequiresExplicitExecutorSupport: true
+  teamsAlertRequired: true
+  missingDurableAuditSink: refuse-receive-and-settlement
+prohibitions:
+  - no purge, receive-and-delete, subscription deletion or automatic dead-lettering
+  - no completion based only on messageId, filename or local checkpoint
+  - no TTL, retention, size, filter, auto-forward or subscription changes
+  - no acknowledgement of other consumer copies to create capacity
+  - no raw message, PII, bank codes, keys or credentials in logs or Teams
+  - no payment, settlement, ledger, wallet or bank mutation
+  - no PNR, kill-switch, approval or tenant-boundary bypass
+
+activationRequirements:
+  - approvedArchiveResourceRetentionAndVersionedLosslessReceiptContract
+  - independentlyReviewedSubscriptionOwnerAuthorization
+  - reviewedHandlerWithArchiveFailureLockLossDuplicateAndUnknownOutcomeTests
+  - separatelyApprovedExecutorRegistrationAndArtifactPublication
+  - freshBoundedSignedApprovalAndExactOperatorConfirmation
+deploymentStatus:
+  handlerImplemented: false
+  registered: false
+  handlerPublished: false
+  productionExecuted: false

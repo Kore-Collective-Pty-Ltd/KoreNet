@@ -169,7 +169,7 @@ export function buildSelfRolloutJob(input: SelfRolloutJobInput): Record<string, 
     spec: {
       backoffLimit: 0,
       activeDeadlineSeconds: 2000,
-      ttlSecondsAfterFinished: 600,
+      ttlSecondsAfterFinished: 86400,
       template: {
         metadata: {
           labels: {
@@ -242,4 +242,33 @@ export function selfRolloutJobName(job: Record<string, unknown>): string {
   const name = metadata?.['name'];
   if (typeof name !== 'string') throw new Error('Self-rollout Job has no name');
   return name;
+}
+
+export function selfRolloutHandoff(job: Record<string, unknown>, createdJson: string) {
+  const expected = job as { metadata: { name: string; namespace: string; annotations: Record<string, string> };
+    spec: { template: { spec: { containers: Array<{ name: string; image: string; env: Array<{ name: string; value: string }> }> } } } };
+  const created: unknown = JSON.parse(createdJson);
+  if (!created || typeof created !== 'object') throw new Error('Created rollout Job identity is unavailable');
+  const observed = created as { apiVersion?: string; kind?: string;
+    metadata?: { name?: string; namespace?: string; uid?: string; annotations?: Record<string, string> };
+    spec?: { template?: { spec?: { containers?: Array<{ name?: string; image?: string;
+      env?: Array<{ name?: string; value?: string }> }> } } } };
+  const metadata = observed.metadata;
+  const correlationId = expected.metadata.annotations['korenet.cloud/correlation-id'];
+  if (observed.apiVersion !== 'batch/v1' || observed.kind !== 'Job'
+    || metadata?.name !== expected.metadata.name || metadata.namespace !== expected.metadata.namespace
+    || !metadata.uid || !/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(metadata.uid)
+    || metadata.annotations?.['korenet.cloud/correlation-id'] !== correlationId)
+    throw new Error('Created rollout Job identity does not match the approved handoff');
+  const expectedContainer = expected.spec.template.spec.containers[0];
+  const observedContainer = observed.spec?.template?.spec?.containers?.find(container => container.name === expectedContainer.name);
+  if (observedContainer?.image !== expectedContainer.image || !expectedContainer.env.every(entry =>
+    observedContainer.env?.some(value => value.name === entry.name && value.value === entry.value)))
+    throw new Error('Created rollout Job scope differs from the approved handoff');
+  const env = new Map(expectedContainer.env.map(entry => [entry.name, entry.value]));
+  return { schema: 'korenet.executor-rollout-handoff/v1', correlationId,
+    job: { name: metadata.name, namespace: metadata.namespace, uid: metadata.uid },
+    target: { namespace: env.get('TARGET_NAMESPACE'), deployment: env.get('TARGET_DEPLOYMENT'),
+      container: env.get('TARGET_CONTAINER'), image: env.get('TARGET_IMAGE') },
+    previousImage: env.get('PREVIOUS_IMAGE'), outcomeVerified: false, retryAllowed: false };
 }
