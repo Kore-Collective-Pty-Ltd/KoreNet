@@ -38,8 +38,8 @@ from fastapi.responses import JSONResponse
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from postman import __version__  # noqa: E402
-from postman.config import PostmanConfig, load_config, vault_name_for  # noqa: E402
 from postman import kv, rtn  # noqa: E402
+from postman.config import PostmanConfig, load_config, vault_name_for  # noqa: E402
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("postman")
@@ -74,10 +74,14 @@ app = FastAPI(title="KoreNet Postman", version=__version__)
 
 
 def _creditor_bic(envelope: Dict[str, Any]) -> str:
-    cred = envelope.get("creditor") if isinstance(envelope.get("creditor"), dict) else {}
+    cred = (
+        envelope.get("creditor") if isinstance(envelope.get("creditor"), dict) else {}
+    )
     for v in (
-        envelope.get("bankBic"), envelope.get("creditorBic"),
-        envelope.get("beneficiaryBic"), envelope.get("swiftBic"),
+        envelope.get("bankBic"),
+        envelope.get("creditorBic"),
+        envelope.get("beneficiaryBic"),
+        envelope.get("swiftBic"),
         cred.get("bic"),
     ):
         if v:
@@ -142,8 +146,12 @@ async def _deliver(envelope: Dict[str, Any]) -> Dict[str, Any]:
         if acked and cfg.rtn_early_ack_enabled:
             try:
                 ack_env = rtn.build_early_ack_envelope(
-                    envelope, ack_basis, vault, record["secretName"],
-                    record["digest"], correlation_id,
+                    envelope,
+                    ack_basis,
+                    vault,
+                    record["secretName"],
+                    record["digest"],
+                    correlation_id,
                 )
                 ack_result = rtn.post_rtn_evidence(
                     cfg.universal_settlement_url, cfg.rtn_evidence_path, ack_env
@@ -159,8 +167,8 @@ async def _deliver(envelope: Dict[str, Any]) -> Dict[str, Any]:
                 record["earlyAckFailed"] = True
                 record["earlyAckError"] = str(exc)
                 logger.error(
-                    "RTN early-ack callback failed for %s: %s",
-                    instruction_id, exc)
+                    "RTN early-ack callback failed for %s: %s", instruction_id, exc
+                )
 
     _state.last_delivery_at = datetime.now(timezone.utc).isoformat()
     return record
@@ -170,7 +178,19 @@ async def _deliver(envelope: Dict[str, Any]) -> Dict[str, Any]:
 @app.get("/healthz")
 @app.get("/ready")
 async def health() -> Dict[str, Any]:
-    return {"status": "ok", "service": SERVICE, "version": __version__}
+    try:
+        cfg = _cfg()
+    except Exception as exc:  # noqa: BLE001 — readiness must report, not crash
+        return JSONResponse(
+            {"status": "not_ready", "service": SERVICE, "reason": str(exc)},
+            status_code=503,
+        )
+    return {
+        "status": "ok",
+        "service": SERVICE,
+        "version": __version__,
+        "pullMode": bool(cfg.mssql_connection),
+    }
 
 
 @app.get("/status")
@@ -223,7 +243,9 @@ async def deliver(request: Request) -> JSONResponse:
         _state.deliveries_ok += 1
     logger.info(
         "delivered instruction %s to %s (%s)",
-        record["instructionId"], record["vault"], record["bic"],
+        record["instructionId"],
+        record["vault"],
+        record["bic"],
     )
     return JSONResponse(record, 200)
 
@@ -264,7 +286,9 @@ async def _poll_loop() -> None:
                     "instructionId": row["instruction_id"],
                     "endToEndId": row.get("end_to_end_id") or row["instruction_id"],
                     "bankBic": row["creditor_bic"],
-                    "amount": float(row["amount"]) if row["amount"] is not None else None,
+                    "amount": (
+                        float(row["amount"]) if row["amount"] is not None else None
+                    ),
                     "currency": row["currency"],
                     "uetr": row.get("uetr"),
                     "koreId": row.get("kore_id"),
