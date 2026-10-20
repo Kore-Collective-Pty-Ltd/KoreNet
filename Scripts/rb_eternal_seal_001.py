@@ -146,7 +146,20 @@ def _load_block07_anchor(cur) -> dict:
     return dict(zip(cols, row))
 
 
-def _existing_seal(cur) -> dict | None:
+def _existing_seal(cur, seal_id: str) -> dict | None:
+    cur.execute(
+        "SELECT TOP 1 anchor_id, anchor_hash, payload_json, created_at "
+        "FROM ledger.genesis_anchors WHERE anchor_type = ? AND anchor_id = ?",
+        (ANCHOR_TYPE, seal_id),
+    )
+    row = cur.fetchone()
+    if not row:
+        return None
+    cols = [c[0] for c in cur.description]
+    return dict(zip(cols, row))
+
+
+def _latest_seal(cur) -> dict | None:
     cur.execute(
         "SELECT TOP 1 anchor_id, anchor_hash, payload_json, created_at "
         "FROM ledger.genesis_anchors WHERE anchor_type = ? "
@@ -345,7 +358,9 @@ def main() -> None:
         cur = conn.cursor()
         block07 = _load_block07_anchor(cur)
         schema_fp = _schema_fingerprint(cur)
-        existing = _existing_seal(cur)
+        existing = _existing_seal(cur, seal_id)
+        if not existing and not parameters.get("sealId"):
+            existing = _latest_seal(cur)
 
         sealed_at = datetime.now(timezone.utc).isoformat()
         seal_doc = _build_seal_document(
