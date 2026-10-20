@@ -1,7 +1,6 @@
 # security drift baseline — accepted pre-existing findings.
 # This file may only SHRINK. A new key fails CI; a key here that no
 # longer matches also fails, so the list cannot silently rot.
-
 ANON_FINANCIAL_CONTROLLER|Escrow.Module/Controllers/HealthController.cs|HealthController#0
 ANON_FINANCIAL_CONTROLLER|Fabric.Data/Repositories/Services/MuntahaDepositRailGrpcService.cs|MuntahaDepositRailGrpcService#0
 ANON_FINANCIAL_CONTROLLER|Fabric.Data/Repositories/Services/PaymentsGrpcService.cs|PaymentsGrpcService#0
@@ -124,7 +123,6 @@ HARDCODED_CREDENTIAL_LITERAL|tests/test_no_rendered_secrets_committed.py|pem-pri
 HARDCODED_CREDENTIAL_LITERAL|tests/test_no_rendered_secrets_committed.py|pem-private-key#1
 HARDCODED_CREDENTIAL_LITERAL|tests/test_no_rendered_secrets_committed.py|pem-private-key#2
 HARDCODED_CREDENTIAL_LITERAL|tests/test_phase0_registry_serialization.py|pem-private-key#0
-HARDCODED_CREDENTIAL_LITERAL|tests/test_rb_postgres_admin_credential_rotation_001.py|postgres-url-password#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/bitcoin-core/values.yaml|BITCOIN_RPC_PASSWORD#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/generated-manifests-with-fixes/korenet-umbrella/charts/koreswiftnet-module/templates/deployment.yaml|Redis__ConnectionString#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/generated-manifests-with-fixes/korenet-umbrella/charts/korevault-master-module/templates/deployment.yaml|DISASTER_RECOVERY_RPO#0
@@ -161,7 +159,6 @@ PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/rendered.yaml|
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/helm/korenet-umbrella/values.yaml|SECRETS_PROVIDER#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/abnamro-api.yaml|AbnAmroCredentials__ManagedIdentityClientId#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/ecb-regulatory-api.yaml|EcbCredentials__ManagedIdentityClientId#0
-PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/korechain-mainnet.yaml|BESU_NODE_PRIVATE_KEY_FILE#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/korenation/bridges/universal-digital-bridge.yaml|TOKENIZED_ASSETS#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/korenation/cross-module-orchestration.yaml|TLS_CERT_SECRET_NAME#0
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/korenation/e2e-monitoring/e2e-transaction-monitor.yaml|TLS_CERT_SECRET_NAME#0
@@ -185,12 +182,9 @@ PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/regional-spine/westus2/k-deploy-
 PLAINTEXT_SECRET_IN_MANIFEST|Infrastructure/k8s/regional-spine/westus2/k-deploy-koreoracle.yaml|JwtValidation__SecretKey#0
 PLAINTEXT_SECRET_IN_MANIFEST|KoreIdBankSettlement.Module/k8s.yaml|KoreIdSettlement__CredentialBrokerUrl#0
 PLAINTEXT_SECRET_IN_MANIFEST|_psql_probe_mlg.yaml|postgres-url-password#0
-PLAINTEXT_SECRET_IN_MANIFEST|build-stage-edge/korenet_infrastructure/banking_rails/deploy/cronjob.yaml|BANK_SECRETS_DIR#0
-PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/banks-westeurope/csob-sk-pipelines.yaml|BANK_SECRETS_DIR#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/jobs/RB-ETH-PRODUCTION-WITHDRAWAL-20260612-job.yaml|BRIDGE_TOKEN_CONTRACT#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/jobs/RB-ETH-PRODUCTION-WITHDRAWAL-20260612-job.yaml|BRIDGE_TOKEN_CONTRACT#1
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/mcp-runbook-executor/bofa-prologis-h2h-deployment-patch.yaml|BOFA_PROLOGIS_H2H_TOKEN_ENDPOINT#0
-PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/mcp-runbook-executor/genesis-rollout-prerequisites.patch.yaml|GENESIS_ROLLOUT_GITHUB_TOKEN_FILE#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/k8s/tier-one-trading/deployment.yaml|TIER_ONE_UPSTREAM_TOKEN_SCOPE#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/korenet-api/docker-compose.yml|postgres-url-password#0
 PLAINTEXT_SECRET_IN_MANIFEST|deploy/staging/prod-cronjob.yaml|JWT_SECRET#0
@@ -265,7 +259,6 @@ PLAINTEXT_SECRET_IN_MANIFEST|kip/manifests/grafana-deployment.yaml|GF_SECURITY_A
 PLAINTEXT_SECRET_IN_MANIFEST|kip/vaults-deployment.yaml|VAULT_DEV_ROOT_TOKEN_ID#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RPO#0
 PLAINTEXT_SECRET_IN_MANIFEST|korenet_deploy_package/config/values.yaml|DISASTER_RECOVERY_RTO#0
-PLAINTEXT_SECRET_IN_MANIFEST|korenet_infrastructure/banking_rails/deploy/cronjob.yaml|BANK_SECRETS_DIR#0
 PLAINTEXT_SECRET_IN_MANIFEST|manifests/control-plane/overlays/production/kustomization.yaml|kors-golive-kv-secrets#0
 PLAINTEXT_SECRET_IN_MANIFEST|manifests/control-plane/overlays/production/kustomization.yaml|orchestrator-kv-secrets#0
 PLAINTEXT_SECRET_IN_MANIFEST|manifests/control-plane/overlays/production/kustomization.yaml|sentinel-kv-secrets#0
