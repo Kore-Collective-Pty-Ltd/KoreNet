@@ -5263,14 +5263,56 @@ pairings:
   fundedBalance: 1000000000
   vaultCredit:
     postedAt: "2026-10-19T15:53Z"
+    settledAt: "2026-10-20"
     correlationId: CSRB-DISBURSE-ALLOC208-20261019:ALLOC-208
     uetr: e5c56200-4514-5e3e-bb91-8993e1263d80
     ledger: fabric.vault_forced_credits
-    classification: IN_VAULT_ONLY
+    classification: CSRB_DISBURSEMENT
     amount: '1000000000'
-    status: PENDING
-    isSpendable: false
-  fundingBasis: vault-ledger credit posted via RB-CSRB-DISBURSEMENT-001 + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 (evidence efcd570c…/069f4285…); NOT PAIRED-FUNDED - fabric.Vaults balance row absent; bank-rail leg (SAMOS) unexecuted pending further owner directive
+    status: SETTLED
+    isSpendable: true
+    settlementBatch: csrb-settle-20261020
+  fundingBasis: fabric.Vaults balance row present (CSRB-ZAR-ALLOC-208, ZAR
+    1,000,000,000) + vault-ledger credit posted via RB-CSRB-DISBURSEMENT-001 +
+    RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 (evidence efcd570c…/069f4285…),
+    settled to the receiving vault 2026-10-20 per owner directive —
+    disbursement is terminal in-vault; no bank-rail leg is dispatched
+  rtn:
+    rtnState: ROUTED
+    nodeId: edge-investec-southafricanorth
+    edgeId: edge-investec-southafricanorth
+    bankSlug: investec
+    bankBic: IVESZAJJ
+    region: south_africa
+    rail: SAMOS
+    endpoint: https://api-southafricanorth.korenet.cloud
+- allocationId: ALLOC-209
+  beneficiary: Phemelo Ntsimane
+  amount: '1000000000'
+  currency: ZAR
+  vaultId: CSRB-ZAR-ALLOC-209
+  bank: Investec Bank Limited
+  bic: IVESZAJJ
+  pairingRef: config/vaults/investec-vault-pairing.yaml
+  beneficiaryRef: config/beneficiaries/phemelo-ntsimane.yaml
+  state: PAIRED-FUNDED
+  fundedBalance: 1000000000
+  vaultCredit:
+    postedAt: "2026-10-20T14:25Z"
+    settledAt: "2026-10-20"
+    correlationId: CSRB-DISBURSE-ALLOC209-20261020:ALLOC-209
+    uetr: b47fe447-abcd-5a01-8f97-b57f577e4c9d
+    ledger: fabric.vault_forced_credits
+    classification: CSRB_DISBURSEMENT
+    amount: '1000000000'
+    status: SETTLED
+    isSpendable: true
+    settlementBatch: csrb-settle-20261020
+  fundingBasis: fabric.Vaults + VaultBalances seed pair inserted 2026-10-20
+    (CSRB-ZAR-ALLOC-209, declared balance ZAR 1,000,000,000) + vault-ledger
+    credit posted via RB-CSRB-DISBURSEMENT-001 and settled to the receiving
+    vault (evidence 42d3331a…/c4bd75d3…); disbursement is terminal in-vault —
+    no bank-rail leg is dispatched
   rtn:
     rtnState: ROUTED
     nodeId: edge-investec-southafricanorth
@@ -5283,6 +5325,18 @@ pairings:
 
 
 fundingTransitions:
+  - at: 2026-10-20T14:25:08+00:00
+    basis: owner directive 2026-10-20 - ALLOC-209 (Phemelo Ntsimane, EMP-104385) seed pair with vault + disburse; RB-CSRB-DISBURSEMENT-001 EXECUTE (correlation CSRB-DISBURSE-ALLOC209-20261020) + RB-CSRB-PAIRED-WALLET-FUNDING-001 leg-1 vaultCreditOnly
+    fundedLegs: 1
+    pendingLegs: 0
+    note: >-
+      ALLOC-209 added seeded + credited: fabric.Vaults + VaultBalances seed
+      pair inserted (CSRB-ZAR-ALLOC-209, ZAR 1,000,000,000), instruction posted
+      to fabric.vault_forced_credits (uetr b47fe447-abcd-5a01-8f97-b57f577e4c9d)
+      and leg-1 reclassified to IN_VAULT_ONLY, then settled 2026-10-20 to the
+      receiving vault (SETTLED, is_spendable=1, batch csrb-settle-20261020).
+      Disbursement is terminal in-vault per owner directive - no bank-rail
+      leg is dispatched; funds sit in the beneficiary's vault.
   - at: 2026-10-19T00:00:00+00:00
     basis: owner directive 2026-10-19 - ALLOC-208 added OPEN (register amendment v1.23); no fabric.Vaults funding asserted
     fundedLegs: 0
