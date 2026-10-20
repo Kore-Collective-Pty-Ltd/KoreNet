@@ -3,6 +3,8 @@ from __future__ import annotations
 import importlib.util
 import json
 import io
+import shutil
+import subprocess
 import urllib.error
 from pathlib import Path
 
@@ -32,7 +34,10 @@ def ingress() -> dict:
                 "nginx.ingress.kubernetes.io/ssl-redirect": "true",
             },
         },
-        "spec": {"rules": [{"host": RUNBOOK.HOST}], "tls": [{"hosts": [RUNBOOK.HOST], "secretName": "wildcardcloudcert"}]},
+        "spec": {
+            "rules": [{"host": RUNBOOK.HOST}],
+            "tls": [{"hosts": [RUNBOOK.HOST], "secretName": "wildcardcloudcert"}],
+        },
     }
 
 
@@ -101,28 +106,186 @@ def test_restore_refuses_concurrent_changes(monkeypatch):
     changed = json.loads(json.dumps(original))
     changed["spec"] = RUNBOOK.desired_spec(original)
     changed["spec"]["ingressClassName"] = "changed-controller"
-    monkeypatch.setattr(RUNBOOK, "capture_ingress", lambda: (json.dumps(changed), changed))
-    monkeypatch.setattr(RUNBOOK, "apply_patch", lambda *args: pytest.fail("must not overwrite concurrent changes"))
+    monkeypatch.setattr(
+        RUNBOOK, "capture_ingress", lambda: (json.dumps(changed), changed)
+    )
+    monkeypatch.setattr(
+        RUNBOOK,
+        "apply_patch",
+        lambda *args: pytest.fail("must not overwrite concurrent changes"),
+    )
     with pytest.raises(RuntimeError, match="Concurrent"):
         RUNBOOK.restore_ingress(json.dumps(original))
 
 
-@pytest.mark.parametrize("status, expected", [(405, True), (401, False), (404, False), (500, False), (503, False)])
-def test_callback_probe_requires_method_not_allowed_on_both_hosts(monkeypatch, status, expected):
+@pytest.mark.parametrize(
+    "status, expected",
+    [(405, True), (401, False), (404, False), (500, False), (503, False)],
+)
+def test_callback_probe_requires_method_not_allowed_on_both_hosts(
+    monkeypatch, status, expected
+):
     urls = []
 
     def urlopen(request, timeout):
         urls.append(request.full_url)
-        assert request.get_method() == "GET"
-        raise urllib.error.HTTPError(request.full_url, status, "test", {"Content-Type": "text/html"}, io.BytesIO(b"nginx"))
+        code = status if request.get_method() == "GET" else 400
+        raise urllib.error.HTTPError(
+            request.full_url,
+            code,
+            "test",
+            {"Content-Type": "text/html"},
+            io.BytesIO(b"nginx"),
+        )
 
-    monkeypatch.setattr(RUNBOOK.urllib.request, "urlopen", urlopen)
+    class Opener:
+        open = staticmethod(urlopen)
+
+    monkeypatch.setattr(RUNBOOK.urllib.request, "build_opener", lambda *args: Opener())
     reached, code, _ = RUNBOOK.callback_reaches_application()
     assert reached is expected
-    assert code == status
-    assert len(urls) == (2 if expected else 1)
+    assert code == (400 if expected else status)
+    assert len(urls) == (4 if expected else 1)
     if expected:
         assert urls[-1] == "https://msteams.korenet.cloud/api/messages"
+
+
+@pytest.mark.parametrize(
+    "post_status,expected",
+    [
+        (400, True),
+        (401, True),
+        (403, True),
+        (200, False),
+        (404, False),
+        (500, False),
+        (503, False),
+    ],
+)
+def test_post_probe_requires_invalid_activity_rejection_not_success(
+    monkeypatch, post_status, expected
+):
+    def open_request(request, timeout):
+        if request.get_method() == "POST":
+            assert request.data == b"{}"
+            code = post_status
+        else:
+            code = 405
+        raise urllib.error.HTTPError(
+            request.full_url,
+            code,
+            "fixture",
+            {"Content-Type": "application/json"},
+            io.BytesIO(b""),
+        )
+
+    class Opener:
+        open = staticmethod(open_request)
+
+    monkeypatch.setattr(RUNBOOK.urllib.request, "build_opener", lambda *args: Opener())
+    assert RUNBOOK.callback_reaches_application()[0] is expected
+
+
+def test_callback_redirect_is_not_accepted_as_the_target_route():
+    with pytest.raises(RuntimeError, match="redirected"):
+        RUNBOOK.RejectCallbackRedirect().redirect_request(
+            None, None, 302, "redirect", {}, "https://different.example/api/messages"
+        )
+
+
+def test_bridge_patches_only_bind_existing_non_secret_application_settings():
+    patches = list(
+        yaml.safe_load_all(
+            (REPO / "k8s" / "production-teams-approval-bridge.patches.yaml").read_text()
+        )
+    )
+    assert [(p["metadata"]["namespace"], p["metadata"]["name"]) for p in patches] == [
+        ("default", "korenet-korenet-msteams"),
+        ("korenet", "korenet-akskoreneet-teams-teams-integration"),
+    ]
+    settings = []
+    for patch in patches:
+        assert set(patch["spec"]) == {"template"}
+        assert set(patch["spec"]["template"]) == {"spec"}
+        assert set(patch["spec"]["template"]["spec"]) == {"containers"}
+        containers = patch["spec"]["template"]["spec"]["containers"]
+        assert len(containers) == 1
+        assert set(containers[0]) == {"name", "env"}
+        assert all(set(entry) == {"name", "value"} for entry in containers[0]["env"])
+        settings.append(
+            {entry["name"]: entry["value"] for entry in containers[0]["env"]}
+        )
+    assert settings == [
+        {
+            "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            "Teams__ApprovalBridge__OAuthConnectionName": "TeamsApprovalBridge",
+            "Teams__ApprovalBridge__Endpoint": "https://teams.korenet.cloud/api/teams/approval-bridge/invoke",
+        },
+        {
+            "Teams__ApprovalBridge__TenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+            "Teams__ApprovalBridge__Audience": "ec240c51-f030-4c33-8691-55d7a9dffb0b",
+            "Teams__ApprovalBridge__Scope": "ApprovalDecision.Execute",
+        },
+    ]
+
+
+@pytest.mark.skipif(shutil.which("helm") is None, reason="Helm CLI is not installed")
+@pytest.mark.parametrize(
+    "chart,index", [("korenet-msteams", 0), ("teams-integration", 1)]
+)
+def test_canonical_helm_bridge_matches_targeted_live_patch(chart, index):
+    chart_path = (
+        REPO / "Infrastructure" / "helm" / "korenet-umbrella" / "charts" / chart
+    )
+    result = subprocess.run(
+        [
+            "helm",
+            "template",
+            "approval-test",
+            str(chart_path),
+            "--show-only",
+            "templates/deployment.yaml",
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=60,
+    )
+    deployment = yaml.safe_load(result.stdout)
+    actual = {
+        entry["name"]: entry["value"]
+        for entry in deployment["spec"]["template"]["spec"]["containers"][0]["env"]
+        if entry["name"].startswith("Teams__ApprovalBridge__")
+    }
+    patches = list(
+        yaml.safe_load_all(
+            (REPO / "k8s" / "production-teams-approval-bridge.patches.yaml").read_text()
+        )
+    )
+    expected = {
+        entry["name"]: entry["value"]
+        for entry in patches[index]["spec"]["template"]["spec"]["containers"][0]["env"]
+    }
+    assert actual == expected
+
+    invalid = subprocess.run(
+        [
+            "helm",
+            "template",
+            "approval-test",
+            str(chart_path),
+            "--show-only",
+            "templates/deployment.yaml",
+            "--set",
+            "approvalBridge.tenantId=",
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=60,
+    )
+    assert invalid.returncode != 0
+    assert "approvalBridge.tenantId is required" in invalid.stderr
 
 
 def test_successful_restore_uses_cas_and_verifies_original_spec(monkeypatch):
@@ -132,12 +295,18 @@ def test_successful_restore_uses_cas_and_verifies_original_spec(monkeypatch):
     repaired["metadata"]["resourceVersion"] = "2"
     for key in RUNBOOK.FORBIDDEN_ANNOTATIONS:
         repaired["metadata"]["annotations"].pop(key)
-    captures = iter([(json.dumps(repaired), repaired), (json.dumps(original), original)])
+    captures = iter(
+        [(json.dumps(repaired), repaired), (json.dumps(original), original)]
+    )
     monkeypatch.setattr(RUNBOOK, "capture_ingress", lambda: next(captures))
     patches = []
     monkeypatch.setattr(RUNBOOK, "apply_patch", patches.append)
     RUNBOOK.restore_ingress(json.dumps(original))
-    assert patches[0][1] == {"op": "test", "path": "/metadata/resourceVersion", "value": "2"}
+    assert patches[0][1] == {
+        "op": "test",
+        "path": "/metadata/resourceVersion",
+        "value": "2",
+    }
     assert patches[0][-1]["value"] == original["spec"]
 
 
@@ -156,9 +325,31 @@ def test_executor_packaging_contract() -> None:
 
 
 def test_registered_bot_host_has_exact_callback_route_without_fleet_auth():
-    documents = yaml.safe_load_all((REPO / "k8s/production-comms-routing.yaml").read_text(encoding="utf-8"))
-    callback = next(item for item in documents if item and item.get("kind") == "Ingress" and item["metadata"]["name"] == RUNBOOK.INGRESS)
-    assert not RUNBOOK.FORBIDDEN_ANNOTATIONS.intersection(callback["metadata"].get("annotations", {}))
-    rule = next(item for item in callback["spec"]["rules"] if item["host"] == "msteams.korenet.cloud")
-    assert rule["http"]["paths"] == [{"path": "/api/messages", "pathType": "Exact", "backend": {"service": {"name": "korenet-korenet-msteams", "port": {"number": 8080}}}}]
+    documents = yaml.safe_load_all(
+        (REPO / "k8s/production-comms-routing.yaml").read_text(encoding="utf-8")
+    )
+    callback = next(
+        item
+        for item in documents
+        if item
+        and item.get("kind") == "Ingress"
+        and item["metadata"]["name"] == RUNBOOK.INGRESS
+    )
+    assert not RUNBOOK.FORBIDDEN_ANNOTATIONS.intersection(
+        callback["metadata"].get("annotations", {})
+    )
+    rule = next(
+        item
+        for item in callback["spec"]["rules"]
+        if item["host"] == "msteams.korenet.cloud"
+    )
+    assert rule["http"]["paths"] == [
+        {
+            "path": "/api/messages",
+            "pathType": "Exact",
+            "backend": {
+                "service": {"name": "korenet-korenet-msteams", "port": {"number": 8080}}
+            },
+        }
+    ]
     assert "msteams.korenet.cloud" in callback["spec"]["tls"][0]["hosts"]
