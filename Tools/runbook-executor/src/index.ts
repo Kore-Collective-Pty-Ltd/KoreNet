@@ -8757,6 +8757,8 @@ const PENDING_SPEC_RUNBOOKS: RunbookRegistration[] = (
   [
     ['RB-DC10-AUTHORITY-CUTOVER-001', 'DC10 Application Cutover - PG to SQL Authority Switch with Write Severance',
       'CRITICAL', 'config/runbooks/RB-DC10-AUTHORITY-CUTOVER-001.yaml'],
+    ['RB-ABNAMRO-SWIFT-INITIATE-001', 'ABN AMRO SWIFT Cross-Border Initiation (EUR to ZA corridor)',
+      'CRITICAL', 'config/runbooks/rb-abnamro-swift-initiate-001.yaml'],
   ] as [string, string, Severity, string][]
 ).map(([runbookId, title, risk, specPath]) => ({
   runbookId,
