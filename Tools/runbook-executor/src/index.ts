@@ -23,6 +23,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { createExecutorReadiness } from './executorReadiness';
+import { ingressAtomicRolloutRegistration, INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID, INGRESS_ATOMIC_ROLLOUT_SCRIPT } from './ingressAtomicRolloutRegistration';
+import { bobExecutorKeyvaultMountRegistration, BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID, BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT } from './bobExecutorKeyvaultMountRegistration';
 import { startEvidenceSharePointSync } from './sharepointEvidence';
 import { spawn, spawnSync } from 'node:child_process';
 import { APPROVAL_GRAPH_FEDERATION_RUNBOOK_ID, dispatchApprovalGraphFederationRunbook } from './approvalGraphFederationRunbook';
@@ -4648,6 +4650,62 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Bound to Scripts/execute_emp001_january_payroll_stdbank_treasury.py. dryRun defaults TRUE — no money moves unless dryRun is explicitly false (or --execute). Execute leg posts to POST /api/v1/bank/transfer, which itself enforces a maker-bound exact-amount approvalRequestId, vault entitlements, beneficiary allowlisting and Idempotency-Key=uetr. Optional statutory PAYE leg requires a separate payeApprovalTicket. Postflight emits the customer-visible decision artifact ONLY on independent Standard Bank credit confirmation (KORENET_STDBANK_CREDIT_CONFIRMATION); KMIRROR/ETH and ASSUMED_FULL_BANK_CREDIT never satisfy it.',
   },
   {
+    runbookId: 'RB-TRUELAYER-PAYMENT-INITIATE-001',
+    title: 'TrueLayer Payments v3 Initiation (GBP/EUR bank transfer)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_truelayer_payment_initiate_001.py',
+    requiredParams: [
+      'amountInMinor', 'currency', 'beneficiaryName', 'beneficiaryAccountNumber',
+      'beneficiarySortCode', 'reference', 'idempotencyKey', 'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'execute', 'correlationId'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-TRUELAYER-PAYMENT-INITIATE-001',
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-truelayer-payment-initiate-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_truelayer_payment_initiate_001.py. dryRun defaults TRUE — the handler re-verifies the confirmation phrase, RUNBOOK_DISABLE_TRUELAYER_PAYMENT_INITIATE, and executionIntentObject.authorizationReference/approvedBy (the TrueLayerPaymentAuthorization contract) before any HTTP call. Live leg sends POST /v3/payments with Tl-Signature ES512 to api.truelayer.com using CSI/secretKeyRef-mounted TRUELAYER-* credentials; Idempotency-Key is caller-supplied. A 2xx without id/status and an unparseable body are UNKNOWN, never success; post-submission audit failure exits 3 to forbid blind retry.',
+  },
+  {
+    runbookId: 'RB-ABNAMRO-SWIFT-INITIATE-001',
+    title: 'ABN AMRO SWIFT Cross-Border Initiation (EUR to ZA corridor)',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_abnamro_swift_initiate_001.py',
+    requiredParams: [
+      'amountInMinor', 'currency', 'beneficiaryName', 'beneficiaryAccountNumber',
+      'beneficiaryBic', 'reference', 'idempotencyKey', 'executionIntentObject',
+    ],
+    optionalParams: ['dryRun', 'execute', 'correlationId'],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    idempotent: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ABNAMRO-SWIFT-INITIATE-001',
+    directExecutionSupported: false,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-abnamro-swift-initiate-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Bound to Scripts/rb_abnamro_swift_initiate_001.py — real handler, no stub. Builds a deterministic pain.001.001.03 instruction for the bound corridor (ABNANL2A / SOV-ABNANL2A-487256901234 -> SBZAZAJJ); dryRun defaults TRUE and emits the exact wire document + sha256 with no network call. Live leg re-verifies phrase, RUNBOOK_DISABLE_ABNAMRO_SWIFT_INITIATE, and executionIntentObject.authorizationReference/approvedBy, then requires the bank-issued mTLS PFX + ABN_AMRO_API_BASE_URL — absent credentials fail closed before any transmission. A 2xx without a recognisable bank reference is UNKNOWN, never success; post-submission audit failure exits 3 to forbid blind retry.',
+  },
+  {
     runbookId: 'RB-CAPITEC-ABSA-1B-SAMOS-T0-001',
     title: 'Capitec to ABSA 1B SAMOS T0',
     registered: true,
@@ -7889,7 +7947,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-RESERVE-ATTESTATION-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Applies a hash-bound Job in korechain-mainnet that grants ATTESTOR_ROLE to the monetary admin and registers the hash-bound reserve-attestation set on ReserveAttestationRegistry 0xdD83..., then re-verifies every attestation Active and totalActiveValueUsd6 by eth_call. movesMoney:false — chain registry mutation only; each entry carries a disclosed evidence basis (VERIFIED_ON_CHAIN / VERIFIED_TX / DECLARED*).',
+    note: 'DRY-RUN by default. Applies a hash-bound Job in korechain-mainnet that grants ATTESTOR_ROLE to the monetary admin and registers the hash-bound reserve-attestation set on ReserveAttestationRegistry 0x05c6..., then re-verifies every attestation Active and totalActiveValueUsd6 by eth_call. movesMoney:false — chain registry mutation only; each entry carries a disclosed evidence basis (VERIFIED_ON_CHAIN / VERIFIED_TX / DECLARED*).',
   },
   {
     runbookId: KOREORACLE_IMAGE_BUILD_RUNBOOK_ID,
@@ -8441,6 +8499,12 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: true,
     risk: 'HIGH',
     note: 'DRY-RUN by default. Adds one Benjii image-only Argo ignore rule, rolls one immutable image, verifies readiness and anti-reversion, and restores the prior image plus exact Argo arrays on failure.',
+  },
+  {
+    ...ingressAtomicRolloutRegistration(),
+  },
+  {
+    ...bobExecutorKeyvaultMountRegistration(),
   },
   {
     runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -11136,6 +11200,12 @@ function createMcpServer(): McpServer {
               setsCustomerVisible: true,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Exact-resource Argo ownership override, immutable image rollout, health gate, anti-reversion check, and dual rollback.',
+            },
+            {
+              ...ingressAtomicRolloutRegistration(),
+            },
+            {
+              ...bobExecutorKeyvaultMountRegistration(),
             },
             {
               runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -16087,6 +16157,35 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
+      }
+    } else if (runbookId === BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile Bob mount and captured configuration rollback diagnostics`);
+      }
+    } else if (runbookId === INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        INGRESS_ATOMIC_ROLLOUT_SCRIPT, corrId, confirmationPhrase, runbookId, parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile correlated shared ingress rollout and rollback diagnostics`);
       }
     } else if (runbookId === 'RB-MCP-REDIS-ROLLOUT-001') {
       const dispatched = await dispatchSimplePythonRunbookAsync(

@@ -4,6 +4,7 @@ from copy import deepcopy
 from pathlib import Path
 
 import pytest
+import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 spec = importlib.util.spec_from_file_location(
@@ -69,6 +70,7 @@ def deployment(image=BASE):
 
 def fixture(monkeypatch, execute=False):
     original = deployment()
+    monkeypatch.setattr(RB, "assert_permissions", lambda: None)
     monkeypatch.setattr(RB, "deployment", lambda: deepcopy(original))
     monkeypatch.setattr(RB, "owned_ready_pods", lambda *a: [])
     monkeypatch.setattr(
@@ -292,3 +294,72 @@ def test_concurrent_replica_change_refuses_rollback(monkeypatch):
     )
     assert RB.execute(p)["rollback"] == "REFUSED_CONCURRENT_CHANGE"
     assert writes == [TARGET]
+
+
+def test_permission_preflight_uses_actual_identity_and_only_required_verbs(monkeypatch):
+    calls = []
+    monkeypatch.setattr(RB, "command", lambda *args: calls.append(args) or "yes\n")
+    RB.assert_permissions()
+    assert len(calls) == 8
+    assert all(
+        call[:2] == ("auth", "can-i")
+        and call[-2:] == ("-n", "ingress-nginx")
+        and "--as" not in call
+        for call in calls
+    )
+    assert ("auth", "can-i", "get", "pods/proxy", "-n", "ingress-nginx") in calls
+
+
+@pytest.mark.parametrize("answer", ["no", "", "unknown"])
+def test_permission_denial_stops_before_deployment_read(monkeypatch, answer):
+    monkeypatch.setattr(RB, "command", lambda *args: answer)
+    monkeypatch.setattr(
+        RB, "deployment", lambda: pytest.fail("Must not read or patch deployment")
+    )
+    with pytest.raises(ValueError, match="permission denied"):
+        RB.execute(params(True))
+
+
+def test_permission_transport_failure_is_not_treated_as_access(monkeypatch):
+    def unavailable(*args):
+        raise RuntimeError("fixture timeout")
+
+    monkeypatch.setattr(RB, "command", unavailable)
+    with pytest.raises(ValueError, match="not established"):
+        RB.assert_permissions()
+
+
+def test_permission_proposal_is_namespace_only_incremental_and_not_automatically_applied():
+    proposal = (
+        ROOT
+        / "deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml"
+    )
+    role, binding = list(yaml.safe_load_all(proposal.read_text()))
+    assert role["kind"] == "Role"
+    assert binding["kind"] == "RoleBinding"
+    assert (
+        role["metadata"]["namespace"]
+        == binding["metadata"]["namespace"]
+        == "ingress-nginx"
+    )
+    assert role["rules"] == [
+        {"apiGroups": ["apps"], "resources": ["replicasets"], "verbs": ["list"]},
+        {"apiGroups": [""], "resources": ["pods/log"], "verbs": ["get"]},
+        {"apiGroups": [""], "resources": ["pods/proxy"], "verbs": ["get"]},
+    ]
+    assert binding["subjects"] == [
+        {
+            "kind": "ServiceAccount",
+            "name": "mcp-runbook-executor-sa",
+            "namespace": "korenet-copilot",
+        }
+    ]
+    assert binding["roleRef"] == {
+        "apiGroup": "rbac.authorization.k8s.io",
+        "kind": "Role",
+        "name": role["metadata"]["name"],
+    }
+    for file in proposal.parent.glob("kustomization.y*ml"):
+        assert proposal.name not in file.read_text()
+    script = (ROOT / "Scripts/rb_ingress_nginx_atomic_rollout_001.py").read_text()
+    assert "kubectl apply" not in script

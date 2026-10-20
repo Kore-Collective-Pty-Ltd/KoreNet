@@ -57,7 +57,7 @@ families:
     state: INITIALISED-PAIRED-FUNDED
     funding:
       fundedLegs: 247
-      pendingLegs: 4
+      pendingLegs: 5
       revokedLegs: 4
       basis: fabric.Vaults live balances cover the award amount per funded leg
     registerRefs:
@@ -67,6 +67,7 @@ families:
       - config/blockchain/csrb-allocation-register.v1.2-amendments.json
       - config/blockchain/csrb-allocation-register.v1.3-amendments.json
       - config/blockchain/csrb-allocation-register.v1.4-amendments.json
+      - config/blockchain/csrb-allocation-register.v1.23-amendments.json
     currencyRouting:
       ZAR: investec-vault-pairing.yaml
       USD: jpmorgan-treasury-vault-pairing.yaml
