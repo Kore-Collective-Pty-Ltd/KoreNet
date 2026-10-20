@@ -134,7 +134,7 @@
     "deploymentPhase": "RB-KORECHAIN-MONETARY-REDEPLOY-001 ESTATE_PHASES_1_TO_7 phase 6 (instruments-regulatory-sync)",
     "sourcePath": "KoreNet.Blockchain/contracts/instruments/KoreBond.sol",
     "issuerRoleHolder": "MONETARY_ADMIN",
-    "registryRows": "35 stale bond/instrument rows in Postgres pending repoint via RB-KORECHAIN-CONTRACT-REGISTRY-001",
+    "registryRows": "35 bond/instrument rows per table repointed to this address via RB-KORECHAIN-CONTRACT-REGISTRY-001 (correlationId 4532e0cf-b9a5-4f73-bb2b-e46e122fb32d, 2026-10-20)",
     "deploymentEvidence": "deployTxHash 0xd7c3af5d34fc17e9243d9c61800f523035c2f17ee0375050eabad73887156463; verified PREDEPLOYED correlationId 6EE371C4-B1BC-4DB0-AF0B-83ABF5BB6D33"
    },
    "supply": {
@@ -186,7 +186,7 @@
  "notes": [
   "M3/M4 semantics follow the canonical taxonomy in config/tenants/global-bank-of-commerce-antigua.yaml monetaryReporting.layers.",
   "The 2Q LOCKED_SOVEREIGN_RESERVE beneficiary is a KoreTimelock-controlled address; spendable only via its propose/execute flow.",
-  "KoreBond is not yet deployed on this chain; its new-chain address is assigned at stage-10 phase-6 deployment and must be backfilled here once issued, replacing the retired-chain address 0xc8029d1E47ddc0d531499e5366592E0f86C59a77.",
+  "KoreBond is deployed on this chain at 0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25 (estate phase 6, deployTx 0xd7c3af5d...463); the retired-chain address 0xc8029d1E47ddc0d531499e5366592E0f86C59a77 has no code and is fully repointed in the SQL registry.",
   "No value in this file is asserted by the executor without an on-chain read or an owner-supplied figure carried in execution parameters."
  ]
 }
