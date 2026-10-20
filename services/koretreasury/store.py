@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import threading
 from contextlib import closing
@@ -27,6 +28,37 @@ if not _log.handlers:
 
 SERVICE = "koretreasury"
 T = TypeVar("T")
+
+_ODBC_DRIVER = "{ODBC Driver 18 for SQL Server}"
+
+
+def odbc_dsn(dsn: str) -> str:
+    """Adapt a SqlClient-style connection string for pyodbc / ODBC Driver 18.
+
+    The shared cluster secret is written for .NET SqlClient: it has no ``Driver``
+    and spells Entra modes with spaces (``Active Directory Service Principal``),
+    both of which ODBC rejects. Other values are passed through unchanged.
+    """
+    aliases = {"user id": "UID", "username": "UID", "password": "PWD",
+               "data source": "Server", "initial catalog": "Database"}
+    parts = [p for p in (dsn or "").strip().split(";") if p.strip()]
+    out: List[str] = []
+    has_driver = False
+    for part in parts:
+        key, sep, value = part.partition("=")
+        name = key.strip().lower()
+        if sep and name in aliases:
+            key = aliases[name]
+        if name == "driver":
+            has_driver = True
+        elif name == "authentication" and sep:
+            value = re.sub(r"\s+", "", value.strip())
+        elif name in {"encrypt", "trustservercertificate"} and sep:
+            value = {"true": "yes", "false": "no"}.get(value.strip().lower(), value.strip())
+        out.append(f"{key.strip()}{sep}{value}" if sep else part)
+    if not has_driver:
+        out.insert(0, f"Driver={_ODBC_DRIVER}")
+    return ";".join(out) + ";"
 
 
 class ConcurrencyError(TreasuryError):
@@ -80,7 +112,7 @@ class EventStore:
     def _connect_sql(self):
         import pyodbc
 
-        return pyodbc.connect(self._sql_dsn, timeout=10, autocommit=False)
+        return pyodbc.connect(odbc_dsn(self._sql_dsn), timeout=10, autocommit=False)
 
     def _init_sql(self) -> None:
         try:
