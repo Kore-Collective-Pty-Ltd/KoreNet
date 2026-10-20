@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import ResidencyReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[residency_residency_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[residency_residency_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.residency_residency_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.residency_residency_report (correlation_id, generated_at, asset_count, all_assets_compliant, violation_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.residency_residency_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.residency_residency_report (correlation_id, generated_at, asset_count, all_assets_compliant, violation_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8)"
 
 
 class ReportStore:
