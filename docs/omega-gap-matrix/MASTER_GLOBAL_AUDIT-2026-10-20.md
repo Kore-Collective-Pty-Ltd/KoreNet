@@ -1,7 +1,7 @@
 # MASTER QUANTUM SOVEREIGN GLOBAL AUDIT
 
-**Generated:** 2026-10-20T01:15:55Z  
-**Correlation:** `corr-omega-d76ff2b9925e`  
+**Generated:** 2026-10-20T09:57:18Z  
+**Correlation:** `corr-omega-7c663b2453e7`  
 **Method:** computed by `Scripts/omega_orchestrate.py` from `discovery.json` + `capability_probe.json` + `gap_catalog.py`. Every verdict below is measured; nothing here is asserted.
 
 ---
@@ -20,7 +20,7 @@ The tracks are phases of one ladder, not three programmes. OMEGAFULL is the esta
 
 ## Estate measure
 
-- Components: **823** across 100 families
+- Components: **824** across 100 families
 - Open gaps: **51** (P0 21, P1 17, P2 10, P3 2, P4 1)
 - Closed gaps retained for audit: 2
 - Next eligible wave: **0** (32 gaps executable now, 19 waiting on blockers)
