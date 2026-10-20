@@ -148,6 +148,12 @@ COPY Scripts/rb_inspectorgadget_rollout_001.py ./Scripts/rb_inspectorgadget_roll
 COPY config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml ./config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml
 COPY Scripts/rb_mcp_redis_rollout_001.py ./Scripts/rb_mcp_redis_rollout_001.py
 COPY config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml
+COPY Scripts/rb_ingress_nginx_atomic_rollout_001.py ./Scripts/rb_ingress_nginx_atomic_rollout_001.py
+COPY config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml ./config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml
+COPY Scripts/rb_bob_executor_keyvault_mount_001.py ./Scripts/rb_bob_executor_keyvault_mount_001.py
+COPY config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml ./config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml
+COPY deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml
+COPY deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
 COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py Scripts/rb_pregenesis_readiness_rollout_001.py Scripts/rb_journal_repair_master_vault_001.py Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/
 COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py ./Scripts/rb_fnb_r1_binding_rbac_apply_001.py
 COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
@@ -262,6 +268,7 @@ COPY Scripts/execute_fnb_enloprox_local_book_transfer_29_9m.py ./Scripts/execute
 COPY Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_fnb_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 COPY Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py ./Scripts/execute_standard_bank_operational_treasury_h2h_intracompany_liquidity_22m_20260603.py
 COPY Scripts/execute_standard_bank_intrabank_bw_maiden_zar7777777_001.py ./Scripts/execute_standard_bank_intrabank_bw_maiden_zar7777777_001.py
+COPY Scripts/execute_standard_bank_intrabank_bw_maiden_zar9500000_001.py ./Scripts/execute_standard_bank_intrabank_bw_maiden_zar9500000_001.py
 COPY Scripts/execute_emergency_payroll_dispatch.py ./Scripts/execute_emergency_payroll_dispatch.py
 COPY Scripts/execute_korenet_go_live_prod_001.py ./Scripts/execute_korenet_go_live_prod_001.py
 COPY Scripts/execute_ingress_wave_runbook.py ./Scripts/execute_ingress_wave_runbook.py
@@ -358,6 +365,7 @@ COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/ru
 COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml ./config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml
 COPY config/runbooks/rb-zar-batch-rail-dispatch-001.yaml ./config/runbooks/rb-zar-batch-rail-dispatch-001.yaml
 COPY deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007 ./deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
 COPY config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml ./config/runbooks/rb-citi-bofa-mlg-iolta-fedwire-usd7777777-001.yaml
@@ -374,6 +382,11 @@ COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbook
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
 COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omegafinal-ledger-target.v1.json
 COPY config/blockchain/genesis-monetary-layers.v1.json ./config/blockchain/genesis-monetary-layers.v1.json
+COPY config/blockchain/reserve-attestations.v1.json ./config/blockchain/reserve-attestations.v1.json
+COPY config/blockchain/reserve-attestation-job-manifest.json ./config/blockchain/reserve-attestation-job-manifest.json
+COPY config/blockchain/reserve-attestation-evidence/ ./config/blockchain/reserve-attestation-evidence/
+COPY config/runbooks/RB-RESERVE-ATTESTATION-001.yaml ./config/runbooks/RB-RESERVE-ATTESTATION-001.yaml
+COPY Scripts/rb_reserve_attestation_001.py ./Scripts/rb_reserve_attestation_001.py
 COPY Scripts/verify_genesis_block07.py ./Scripts/verify_genesis_block07.py
 COPY config/blockchain/csrb-allocation-register.v1.json ./config/blockchain/csrb-allocation-register.v1.json
 COPY config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml ./config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml
@@ -534,6 +547,8 @@ COPY deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intra
 COPY deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json ./deployments/sovereign_evidence/standard_bank_operational_treasury_h2h_intracompany_liquidity_20260603/runbook_registration_request.json
 COPY deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json ./deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_plan.json
 COPY deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json ./deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar7777777/runbook_registration_request.json
+COPY deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_plan.json ./deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_plan.json
+COPY deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_registration_request.json ./deployments/sovereign_evidence/standard_bank_intrabank_bw_maiden_zar9500000/runbook_registration_request.json
 COPY deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json ./deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_plan.json
 COPY deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json ./deployments/sovereign_evidence/korenet_go_live_prod_001/runbook_registration_request.json
 COPY deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json ./deployments/sovereign_evidence/onboarding_backfill_purge_20260713/runbook_plan.json
@@ -574,6 +589,13 @@ COPY Scripts/korenet_lick_client.py ./Scripts/korenet_lick_client.py
 # RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1 handler - fail-closed; live ops
 # still require exact confirmation phrase + dryRun=false inside the script.
 COPY Scripts/execute_customer_visible_full_stack_go_live_v1.py ./Scripts/execute_customer_visible_full_stack_go_live_v1.py
+# RB-TRUELAYER-PAYMENT-INITIATE-001 handler — dryRun defaults TRUE; the live leg
+# re-verifies the confirmation phrase, the kill-switch env, and the gate-issued
+# executionIntentObject.authorizationReference/approvedBy before signing.
+COPY Scripts/rb_truelayer_payment_initiate_001.py ./Scripts/rb_truelayer_payment_initiate_001.py
+# RB-ABNAMRO-SWIFT-INITIATE-001 handler — builds the bound pain.001.001.03
+# instruction and transmits over bank-issued mTLS; fails closed on absent cert.
+COPY Scripts/rb_abnamro_swift_initiate_001.py ./Scripts/rb_abnamro_swift_initiate_001.py
 # sovereign-liquidity-production-deploy-v1 handler + its phase scripts and the
 # KoreChain deployment manifests it wires the address registry from.
 COPY Scripts/execute_sovereign_liquidity_production_deploy_v1.py ./Scripts/execute_sovereign_liquidity_production_deploy_v1.py

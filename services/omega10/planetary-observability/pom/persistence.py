@@ -16,9 +16,9 @@ from .models import PlanetaryReport
 
 _LOG = logging.getLogger("omega10.pom.persistence")
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[pom_planetary_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[pom_planetary_report];"
 
-_INSERT_REPORT = 'INSERT INTO dbo.pom_planetary_report (correlation_id, overall_health, overall_status, region_count, service_count, report) VALUES (@p1, @p2, @p3, @p4, @p5, CAST(@p6 AS NVARCHAR(MAX)))'
+_INSERT_REPORT = "INSERT INTO dbo.pom_planetary_report (correlation_id, overall_health, overall_status, region_count, service_count, report) VALUES (@p1, @p2, @p3, @p4, @p5, CAST(@p6 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:
