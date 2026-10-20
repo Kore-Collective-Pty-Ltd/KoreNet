@@ -64,6 +64,30 @@ def deployment() -> dict[str, Any]:
     )
 
 
+def assert_permissions() -> None:
+    required = (
+        ("get", f"deployments.apps/{DEPLOYMENT}"),
+        ("watch", f"deployments.apps/{DEPLOYMENT}"),
+        ("patch", f"deployments.apps/{DEPLOYMENT}"),
+        ("list", "replicasets.apps"),
+        ("list", "pods"),
+        ("get", "pods"),
+        ("get", "pods/log"),
+        ("get", "pods/proxy"),
+    )
+    for verb, resource in required:
+        try:
+            result = command("auth", "can-i", verb, resource, "-n", NAMESPACE)
+        except RuntimeError:
+            raise ValueError(
+                f"Ingress permission not established: {verb} {resource}; platform review required"
+            ) from None
+        if result.strip().lower() != "yes":
+            raise ValueError(
+                f"Ingress permission denied: {verb} {resource}; platform review required"
+            )
+
+
 def container_index(item: dict[str, Any]) -> int:
     matches = [
         i
@@ -286,6 +310,7 @@ def wait_rollout(
 
 def execute(parameters: dict[str, Any]) -> dict[str, Any]:
     validate(parameters)
+    assert_permissions()
     original = deployment()
     assert_identity(original, parameters)
     assert_healthy(original)

@@ -1,7 +1,7 @@
 runbookId: RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001
 version: "0.1.0"
 status: SOURCE_IMPLEMENTED
-registrationStatus: NOT_LIVE_REGISTERED
+registrationStatus: SOURCE_REGISTERED_NOT_LIVE_VERIFIED
 disabledForExecution: true
 title: Fixed-target shared ingress atomic configuration controller rollout
 risk: HIGH
@@ -39,6 +39,7 @@ requiredParameters:
   - executionIntentObject
 optionalParameters: [execute]
 verification:
+  - actualExecutorIdentityPermissionPreflightWithoutImpersonation
   - exactUidGenerationAndCurrentImageBaseline
   - minimumTwoFullyConvergedReplicas
   - rollbackDigestAttestedByOwnedReadyPods
@@ -63,3 +64,9 @@ enablementPrerequisites:
   - approved executor registration and packaging
   - existing least-privilege access reviewed; this artifact grants no permissions
   - exact operator confirmation and fresh trusted envelope for final payload
+permissionReview:
+  proposal: deploy/k8s/mcp-runbook-executor/rbac-ingress-atomic-verification.proposal.yaml
+  notes: deploy/k8s/mcp-runbook-executor/ingress-atomic-access-review.md
+  status: PROPOSED_NOT_APPLIED
+  selfGrantAllowed: false
+  podProxyScopeReviewRequired: true

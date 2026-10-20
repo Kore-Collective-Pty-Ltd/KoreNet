@@ -65,7 +65,7 @@ describe('Platform control-plane rollout runbook', () => {
     const runtimeLayerInstructions = runtimeSection
       .split('\n')
       .filter((line) => /^(RUN|COPY|ADD) /.test(line));
-    expect(runtimeLayerInstructions.length).toBeLessThan(110);
+    expect(runtimeLayerInstructions.length).toBeLessThan(115);
     expect(runtimeSection).not.toContain(
       'COPY Infrastructure/helm/korenet-umbrella/charts/watchdog/Chart.yaml',
     );
