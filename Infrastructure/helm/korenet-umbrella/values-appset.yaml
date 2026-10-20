@@ -9205,6 +9205,11 @@ kore-jpm-ledger-oracle:
     digest: ''
 mlg-anomaly-hunt:
   env:
+  - name: ConnectionStrings__MLGAnomalyHunt
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: postgres-connection-string
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
