@@ -11,6 +11,10 @@ import struct
 import subprocess
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 NS = "default"
 SECRET = "korenet-sql-connection"
@@ -30,8 +34,9 @@ RAIL_FAILURE = {
     "IVESZAJJXXX": "bank rejected POST /za/pb/v1/payments/beneficiary (HTTP 404 — "
     "endpoint does not exist); provisioned creds are personal-profile "
     "(Mr FD Hawman) and cannot see nostro 50023258486",
-    "SBZAZAJJ": "auth/api host api.standardbank.co.za NXDOMAIN; no reachable "
-    "OAuth endpoint on api.standardbank.com — connector AUTH_FAILED",
+    "SBZAZAJJ": "configured auth/api host dead in DNS (NXDOMAIN, probed "
+    "2026-09-22); no reachable OAuth endpoint on the .com mirror — connector "
+    "AUTH_FAILED",
     "CITIUS33": "api.citi.com/oauth2/token Akamai 503 with mTLS presented — "
     "KoreNet cert not Citi-enrolled — connector AUTH_FAILED",
 }
@@ -88,8 +93,6 @@ def connect():
 
 
 def main() -> int:
-    from korenet_infrastructure.gates.autonomy_latch import require_autonomy
-
     conn = connect()
     now = datetime.now(timezone.utc).isoformat()
     updated = 0
