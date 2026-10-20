@@ -8,9 +8,9 @@ from typing import Optional
 from .config import Settings
 from .models import SloReport
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[slo_slo_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[slo_slo_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.slo_slo_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.slo_slo_report (correlation_id, generated_at, slo_count, overall_compliant, error_budget_count, burn_rate_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.slo_slo_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.slo_slo_report (correlation_id, generated_at, slo_count, overall_compliant, error_budget_count, burn_rate_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9)"
 
 
 class ReportStore:
@@ -41,6 +41,7 @@ class ReportStore:
                 await self._pool.close()
             self._pool = None
             raise
+
     async def stop(self) -> None:
         if self._pool is not None:
             await self._pool.close()

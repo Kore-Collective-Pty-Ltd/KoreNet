@@ -50,6 +50,14 @@ vaults:
     currency: ZAR
     role: payroll_execution_corridor
     state: ACTIVE
+    # Declared liquidity: 12 months of the full CRM payroll roster for ACE
+    # Global phase 2 (312 ACTIVE employees, ZAR-active monthly payroll
+    # 189,226,292.40 -> x12 = 2,270,715,508.80). seed_balance_row repairs
+    # the stale fabric.VaultBalances mirror (currency drifted to XXX).
+    hydrated_balance_zar: 2270715508.80
+    seed_balance_row: true
+    is_locked: false
+    compliance_level: TIER_A
     ssi_ref: KORE-STD-SETTLEMENT-ZAR-001
     swift_bic: SBZAZAJJ
     bank_name: Standard Bank

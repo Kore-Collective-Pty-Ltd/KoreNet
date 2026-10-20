@@ -27,11 +27,13 @@ data:
         "istanbulBlock": 0,
         "berlinBlock": 0,
         "londonBlock": 0,
+        "shanghaiTime": {{ .Values.chain.hardforks.shanghaiTime | default 9999999999 }},
+        "cancunTime": {{ .Values.chain.hardforks.cancunTime | default 9999999999 }},
         "zeroBaseFee": {{ .Values.chain.zeroBaseFee | default false }},
         "clique": {
           "blockperiodseconds": {{ .Values.chain.clique.period }},
           "epochlength": {{ .Values.chain.clique.epoch }},
-          "createemptyblocks": false
+          "createemptyblocks": {{ .Values.chain.clique.createEmptyBlocks | default true }}
         }
       },
       "nonce": "0x0",

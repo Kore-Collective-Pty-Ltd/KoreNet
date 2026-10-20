@@ -33,6 +33,13 @@ jobs:
     runs-on: ubuntu-24.04
     environment: production
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - name: Checkout requested source
         uses: actions/checkout@v4
         with:
