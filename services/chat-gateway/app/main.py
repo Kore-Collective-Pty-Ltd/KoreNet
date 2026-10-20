@@ -29,6 +29,7 @@ from .claim_provenance import enforce as enforce_claim_provenance
 from .cognitive import CognitiveClient, CognitiveError
 from .config import get_settings
 from .connectors import ConnectorStore
+from .entra_auth import EntraTokenValidator
 from .eventbus import EventBusClient
 from .files import FileStore
 from .llm import ChatMessage, LlmClient, resolve_model_request
@@ -68,6 +69,7 @@ eventbus = EventBusClient(settings)
 connectors = ConnectorStore(settings)
 files = FileStore(settings)
 sessions = SessionStore(settings)
+entra = EntraTokenValidator(settings)
 _http: httpx.AsyncClient | None = None
 _presence_task: asyncio.Task | None = None
 
@@ -173,6 +175,62 @@ async def _shutdown() -> None:
         _presence_task.cancel()
     if _http is not None:
         await _http.aclose()
+
+
+# --- Entra bearer enforcement ------------------------------------------------
+# Registered before the correlation middleware so correlation runs outermost
+# and every 401 still carries a correlation ID. Only /api/* is guarded —
+# health/readyz, /api/auth/config and the static SPA stay open. Inert when
+# Entra auth is not configured.
+_ENTRA_OPEN_PATHS = frozenset({"/health", "/readyz", "/api/auth/config"})
+
+
+@app.middleware("http")
+async def _entra_auth_mw(request: Request, call_next):
+    if (
+        not entra.enabled
+        or request.method == "OPTIONS"
+        or not request.url.path.startswith("/api/")
+        or request.url.path in _ENTRA_OPEN_PATHS
+    ):
+        return await call_next(request)
+
+    header = request.headers.get("authorization") or ""
+    token = header[7:] if header.lower().startswith("bearer ") else ""
+    if not token:
+        log(
+            _LOG,
+            logging.WARNING,
+            "entra auth rejected: missing bearer",
+            path=request.url.path,
+        )
+        await eventbus.publish_event(
+            "KRPT.CHAT.LOGIN_FAILURE",
+            {"reason": "missing_bearer", "path": request.url.path},
+        )
+        return JSONResponse(
+            status_code=401,
+            content={"error": "unauthenticated", "detail": "Bearer token required"},
+        )
+    try:
+        request.state.entra = entra.validate(token)
+    except Exception as exc:  # noqa: BLE001 - jwt.PyJWTError tree + JWKS fetch
+        log(
+            _LOG,
+            logging.WARNING,
+            "entra auth rejected",
+            path=request.url.path,
+            reason=type(exc).__name__,
+        )
+        await eventbus.publish_event(
+            "KRPT.CHAT.LOGIN_FAILURE",
+            {"reason": type(exc).__name__, "path": request.url.path},
+        )
+        return JSONResponse(
+            status_code=401,
+            content={"error": "unauthenticated", "detail": "invalid token"},
+        )
+    return await call_next(request)
 
 
 @app.middleware("http")
@@ -759,14 +817,24 @@ async def sessions_list() -> dict:
 
 
 @app.post("/api/sessions")
-async def sessions_create(payload: dict = Body(default=None)) -> dict:
+async def sessions_create(request: Request, payload: dict = Body(default=None)) -> dict:
     payload = payload or {}
-    return await asyncio.to_thread(
+    session = await asyncio.to_thread(
         sessions.create,
         str(payload.get("agentId", "")),
         str(payload.get("twinId", "")),
         str(payload.get("title", "")),
     )
+    principal = getattr(request.state, "entra", None)
+    await eventbus.publish_event(
+        "KRPT.CHAT.SESSION_STARTED",
+        {
+            "sessionId": session.get("id"),
+            "agentId": payload.get("agentId", ""),
+            "entraOid": principal.object_id if principal else None,
+        },
+    )
+    return session
 
 
 @app.get("/api/sessions/{session_id}")

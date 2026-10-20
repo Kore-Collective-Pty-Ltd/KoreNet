@@ -1,0 +1,25 @@
+# Payment spec for RB-BANK-PAYOUT-GENERIC-001
+# PayShap instant EFT â€” Bryan Wayne Maiden FNB â€” R3,000 first-tranche test
+# PayShap is 24/7; placed at Investec as an instruction from nostro 50023258486
+
+runbookId: RB-PAYSHAP-FNB-BWMAIDEN-001
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-PAYSHAP-FNB-BWMAIDEN-001"
+
+payment:
+  amount: "3000"
+  currency: ZAR
+  rail: PAYSHAP                  # 24/7 instant â€” cap ~R3,000-56,000 bank-dependent
+  reference: "KORENET-DIST-PAYSHAP-3000-BWM-FNB"
+  sourceVault: kcsa_vault
+  sourceBank: "Citibank N.A. (nostro held at Investec)"
+  sourceBic: CITIUS33              # account owner — instruction channel is Citi
+  sourceHeldAtBic: IVESZAJJ       # account venue — Investec holds the account
+  sourceAccount: "50023258486"
+
+beneficiary:
+  beneficiaryId: BEN-FNB-63143136273   # resolved below â€” BW Maiden FNB linked account
+
+notes: >
+  PayShap leg. Investec caps vary; R3,000 is within every bank's floor.
+  Destination FNB 63143136273 held in linked_bank_accounts (BW Maiden).
+  Payshap reaches any SA bank account in seconds once the bank places it.

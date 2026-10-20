@@ -24,7 +24,13 @@ import sys
 import uuid
 from typing import Any, Dict, List
 
-import psycopg
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 CONFIRMATION = "BACKFILL BINDING ACCOUNT CONTEXT"
 DATABASE = "korenet_fabric"
@@ -45,7 +51,7 @@ SELECT b.binding_id,
        p."SwiftCode"     AS swift_code,
        p."IsActive"      AS pairing_active
 FROM railsync.bank_vault_binding b
-LEFT JOIN public."BankAccountPairings" p ON p."VaultId" = b.vault_id
+LEFT JOIN dbo."BankAccountPairings" p ON p."VaultId" = b.vault_id
 WHERE b.revoked_at IS NULL
 ORDER BY b.granted_at
 """
@@ -65,7 +71,7 @@ def connection_string(database: str) -> str:
         [
             "kubectl", "--context", "akskoreneet", "-n", "korenet-copilot",
             "get", "secret", "mcp-postgres-db",
-            "-o", "jsonpath={.data.POSTGRES_CONNECTION_STRING}",
+            "-o", "jsonpath={.data.SQL_CONNECTION_STRING}",
         ],
         capture_output=True, text=True, check=True,
     ).stdout.strip()
@@ -113,7 +119,7 @@ def main() -> int:
         }))
         return 2
 
-    with psycopg.connect(connection_string(DATABASE)) as conn:
+    with _sql_connect(connection_string(DATABASE)) as conn:
         with conn.cursor() as cur:
             rows = load(cur)
             plan = [(row, *classify(row)) for row in rows]
@@ -156,7 +162,7 @@ def main() -> int:
             # Re-read inside the same transaction so the committed state is the verified state.
             for row, action, _ in [(r, a, x) for r, a, x in plan if a == "BACKFILL"]:
                 cur.execute(
-                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = %s",
+                    "SELECT account_context FROM railsync.bank_vault_binding WHERE binding_id = ?",
                     (row["binding_id"],),
                 )
                 if cur.fetchone()[0] != row["account_number"]:

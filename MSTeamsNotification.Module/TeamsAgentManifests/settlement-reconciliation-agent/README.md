@@ -1,6 +1,6 @@
 ﻿# Settlement Reconciliation Agent  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 90.0.0
+**Version**: 77777.7.8
 **Bot ID / App ID**: `af10987e-78cf-4094-a98e-f7d05aa85bf5`
 **Folder**: `settlement-reconciliation-agent`
 **Generated from**: `infra/agent-registry/agents.yaml`

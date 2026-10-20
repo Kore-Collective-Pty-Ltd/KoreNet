@@ -6,7 +6,7 @@
     "maxRestartAttempts": 5,
     "restartCooldownSeconds": 60,
     "healthTimeoutSeconds": 5,
-    "logPath": "C:\\Code\\korenetnew\\infra\\mcp-watchdog\\logs",
+    "logPath": "C:\\Code\\KoreNetFinal\\KoreNet\\infra\\mcp-watchdog\\logs",
     "publishToEventBus": true,
     "eventBusEndpoint": "https://api.korenet.cloud/api/v1/events/error",
     "eventBusTopic": "korenet-infrastructure-errors",
@@ -27,8 +27,25 @@
   },
   "servers": [
     {
+      "name": "mcp-mtls-proxy",
+      "description": "KoreNet MCP mTLS forward proxy — loopback HTTP -> mTLS HTTPS for all mcp-*.korenet.cloud remote MCPs; presents the devin-agent client certificate and pins ingress affinity cookies for cookie-less MCP clients",
+      "port": 8787,
+      "healthUrl": "http://127.0.0.1:8787/healthz",
+      "mcpUrl": "",
+      "transport": "http",
+      "severity": "CRITICAL",
+      "restartStrategy": "local-process",
+      "restartCommand": "node",
+      "restartArgs": [
+        "Tools/mcp-mtls-proxy/proxy.js"
+      ],
+      "workingDirectory": ".",
+      "errorTopic": "korenet-infrastructure-errors",
+      "errorCode": "MCP_SERVER_DOWN_MTLS_PROXY"
+    },
+    {
       "name": "korenet-mcp",
-      "description": "KoreNet S.A.T.O.S.H.I settlement observability MCP \u0393\u00c7\u00f6 settlement totals, pending queues, reconciliation, SLA metrics, exception queues",
+      "description": "KoreNet S.A.T.O.S.H.I settlement observability MCP — settlement totals, pending queues, reconciliation, SLA metrics, exception queues",
       "port": 9091,
       "healthUrl": "http://127.0.0.1:9091/health",
       "mcpUrl": "http://127.0.0.1:9091/mcp",
@@ -44,13 +61,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/korenet-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_KORENET"
     },
     {
       "name": "eventbus-mcp",
-      "description": "KoreNet EventBus MCP \u0393\u00c7\u00f6 Azure Service Bus publisher for domain events, error events, and agent collaboration routing",
+      "description": "KoreNet EventBus MCP — Azure Service Bus publisher for domain events, error events, and agent collaboration routing",
       "port": 9092,
       "healthUrl": "http://127.0.0.1:9092/health",
       "mcpUrl": "http://127.0.0.1:9092/mcp",
@@ -66,13 +83,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/eventbus-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_EVENTBUS"
     },
     {
       "name": "graph-mcp",
-      "description": "KoreNet Microsoft Graph MCP \u0393\u00c7\u00f6 Teams messages, Adaptive Cards, file attachments via Graph API",
+      "description": "KoreNet Microsoft Graph MCP — Teams messages, Adaptive Cards, file attachments via Graph API",
       "port": 9093,
       "healthUrl": "http://127.0.0.1:9093/health",
       "mcpUrl": "http://127.0.0.1:9093/mcp",
@@ -88,13 +105,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/graph-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_GRAPH"
     },
     {
       "name": "runbook-mcp",
-      "description": "KoreNet Runbook MCP \u0393\u00c7\u00f6 gated execution of approved state-changing runbooks (confirmation phrase required)",
+      "description": "KoreNet Runbook MCP — gated execution of approved state-changing runbooks (confirmation phrase required)",
       "port": 9094,
       "healthUrl": "http://127.0.0.1:9094/health",
       "mcpUrl": "http://127.0.0.1:9094/mcp",
@@ -110,13 +127,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/runbook-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_RUNBOOK"
     },
     {
       "name": "fabric-proxy-mcp",
-      "description": "KoreNet Fabric Proxy MCP \u0393\u00c7\u00f6 mandatory write/execute gate routing all mutations through Fabric internal API",
+      "description": "KoreNet Fabric Proxy MCP — mandatory write/execute gate routing all mutations through Fabric internal API",
       "port": 9101,
       "healthUrl": "http://127.0.0.1:9101/health",
       "mcpUrl": "http://127.0.0.1:9101/mcp",
@@ -132,13 +149,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/fabric-proxy-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FABRIC_PROXY"
     },
     {
       "name": "redis-mcp",
-      "description": "KoreNet Redis MCP \u0393\u00c7\u00f6 2-way cache read/write with Fabric-gated mutations",
+      "description": "KoreNet Redis MCP — 2-way cache read/write with Fabric-gated mutations",
       "port": 9110,
       "healthUrl": "http://127.0.0.1:9110/health",
       "mcpUrl": "http://127.0.0.1:9110/mcp",
@@ -154,13 +171,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/redis-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_REDIS"
     },
     {
       "name": "devin-mcp",
-      "description": "KoreNet Devin MCP \u0393\u00c7\u00f6 engineering session bridge for autonomous code tasks",
+      "description": "KoreNet Devin MCP — engineering session bridge for autonomous code tasks",
       "port": 9111,
       "healthUrl": "http://127.0.0.1:9111/health",
       "mcpUrl": "http://127.0.0.1:9111/mcp",
@@ -176,13 +193,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/devin-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_DEVIN"
     },
     {
       "name": "foundry-toolkit-mcp",
-      "description": "KoreNet Foundry Toolkit MCP \u0393\u00c7\u00f6 AI model management, agent invocation, and evaluation status via Microsoft Foundry Toolkit",
+      "description": "KoreNet Foundry Toolkit MCP — AI model management, agent invocation, and evaluation status via Microsoft Foundry Toolkit",
       "port": 9112,
       "healthUrl": "http://127.0.0.1:9112/health",
       "mcpUrl": "http://127.0.0.1:9112/mcp",
@@ -198,13 +215,13 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/foundry-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_FOUNDRY_TOOLKIT"
     },
     {
       "name": "auditor-mcp",
-      "description": "KoreNet Auditor MCP \u0393\u00c7\u00f6 READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth \u0393\u00c7\u00f6 no static JWT.",
+      "description": "KoreNet Auditor MCP — READ-ONLY audit observability (audit trail, settlement evidence, reconciliation, exceptions, SLA, PNR status). Workload Identity auth — no static JWT.",
       "port": 9116,
       "healthUrl": "http://127.0.0.1:9116/health",
       "mcpUrl": "http://127.0.0.1:9116/mcp",
@@ -221,7 +238,7 @@
       "fallbackRestartArgs": [
         "infra/mcp-watchdog/servers/auditor-mcp.js"
       ],
-      "workingDirectory": "C:\\Code\\korenetnew",
+      "workingDirectory": ".",
       "errorTopic": "korenet-infrastructure-errors",
       "errorCode": "MCP_SERVER_DOWN_AUDITOR"
     }

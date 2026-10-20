@@ -1,0 +1,20 @@
+{
+  "policyId": "POL-MAKER-CHECKER-001",
+  "version": "1.0.0",
+  "domain": "quorum",
+  "description": "No single actor may CREATE + TEST + APPROVE + CERTIFY a high-risk component. Quorum requirements scale with risk tier.",
+  "quorumByRisk": { "LOW": 1, "MEDIUM": 2, "HIGH": 2, "CRITICAL": 3 },
+  "rules": [
+    { "id": "MC-1", "when": "approver == maker", "then": "DENY" },
+    { "id": "MC-2", "when": "approvers < quorumByRisk[risk]", "then": "DENY" },
+    { "id": "MC-3", "when": "risk=CRITICAL and no independent security approver", "then": "DENY" },
+    { "id": "MC-4", "when": "override=emergency and postEventReview not scheduled", "then": "DENY" }
+  ],
+  "tests": [
+    { "id": "T-MC-ALLOW-1", "name": "MEDIUM with 2 distinct approvers", "given": { "risk": "MEDIUM", "maker": "A", "approvers": ["B", "C"] }, "expect": "ALLOW" },
+    { "id": "T-MC-DENY-1", "name": "self-approval", "given": { "risk": "LOW", "maker": "A", "approvers": ["A"] }, "expect": "DENY", "rule": "MC-1" },
+    { "id": "T-MC-DENY-2", "name": "CRITICAL below quorum", "given": { "risk": "CRITICAL", "maker": "A", "approvers": ["B", "C"], "securityApprover": null }, "expect": "DENY", "rule": "MC-3" },
+    { "id": "T-MC-BOUNDARY-1", "name": "CRITICAL quorum+security", "given": { "risk": "CRITICAL", "maker": "A", "approvers": ["B", "C", "D"], "securityApprover": "S" }, "expect": "ALLOW" },
+    { "id": "T-MC-ESCALATE-1", "name": "emergency override without review", "given": { "override": "emergency", "postEventReview": false }, "expect": "DENY", "rule": "MC-4" }
+  ]
+}

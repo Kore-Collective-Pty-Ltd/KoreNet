@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet MASS — Master Autonomous Sovereign System — v7.7.7
 ==========================================================
 MASS coordinates sovereign subsystems as a single unified mass. GBA remains

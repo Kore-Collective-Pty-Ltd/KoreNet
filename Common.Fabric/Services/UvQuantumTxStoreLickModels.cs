@@ -30,4 +30,3 @@ public record ComprehensiveOrchestrationResult(
     bool SovereignOverride, bool GodMode,
     TimeSpan Duration, DateTime CompletedAt,
     string MasterSignature, IReadOnlyList<string> PhaseResults);
-

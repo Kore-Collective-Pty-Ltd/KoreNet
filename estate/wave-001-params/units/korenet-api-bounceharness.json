@@ -1,0 +1,12 @@
+{
+  "name": "KoreNet.API.BounceHarness",
+  "kind": "module",
+  "registerPath": "KoreNet.API.BounceHarness",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Test/bounce-back harness project (estate-discovery.vol3 kind=test-project; Program.cs hosts BounceBackController + /health stub); unit dir holds only csproj, Program.cs, smoke test and a GENERATED remediation Dockerfile ('produced by remediate_estate_gaps.py'); no k8s.yaml/deployment.yaml/manifests/chart anywhere in repo."
+}

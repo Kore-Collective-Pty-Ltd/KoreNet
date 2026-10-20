@@ -58,10 +58,10 @@ spec:
       ports:
         - protocol: TCP
           port: 443
-    # Allow TLS to the KoreNet-owned Azure PostgreSQL observer ledger
+    # Allow TLS to the KoreNet-owned Azure SQL observer ledger
     - to:
         - ipBlock:
             cidr: 0.0.0.0/0
       ports:
         - protocol: TCP
-          port: 5432
+          port: 1433

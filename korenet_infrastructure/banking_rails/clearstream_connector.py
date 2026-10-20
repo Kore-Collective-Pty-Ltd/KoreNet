@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet Clearstream Connector — International Central Securities Depository (ICSD)
 
 Implements connectivity to Clearstream Banking (Luxembourg / Frankfurt):

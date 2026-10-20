@@ -30,7 +30,7 @@ concurrency:
 jobs:
   format-hooks:
     name: Pre-commit Checks
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     continue-on-error: true
     steps:
       - uses: actions/checkout@v4
@@ -54,7 +54,7 @@ jobs:
 
   register-audit:
     name: Register Audit
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
 
     steps:
       - name: Checkout repository
@@ -76,7 +76,7 @@ jobs:
 
   fleet-option3-verify:
     name: Fleet Option3 Verify
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
 
     steps:
       - name: Checkout repository
@@ -110,12 +110,12 @@ jobs:
 
   korebank-ledger-tests:
     name: KoreBank Ledger Tests
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     timeout-minutes: 10
     permissions:
       contents: read
     env:
-      KORENET_PG_CONNECTION_STRING: ""
+      KORENET_SQL_CONNECTION_STRING: ""
       SERVICE_BUS_NAMESPACE_FQDN: ""
     defaults:
       run:
@@ -136,7 +136,7 @@ jobs:
 
   test:
     name: Test (Python ${{ matrix.python-version }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     strategy:
       matrix:
         python-version: [ '3.10', '3.11', '3.12' ]
@@ -169,7 +169,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt || true
           pip install -r Scripts/requirements.txt || true
-          pip install black isort pre-commit || true
+          pip install "black==24.3.0" isort pre-commit || true
           BASE_REF="${{ github.base_ref }}"
           BASE_REF="${BASE_REF:-main}"
           if ! git fetch origin "${BASE_REF}"; then
@@ -249,7 +249,7 @@ jobs:
   # ─── Security scan (Trivy) ────────────────────────────────────────────────
   security-scan:
     name: Security Scan (Trivy)
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
       security-events: write
@@ -277,7 +277,7 @@ jobs:
   # ─── Build & push Docker images to ACR ───────────────────────────────────
   build-push-images:
     name: Build & Push Images (${{ matrix.service }})
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [register-audit, test]
     if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master')
     permissions:
@@ -360,6 +360,10 @@ jobs:
             context: services/bank-dashboard
             dockerfile: services/bank-dashboard/Dockerfile
             image: bank-dashboard
+          - service: bank-agent-node
+            context: services/bank-agent-node
+            dockerfile: services/bank-agent-node/Dockerfile
+            image: bank-agent-node
           - service: korebank-portal
             context: services/banking-portal
             dockerfile: services/banking-portal/Dockerfile
@@ -1340,8 +1344,23 @@ jobs:
             context: portals/card-pairing-portal
             dockerfile: portals/card-pairing-portal/Dockerfile
             image: korenet/card-pairing-portal
+          - service: korenet-ops-workers
+            context: .
+            dockerfile: src/KoreNet.Ops.Workers/Dockerfile
+            image: korenet-ops-workers
+          - service: korenet-ops-dashboard
+            context: .
+            dockerfile: src/KoreNet.Ops.Dashboard/Dockerfile
+            image: korenet-ops-dashboard
 
     steps:
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL || true
+          sudo docker image prune --all --force || true
+          sudo apt-get clean || true
+          df -h
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -1371,7 +1390,7 @@ jobs:
   # ─── Deploy to AKS ────────────────────────────────────────────────────────
   deploy:
     name: Deploy to AKS
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, x64]
     needs: [build-push-images]
     # `workflow_dispatch` accepted so manual runs from the Actions tab still execute this job
     # while the org-level Actions billing block keeps `push` triggers disabled (see `on:` above).

@@ -1,0 +1,30 @@
+{{/*
+Fleet-wide DNS alias for the KoreOrchestrator service.
+Module env vars across the fleet reference http://koreorchestrator.korenet.svc:80
+(KOREORCHESTRATOR_ENDPOINT), but the umbrella-rendered Service is named
+korenet-umbrella-koreorchestrator. This alias exposes the conventional short
+name in-cluster so every consumer resolves the same pods.
+*/}}
+{{- if index .Values "koreorchestrator" "enabled" }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: koreorchestrator
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "korenet-umbrella.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+      protocol: TCP
+    - name: grpc
+      port: 50051
+      targetPort: grpc
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: koreorchestrator
+    app.kubernetes.io/instance: {{ .Release.Name }}
+{{- end }}

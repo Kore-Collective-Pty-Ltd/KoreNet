@@ -29,7 +29,7 @@ def test_api_build_requires_successful_install_and_tests():
     ]
     assert commands[0] == "pytest --collect-only -q"
     bounded_run = (
-        "timeout 45m pytest -rfE -o faulthandler_timeout=300 "
+        "timeout 90m pytest -rfE -o faulthandler_timeout=300 "
         "> pytest-report.txt 2>&1"
     )
     run_index = commands.index(bounded_run)
@@ -62,7 +62,7 @@ def test_mutating_hooks_are_isolated_from_test_checkout():
     test_steps = workflow["jobs"]["test"]["steps"]
     assert not any("pre-commit run" in step.get("run", "") for step in test_steps)
     lint = workflow["jobs"]["format-hooks"]
-    assert lint["runs-on"] == "ubuntu-latest"
+    assert lint["runs-on"] == ["self-hosted", "linux", "x64"]
     assert lint["steps"][0]["uses"] == "actions/checkout@v4"
     assert lint["steps"][0]["with"]["fetch-depth"] == 0
     hook = next(

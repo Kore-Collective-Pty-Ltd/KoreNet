@@ -27,9 +27,9 @@ spec:
   strategy:
     type: RollingUpdate
     rollingUpdate:
-      # /readyz intentionally fails until real FNB credentials exist. Allow
-      # dormant-mode revisions to replace unavailable predecessors without
-      # accumulating a permanent surge pod.
+      # /readyz reports "degraded" (200) until real FNB credentials exist;
+      # the pod stays Ready and serving. maxSurge/maxUnavailable still permit
+      # revisions to replace predecessors without a permanent surge pod.
       maxSurge: 0
       maxUnavailable: 100%
   selector:
@@ -65,7 +65,7 @@ spec:
             sizeLimit: 16Mi
       containers:
         - name: fnb-edge
-          image: korenetsacr.azurecr.io/fnb-edge@sha256:ed68eac445ee219d8d4b1474fde8bbc03b4493e864ca7af998fd54568f6d84e2
+          image: korenetsacr.azurecr.io/fnb-edge@sha256:a354946d3ec209462a2c0e9e3f21cad3f05cec032bad72ada1b7218f57bb62a6
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080

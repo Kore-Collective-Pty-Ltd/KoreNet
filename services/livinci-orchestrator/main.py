@@ -9,6 +9,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from security import FleetSecurity, install_fleet_security
 
 app = FastAPI(
     title="LiVinci Codex Orchestrator",
@@ -16,9 +17,31 @@ app = FastAPI(
     description="Sovereign ML orchestration for KoreNet fleet intelligence",
 )
 
+
+@app.middleware("http")
+async def security_headers(request, call_next):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "no-referrer")
+    response.headers.setdefault(
+        "Permissions-Policy", "camera=(), microphone=(), geolocation=()"
+    )
+    response.headers.setdefault(
+        "Strict-Transport-Security", "max-age=31536000; includeSubDomains"
+    )
+    return response
+
+
+install_fleet_security(
+    app, FleetSecurity("livinci-orchestrator", "LIVINCI_ORCHESTRATOR")
+)
+
 MLFLOW_URI = os.getenv("MLFLOW_TRACKING_URI", "http://mlflow:5000")
 KAFKA_BROKERS = os.getenv("KAFKA_BROKERS", "kafka-broker:9092")
-REDIS_URL = os.getenv("REDIS_URL", "rediss://korenet-redis.redis.cache.windows.net:6380")
+REDIS_URL = os.getenv(
+    "REDIS_URL", "rediss://korenet-redis.redis.cache.windows.net:6380"
+)
 MODEL_REGISTRY_URL = os.getenv("MODEL_REGISTRY_URL", "http://model-registry:8080")
 
 
@@ -71,7 +94,11 @@ async def list_models() -> dict[str, Any]:
     return {
         "models": [
             {"id": "korenet-risk-forecaster", "version": "7.7.7", "status": "ACTIVE"},
-            {"id": "settlement-outcome-predictor", "version": "7.7.7", "status": "ACTIVE"},
+            {
+                "id": "settlement-outcome-predictor",
+                "version": "7.7.7",
+                "status": "ACTIVE",
+            },
             {"id": "symbolic-reasoning-codex", "version": "7.7.7", "status": "ACTIVE"},
         ],
         "registry": MODEL_REGISTRY_URL,

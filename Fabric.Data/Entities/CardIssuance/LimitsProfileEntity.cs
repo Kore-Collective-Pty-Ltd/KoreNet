@@ -19,7 +19,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("profile_name")]
-        [MaxLength(200)]
+        [MaxLength(100)]
         public string ProfileName { get; set; } = string.Empty;
 
         [Column("profile_description")]

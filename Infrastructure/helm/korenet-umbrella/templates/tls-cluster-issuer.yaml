@@ -21,4 +21,3 @@ spec:
             resourceGroupName: {{ .Values.global.tls.clusterIssuer.azureDNS.resourceGroupName | quote }}
             hostedZoneName: {{ .Values.global.tls.clusterIssuer.azureDNS.hostedZoneName | quote }}
 {{- end }}
-

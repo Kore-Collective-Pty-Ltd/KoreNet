@@ -20,8 +20,8 @@ EXPECTED_SERVERS = {
     "mcp-korenet-server",
     "mcp-koreoracle-server",
     "mcp-payments-server",
-    "mcp-postgres-server",
     "mcp-redis-server",
+    "mcp-sql-server",
     "mcp-settlement-server",
     "mcp-ull-server",
 }

@@ -191,6 +191,11 @@ def _headers(correlation_id: str) -> dict[str, str]:
     service_key = os.getenv("KORENET_SERVICE_SECRET", "").strip()
     if service_key:
         headers["X-KoreNet-Service-Key"] = service_key
+    try:
+        from korenet_api_proxy import lick_headers  # noqa: PLC0415
+        headers.update(lick_headers())
+    except Exception:  # signing is additive; never break the fetch path
+        pass
     return headers
 
 

@@ -7,11 +7,12 @@ FROM node:20-bookworm-slim
 
 WORKDIR /app
 COPY package.json package-lock.json ./
-RUN npm ci --omit=dev || npm install --omit=dev
+RUN npm ci || npm install
 COPY hardhat-v2.config.js hardhat.config.js ./
 COPY contracts ./contracts
 COPY contracts_v2 ./contracts_v2
 COPY scripts ./scripts
+COPY artifacts_estate ./artifacts_estate
 
 ENV NODE_ENV=production
 ENTRYPOINT ["npx", "hardhat"]

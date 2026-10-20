@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreRouter — Sovereign Payment Routing Layer
 
 Routes sovereign payments across all KoreNet rails and corridors:

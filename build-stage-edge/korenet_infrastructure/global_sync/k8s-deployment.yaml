@@ -1,0 +1,101 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: korenet-akskoreneet-global-sync
+  namespace: korenet
+  labels:
+    app: global-sync
+    version: "77.7.7"
+    korenet.cloud/service: global-sync
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: global-sync
+  template:
+    metadata:
+      labels:
+        app: global-sync
+        version: "77.7.7"
+    spec:
+      containers:
+        - name: global-sync
+          image: korenetsacr.azurecr.io/korenet/global-sync:77.7.7
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+              name: http
+          env:
+            - name: LICK__HmacKey
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: KORE_LICK_HMAC_KEY
+            - name: RAILS_API_ENDPOINT
+              value: "http://korenet-akskoreneet-rails.korenet.svc.cluster.local:8080"
+            - name: UV_API_ENDPOINT
+              value: "http://korenet-akskoreneet-uv.korenet.svc.cluster.local:8080"
+            - name: LEDGER_API_ENDPOINT
+              value: "http://korenet-akskoreneet-ledger-layers.korenet.svc.cluster.local:8080"
+            - name: GLOBAL_SYNC_RAILS_ENDPOINT
+              value: "http://korenet-akskoreneet-rails.korenet.svc.cluster.local:8080"
+            - name: GLOBAL_SYNC_UV_ENDPOINT
+              value: "http://korenet-akskoreneet-uv.korenet.svc.cluster.local:8080"
+            - name: GLOBAL_SYNC_LEDGER_ENDPOINT
+              value: "http://korenet-akskoreneet-ledger-layers.korenet.svc.cluster.local:8080"
+            - name: GLOBAL_SYNC_UETR_FILE
+              value: "/tmp/uetrs.txt"
+            - name: SYNC_INTERVAL_SECONDS
+              value: "10"
+            - name: NO_MOCKS
+              value: "true"
+            - name: PRODUCTION_MODE
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: korenet-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 20
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: korenet-akskoreneet-global-sync
+  namespace: korenet
+  labels:
+    app: global-sync
+spec:
+  selector:
+    app: global-sync
+  ports:
+    - port: 8080
+      targetPort: 8080
+      name: http
+  type: ClusterIP

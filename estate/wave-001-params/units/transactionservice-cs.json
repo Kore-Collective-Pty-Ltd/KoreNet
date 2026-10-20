@@ -1,0 +1,12 @@
+{
+  "name": "TransactionService.cs",
+  "kind": "service-app",
+  "registerPath": "services/TransactionService.cs",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Loose C# file (ITransactionService/TransactionService, KoreNet.Services); no csproj/sln or manifest references it - library code, not an independently deployable unit."
+}

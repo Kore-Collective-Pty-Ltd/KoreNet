@@ -18,6 +18,7 @@ COPY Common.Fabric/ Common.Fabric/
 COPY KoreNet.Common/ KoreNet.Common/
 COPY Fabric.Data/ Fabric.Data/
 COPY RailSync.Contracts/ RailSync.Contracts/
+COPY src/KoreNet.AzureSql/Protos/ src/KoreNet.AzureSql/Protos/
 WORKDIR /src/CardManagementPortal.Module
 RUN dotnet build "CardManagementPortal.Module.csproj" -c Release -o /app/build
 

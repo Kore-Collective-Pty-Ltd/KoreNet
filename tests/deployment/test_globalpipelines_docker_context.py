@@ -36,6 +36,31 @@ def test_globalpipelines_dockerfile_copies_only_the_attestation_artifact():
     assert "COPY artifacts/ /app/artifacts/" not in dockerfile
 
 
+def test_globalpipelines_runtime_requirements_exclude_only_postgresql_drivers():
+    from packaging.requirements import Requirement
+    from packaging.utils import canonicalize_name
+
+    def names(path):
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return {
+            canonicalize_name(Requirement(line.split("#", 1)[0].strip()).name)
+            for line in lines
+            if line.split("#", 1)[0].strip()
+        }
+
+    blocked = {"psycopg", "psycopg-binary", "psycopg2", "psycopg2-binary", "asyncpg", "pg8000"}
+    runtime = names(ROOT / "deploy/globalpipelines/requirements.txt")
+    assert runtime == names(ROOT / "requirements.txt") - blocked
+    assert runtime.isdisjoint(blocked)
+    assert {"pyodbc", "azure-identity", "redis"} <= runtime
+    dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(encoding="utf-8")
+    assert "COPY deploy/globalpipelines/requirements.txt /app/requirements.txt" in dockerfile
+    assert "COPY requirements.txt /app/requirements.txt" not in dockerfile
+    assert dockerfile.count("FROM python:3.12-slim-bookworm AS ") == 2
+    assert "PostgreSQL drivers are prohibited" in dockerfile
+    assert 'LABEL org.opencontainers.image.revision="${SOURCE_SHA}"' in dockerfile
+
+
 def test_globalpipelines_dockerfile_copies_pipeline_treasury_sources():
     dockerfile = (ROOT / "deploy/globalpipelines/Dockerfile").read_text(
         encoding="utf-8"

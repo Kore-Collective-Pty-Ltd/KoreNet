@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 BSUKI_wise Perpetual Sovereign Vault Creation Script
 Creates and configures the complete vault ecosystem with Wise integration

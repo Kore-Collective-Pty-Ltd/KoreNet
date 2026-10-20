@@ -55,11 +55,14 @@ describe('FNB edge dormant deployment registration', () => {
     const workflow = read('.github/workflows/runbook-executor-bootstrap-rollout.yml');
 
     expect(spec).toContain('dryRunByDefault: true');
-    expect(spec).toContain('expectsDormantNotReady: true');
-    expect(spec).toContain('readyzStatus: 503');
+    // Owner directive 2026-09-30: edge reports degraded (readyz 200) while FNB
+    // transport credentials are absent; module stays up, proxied calls refuse.
+    expect(spec).toContain('expectsDormantNotReady: false');
+    expect(spec).toContain('expectsDormantDegraded: true');
+    expect(spec).toContain('readyzStatus: 200');
     expect(spec).toContain('transportMode: none');
     expect(spec).toContain('immutableImageDigestBinding');
-    expect(spec).toContain('readinessReportsNotReadyWithUnmetRequirements');
+    expect(spec).toContain('readinessReportsDegradedWithUnmetRequirements');
     expect(spec).toContain('noIngressCreated');
     expect(spec).toContain('scriptPath: Scripts/rb_fnb_edge_deploy_001.py');
 

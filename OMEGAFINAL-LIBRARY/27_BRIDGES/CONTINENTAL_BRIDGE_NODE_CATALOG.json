@@ -1,0 +1,1073 @@
+[
+ {
+  "nodeId": "bitcoin-core/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "bitcoin-core",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "bitcoin-supersonic/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "bitcoin-supersonic",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/balkc-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "balkc-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/bitcoin-node",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "default",
+  "deployment": "bitcoin-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/ethereum-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "default",
+  "deployment": "ethereum-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/kore-jpm-ledger-oracle",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "kore-jpm-ledger-oracle",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korebank-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "korebank-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korechain-validators",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "default",
+  "deployment": "korechain-validators",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "default",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/koreledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "koreledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korenet-ledger-core",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "korenet-ledger-core",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korenet-ledgertruth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "korenet-ledgertruth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/korevault-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "korevault-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/ledger-core",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "ledger-core",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/ledger-dashboard",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "ledger-dashboard",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/ledger-truth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "ledger-truth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/omega10-enterprise-knowledge-graph",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "omega10-enterprise-knowledge-graph",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "default/sentinel-ledger-finality",
+  "nodeType": "EDGE_NODE",
+  "namespace": "default",
+  "deployment": "sentinel-ledger-finality",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korebtc/korebtc-node-watcher",
+  "nodeType": "CORE_NODE",
+  "namespace": "korebtc",
+  "deployment": "korebtc-node-watcher",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korebtc/korebtc-node-korebtc-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "korebtc",
+  "deployment": "korebtc-node-korebtc-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korechain-mainnet/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korechain-mainnet",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-bridges/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-bridges",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-copilot/mcp-knowledge-graph",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-knowledge-graph",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-copilot/mcp-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet-copilot",
+  "deployment": "mcp-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/arbitrum-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "arbitrum-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/arbitrumone-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "arbitrumone-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/avalanche-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "avalanche-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/bitcoin-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "bitcoin-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/bsc-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "bsc-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/ethereum-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "ethereum-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/polygon-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "polygon-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/polygonpos-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "polygonpos-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet-validators/tron-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet-validators",
+  "deployment": "tron-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korechain-validators",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korechain-validators",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-balkc-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-balkc-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-ethereum-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-ethereum-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-korevault-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-korevault-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-ledger-core",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-ledger-core",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-ledger-layers",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-ledger-layers",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-ledger-truth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-ledger-truth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenetprod/korenet-sentinel-ledger-finality",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenetprod",
+  "deployment": "korenet-sentinel-ledger-finality",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/balkc-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "balkc-ledger",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/bank-node",
+  "nodeType": "BANK_NODE",
+  "namespace": "korenet",
+  "deployment": "bank-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-abn-amro-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-abn-amro-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-absa-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-absa-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-absa-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-absa-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-african-bank-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-african-bank-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-anz-australiaeast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-anz-australiaeast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bank-of-america-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bank-of-america-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bank-of-china-chinaeast2",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bank-of-china-chinaeast2",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bank-of-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bank-of-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-barclays-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-barclays-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bdo-southeastasia",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bdo-southeastasia",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bidvest-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bidvest-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-bny-mellon-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-bny-mellon-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-canada-canadacentral",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-canada-canadacentral",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-capitec-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-capitec-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-citibank-ny-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-citibank-ny-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-citibank-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-citibank-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-commonwealth-bank-australiaeast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-commonwealth-bank-australiaeast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-deutsche-bank-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-deutsche-bank-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-dfcu-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-dfcu-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-discovery-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-discovery-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-emirates-nbd-uaenorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-emirates-nbd-uaenorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-eml-mutual-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-eml-mutual-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-equity-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-equity-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-fnb-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-fnb-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-grindrod-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-grindrod-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-hsbc-hong-kong-eastasia",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-hsbc-hong-kong-eastasia",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-hsbc-uk-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-hsbc-uk-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-ing-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-ing-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-investec-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-investec-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-ithala-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-ithala-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-jpmorgan-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-jpmorgan-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-lloyds-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-lloyds-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-mercantile-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-mercantile-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-metrobank-southeastasia",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-metrobank-southeastasia",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-mizuho-japaneast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-mizuho-japaneast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-mufg-japaneast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-mufg-japaneast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-nedbank-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-nedbank-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-rabobank-westeurope",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-rabobank-westeurope",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-rbc-canadacentral",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-rbc-canadacentral",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-rmb-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-rmb-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-sarb-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-sarb-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-sasfin-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-sasfin-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-smbc-japaneast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-smbc-japaneast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-stanbic-uganda-eastafrica",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-stanbic-uganda-eastafrica",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-standardbank-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-standardbank-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-stanlib-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-stanlib-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-td-bank-canadacentral",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-td-bank-canadacentral",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-truist-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-truist-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-tymebank-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-tymebank-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-uae-uaenorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-uae-uaenorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-ubank-southafricanorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-ubank-southafricanorth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-ubs-switzerlandnorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-ubs-switzerlandnorth",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-usa-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-usa-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-wells-fargo-eastus",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-wells-fargo-eastus",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-westpac-australiaeast",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-westpac-australiaeast",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/edge-zkb-switzerlandnorth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "edge-zkb-switzerlandnorth",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/ethereum-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "korenet",
+  "deployment": "ethereum-node",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/fnb-edge",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "fnb-edge",
+  "health": "DEGRADED",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/fnb-qa-harness",
+  "nodeType": "BANK_NODE",
+  "namespace": "korenet",
+  "deployment": "fnb-qa-harness",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/kore-jpm-ledger-oracle",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "kore-jpm-ledger-oracle",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korechain-validators",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet",
+  "deployment": "korechain-validators",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-balkc-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-balkc-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-ethereum-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-ethereum-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-korevault-ledger",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-korevault-ledger",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-ledger-core",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-ledger-core",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-ledger-layers",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-ledger-layers",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-ledger-truth",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-ledger-truth",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-node-management",
+  "nodeType": "CORE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-node-management",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-sentinel-ledger-finality",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-sentinel-ledger-finality",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/ledger-dashboard",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "ledger-dashboard",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/sentinel-ledger-finality",
+  "nodeType": "EDGE_NODE",
+  "namespace": "korenet",
+  "deployment": "sentinel-ledger-finality",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-bitcoin-node",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-bitcoin-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "korenet/korenet-akskoreneet-korebtc-node",
+  "nodeType": "CORE_NODE",
+  "namespace": "korenet",
+  "deployment": "korenet-akskoreneet-korebtc-node",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "koresafe-wallets/korechain-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "koresafe-wallets",
+  "deployment": "korechain-validator",
+  "health": "HEALTHY",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ },
+ {
+  "nodeId": "validators/universal-validator",
+  "nodeType": "VALIDATOR_NODE",
+  "namespace": "validators",
+  "deployment": "universal-validator",
+  "health": "OFFLINE",
+  "lastHeartbeat": null,
+  "owner": "unassigned"
+ }
+]

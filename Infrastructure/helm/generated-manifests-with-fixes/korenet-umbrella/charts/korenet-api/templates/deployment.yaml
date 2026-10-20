@@ -219,4 +219,3 @@ spec:
           persistentVolumeClaim:
 
             claimName: korenet-korenet-api-sentinel-apk
-

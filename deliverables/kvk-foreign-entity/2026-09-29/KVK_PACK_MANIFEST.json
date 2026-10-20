@@ -1,0 +1,102 @@
+{
+  "generated": "2026-09-29",
+  "document": "KVK_FOREIGN_ENTITY_REGISTRATION_PACK.pdf",
+  "sha256": "0295553b4105dabd9ea2cba3c3a11b70451581077bbac39e709fdd3bb6ec8940",
+  "draftLetters": [
+    {
+      "file": "ACE_GLOBAL_OCCUPANCY_CONFIRMATION_LETTER_DRAFT.pdf",
+      "sha256": "41196a17d63433c641f3b982108fc425ce47a69c5f890be245e3fd33c20889e0",
+      "status": "DRAFT - for issue on ACE Global letterhead as NL establishment address evidence"
+    }
+  ],
+  "purpose": "KVK registration of Kore Collective (Pty) Ltd as buitenlandse vennootschap (foreign legal entity) with NL establishment (vestiging)",
+  "entity": {
+    "legal_name": "Kore Collective (Pty) Ltd",
+    "registration": "2020/118214/07",
+    "kore_id": "KORE-ENT-058F062B-0E5A",
+    "entity_type": "Private company (Pty Ltd), South Africa",
+    "foreign_registry": "CIPC (Companies and Intellectual Property Commission), South Africa",
+    "registration_date": "09/03/2020",
+    "enterprise_status": "In Business",
+    "financial_year_end": "February",
+    "tax_number": "9043142281",
+    "registered_office": "169 Trichardt Road, Parkrand, Gauteng 1685, South Africa",
+    "nl_establishment_address": "ACE Global offices, World Trade Center, Prinses Margrietplantsoen 33, 2595 AM The Hague (Den Haag), The Netherlands",
+    "developer_contact": "bryan@korecollective.co.za",
+    "portal_identity": "kore-collective@clients.korenet.co.za"
+  },
+  "directors": [
+    "Bryan Wayne Maiden"
+  ],
+  "mandateSignatories": [
+    "David Andrew Ford",
+    "Francis Hendrika van Heerden"
+  ],
+  "kvkForms": [
+    "Form 6",
+    "Form 11",
+    "Form 13"
+  ],
+  "requiredDocuments": [
+    "Latest CIPC registration confirmation (foreign registry)",
+    "CIPC incorporation set (full instrument)",
+    "Memorandum of Incorporation",
+    "Proof of foreign registered office address",
+    "NL establishment address evidence (lease/ownership)",
+    "Passport copy - Bryan Wayne Maiden (sole director)",
+    "ID copy - Francis Hendrika van Heerden (incorporator/signatory)",
+    "CIPC disclosure certificate (current board)",
+    "UBO information per home-jurisdiction register",
+    "Power of attorney (if filing via representative)",
+    "Foreign registry proof currency",
+    "Statutory registration fee"
+  ],
+  "addressee": "Kamer van Koophandel (KVK)",
+  "note": "Registration pack generated from platform registry; full CIPC set (COR14.1, COR14.1A, COR14.3, COR15.1A MoI, COR21.1, disclosure certificate Apr 2026), registered-office lease and director ID documents attached under supporting/; remaining certified documents to follow on request.",
+  "supportingDocuments": [
+    {
+      "file": "169_Trichardt_Road_lease.pdf",
+      "sha256": "bc46391af03f73dd9ba8590b5a884995f90c4cfee6550d0ea06ec3213315c1f1"
+    },
+    {
+      "file": "CIPC_COR14.1_notice_of_incorporation.pdf",
+      "sha256": "8e24ceec369f17a81ea2361cd11acd11ef75ac60c0ba83c05d4d0b9b5334802c"
+    },
+    {
+      "file": "CIPC_COR14.1A_initial_director_details.pdf",
+      "sha256": "e8981f894e3deb2743910ed9ff00ff09ed9cef660339c5e889c8c915923304f1"
+    },
+    {
+      "file": "CIPC_COR14.3_registration_certificate.pdf",
+      "sha256": "af16d944046e08010d50bb3f16fa2d0ddb34fecde8a56a682cf18573e991e8af"
+    },
+    {
+      "file": "CIPC_COR15.1A_memorandum_of_incorporation.pdf",
+      "sha256": "611ea9845f9eb200bccd9c382a4eb52e280e98a733934ec052287eac0bf1953d"
+    },
+    {
+      "file": "CIPC_COR21.1_latest_registration_confirmation.pdf",
+      "sha256": "6ef0beef6eadb97c54a8f936ec7c535336cc81298ca70ba59ba2a0c03a629b57"
+    },
+    {
+      "file": "CIPC_disclosure_certificate_2026-04-14.pdf",
+      "sha256": "d32a75f52387d02f79a60e508ac17d9a6338081abead7fd2bbf47c00b82fe9e5"
+    },
+    {
+      "file": "KORE_COLLECTIVE_securities_register_UBO.pdf",
+      "sha256": "dc5fffe5b44f12f1cbf58cb0f165ff68d1a068d302b18029ba4c97045f2c234f"
+    },
+    {
+      "file": "MAIDEN_BRYAN_WAYNE_passport_A10475783.png",
+      "sha256": "b14719cc809090501a618ed5b7291ee8fce3f2fb80424b069db8f057e09dcc0d"
+    },
+    {
+      "file": "MAIDEN_BRYAN_WAYNE_sa_id.pdf",
+      "sha256": "5a78b7382bfd5e6801aeaf33d58b4e507436bc1de1ea6632e8cc07c9726fad65"
+    },
+    {
+      "file": "VAN_HEERDEN_FRANCIS_HENDRIKA_sa_id.pdf",
+      "sha256": "241620140d8c356ee4aab1d26aa6c11b7775f3e828873a7198a9e9d16d2b9515"
+    }
+  ]
+}

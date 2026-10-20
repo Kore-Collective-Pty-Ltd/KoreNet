@@ -1,0 +1,50 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "alchemy-node.fullname" . }}
+  labels: {{ include "alchemy-node.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {{ include "alchemy-node.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{ include "alchemy-node.selectorLabels" . | nindent 8 }}
+    spec:
+      containers:
+        - name: alchemy-node
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.http.targetPort }}
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "{{ .Values.service.http.targetPort }}"
+            - name: ALCHEMY_BASE_URL
+              value: {{ .Values.alchemy.baseUrl | quote }}
+            - name: UPSTREAM_TIMEOUT_MS
+              value: {{ .Values.alchemy.upstreamTimeoutMs | quote }}
+            - name: ALCHEMY_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.alchemy.apiKeySecret.name }}
+                  key: {{ .Values.alchemy.apiKeySecret.key }}
+                  optional: {{ .Values.alchemy.apiKeySecret.optional }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 15
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

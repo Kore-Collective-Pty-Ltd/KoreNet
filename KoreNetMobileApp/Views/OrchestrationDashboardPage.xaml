@@ -6,10 +6,6 @@
              Title="Orchestration Dashboard"
              BackgroundColor="{StaticResource PageBackgroundColor}">
 
-    <ContentPage.BindingContext>
-        <viewmodels:OrchestrationDashboardViewModel />
-    </ContentPage.BindingContext>
-
     <ScrollView>
         <VerticalStackLayout Padding="16" Spacing="16">
             

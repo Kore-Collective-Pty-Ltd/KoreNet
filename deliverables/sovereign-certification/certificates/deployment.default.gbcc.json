@@ -1,0 +1,43 @@
+{
+  "certificateId": "SC-E90FB020A4D79A4E",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "gbcc",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/gbcc:77.7.7@sha256:b8ff404f31b676c1fc22832066a5ac44331234e7f3e6f58a930e37a55042fc48"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:b8ff404f31b676c1fc22832066a5ac44331234e7f3e6f58a930e37a55042fc48",
+    "replicasDesired": 10,
+    "replicasReady": 10,
+    "labels": {
+      "app.kubernetes.io/component": "gbcc",
+      "app.kubernetes.io/instance": "korenet",
+      "app.kubernetes.io/managed-by": "Helm",
+      "app.kubernetes.io/name": "gbcc",
+      "app.kubernetes.io/part-of": "korenet",
+      "app.kubernetes.io/version": "7.7.7",
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

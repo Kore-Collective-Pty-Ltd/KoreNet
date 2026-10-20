@@ -248,6 +248,10 @@ SIGNATORIES = [
 _PORTAL_BASE_URL = os.environ.get("PORTAL_BASE_URL", "https://ncd.korenet.cloud")
 _SERVICEBUS_CONN = os.environ.get("SERVICEBUS_CONNECTION_STRING", "")
 _SERVICEBUS_TOPIC = "ncd-instruments"
+_KBOND_TOKEN_ADDRESS = (
+    os.environ.get("KBOND_TOKEN_ADDRESS")
+    or "0x809d550fca64d94Bd9F66E60752A544199cfAC3D"
+).strip()
 
 # ---------------------------------------------------------------------------
 # Standard Pack Template (locked 2026-05-12 — Kore Nation Final NCD Pack)
@@ -1162,6 +1166,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Corporate Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "Negotiable Certificate of Deposit")
     instrument_short_label = {
         "NCD": "NCD",
@@ -1170,6 +1175,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Corporate_Surety",
         "PROMISSORY_BOND": "Promissory_Bond",
         "TREASURY_BILL": "Treasury_Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "NCD")
     instrument_display_label = instrument_short_label.replace("_", " ")
     instrument_id_label = {
@@ -1179,6 +1185,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Bond ID",
         "PROMISSORY_BOND": "Bond ID",
         "TREASURY_BILL": "T-Bill ID",
+        "KBOND": "KoreBond ID",
     }.get(instrument_type, "Instrument ID")
     instrument_generic_name = {
         "NCD": "Certificate of Deposit",
@@ -1187,6 +1194,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Surety Bond",
         "PROMISSORY_BOND": "Promissory Bond",
         "TREASURY_BILL": "Treasury Bill",
+        "KBOND": "KoreBond",
     }.get(instrument_type, "Financial Instrument")
     # Instrument nature — keeps each pack true to its instrument type so a
     # surety/T-bill pack never carries NCD-only concepts (coupon, call/put) or
@@ -1198,6 +1206,7 @@ def generate_ncd_pack(params):
         "SOVEREIGN_SURETY": "SURETY",
         "CORPORATE_SURETY": "SURETY",
         "PROMISSORY_BOND": "BOND",
+        "KBOND": "BOND",
     }.get(instrument_type, "NCD")
     liability_label = {
         "NCD": "NCD Payable",
@@ -1206,10 +1215,11 @@ def generate_ncd_pack(params):
         "SOVEREIGN_SURETY": "Surety Payable",
         "CORPORATE_SURETY": "Surety Payable",
         "PROMISSORY_BOND": "Bond Payable",
+        "KBOND": "Bond Payable",
     }.get(instrument_type, "NCD Payable")
-    # NCDs and promissory bonds carry a coupon; Treasury Bills are zero-coupon
+    # NCDs and bonds carry a coupon; Treasury Bills are zero-coupon
     # discount instruments and surety bonds are guarantees (no coupon).
-    has_coupon = instrument_type in ("NCD", "CORPORATE_NCD", "PROMISSORY_BOND")
+    has_coupon = instrument_type in ("NCD", "CORPORATE_NCD", "PROMISSORY_BOND", "KBOND")
     delivery_method = params.get("delivery_method", "SWIFT")
     cins = (params.get("cins") or "").strip().upper()
     include_bloomberg = params.get("include_bloomberg", False)
@@ -1454,6 +1464,7 @@ def generate_ncd_pack(params):
         "tokenise_beneficiary": tokenise_beneficiary,
         "settle_standard_bank": settle_standard_bank,
         "bond_token_wallet": bond_token_wallet,
+        "kbond_token_address": _KBOND_TOKEN_ADDRESS,
         "immediate_put": immediate_put,
         "transmit_intrabank": transmit_intrabank,
         "escrow_id": escrow_id,
@@ -2475,6 +2486,7 @@ def generate_ncd_pack(params):
         "CORPORATE_SURETY": "Surety",
         "PROMISSORY_BOND": "Bond",
         "TREASURY_BILL": "Treasury_Bill",
+        "KBOND": "Bond",
     }.get(instrument_type, "NCD")
 
     merged_unbranded = os.path.join(
@@ -2638,41 +2650,37 @@ os.makedirs(_PACKS_DIR, exist_ok=True)
 os.makedirs(os.path.join(_PACKS_DIR, "cis_uploads"), exist_ok=True)
 
 
-def _pg_registry_enabled() -> bool:
-    """True when the shared Postgres dashboard DB is the registry source of truth.
-
-    Enabled whenever ``KORENET_PG_CONNECTION_STRING`` is configured, unless
-    explicitly disabled with ``KORENET_NCD_PG_REGISTRY=0``. When enabled, every
-    NCD pod reads/writes the single shared Postgres DB instead of its per-pod
-    PVC ``ncd_registry.json``.
-    """
+def _sql_registry_enabled() -> bool:
+    """Compatibility name for the authoritative MSSQL registry selector."""
     from korenet_infrastructure.persistence import ncd_event_outbox
 
-    configured = os.environ.get("KORENET_NCD_PG_REGISTRY", "").strip() != "0" and bool(
-        os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
-    )
+    configured = bool(os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip())
+    if not configured and os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+        raise RuntimeError("NCD production registry requires authoritative MSSQL persistence")
     if ncd_event_outbox.enabled() and not configured:
-        raise RuntimeError("NCD outbox requires the authoritative PostgreSQL registry")
+        raise RuntimeError("NCD outbox requires the authoritative MSSQL registry")
     return configured
 
 
 def _load_registry() -> list:
     """Load the instrument registry.
 
-    Postgres (shared dashboard DB) is authoritative when configured; otherwise
-    the legacy PVC file is used. On a Postgres read failure we RAISE rather than
+    Azure SQL (shared dashboard DB) is authoritative when configured; otherwise
+    the legacy PVC file is used. On a SQL read failure we RAISE rather than
     return an empty list — an empty list would look like total data loss and, on
     a subsequent ``_save_registry``, would prune every instrument.
     """
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         try:
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             docs = ncd_dashboard_store.load_registry()
-            # One-time safe cutover: if Postgres is empty but the legacy PVC
-            # file still holds instruments, seed PG from the file so enabling
+            if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+                return docs
+            # One-time safe cutover: if SQL is empty but the legacy PVC
+            # file still holds instruments, seed SQL from the file so enabling
             # the shared DB can never present as data loss, regardless of
-            # whether the explicit migration was run first. Idempotent: once PG
+            # whether the explicit migration was run first. Idempotent: once SQL
             # has rows this branch never fires again.
             if not docs and os.path.exists(_REGISTRY_FILE):
                 try:
@@ -2683,7 +2691,7 @@ def _load_registry() -> list:
                         logging.info(
                             json.dumps(
                                 {
-                                    "event": "registry_pg_autoseed",
+                                    "event": "registry_sql_autoseed",
                                     "severity": "INFO",
                                     "count": len(file_docs),
                                 }
@@ -2694,7 +2702,7 @@ def _load_registry() -> list:
                     logging.error(
                         json.dumps(
                             {
-                                "event": "registry_pg_autoseed_failed",
+                                "event": "registry_sql_autoseed_failed",
                                 "severity": "MEDIUM",
                                 "error": str(seed_exc),
                             }
@@ -2705,13 +2713,13 @@ def _load_registry() -> list:
             logging.error(
                 json.dumps(
                     {
-                        "event": "registry_load_failed_pg",
+                        "event": "registry_load_failed_sql",
                         "severity": "HIGH",
                         "error": str(exc),
                     }
                 )
             )
-            raise RuntimeError(f"Registry load from Postgres failed: {exc}") from exc
+            raise RuntimeError(f"Registry load from Azure SQL failed: {exc}") from exc
     try:
         if os.path.exists(_REGISTRY_FILE):
             with open(_REGISTRY_FILE, "r", encoding="utf-8") as _f:
@@ -2734,12 +2742,16 @@ def _load_registry() -> list:
 def _persist_instrument_identifiers(instrument: dict) -> None:
     """Sync UETR/ISIN/CUSIP/CINS into korenet_persistence (searchable ledger).
 
-    Fail-closed: when the PG connection string is configured, any failure to
-    persist is raised, never silently swallowed (AGENTS.md: "Do not silently
-    suppress errors"). The connect_timeout in psycopg2_connect bounds the wait
-    so this surfaces quickly instead of hanging the save.
+    Fail-closed: when the Azure SQL connection string is configured, any
+    failure to persist is raised, never silently swallowed (AGENTS.md: "Do not
+    silently suppress errors"). The pyodbc connect timeout bounds the wait so
+    this surfaces quickly instead of hanging the save.
     """
-    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
+    if os.environ.get("NCD_SQL_WRITER_CONNECTION_STRING", "").strip():
+        return
+    if os.environ.get("NCD_PERSISTENCE_TEST_MODE") != "true":
+        raise RuntimeError("NCD identifier projection requires MSSQL persistence")
+    if not (os.environ.get("KORENET_SQL_CONNECTION_STRING", "").strip() or os.environ.get("SQL_CONNECTION_STRING", "").strip()):
         # Identifier sync is a deliberately-gated feature; no connection string
         # means it is not wired in this environment. This is config, not error.
         return
@@ -2803,7 +2815,7 @@ def _append_local_revision(revision: dict) -> None:
 
 
 def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         from korenet_infrastructure.persistence import ncd_dashboard_store
 
         return ncd_dashboard_store.list_instrument_revisions(ncd_id, limit=limit)
@@ -2822,7 +2834,7 @@ def _list_instrument_revisions(ncd_id: str, limit: int = 100) -> list:
 
 
 def _get_instrument_revision(ncd_id: str, revision_id: str) -> dict | None:
-    if _pg_registry_enabled():
+    if _sql_registry_enabled():
         from korenet_infrastructure.persistence import ncd_dashboard_store
 
         return ncd_dashboard_store.get_instrument_revision(ncd_id, revision_id)
@@ -2881,7 +2893,7 @@ def _save_registry(instruments: list, *, allow_bulk: bool = False) -> None:
             if candidate is not None:
                 invalidate_stale_evidence_mapping(candidate)
 
-        if _pg_registry_enabled():
+        if _sql_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             if allow_bulk:
@@ -3017,7 +3029,7 @@ def _save_single_instrument_update(
         )
         validation["evidenceMappingInvalidated"] = mapping_invalidated
         revision = _new_revision(target_before, operation, actor)
-        if _pg_registry_enabled():
+        if _sql_registry_enabled():
             from korenet_infrastructure.persistence import ncd_dashboard_store
 
             try:
@@ -3207,6 +3219,7 @@ def _publish_event(event_type: str, instrument: dict) -> dict:
 def _append_instrument(manifest: dict) -> None:
     """Thread-safe append to the file-backed registry."""
     manifest = _finalize_instrument_sovereign_stack(manifest)
+    manifest.setdefault("kbond_token_address", _KBOND_TOKEN_ADDRESS)
     kid = (manifest.get("instrument_kore_id") or "").strip()
     if not kid:
         raise ValueError(
@@ -3410,6 +3423,9 @@ def _migrate_kore_ids_and_identifier_locks() -> dict:
             if not inst.get("anna_fallback"):
                 populate_anna_fields(inst, portal_base_url=_PORTAL_BASE_URL)
                 modified = True
+            if not inst.get("kbond_token_address"):
+                inst["kbond_token_address"] = _KBOND_TOKEN_ADDRESS
+                modified = True
             if modified:
                 changed += 1
         if changed:
@@ -3494,6 +3510,8 @@ def _import_from_isin_registry_file() -> dict:
             portal_base_url=_PORTAL_BASE_URL,
             apply_exchange_flags_fn=apply_exchange_flags,
         )
+        for inst in existing:
+            inst.setdefault("kbond_token_address", _KBOND_TOKEN_ADDRESS)
         repair_stats = repair_duplicate_ncd_ids(existing)
         if (
             merge_stats.get("added")
@@ -3913,6 +3931,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="SOVEREIGN_SURETY">Sovereign Surety Bond</option>
             <option value="CORPORATE_SURETY">Corporate Surety Bond</option>
             <option value="PROMISSORY_BOND">Promissory Bond</option>
+            <option value="KBOND">KoreBond &#8212; On-Chain Sovereign Bond</option>
             <option value="TREASURY_BILL">Treasury Bill</option>
           </select>
         </div>
@@ -3952,6 +3971,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
             <option value="EUROCLEAR">Euroclear</option>
             <option value="CLEARSTREAM">Clearstream</option>
             <option value="INTRABANK_RAILS">Intrabank Rails</option>
+            <option value="CONNEXUS">Connexus</option>
             <option value="BLOOMBERG">Bloomberg Terminal</option>
           </select>
         </div>
@@ -4224,11 +4244,12 @@ function toggleCINS(val) {
 }
 var _instrTypeLabels = {
   'NCD': 'NCD', 'CORPORATE_NCD': 'Corporate NCD', 'SOVEREIGN_SURETY': 'Sovereign Surety',
-  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill'
+  'CORPORATE_SURETY': 'Corporate Surety', 'PROMISSORY_BOND': 'Promissory Bond', 'TREASURY_BILL': 'Treasury Bill',
+  'KBOND': 'KoreBond'
 };
 var _instrBadge = {
   'NCD': '', 'CORPORATE_NCD': 'corporate-ncd', 'SOVEREIGN_SURETY': 'surety', 'CORPORATE_SURETY': 'surety',
-  'PROMISSORY_BOND': 'bond', 'TREASURY_BILL': 'tbill'
+  'PROMISSORY_BOND': 'bond', 'KBOND': 'bond', 'TREASURY_BILL': 'tbill'
 };
 var _registryData = [];
 // Registry renders all rows (no client paging). Prior 60-row "Show more" batches avoided
@@ -4587,7 +4608,7 @@ function renderRegistry(instruments) {
     wrap.innerHTML = '<div class="empty-registry">' + (_registryData.length ? 'No instruments match your search.' : 'No instruments in registry yet.') + '</div>';
     return;
   }
-  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'];
+  var order = ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'];
   var visibleGrouped = {};
   instruments.forEach(function(m) {
     var t = m.instrument_type || 'NCD';
@@ -4964,7 +4985,7 @@ function buildEditFormHtml(m) {
     html += '<div class="form-section"><h3>Instrument Terms</h3><div class="form-row">';
   html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Instrument Type</label>'
     + '<select id="edit-instrument_type" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
-    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','TREASURY_BILL'].map(function(t) {
+    + ['NCD','CORPORATE_NCD','SOVEREIGN_SURETY','CORPORATE_SURETY','PROMISSORY_BOND','KBOND','TREASURY_BILL'].map(function(t) {
       return '<option value="' + t + '"' + ((m.instrument_type || 'NCD') === t ? ' selected' : '') + '>' + t + '</option>';
     }).join('') + '</select></div>';
   html += _editInp('currency', 'Currency', 'text', m);
@@ -4979,7 +5000,11 @@ function buildEditFormHtml(m) {
     + _editChk('puttable', 'Immediately Puttable by Holder', m)
     + _editChk('long_form', 'Long Form Certificate', m) + '</div></div>';
   html += '<div class="form-section"><h3>Delivery &amp; Settlement</h3><div class="form-row">';
-  html += _editInp('delivery_method', 'Delivery Method', 'text', m);
+  html += '<div><label style="display:block;font-size:11px;color:#8b949e;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px;font-weight:600">Delivery Method</label>'
+    + '<select id="edit-delivery_method" style="width:100%;background:#0d1117;border:1px solid #30363d;border-radius:6px;color:#e6edf3;padding:8px 10px;font-size:13px">'
+    + ['SWIFT','DTC','EUROCLEAR','CLEARSTREAM','INTRABANK_RAILS','CONNEXUS','BLOOMBERG'].map(function(t) {
+      return '<option value="' + t + '"' + ((m.delivery_method || 'SWIFT') === t ? ' selected' : '') + '>' + t + '</option>';
+    }).join('') + '</select></div>';
   html += _editInp('bond_token_wallet', 'Bond Token Wallet Address', 'text', m);
   html += '</div><div class="checkbox-row">' + _editChk('settle_standard_bank', 'Settle from Standard Bank Balance Sheet', m) + '</div></div>';
   html += '<div class="form-section"><h3>Registrations &amp; Documents</h3><div class="checkbox-row">'
@@ -8716,6 +8741,20 @@ _SOVEREIGN_SIGNING_KEY = os.environ.get(
     "SOVEREIGN_SIGNING_KEY", "kore-sovereign-omega777"
 )
 _CRM_PORTAL_URL = os.environ.get("CRM_PORTAL_URL", "http://crm-portal:8080")
+_CRM_SERVICE_KEY = (
+    os.environ.get("CRM_API_KEY")
+    or os.environ.get("KORENET_SERVICE_SECRET")
+    or os.environ.get("KORENET_SERVICE_KEY")
+    or os.environ.get("CRM_SERVICE_SECRET")
+    or ""
+)
+
+
+def _crm_auth_headers() -> dict:
+    if not _CRM_SERVICE_KEY:
+        return {}
+    return {"X-API-Key": _CRM_SERVICE_KEY, "X-KoreNet-Service-Key": _CRM_SERVICE_KEY}
+
 
 # ── Omega777 Identity Stamp ────────────────────────────────────────────────
 
@@ -8850,7 +8889,9 @@ def _crm_api_get(path: str, timeout: int = 6) -> dict:
     try:
         import requests as _req
 
-        r = _req.get(f"{_CRM_PORTAL_URL}{path}", timeout=timeout)
+        r = _req.get(
+            f"{_CRM_PORTAL_URL}{path}", headers=_crm_auth_headers(), timeout=timeout
+        )
         if r.ok:
             return r.json()
     except Exception:

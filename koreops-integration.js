@@ -138,5 +138,3 @@ app.use((req, res, next) => {
 app.listen(PORT, () => {
 	console.log(`KoreOps Integration running on port ${PORT}`);
 });
-
-jq -r '.node_runtime.node_script' koreops-allinone-package.json > koreops-integration.js

@@ -71,6 +71,7 @@ PRUNE_DIR_NAMES = {
     "payment_artifacts", "runbook_artifacts", "_publish", "_rollback",
     "_manifests", "Quarantine", "archive", "kn-purge", "Receipts", "receipts",
     "Migrations", "migrations", "migrations-sql",
+    ".acr", "korenet-fresh",
 }
 
 PRUNE_DIR_PATTERNS = [
@@ -79,6 +80,9 @@ PRUNE_DIR_PATTERNS = [
     re.compile(r"_\d{10}$"),                    # foo_1764769745
     re.compile(r"^\.tmp"),
     re.compile(r"^\.az"),
+    re.compile(r"^\.buildctx"),
+    re.compile(r"^\.acr$"),
+    re.compile(r"^\.wt-"),
 ]
 
 # The detectors' own pattern vocabulary is not repository drift. Excluded by

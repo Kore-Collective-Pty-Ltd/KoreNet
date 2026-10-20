@@ -1,0 +1,4 @@
+command started at 2026-10-08 17:02:18+00:00, finished at 2026-10-08 17:02:19+00:00 with exitcode=0
+NAME                                       READY   STATUS    RESTARTS   AGE     IP             NODE                              NOMINATED NODE   READINESS GATES
+command-ad6d7606e68549bc9d62fb1aca2fe646   1/1     Running   0          6m11s   10.224.0.159   aks-valpool-32582289-vmss000000   <none>           <none>
+

@@ -1,0 +1,154 @@
+{
+  "discoverySnapshotId": "omegafinal-discovery-20261002-devin-r3",
+  "rerunOf": "omegafinal-discovery-20261002-devin",
+  "pass3": {
+    "deployments": 1608,
+    "pods": 6815,
+    "notReady": "korenet-admin-portal x3 CrashLoopBackOff; 3 cron pods Pending 31h; prometheus Running/358 restarts",
+    "pcfImage": "1.0.9 (unchanged); inward-confirmation-ingestor:77.7.7 2/2",
+    "goLive": {"verdict": "READY", "pnrState": "1", "killSwitchArmed": false, "correlationId": "0a8a8195-9106-4704-b495-ac27f170f5a9"},
+    "sbQueues": "korenet-servicebus 55 queues; golive-notice 215 stale",
+    "fnbSecrets": "primary korenet ns: agent(8)+bank-node(5)+edge(3); SA bank cluster: agent(2); still no mTLS cert keys",
+    "workingTree": "581 modified paths; branch ahead 7"
+  },
+  "rerunDeltas": {
+    "pcfSourceVersion": "1.2.0 (new modules: dataestate, lifecycle_ops, messaging; +10 endpoints)",
+    "pcfDeployedVersion": "1.0.9 (1.2.0 image absent from korenetsacr ACR)",
+    "krptCatalog": "66 domains / 663 triggers (new DATA domain, 9 triggers)",
+    "runbookExecutor": "RB-OMEGAFINAL-FULL-PRODUCTION-LIVE-001 now registered executable verificationOnly",
+    "newGapSeries": "D1-D6 data-convergence gaps (PG→SQL authority, cert-manager scope, orphaned ConfigMaps)",
+    "liveDrift": "infra none — deployments 1608, go-live READY (corr df55bb30); DB correction — inward_confirmations contains MT910 CREDITED records for both 7.777M legs (see settlementTruth)"
+  },
+  "discoveredAt": "2026-10-02T00:00:00Z",
+  "method": "evidence-only; az CLI + kubectl + mcp-postgres + mcp-korenet + mcp-golive + repo inspection",
+  "sourceControl": {
+    "org": "Kore-Collective-Pty-Ltd",
+    "repo": "KoreNet",
+    "remote": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git",
+    "branch": "feat/platform-ubi-integration-20260918",
+    "head": "3b6d1cd35c",
+    "aheadOfOrigin": 7,
+    "tags": ["7.7.7", "v7.7.7", "o7.7.7", "v99.9.9", "v99.9.10", "v99.9.11", "v99.9.12", "v99.9.13", "v99.9.14", "v99.9.15", "live-20260427-093259d4", "sovereign-mt910-mt950-payroll-20260521"],
+    "workflows": 193,
+    "azurePipelines": 3,
+    "runbookSpecs": 259
+  },
+  "azure": {
+    "primaryTenant": {"id": "c44685be-fd01-4433-a3b6-c46d3e11b82c", "domain": "korenet.cloud", "displayName": "Kore Collective Pty Ltd"},
+    "subscriptions": [
+      {"id": "5ebb02ce-71f3-409b-91d3-e33bd7352b03", "name": "Microsoft Azure Sponsorship", "tenant": "c44685be", "role": "primary-estate", "resourceGroups": "~200"},
+      {"id": "53b79a58-004c-4118-b0e9-5b6c88bff823", "name": "Microsoft Azure Sponsorship", "tenant": "e6be3166", "role": "legacy-estate", "resourceGroups": "~22"},
+      {"id": "6c90ee70-226c-4e73-8f73-7f13bcb7a4b9", "name": "Pay-As-You-Go", "tenant": "410eaea9", "role": "empty"}
+    ],
+    "aksClusters": {
+      "total": 53,
+      "primary": {"name": "akskoreneet", "rg": "korenetprod", "region": "eastus", "k8s": "1.32", "nodes": 5, "status": "Running"},
+      "regional": "47x akskoreneet-<region> in RG korenetprod, all Running; akskoreneet-southcentralus provisioningState=Failed but Running",
+      "bank": ["aks-korenet-banks-southafricanorth", "aks-korenet-banks-ukwest", "aks-korenet-banks-westeurope", "akskoreneet-san-2", "akskoreneet-san-3"],
+      "staging": "akskoreneetstage (eastus)"
+    },
+    "serviceBus": {
+      "korenet": {"rg": "KoreNet", "tier": "Premium", "queues": 3, "topics": 8},
+      "korenet-bus": {"rg": "korenet-rg", "tier": "Premium", "queues": 0, "topics": 1},
+      "korenet-servicebus": {"rg": "korenetprod", "tier": "Standard", "queues": "~25", "topics": "~180", "note": "primary event fabric; korenet.golive-notice.issued holds 215 stale msgs"},
+      "sb-korenet-mcp": {"topics": 8},
+      "korenet-bond-servicebus": {"queues": 4, "topics": "~25"},
+      "korenet-prod-sbus": {"queues": 0, "topics": 0, "status": "ORPHANED"},
+      "canonicalBankTopicsPresent": false
+    },
+    "eventGrid": {"topics": ["egt-jpm-module-prod", "jpm-genesis-events", "egt-benjii-prime"], "subscriptions": 0, "status": "ALL_ORPHANED"},
+    "eventHub": ["korenet-eventhub-ns", "korenet-ehns"],
+    "postgres": {"flexibleServers": 14, "primary": "korenetprog (canadacentral, PG18)", "fabricDb": "korenet_fabric", "schemas": 44},
+    "sqlMI": ["bryan01", "koresqlmi"],
+    "sqlServers": ["korenet-sql-san-prod", "koresql0001", "api-serverb"],
+    "cosmos": 10, "redis": 3, "storageAccounts": 24,
+    "keyVaults": {"count": 23, "edgeVaults": ["kv-edge-absa", "kv-edge-capitec", "kv-edge-fnb", "kv-edge-investec", "kv-edge-nedbank", "kv-edge-standard-bank"], "sealVaults": ["kore-sovereign-seal (RBAC-forbidden)", "korenet-genesis-hsm (RBAC-forbidden)", "kip-vault-seal", "mhsm-staging"], "findings": ["korenetvipe7163959 secret EXPIRED 2026-08-19 in korenet-kv"]},
+    "dnsZones": ["korenet.cloud", "korenet.io", "korenet.vip", "acme.korenet.cloud", "korenet-staging.cloud"],
+    "apim": 0, "azureSentinel": 0,
+    "acr": {"production": "korenetsacr.azurecr.io", "count": 10, "tags": ["77.7.7", "1.1.1-cff79de095", "1.0.9"]}
+  },
+  "kubernetes": {
+    "primaryCluster": "akskoreneet/eastus",
+    "namespaces": 47,
+    "deployments": 1608,
+    "pods": "~6816",
+    "notableNotReady": ["korenet-admin-portal x3 CrashLoopBackOff", "kip-monitoring/prometheus CrashLoopBackOff"],
+    "agentNodes": 53,
+    "edgeNodes": 58,
+    "ingresses": 703,
+    "ingressIP": "172.191.98.135",
+    "bankNamespacesEmptyOnBankCluster": true,
+    "duplicateSettlementStacks": ["default", "korenet", "korenetprod"],
+    "regionalSample_westeurope": "korenet ns umbrella workloads up; korenet-prod ~40 services scaled to 0"
+  },
+  "settlementTruth": {
+    "settlement_payment_rows": 12,
+    "settlement_payment_nature": "all backfilled 2026-10-01 owner directive; internal only",
+    "settlement_bank_ack_rows": 11,
+    "settlement_bank_ack_all": "INTERNAL_ONLY_UNVERIFIED; verifiedBankCredit=false",
+    "settlement_confirmation_rows": 0,
+    "inward_confirmations": 4,
+    "inward_confirmations_detail": "ALL source=MT910, ack_status=CREDITED — PROVENANCE TRACED (see BANK-CONFIRMATION-PROVENANCE.json): both 7,777,777.77 legs POSTed 2026-10-02T13:43 via 127.0.0.1 loopback (port-forward/exec, ICI_WEBHOOK_SECRET holder) — KORENET_INTERNAL_SOURCE, not bank-agent and not bank. 44 bank.api statements transit agents but upstream narratives self-identify 'KoreNet universal settlement sync'. FIRST_WRITER = KORENET_INTERNAL for all rows; BANK_SIDE_VERIFIED = false for all",
+    "inward_statements": 44,
+    "inward_statements_note": "30 bank names; 23 share one raw_payload_hash (replicated fan-out, not 23 feeds); several probe/historical_ingestion rows",
+    "escrow_7777777_legs": "4 rows: 2 owner-settle SETTLED_INTERNAL/BankCreditConfirmed=false (2026-10-01) + 2 CSRB-alloc SETTLED/BankCreditConfirmed=true (2026-10-02T10:40Z, refs STMT-SBSA/STMT-JPM, SwiftDispatchSucceeded=false)",
+    "bank_ledger_sync": "railsync.bank_ledger_sync — FNB attempts REJECTED/MISSING (no corresponding primary-ledger entry)",
+    "clearing_confirmations": "205 rows — all sa-historical-ingestion backfill",
+    "bankserv_settlement_confirmations": "234 rows — all sa-historical-ingestion backfill",
+    "ledgerEntries": 0,
+    "shadowLedgerEntries": 196,
+    "escrowSettlements": 1117,
+    "escrowConfirmed": 305,
+    "escrowHygiene": "443 DUPLICATE_PENDING_VOID + 17 ACE_OVERLAP + 1 ERRONEOUS"
+  },
+  "genesis": {
+    "codeExists": true,
+    "deployedImages": ["genesisblock07:77.7.7", "korenet/genesis:77.7.7"],
+    "schemas": ["genesis_audit", "genesis_core", "genesis_finalization", "genesis_ledger", "genesis_remediation", "genesis_reports", "genesis_topology"],
+    "runs": [{"label": "Genesis-Full-Genesis-20260930204517", "status": "CompletedSuccess", "sections": "18/18", "readiness": "ReadyWithExceptions", "ledger_sync_confirmed": false, "mergeExecuted": false, "syncExecuted": false}],
+    "finalised": false,
+    "sealed": false,
+    "reconciled": "PARTIAL-verification-only"
+  },
+  "eternalSeal": {
+    "implementation": "OmegaCelestialSovereignQuantumOrchestrator Tier20 OMEGA_CELESTIAL_SOVEREIGN_QUANTUM_SEAL",
+    "mechanism": "omegaHash + CelestialSeal + QuantumSignature after 4-signatory quorum",
+    "persistence": "NONE - static in-memory bool _eternalSealApplied",
+    "verified": false
+  },
+  "krpt": {"catalog": "config/krpt/canonical-trigger-catalog.json", "domains": 66, "triggers": 663, "runtime": "sentinel-krpt-api:77.7.7 running"},
+  "goLiveGate": {"verdict": "READY", "pnrArmed": true, "pnrState": "1", "killSwitchArmed": false, "correlationId": "df55bb30-1b38-4957-a526-92b0f37e5110"},
+  "bankCapabilities": {
+    "verifiedProduction": [],
+    "verifiedSandbox": [],
+    "provenanceTracedKorenetInternal": ["Standard Bank MT910 (loopback POST 13:43Z, ref minted by generate_7777m_settlement_packs.py)", "JPMorgan MT910 (same loopback caller, 1.3s apart)", "all 44 bank.api statements (agent-relayed 'KoreNet universal settlement sync' pushes)"],
+    "configuredUnverified": ["FNB (creds present, no mTLS keys, never exercised; 2 older MT910s incl. pipeline-test + forced-credit)"],
+    "credentialRequired": ["ABSA", "Investec", "Nedbank", "Capitec", "Wells Fargo", "Bank of America", "~40 others"],
+    "networkRequired": ["CSOB SK (MultiCash collector suspended)"],
+    "evidenceChannelsBound": {"ack": 0, "mt910RecordsOnFile": 4, "statements": "44 captures, 23 replicated-hash fan-out", "balancesAIS": 0, "suspense": 0}
+  },
+  "productionBlockers": {
+    "code": ["PCF 1.2.0 not deployed (cluster runs 1.0.9)", "KoreDisbursementOrchestrator missing"],
+    "infrastructure": ["BANK.* canonical topics absent", "korenet-prod-sbus orphaned", "3 EventGrid topics orphaned", "regional korenet-prod scaled to 0", "southcentralus cluster Failed-state"],
+    "security": ["expired korenetvipe secret", "getFleetTopology 401"],
+    "credential": ["no per-bank creds except partial FNB"],
+    "network": ["no bank-side private connectivity found"],
+    "bankApproval": ["all 50 banks"],
+    "evidence": ["MT910 on file for 2x7.777M legs but transport unverified", "settlement_confirmation=0", "no AIS/balance/suspense feeds bound", "statement fan-out is replicated-hash"],
+    "reconciliation": ["461 exception rows hygiene"],
+    "genesis": ["not finalised, not sealed, ledger_sync_confirmed=false"],
+    "regional": ["regions deployed but idle"],
+    "operational": ["215 stale golive notices", "CrashLoopBackOffs"]
+  },
+  "stateVocabularyVerdict": {
+    "existsInCode": ["PCF1.2.0 stack", "EternalSeal tier20", "50 bank profiles", "genesis engine"],
+    "existsInAzure": ["53 AKS", "10 SB", "14 PG", "23 KV", "24 SA", "10 Cosmos", "3 Redis"],
+    "running": ["settlement stack x3 namespaces", "53+58 bank pods", "genesis", "krpt"],
+    "connectedInternal": true,
+    "authenticatedToBank": "none",
+    "authorisedByBank": "none",
+    "verified": "record-level partial — 4 MT910 CREDITED + 2 escrow legs BankCreditConfirmed=true (both 7.777M); transport/MAC unverified",
+    "bankSideVerified": "zero banks",
+    "productionReady": "infrastructure yes; settlement truth layer NO"
+  }
+}

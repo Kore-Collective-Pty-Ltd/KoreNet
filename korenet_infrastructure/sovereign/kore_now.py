@@ -1,4 +1,4 @@
-﻿"""
+"""
 KoreNet KoreNow — Sovereign Real-Time Event Stream
 
 Provides sovereign real-time event publication and subscription:

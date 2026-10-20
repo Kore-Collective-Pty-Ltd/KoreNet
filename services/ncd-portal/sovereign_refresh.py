@@ -101,6 +101,14 @@ def apply_exchange_flags(instrument: dict) -> dict:
     updated = dict(instrument)
     for key in EXCHANGE_FLAG_DEFAULTS:
         updated[key] = True
+    # include_euroclear is an evidence-backed claim: the protected-asset
+    # boundary blocks any record asserting it without custody confirmation,
+    # a matching reference, and linked funding evidence. Honour the caller's
+    # explicit flag instead of asserting the claim unconditionally — otherwise
+    # every instrument creation is rejected by the boundary guard.
+    updated["include_euroclear"] = _coerce_bool(
+        instrument.get("include_euroclear"), False
+    )
     try:
         period = int(updated.get("period_years") or 5)
     except (TypeError, ValueError):

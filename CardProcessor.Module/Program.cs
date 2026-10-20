@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Logging;
 using Fabric.Data.Data;
 using CardProcessor.Module.Services;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,11 +32,12 @@ builder.Services.AddSwaggerGen(c =>
 
 // Database Context - FabricDbContext for card persistence - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("FabricDb")
+    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
+    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb.");
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+    options.UseKoreDb(connectionString, builder.Configuration));
 
 // Card Processor Service
 builder.Services.AddScoped<ICardProcessorService, CardProcessorService>();

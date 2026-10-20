@@ -70,7 +70,10 @@ namespace Common.Fabric
         {
             services.AddSingleton<IEncryptionService, EncryptionService>();
             services.AddScoped<ILickKeyService, LickKeyService>();
-            services.AddScoped<ILickSigner, LickSigner>();
+            // Singleton: LickSigner is stateless (config-derived key + skew only) and is
+            // consumed by singleton services (ICommandSignatureVerifier, OmegaMasterStateMachine)
+            // — scoped lifetime produced a captive-dependency DI validation failure at startup.
+            services.AddSingleton<ILickSigner, LickSigner>();
 
             services.AddScoped<Common.Fabric.Configuration.IConfigurationManager, Common.Fabric.Configuration.ConfigurationManager>();
             services.AddScoped<ICISVerificationService, CISVerificationService>();
@@ -140,6 +143,14 @@ namespace Common.Fabric
             {
                 services.TryAddSingleton<IKoreEventHubPublisher, NoopKoreEventHubPublisher>();
                 services.TryAddScoped<IMessageBus, MessageBus>();
+            }
+            // Durable audit persistence: only register when a connection string for the
+            // active provider resolves — the persistence implementation throws without
+            // it, and hosts that haven't provisioned the DB must keep the log-only
+            // fallback rather than crash on resolve.
+            if (!string.IsNullOrWhiteSpace(KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(config, "FabricDb")))
+            {
+                services.TryAddSingleton<Audit.IAuditPersistence, Audit.SqlAuditPersistence>();
             }
             services.AddScoped<IAuditTrail, AuditTrail>();
             services.AddScoped<IKoreIdService, KoreIdService>();

@@ -53,12 +53,17 @@ spec:
             {{- end }}
             # Bob's public Azure Bot targets this deployment directly. Keep
             # these bindings authoritative even when an operator values file
-            # replaces the shared env list.
-            - name: BotAgents__13__Name
+            # replaces the shared env list. Slot 101 is deliberately outside
+            # every observed BotAgents indexing (module appsettings uses 0-52,
+            # the live deployment uses 80-87/90-100 with 100 taken by Hachiko):
+            # index 13 previously collided with EmperorSatoshi in the module
+            # array and with GeneralBenjii in the fleet-registry reconcile
+            # patch, silently removing those bots' registrations.
+            - name: BotAgents__101__Name
               value: BobTheBuilder
-            - name: BotAgents__13__AppId
+            - name: BotAgents__101__AppId
               value: 8c8a3bd1-bb93-45a6-a495-380783e62b49
-            - name: BotAgents__13__AppPassword
+            - name: BotAgents__101__AppPassword
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
@@ -105,16 +110,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: database-connection-string
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
-            - name: POSTGRES_CONNECTION_STRING
+                  key: sql-connection-string
+            - name: KORENET_SQL_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:

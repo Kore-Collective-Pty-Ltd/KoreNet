@@ -229,7 +229,7 @@ namespace KoreNet.API.Controllers
             var hasOverride = SovereignStackOverridePolicy.HasOverrideHeaders(HttpContext)
                 || SovereignStackOverridePolicy.HasOverrideEnvironment();
             if (hasOverride)
-                request.ApplyDocumentDefaults();
+                request.ApplyDocumentDefaults(_koreIdService);
 
             if (string.IsNullOrWhiteSpace(request.Uetr) || string.IsNullOrWhiteSpace(request.KoreId))
             {
@@ -636,7 +636,7 @@ namespace KoreNet.API.Controllers
             CancellationToken ct = default)
         {
             request ??= new BankBridgeDocumentRequest();
-            request.ApplyDocumentDefaults();
+            request.ApplyDocumentDefaults(_koreIdService);
 
             _logger.LogInformation("Sovereign stack full retrieve UETR: {Uetr}", request.Uetr);
 

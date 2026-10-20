@@ -1,6 +1,7 @@
 using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace Fabric.Data.Data
 {
@@ -8,14 +9,15 @@ namespace Fabric.Data.Data
     {
         public FabricDbContext CreateDbContext(string[] args)
         {
-            // Always use Azure PostgreSQL
-            var cs = Environment.GetEnvironmentVariable("KORENET_POSTGRESQL_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_POSTGRESQL_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
-            var opts = new DbContextOptionsBuilder<FabricDbContext>()
-                .UseNpgsql(cs)
-                .Options;
-            return new FabricDbContext(opts);
+            var sqlCs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+                        ?? Environment.GetEnvironmentVariable("FABRIC_SQL_CONNECTION_STRING")
+                        ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+                        ?? throw new InvalidOperationException(
+                            "PRODUCTION ENFORCEMENT: Set KORENET_SQL_CONNECTION_STRING or FABRIC_SQL_CONNECTION_STRING for EF migrations.");
+            var opts = new DbContextOptionsBuilder<FabricDbContext>();
+            opts.UseSqlServer(sqlCs);
+            opts.ReplaceService<Microsoft.EntityFrameworkCore.Infrastructure.IModelCacheKeyFactory, FabricModelCacheKeyFactory>();
+            return new FabricDbContext(opts.Options);
         }
     }
 }

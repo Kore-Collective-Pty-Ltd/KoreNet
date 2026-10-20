@@ -33,7 +33,7 @@ namespace Fabric.Data.Entities.CardIssuance
 
         [Required]
         [Column("masked_pan")]
-        [MaxLength(20)]
+        [MaxLength(19)]
         public string MaskedPan { get; set; } = string.Empty;
 
         [Required]
@@ -102,7 +102,7 @@ namespace Fabric.Data.Entities.CardIssuance
         public long? ReplacementForCardId { get; set; }
 
         [Column("replacement_reason")]
-        [MaxLength(200)]
+        [MaxLength(500)]
         public string? ReplacementReason { get; set; }
 
         [Column("last_transaction_at")]

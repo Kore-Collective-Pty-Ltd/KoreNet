@@ -5,6 +5,7 @@ using KoreNet.GenesisFinalization.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.GenesisFinalization.Infrastructure;
 
@@ -15,20 +16,18 @@ public static class DependencyInjection
     {
         var connectionString = configuration.GetConnectionString("GenesisDb")
             ?? configuration.GetConnectionString("DefaultConnection")
-            // The umbrella charts inject ConnectionStrings__PostgresConnection.
-            ?? configuration.GetConnectionString("PostgresConnection")
-            ?? configuration.GetValue<string>("Data:PostgresConnectionString")
-            ?? throw new InvalidOperationException("A connection string named 'GenesisDb', 'DefaultConnection', 'PostgresConnection', or config key 'Data:PostgresConnectionString' is required for Genesis Finalization.");
+            ?? configuration.GetConnectionString("FabricSqlDb")
+            ?? throw new InvalidOperationException("A connection string named 'GenesisDb', 'DefaultConnection', or 'FabricSqlDb' (Azure SQL) is required for Genesis Finalization.");
 
         services.AddDbContext<GenesisDbContext>(options =>
         {
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
             {
-                npgsqlOptions.MigrationsHistoryTable("__ef_migrations_history", "genesis_core");
-                npgsqlOptions.EnableRetryOnFailure(
+                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "genesis_core");
+                sqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 5,
                     maxRetryDelay: TimeSpan.FromSeconds(30),
-                    errorCodesToAdd: null);
+                    errorNumbersToAdd: null);
             });
         });
 

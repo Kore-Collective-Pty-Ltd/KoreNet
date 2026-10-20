@@ -1,6 +1,6 @@
 using KoreNet.Common.Krpt;
 using System.Text.Json;
-using KoreNet.Persistence.Postgres.Krpt;
+using KoreNet.Persistence.SqlServer.Krpt;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -56,7 +56,7 @@ public sealed class KrptUetrOutboxReplayWorker : BackgroundService
         try
         {
             var sink = new KrptUetrOutboxAuditSink(tenantId,
-                scope.ServiceProvider.GetRequiredService<PostgresKrptAuditOutbox>(),
+                scope.ServiceProvider.GetRequiredService<SqlServerKrptAuditOutbox>(),
                 scope.ServiceProvider.GetRequiredService<KrptUetrAuditSink>());
             return await sink.DeliverNextAsync(_options.MaxAttempts, _options.DeliveryTimeout, deadline.Token);
         }

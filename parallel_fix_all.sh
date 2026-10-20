@@ -46,4 +46,3 @@ echo ""
 echo "=== Check Azure Database for PostgreSQL ==="
 az postgres server list -o table 2>/dev/null || echo "No classic PostgreSQL servers"
 az postgres flexible-server list -o table 2>/dev/null || echo "No flexible PostgreSQL servers"
-

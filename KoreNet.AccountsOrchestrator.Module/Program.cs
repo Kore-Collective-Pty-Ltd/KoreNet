@@ -11,6 +11,7 @@ using KoreNet.AccountsOrchestrator.Module.Services;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -38,7 +39,7 @@ builder.Services.Configure<LiquidityPoolsPolicy>(builder.Configuration.GetSectio
 builder.Services.Configure<BroadcastConfig>(builder.Configuration.GetSection("Broadcast"));
 builder.Services.Configure<KoreChainAnchorConfig>(builder.Configuration.GetSection("KoreChainAnchor"));
 
-// Database configuration - uses Azure PostgreSQL for persistent bank case storage
+// Database configuration - uses Azure SQL for persistent bank case storage
 var connectionString = builder.Configuration.GetConnectionString("AccountsOrchestratorDb") 
     ?? builder.Configuration["Database:ConnectionString"]
     ?? Environment.GetEnvironmentVariable("ACCOUNTS_ORCHESTRATOR_DB_CONNECTION_STRING");
@@ -46,22 +47,22 @@ var connectionString = builder.Configuration.GetConnectionString("AccountsOrches
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<AccountsOrchestratorDbContext>(options =>
-        options.UseNpgsql(connectionString, npgsqlOptions =>
+        options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
+                errorNumbersToAdd: null);
         }));
     
     // Use database-backed repository for persistent storage
     builder.Services.AddScoped<IBankCaseRepository, DbBankCaseRepository>();
     builder.Logging.AddConsole().SetMinimumLevel(LogLevel.Information);
-    Console.WriteLine("Using PostgreSQL database backend for bank case storage");
+    Console.WriteLine("Using Azure SQL database backend for bank case storage");
 }
 else
 {
-    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set PostgresConnection or ConnectionStrings__KoreNetDb.");
+    throw new InvalidOperationException("FATAL: No database connection string configured. Refusing to start with in-memory storage. Set ConnectionStrings__AccountsOrchestratorDb or KORENET_SQL_CONNECTION_STRING.");
 }
 
 builder.Services.AddSingleton<IParallelWorkerPool, ParallelWorkerPool>();

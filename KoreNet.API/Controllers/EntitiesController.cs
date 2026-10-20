@@ -1,13 +1,15 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Logging;
-using Npgsql;
+
 using Dapper;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
+using System.Data.Common;
+using KoreNet.Common.Persistence;
 
 namespace KoreNet.API.Controllers
 {
@@ -44,6 +46,34 @@ namespace KoreNet.API.Controllers
             ["card_transaction"] = "card_transactions",
             ["mirror_nostro_sync"] = "mirror_nostro_sync",
         };
+
+        // Consolidated KoreNetProd schema-qualified names for the SqlServer provider.
+        private static readonly Dictionary<string, string> EntityTableMapSqlServer = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["nostro_account"] = "fabric.nostro_accounts",
+            ["nostro_transaction"] = "fabric.nostro_transactions",
+            ["nostro_ledger"] = "fabric.nostro_ledger",
+            ["nostro_ledger_entry"] = "fabric.nostro_ledger",
+            ["nostro_payment_authorization"] = "fabric.nostro_payment_authorizations",
+            ["nostro_audit_log"] = "fabric.nostro_audit_logs",
+            ["settlement_batch"] = "fabric.settlement_transactions",
+            ["settlement_entry"] = "fabric.settlement_transactions",
+            ["settlement_position"] = "fabric.settlement_positions",
+            ["settlement_transaction"] = "fabric.settlement_transactions",
+            ["payment"] = "fabric.settlement_transactions",
+            ["transaction"] = "fabric.korenet_fabric_Transactions",
+            ["vault"] = "fabric.Vaults",
+            ["card_transaction"] = "fabric.card_transactions",
+            ["mirror_nostro_sync"] = "fabric.mirror_nostro_sync",
+        };
+
+        private static bool SqlServer => KoreDb.IsSqlServer(KoreDb.Provider());
+
+        private static bool TryGetTable(string entityType, out string tableName)
+        {
+            var map = SqlServer ? EntityTableMapSqlServer : EntityTableMap;
+            return map.TryGetValue(entityType, out tableName!);
+        }
 
         // Primary key column for each table
         private static readonly Dictionary<string, string> EntityPkMap = new(StringComparer.OrdinalIgnoreCase)
@@ -87,7 +117,7 @@ namespace KoreNet.API.Controllers
             [FromQuery] string? from = null,
             [FromQuery] string? nostro_account_id = null)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
             {
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
             }
@@ -113,7 +143,7 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
                 var conditions = new List<string>();
@@ -156,7 +186,7 @@ namespace KoreNet.API.Controllers
                     ? "WHERE " + string.Join(" AND ", conditions)
                     : "";
 
-                var sql = $"SELECT * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC LIMIT @limit";
+                var sql = KoreDb.Sql($"SELECT * FROM {tableName} {whereClause} ORDER BY {orderBy} DESC LIMIT @limit");
 
                 var results = (await conn.QueryAsync(sql, parameters)).ToList();
 
@@ -178,7 +208,7 @@ namespace KoreNet.API.Controllers
         [AllowAnonymous]
         public async Task<IActionResult> GetEntity(string entityType, string entityId)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
 
             if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
@@ -186,10 +216,10 @@ namespace KoreNet.API.Controllers
 
             try
             {
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
-                var sql = $"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1";
+                var sql = KoreDb.Sql($"SELECT * FROM {tableName} WHERE {pkColumn} = @id LIMIT 1");
                 var coercedId = CoerceParameterValue(pkColumn.Trim('"'), entityId);
                 var result = await conn.QueryFirstOrDefaultAsync(sql, new { id = coercedId });
 
@@ -213,7 +243,7 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> CreateEntity([FromBody] Dictionary<string, object> payload)
         {
             var entityType = payload.GetValueOrDefault("entity_type")?.ToString();
-            if (string.IsNullOrEmpty(entityType) || !EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (string.IsNullOrEmpty(entityType) || !TryGetTable(entityType, out var tableName))
             {
                 return BadRequest(new { error = "Missing or invalid entity_type" });
             }
@@ -230,12 +260,13 @@ namespace KoreNet.API.Controllers
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
 
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
                 var columns = string.Join(", ", data.Keys.Select(k => $"\"{k}\""));
                 var paramNames = string.Join(", ", data.Keys.Select(k => $"@{k}"));
-                var sql = $"INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) ON CONFLICT DO NOTHING";
+                var sql = $"BEGIN TRY INSERT INTO {tableName} ({columns}) VALUES ({paramNames}) END TRY " +
+                          "BEGIN CATCH IF ERROR_NUMBER() NOT IN (2627, 2601) THROW; END CATCH";
 
                 var parameters = new DynamicParameters();
                 foreach (var kv in data)
@@ -260,7 +291,7 @@ namespace KoreNet.API.Controllers
         public async Task<IActionResult> UpdateEntity(
             string entityType, string entityId, [FromBody] Dictionary<string, object> payload)
         {
-            if (!EntityTableMap.TryGetValue(entityType, out var tableName))
+            if (!TryGetTable(entityType, out var tableName))
                 return NotFound(new { error = $"Unknown entity type: {entityType}" });
             if (!EntityPkMap.TryGetValue(entityType, out var pkColumn))
                 return NotFound(new { error = $"No primary key mapping for: {entityType}" });
@@ -276,7 +307,7 @@ namespace KoreNet.API.Controllers
                 if (invalidKeys.Count > 0)
                     return BadRequest(new { error = $"Invalid column names: {string.Join(", ", invalidKeys)}" });
 
-                await using var conn = new NpgsqlConnection(_connectionString);
+                await using var conn = KoreDb.CreateResolved(_connectionString);
                 await conn.OpenAsync();
 
                 var setClauses = string.Join(", ", data.Keys.Select(k => $"\"{k}\" = @{k}"));
@@ -299,8 +330,8 @@ namespace KoreNet.API.Controllers
         }
 
         /// <summary>
-        /// Coerce a parameter value to the appropriate CLR type so Npgsql maps it
-        /// to the correct PostgreSQL type (e.g. Guid for uuid columns, decimal for
+        /// Coerce a parameter value to the appropriate CLR type so the ADO.NET
+        /// provider maps it to the correct column type (e.g. Guid for uuid/uniqueidentifier columns, decimal for
         /// numeric columns, DateTime for timestamp columns).  Falls back to the
         /// string representation for anything unrecognised.
         /// </summary>
@@ -312,7 +343,7 @@ namespace KoreNet.API.Controllers
 
             // UUID columns — only the primary key "id" column is uuid type.
             // Other *_id columns (payment_id, customer_id, vault_id, etc.) are varchar
-            // and must NOT be coerced to Guid, or Npgsql will send uuid to a varchar column.
+            // and must NOT be coerced to Guid, or the provider will send a uuid to a varchar column.
             if (columnName.Equals("id", StringComparison.OrdinalIgnoreCase))
             {
                 if (Guid.TryParse(str, out var guid))

@@ -1,6 +1,6 @@
 using KoreNet.GenesisFinalization.Core.Entities;
 using KoreNet.GenesisFinalization.Core.Enums;
-using KoreNet.Persistence.Postgres.Conventions;
+using KoreNet.Persistence.SqlServer.Conventions;
 using Microsoft.EntityFrameworkCore;
 
 namespace KoreNet.GenesisFinalization.Infrastructure.Persistence;
@@ -42,6 +42,9 @@ public sealed class GenesisDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var jsonColumnType = "nvarchar(max)";
+        var textColumnType = Database.IsSqlServer() ? "nvarchar(max)" : "text";
+
         base.OnModelCreating(modelBuilder);
 
         // ========== genesis_core schema ==========
@@ -56,7 +59,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.TotalSections).IsRequired();
             e.Property(x => x.CompletedSections);
             e.Property(x => x.FailedSections);
-            e.Property(x => x.SummaryJson).HasColumnType("jsonb");
+            e.Property(x => x.SummaryJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -72,8 +75,8 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.RunId).IsRequired();
             e.Property(x => x.Section).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(32);
-            e.Property(x => x.DetailJson).HasColumnType("jsonb");
-            e.Property(x => x.ErrorJson).HasColumnType("jsonb");
+            e.Property(x => x.DetailJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ErrorJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -92,7 +95,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionName).HasMaxLength(256).IsRequired();
             e.Property(x => x.Country).HasMaxLength(128);
             e.Property(x => x.Type).HasConversion<string>().HasMaxLength(64);
-            e.Property(x => x.MetadataJson).HasColumnType("jsonb");
+            e.Property(x => x.MetadataJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -108,7 +111,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.FullName).HasMaxLength(256).IsRequired();
             e.Property(x => x.Role).HasMaxLength(256);
-            e.Property(x => x.AuthorityScopesJson).HasColumnType("jsonb");
+            e.Property(x => x.AuthorityScopesJson).HasColumnType(jsonColumnType);
             e.Property(x => x.MandateDocumentRef).HasMaxLength(256);
             e.Property(x => x.SpecimenSignatureRef).HasMaxLength(256);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
@@ -128,8 +131,8 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.Currency).HasConversion<string>().HasMaxLength(16);
             e.Property(x => x.AccountLabel).HasMaxLength(256);
             e.Property(x => x.AccountNumber).HasMaxLength(128);
-            e.Property(x => x.RestrictionsJson).HasColumnType("jsonb");
-            e.Property(x => x.MetadataJson).HasColumnType("jsonb");
+            e.Property(x => x.RestrictionsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.MetadataJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -146,12 +149,12 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.TreasuryName).HasMaxLength(256).IsRequired();
             e.Property(x => x.Desk).HasConversion<string>().HasMaxLength(64);
-            e.Property(x => x.RulesJson).HasColumnType("jsonb");
+            e.Property(x => x.RulesJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
             e.HasIndex(x => x.InstitutionId);
-            e.Property(x => x.AccountMappingsJson).HasColumnType("jsonb");
+            e.Property(x => x.AccountMappingsJson).HasColumnType(jsonColumnType);
             e.HasIndex(x => x.ParentTreasuryId);
             e.HasQueryFilter(x => x.TenantId != Guid.Empty);
         });
@@ -164,12 +167,12 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.VaultType).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.VaultName).HasMaxLength(256).IsRequired();
-            e.Property(x => x.CapabilitiesJson).HasColumnType("jsonb");
-            e.Property(x => x.CurrencyBucketsJson).HasColumnType("jsonb");
-            e.Property(x => x.AccountPairingJson).HasColumnType("jsonb");
-            e.Property(x => x.LiquidityThresholdsJson).HasColumnType("jsonb");
-            e.Property(x => x.RoutingRulesJson).HasColumnType("jsonb");
-            e.Property(x => x.ReserveBuffersJson).HasColumnType("jsonb");
+            e.Property(x => x.CapabilitiesJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.CurrencyBucketsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.AccountPairingJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.LiquidityThresholdsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.RoutingRulesJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ReserveBuffersJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -186,12 +189,12 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.Correspondent).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.CorridorName).HasMaxLength(256).IsRequired();
-            e.Property(x => x.SupportedRailsJson).HasColumnType("jsonb");
-            e.Property(x => x.CurrencyRoutesJson).HasColumnType("jsonb");
-            e.Property(x => x.SettlementRulesJson).HasColumnType("jsonb");
-            e.Property(x => x.ComplianceProfileJson).HasColumnType("jsonb");
-            e.Property(x => x.OperatingWindowsJson).HasColumnType("jsonb");
-            e.Property(x => x.AccountMappingsJson).HasColumnType("jsonb");
+            e.Property(x => x.SupportedRailsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.CurrencyRoutesJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.SettlementRulesJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ComplianceProfileJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.OperatingWindowsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.AccountMappingsJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -208,8 +211,8 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.ToggleName).HasMaxLength(256).IsRequired();
             e.Property(x => x.ToggleType).HasConversion<string>().HasMaxLength(64);
-            e.Property(x => x.DependencyGraphJson).HasColumnType("jsonb");
-            e.Property(x => x.ApprovalPathJson).HasColumnType("jsonb");
+            e.Property(x => x.DependencyGraphJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ApprovalPathJson).HasColumnType(jsonColumnType);
             e.Property(x => x.EnvironmentScope).HasMaxLength(64);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
@@ -228,7 +231,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.VaultId).IsRequired();
             e.Property(x => x.VaultType).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.EventType).HasMaxLength(256).IsRequired();
-            e.Property(x => x.DetailJson).HasColumnType("jsonb");
+            e.Property(x => x.DetailJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -245,10 +248,10 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.InstitutionId).IsRequired();
             e.Property(x => x.Direction).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.RouteName).HasMaxLength(256).IsRequired();
-            e.Property(x => x.LiquidityBandsJson).HasColumnType("jsonb");
-            e.Property(x => x.ReserveProtectionJson).HasColumnType("jsonb");
-            e.Property(x => x.ExposureCapsJson).HasColumnType("jsonb");
-            e.Property(x => x.CurrencyPreferencesJson).HasColumnType("jsonb");
+            e.Property(x => x.LiquidityBandsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ReserveProtectionJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ExposureCapsJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.CurrencyPreferencesJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -267,8 +270,8 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.RunId).IsRequired();
             e.Property(x => x.LedgerType).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(64);
-            e.Property(x => x.MergeStrategyJson).HasColumnType("jsonb");
-            e.Property(x => x.ResultJson).HasColumnType("jsonb");
+            e.Property(x => x.MergeStrategyJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ResultJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -286,7 +289,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.LedgerType).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(64);
             e.Property(x => x.ChecksumValue).HasMaxLength(128);
-            e.Property(x => x.DetailJson).HasColumnType("jsonb");
+            e.Property(x => x.DetailJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -307,7 +310,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.NodeName).HasMaxLength(256).IsRequired();
             e.Property(x => x.NodeType).HasMaxLength(128);
             e.Property(x => x.ParentNodeName).HasMaxLength(256);
-            e.Property(x => x.MetadataJson).HasColumnType("jsonb");
+            e.Property(x => x.MetadataJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -330,7 +333,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.AffectedEntityRef).HasMaxLength(256);
             e.Property(x => x.RecommendedAction).HasMaxLength(1024);
             e.Property(x => x.ResolutionNotes).HasMaxLength(2048);
-            e.Property(x => x.DetailJson).HasColumnType("jsonb");
+            e.Property(x => x.DetailJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -350,7 +353,7 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.Action).HasMaxLength(256).IsRequired();
             e.Property(x => x.EntityType).HasMaxLength(256);
             e.Property(x => x.EntityReference).HasMaxLength(512);
-            e.Property(x => x.DetailJson).HasColumnType("jsonb");
+            e.Property(x => x.DetailJson).HasColumnType(jsonColumnType);
             e.Property(x => x.CorrelationId).HasMaxLength(128);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);
@@ -370,8 +373,8 @@ public sealed class GenesisDbContext : DbContext
             e.Property(x => x.ReportType).HasMaxLength(128);
             e.Property(x => x.Title).HasMaxLength(512);
             e.Property(x => x.ReadinessState).HasConversion<string>().HasMaxLength(64);
-            e.Property(x => x.ContentJson).HasColumnType("jsonb");
-            e.Property(x => x.ContentCsv).HasColumnType("text");
+            e.Property(x => x.ContentJson).HasColumnType(jsonColumnType);
+            e.Property(x => x.ContentCsv).HasColumnType(textColumnType);
             e.Property(x => x.CreatedBy).HasMaxLength(256);
             e.Property(x => x.UpdatedBy).HasMaxLength(256);
             e.HasIndex(x => x.TenantId);

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
+using KoreNet.Common.Persistence;
 
 namespace BlockchainMonitor.Module.Data;
 
@@ -10,12 +11,14 @@ public class DesignTimeBlockchainMonitorDbContextFactory : IDesignTimeDbContextF
     {
         var optionsBuilder = new DbContextOptionsBuilder<BlockchainMonitorDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("BLOCKCHAINMONITOR_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set BLOCKCHAINMONITOR_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
+                "Set BLOCKCHAINMONITOR_DB_CONNECTION_STRING for EF migrations; " +
+                "under the sqlserver provider set KORENET_SQL_CONNECTION_STRING or KORENET_SQL_SERVER_CONNECTION_STRING.");
+        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor");
+            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "blockchainmonitor");
         });
         return new BlockchainMonitorDbContext(optionsBuilder.Options);
     }

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env python3
+#!/usr/bin/env python3
 """
 KoreBank personal finance portal — korebank.korenet.cloud
 =========================================================

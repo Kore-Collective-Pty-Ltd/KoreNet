@@ -1,0 +1,32 @@
+{
+    "amendmentVersion": "1.19.0",
+    "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+    "note": "v1.19 per owner directives 2026-10-10: (a) ALLOC-202 Leon Perumal ZAR 1,000,000,000 \u2014 new individual allocation (employee EMP-117433, Standard Bank). (b) ALLOC-203 CSRB Remainder Consolidation 430,000,000,000,000 KUSDv2 \u2014 disburses the 430T Africa-allocation remainder held at CSRB to a NEW CSRB-owned vault (KoreChain escrow custody, chain 7777). Verified absent from register v1.0-1.18 prior to this amendment.",
+    "allocations": [
+        {
+            "id": "ALLOC-202",
+            "beneficiary": "Leon Perumal",
+            "amount": "1000000000",
+            "currency": "ZAR",
+            "source": "CSRB",
+            "purpose": "sovereign allocation per owner directive",
+            "notes": "Individual beneficiary allocation per owner directive 2026-10-10; ZAR per register v1.1 currency rules for individuals. Payroll employee EMP-117433 (Standard Bank) \u2014 distinct from his ALLOC-108 payroll salary leg."
+        },
+        {
+            "id": "ALLOC-203",
+            "beneficiary": "Commonwealth Sovereign Reserve Bank (under Kore Society) \u2014 remainder consolidation",
+            "amount": "430000000000000",
+            "currency": "KUSDv2",
+            "source": "CSRB",
+            "purpose": "consolidate the 430T Africa-allocation remainderAtCSRB to a new CSRB-owned vault",
+            "notes": "Per owner directive 2026-10-10: CSRB-held remainder of the 500T AFRICA_ALLOCATION moved to a new CSRB vault (KoreChain escrow custody). The ~370T beyond the 130T owner-directed basket still needs a separate distribution directive.",
+            "remainderOf": "AFRICA_ALLOCATION.remainingAtCSRB"
+        }
+    ],
+    "seal": {
+        "version": "v1.19",
+        "status": "SEALED",
+        "note": "sealed per owner directive 2026-10-10 - ALLOC-202 Leon Perumal 1B ZAR + ALLOC-203 CSRB remainder consolidation 430T KUSDv2 to new CSRB vault; sha256 over canonical JSON of all fields except seal",
+        "sha256": "4418736d909c05a664190bdc21bad6c1ffbea68ff723da692ae305721097361e"
+    }
+}

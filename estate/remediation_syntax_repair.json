@@ -1,0 +1,26 @@
+{
+ "dryRun": false,
+ "targets": 5,
+ "results": {
+  "Scripts/fix_korenet_midpath_tags.py": [
+   "orphan-none",
+   "unresolved:'return' outside function@530"
+  ],
+  "Scripts/kore_notice_lib.py": [
+   "conflict-resolve",
+   "repaired"
+  ],
+  "Scripts/notify_bloomberg_kore_corporate_ncds.py": [
+   "conflict-resolve",
+   "repaired"
+  ],
+  "Scripts/notify_depositories_kore_corporate_ncds.py": [
+   "conflict-resolve",
+   "repaired"
+  ],
+  "Scripts/production_stub_replacer.py": [
+   "conflict-resolve",
+   "repaired"
+  ]
+ }
+}

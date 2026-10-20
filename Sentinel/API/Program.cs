@@ -7,6 +7,7 @@ using Sentinel.Core.Data;
 using Sentinel.Core.Services;
 using SentinelWebApi.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -189,21 +190,23 @@ else
 }
 
 if (string.IsNullOrWhiteSpace(connectionString))
-    throw new InvalidOperationException("[DB-CONNECTION] PostgreSQL connection string is required.");
-if (connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
+    throw new InvalidOperationException("[DB-CONNECTION] A database connection string is required.");
+var sentinelIsSql = KoreNet.Common.Persistence.KoreDb.IsSqlServer(KoreNet.Common.Persistence.KoreDb.Provider(builder.Configuration));
+var looksSqlServer = connectionString.Contains("Data Source=", StringComparison.OrdinalIgnoreCase) ||
     connectionString.Contains("Initial Catalog=", StringComparison.OrdinalIgnoreCase) ||
-    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase))
-    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string appears to be SQL Server format. PostgreSQL is expected - Npgsql may fail at runtime.");
+    connectionString.Contains("Integrated Security=", StringComparison.OrdinalIgnoreCase) ||
+    connectionString.Contains("Server=", StringComparison.OrdinalIgnoreCase);
+if (sentinelIsSql && !looksSqlServer)
+    Console.WriteLine("⚠️ [DB-CONNECTION] Connection string does not appear to be SQL Server format - SqlClient may fail at runtime.");
 
 builder.Services.AddDbContext<SentinelDbContext>(options =>
-    options.UseNpgsql(connectionString,
-        npgsqlOptions =>
+    options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-            npgsqlOptions.MigrationsAssembly("SentinelWebApi");
+                errorNumbersToAdd: null);
+            sqlOptions.MigrationsAssembly("SentinelWebApi");
         }));
 
 builder.Services.AddScoped<IFinancialMessageIngestor, FinancialMessageIngestor>();

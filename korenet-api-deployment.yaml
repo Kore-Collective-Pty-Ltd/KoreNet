@@ -15,7 +15,7 @@ metadata:
   namespace: korenet
 
 spec:
-  
+
   replicas: 2
 
   selector:
@@ -44,7 +44,7 @@ spec:
 
       imagePullSecrets:
       - name: korenetsacr
-  
+
       containers:
       - name: api
         image: korenetsacr.azurecr.io/korenet/api:77.7.7
@@ -195,5 +195,3 @@ spec:
             memory: "4Gi"
 
 status: {}
-
-
