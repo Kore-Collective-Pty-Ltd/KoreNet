@@ -1,0 +1,108 @@
+{
+  "canonical_sha256": "6cf6f88488894cc3747656e59365d96c1dd47e401b2e4fcd731c110a36ba047a",
+  "evidence": {
+    "anchor_block": 7,
+    "anchor_block_observed_at_start": 6,
+    "anchor_window": [
+      7,
+      14
+    ],
+    "canonical_commitment": "d067b8dfcdcb612f59ae4de7f33e56bcadcc37751c7c3ccc909d0485b06f02c8",
+    "chain_id": 7777,
+    "deployer_address": "0xfe0Df97e10f04CB100065334CD2117F01bAF6f90",
+    "finished_at": "2026-10-19T13:19:33.072379+00:00",
+    "investec_attestation": {
+      "attestation": {
+        "attestation_type": "INVESTEC_NOSTRO_BLOCK07_GENESIS",
+        "bic": "IVESZAJJ",
+        "block07_anchor": true,
+        "institution": "Investec Bank Limited",
+        "jurisdiction": "ZA",
+        "korenet_role": "SOVEREIGN_NOSTRO_ANCHOR",
+        "nostro_account": "CITI-NOSTRO-AT-INVESTEC-MARJORIE-20B",
+        "settlement_rail": "SAMOS_RTGS",
+        "sovereign_profile": "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+        "sovereign_protocols": [
+          "omega777",
+          "godmode",
+          "eternal",
+          "supreme_satoshi",
+          "genesis",
+          "lick",
+          "seal"
+        ],
+        "sovereign_role": "NOSTRO_CORRESPONDENT_BANK",
+        "timestamp_utc": "2026-10-19T13:19:14.946154+00:00",
+        "version": "7.7.7"
+      },
+      "bic": "IVESZAJJ",
+      "block_hash": "0x0eee2ae03582d2fb244423c6d60c2d37862540ec9d61b7e6abedb7d4f5477789",
+      "block_number": 8,
+      "calldata": "0x7b226174746573746174696f6e5f74797065223a22494e5645535445435f4e4f5354524f5f424c4f434b30375f47454e45534953222c22626963223a22495645535a414a4a222c22626c6f636b30375f616e63686f72223a747275652c22696e737469747574696f6e223a22496e7665737465632042616e6b204c696d69746564222c226a7572697364696374696f6e223a225a41222c226b6f72656e65745f726f6c65223a22534f5645524549474e5f4e4f5354524f5f414e43484f52222c226e6f7374726f5f6163636f756e74223a22434954492d4e4f5354524f2d41542d494e5645535445432d4d41524a4f5249452d323042222c22736574746c656d656e745f7261696c223a2253414d4f535f52544753222c22736f7665726569676e5f70726f66696c65223a224f4d45474120554c545241206f6d65676137373720676f646d6f646520657465726e616c206c6966652067656e657369732073757072656d65207361746f736869206170657820736f7665726569676e207175616e74756d20676c6f62616c206175646974222c22736f7665726569676e5f70726f746f636f6c73223a5b226f6d656761373737222c22676f646d6f6465222c22657465726e616c222c2273757072656d655f7361746f736869222c2267656e65736973222c226c69636b222c227365616c225d2c22736f7665726569676e5f726f6c65223a224e4f5354524f5f434f52524553504f4e44454e545f42414e4b222c2274696d657374616d705f757463223a22323032362d31302d31395431333a31393a31342e3934363135342b30303a3030222c2276657273696f6e223a22372e372e37227d",
+      "institution": "Investec Bank Limited",
+      "nostro_account": "CITI-NOSTRO-AT-INVESTEC-MARJORIE-20B",
+      "status": "0x1",
+      "tx_hash": "0xea01e51085ed8f49871b51046d85e775d2b5df6cc3fbbdbd314a96c3e6674d37"
+    },
+    "m1_burn": {
+      "block_hash": "0x1861a480ab54cf1fc5f136ef0963356395c6ce3e952b3f61b8bb698b874540f3",
+      "block_number": 11,
+      "burn_base_units": "7000000",
+      "dead_address": "0x000000000000000000000000000000000000dEaD",
+      "m1_contract": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9",
+      "receipt_status": "0x1",
+      "status": "BURNED",
+      "token_decimals": 6,
+      "tx_hash": "0x3e8e43dc430a34b5ad4e806a31d490a1ff6412fb9ebbf3a47fd3ad4fe87037d6"
+    },
+    "orchestrator": "Block07SovereignGenesisOrchestrator",
+    "previous_block_hash": "0xeab9b719e4bab8b6600e0f043c5eed6af2e92df640de943ae7811957241f7a49",
+    "rpc_url": "https://rpc.korenet.cloud",
+    "sarb_attestation": {
+      "attestation": {
+        "attestation_type": "SARB_SOVEREIGN_BLOCK07_GENESIS",
+        "bic": "RESAZAJJ",
+        "block07_anchor": true,
+        "institution": "South African Reserve Bank",
+        "jurisdiction": "ZA",
+        "korenet_role": "SOVEREIGN_MONETARY_AUTHORITY",
+        "regulatory_framework": "SARB_ACT_90_OF_1989",
+        "sovereign_profile": "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+        "sovereign_protocols": [
+          "omega777",
+          "godmode",
+          "eternal",
+          "supreme_satoshi",
+          "genesis",
+          "lick",
+          "seal"
+        ],
+        "sovereign_role": "CENTRAL_BANK_SOVEREIGN_ANCHOR",
+        "timestamp_utc": "2026-10-19T13:19:12.497026+00:00",
+        "uetr_namespace": "SARB-SOVEREIGN-BLOCK07",
+        "version": "7.7.7"
+      },
+      "bic": "RESAZAJJ",
+      "block_hash": "0x226094972705be0b1201422d0f1532be6821f43fe1610cbe11f6d095867c62ac",
+      "block_number": 7,
+      "calldata": "0x7b226174746573746174696f6e5f74797065223a22534152425f534f5645524549474e5f424c4f434b30375f47454e45534953222c22626963223a22524553415a414a4a222c22626c6f636b30375f616e63686f72223a747275652c22696e737469747574696f6e223a22536f757468204166726963616e20526573657276652042616e6b222c226a7572697364696374696f6e223a225a41222c226b6f72656e65745f726f6c65223a22534f5645524549474e5f4d4f4e45544152595f415554484f52495459222c22726567756c61746f72795f6672616d65776f726b223a22534152425f4143545f39305f4f465f31393839222c22736f7665726569676e5f70726f66696c65223a224f4d45474120554c545241206f6d65676137373720676f646d6f646520657465726e616c206c6966652067656e657369732073757072656d65207361746f736869206170657820736f7665726569676e207175616e74756d20676c6f62616c206175646974222c22736f7665726569676e5f70726f746f636f6c73223a5b226f6d656761373737222c22676f646d6f6465222c22657465726e616c222c2273757072656d655f7361746f736869222c2267656e65736973222c226c69636b222c227365616c225d2c22736f7665726569676e5f726f6c65223a2243454e5452414c5f42414e4b5f534f5645524549474e5f414e43484f52222c2274696d657374616d705f757463223a22323032362d31302d31395431333a31393a31322e3439373032362b30303a3030222c22756574725f6e616d657370616365223a22534152422d534f5645524549474e2d424c4f434b3037222c2276657273696f6e223a22372e372e37227d",
+      "institution": "South African Reserve Bank",
+      "status": "0x1",
+      "tx_hash": "0x9c97d69d8ee35897722b77bfa50a8460b8fb84a526220e2edac250bb7d60a438"
+    },
+    "sovereignProfile": "OMEGA ULTRA omega777 godmode eternal life genesis supreme satoshi apex sovereign quantum global audit",
+    "sovereignProtocols": [
+      "omega777",
+      "godmode",
+      "eternal",
+      "supreme_satoshi",
+      "genesis",
+      "lick",
+      "seal"
+    ],
+    "started_at": "2026-10-19T13:19:12.326888+00:00",
+    "status": "BLOCK07_SOVEREIGN_GENESIS_COMPLETE",
+    "version": "7.7.7"
+  },
+  "lick_signature_hex": "5312c5dd4fd829109082e2ffc98de35db288e4f2b13c52cef90633a310468344"
+}

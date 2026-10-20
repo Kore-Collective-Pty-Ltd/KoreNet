@@ -23,7 +23,7 @@ spec:
           objectName: TEAMS-WEBHOOK-URL
           objectType: secret
         - |
-          objectName: korenet-pg-connection-string
+          objectName: korenet-sql-connection-string
           objectType: secret
         - |
           objectName: Redis-ConnectionString
@@ -49,6 +49,24 @@ spec:
         - |
           objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
           objectType: secret
+        - |
+          objectName: CITIBANK-CLIENT-ID
+          objectType: secret
+        - |
+          objectName: investec-api-key
+          objectType: secret
+        - |
+          objectName: investec-client-id
+          objectType: secret
+        - |
+          objectName: investec-client-secret
+          objectType: secret
+        - |
+          objectName: bryan-korenet-superadmin-mtls-cert
+          objectType: secret
+        - |
+          objectName: bryan-korenet-superadmin-mtls-key
+          objectType: secret
   secretObjects:
     - secretName: globalpipelines-secrets
       type: Opaque
@@ -57,8 +75,8 @@ spec:
           key: LICK_HMAC_KEY
         - objectName: TEAMS-WEBHOOK-URL
           key: TEAMS_WEBHOOK_URL
-        - objectName: korenet-pg-connection-string
-          key: KORENET_PG_CONNECTION_STRING
+        - objectName: korenet-sql-connection-string
+          key: KORENET_SQL_CONNECTION_STRING
         - objectName: Redis-ConnectionString
           key: KORENET_REDIS_URL
         - objectName: STANDARD-BANK-CLIENT-ID
@@ -75,6 +93,18 @@ spec:
           key: CITIBANK_CLIENT_SECRET
         - objectName: CITIBANK-OPERATOR-APPROVAL-SECRET
           key: CITIBANK_OPERATOR_APPROVAL_SECRET
+        - objectName: CITIBANK-CLIENT-ID
+          key: CITIBANK_CLIENT_ID
+        - objectName: investec-api-key
+          key: INVESTEC_API_KEY
+        - objectName: investec-client-id
+          key: INVESTEC_CLIENT_ID
+        - objectName: investec-client-secret
+          key: INVESTEC_CLIENT_SECRET
+        - objectName: bryan-korenet-superadmin-mtls-cert
+          key: KORENET_SUPERADMIN_MTLS_CERT
+        - objectName: bryan-korenet-superadmin-mtls-key
+          key: KORENET_SUPERADMIN_MTLS_KEY
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -111,7 +141,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: globalpipelines
-          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:140e117860e2e47eece9f255b1e91f67d038ca7f382c3bb83bd267d988dc3466
+          image: korenetsacr.azurecr.io/korenet/globalpipelines@sha256:261527968d1c28eba875eed14a1bf98701c7d17ad4b777bd3734829c869407c2
           imagePullPolicy: IfNotPresent
           env:
             - name: KORENET_ENVIRONMENT
@@ -126,6 +156,37 @@ spec:
               value: "false"
             - name: SOVEREIGN_ORCHESTRATOR_CYCLE_S
               value: "60"
+            - name: INVESTEC_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: INVESTEC_CLIENT_ID
+            - name: INVESTEC_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: INVESTEC_CLIENT_SECRET
+            - name: INVESTEC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: INVESTEC_API_KEY
+            - name: GLOBALPIPELINES_CARD_ATTESTATION_PATH
+              value: /app/artifacts/virtual_card_readiness/2026-05/attestation-payload.json
+            - name: KORE_DB_PROVIDER
+              value: sqlserver
+            - name: FABRIC_DB_PROVIDER
+              value: sqlserver
+            - name: GLOBAL_SYNC_API_BASE
+              value: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000
+            # BIC-8 prefixes whose rail disconnection is a declared bank-side
+            # blocker (evidence in config/banking/sa-bank-supernode-wiring.v1.yaml):
+            # SBZAZAJJ = Cloudflare Access service-token pending bank issuance;
+            # CITIUS33 = credentials refused at bank edge (504);
+            # MGTCBEBE = rail channel unverified (no issued connector path).
+            # Still attempted every cycle; an undeclared disconnect still WARNs.
+            - name: SOVEREIGN_RAILS_EXPECTED_DOWN
+              value: "SBZAZAJJ,CITIUS33,MGTCBEBE"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               value: korenet-servicebus.servicebus.windows.net
             - name: LICK_HMAC_KEY
@@ -138,16 +199,16 @@ spec:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: TEAMS_WEBHOOK_URL
-            - name: KORENET_PG_CONNECTION_STRING
-              valueFrom:
-                secretKeyRef:
-                  name: mcp-postgres-db
-                  key: POSTGRES_CONNECTION_STRING
             - name: KORENET_REDIS_URL
               valueFrom:
                 secretKeyRef:
                   name: globalpipelines-secrets
                   key: KORENET_REDIS_URL
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: globalpipelines-secrets
+                  key: KORENET_SQL_CONNECTION_STRING
             - name: STANDARD_BANK_CLIENT_ID
               valueFrom:
                 secretKeyRef:
@@ -224,15 +285,15 @@ spec:
               path: /readyz
               port: http
             periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 12
           livenessProbe:
             httpGet:
               path: /health
               port: http
             periodSeconds: 30
-            timeoutSeconds: 3
-            failureThreshold: 3
+            timeoutSeconds: 15
+            failureThreshold: 20
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -254,6 +315,9 @@ spec:
             - name: superadmin-mtls
               mountPath: /etc/korenet/certs
               readOnly: true
+            - name: card-attestation
+              mountPath: /app/artifacts/virtual_card_readiness/2026-05
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
@@ -271,6 +335,9 @@ spec:
                 path: superadmin.pem
               - key: client.key
                 path: superadmin.key
+        - name: card-attestation
+          configMap:
+            name: globalpipelines-card-attestation
 ---
 apiVersion: v1
 kind: Service

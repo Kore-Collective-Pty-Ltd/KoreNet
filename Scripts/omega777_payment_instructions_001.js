@@ -12,6 +12,8 @@
 // 50023258486, owner CITIUS33, venue IVESZAJJ). Status 'Initiated' = entered the
 // payments_sa pipeline; downstream bank execution is rail-gated and will refuse
 // closed until the bank rail credentials are live.
+throw new Error('RETIRED: PostgreSQL-era remediation job — do not re-run');
+
 const { Client } = require("pg");
 
 const TENANT = "c44685be-fd01-4433-a3b6-c46d3e11b82c";

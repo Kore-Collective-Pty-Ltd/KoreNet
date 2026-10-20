@@ -30,7 +30,7 @@ builder.Services.AddSwaggerGen(c =>
 
 
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
-    ?? Environment.GetEnvironmentVariable("ConnectionStrings__PostgresConnection")
+    ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
     ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("DB_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
@@ -43,8 +43,7 @@ if (string.IsNullOrWhiteSpace(connectionString))
 }
 
 if (builder.Environment.IsProduction() &&
-    (connectionString.Contains("Host=postgres", StringComparison.OrdinalIgnoreCase)
-     || connectionString.Contains("Host=localhost", StringComparison.OrdinalIgnoreCase)
+    (connectionString.Contains("Host=localhost", StringComparison.OrdinalIgnoreCase)
      || connectionString.Contains("Server=localhost", StringComparison.OrdinalIgnoreCase)
      || connectionString.Contains("Server=.", StringComparison.OrdinalIgnoreCase)))
 {
@@ -54,7 +53,7 @@ if (builder.Environment.IsProduction() &&
 // Force the resolved runtime database target back into configuration so every
 // consumer (DbContext, health checks, and hosted services) sees the same value.
 builder.Configuration["ConnectionStrings:DefaultConnection"] = connectionString;
-builder.Configuration["ConnectionStrings:PostgresConnection"] = connectionString;
+builder.Configuration["ConnectionStrings:FabricSqlDb"] = connectionString;
 
 builder.Services.AddDbContext<CreditReconciliationDbContext>(options =>
     options.UseKoreDb(connectionString, builder.Configuration));

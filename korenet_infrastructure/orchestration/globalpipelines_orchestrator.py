@@ -1102,38 +1102,38 @@ class GlobalPipelinesOrchestrator:
             from azure.servicebus import ServiceBusMessage
             from azure.servicebus.aio import ServiceBusClient
 
-            cred = DefaultAzureCredential()
-            async with ServiceBusClient(self._core._sb_fqdn, cred) as client:
-                sender = client.get_topic_sender("korenet-infrastructure-events")
-                async with sender:
-                    correlation_id = results[0].correlation_id
-                    payload = {
-                        "eventType": "globalpipelines.shadow.cycle.completed",
-                        "correlationId": correlation_id,
-                        "causationId": correlation_id,
-                        "source": "globalpipelines-orchestrator",
-                        "cycle": self._cycle_count,
-                        "live_effect": self._live_effect,
-                        "timestampUtc": _now_iso(),
-                        "results": [
-                            {
-                                "domain": r.domain,
-                                "correlation_id": r.correlation_id,
-                                "status": r.status,
-                                "items_processed": r.items_processed,
-                                "evidence": r.errors,
-                                "lick_signature": r.lick_signature,
-                            }
-                            for r in results
-                        ],
-                    }
-                    message = ServiceBusMessage(
-                        json.dumps(payload),
-                        message_id=f"globalpipelines:{correlation_id}",
-                        correlation_id=correlation_id,
-                        subject="globalpipelines.shadow.cycle.completed",
-                    )
-                    await sender.send_messages(message)
+            async with DefaultAzureCredential() as cred:
+                async with ServiceBusClient(self._core._sb_fqdn, cred) as client:
+                    sender = client.get_topic_sender("korenet-infrastructure-events")
+                    async with sender:
+                        correlation_id = results[0].correlation_id
+                        payload = {
+                            "eventType": "globalpipelines.shadow.cycle.completed",
+                            "correlationId": correlation_id,
+                            "causationId": correlation_id,
+                            "source": "globalpipelines-orchestrator",
+                            "cycle": self._cycle_count,
+                            "live_effect": self._live_effect,
+                            "timestampUtc": _now_iso(),
+                            "results": [
+                                {
+                                    "domain": r.domain,
+                                    "correlation_id": r.correlation_id,
+                                    "status": r.status,
+                                    "items_processed": r.items_processed,
+                                    "evidence": r.errors,
+                                    "lick_signature": r.lick_signature,
+                                }
+                                for r in results
+                            ],
+                        }
+                        message = ServiceBusMessage(
+                            json.dumps(payload),
+                            message_id=f"globalpipelines:{correlation_id}",
+                            correlation_id=correlation_id,
+                            subject="globalpipelines.shadow.cycle.completed",
+                        )
+                        await sender.send_messages(message)
             self._last_publish_error = None
         except Exception as exc:
             self._last_publish_error = str(exc)
@@ -1160,18 +1160,18 @@ class GlobalPipelinesOrchestrator:
 
             if not self._core._sb_fqdn:
                 raise RuntimeError("SERVICE_BUS_NAMESPACE_FQDN is not configured")
-            credential = DefaultAzureCredential()
-            async with ServiceBusClient(self._core._sb_fqdn, credential) as client:
-                sender = client.get_topic_sender("korenet-infrastructure-errors")
-                async with sender:
-                    await sender.send_messages(
-                        ServiceBusMessage(
-                            json.dumps(payload),
-                            message_id=f"globalpipelines:runtime:{correlation_id}",
-                            correlation_id=correlation_id,
-                            subject="globalpipelines.runtime.failed",
+            async with DefaultAzureCredential() as credential:
+                async with ServiceBusClient(self._core._sb_fqdn, credential) as client:
+                    sender = client.get_topic_sender("korenet-infrastructure-errors")
+                    async with sender:
+                        await sender.send_messages(
+                            ServiceBusMessage(
+                                json.dumps(payload),
+                                message_id=f"globalpipelines:runtime:{correlation_id}",
+                                correlation_id=correlation_id,
+                                subject="globalpipelines.runtime.failed",
+                            )
                         )
-                    )
         except Exception as publish_error:
             logger.error("[globalpipelines.runtime.publish] %s", publish_error)
         await self._notify_teams_error(error, [], correlation_id=correlation_id)
@@ -1198,7 +1198,11 @@ class GlobalPipelinesOrchestrator:
             import aiohttp
 
             timeout = aiohttp.ClientTimeout(total=10)
-            async with aiohttp.ClientSession(timeout=timeout) as session:
+            # force_close: avoid SSL close_notify hangs leaking the session.
+            async with aiohttp.ClientSession(
+                timeout=timeout,
+                connector=aiohttp.TCPConnector(force_close=True),
+            ) as session:
                 async with session.post(
                     self._teams_webhook_url, json=payload
                 ) as response:

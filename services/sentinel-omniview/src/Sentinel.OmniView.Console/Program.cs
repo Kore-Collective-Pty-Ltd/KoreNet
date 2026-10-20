@@ -9,8 +9,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddRazorPages();
 builder.Services.AddServerSideBlazor();
 
-builder.Services.AddSingleton<IKrptEventStore, PostgresKrptEventStore>();
-builder.Services.AddSingleton<IOmniViewJobStore, PostgresOmniViewJobStore>();
+builder.Services.AddSingleton<IKrptEventStore, SqlKrptEventStore>();
+builder.Services.AddSingleton<IOmniViewJobStore, SqlOmniViewJobStore>();
 builder.Services.AddSingleton<IKrptPublisherService, KrptPublisherService>();
 builder.Services.AddSingleton<IPlaybookService, PlaybookService>();
 builder.Services.AddHealthChecks();

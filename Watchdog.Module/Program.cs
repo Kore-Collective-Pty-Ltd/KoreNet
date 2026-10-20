@@ -58,15 +58,9 @@ var connectionString = builder.Configuration.GetConnectionString("WatchdogDb")
 if (!string.IsNullOrEmpty(connectionString))
 {
     builder.Services.AddDbContext<WatchdogDbContext>(options =>
-        options.UseKoreDb(connectionString, builder.Configuration, npgsql: npgsqlOptions =>
+        options.UseKoreDb(connectionString, builder.Configuration, sqlserver: sqlOptions =>
         {
-            npgsqlOptions.EnableRetryOnFailure(
-                maxRetryCount: 5,
-                maxRetryDelay: TimeSpan.FromSeconds(30),
-                errorCodesToAdd: null);
-        }, sqlserver: npgsqlOptions =>
-        {
-            npgsqlOptions.EnableRetryOnFailure(
+            sqlOptions.EnableRetryOnFailure(
                 maxRetryCount: 5,
                 maxRetryDelay: TimeSpan.FromSeconds(30),
                 errorNumbersToAdd: null);
@@ -74,7 +68,7 @@ if (!string.IsNullOrEmpty(connectionString))
     
     // Use database-backed service for persistent metrics storage
     builder.Services.AddScoped<IMonitoringService, DbMonitoringService>();
-    Console.WriteLine("Using PostgreSQL database backend for Watchdog metrics storage");
+    Console.WriteLine("Using Azure SQL database backend for Watchdog metrics storage");
 }
 else
 {

@@ -1,0 +1,37 @@
+# XRP Ledger rippled full-history node — Tier 1
+chain: ripple
+tier: tier1
+replicaCount: 1
+image:
+  repository: xrplf/xrpld
+  tag: "3.4.1"   # digest bound 2026-10-13 (index digest, resolved via imagetools)
+  digest: "sha256:457f095d1948a354119187df962b60504a4791521f8225a28ba2345c34a6b0ce"
+args: ["--conf=/etc/chain-config/rippled.cfg"]
+service:
+  ports:
+    - { name: rpc, port: 51234 }
+    - { name: ws, port: 51233 }
+    - { name: p2p, port: 51235 }
+configFiles:
+  rippled.cfg: |
+    [server] 
+    port_rpc_admin_local
+    port_peer
+    port_ws_admin_local
+    [port_rpc_admin_local]
+    port = 51234
+    ip = 0.0.0.0
+    admin = 127.0.0.1
+    protocol = http
+    [port_ws_admin_local]
+    port = 51233
+    ip = 0.0.0.0
+    admin = 127.0.0.1
+    protocol = ws
+    [port_peer]
+    port = 51235
+    ip = 0.0.0.0
+    protocol = peer
+    [node_db]
+    type = NuDB
+    path = /data/db

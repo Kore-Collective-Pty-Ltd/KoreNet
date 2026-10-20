@@ -358,7 +358,7 @@ public class GlobalRailsOrchestrator : IGlobalRailsOrchestrator
     }
 
     // ======================================================
-    // Transaction Store - PostgreSQL via Fabric Layer
+    // Transaction Store - Azure SQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

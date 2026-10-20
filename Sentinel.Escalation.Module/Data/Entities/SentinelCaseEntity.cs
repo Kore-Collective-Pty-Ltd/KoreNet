@@ -99,7 +99,7 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of ACK types seen.
     /// </summary>
-    [Column(TypeName = "jsonb")]
+    [Column(TypeName = "nvarchar(max)")]
     public string AckTypesSeenJson { get; set; } = "[]";
 
     /// <summary>
@@ -116,7 +116,7 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of risk flags.
     /// </summary>
-    [Column(TypeName = "jsonb")]
+    [Column(TypeName = "nvarchar(max)")]
     public string RiskFlagsJson { get; set; } = "[]";
 
     /// <summary>
@@ -160,7 +160,7 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON array of evidence pack URIs.
     /// </summary>
-    [Column(TypeName = "jsonb")]
+    [Column(TypeName = "nvarchar(max)")]
     public string EvidencePackUrisJson { get; set; } = "[]";
 
     /// <summary>
@@ -198,7 +198,7 @@ public sealed class SentinelCaseEntity
     /// <summary>
     /// JSON object containing the last evidence submitted.
     /// </summary>
-    [Column(TypeName = "jsonb")]
+    [Column(TypeName = "nvarchar(max)")]
     public string? LastEvidenceJson { get; set; }
 
     /// <summary>

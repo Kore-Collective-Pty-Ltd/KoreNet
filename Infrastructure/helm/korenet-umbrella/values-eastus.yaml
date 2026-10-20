@@ -58,11 +58,11 @@ bitcoin-node:
 
   image:
 
-    repository: korenetsacr.azurecr.io/korebtc-node
+    repository: bitcoin/bitcoin
 
-    tag: ""
+    tag: "27.0"
 
-    digest: "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
+    digest: ""
 
   persistence:
 
@@ -204,7 +204,7 @@ resources:
 
 
 
-  postgresql:
+  azureSql:
 
     requests:
 

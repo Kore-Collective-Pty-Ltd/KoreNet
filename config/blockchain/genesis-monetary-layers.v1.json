@@ -1,5 +1,6 @@
 {
   "version": "1.0.0",
+  "x-superseded": "RETIRED CHAIN (genesis 0xf2ce5d75) — superseded by genesis-monetary-layers.v2.json for new chain 7777 genesis 0xaef706e7. All addresses/supply figures here describe the retired chain.",
   "sequenceId": "RB-GENESIS-MASTER-SEQUENCE-001",
   "chainId": 7777,
   "description": "Canonical M0-M4 supply/currency definitions for the genesis master sequence. M0-M2 are on-chain and executor-verified by live eth_call; M3-M4 are reporting-layer aggregates whose issuance/currency shape requires owner input and fail closed until supplied. Controller: MonetaryLayerV2 0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79.",

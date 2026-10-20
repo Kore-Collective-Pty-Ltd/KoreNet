@@ -1,171 +1,187 @@
-const { Pool } = require('pg');
+const sql = require('mssql');
 require('dotenv').config();
 
-const pool = new Pool({
-  connectionString: process.env.DATABASE_URL || `postgresql://${process.env.DB_USER}:${process.env.DB_PASS}@${process.env.DB_HOST}:${process.env.DB_PORT}/${process.env.DB_NAME}`,
-});
+// DATABASE_URL may be an ADO string or mssql:// URL; PostgreSQL DSNs fail closed.
+function buildSqlConfig() {
+  const url = process.env.DATABASE_URL || '';
+  if (/^postgres(ql)?:\/\//i.test(url)) {
+    throw new Error('PostgreSQL DSN rejected — Azure SQL/SQL Server only');
+  }
+  if (url) {
+    return url;
+  }
+  return {
+    server: process.env.DB_HOST || '',
+    port: parseInt(process.env.DB_PORT || '1433', 10),
+    user: process.env.DB_USER,
+    password: process.env.DB_PASS,
+    database: process.env.DB_NAME || 'KoreNetProd',
+    options: { encrypt: true, trustServerCertificate: false },
+  };
+}
 
-const migrations = `
--- Users table
-CREATE TABLE IF NOT EXISTS users (
-    id SERIAL PRIMARY KEY,
-    email VARCHAR(255) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    first_name VARCHAR(100) NOT NULL,
-    last_name VARCHAR(100) NOT NULL,
-    role VARCHAR(50) DEFAULT 'user' CHECK (role IN ('admin', 'settlement_manager', 'user')),
-    is_active BOOLEAN DEFAULT true,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    last_login TIMESTAMP WITH TIME ZONE,
-    failed_login_attempts INTEGER DEFAULT 0,
-    account_locked_until TIMESTAMP WITH TIME ZONE,
-    blockchain_did VARCHAR(255),
-    settlement_permissions JSONB DEFAULT '{}',
-    
-    -- Indexes
-    CONSTRAINT email_format CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$')
+const poolPromise = sql.connect(buildSqlConfig());
+
+// T-SQL migrations. Separate batches: CREATE OR ALTER TRIGGER/PROCEDURE must be
+// the first statement in a batch, so the array order matters.
+const migrationBatches = [
+  // Users table
+  `IF OBJECT_ID(N'dbo.users', N'U') IS NULL
+   CREATE TABLE dbo.users (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    email NVARCHAR(255) NOT NULL,
+    password_hash NVARCHAR(255) NOT NULL,
+    first_name NVARCHAR(100) NOT NULL,
+    last_name NVARCHAR(100) NOT NULL,
+    role NVARCHAR(50) DEFAULT 'user' CHECK (role IN ('admin', 'settlement_manager', 'user')),
+    is_active BIT DEFAULT 1,
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    updated_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    last_login DATETIME2 NULL,
+    failed_login_attempts INT DEFAULT 0,
+    account_locked_until DATETIME2 NULL,
+    blockchain_did NVARCHAR(255) NULL,
+    settlement_permissions NVARCHAR(MAX) DEFAULT '{}',
+    CONSTRAINT uq_users_email UNIQUE (email),
+    CONSTRAINT email_format CHECK (email LIKE '%_@_%._%' AND email NOT LIKE '% %')
+   );`,
+
+  // Refresh tokens table
+  `IF OBJECT_ID(N'dbo.refresh_tokens', N'U') IS NULL
+   CREATE TABLE dbo.refresh_tokens (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT REFERENCES dbo.users(id) ON DELETE CASCADE,
+    token NVARCHAR(850) NOT NULL,
+    expires_at DATETIME2 NOT NULL,
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME()
+   );`,
+  `IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'uq_refresh_tokens_token' AND object_id = OBJECT_ID('dbo.refresh_tokens'))
+   CREATE UNIQUE INDEX uq_refresh_tokens_token ON dbo.refresh_tokens(token);`,
+
+  // Audit logs table
+  `IF OBJECT_ID(N'dbo.audit_logs', N'U') IS NULL
+   CREATE TABLE dbo.audit_logs (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    action NVARCHAR(100) NOT NULL,
+    user_id INT REFERENCES dbo.users(id) ON DELETE SET NULL,
+    details NVARCHAR(MAX) NULL,
+    timestamp DATETIME2 DEFAULT SYSUTCDATETIME(),
+    ip_address NVARCHAR(45) NULL,
+    user_agent NVARCHAR(MAX) NULL
+   );`,
+
+  // User sessions table for active session tracking
+  `IF OBJECT_ID(N'dbo.user_sessions', N'U') IS NULL
+   CREATE TABLE dbo.user_sessions (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT REFERENCES dbo.users(id) ON DELETE CASCADE,
+    session_token NVARCHAR(255) NOT NULL,
+    ip_address NVARCHAR(45) NULL,
+    user_agent NVARCHAR(MAX) NULL,
+    created_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    last_activity DATETIME2 DEFAULT SYSUTCDATETIME(),
+    expires_at DATETIME2 NOT NULL,
+    is_active BIT DEFAULT 1,
+    CONSTRAINT uq_user_sessions_token UNIQUE (session_token)
+   );`,
+
+  // Settlement permissions table for granular control
+  `IF OBJECT_ID(N'dbo.settlement_permissions', N'U') IS NULL
+   CREATE TABLE dbo.settlement_permissions (
+    id INT IDENTITY(1,1) PRIMARY KEY,
+    user_id INT REFERENCES dbo.users(id) ON DELETE CASCADE,
+    permission_type NVARCHAR(100) NOT NULL,
+    resource_id NVARCHAR(255) NULL,
+    granted_by INT REFERENCES dbo.users(id),
+    granted_at DATETIME2 DEFAULT SYSUTCDATETIME(),
+    expires_at DATETIME2 NULL,
+    is_active BIT DEFAULT 1,
+    CONSTRAINT uq_settlement_perm UNIQUE (user_id, permission_type, resource_id)
+   );`,
+];
+
+const indexBatches = [
+  ['idx_users_email', 'users', 'email'],
+  ['idx_users_role', 'users', 'role'],
+  ['idx_users_is_active', 'users', 'is_active'],
+  ['idx_users_last_login', 'users', 'last_login'],
+  ['idx_refresh_tokens_user_id', 'refresh_tokens', 'user_id'],
+  ['idx_refresh_tokens_expires_at', 'refresh_tokens', 'expires_at'],
+  ['idx_audit_logs_user_id', 'audit_logs', 'user_id'],
+  ['idx_audit_logs_action', 'audit_logs', 'action'],
+  ['idx_audit_logs_timestamp', 'audit_logs', 'timestamp'],
+  ['idx_user_sessions_user_id', 'user_sessions', 'user_id'],
+  ['idx_user_sessions_token', 'user_sessions', 'session_token'],
+  ['idx_user_sessions_active', 'user_sessions', 'is_active'],
+  ['idx_settlement_permissions_user_id', 'settlement_permissions', 'user_id'],
+  ['idx_settlement_permissions_type', 'settlement_permissions', 'permission_type'],
+].map(([name, table, col]) =>
+  `IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = '${name}' AND object_id = OBJECT_ID('dbo.${table}'))
+   CREATE INDEX ${name} ON dbo.${table}(${col});`
 );
 
--- Refresh tokens table
-CREATE TABLE IF NOT EXISTS refresh_tokens (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    token TEXT NOT NULL,
-    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    
-    -- Indexes
-    UNIQUE(token)
-);
+const programmabilityBatches = [
+  // updated_at trigger
+  `CREATE OR ALTER TRIGGER dbo.update_users_updated_at
+   ON dbo.users
+   AFTER UPDATE
+   AS
+   BEGIN
+    SET NOCOUNT ON;
+    UPDATE u SET updated_at = SYSUTCDATETIME()
+    FROM dbo.users u
+    INNER JOIN inserted i ON u.id = i.id;
+   END;`,
 
--- Audit logs table
-CREATE TABLE IF NOT EXISTS audit_logs (
-    id SERIAL PRIMARY KEY,
-    action VARCHAR(100) NOT NULL,
-    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
-    details JSONB,
-    timestamp TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    ip_address INET,
-    user_agent TEXT
-);
-
--- User sessions table for active session tracking
-CREATE TABLE IF NOT EXISTS user_sessions (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    session_token VARCHAR(255) NOT NULL,
-    ip_address INET,
-    user_agent TEXT,
-    created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    last_activity TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
-    is_active BOOLEAN DEFAULT true,
-    
-    -- Indexes
-    UNIQUE(session_token)
-);
-
--- Settlement permissions table for granular control
-CREATE TABLE IF NOT EXISTS settlement_permissions (
-    id SERIAL PRIMARY KEY,
-    user_id INTEGER REFERENCES users(id) ON DELETE CASCADE,
-    permission_type VARCHAR(100) NOT NULL,
-    resource_id VARCHAR(255),
-    granted_by INTEGER REFERENCES users(id),
-    granted_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-    expires_at TIMESTAMP WITH TIME ZONE,
-    is_active BOOLEAN DEFAULT true,
-    
-    -- Ensure unique permission per user per resource
-    UNIQUE(user_id, permission_type, resource_id)
-);
-
--- Create indexes for performance
-CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
-CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
-CREATE INDEX IF NOT EXISTS idx_users_is_active ON users(is_active);
-CREATE INDEX IF NOT EXISTS idx_users_last_login ON users(last_login);
-
-CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id ON refresh_tokens(user_id);
-CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at ON refresh_tokens(expires_at);
-
-CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_action ON audit_logs(action);
-CREATE INDEX IF NOT EXISTS idx_audit_logs_timestamp ON audit_logs(timestamp);
-
-CREATE INDEX IF NOT EXISTS idx_user_sessions_user_id ON user_sessions(user_id);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_token ON user_sessions(session_token);
-CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions(is_active);
-
-CREATE INDEX IF NOT EXISTS idx_settlement_permissions_user_id ON settlement_permissions(user_id);
-CREATE INDEX IF NOT EXISTS idx_settlement_permissions_type ON settlement_permissions(permission_type);
-
--- Create updated_at trigger function
-CREATE OR REPLACE FUNCTION update_updated_at_column()
-RETURNS TRIGGER AS $$
-BEGIN
-    NEW.updated_at = CURRENT_TIMESTAMP;
-    RETURN NEW;
-END;
-$$ language 'plpgsql';
-
--- Create trigger for users table
-DROP TRIGGER IF EXISTS update_users_updated_at ON users;
-CREATE TRIGGER update_users_updated_at
-    BEFORE UPDATE ON users
-    FOR EACH ROW
-    EXECUTE FUNCTION update_updated_at_column();
-
--- Clean up expired tokens function
-CREATE OR REPLACE FUNCTION cleanup_expired_tokens()
-RETURNS void AS $$
-BEGIN
-    DELETE FROM refresh_tokens WHERE expires_at < CURRENT_TIMESTAMP;
-    DELETE FROM user_sessions WHERE expires_at < CURRENT_TIMESTAMP;
-END;
-$$ LANGUAGE plpgsql;
-
--- Note: uuid-ossp extension not used to maintain Azure PostgreSQL compatibility
--- UUIDs can be generated at application level if needed
-`;
+  // Clean up expired tokens procedure
+  `CREATE OR ALTER PROCEDURE dbo.cleanup_expired_tokens
+   AS
+   BEGIN
+    SET NOCOUNT ON;
+    DELETE FROM dbo.refresh_tokens WHERE expires_at < SYSUTCDATETIME();
+    DELETE FROM dbo.user_sessions WHERE expires_at < SYSUTCDATETIME();
+   END;`,
+];
 
 async function runMigrations() {
-    console.log('Running database migrations...');
-    
-    try {
-        await pool.query(migrations);
-        console.log('✅ Database migrations completed successfully');
-        
-        // Verify tables were created
-        const tablesResult = await pool.query(`
-            SELECT table_name 
-            FROM information_schema.tables 
-            WHERE table_schema = 'public' 
-            AND table_name IN ('users', 'refresh_tokens', 'audit_logs', 'user_sessions', 'settlement_permissions')
-            ORDER BY table_name
-        `);
-        
-        console.log('Created tables:', tablesResult.rows.map(row => row.table_name));
-        
-    } catch (error) {
-        console.error('❌ Migration failed:', error);
-        throw error;
-    } finally {
-        await pool.end();
+  console.log('Running database migrations (SQL Server)...');
+
+  const pool = await poolPromise;
+  try {
+    for (const batch of [...migrationBatches, ...indexBatches, ...programmabilityBatches]) {
+      await pool.request().batch(batch);
     }
+    console.log('Database migrations completed successfully');
+
+    // Verify tables were created
+    const tablesResult = await pool.request().query(`
+      SELECT TABLE_NAME
+      FROM INFORMATION_SCHEMA.TABLES
+      WHERE TABLE_SCHEMA = 'dbo'
+      AND TABLE_NAME IN ('users', 'refresh_tokens', 'audit_logs', 'user_sessions', 'settlement_permissions')
+      ORDER BY TABLE_NAME
+    `);
+
+    console.log('Created tables:', tablesResult.recordset.map(row => row.TABLE_NAME));
+
+  } catch (error) {
+    console.error('Migration failed:', error);
+    throw error;
+  } finally {
+    await pool.close();
+  }
 }
 
 if (require.main === module) {
-    runMigrations()
-        .then(() => {
-            console.log('Migration completed');
-            process.exit(0);
-        })
-        .catch((error) => {
-            console.error('Migration failed:', error);
-            process.exit(1);
-        });
+  runMigrations()
+    .then(() => {
+      console.log('Migration completed');
+      process.exit(0);
+    })
+    .catch((error) => {
+      console.error('Migration failed:', error);
+      process.exit(1);
+    });
 }
 
 module.exports = { runMigrations };

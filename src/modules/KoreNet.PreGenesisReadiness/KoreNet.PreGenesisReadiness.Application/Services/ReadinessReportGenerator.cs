@@ -75,8 +75,8 @@ public sealed class ReadinessReportGenerator : IReadinessReportGenerator
                 GenerateCorridorAndCorrespondent(run, domainResults, allChecks),
             ReadinessReportType.LedgerMergePrecondition =>
                 GenerateLedgerMerge(run, domainResults, allChecks),
-            ReadinessReportType.PostgreSqlAndAzure =>
-                GeneratePostgreSqlAndAzure(run, domainResults, allChecks),
+            ReadinessReportType.AzureSqlAndAzure =>
+                GenerateAzureSqlAndAzure(run, domainResults, allChecks),
             ReadinessReportType.RemediationRegister =>
                 GenerateRemediationRegister(run, remediations),
             ReadinessReportType.GenesisGoNoGo =>
@@ -279,15 +279,15 @@ public sealed class ReadinessReportGenerator : IReadinessReportGenerator
         return ("Ledger Merge Precondition Report", json, null);
     }
 
-    private static (string Title, string Json, string? Csv) GeneratePostgreSqlAndAzure(
+    private static (string Title, string Json, string? Csv) GenerateAzureSqlAndAzure(
         ReadinessRun? run, IReadOnlyList<DomainReadinessResult> domains, IReadOnlyList<ReadinessCheckResult> checks)
     {
-        var relevantDomains = new[] { ReadinessDomain.PostgreSqlReadiness, ReadinessDomain.AzureInfrastructure,
+        var relevantDomains = new[] { ReadinessDomain.AzureSqlReadiness, ReadinessDomain.AzureInfrastructure,
             ReadinessDomain.KeyVaultSecretReadiness };
 
         var json = JsonSerializer.Serialize(new
         {
-            reportTitle = "PostgreSQL and Azure Services Readiness Report",
+            reportTitle = "Azure SQL and Azure Services Readiness Report",
             generatedAt = DateTime.UtcNow,
             domains = domains.Where(d => relevantDomains.Contains(d.Domain)).Select(d => new
             {
@@ -304,7 +304,7 @@ public sealed class ReadinessReportGenerator : IReadinessReportGenerator
             })
         }, new JsonSerializerOptions { WriteIndented = true });
 
-        return ("PostgreSQL and Azure Services Readiness Report", json, null);
+        return ("Azure SQL and Azure Services Readiness Report", json, null);
     }
 
     private static (string Title, string Json, string? Csv) GenerateRemediationRegister(

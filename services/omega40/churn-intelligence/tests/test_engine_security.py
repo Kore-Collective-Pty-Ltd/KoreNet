@@ -7,12 +7,7 @@ from decimal import Decimal
 
 import pytest
 from churn.churn import cohort_drift as compute_cohort_drift
-from churn.churn import (
-    decline_ratio,
-    retention_rate,
-    score_customer,
-    score_customers,
-)
+from churn.churn import decline_ratio, retention_rate, score_customer, score_customers
 from churn.config import Settings
 from churn.models import ChurnSnapshot, ChurnStatus
 from churn.runbooks import (

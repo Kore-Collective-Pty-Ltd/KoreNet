@@ -33,7 +33,7 @@ from paypack777_template import render_paypack777
 
 CORRELATION_ID = "98a7a0ee-e598-4413-99f4-e87b6fa837bf"
 OUTPUT_DIR = "deliverables/paypack777-zar-2x200k"
-RESYNC_LOG = "resync_zar_2x200k_out.txt"
+RESYNC_LOGS = ["resync_zar_2x200k_out.txt", "resync_zar_2x200k_out_leg2_tail.txt"]
 
 STEP_ORDER = [
     "sovereignty_assert", "omnivision_activate", "gbcc_launch",
@@ -43,8 +43,8 @@ STEP_ORDER = [
 ]
 
 
-def parse_resync_log(path=RESYNC_LOG):
-    """Parse per-leg step results out of the resync run log."""
+def parse_resync_log(path):
+    """Parse per-leg step results out of a resync run log."""
     legs = {}
     if not os.path.exists(path):
         return legs
@@ -53,7 +53,7 @@ def parse_resync_log(path=RESYNC_LOG):
         m = re.match(r"--- LEG (\S+)", line)
         if m:
             cur = m.group(1)
-            legs[cur] = {}
+            legs.setdefault(cur, {})
             continue
         m = re.match(r"(\w+) http:(\d+|000) t:([\d.]+)", line)
         if m and cur:
@@ -61,6 +61,15 @@ def parse_resync_log(path=RESYNC_LOG):
         elif re.match(r"=== DONE", line):
             cur = None
     return legs
+
+
+def parse_resync_logs(paths):
+    """Merge step results across run logs (later files overlay earlier)."""
+    merged = {}
+    for p in paths:
+        for kid, steps in parse_resync_log(p).items():
+            merged.setdefault(kid, {}).update(steps)
+    return merged
 
 
 def resync_steps_for(kore_id, parsed):
@@ -122,7 +131,11 @@ def build_payments(parsed):
             "branch": "67891",
             "country": "South Africa",
             "settled_at": "2026-10-05T11:16:56Z",
-            "posted_at": "2026-10-05T11:16:56Z",
+            "posted_at": "2026-10-09T18:37:52Z",
+            "rtn_extra": [
+                ["API TRN:", "STTL-202610051116564828"],
+                ["SQL Txn ID:", "01a10bc7-f62f-7666-84cc-bf14d73b1daa"],
+            ],
             "bank_contact": ("TymeBank Payments Support, Sandton Johannesburg "
                              "(branch 67891, BIC TYMEZAJJ) — beneficiary KMS "
                              "Mogomotsi, personal account"),
@@ -136,7 +149,9 @@ def build_payments(parsed):
                  "(correlation " + CORRELATION_ID + ")"],
                 ["2026-10-09",       "Backfill: beneficiary/vault fields + gl_posted + "
                  "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)"],
-                ["2026-10-09",       "PayPack777 pack generated (SZL format — canonical template)"],
+                ["2026-10-09",       "Status read-back: txn 01a10bc7-f62f-7666-84cc-bf14d73b1daa, "
+                 "api TRN STTL-202610051116564828 — SETTLED"],
+                ["2026-10-10",       "PayPack777 pack generated (SZL format — canonical template)"],
                 ["PENDING",          "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
                  "credit evidence (camt.054/statement)"],
             ],
@@ -191,7 +206,11 @@ def build_payments(parsed):
             "branch": "254005",
             "country": "South Africa",
             "settled_at": "2026-10-05T11:22:00Z",
-            "posted_at": "2026-10-05T11:22:00Z",
+            "posted_at": "2026-10-10T17:04:37Z",
+            "rtn_extra": [
+                ["API TRN:", "STTL-202610051122001422"],
+                ["SQL Txn ID:", "01a10bcc-985d-7678-80b0-a72fab56f606"],
+            ],
             "bank_contact": ("FNB Randburg Commercial Suite (branch 254005, BIC "
                              "FIRNZAJJ) — bank confirmation letter VODS26X1W5XQ "
                              "dated 2026-09-18; beneficiary reg 2005/017932/07"),
@@ -205,7 +224,9 @@ def build_payments(parsed):
                  "(correlation " + CORRELATION_ID + ")"],
                 ["2026-10-09",       "Backfill: beneficiary/vault fields + gl_posted + "
                  "PAYMENT + ACK_POSTING_ACCEPTED anchors (KoreNetProd)"],
-                ["2026-10-09",       "PayPack777 pack generated (SZL format — canonical template)"],
+                ["2026-10-10",       "Status read-back: txn 01a10bcc-985d-7678-80b0-a72fab56f606, "
+                 "api TRN STTL-202610051122001422 — SETTLED"],
+                ["2026-10-10",       "PayPack777 pack generated (SZL format — canonical template)"],
                 ["PENDING",          "ACK_BENEFICIARY_CREDITED — awaiting beneficiary-bank "
                  "credit evidence (camt.054/statement)"],
             ],
@@ -268,13 +289,13 @@ def main():
     print("=" * 60)
     print("PAYPACK777 — ZAR 2x200k TYMEBANK / FNB (SZL format)")
     print("=" * 60)
-    parsed = parse_resync_log()
+    parsed = parse_resync_logs(RESYNC_LOGS)
     payments = build_payments(parsed)
     return render_paypack777(payments, OUTPUT_DIR, meta={
         "correlation_id": CORRELATION_ID,
         "settlement_date": "2026-10-05",
         "resync_date": "2026-10-09",
-        "resync_log": RESYNC_LOG,
+        "resync_logs": RESYNC_LOGS,
         "backfill_sql": "deliverables/paypack777-zar-2x200k/backfill_resync_zar_2x200k_20261009_tsql.sql",
         "template": "PAYPACK777_v7.7.7_LOCKED",
     })

@@ -15,6 +15,8 @@ from datetime import datetime, timezone
 from typing import List, Dict, Any, Optional
 from korenet_auth import KoreNetAuth
 
+PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
+ALLOW_MOCKS = os.getenv("ALLOW_MOCKS", "false").lower() == "true"
 OMEGA777_ENABLED = os.getenv("OMEGA777_ENABLED", "true").lower() == "true"  # GLOBALLY ACTIVATED
 
 if PRODUCTION_MODE and ALLOW_MOCKS:
@@ -57,8 +59,9 @@ class AlphaOmegaMirrorSyncService:
 
     async def initialize_alphaomega_sync(self, vault: Dict[str, Any]) -> Dict[str, Any]:
         """Initialize AlphaOmega mirror sync for a single vault"""
-        vault_id = vault.get("vaultId", "")
-        vault_type = vault.get("vaultType", "unknown")
+        # Tolerant key reads: DB inventory uses snake_case, API uses camelCase
+        vault_id = str(vault.get("vaultId") or vault.get("vault_id") or "")
+        vault_type = str(vault.get("vaultType") or vault.get("vault_type") or "unknown")
 
         print(
             f"\n🔄 Initializing AlphaOmega sync for vault: {vault_id} (type: {vault_type})"
@@ -87,6 +90,7 @@ class AlphaOmegaMirrorSyncService:
             sync_request = {
                 "assetKoreId": vault_id,
                 "vaultKoreId": vault_id,
+                "vaultType": vault_type,
                 "sovereignFundKoreId": f"SOVEREIGN-{vault_id}",
                 "syncType": "FULL_MIRROR",
                 "version": self.version,
@@ -153,7 +157,7 @@ class AlphaOmegaMirrorSyncService:
             print("\n⚠️  AlphaOmega feature is DISABLED - skipping sync")
             return [
                 {
-                    "vaultId": v.get("vaultId", "unknown"),
+                    "vaultId": str(v.get("vaultId") or v.get("vault_id") or "unknown"),
                     "status": "feature_disabled",
                     "errors": ["AlphaOmega (Omega777) feature is disabled"],
                 }
@@ -175,7 +179,7 @@ class AlphaOmegaMirrorSyncService:
             if isinstance(result, Exception):
                 self.sync_results.append(
                     {
-                        "vaultId": vaults[i].get("vaultId", "unknown"),
+                        "vaultId": str(vaults[i].get("vaultId") or vaults[i].get("vault_id") or "unknown"),
                         "status": "error",
                         "errors": [str(result)],
                     }

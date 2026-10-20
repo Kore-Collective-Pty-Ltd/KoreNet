@@ -3,6 +3,7 @@
 import os
 import sys
 from datetime import datetime, timezone
+from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
@@ -27,16 +28,60 @@ CFG = os.path.join(
 )
 
 
-def test_registry_loads_and_honest_pending():
+def test_image_packages_authority_registry_and_source_revision():
+    dockerfile = (Path(__file__).parents[1] / "Dockerfile").read_text(encoding="utf-8")
+    assert "COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml" in dockerfile
+    assert "ARG SOURCE_SHA" in dockerfile
+    assert "LABEL org.opencontainers.image.revision=${SOURCE_SHA}" in dockerfile
+    assert "groupadd --gid 1000 korenet" in dockerfile
+    assert "useradd --uid 1000 --gid korenet" in dockerfile
+    assert "USER 1000:1000" in dockerfile
+    assert dockerfile.index("USER 1000:1000") < dockerfile.index('CMD ["uvicorn"')
+    assert Path(CFG).is_file()
+
+
+def test_registry_loads_declared_sql_authority_and_remaining_pending():
     reg = ProductionDataAuthorityRegistry.load(CFG)
     d = reg.for_domain("PAYMENT_LIFECYCLE")
-    assert d.current_authority.startswith("POSTGRESQL")
+    assert d.current_authority.startswith("SQL")
     assert d.target_authority.startswith("SQL")
-    assert d.migration_required
+    assert not d.migration_required
     # EVENT_HISTORY deliberately stays on Service Bus (A6)
     assert not reg.for_domain("EVENT_HISTORY").migration_required
     pending = reg.migration_pending()
-    assert "PAYMENT_LIFECYCLE" in pending and "EVENT_HISTORY" not in pending
+    assert "TRANSACTION_TWIN" in pending
+    assert "PAYMENT_LIFECYCLE" not in pending and "EVENT_HISTORY" not in pending
+
+
+def test_storage_readiness_preserves_explicit_exceptions_and_reports_unconverted_domains():
+    report = ProductionDataAuthorityRegistry.load(CFG).storage_readiness()
+    assert not report["declarationsAligned"]
+    assert not report["runtimeVerified"]
+    pending = {entry["domain"] for entry in report["blockers"]}
+    assert {"TRANSACTION_TWIN", "CASE_STATE", "KSSCP_REGISTRY"} <= pending
+    exceptions = {entry["domain"]: entry["targetAuthority"] for entry in report["explicitExceptions"]}
+    assert exceptions["EVENT_HISTORY"] == "SERVICEBUS"
+    assert exceptions["EVIDENCE_VAULT"] == "BLOB_IMMUTABLE"
+    assert exceptions["AUDIT_TRAIL"] == "APPEND_ONLY_AUDIT_STORE"
+
+
+def test_storage_readiness_rejects_empty_unknown_and_duplicate_registry_entries():
+    assert not ProductionDataAuthorityRegistry([], "fixture").storage_readiness()["declarationsAligned"]
+    unknown = dataestate.DataAuthorityEntry("unknown", "OPERATIONAL", "UNKNOWN", "UNKNOWN", False)
+    assert not ProductionDataAuthorityRegistry([unknown], "fixture").storage_readiness()["declarationsAligned"]
+    sql = dataestate.DataAuthorityEntry("sql", "OPERATIONAL", "SQL:korenet-sql", "SQL:korenet-sql", False)
+    assert not ProductionDataAuthorityRegistry([sql, sql], "fixture").storage_readiness()["declarationsAligned"]
+
+
+def test_storage_readiness_accepts_aligned_sql_and_specced_non_sql_without_claiming_runtime_verification():
+    sql = dataestate.DataAuthorityEntry("sql", "OPERATIONAL", "SQL:korenet-sql", "SQL:korenet-sql", False)
+    evidence = dataestate.DataAuthorityEntry("evidence", "EVIDENCE", "BLOB_IMMUTABLE", "BLOB_IMMUTABLE", False)
+    registry = ProductionDataAuthorityRegistry([sql, evidence], "fixture")
+    report = registry.storage_readiness()
+    assert report["declarationsAligned"]
+    assert not report["runtimeVerified"]
+    assert registry.entries == [sql, evidence]
+    assert report["explicitExceptions"] == [{"domain": "evidence", "targetAuthority": "BLOB_IMMUTABLE"}]
 
 
 def test_inventory_and_dependency_graph():
@@ -131,9 +176,10 @@ def test_production_data_authority_gate_no_go():
     sm = CutoverStateMachine()
     watcher = PostgresDependencyWatcher(sm)
     gate = production_data_authority_gate(reg, sm, watcher)
-    assert gate["result"] == "NO_GO"          # honest — nothing migrated yet
+    assert gate["result"] == "NO_GO"
     assert not gate["genesisFinalisationPermitted"]  # A34
-    assert "PAYMENT_LIFECYCLE" in gate["migrationPending"]
+    assert "TRANSACTION_TWIN" in gate["migrationPending"]
+    assert not gate["conditions"]["sourceTargetReconciliationPass"]
 
 
 def test_a38_observer_exceptions():

@@ -6,7 +6,7 @@ using Microsoft.Extensions.Logging;
 namespace KoreID.Module.Services;
 
 public sealed class KoreIdOutboxPublisher(
-    PostgresKoreIdEntanglementStore store, IMessageBus messageBus,
+    SqlKoreIdEntanglementStore store, IMessageBus messageBus,
     IConfiguration configuration, ILogger<KoreIdOutboxPublisher> logger,
     IKoreIdEventTransport transport) : BackgroundService
 {

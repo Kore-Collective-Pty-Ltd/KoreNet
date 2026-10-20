@@ -1,17 +1,17 @@
 # ESSL
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-10T10:27:25.932571+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-00269 |
+| Module ID | KORE-MOD-00273 |
 | Kind | module |
 | Category | platform |
 | Family | unclassified |
 | Path | `ESSL` |
-| Files / size | 160 / 330332 B |
+| Files / size | 160 / 330040 B |
 | Truth states | ACADEMY_COVERED, AUDIT_EXISTENCE_VERIFIED, AUDIT_INDEXED, BUILDABLE, CERTIFICATION_COVERED, CI_PIPELINE_PRESENT, CONNECTED, DEPLOY_CONFIG_PRESENT, DISCOVERED, DOCUMENTED, OBSERVABLE, OMEGA_FINAL, OMEGA_FULL, REGISTERED, SECURED, SOURCE_VERIFIED, SYNTAX_VERIFIED, TEST_ARTIFACTS_PRESENT |
 | Dependencies | chart:api-gateway, chart:graph-service, chart:ingestion-service, chart:neo4j, chart:scoring-service, chart:simulation-service, chart:ui |
 | Academy families | core-platform |
@@ -26,5 +26,5 @@ Implementation lives at `ESSL`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-00269` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-00273` for the full
 evidence map backing every truth state above.

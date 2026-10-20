@@ -11,16 +11,16 @@ namespace SovereignDomains.Module.Services;
 public sealed class KorePayXService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS korepayx;
-        CREATE TABLE IF NOT EXISTS korepayx.instructions(
-            instruction_id uuid PRIMARY KEY,
-            debtor_ref text NOT NULL,
-            creditor_ref text NOT NULL,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'korepayx') EXEC('CREATE SCHEMA korepayx');
+        IF OBJECT_ID(N'korepayx.instructions') IS NULL CREATE TABLE korepayx.instructions(
+            instruction_id uniqueidentifier PRIMARY KEY,
+            debtor_ref nvarchar(max) NOT NULL,
+            creditor_ref nvarchar(max) NOT NULL,
             amount numeric(38,6) NOT NULL,
             currency char(3) NOT NULL,
-            status text NOT NULL DEFAULT 'received',
-            end_to_end_id text NOT NULL,
-            received_utc timestamptz NOT NULL DEFAULT now());";
+            status nvarchar(max) NOT NULL DEFAULT 'received',
+            end_to_end_id nvarchar(max) NOT NULL,
+            received_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public KorePayXService(SovereignDb db) => _db = db;
@@ -64,15 +64,15 @@ public sealed class KorePayXService
 public sealed class SaharaCorridorService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS sahara;
-        CREATE TABLE IF NOT EXISTS sahara.routes(
-            route_id uuid PRIMARY KEY,
-            corridor text NOT NULL,
-            origin text NOT NULL,
-            destination text NOT NULL,
-            rails text[] NOT NULL DEFAULT '{}',
-            active boolean NOT NULL DEFAULT true,
-            opened_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'sahara') EXEC('CREATE SCHEMA sahara');
+        IF OBJECT_ID(N'sahara.routes') IS NULL CREATE TABLE sahara.routes(
+            route_id uniqueidentifier PRIMARY KEY,
+            corridor nvarchar(max) NOT NULL,
+            origin nvarchar(max) NOT NULL,
+            destination nvarchar(max) NOT NULL,
+            rails nvarchar(max)[] NOT NULL DEFAULT '{}',
+            active bit NOT NULL DEFAULT true,
+            opened_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public SaharaCorridorService(SovereignDb db) => _db = db;
@@ -103,14 +103,14 @@ public sealed class SaharaCorridorService
 public sealed class SmartCityService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS smartcity;
-        CREATE TABLE IF NOT EXISTS smartcity.telemetry(
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'smartcity') EXEC('CREATE SCHEMA smartcity');
+        IF OBJECT_ID(N'smartcity.telemetry') IS NULL CREATE TABLE smartcity.telemetry(
             sample_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-            site text NOT NULL,
-            metric text NOT NULL,
+            site nvarchar(max) NOT NULL,
+            metric nvarchar(max) NOT NULL,
             value numeric(24,6) NOT NULL,
-            at_utc timestamptz NOT NULL DEFAULT now());
-        CREATE INDEX IF NOT EXISTS ix_smartcity_telemetry_site_metric ON smartcity.telemetry(site,metric,at_utc DESC);";
+            at_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());
+        IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'ix_smartcity_telemetry_site_metric') CREATE INDEX ix_smartcity_telemetry_site_metric ON smartcity.telemetry(site,metric,at_utc DESC);";
 
     private readonly SovereignDb _db;
     public SmartCityService(SovereignDb db) => _db = db;
@@ -139,16 +139,16 @@ public sealed class SmartCityService
 public sealed class SpotCommodityService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS spot_commodity;
-        CREATE TABLE IF NOT EXISTS spot_commodity.orders(
-            order_id uuid PRIMARY KEY,
-            commodity text NOT NULL,
-            side text NOT NULL CHECK (side IN ('bid','ask')),
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'spot_commodity') EXEC('CREATE SCHEMA spot_commodity');
+        IF OBJECT_ID(N'spot_commodity.orders') IS NULL CREATE TABLE spot_commodity.orders(
+            order_id uniqueidentifier PRIMARY KEY,
+            commodity nvarchar(max) NOT NULL,
+            side nvarchar(max) NOT NULL CHECK (side IN ('bid','ask')),
             quantity numeric(38,6) NOT NULL,
             price numeric(38,6) NOT NULL,
             currency char(3) NOT NULL,
-            status text NOT NULL DEFAULT 'open',
-            placed_utc timestamptz NOT NULL DEFAULT now());";
+            status nvarchar(max) NOT NULL DEFAULT 'open',
+            placed_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public SpotCommodityService(SovereignDb db) => _db = db;
@@ -237,15 +237,15 @@ public sealed class EthereumNodeService
 public sealed class Form43101Service
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS form_43101;
-        CREATE TABLE IF NOT EXISTS form_43101.reports(
-            report_id uuid PRIMARY KEY,
-            project text NOT NULL,
-            revision integer NOT NULL DEFAULT 1,
-            qualified_person text NOT NULL,
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'form_43101') EXEC('CREATE SCHEMA form_43101');
+        IF OBJECT_ID(N'form_43101.reports') IS NULL CREATE TABLE form_43101.reports(
+            report_id uniqueidentifier PRIMARY KEY,
+            project nvarchar(max) NOT NULL,
+            revision int NOT NULL DEFAULT 1,
+            qualified_person nvarchar(max) NOT NULL,
             effective_date date NOT NULL,
             file_sha256 char(64) NOT NULL,
-            filed_utc timestamptz NOT NULL DEFAULT now(),
+            filed_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME(),
             UNIQUE(project,revision));";
 
     private readonly SovereignDb _db;
@@ -281,15 +281,15 @@ public sealed class Form43101Service
 public sealed class DigitalBridgeService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS digitalbridge;
-        CREATE TABLE IF NOT EXISTS digitalbridge.bridges(
-            bridge_id uuid PRIMARY KEY,
-            corridor text NOT NULL,
-            source_rail text NOT NULL,
-            target_rail text NOT NULL,
-            direction text NOT NULL DEFAULT 'bidirectional',
-            live boolean NOT NULL DEFAULT false,
-            registered_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'digitalbridge') EXEC('CREATE SCHEMA digitalbridge');
+        IF OBJECT_ID(N'digitalbridge.bridges') IS NULL CREATE TABLE digitalbridge.bridges(
+            bridge_id uniqueidentifier PRIMARY KEY,
+            corridor nvarchar(max) NOT NULL,
+            source_rail nvarchar(max) NOT NULL,
+            target_rail nvarchar(max) NOT NULL,
+            direction nvarchar(max) NOT NULL DEFAULT 'bidirectional',
+            live bit NOT NULL DEFAULT false,
+            registered_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public DigitalBridgeService(SovereignDb db) => _db = db;
@@ -325,14 +325,14 @@ public sealed class DigitalBridgeService
 public sealed class GrafanaDashboardService
 {
     private const string Ddl = @"
-        CREATE SCHEMA IF NOT EXISTS grafana_dashboard;
-        CREATE TABLE IF NOT EXISTS grafana_dashboard.dashboards(
-            dashboard_uid text PRIMARY KEY,
-            title text NOT NULL,
-            folder text NOT NULL DEFAULT 'general',
-            body jsonb NOT NULL,
-            revision integer NOT NULL DEFAULT 1,
-            updated_utc timestamptz NOT NULL DEFAULT now());";
+        IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = 'grafana_dashboard') EXEC('CREATE SCHEMA grafana_dashboard');
+        IF OBJECT_ID(N'grafana_dashboard.dashboards') IS NULL CREATE TABLE grafana_dashboard.dashboards(
+            dashboard_uid nvarchar(max) PRIMARY KEY,
+            title nvarchar(max) NOT NULL,
+            folder nvarchar(max) NOT NULL DEFAULT 'general',
+            body nvarchar(max) NOT NULL,
+            revision int NOT NULL DEFAULT 1,
+            updated_utc datetime2 NOT NULL DEFAULT SYSUTCDATETIME());";
 
     private readonly SovereignDb _db;
     public GrafanaDashboardService(SovereignDb db) => _db = db;
@@ -341,16 +341,11 @@ public sealed class GrafanaDashboardService
     {
         await _db.EnsureSchemaAsync("grafana_dashboard", Ddl, ct);
         var rows = await _db.QueryAsync(
-            _db.IsSqlServer
-                ? @"MERGE grafana_dashboard.dashboards WITH (HOLDLOCK) AS T
+            @"MERGE grafana_dashboard.dashboards WITH (HOLDLOCK) AS T
                     USING (SELECT @u AS dashboard_uid) S ON T.dashboard_uid = S.dashboard_uid
                     WHEN MATCHED THEN UPDATE SET title=@t, folder=@f, body=@b, revision=T.revision+1, updated_utc=SYSUTCDATETIME()
                     WHEN NOT MATCHED THEN INSERT (dashboard_uid,title,folder,body) VALUES (@u,@t,@f,@b)
-                    OUTPUT INSERTED.revision;"
-                : @"INSERT INTO grafana_dashboard.dashboards(dashboard_uid,title,folder,body)
-              VALUES(@u,@t,@f,@b::jsonb)
-              ON CONFLICT(dashboard_uid) DO UPDATE SET title=@t,folder=@f,body=@b,revision=grafana_dashboard.dashboards.revision+1,updated_utc=now()
-              RETURNING revision",
+                    OUTPUT INSERTED.revision;",
             ct, ("u", uid), ("t", title), ("f", folder), ("b", body.GetRawText()));
         return Convert.ToInt32(rows[0]["revision"]);
     }
@@ -366,7 +361,7 @@ public sealed class GrafanaDashboardService
     {
         await _db.EnsureSchemaAsync("grafana_dashboard", Ddl, ct);
         var rows = await _db.QueryAsync(
-            "SELECT body::text AS body FROM grafana_dashboard.dashboards WHERE dashboard_uid=@u", ct, ("u", uid));
+            "SELECT body(max) AS body FROM grafana_dashboard.dashboards WHERE dashboard_uid=@u", ct, ("u", uid));
         return rows.Count == 0 ? null : JsonDocument.Parse((string)rows[0]["body"]!).RootElement.Clone();
     }
 }

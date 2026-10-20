@@ -70,7 +70,7 @@ namespace MLG.AnomalyHunt.Module.Entities
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
     }
 
@@ -126,7 +126,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(11)]
         public string? CounterpartySwift { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? ReferenceIdsJson { get; set; }
 
         [MaxLength(36)]
@@ -164,7 +164,7 @@ namespace MLG.AnomalyHunt.Module.Entities
 
         public DateTime UpdatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         public ICollection<MLGStatusEventEntity> StatusEvents { get; set; } = new List<MLGStatusEventEntity>();
@@ -216,7 +216,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(100)]
         public string? BankInternalStatus { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? EventDataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -273,7 +273,7 @@ namespace MLG.AnomalyHunt.Module.Entities
 
         public bool IsVerified { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? NotificationDataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -321,7 +321,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(30)]
         public string? RejectionType { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? RejectionDataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -378,7 +378,7 @@ namespace MLG.AnomalyHunt.Module.Entities
 
         public bool IsGpiReceived { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? CreditDataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -415,10 +415,10 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(500)]
         public string StoragePointer { get; set; } = string.Empty;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? LICKSignaturesJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? UVVerificationsJson { get; set; }
 
         [MaxLength(64)]
@@ -432,7 +432,7 @@ namespace MLG.AnomalyHunt.Module.Entities
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
     }
 
@@ -503,28 +503,28 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(1000)]
         public string? ExplanationSummary { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? KeyIdentifiersJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MatchedConditionsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? UnmatchedConditionsJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? TimelineJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? CustodyEvidenceJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? RejectionEvidenceJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MissingNoticeEvidenceJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? BankAskJson { get; set; }
 
         public DateTime DetectedAt { get; set; } = DateTime.UtcNow;
@@ -543,10 +543,10 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(500)]
         public string? EvidenceBundlePath { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? LICKManifestSignaturesJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? UVVerificationReportJson { get; set; }
 
         [MaxLength(64)]
@@ -599,7 +599,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(64)]
         public string? SourceHash { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? EventDataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -635,7 +635,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(500)]
         public string? MatchExplanation { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? MatchDetailsJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -683,7 +683,7 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(1000)]
         public string? ErrorMessage { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? JobMetadataJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
@@ -740,10 +740,10 @@ namespace MLG.AnomalyHunt.Module.Entities
         [MaxLength(1000)]
         public string? ErrorMessage { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? RunConfigJson { get; set; }
 
-        [Column(TypeName = "jsonb")]
+        [Column(TypeName = "nvarchar(max)")]
         public string? RunSummaryJson { get; set; }
 
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
