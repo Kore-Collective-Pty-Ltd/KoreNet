@@ -1,7 +1,7 @@
 runbookId: RB-CBE-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001
 version: "1.0.0"
 status: RETIRED
-retiredReason: "MSSQL conversion — superseded; see supersedes field on replacement runbook. Postgres bootstrap is not permitted."
+retiredReason: "MSSQL conversion â€” superseded; see supersedes field on replacement runbook. Postgres bootstrap is not permitted."
 title: Bootstrap Central Bank of Eswatini observer PostgreSQL Entra principal and schema
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-CBE-ESWATINI-EDGE-POSTGRES-BOOTSTRAP-001"

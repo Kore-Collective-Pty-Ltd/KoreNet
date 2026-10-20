@@ -62,6 +62,24 @@ public class BankProfileService : IScopedService
         var created = entity is null;
         entity ??= new BankProfileEntity { OnboardingId = app.OnboardingId };
 
+        ApplyPayload(entity, payload);
+
+        if (created) _db.Set<BankProfileEntity>().Add(entity);
+
+        await _audit.LogAsync(created ? "BankProfileCreated" : "BankProfileUpdated",
+            actor, app.CorrelationId, app.OnboardingId, app.CandidateTenantId,
+            entityRef: entity.ProfileId.ToString(),
+            detailJson: JsonSerializer.Serialize(new
+            {
+                entity.Bic, entity.Lei, entity.LicenceNumber, entity.Regulator
+            }));
+        await _db.SaveChangesAsync(ct);
+        return entity;
+    }
+
+    /// <summary>Map a validated payload onto the entity's JSON columns.</summary>
+    private static void ApplyPayload(BankProfileEntity entity, BankProfilePayload payload)
+    {
         entity.LegalName = payload.LegalName?.Trim() ?? string.Empty;
         entity.LicenceNumber = payload.LicenceNumber!.Trim();
         entity.Regulator = payload.Regulator!.Trim();
@@ -81,18 +99,6 @@ public class BankProfileService : IScopedService
         entity.ProductsJson = payload.Products?.ToJsonString() ?? "[]";
         entity.ContactsJson = payload.Contacts?.ToJsonString() ?? "{}";
         entity.UpdatedAt = DateTime.UtcNow;
-
-        if (created) _db.Set<BankProfileEntity>().Add(entity);
-
-        await _audit.LogAsync(created ? "BankProfileCreated" : "BankProfileUpdated",
-            actor, app.CorrelationId, app.OnboardingId, app.CandidateTenantId,
-            entityRef: entity.ProfileId.ToString(),
-            detailJson: JsonSerializer.Serialize(new
-            {
-                entity.Bic, entity.Lei, entity.LicenceNumber, entity.Regulator
-            }));
-        await _db.SaveChangesAsync(ct);
-        return entity;
     }
 
     /// <summary>Fetch the bank profile (accepts onboardingId or candidateTenantId).</summary>
