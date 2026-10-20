@@ -2,7 +2,7 @@
 
 681 deployable applications, grouped by primary family
 
-**Generated:** 2026-10-20T01:13:56Z  
+**Generated:** 2026-10-20T09:55:41Z  
 **Method:** brownfield assessment. Every statement below is traceable to a repository path or a measured value recorded in `Scripts/omega_gap_matrix/`.  
 **Runtime verification:** not performed by this assessment. `deployable` means a deployment artifact exists, never that a service is running correctly.
 
@@ -227,7 +227,7 @@ stub-image incidents recorded in this repository.
 | Rtn.Module | `Rtn.Module` | csharp | 13 | Y | - | - | Y | - | - | PARTIAL |
 | sars-efiling | `services/sars-efiling` | python | 9 | Y | Y | Y | - | - | - | PARTIAL |
 | sb-event-archiver | `services/sb-event-archiver` | python | 3 | Y | Y | - | - | - | Y | PARTIAL |
-| Scripts | `Scripts` | python | 1153 | Y | Y | Y | Y | Y | Y | COMPLETE |
+| Scripts | `Scripts` | python | 1157 | Y | Y | Y | Y | Y | Y | COMPLETE |
 | search-events | `services/search-events` | python | 8 | Y | Y | - | Y | Y | Y | COMPLETE |
 | services | `services` | python | 2124 | Y | Y | Y | Y | Y | Y | DUPLICATE |
 | services | `src/services` | typescript | 7 | - | Y | Y | Y | Y | - | DUPLICATE |
@@ -338,7 +338,7 @@ stub-image incidents recorded in this repository.
 |---|---|---|---|---|---|---|---|---|---|---|
 | korepay | `services/korepay` | python | 10 | Y | Y | Y | Y | Y | - | COMPLETE |
 | KorePay.Module | `KorePay.Module` | csharp | 9 | Y | Y | Y | Y | Y | - | COMPLETE |
-| KorePaymentMirror.Module | `KorePaymentMirror.Module` | csharp | 23 | Y | Y | Y | Y | - | - | PARTIAL |
+| KorePaymentMirror.Module | `KorePaymentMirror.Module` | csharp | 23 | Y | Y | Y | - | - | - | PARTIAL |
 | KorePayX.Module | `KorePayX.Module` | csharp | 3 | Y | Y | Y | Y | - | - | PARTIAL |
 | mcp-korepay-server | `Tools/mcp-korepay-server` | typescript | 2 | - | Y | - | - | Y | - | PARTIAL |
 | PayBlockX.Module | `PayBlockX.Module` | csharp | 5 | Y | Y | Y | Y | - | - | PARTIAL |
