@@ -2,9 +2,8 @@
 
 The Key Vault connection secret is shared with other services, so its
 Database= cannot be repointed for this service alone.
-GLOBALPIPELINES_SQL_DATABASE (legacy alias GLOBALPIPELINES_PG_DATABASE)
-overrides only the database component; host, credentials and TLS stay as
-issued.
+GLOBALPIPELINES_SQL_DATABASE overrides only the database component; host,
+credentials and TLS stay as issued. PostgreSQL configuration is rejected.
 """
 
 from __future__ import annotations
@@ -47,11 +46,29 @@ def test_override_replaces_database(monkeypatch: pytest.MonkeyPatch) -> None:
     assert _parsed(monkeypatch, "korenet_pipelines")["database"] == "korenet_pipelines"
 
 
-def test_legacy_pg_env_alias_still_applies(monkeypatch: pytest.MonkeyPatch) -> None:
+@pytest.mark.parametrize("sql_override", [None, "KoreNetProd"])
+def test_legacy_pg_env_alias_is_rejected(
+    monkeypatch: pytest.MonkeyPatch, sql_override: str | None
+) -> None:
     monkeypatch.delenv("GLOBALPIPELINES_SQL_DATABASE", raising=False)
+    if sql_override is not None:
+        monkeypatch.setenv("GLOBALPIPELINES_SQL_DATABASE", sql_override)
     monkeypatch.setenv("GLOBALPIPELINES_PG_DATABASE", "korenet_pipelines")
-    kwargs = parse_sql_connect_kwargs(Store._validate_sql(ADO))
-    assert kwargs["database"] == "korenet_pipelines"
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Store._validate_sql(ADO)
+
+
+@pytest.mark.parametrize("dsn", [
+    "postgres://test:synthetic@legacy.invalid/pipelines",
+    "postgresql://test:synthetic@legacy.invalid/pipelines",
+    "postgresql+psycopg://test:synthetic@legacy.invalid/pipelines",
+])
+def test_postgresql_dsn_is_not_rewritten_as_sql_server(
+    monkeypatch: pytest.MonkeyPatch, dsn: str
+) -> None:
+    monkeypatch.delenv("GLOBALPIPELINES_PG_DATABASE", raising=False)
+    with pytest.raises(ValueError, match="PostgreSQL"):
+        Store._validate_sql(dsn)
 
 
 def test_override_leaves_host_credentials_and_tls_intact(

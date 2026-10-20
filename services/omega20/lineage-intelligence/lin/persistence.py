@@ -26,9 +26,9 @@ except Exception:  # pragma: no cover
     sql_driver = None  # type: ignore[assignment]
     _SQL_DRIVER_AVAILABLE = False
 
-_CREATE_SCHEMA = 'SELECT TOP (0) * FROM dbo.[lineage_lineage_report];'
+_CREATE_SCHEMA = "SELECT TOP (0) * FROM dbo.[lineage_lineage_report];"
 
-_INSERT = 'SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.lineage_lineage_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.lineage_lineage_report (correlation_id, generated_at, asset_count, edge_count, orphan_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))'
+_INSERT = "SET XACT_ABORT ON; SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;\nIF NOT EXISTS (SELECT 1 FROM dbo.lineage_lineage_report WITH (UPDLOCK, HOLDLOCK) WHERE [correlation_id] = @p1)\nINSERT INTO dbo.lineage_lineage_report (correlation_id, generated_at, asset_count, edge_count, orphan_count, proposal_count, report, lick_signature) VALUES (@p1, @p2, @p3, @p4, @p5, @p6, CAST(@p7 AS NVARCHAR(MAX)), CAST(@p8 AS NVARCHAR(MAX)))"
 
 
 class ReportStore:

@@ -17,7 +17,7 @@ from .config import Settings
 from .events import EventPublisher
 from .models import ComplianceReport
 
-_SCHEMA = 'SELECT TOP (0) * FROM dbo.[acm_compliance_report];'
+_SCHEMA = "SELECT TOP (0) * FROM dbo.[acm_compliance_report];"
 
 
 class Repository:
@@ -75,7 +75,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rid = await conn.fetchval(
-                    'INSERT INTO dbo.acm_compliance_report (correlation_id, generated_at, overall_risk, screening_hits, kyc_flagged, monitoring_alerts, overdue_obligations, proposal_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)',
+                    "INSERT INTO dbo.acm_compliance_report (correlation_id, generated_at, overall_risk, screening_hits, kyc_flagged, monitoring_alerts, overdue_obligations, proposal_count, report, lick_signature) OUTPUT INSERTED.id VALUES (@p1, @p2, @p3, @p4, @p5, @p6, @p7, @p8, @p9, @p10)",
                     report.correlation_id,
                     report.generated_at,
                     report.overall_risk.value,
@@ -108,7 +108,7 @@ class Repository:
         try:
             async with self._pool.acquire() as conn:
                 rows = await conn.fetch(
-                    'SELECT TOP (@p1) report FROM dbo.acm_compliance_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC',
+                    "SELECT TOP (@p1) report FROM dbo.acm_compliance_report ORDER BY CASE WHEN generated_at IS NULL THEN 1 ELSE 0 END DESC, generated_at DESC",
                     limit,
                 )
             return [json.loads(r["report"]) for r in rows]

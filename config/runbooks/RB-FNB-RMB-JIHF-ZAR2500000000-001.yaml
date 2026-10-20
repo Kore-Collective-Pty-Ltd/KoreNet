@@ -71,12 +71,12 @@ phases:
   - id: PREFLIGHT
     steps:
       - PNR armed + approval envelope + owner confirmation phrase on this runbookId.
-      - Beneficiary verification current: owner confirmed account verified 2026-10-12;
+      - "Beneficiary verification current: owner confirmed account verified 2026-10-12;
         bankConfirmationRef recorded (verification letter ref VODS2YJRQY1P refreshed
-        or equivalent bank-side confirmation).
+        or equivalent bank-side confirmation)."
       - Sanctions/AML screening CLEAR on AJ HIEPNER INC (2012/080753/21).
-      - Funded source verified: bank-confirmed available balance >= ZAR 2,500,000,000.00
-        on sourceAccount.
+      - "Funded source verified: bank-confirmed available balance >= ZAR 2,500,000,000.00
+        on sourceAccount."
       - BoP 297 declaration prepared for SARB reporting via authorised dealer.
       - Rail confirmed with bank: intra-group book transfer vs RTGS.
   - id: EXECUTE
