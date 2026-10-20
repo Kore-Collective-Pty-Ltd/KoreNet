@@ -39,9 +39,9 @@ var fabricDbConnectionString = GetFirstReal(
     builder.Configuration["PostgreSQL:ConnectionString"],
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("POSTGRESQL__CONNECTIONSTRING"),
-    Environment.GetEnvironmentVariable("PostgreSQL__ConnectionString"),
-    Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
+    Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
     Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
 

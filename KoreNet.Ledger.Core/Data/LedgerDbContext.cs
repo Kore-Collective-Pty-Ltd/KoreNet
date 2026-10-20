@@ -58,7 +58,7 @@ public class LedgerDbContext : DbContext
             entity.Property(e => e.ExchangeRate).HasPrecision(18, 8);
             
             entity.Property(e => e.Metadata)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<PromotionHistoryEntry>(entity =>
@@ -190,7 +190,7 @@ public class LedgerDbContext : DbContext
             entity.Property(e => e.AmountThreshold).HasPrecision(28, 8);
             
             entity.Property(e => e.RequiredRoles)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<SigningSession>(entity =>
@@ -217,7 +217,7 @@ public class LedgerDbContext : DbContext
             entity.HasIndex(e => new { e.InstitutionId, e.UserId, e.Role });
             
             entity.Property(e => e.Permissions)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
     }
 
@@ -257,7 +257,7 @@ public class LedgerDbContext : DbContext
             entity.HasIndex(e => e.EntryHash);
             
             entity.Property(e => e.Metadata)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<ChainCheckpoint>(entity =>
@@ -274,7 +274,7 @@ public class LedgerDbContext : DbContext
             entity.HasIndex(e => e.SourceChainId);
             
             entity.Property(e => e.Tags)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
     }
 
@@ -292,10 +292,10 @@ public class LedgerDbContext : DbContext
             entity.Property(e => e.Amount).HasPrecision(28, 8);
             
             entity.Property(e => e.AffectedKoreIds)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
                 
             entity.Property(e => e.Tags)
-                .HasColumnType("jsonb");
+                .HasColumnType("nvarchar(max)");
         });
 
         modelBuilder.Entity<AlertEvidence>(entity =>

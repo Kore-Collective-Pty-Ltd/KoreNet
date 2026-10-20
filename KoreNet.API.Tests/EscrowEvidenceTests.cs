@@ -11,6 +11,85 @@ namespace KoreNet.API.Tests;
 public sealed class EscrowEvidenceTests
 {
     [Theory]
+    [InlineData("\"12345678901234567890.12345678\"")]
+    [InlineData("12345678901234567890.12345678")]
+    public async Task GpiConsumerPreservesExactAmountAndInternalEvidence(string amount)
+    {
+        var result = await ReadGpiEvidenceAsync("{\"uetr\":\"test-uetr\",\"credited\":true,"
+            + "\"creditBasis\":\"escrow_lock\",\"evidenceState\":\"partial\",\"amount\":" + amount
+            + ",\"currency\":\"ZAR\",\"confirmedAt\":\"2026-10-14T10:00:00+02:00\"}");
+
+        Assert.True(result.CreditConfirmed);
+        Assert.True(result.AmountRecorded);
+        Assert.Equal(12345678901234567890.12345678m, result.Amount);
+        Assert.Equal("escrow_lock", result.CreditBasis);
+        Assert.Equal("partial", result.EvidenceState);
+        Assert.Equal(new DateTime(2026, 10, 14, 8, 0, 0, DateTimeKind.Utc), result.ConfirmedAt);
+        Assert.Equal("2026-10-14T10:00:00+02:00", result.ConfirmedAtSource);
+    }
+
+    [Fact]
+    public async Task GpiConsumerDoesNotInventMissingEvidenceValues()
+    {
+        var result = await ReadGpiEvidenceAsync("{\"credited\":false,\"amount\":null,\"confirmedAt\":\"\"}");
+        Assert.False(result.CreditConfirmed);
+        Assert.False(result.AmountRecorded);
+        Assert.Equal(default, result.ConfirmedAt);
+        Assert.Equal("unknown", result.CreditBasis);
+    }
+
+    [Theory]
+    [InlineData("{\"credited\":true,\"amount\":\"NaN\"}")]
+    [InlineData("{\"credited\":true,\"amount\":\"0.12345678901234567890123456789\"}")]
+    [InlineData("{\"credited\":true,\"uetr\":\"another-uetr\"}")]
+    public async Task GpiConsumerRejectsMalformedEvidence(string body)
+    {
+        await Assert.ThrowsAsync<System.Text.Json.JsonException>(() => ReadGpiEvidenceAsync(body));
+    }
+
+    [Fact]
+    public async Task GpiConsumerPropagatesCallerCancellation()
+    {
+        using var cancellation = new CancellationTokenSource();
+        cancellation.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
+            ReadGpiEvidenceAsync("{\"credited\":false}", cancellation.Token));
+    }
+
+    private static async Task<BankCreditConfirmation> ReadGpiEvidenceAsync(string body,
+        CancellationToken cancellationToken = default)
+    {
+        using var client = new HttpClient(new OracleResponseHandler(body));
+        var factory = new Mock<IHttpClientFactory>();
+        factory.Setup(value => value.CreateClient(It.IsAny<string>())).Returns(client);
+        var service = new EscrowSettlementService(
+            logger: NullLogger<EscrowSettlementService>.Instance,
+            auditTrail: Mock.Of<global::Common.Fabric.Audit.IAuditTrail>(),
+            escrowService: null!, settlementService: null!, koreIdService: null!, lickKeyService: null!,
+            complianceEngine: null!, pdfService: null!, swiftService: null!, notificationService: null!,
+            atomicSettlementService: null!, koreChainEscrow: null!, httpClientFactory: factory.Object,
+            configuration: new ConfigurationBuilder().Build(), dbContext: null!, fabricContext: null!,
+            httpContextAccessor: null!);
+        var method = typeof(EscrowSettlementService).GetMethod("CheckBankCreditStatusAsync",
+            System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!;
+        var task = (Task<BankCreditConfirmation>)method.Invoke(service,
+            new object[] { "test-uetr", cancellationToken })!;
+        return await task;
+    }
+
+    private sealed class OracleResponseHandler(string body) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request,
+            CancellationToken cancellationToken)
+        {
+            return Task.FromResult(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+            {
+                Content = new StringContent(body, System.Text.Encoding.UTF8, "application/json")
+            });
+        }
+    }
+
+    [Theory]
     [InlineData("ethereum")]
     [InlineData("TRON")]
     [InlineData("KORECHAIN")]

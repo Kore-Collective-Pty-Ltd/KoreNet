@@ -62,13 +62,13 @@ spec:
             - name: AZURE_OPENAI_API_VERSION
               value: "2025-04-01-preview"
             # Model selection is AUTO. Azure chain: Foundry model-router picks the
-            # GPT tier per request, then gpt-6-astra (DataZoneStandard), then
-            # gpt-5.5 — all deployed on korehubservices/AI. Verified via
+            # GPT tier per request, then gpt-6.1-sol (GlobalStandard, 10M TPM),
+            # gpt-6-astra, gpt-5.5 — all deployed on korehubservices/AI. Verified via
             # `az cognitiveservices account deployment list -n KoreHubServices -g AI`.
             - name: AZURE_OPENAI_DEPLOYMENT
               value: "model-router"
             - name: CHAT_GATEWAY_AZURE_FALLBACKS
-              value: "gpt-6-astra,gpt-5.5"
+              value: "gpt-6.1-sol,gpt-6-astra,gpt-5.5"
             # Anthropic chain (Claude Fable 5.1 -> Claude Opus 5.5) served from the
             # SAME hub account's Anthropic Messages route; korenetfoundry-resource
             # (subscription 96da9bb1) is disabled and must not be referenced.

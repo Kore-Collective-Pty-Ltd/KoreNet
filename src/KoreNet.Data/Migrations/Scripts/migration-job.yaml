@@ -1,3 +1,6 @@
+# RETIRED (PostgreSQL retirement): superseded by Azure SQL append-only
+# enforcement (infra/sql/003_create_triggers.sql) applied via the SQL migration runner.
+# KoreNetProd is authoritative; provenance only - do not apply.
 apiVersion: batch/v1
 kind: Job
 metadata:

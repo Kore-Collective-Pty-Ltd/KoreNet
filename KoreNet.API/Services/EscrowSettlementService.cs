@@ -435,15 +435,20 @@ namespace KoreNet.API.Services
 
                 if (confirmation.CreditConfirmed)
                 {
-                    _logger.LogInformation("Bank credit confirmed for UETR: {Uetr}", uetr);
+                    _logger.LogInformation("Credit evidence observed for UETR: {Uetr}, basis: {CreditBasis}",
+                        uetr, confirmation.CreditBasis);
 
                     await _auditTrail.LogAsync("BankCreditConfirmed", new
                     {
                         uetr,
                         bankReference = confirmation.BankReference,
                         confirmedAt = confirmation.ConfirmedAt,
-                        amount = confirmation.Amount,
-                        currency = confirmation.Currency
+                        amount = confirmation.AmountRecorded ? (decimal?)confirmation.Amount : null,
+                        currency = confirmation.Currency,
+                        creditBasis = confirmation.CreditBasis,
+                        evidenceState = confirmation.EvidenceState,
+                        amountRecorded = confirmation.AmountRecorded,
+                        confirmedAtSource = confirmation.ConfirmedAtSource
                     });
 
                     return confirmation;
@@ -1230,6 +1235,7 @@ namespace KoreNet.API.Services
             string uetr,
             CancellationToken ct)
         {
+            ct.ThrowIfCancellationRequested();
             // Query the SWIFT GPI tracker or the internal settlement oracle for credit status
             try
             {
@@ -1244,31 +1250,29 @@ namespace KoreNet.API.Services
                 if (response.IsSuccessStatusCode)
                 {
                     var body = await response.Content.ReadAsStringAsync(ct);
-                    var doc = System.Text.Json.JsonDocument.Parse(body);
-                    var root = doc.RootElement;
-
-                    var credited = root.TryGetProperty("credited", out var v) && v.GetBoolean();
-                    var bankRef  = root.TryGetProperty("bankReference",  out var br) ? br.GetString() ?? string.Empty : string.Empty;
-                    var amount   = root.TryGetProperty("amount",   out var am) ? am.GetDecimal() : 0m;
-                    var currency = root.TryGetProperty("currency", out var cu) ? cu.GetString() ?? string.Empty : string.Empty;
-                    var bank     = root.TryGetProperty("bankName", out var bn) ? bn.GetString() ?? string.Empty : string.Empty;
+                    var evidence = SwiftGpiCreditResponseParser.Parse(uetr, body);
 
                     return new BankCreditConfirmation
                     {
                         Uetr = uetr,
-                        CreditConfirmed = credited,
-                        BankReference = bankRef,
-                        ConfirmedAt = credited ? DateTime.UtcNow : default,
-                        Amount = amount,
-                        Currency = currency,
-                        BankName = bank
+                        CreditConfirmed = evidence.Credited,
+                        BankReference = evidence.BankReference,
+                        ConfirmedAt = evidence.ConfirmedAt ?? default,
+                        ConfirmedAtSource = evidence.ConfirmedAtSource,
+                        Amount = evidence.Amount ?? 0m,
+                        AmountRecorded = evidence.Amount.HasValue,
+                        Currency = evidence.Currency,
+                        BankName = evidence.BankName,
+                        CreditBasis = evidence.CreditBasis,
+                        EvidenceState = evidence.EvidenceState
                     };
                 }
 
                 _logger.LogDebug("SWIFT GPI status query returned {Status} for UETR {Uetr}",
                     (int)response.StatusCode, uetr);
             }
-            catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)
+            catch (Exception ex) when ((ex is HttpRequestException or TaskCanceledException)
+                && !ct.IsCancellationRequested)
             {
                 _logger.LogDebug(ex, "SWIFT GPI status query failed for UETR {Uetr} - will retry on next poll", uetr);
             }

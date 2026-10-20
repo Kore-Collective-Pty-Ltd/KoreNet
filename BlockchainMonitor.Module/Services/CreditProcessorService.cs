@@ -301,7 +301,7 @@ namespace BlockchainMonitor.Module.Services
                         @network,
                         @blockNumber,
                         @confirmations,
-                        NOW()
+                        SYSUTCDATETIME()
                     )
                 ", null, null));
                 
@@ -365,7 +365,7 @@ namespace BlockchainMonitor.Module.Services
                 await using var command = connection.Command(KoreDb.Sql(@"
                     UPDATE credits 
                     SET status = 'completed', 
-                        completed_at = NOW()
+                        completed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
                 ", null, null));
                 
@@ -394,7 +394,7 @@ namespace BlockchainMonitor.Module.Services
                     UPDATE credits 
                     SET status = 'failed', 
                         error_reason = @errorReason,
-                        failed_at = NOW()
+                        failed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
                 ", null, null));
                 
@@ -416,7 +416,7 @@ namespace BlockchainMonitor.Module.Services
             {
                 await using var command = connection.Command(KoreDb.Sql(@"
                     INSERT INTO credit_audit (transaction_ref, status, details, recorded_at)
-                    VALUES (@transactionRef, @status, @details, NOW())
+                    VALUES (@transactionRef, @status, @details, SYSUTCDATETIME())
                 ", null, null));
                 
                 command.AddParam("transactionRef", transactionRef);

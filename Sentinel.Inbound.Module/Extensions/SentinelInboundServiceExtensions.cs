@@ -30,20 +30,13 @@ public static class SentinelInboundServiceExtensions
         if (!string.IsNullOrEmpty(connectionString))
         {
             services.AddDbContext<SentinelInboundDbContext>(options =>
-                options.UseKoreDb(connectionString, configuration, npgsql: npgsqlOptions =>
+                options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: 5,
-                        maxRetryDelay: TimeSpan.FromSeconds(30),
-                        errorCodesToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
-                }, sqlserver: npgsqlOptions =>
-                {
-                    npgsqlOptions.EnableRetryOnFailure(
+                    sqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 5,
                         maxRetryDelay: TimeSpan.FromSeconds(30),
                         errorNumbersToAdd: null);
-                    npgsqlOptions.CommandTimeout(60);
+                    sqlOptions.CommandTimeout(60);
                 }));
         }
 

@@ -32,8 +32,7 @@ namespace KoreNet.API.Controllers
                      ?? _configuration["ConnectionStrings:Default"]
                      ?? _configuration.GetConnectionString("FabricDb")
                      ?? _configuration["ConnectionStrings:FabricDb"]
-                     ?? _configuration.GetConnectionString("PostgresConnection")
-                     ?? _configuration["ConnectionStrings:PostgresConnection"]
+
                      ?? Environment.GetEnvironmentVariable("DATABASE_URL")
                      ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
                      ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
@@ -248,7 +247,7 @@ namespace KoreNet.API.Controllers
                                pending_balance AS credit_limit,
                                vault_id,
                                linked_at,
-                               NULL::text AS expiry,
+                               CAST(NULL AS nvarchar(16)) AS expiry,
                                'linked_bank_accounts' AS source
                         FROM linked_bank_accounts
                                                 WHERE (lower(linked_by) = @email OR lower(kore_id) = @email)
@@ -265,14 +264,14 @@ namespace KoreNet.API.Controllers
                                     ELSE lower(COALESCE(cr."Status", 'pending')) END AS card_status,
                                cr."Currency" AS currency,
                                cr."CardholderName" AS holder_name,
-                               ('**** **** **** ' || COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
+                               ('**** **** **** ' + COALESCE(cr."LastFourDigits", '0000')) AS masked_number,
                                cr."CardBrand" AS network,
-                               COALESCE(cr."MonthlyLimit", 0)::numeric AS available_credit,
-                               COALESCE(cr."DailyLimit", 0)::numeric AS credit_limit,
+                               CAST(COALESCE(cr."MonthlyLimit", 0) AS decimal(18,2)) AS available_credit,
+                               CAST(COALESCE(cr."DailyLimit", 0) AS decimal(18,2)) AS credit_limit,
                                cr."VaultId" AS vault_id,
                                COALESCE(cr."ActivatedAt", cr."CreatedAt") AS linked_at,
                                CASE WHEN cr."ExpiryMonth" IS NOT NULL AND cr."ExpiryYear" IS NOT NULL
-                                    THEN lpad(cr."ExpiryMonth"::text, 2, '0') || '/' || right(cr."ExpiryYear"::text, 2)
+                                    THEN RIGHT('00' + CAST(cr."ExpiryMonth" AS varchar(2)), 2) + '/' + RIGHT(CAST(cr."ExpiryYear" AS varchar(4)), 2)
                                     ELSE NULL END AS expiry,
                                'CardRecords' AS source
                         FROM "CardRecords" cr
@@ -283,7 +282,7 @@ namespace KoreNet.API.Controllers
                         CASE WHEN lower(network) LIKE '%koreone%' THEN 0
                              WHEN card_type = 'virtual_card' THEN 1
                              ELSE 2 END,
-                        linked_at DESC NULLS LAST
+                        linked_at DESC
                     """;
 
                 var rows = (await conn.QueryAsync(sql, new { email = normalizedEmail }, commandTimeout: 30)).AsList();
@@ -565,7 +564,7 @@ namespace KoreNet.API.Controllers
                 var sql = """
                     SELECT from_currency, to_currency, rate, updated_at
                     FROM fx_rates
-                    ORDER BY updated_at DESC NULLS LAST
+                    ORDER BY updated_at DESC
                     LIMIT @take
                     """;
 
@@ -582,8 +581,7 @@ namespace KoreNet.API.Controllers
                     source = rows.Count > 0 ? "FabricDb" : "empty"
                 });
             }
-            catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException { Number: 208 }
-                                       || ex is Npgsql.PostgresException { SqlState: "42P01" })
+            catch (Exception ex) when (ex is Microsoft.Data.SqlClient.SqlException { Number: 208 })
             {
                 _logger.LogWarning(ex, "{CorrelationId} fx_rates table missing — returning empty snapshot", correlationId);
                 return Ok(new
@@ -643,7 +641,7 @@ namespace KoreNet.API.Controllers
                 var sql = """
                     SELECT rate FROM fx_rates
                     WHERE upper(from_currency) = @fromC AND upper(to_currency) = @toC
-                    ORDER BY updated_at DESC NULLS LAST
+                    ORDER BY updated_at DESC
                     LIMIT 1
                     """;
 
@@ -866,7 +864,7 @@ namespace KoreNet.API.Controllers
             const string sql = """
                 SELECT rate FROM fx_rates
                 WHERE upper(from_currency) = @currency AND upper(to_currency) = 'ZAR'
-                ORDER BY updated_at DESC NULLS LAST
+                ORDER BY updated_at DESC
                 LIMIT 1
                 """;
             var command = new CommandDefinition(

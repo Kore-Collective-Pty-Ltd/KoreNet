@@ -1,0 +1,84 @@
+{
+  "amendmentVersion": "1.20.0",
+  "amends": "a7f75809ef8b6337581458f82f7da3edcdfa7dc6418b68786539b15162372f77",
+  "note": "v1.20 per owner directives 2026-10-11: (a) ALLOC-204 Johannes Petrus Steyn ZAR 1,000,000,000 new individual allocation (ABSA, acct 4128216721) plus payroll salary ZAR 810,000 x 12 = 9,720,000 (SALARY-STEYN-001). (b) ALLOC-205 Thando ZAR 1,000,000,000. (c) ALLOC-206 Pastor Artie ZAR 1,000,000,000. (d) Vault separation confirmed: ALLOC-095-RD Robert Duran, ALLOC-095-MW Melanie Wagner, ALLOC-097-GV Guy Vandal, ALLOC-097-MB Millicent Bozeman each receive an individual paired vault \u00e2\u20ac\u201d no shared/joint vaults.",
+  "allocations": [
+    {
+      "id": "ALLOC-204",
+      "beneficiary": "Johannes Petrus Steyn",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "purpose": "sovereign allocation per owner directive",
+      "beneficiaryRef": "config/beneficiaries/johannes-petrus-steyn-absa.yaml",
+      "pairedVault": "CSRB-ZAR-ALLOC-204 (Investec IVESZAJJ route, per ZAR routing rule)",
+      "notes": "Individual allocation per owner directive 2026-10-11. Separate payroll entitlement SALARY-STEYN-001: ZAR 810,000/month x 12 = ZAR 9,720,000 \u00e2\u20ac\u201d payroll leg, distinct from this allocation."
+    },
+    {
+      "id": "ALLOC-205",
+      "beneficiary": "Thando",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "purpose": "sovereign allocation per owner directive",
+      "pairedVault": "CSRB-ZAR-ALLOC-205 (Investec IVESZAJJ route)",
+      "notes": "Individual allocation per owner directive 2026-10-11. Full legal name, ID and banking details pending \u00e2\u20ac\u201d KYC record required before any payout."
+    },
+    {
+      "id": "ALLOC-206",
+      "beneficiary": "Pastor Artie",
+      "amount": "1000000000",
+      "currency": "ZAR",
+      "source": "CSRB",
+      "purpose": "sovereign allocation per owner directive",
+      "pairedVault": "CSRB-ZAR-ALLOC-206 (Investec IVESZAJJ route)",
+      "notes": "Individual allocation per owner directive 2026-10-11. Full legal name, ID and banking details pending \u00e2\u20ac\u201d KYC record required before any payout."
+    },
+    {
+      "id": "ALLOC-095-RD-VAULT",
+      "beneficiary": "Robert Duran",
+      "kind": "vault-separation-confirmation",
+      "amount": "500000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "pairedVault": "CSRB-USD-ALLOC-095-RD (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-095-RD)",
+      "notes": "Confirms individual paired vault for ALLOC-095-RD (split per v1.14). No joint vault with Melanie Wagner. Vault split pending governed execution."
+    },
+    {
+      "id": "ALLOC-095-MW-VAULT",
+      "beneficiary": "Melanie Wagner",
+      "kind": "vault-separation-confirmation",
+      "amount": "500000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "pairedVault": "CSRB-USD-ALLOC-095-MW (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-095-MW)",
+      "notes": "Confirms individual paired vault for ALLOC-095-MW (split per v1.14). Vault split pending governed execution."
+    },
+    {
+      "id": "ALLOC-097-GV-VAULT",
+      "beneficiary": "Guy Vandal",
+      "kind": "vault-separation-confirmation",
+      "amount": "1000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "pairedVault": "CSRB-USD-ALLOC-097-GV (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-097-GV)",
+      "notes": "Confirms individual paired vault for ALLOC-097-GV (split per v1.17). No joint vault with Millicent Bozeman."
+    },
+    {
+      "id": "ALLOC-097-MB-VAULT",
+      "beneficiary": "Millicent Bozeman",
+      "kind": "vault-separation-confirmation",
+      "amount": "1000000000",
+      "currency": "USD",
+      "source": "CSRB",
+      "pairedVault": "CSRB-USD-ALLOC-097-MB (JPMorgan Chase, CHASUS33-PAIRED-ALLOC-097-MB)",
+      "notes": "Confirms individual paired vault for ALLOC-097-MB (split per v1.17)."
+    }
+  ],
+  "seal": {
+    "status": "SEALED",
+    "sha256": "392f4453f74001d5e4904546b5cd4dfecd8aae27a1e8b8f0d0dab77f72c0f6c1",
+    "sealedAt": "2026-10-11T18:45:00Z",
+    "sealedBy": "devin-cli governed reseal"
+  }
+}

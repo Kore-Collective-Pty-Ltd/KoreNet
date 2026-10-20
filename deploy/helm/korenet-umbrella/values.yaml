@@ -7,11 +7,9 @@ image:
 env:
   BUS__FULLYQUALIFIEDNAMESPACE: ""
   BUS__TOPICEVENTS: korenet.events
-  DATA__POSTGRESCONNECTIONSTRING: ""
-  # KoreDb provider. Postgres is authoritative until the governed DC10 cutover;
-  # flip to sqlserver only via the cutover runbook.
-  KORE_DB_PROVIDER: postgres
-  FABRIC_DB_PROVIDER: postgres
+  # Azure SQL is the only provider.
+  KORE_DB_PROVIDER: sqlserver
+  FABRIC_DB_PROVIDER: sqlserver
   KEYVAULT__VAULTURI: ""
   EXECUTION__ENABLED: true
   ALIE__MIN_CORRIDOR_TRUST_SCORE: 70

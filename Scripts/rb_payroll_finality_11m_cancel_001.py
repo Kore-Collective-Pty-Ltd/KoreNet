@@ -35,7 +35,7 @@ Scope (measured 2026-10-03 against public.EscrowSettlements):
 Idempotent: skips already-cancelled rows, already-posted GL flags, existing
 posting_visibility rows, and existing audit markers. --dry-run prints the plan.
 
-Env: KORENET_PG_CONNECTION_STRING, KORENET_JWT_SECRET (or /tmp/us_jwt),
+Env: KORENET_SQL_CONNECTION_STRING, KORENET_JWT_SECRET (or /tmp/us_jwt),
      KORENET_SOVEREIGN_EVIDENCE_DIR.
 Run inside the runbook-executor pod.
 """
@@ -56,8 +56,16 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone
 from pathlib import Path
 
-import psycopg2
-import psycopg2.extras
+import sys as _sqle_sys, pathlib as _sqle_plib
+for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
+    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
+        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
+from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
+                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
+                      sql_errors as _sql_errors)  # noqa: E402
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
@@ -198,7 +206,7 @@ def _post_any(path: str, body: dict, token: str | None, timeout: int = 120) -> d
 def audit(cur, action: str, entity_id: str, details: dict) -> None:
     cur.execute(
         """INSERT INTO audit_trail (id, action, entity_id, details, module, timestamp)
-           VALUES (%s,%s,%s,%s,%s,%s)""",
+           VALUES (?,?,?,?,?,?)""",
         (
             str(uuid.uuid4()),
             action,
@@ -212,7 +220,7 @@ def audit(cur, action: str, entity_id: str, details: dict) -> None:
 
 def already_audited(cur, action: str, entity_id: str) -> bool:
     cur.execute(
-        "SELECT 1 FROM audit_trail WHERE action=%s AND entity_id=%s LIMIT 1",
+        "SELECT TOP 1 1 FROM audit_trail WHERE action=? AND entity_id=? ",
         (action, entity_id),
     )
     return cur.fetchone() is not None
@@ -229,7 +237,7 @@ def fetch_cancel_targets(cur):
                   "BeneficiaryAccountName","BeneficiaryAccountNumber",
                   "FinalStatus","BankCreditConfirmed"
            FROM "EscrowSettlements"
-           WHERE "Purpose" ILIKE 'PAYROLL 2026-09-ESCROW-11M%'
+           WHERE "Purpose" LIKE 'PAYROLL 2026-09-ESCROW-11M%'
              AND "FinalStatus"='SETTLED'
            ORDER BY "InitiatedAt"'''
     )
@@ -243,11 +251,11 @@ def fetch_finality_targets(cur):
                   "ClientPortalRef","BankInstructionReference","FinalStatus",
                   "BankCreditConfirmed"
            FROM "EscrowSettlements"
-           WHERE ("Purpose" ILIKE 'PAYROLL%'
-                  OR "Purpose" ILIKE 'OWNER-SETTLE%'
-                  OR "Purpose" ILIKE 'PayShap%')
+           WHERE ("Purpose" LIKE 'PAYROLL%'
+                  OR "Purpose" LIKE 'OWNER-SETTLE%'
+                  OR "Purpose" LIKE 'PayShap%')
              AND "FinalStatus" IN ('SETTLED','SETTLED_INTERNAL')
-             AND "Purpose" NOT ILIKE '%ESCROW-11M%'
+             AND "Purpose" NOT LIKE '%ESCROW-11M%'
            ORDER BY "InitiatedAt"'''
     )
     return cur.fetchall()
@@ -270,8 +278,8 @@ def fetch_voided_rows(cur):
                   "VaultDebitSucceeded","SwiftDispatchSucceeded",
                   "BeneficiaryAccountName"
            FROM "EscrowSettlements"
-           WHERE "Purpose" ILIKE 'PAYROLL%'
-             AND "FinalStatus" ILIKE '%_PENDING_VOID'
+           WHERE "Purpose" LIKE 'PAYROLL%'
+             AND "FinalStatus" LIKE '%_PENDING_VOID'
            ORDER BY "InitiatedAt"'''
     )
     return cur.fetchall()
@@ -351,7 +359,7 @@ def gl_post_one(t: dict, token: str) -> dict:
 
 def audited_ok(cur, action: str) -> set:
     """entity_ids whose audit entry recorded a successful (200) post."""
-    cur.execute("SELECT entity_id, details FROM audit_trail WHERE action=%s", (action,))
+    cur.execute("SELECT entity_id, details FROM audit_trail WHERE action=?", (action,))
     done = set()
     for row in cur.fetchall():
         eid, details = row["entity_id"], row["details"]
@@ -386,7 +394,7 @@ def _as_uuid(value: str | None, seed: str) -> str:
 def upsert_posting_visibility(cur, row) -> None:
     pid = _as_uuid(row["Uetr"], row["EscrowId"])
     cur.execute(
-        "SELECT 1 FROM settlement.posting_visibility WHERE payment_id::text=%s LIMIT 1",
+        "SELECT TOP 1 1 FROM settlement.posting_visibility WHERE TRY_CONVERT(NVARCHAR(MAX), payment_id)=? ",
         (pid,),
     )
     if cur.fetchone():
@@ -396,7 +404,7 @@ def upsert_posting_visibility(cur, row) -> None:
              (id, payment_id, is_customer_visible, available_balance_indicated,
               last_checked_at, source, metadata_json, created_at, updated_at,
               updated_by)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+           VALUES (?,?,?,?,?,?,?,?,?,?)""",
         (
             str(uuid.uuid4()),
             pid,
@@ -461,7 +469,7 @@ def main() -> int:
         ),
         {"A", "B", "C", "D", "E"},
     )
-    dsn = _normalize_dsn(os.environ["KORENET_PG_CONNECTION_STRING"])
+    dsn = _normalize_dsn(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
     try:
         secret = open("/tmp/us_jwt").read().strip()
     except OSError:
@@ -471,9 +479,9 @@ def main() -> int:
         return 1
     token = mint_token(secret)
 
-    conn = psycopg2.connect(dsn)
+    conn = _sql_connect(dsn)
     conn.autocommit = False
-    cur = conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+    cur = conn.dict_cursor()
 
     cancel_rows = fetch_cancel_targets(cur)
     finality_rows = fetch_finality_targets(cur)
@@ -528,8 +536,8 @@ def main() -> int:
                 if res["rollbackOk"]:
                     cur.execute(
                         """UPDATE "EscrowSettlements"
-                           SET "FinalStatus"=%s, "ErrorMessage"=%s, "UpdatedAt"=%s
-                           WHERE "EscrowId"=%s""",
+                           SET "FinalStatus"=?, "ErrorMessage"=?, "UpdatedAt"=?
+                           WHERE "EscrowId"=?""",
                         (
                             _CANCEL_STATUS,
                             _CANCEL_REASON,
@@ -657,8 +665,8 @@ def main() -> int:
                     if not row["BankCreditConfirmed"]:
                         cur.execute(
                             """UPDATE "EscrowSettlements"
-                               SET "BankCreditConfirmed"=true, "UpdatedAt"=%s
-                               WHERE "EscrowId"=%s""",
+                               SET "BankCreditConfirmed"=true, "UpdatedAt"=?
+                               WHERE "EscrowId"=?""",
                             (datetime.now(timezone.utc), eid),
                         )
                     audit(
@@ -730,7 +738,7 @@ def main() -> int:
                 )
                 if res["ok"]:
                     cur.execute(
-                        "UPDATE settlement_transactions SET gl_posted=true WHERE id=%s",
+                        "UPDATE settlement_transactions SET gl_posted=true WHERE id=?",
                         (t["_id"],),
                     )
                 conn.commit()

@@ -38,21 +38,21 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.serviceBus.connectionStringSecretName }}
                   key: {{ .Values.serviceBus.connectionStringSecretKey }}
-            - name: ConnectionStrings__PostgresConnection
+            - name: ConnectionStrings__FabricDb
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: Data__PostgresConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
             - name: TELEMETRY_DB_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: sql-connection-string
           resources:
             {{- toYaml .Values.workers.resources | nindent 12 }}
 {{- end }}

@@ -135,8 +135,8 @@ public class InternalFabricController : ControllerBase
             request.AgentId,
             correlationId);
 
-        if (request.Operation == "postgres.execute")
-            return await ExecutePostgres(request, correlationId, executionId);
+        if (request.Operation == "sql.execute")
+            return await ExecuteSql(request, correlationId, executionId);
 
         if (request.Operation == "sqlserver.execute")
             return await ExecuteSqlServer(request, correlationId, executionId);
@@ -158,12 +158,12 @@ public class InternalFabricController : ControllerBase
     }
 
     /// <summary>
-    /// Real apply path for operation "postgres.execute" (used by mcp-fabric-proxy
-    /// fabric.postgresExecute). Runs the parameterized statement against the
-    /// managed Postgres data source in-process. Write-only: read statements are
+    /// Real apply path for operation "sql.execute" (used by mcp-fabric-proxy
+    /// fabric.sqlExecute). Runs the parameterized statement against the
+    /// managed Azure SQL data source in-process. Write-only: read statements are
     /// refused. Callers arrive here only after the proxy's PNR preflight passes.
     /// </summary>
-    private async Task<IActionResult> ExecutePostgres(FabricExecuteRequest request, string correlationId, string executionId)
+    private async Task<IActionResult> ExecuteSql(FabricExecuteRequest request, string correlationId, string executionId)
     {
         if (request.Payload is null
             || !request.Payload.TryGetValue("sql", out var sqlEl)
@@ -176,7 +176,7 @@ public class InternalFabricController : ControllerBase
         var sql = sqlEl.GetString()!.Trim();
         var head = sql.Split(new[] { ' ', '\t', '\n', '\r', '(' }, StringSplitOptions.RemoveEmptyEntries)[0].ToUpperInvariant();
         if (head is "SELECT" or "WITH" or "SHOW" or "EXPLAIN" or "TABLE" or "VALUES" or "COPY")
-            return BadRequest(new { success = false, error = "read_statement_blocked", note = "postgres.execute is write-only", correlationId });
+            return BadRequest(new { success = false, error = "read_statement_blocked", note = "sql.execute is write-only", correlationId });
 
         var parameters = new List<object?>();
         if (request.Payload.TryGetValue("parameters", out var paramsEl) && paramsEl.ValueKind == System.Text.Json.JsonValueKind.Array)
@@ -201,7 +201,7 @@ public class InternalFabricController : ControllerBase
             var rowsAffected = await cmd.ExecuteNonQueryAsync();
 
             _logger.LogInformation(
-                "[InternalFabric] postgres.execute applied agent={AgentId} correlation={CorrelationId} exec={ExecutionId} rowsAffected={RowsAffected} sqlSha256={SqlSha256}",
+                "[InternalFabric] sql.execute applied agent={AgentId} correlation={CorrelationId} exec={ExecutionId} rowsAffected={RowsAffected} sqlSha256={SqlSha256}",
                 request.AgentId, correlationId, executionId, rowsAffected,
                 Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(sql)))[..16]);
 
@@ -218,23 +218,23 @@ public class InternalFabricController : ControllerBase
                 correlationId,
                 rowsAffected,
                 routedVia = "fabric-gateway",
-                note = "Statement applied synchronously to the managed Postgres estate.",
+                note = "Statement applied synchronously to the Azure SQL estate.",
                 timestamp = DateTime.UtcNow.ToString("O")
             });
         }
         catch (Exception ex)
         {
             _logger.LogError(ex,
-                "[InternalFabric] postgres.execute FAILED agent={AgentId} correlation={CorrelationId} exec={ExecutionId}",
+                "[InternalFabric] sql.execute FAILED agent={AgentId} correlation={CorrelationId} exec={ExecutionId}",
                 request.AgentId, correlationId, executionId);
-            return StatusCode(500, new { success = false, applied = false, error = "postgres_execute_failed", detail = ex.Message, correlationId, executionId });
+            return StatusCode(500, new { success = false, applied = false, error = "sql_execute_failed", detail = ex.Message, correlationId, executionId });
         }
     }
 
     /// <summary>
     /// Real apply path for operation "sqlserver.execute" — the OmegaFinal target
     /// store (Azure SQL / KoreNetLedgerDb). Write-only, parameterized, same
-    /// fail-closed posture as postgres.execute. Auth is workload identity via
+    /// fail-closed posture as sql.execute. Auth is workload identity via
     /// Authentication=Active Directory Default on ConnectionStrings:OmegaFinalSql.
     /// </summary>
     private async Task<IActionResult> ExecuteSqlServer(FabricExecuteRequest request, string correlationId, string executionId)
@@ -305,7 +305,7 @@ public class InternalFabricController : ControllerBase
     /// <summary>
     /// Governed read path over the OmegaFinal store (omegafinal.* in
     /// KoreNetLedgerDb). Named queries only — arbitrary SELECT is refused.
-    /// First stage of the Postgres→OmegaFinal read cutover.
+    /// First stage of the SQL→OmegaFinal read cutover.
     /// </summary>
     [HttpPost("omegafinal/read")]
     public async Task<IActionResult> OmegaFinalRead([FromBody] OmegaFinalReadRequest? request)
@@ -406,7 +406,7 @@ public class InternalFabricController : ControllerBase
 
     /// <summary>
     /// Re-emits a live vault row through the governed dual-write path: touches
-    /// the source row in Postgres (audit-stamped, no balance/currency change),
+    /// the source row in Azure SQL (audit-stamped, no balance/currency change),
     /// which fires the OmegaFinal mirror interceptor so omegafinal.vault_pair
     /// converges on the source — including a resolved bankLegRef from the
     /// vault's active BankAccountPairing. The mirror write is produced by the
@@ -453,8 +453,8 @@ public class InternalFabricController : ControllerBase
 
     /// <summary>
     /// Shadow-read for vault_pair: fetches the migrated row from omegafinal.*
-    /// AND re-reads the live Postgres source row, comparing mapped fields.
-    /// Drift signal for the Postgres→OmegaFinal cutover. Read-only.
+    /// AND re-reads the live SQL source row, comparing mapped fields.
+    /// Drift signal for the SQL→OmegaFinal cutover. Read-only.
     /// </summary>
     private async Task<IActionResult> VaultPairShadow(OmegaFinalReadRequest request, string correlationId)
     {
@@ -496,10 +496,9 @@ public class InternalFabricController : ControllerBase
             return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, verdict = "UNKNOWN_SOURCE_TABLE", sourceTable, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
         var (_, srcSchema, srcTable, keyCols, isCrm) = srcMap;
 
-        // 2. live source row (configured provider — Postgres estate or the
+        // 2. live source row (SQL estate or the
         //    consolidated Azure SQL store after cutover)
-        var crmCs = isCrm ? NormalizePgConnectionString(_configuration["KORENET_CRM_PG_CONNECTION_STRING"]) : null;
-        var isSql = KoreDb.IsSqlServer(KoreDb.Provider(_configuration));
+        var crmCs = isCrm ? _configuration["KORENET_CRM_SQL_CONNECTION_STRING"] : null;
         Dictionary<string, object?>? sourceRow = null;
         string? sourceError = null;
         try
@@ -512,9 +511,7 @@ public class InternalFabricController : ControllerBase
             {
                 var keyCol = kc.Trim('"');
                 await using var pc = pconn.CreateCommand();
-                pc.CommandText = isSql
-                    ? $"SELECT * FROM [{srcSchema}].[{srcTable}] WHERE CONVERT(nvarchar(450), [{keyCol}]) = @p0"
-                    : $"SELECT * FROM \"{srcSchema}\".\"{srcTable}\" WHERE CAST({kc} AS text) = @p0";
+                pc.CommandText = $"SELECT * FROM [{srcSchema}].[{srcTable}] WHERE CONVERT(nvarchar(450), [{keyCol}]) = @p0";
                 pc.AddParam("p0", vaultPairId);
                 try
                 {
@@ -527,7 +524,6 @@ public class InternalFabricController : ControllerBase
                     break;
                 }
                 catch (Microsoft.Data.SqlClient.SqlException ex) when (ex.Number == 207) { /* column variant absent — try next key col */ }
-                catch (Npgsql.PostgresException) { /* column variant absent — try next key col */ }
             }
         }
         catch (Exception ex) { sourceError = ex.Message; }
@@ -565,21 +561,6 @@ public class InternalFabricController : ControllerBase
 
         _logger.LogInformation("[InternalFabric] vault_shadow id={Id} verdict={Verdict} correlation={CorrelationId}", vaultPairId, verdict, correlationId);
         return Ok(new { success = true, query = "vault_shadow", vaultPairId, migrated, sourceTable, sourceRowPresent = sourceRow is not null, sourceError, comparisons, expectedStatusNow = expectedStatus, verdict, correlationId, timestamp = DateTime.UtcNow.ToString("O") });
-    }
-
-    /// <summary>Accepts postgres(ql):// URIs (env style) and returns key=value form for Npgsql.
-    /// Malformed values pass through unchanged so the caller's guarded Npgsql path reports the error.</summary>
-    private static string? NormalizePgConnectionString(string? cs)
-    {
-        if (string.IsNullOrWhiteSpace(cs)) return cs;
-        if (!cs.StartsWith("postgres", StringComparison.OrdinalIgnoreCase)) return cs;
-        Uri uri;
-        try { uri = new Uri(cs); }
-        catch (UriFormatException) { return cs; }
-        var userPass = uri.UserInfo.Split(':', 2);
-        var db = uri.AbsolutePath.TrimStart('/');
-        if (string.IsNullOrEmpty(db)) return cs;
-        return $"Host={uri.Host};Port={(uri.Port > 0 ? uri.Port : 5432)};Database={db};Username={Uri.UnescapeDataString(userPass[0])};Password={(userPass.Length > 1 ? Uri.UnescapeDataString(userPass[1]) : "")};Ssl Mode=Require;Trust Server Certificate=true";
     }
 
     private static object? JsonParameterToValue(System.Text.Json.JsonElement el) => el.ValueKind switch

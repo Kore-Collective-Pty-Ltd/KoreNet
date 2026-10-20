@@ -144,6 +144,10 @@ namespace KoreNet.API.Models
         public decimal Amount { get; set; }
         public string Currency { get; set; } = string.Empty;
         public string BeneficiaryAccount { get; set; } = string.Empty;
+        public string CreditBasis { get; set; } = "unknown";
+        public string EvidenceState { get; set; } = "unknown";
+        public bool AmountRecorded { get; set; }
+        public string ConfirmedAtSource { get; set; } = string.Empty;
     }
 
     /// <summary>
