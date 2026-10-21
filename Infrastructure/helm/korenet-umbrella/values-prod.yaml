@@ -377,6 +377,11 @@ kbtcnode:
 
 
 korechain-besu:
+  # Idle duplicate deleted 2026-10-21 (block-0 leftover; active chain is the
+  # korechain-mainnet StatefulSet). Keep disabled so the umbrella does not
+  # recreate it. Historical note: this was the legacy/empty besu limited to
+  # the korechain-besu-legacy host.
+  enabled: false
   keyVault:
     tenantId: "c44685be-fd01-4433-a3b6-c46d3e11b82c"
     clientId: ""
