@@ -657,3 +657,6 @@ alchemy-node:
   enabled: false
 ethereum-beacon:
   enabled: false
+
+whitepapers:
+  enabled: true
