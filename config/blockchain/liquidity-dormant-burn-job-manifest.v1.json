@@ -1,0 +1,90 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "liquidity-dormant-burn-v1",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/part-of": "korechain-monetary-redeploy"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 600,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "korechain-monetary-redeploy",
+          "job-name": "liquidity-dormant-burn-v1"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "estate-deployer",
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "burn",
+            "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "sh",
+              "-c",
+              "cat > /tmp/burn.js <<'EOS'\nconst fs = require(\"fs\");\nconst https = require(\"https\");\nconst { ethers } = require(\"ethers\");\n\nconst SA_TOKEN = \"/var/run/secrets/kubernetes.io/serviceaccount/token\";\nconst SA_CA = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\";\n\nfunction kubePatch(namespace, name, data) {\n  const token = fs.readFileSync(SA_TOKEN, \"utf8\").trim();\n  const ca = fs.readFileSync(SA_CA, \"utf8\");\n  const body = JSON.stringify(data);\n  return new Promise((resolve, reject) => {\n    const req = https.request({\n      host: process.env.KUBERNETES_SERVICE_HOST || \"kubernetes.default.svc\",\n      port: process.env.KUBERNETES_SERVICE_PORT || \"443\",\n      path: `/api/v1/namespaces/${namespace}/configmaps/${name}`,\n      method: \"PATCH\",\n      ca,\n      headers: {\n        Authorization: `Bearer ${token}`,\n        \"Content-Type\": \"application/merge-patch+json\",\n        \"Content-Length\": Buffer.byteLength(body),\n      },\n    }, (res) => {\n      let buf = \"\";\n      res.on(\"data\", (c) => (buf += c));\n      res.on(\"end\", () => resolve({ status: res.statusCode, body: buf }));\n    });\n    req.on(\"error\", reject);\n    req.write(body);\n    req.end();\n  });\n}\n\nconst ERC20_ABI = [\n  \"function balanceOf(address) view returns (uint256)\",\n  \"function totalSupply() view returns (uint256)\",\n  \"function burn(address,uint256,string)\",\n  \"function hasRole(bytes32,address) view returns (bool)\"\n];\n\nconst CONTROLLER_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"CONTROLLER_ROLE\"));\n\nasync function sendAndWait(contract, method, args, label) {\n  const tx = await contract[method](...args);\n  const rc = await tx.wait();\n  if (rc.status !== 1) throw new Error(`${label} reverted (tx ${tx.hash})`);\n  console.log(`[burn] ${label} tx=${tx.hash} block=${rc.blockNumber}`);\n  return tx.hash;\n}\n\nasync function main() {\n  const provider = new ethers.JsonRpcProvider(process.env.KORECHAIN_RPC_URL);\n  const net = await provider.getNetwork();\n  if (net.chainId !== 7777n) throw new Error(`expected chain 7777, got ${net.chainId}`);\n\n  const treasury = new ethers.Wallet(process.env.TREASURY_KEY, provider);\n  const TARGET = process.env.DORMANT_ADDRESS;\n  const AMOUNT = BigInt(process.env.BURN_AMOUNT_BASEUNITS);\n  const REASON = process.env.BURN_REASON;\n\n  const m1 = new ethers.Contract(process.env.M1_ADDRESS, ERC20_ABI, provider);\n  const ksov = new ethers.Contract(process.env.KSOV_ADDRESS, ERC20_ABI, provider);\n\n  if (!(await m1.hasRole(CONTROLLER_ROLE, treasury.address))) throw new Error(\"signer lacks M1 CONTROLLER_ROLE\");\n  if (!(await ksov.hasRole(CONTROLLER_ROLE, treasury.address))) throw new Error(\"signer lacks KSOVv2 CONTROLLER_ROLE\");\n\n  const kusdBal = await m1.balanceOf(TARGET);\n  const ksovBal = await ksov.balanceOf(TARGET);\n  console.log(`[burn] target=${TARGET} kusd=${kusdBal} ksov=${ksovBal} amount=${AMOUNT}`);\n\n  if (kusdBal === 0n && ksovBal === 0n) {\n    console.log(JSON.stringify({ status: \"ALREADY_BURNED\", target: TARGET }));\n    return;\n  }\n\n  const kusdBurn = kusdBal < AMOUNT ? kusdBal : AMOUNT;\n  const ksovBurn = ksovBal < AMOUNT ? ksovBal : AMOUNT;\n  const txs = {};\n  if (ksovBurn > 0n) {\n    txs.ksovBurn = await sendAndWait(new ethers.Contract(process.env.KSOV_ADDRESS, ERC20_ABI, treasury), \"burn\", [TARGET, ksovBurn, REASON], \"burn KSOVv2 dormant\");\n  }\n  if (kusdBurn > 0n) {\n    txs.m1Burn = await sendAndWait(new ethers.Contract(process.env.M1_ADDRESS, ERC20_ABI, treasury), \"burn\", [TARGET, kusdBurn, REASON], \"burn KUSDv2 dormant\");\n  }\n\n  const [kusdAfter, ksovAfter, ksovSupply, m1Supply] = await Promise.all([\n    m1.balanceOf(TARGET), ksov.balanceOf(TARGET), ksov.totalSupply(), m1.totalSupply(),\n  ]);\n  const evidence = {\n    operation: \"dormantProvisionBurn\",\n    reason: REASON,\n    target: TARGET,\n    signer: treasury.address,\n    kusdBurned: kusdBurn.toString(),\n    ksovBurned: ksovBurn.toString(),\n    kusdBalanceAfter: kusdAfter.toString(),\n    ksovBalanceAfter: ksovAfter.toString(),\n    ksovSupplyAfter: ksovSupply.toString(),\n    m1SupplyAfter: m1Supply.toString(),\n    txs,\n    chainId: String(net.chainId),\n    completedAt: new Date().toISOString(),\n  };\n  await kubePatch(\"korechain-mainnet\", \"estate-deploy-evidence\", { data: { dormantProvisionBurnEvidence: JSON.stringify(evidence) } });\n  console.log(JSON.stringify({ status: \"BURN_COMPLETE\", ...evidence }));\n}\n\nmain().catch((e) => { console.error(JSON.stringify({ status: \"BURN_FAILED\", error: String(e && e.message || e) })); process.exit(1); });\nEOS\ncd /app && NODE_PATH=/app/node_modules node /tmp/burn.js"
+            ],
+            "env": [
+              {
+                "name": "KORECHAIN_RPC_URL",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "rpcUrl"
+                  }
+                }
+              },
+              {
+                "name": "TREASURY_KEY",
+                "valueFrom": {
+                  "secretKeyRef": {
+                    "name": "m1-genesis-deployer",
+                    "key": "deployerKey"
+                  }
+                }
+              },
+              {
+                "name": "DORMANT_ADDRESS",
+                "value": "0xa5ab4c65b3ea6401b9176ea87c3abcd9e14e34e8"
+              },
+              {
+                "name": "M1_ADDRESS",
+                "value": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9"
+              },
+              {
+                "name": "KSOV_ADDRESS",
+                "value": "0x3f32d6a4142aeb910e7c2b915080d0ca5a3b4fa6"
+              },
+              {
+                "name": "BURN_AMOUNT_BASEUNITS",
+                "value": "50250000000000"
+              },
+              {
+                "name": "BURN_REASON",
+                "value": "LIQSEED-KC-RESEED-20261021-001-DORMANT-OFFSET"
+              }
+            ],
+            "resources": {
+              "requests": {
+                "cpu": "100m",
+                "memory": "256Mi"
+              },
+              "limits": {
+                "cpu": "500m",
+                "memory": "512Mi"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
