@@ -3778,3 +3778,6 @@ korenet-api:
       - fidelity.bank.korenet.cloud
 native-chain-node:
   enabled: false
+
+whitepapers:
+  enabled: true
