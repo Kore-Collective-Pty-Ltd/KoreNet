@@ -96,7 +96,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: database-connection-string
   - name: KORE_LICK_HMAC_KEY
     valueFrom:
       secretKeyRef:
