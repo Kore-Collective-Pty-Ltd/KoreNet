@@ -1524,3 +1524,7 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/native-chain-node
   condition: native-chain-node.enabled
+- name: whitepapers
+  version: 7.7.7
+  repository: file://./charts/whitepapers
+  condition: whitepapers.enabled

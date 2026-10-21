@@ -295,3 +295,6 @@ korechain-besu:
   # Idle duplicate deleted 2026-10-21; active chain is korechain-mainnet.
   enabled: false
   nodeSelector: {}
+
+whitepapers:
+  enabled: true
