@@ -82,10 +82,18 @@ const CHAIN = {
         ],
         monetary: "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
         lockMintBridge: "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4",
+        uniV3Pools: [
+            // RB-DEX-LIQUIDITY-USDT-V3-001 (executed 2026-10-20): 50M KUSDv2
+            // single-sided offer, ticks 0..480, position NFT 1387303 (multisig).
+            { key: "uniV3-KUSDv2-USDT-500", address: "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9",
+              token0: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+              token1: "0xdAC17F958D2ee523a2206206994597C13D831ec7" }
+        ],
         holders: {
             koreTimelock: "0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f",
             lockMintBridge: "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4",
             kusdv2_ksovv2_pair: "0xF655502509fEC2D7D15bf7a361F990A037850a28",
+            univ3_kusdv2_usdt_pool: "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9",
             cosignMultisig: "0xaF3e508335c7853BA433fA2543fA22db8cFbcec5",
             m1Admin: "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
             m1_economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70",
@@ -148,6 +156,31 @@ async function main() {
             reserve0: ethers.formatUnits(await pc.reserve0(), await dec(t0)),
             token1: t1, token1Symbol: await sym(t1),
             reserve1: ethers.formatUnits(await pc.reserve1(), await dec(t1))
+        };
+    }
+
+    // ── Uniswap V3 pools (public venues) ──────────────────────────────
+    out.uniV3Pools = {};
+    const UV3 = [
+        "function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)",
+        "function liquidity() view returns (uint128)"
+    ];
+    for (const vp of C.uniV3Pools || []) {
+        const code3 = await ethers.provider.getCode(vp.address);
+        if (code3 === "0x") { out.uniV3Pools[vp.key] = { address: vp.address, deployed: false }; continue; }
+        const vc = new ethers.Contract(vp.address, UV3, ethers.provider);
+        const s0 = await vc.slot0();
+        const balOf = async (a) => {
+            const t = new ethers.Contract(a, ERC20, ethers.provider);
+            return ethers.formatUnits(await t.balanceOf(vp.address), Number(await t.decimals()));
+        };
+        out.uniV3Pools[vp.key] = {
+            address: vp.address, deployed: true,
+            token0: vp.token0, token1: vp.token1,
+            balance0: await balOf(vp.token0), balance1: await balOf(vp.token1),
+            tick: Number(s0[1]), sqrtPriceX96: s0[0].toString(),
+            activeLiquidity: (await vc.liquidity()).toString(),
+            note: "balance0 is the standing offer; activeLiquidity=0 means offer is out-of-range above spot"
         };
     }
 
