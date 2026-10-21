@@ -24,6 +24,7 @@ const ERC20_ABI = [
   "function balanceOf(address) view returns (uint256)",
 ];
 const FACTORY_ABI = ["function getPool(address,address,uint24) view returns (address)"];
+const POOL_SLOT0_ABI = ["function slot0() view returns (uint160,int24,uint16,uint16,uint16,uint8,bool)"];
 const MULTISIG_ABI = [
   "function getOwners() view returns (address[])",
   "function required() view returns (uint256)",
@@ -107,34 +108,53 @@ async function main() {
     const srcBal = await src.balanceOf(MS_ADDR);
     const amt0 = ethers.parseUnits(String(pool.amount0), pool.token0.decimals);
     const amt1 = ethers.parseUnits(String(pool.amount1), pool.token1.decimals);
-    rec.sourceBalance = ethers.formatUnits(srcBal, pool.token0.decimals);
+    rec.sourceBalance = { [pool.token0.symbol]: ethers.formatUnits(srcBal, pool.token0.decimals) };
     if (srcBal < amt0) { rec.error = `insufficient ${pool.token0.symbol} at multisig`; out.pools.push(rec); continue; }
+    if (amt1 > 0n) {
+      const src1 = new ethers.Contract(t1, ERC20_ABI, ep);
+      const src1Bal = await src1.balanceOf(MS_ADDR);
+      rec.sourceBalance[pool.token1.symbol] = ethers.formatUnits(src1Bal, pool.token1.decimals);
+      if (src1Bal < amt1) { rec.error = `insufficient ${pool.token1.symbol} at multisig`; out.pools.push(rec); continue; }
+    }
 
-    const tickInit = priceToTick(pool.initPrice);
+    // sidedness validated against the live pool tick when the pool exists,
+    // else against initPrice (which will become the opening tick)
+    let refTick;
+    if (existing !== ethers.ZeroAddress) {
+      const pc = new ethers.Contract(existing, POOL_SLOT0_ABI, ep);
+      refTick = Number((await pc.slot0())[1]);
+      rec.currentTick = refTick;
+    } else {
+      refTick = priceToTick(pool.initPrice);
+    }
     let tickLower = roundTick(priceToTick(pool.offerBand[0]), spacing);
     let tickUpper = roundTick(priceToTick(pool.offerBand[1]), spacing);
-    // enforce single-sided token0 when amount1 == 0 (band fully above init)
     if (tickUpper <= tickLower)
       throw new Error(`${pool.id}: offer band collapses under tick spacing ${spacing} (lower=${tickLower} upper=${tickUpper})`);
-    if (amt1 === 0n && tickInit >= tickLower)
-      throw new Error(`${pool.id}: initPrice ${pool.initPrice} not below band for single-sided token0`);
+    const side = amt0 === 0n ? "token1-only (bid)" : amt1 === 0n ? "token0-only (sell offer)" : "two-sided";
+    if (side === "token0-only (sell offer)" && refTick >= tickLower)
+      throw new Error(`${pool.id}: band must be entirely above refTick ${refTick} for token0-only`);
+    if (side === "token1-only (bid)" && refTick <= tickUpper)
+      throw new Error(`${pool.id}: band must be entirely below refTick ${refTick} for token1-only`);
     rec.geometry = {
       initPrice: pool.initPrice, band: pool.offerBand,
-      tickLower, tickUpper, tickInit,
+      tickLower, tickUpper, refTick,
       sqrtPriceX96: sqrtPriceX96(pool.initPrice).toString(),
-      side: amt1 === 0n ? "token0-only (sell offer)" : "two-sided",
+      side,
     };
 
+    // approve only the legs being deposited
+    const msTxs = [];
+    if (amt0 > 0n) msTxs.push({ to: t0, data: erc20.encodeFunctionData("approve", [venue.positionManager, amt0]), desc: `${pool.token0.symbol}.approve(NPM, ${pool.amount0})` });
+    if (amt1 > 0n) msTxs.push({ to: t1, data: erc20.encodeFunctionData("approve", [venue.positionManager, amt1]), desc: `${pool.token1.symbol}.approve(NPM, ${pool.amount1})` });
     const mintData = NPM_IFACE.encodeFunctionData("mint", [{
       token0: t0, token1: t1, fee: pool.fee, tickLower, tickUpper,
       amount0Desired: amt0, amount1Desired: amt1,
       amount0Min: 0n, amount1Min: 0n,
       recipient: MS_ADDR, deadline,
     }]);
-    rec.multisigTxs = [
-      { to: t0, data: erc20.encodeFunctionData("approve", [venue.positionManager, amt0]), desc: `${pool.token0.symbol}.approve(NPM, ${pool.amount0})` },
-      { to: venue.positionManager, data: mintData, desc: `NPM.mint -> multisig` },
-    ];
+    msTxs.push({ to: venue.positionManager, data: mintData, desc: `NPM.mint -> multisig` });
+    rec.multisigTxs = msTxs;
 
     if (DRY) { rec.would = "createPool(if missing) + 2 multisig txs"; out.pools.push(rec); continue; }
 

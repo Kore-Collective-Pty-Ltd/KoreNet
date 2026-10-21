@@ -51,6 +51,29 @@ pools:
       evidence: evidence/ethereum-estate/univ3-usdt-m1-offer-sealed-20261020.json
       evidenceSha256: 138db6dbfcb873506ba977a52d23019c23c660184c61656713957201227d16a0
 
+  # ── USDT bid side: ENABLED only after real USDT lands at the multisig ──
+  # Path: fiat -> exchange/Tether mint -> withdraw USDT to 0xaf3e5083...cec5
+  # -> this entry seeds USDT-only bid liquidity BELOW spot, so the pool
+  # shows two-sided depth (USDT bids ~0.95-0.99 under the KUSDv2 ask).
+  - id: kusdv2-usdt-bid-v3-500
+    venue: univ3_ethereum
+    status: DISABLED
+    enabled: false
+    token0: { symbol: KUSDv2, address: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1", decimals: 6 }
+    token1: { symbol: USDT,   address: "0xdAC17F958D2ee523a2206206994597C13D831ec7", decimals: 6 }
+    fee: 500
+    pool: "0x4219457EF303F8d8ed3072E5BDDd7263FF5379B9"   # existing pool - no init
+    initPrice: 0.995              # ignored (pool exists); band checked vs live tick
+    offerBand: [0.95, 0.99]       # USDT bid BELOW spot (~ticks -520..-100)
+    amount0: 0                    # no KUSDv2 leg - this is the dollar bid
+    amount1: 0                    # REQUIRED: real USDT amount once purchased
+    source: ethereumMultisig
+    note: >-
+      Arm only after the multisig USDT balance is non-zero and verified as
+      real counterparty/exchange-purchased tokens. This is the leg that
+      makes the pool a two-sided market and the KUSDv2 price
+      dollar-supported.
+
   # ── template entries: DISABLED until owner sets amount + band + confirms ──
   - id: kusdv2-usdc-v3-500
     venue: univ3_ethereum
