@@ -309,7 +309,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: ConnectionStrings__LedgerFinalityDb
   - name: ConnectionStrings__FabricDb
     valueFrom:
       secretKeyRef:
