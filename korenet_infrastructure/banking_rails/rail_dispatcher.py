@@ -997,7 +997,19 @@ class RailDispatcher:
                     state["last_emit"] = now
                     failure["suppressedCount"] = state["suppressed"]
                     state["suppressed"] = 0
-                    _default_publish("korenet-infrastructure-errors", failure)
+                    try:
+                        _default_publish("korenet-infrastructure-errors", failure)
+                    except Exception as pub_exc:  # noqa: BLE001
+                        # Error routing must not kill the pull it observes:
+                        # the failure is already recorded via logger.error
+                        # and errors[bic]; a Service Bus outage is reported,
+                        # not fatal.
+                        logger.error(
+                            "error-routing publish failed topic=%s bic=%s: %s",
+                            "korenet-infrastructure-errors",
+                            bic,
+                            pub_exc,
+                        )
                 else:
                     state["suppressed"] += 1
         results = self.ingest_all_ledgers(
