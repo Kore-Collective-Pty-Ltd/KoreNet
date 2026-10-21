@@ -16,6 +16,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 
@@ -69,6 +70,12 @@ def _hydrate_secret_files(directory: str | None = None) -> list[str]:
             if value and value not in sentinels:
                 os.environ[env_name] = value
                 hydrated.append(env_name)
+                # Un-aliased mounts hydrate hyphenated names (e.g.
+                # "korenet-sql-connection-string") that canonical env lookups
+                # never match — also export the normalised form.
+                canonical = re.sub(r"[^A-Za-z0-9]+", "_", env_name).upper()
+                if canonical != env_name and canonical not in os.environ:
+                    os.environ[canonical] = value
     except OSError:
         return hydrated
     return hydrated
