@@ -80,7 +80,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: LEDGER_DB_CONNECTION_STRING
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
