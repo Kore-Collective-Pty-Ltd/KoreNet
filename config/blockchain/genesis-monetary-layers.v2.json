@@ -69,10 +69,10 @@
     "tranches": [
      {
       "role": "LOCKED_SOVEREIGN_RESERVE",
-      "beneficiary": "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8",
+      "beneficiary": "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad",
       "amountBaseUnits": "2000000000000000000000",
       "mintTx": "0x505017ead3269bb1337b3fa960c8434aad93b1db8be4e93c94fbe75da9952d88",
-      "note": "KoreTimelock-controlled beneficiary; spendable only via propose/execute."
+      "note": "KoreTimelock-controlled beneficiary; spendable only via propose/execute. Relocated 2026-10-21 from stale EOA 0x1169C36203d27FF1E58213974A5b9B3924CfD2f8 (old-chain timelock address, no code on rebuilt chain) to deployed KoreTimelock via GENESIS-TIMELOCK-REPOINT-20261021-001 (mint 0x2875dccf..., burn 0x255f7b35...)."
      },
      {
       "role": "KORE_COLLECTIVE_FLOAT_OPS",
