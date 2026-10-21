@@ -131,7 +131,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: postgres-connection-string
+                  key: ConnectionStrings__LedgerFinalityDb
           {{- end }}
           volumeMounts:
             - name: krpt-config
