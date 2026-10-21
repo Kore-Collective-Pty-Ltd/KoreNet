@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-10-21T21:15:51Z",
+  "chainId": 1,
+  "verifier": "sourcify.dev",
+  "results": {
+    "KoreStableV2": {
+      "address": "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
+      "verificationId": "8175d93f-f7c7-410c-b741-2543c1948216",
+      "status": "verified",
+      "match": "match",
+      "runtimeMatch": null,
+      "creationMatch": null,
+      "error": {
+        "customCode": "already_verified",
+        "message": "The contract is already verified and the job didn't yield a better match.",
+        "errorId": "15f558e2-f881-462c-9aa7-1365119b4f56"
+      },
+      "verifiedAt": "2026-10-21T20:58:13Z"
+    },
+    "KoreSovereignV2": {
+      "address": "0x5b61f82e9d8495dd33957D449746780348e3F50b",
+      "verificationId": "7e0276db-5c51-4507-99ab-c08f92287e88",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "MonetaryLayerV2": {
+      "address": "0xb28c23931275AbA9C791Ee6Eaa7A0dEF168C01D3",
+      "verificationId": "6ff822d7-1b02-4dbc-a1ba-c5dd836fcffe",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "error": null
+    },
+    "KoreTimelock": {
+      "address": "0x618beba1bC37Aa5e05e2bc04Ba10f8FfaAaBE17f",
+      "verificationId": "c899a85b-646e-4a79-9462-a15d5683992d",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "DissolutionClaimRegistry": {
+      "address": "0xB9815510cC074e69501083a64A8231df3253A206",
+      "verificationId": "b6fa79f7-1f84-45b9-a69d-13ae61dc0f6e",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "ReserveAttestationRegistry": {
+      "address": "0x7E6382B65e6C799d9302881aE7643e52F2B89DCA",
+      "verificationId": "e1c347f7-d5b3-47da-9004-945ac6244254",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KorePaymentMirror": {
+      "address": "0x70a1a9E065dD1389004b2F9591106C6E60364F92",
+      "verificationId": "615fb755-8944-4d72-ba53-b0028650d31b",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "KoreStableLegacy": {
+      "address": "0x698Ea730E3a92ec56ED9C0c6526843333509d85C",
+      "verificationId": "89ee986c-05b7-48c6-9a44-43915fe6a0da",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "AFRIToken": {
+      "address": "0xbee80e3A3c714f0376DE4f877e4Aca39e0b91852",
+      "verificationId": "6484fe56-fdb0-4a02-9f12-e89bf7527809",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "AFRAToken": {
+      "address": "0x14c58cAB9680A4B735a5132c132cF00467Ec7A6f",
+      "verificationId": "5d88377f-ed29-41f4-9abb-0a217aa64e04",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "FUXToken": {
+      "address": "0x1dA5c0eb6124C9e54f08e26Cbd05663cCC1eA8aA",
+      "verificationId": "a79c9635-e3dd-42fd-b23f-76ad2fcd3a21",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "HELPToken": {
+      "address": "0x1184De2FC325813e2DeeE1Cf0FEb5B403Ea467aa",
+      "verificationId": "b6c2e626-ff5c-4e22-a63e-6123077ff6ed",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreCoin": {
+      "address": "0x3E927302025F2E1E1c639c469dE823275dCeCFc3",
+      "verificationId": "7209bfa2-1d26-4049-af3b-ecd65c999359",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "KoreSilver": {
+      "address": "0xcafb558B1C59fDDF3875A5713F5e7F1014237027",
+      "verificationId": "3800729f-0323-4a79-a81e-c83ff3ca84b0",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreSovereignCoin": {
+      "address": "0x5Eba237881033d4a985B3c577e94e0b6D1a76BBe",
+      "verificationId": "720ee0b7-27fa-45eb-892b-bbcc09ea150a",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreVault": {
+      "address": "0x29bb8e8D90be31Cf23357472c56d0B209F0F9A9f",
+      "verificationId": "e5bd089b-c378-4e5c-808f-bbfa77ef0ac4",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreNow": {
+      "address": "0x4Efb297aFF59348562e443f5f425120706fb09C6",
+      "verificationId": "60df6d34-0702-40ef-9220-d396a10d9b37",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "MasterWallet": {
+      "address": "0xE428530DeE9925f697a2BF59A24cAB882AbA709e",
+      "status": "already_verified",
+      "match": "exact_match",
+      "verifiedAt": "2026-10-10T18:20:48Z",
+      "note": "409 on resubmission; confirmed exact_match pre-existing since 2026-10-10"
+    },
+    "SplitForwarder": {
+      "address": "0xFbdeD2b386461eCC2e80895176fed7Ce8764573d",
+      "verificationId": "bfa224d3-b6e9-4d41-9373-97912d036212",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "CentralBankEscrowSystem": {
+      "address": "0xF436285F050eF26edDb4775172078cE4fFa25d21",
+      "verificationId": "2265c406-38bc-4ccc-9894-916baac31311",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "WrappedKoreBTC": {
+      "address": "0xF94A6edD74E36B9570394a302c8Fa085F79D3C5b",
+      "verificationId": "37bbf578-68ed-4931-9730-89ac81670a9a",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "WrappedAsset": {
+      "address": "0x34f55e6Ab5cad63A6Bc54c7fc9009bfAB70e4810",
+      "verificationId": "8cca9f65-5fe8-4cc8-ab29-b5cbf2dea306",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "error": null
+    },
+    "EscrowVault": {
+      "address": "0x215B6fb3AbaA85Eb210Eb3990a326d939679Db4f",
+      "verificationId": "2e1a90ae-1b42-4f13-b5ee-e62f7557ca81",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "LockMintBridge": {
+      "address": "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4",
+      "verificationId": "cc59a75e-e5f5-4955-b789-35f08e6ff738",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": null,
+      "error": null
+    },
+    "PrivateKoreLiquidityFactory": {
+      "address": "0xD068a557776D1fD60E4b0aA15dE84776108515C3",
+      "verificationId": "b9ae459d-84df-4940-a3b6-6f2779176fb8",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreBond": {
+      "address": "0x3311047c0c3FF9e5649a0fcd1d7D81500e0C76A7",
+      "verificationId": "b5691af2-25cd-45d0-91a0-52ded3a597fb",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreCard": {
+      "address": "0x3c683a3516b0c863580ca1C8470ae915EF581C27",
+      "verificationId": "a9b93519-b1e7-436e-8f0f-c0fd16fc82b9",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreUBI": {
+      "address": "0x649a0BD1E6d5210e6AA0D6D376F8c237FafFD678",
+      "verificationId": "620c1a8f-b0a4-43e8-ac02-991f98a0a336",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreNetProofOfFundsRegistry": {
+      "address": "0xdE69AE891dee2D9c15025f6e34bF55B4D01db70A",
+      "verificationId": "67115a9a-4fee-4887-89c2-6cb460ea7967",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "RegulatoryRegistrationSystem": {
+      "address": "0x0f08a079Ff7ba387c8609D5383Fc55c3C9e24C6d",
+      "verificationId": "88da3abb-6684-4c7e-812f-b7f66e1e501d",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "LedgerSynchronizationSystem": {
+      "address": "0xafA62f1eB11F3287F696E94622AE5c42DF6c9e96",
+      "verificationId": "0406be9e-f0da-4ea9-919c-eb880aa1cec5",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreDAO": {
+      "address": "0xA8C11672097653194EE390E192d9B76A1906abd4",
+      "verificationId": "6a93d2fc-5343-435d-ab9e-7a2ed44de219",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "BillOfLadingEntry": {
+      "address": "0xdeb7499cFB7A243987CF09D72a973f85A7aA5e23",
+      "verificationId": "ea6539c7-c60d-44f6-b4c4-53528121b1e9",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "GoldBackedTokenEntry": {
+      "address": "0xAC3702FeF47EE83653610E001ed88E84687829fd",
+      "verificationId": "04213f50-4b55-4e67-9a5c-061590f9c2e7",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreChainNotaryEntry": {
+      "address": "0xDa819Fc91bE794D55B449B5865572A8BE1458254",
+      "verificationId": "8c741e66-0191-45fb-9f53-1f04bda70080",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "KoreEscrowEntry": {
+      "address": "0xB13468c2872C837B78ea91F2D7a587F619FC51ac",
+      "verificationId": "13fbd2af-ecab-44fb-bd26-6fae75a47c78",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "OmniversalEscrowEntry": {
+      "address": "0x3156c3F9fc0C670a881a05B6a2a139216029f67C",
+      "verificationId": "de9f51c1-38bd-44f2-9581-3afa885c7caa",
+      "status": "done",
+      "match": "exact_match",
+      "runtimeMatch": "exact_match",
+      "creationMatch": "exact_match",
+      "error": null
+    },
+    "PaymentMirrorToken": {
+      "address": "0x9C30d133710259dFD9f174f1b3Dcc4A1aA2D9ABA",
+      "verificationId": "6167df95-7d96-425a-bd69-587a3fa13aa6",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreBTCBridge": {
+      "address": "0x788F61B9062d0E0A7ab5CcEb1542451A6E7dbe3D",
+      "verificationId": "b1bc4da6-e002-42cc-9588-10acb993df80",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "KoreNetIntegrated": {
+      "address": "0xDb2285EED5A7ddb9B0fa80B22CeeE597eA6F1488",
+      "verificationId": "1f85ce75-2308-4aac-8fa8-873fef415418",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "ABSANostroConnector": {
+      "address": "0x8Ed785ad6df54673888f6073023F7Bc6Fb86B595",
+      "verificationId": "9b67537f-f9ca-4887-b468-231f8f9ce0c0",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    },
+    "PrivateKoreLiquidityPair": {
+      "address": "0xF655502509fEC2D7D15bf7a361F990A037850a28",
+      "verificationId": "4d4e9bc7-bc3f-4b60-aa69-aca5838545bd",
+      "status": "done",
+      "match": "match",
+      "runtimeMatch": "match",
+      "creationMatch": "match",
+      "error": null
+    }
+  },
+  "summary": {
+    "total": 42,
+    "verified": 42,
+    "exact_match": 12,
+    "match": 30,
+    "newly_verified": 41
+  }
+}
