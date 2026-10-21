@@ -3,7 +3,7 @@
 
 RB-ETHEREUM-STACK-VERIFY-001 — verifies the Ethereum surfaces in-cluster:
 
-  1. korechain-besu (KoreNet EVM core, chain 7777) via JSON-RPC:
+  1. korechain-rpc (KoreNet EVM core mainnet, chain 7777) via JSON-RPC:
      eth_chainId / net_version / eth_blockNumber / eth_syncing.
   2. ethereum-node (real Geth execution client, public mainnet):
      same JSON-RPC calls + net_peerCount + engine-api port reachability.
@@ -34,7 +34,8 @@ RUNBOOK_ID = "RB-ETHEREUM-STACK-VERIFY-001"
 DISABLE_ENV = "RUNBOOK_DISABLE_ETHEREUM_STACK_VERIFY"
 
 CORE_RPC = os.environ.get(
-    "KORECHAIN_BESU_RPC", "http://korechain-besu.korenet.svc.cluster.local:8545"
+    "KORECHAIN_BESU_RPC",
+    "http://korechain-rpc.korechain-mainnet.svc.cluster.local:8545",
 )
 GETH_RPC = os.environ.get(
     "ETHEREUM_NODE_RPC", "http://ethereum-node.default.svc.cluster.local:8545"
@@ -197,7 +198,7 @@ def main() -> None:
     errors = []
 
     for name, fn in (
-        ("korechainBesuCore", lambda: _check_rpc_surface("korechain-besu", CORE_RPC, 7777)),
+        ("korechainBesuCore", lambda: _check_rpc_surface("korechain-rpc", CORE_RPC, 7777)),
         ("ethereumGethExecution", lambda: _check_rpc_surface("ethereum-geth", GETH_RPC, 1)),
         ("ethereumBeaconConsensus", lambda: _check_beacon(BEACON_HTTP)),
         ("alchemyNodeGateway", lambda: _check_alchemy(ALCHEMY_GW, require_alchemy)),
