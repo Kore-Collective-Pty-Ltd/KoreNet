@@ -40,7 +40,7 @@ RESERVE_ID = str(uuid.uuid5(uuid.NAMESPACE_URL,
 
 HOLDERS = [
     ("ONCHAIN-KUSDV2-TIMELOCK", "koreTimelock — locked sovereign reserve",
-     "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8", 2_000_000_000_000_000,
+     "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad", 2_000_000_000_000_000,
      "M1-VAULT-HELD"),
     ("ONCHAIN-KUSDV2-BANKVAULT", "bankVaultSeeding — bank vault seeding",
      "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De", 2_000_000_000_000_000,
