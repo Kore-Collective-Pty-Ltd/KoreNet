@@ -292,4 +292,6 @@ replication:
 # the subchart default (agentpool: addpool2) leaves besu unschedulable here.
 korechain-besu:
 
+  # Idle duplicate deleted 2026-10-21; active chain is korechain-mainnet.
+  enabled: false
   nodeSelector: {}
