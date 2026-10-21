@@ -17,7 +17,6 @@ ALLOWED_PREFIXES = (
     "deployments/sovereign_evidence/",
     "artifacts/",
     "docs/retired/",
-    "retired/",
     "Scripts/retired/",
     ".tmp-work/", ".acr/", ".acr-uetr-ctx/", ".tmp-ctx/", ".tmp-m365-crm-ctx/",
     ".tmp-sa-rail/", ".tmp-uo-build/", ".cutover-tmp/", ".stubs/",
@@ -25,11 +24,7 @@ ALLOWED_PREFIXES = (
     "KoreNet.Common/Persistence/KoreDb.cs",
     "src/KoreNet.Ksscp/Persistence/RegistryFactories.cs",
     "db/azure-sql/",                       # migration DDL evidence comments
-    "Scripts/guards/",                     # this file + the baseline itself
-    "_publish/",                           # build/publish output
-    "config/certification/evidence/",      # certification evidence + SBOMs
-    "deliverables/",                       # generated deliverable packs
-    "Receipts/",                           # signed receipts/evidence
+    "Scripts/guards/check_no_postgres.py", # this file's own patterns
 )
 
 # Files/dirs that legitimately reference the sanctioned Blockscout PG.
