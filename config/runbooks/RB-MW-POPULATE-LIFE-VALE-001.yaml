@@ -40,7 +40,7 @@ topology:
     sourceHolders:
       economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70"      # 500T - permitted source
       bankVaultSeeding: "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De"    # 2Q - bank-vault only
-      koreTimelock: "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8"       # NEVER
+      koreTimelock: "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"       # NEVER
       africaAllocation: "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad"    # CSRB doc required
   execution:
     lane: VALE / ExchangeLiquidity
