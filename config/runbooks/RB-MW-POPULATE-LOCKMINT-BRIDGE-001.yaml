@@ -42,7 +42,7 @@ topology:
       economyFloat: "0x72Daff4107De07A01f5F84a6C72d91E9ed3e8E70"      # 500T available
       bankVaultSeeding: "0xF4437142Ef3af8678aaba6CA884b15C114eaB4De" # 2Q - bank-vault only
       africaAllocation: "0xa2208eE95201BEFBf7Ff1Cb36162Def1bA07CBad" # 500T - CSRB governed only
-      koreTimelock: "0x1169C36203d27FF1E58213974A5b9B3924CfD2f8"    # 2Q - GOVERNANCE LOCKED, never source
+      koreTimelock: "0x82a290da4a0bbd886230cb5989cef68ec0a4c5ad"    # 2Q - GOVERNANCE LOCKED, never source
   destinationChain:
     chainId: 1
     kusdv2: "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"   # native token - NOT the mint target of this path
