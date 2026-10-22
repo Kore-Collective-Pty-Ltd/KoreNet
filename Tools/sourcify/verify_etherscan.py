@@ -28,13 +28,21 @@ def api_get(params):
     url = API + '?' + urllib.parse.urlencode(params)
     return json.loads(urllib.request.urlopen(url, timeout=60).read())
 
+def verified_source(addr):
+    for _ in range(4):
+        st = api_get({'chainid': '1', 'module': 'contract', 'action': 'getsourcecode', 'address': addr})
+        if isinstance(st.get('result'), list):
+            return st['result']
+        time.sleep(2)  # rate limit / transient
+    return st.get('result') if isinstance(st.get('result'), list) else []
+
 results = {}
 for label, cname, spath, addr, tx in CONTRACTS:
     try:
         # already verified on etherscan?
-        st = api_get({'chainid': '1', 'module': 'contract', 'action': 'getsourcecode', 'address': addr})
-        if st.get('result') and st['result'][0].get('SourceCode'):
-            results[label] = {'status': 'already_verified', 'name': st['result'][0].get('ContractName')}
+        src = verified_source(addr)
+        if src and src[0].get('SourceCode'):
+            results[label] = {'status': 'already_verified', 'name': src[0].get('ContractName')}
             print(label, 'ALREADY VERIFIED', flush=True)
             continue
 
@@ -51,6 +59,7 @@ for label, cname, spath, addr, tx in CONTRACTS:
             inp = constructed_cache[spath]
             solc_long = 'v0.8.24+commit.e11b9ed9'
 
+        time.sleep(1.2)  # free-tier ~3 calls/sec
         res = api_post({'chainid': '1', 'module': 'contract', 'action': 'verifysourcecode',
                         'codeformat': 'solidity-standard-json-input'},
                        {'contractaddress': addr, 'sourceCode': json.dumps(inp),
