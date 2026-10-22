@@ -1,6 +1,6 @@
 {
   "packageId": "KUSDV2-LISTING-20261021-001",
-  "generatedAt": "2026-10-21T00:00:00Z",
+  "generatedAt": "2026-10-22T04:02:38Z",
   "status": "PREPARED_NOT_SUBMITTED",
   "token": {
     "name": "KoreStable V2",
@@ -13,7 +13,7 @@
     "sourceVerified": {
       "sourcify": "match",
       "sourcifyUrl": "https://repo.sourcify.dev/1/0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1",
-      "etherscan": "PENDING - requires Etherscan account login + verified contract; standard-json input ready at KoreNet.Blockchain/artifacts/build-info/41f103b32bfb66fa318c5f5349c7be47.json (contractIdentifier contracts_v2/KoreStableV2.sol:KoreStableV2, solc 0.8.24+commit.e11b9ed9, optimizer on/200, viaIR, london)"
+      "etherscan": "VERIFIED - https://etherscan.io/address/0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1#code (42/42 estate contracts verified 2026-10-22; evidence in etherscan-verification.json)"
     }
   },
   "project": {
@@ -33,15 +33,22 @@
     "github": "https://github.com/Kore-Collective-Pty-Ltd/KoreNet",
     "whitepaper": "https://whitepapers.korenet.cloud/Module_Whitepapers/15_Monetary_Layer_Final_Whitepaper.pdf",
     "whitepapersIndex": "https://whitepapers.korenet.cloud/",
-    "twitter": "TODO - provide official handle",
-    "telegram": "TODO - provide official channel",
-    "discord": "TODO - provide official server",
-    "contactEmail": "TODO - provide official project email"
+    "twitter": "",
+    "telegram": "",
+    "discord": "",
+    "contactEmail": ""
   },
   "logo": {
-    "localAsset": ".acr/acq-ctx/assets/branding/derivatives/korecollective-gold-logo-256.png",
-    "hostedUrl": "TODO - must be hosted at a public HTTPS URL (e.g. https://korenet.cloud/assets/kusdv2-logo-256.png) before Etherscan/CG/CMC submission; all three require a reachable logo URL",
-    "spec": {"coingecko": "200x200 or 250x250 PNG", "coinmarketcap": "200x200 PNG", "etherscan": "28x28 to 128x128 PNG/JPG/GIF"}
+    "asset": ".acr/acq-ctx/assets/branding/derivatives/korenation-royal-crest-256.png",
+    "hostedUrl": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-256.png",
+    "hostedUrl512": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-512.png",
+    "hostedUrl128": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-128.png",
+    "hostedUrl64": "https://whitepapers.korenet.cloud/brand/korenation-royal-crest-64.png",
+    "spec": {
+      "coingecko": "200x200 or 250x250 PNG",
+      "coinmarketcap": "200x200 PNG",
+      "etherscan": "28x28 to 128x128 PNG/JPG/GIF"
+    }
   },
   "supply": {
     "totalSupply": "5000001070250.007 (queryable; ~5.00000107Q base units)",
@@ -65,17 +72,34 @@
   "submissions": {
     "coingecko": {
       "form": "https://www.coingecko.com/en/coins/new",
-      "requires": ["project account", "hosted logo URL", "whitepaper URL", "official socials", "active public market (see markets.ethereum caveat)"],
+      "requires": [
+        "project account",
+        "hosted logo URL",
+        "whitepaper URL",
+        "official socials",
+        "active public market (see markets.ethereum caveat)"
+      ],
       "readiness": "BLOCKED on hosted logo + socials + tradeable market"
     },
     "coinmarketcap": {
       "form": "https://coinmarketcap.com/request/",
-      "requires": ["CMC account", "hosted logo URL", "project description", "social links", "public market data"],
+      "requires": [
+        "CMC account",
+        "hosted logo URL",
+        "project description",
+        "social links",
+        "public market data"
+      ],
       "readiness": "BLOCKED on hosted logo + socials + tradeable market"
     },
     "etherscanTokenUpdate": {
       "path": "Etherscan account -> Token Update (requires verified contract on Etherscan + account login)",
-      "requires": ["Etherscan account", "contract verified on Etherscan", "hosted logo URL", "project description + links"],
+      "requires": [
+        "Etherscan account",
+        "contract verified on Etherscan",
+        "hosted logo URL",
+        "project description + links"
+      ],
       "readiness": "BLOCKED on Etherscan account/key + hosted logo"
     }
   }
