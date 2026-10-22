@@ -177,3 +177,10 @@ _verify_main/
 
 # Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
 .acr-*
+
+# Local SQLite/dev database files - state must live in Azure SQL / Service Bus,
+# never in the repo. (korenet_monitoring.db, korenet_security.db,
+# symbolic/data/ledger.db, estate/sql/estate_audit.db were untracked 2026-10-21.)
+*.db
+*.sqlite
+*.sqlite3

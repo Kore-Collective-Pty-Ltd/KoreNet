@@ -6547,6 +6547,12 @@ from .transaction_fee_calculator import TransactionFeeCalculator
 from .transaction_repair import TransactionRepairEngine
 from .transaction_search import SortField, SortOrder, TransactionSearchEngine
 from .transaction_tag_manager import TransactionTagManager
+from .totality_orchestrator import (
+    PhaseResult,
+    TotalityOrchestrator,
+    TotalityPhase,
+    TotalityResult,
+)
 from .vault_manager import OperationType, VaultManager, VaultStatus
 from .webhook_delivery_engine import DeliveryState, WebhookDeliveryEngine
 from .webhook_notifier import DeliveryStatus, WebhookEventType, WebhookNotifier
@@ -6807,6 +6813,10 @@ __all__ = [
     "APIHealthMonitor",
     "PaymentEscrowV2",
     "TransactionTagManager",
+    "PhaseResult",
+    "TotalityOrchestrator",
+    "TotalityPhase",
+    "TotalityResult",
     "PaymentBatchValidator",
     "TenantAPIUsageTracker",
     "PaymentReversalEngine",
@@ -9863,6 +9873,10 @@ __all__ = [
     "APIHealthMonitor",
     "PaymentEscrowV2",
     "TransactionTagManager",
+    "PhaseResult",
+    "TotalityOrchestrator",
+    "TotalityPhase",
+    "TotalityResult",
     "PaymentBatchValidator",
     "TenantAPIUsageTracker",
     "PaymentReversalEngine",

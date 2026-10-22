@@ -739,6 +739,11 @@ def create_app(
             )
         return jsonify(result), 202
 
+    # ─────────────── Apex Elite Master Control Plane ────────────────────────
+    from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+    register_apex_elite(app, "trading")
+
     return app
 
 

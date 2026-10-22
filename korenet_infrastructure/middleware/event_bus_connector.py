@@ -148,13 +148,30 @@ TOPIC_CHANNEL_MAP: Dict[str, str] = {
     "institution.sarb.outbound": "Central Bank Operations",
 }
 
-# Severity-level colour map for Adaptive Cards
+# Severity-level colour map for Adaptive Cards.
+# Covers both the legacy Python severities (ERROR/WARNING/DEBUG) and the
+# canonical eventbus-message-schema.v1 enum (CRITICAL/HIGH/MEDIUM/LOW/INFO).
 _SEVERITY_COLOUR: Dict[str, str] = {
     "CRITICAL": "Attention",
     "ERROR": "Attention",
+    "HIGH": "Attention",
     "WARNING": "Warning",
+    "MEDIUM": "Warning",
     "INFO": "Good",
+    "LOW": "Default",
     "DEBUG": "Default",
+}
+
+# Map legacy Python severities onto the eventbus-message-schema.v1 enum.
+_SEVERITY_V1: Dict[str, str] = {
+    "CRITICAL": "CRITICAL",
+    "ERROR": "HIGH",
+    "HIGH": "HIGH",
+    "WARNING": "MEDIUM",
+    "MEDIUM": "MEDIUM",
+    "INFO": "INFO",
+    "DEBUG": "LOW",
+    "LOW": "LOW",
 }
 
 
@@ -260,25 +277,79 @@ class EventBusConnector:
     def publish(self, topic_name: str, payload: Dict) -> Dict:
         """Publish a sovereign event to an Azure Service Bus topic.
 
-        Adds standard envelope fields (event_id, timestamp, source).
-        Falls back to HTTP REST if SDK unavailable.
+        Adds standard envelope fields (event_id, timestamp, source) plus the
+        config/fleet/eventbus-message-schema.v1.json fields every message must
+        carry: schemaVersion, eventType, correlationId, causationId, topic.
+        Legacy keys are preserved so existing receivers keep working.
         """
         if not self._conn_str:
+            logger.error(
+                "Service Bus publish dropped topic=%s — no connection string resolved",
+                topic_name,
+            )
             return {"status": "NO_CONNECTION_STRING", "topic": topic_name}
 
+        event_id = payload.get("event_id") or f"EVT-{uuid.uuid4().hex[:12].upper()}"
+        correlation_id = (
+            payload.get("correlationId")
+            or payload.get("correlation_id")
+            or event_id
+        )
+        causation_id = payload.get("causationId") or payload.get("causation_id")
+        tenant_id = payload.get("tenantId") or payload.get("tenant_id")
+        event_type = payload.get("eventType") or payload.get("event_type") or "domain.event"
+        raw_severity = str(payload.get("severity", "INFO")).upper()
+        severity = _SEVERITY_V1.get(raw_severity, "INFO")
+
         envelope = {
-            "event_id": f"EVT-{uuid.uuid4().hex[:12].upper()}",
+            # --- eventbus-message-schema.v1 required fields ---
+            "schemaVersion": 1,
+            "eventType": event_type,
+            "correlationId": str(correlation_id),
+            "causationId": causation_id,
+            "tenantId": tenant_id,
+            "severity": severity,
+            "source": payload.get("source", "korenet-sovereign"),
             "timestamp": datetime.now(timezone.utc).isoformat(),
-            "source": "korenet-sovereign",
-            **payload,
+            "topic": topic_name,
+            # --- legacy fields kept for backward-compatible consumers ---
+            "event_id": event_id,
+            "event_type": event_type,
+            **{k: v for k, v in payload.items()
+               if k not in (
+                   "schemaVersion", "eventType", "correlationId", "causationId",
+                   "tenantId", "severity", "source", "timestamp", "topic",
+                   "correlation_id", "causation_id", "tenant_id",
+               )},
         }
 
         if _SB_AVAILABLE:
             try:
-                with ServiceBusClient.from_connection_string(self._conn_str) as client:
+                with ServiceBusClient.from_connection_string(
+                    self._conn_str,
+                    retry_total=3,
+                    retry_backoff_factor=0.5,
+                    retry_backoff_max=30,
+                ) as client:
                     sender = client.get_topic_sender(topic_name=topic_name)
                     with sender:
-                        msg = ServiceBusMessage(json.dumps(envelope))
+                        msg = ServiceBusMessage(
+                            json.dumps(envelope),
+                            content_type="application/json",
+                            # Deterministic broker message id — the same logical
+                            # event republished (retry path) dedupes via
+                            # duplicate detection instead of double-posting.
+                            message_id=str(event_id),
+                            correlation_id=str(correlation_id),
+                            subject=str(event_type),
+                        )
+                        msg.application_properties = {
+                            "schemaVersion": 1,
+                            "correlationId": str(correlation_id),
+                            "causationId": causation_id,
+                            "tenantId": tenant_id,
+                            "severity": severity,
+                        }
                         sender.send_messages(msg)
                 logger.debug(
                     "Published to topic=%s event_id=%s",
@@ -387,11 +458,23 @@ class EventBusConnector:
                                 payload: Dict = json.loads(raw)
                             except (json.JSONDecodeError, Exception) as parse_err:
                                 logger.warning(
-                                    "Message parse error topic=%s: %s",
+                                    "Message parse error topic=%s: %s — dead-lettering",
                                     topic_name,
                                     parse_err,
                                 )
-                                receiver.complete_message(msg)
+                                try:
+                                    receiver.dead_letter_message(
+                                        msg,
+                                        reason="unparseable-payload",
+                                        error_description=str(parse_err)[:300],
+                                    )
+                                except Exception as dlq_err:
+                                    logger.error(
+                                        "Dead-letter failed topic=%s: %s — abandoning",
+                                        topic_name,
+                                        dlq_err,
+                                    )
+                                    receiver.abandon_message(msg)
                                 continue
 
                             # Dispatch to handler
@@ -401,10 +484,37 @@ class EventBusConnector:
                                 logger.error(
                                     "Handler error topic=%s: %s", topic_name, hdl_err
                                 )
+                                # Error-routing law: handler failures are
+                                # reported, not log-and-lost. Guard against
+                                # recursion when the failing topic IS the
+                                # error topic.
+                                if topic_name != "korenet-infrastructure-errors":
+                                    self._report_handler_error(
+                                        topic_name, subscription_name,
+                                        hdl_err, payload,
+                                    )
+                                # Abandon — lock returns to the broker and the
+                                # message is redelivered; after the topic's
+                                # MaxDeliveryCount it dead-letters itself.
+                                # Completing here was the old silent-drop bug.
+                                try:
+                                    receiver.abandon_message(msg)
+                                except Exception as ab_err:
+                                    logger.error(
+                                        "Abandon failed topic=%s: %s",
+                                        topic_name, ab_err,
+                                    )
+                                continue
 
                             # Auto-route to Teams channel
                             if self._teams:
-                                self._auto_route_to_teams(topic_name, payload)
+                                try:
+                                    self._auto_route_to_teams(topic_name, payload)
+                                except Exception as route_err:
+                                    logger.error(
+                                        "Teams auto-route failed topic=%s: %s",
+                                        topic_name, route_err,
+                                    )
 
                             receiver.complete_message(msg)
 
@@ -417,6 +527,50 @@ class EventBusConnector:
                     )
                     stop_event.wait(5)
 
+    def _report_handler_error(
+        self,
+        topic_name: str,
+        subscription_name: str,
+        error: Exception,
+        payload: Dict,
+    ) -> None:
+        """Route a receiver-handler failure to korenet-infrastructure-errors.
+
+        Satisfies the error-routing law (all errors -> EventBus event); the
+        Teams fan-out for that topic maps to Sentinel Alerts via
+        TOPIC_CHANNEL_MAP. Never raises — reporting must not break the loop.
+        """
+        try:
+            self.publish(
+                "korenet-infrastructure-errors",
+                {
+                    "event_type": "error.raised",
+                    "severity": "ERROR",
+                    "causationId": payload.get("correlationId")
+                    or payload.get("correlation_id")
+                    or payload.get("event_id"),
+                    "data": {
+                        "code": "EVENT_HANDLER_FAILURE",
+                        "message": (
+                            f"handler failed on {topic_name}/{subscription_name}: "
+                            f"{error}"
+                        )[:1900],
+                        "category": "infrastructure",
+                        "retryable": True,
+                    },
+                    "context": {
+                        "failedTopic": topic_name,
+                        "subscription": subscription_name,
+                        "eventId": payload.get("event_id") or payload.get("correlationId"),
+                    },
+                },
+            )
+        except Exception as rep_err:  # noqa: BLE001 - never break the loop
+            logger.error(
+                "Failed to route handler error to infrastructure-errors topic: %s",
+                rep_err,
+            )
+
     # ------------------------------------------------------------------
     # Teams auto-routing
     # ------------------------------------------------------------------
@@ -427,11 +581,24 @@ class EventBusConnector:
         if not channel or not self._teams:
             return
 
-        event_type = payload.get("event_type", topic_name.upper().replace("-", "_"))
-        severity = payload.get("severity", "INFO")
+        event_type = (
+            payload.get("event_type")
+            or payload.get("eventType")
+            or topic_name.upper().replace("-", "_")
+        )
+        severity = str(payload.get("severity", "INFO")).upper()
         colour = _SEVERITY_COLOUR.get(severity, "Default")
-        event_id = payload.get("event_id", "N/A")
-        timestamp = payload.get("timestamp", datetime.now(timezone.utc).isoformat())
+        event_id = (
+            payload.get("event_id")
+            or payload.get("correlationId")
+            or payload.get("correlation_id")
+            or "N/A"
+        )
+        timestamp = (
+            payload.get("timestamp")
+            or payload.get("timestampUtc")
+            or datetime.now(timezone.utc).isoformat()
+        )
 
         card = {
             "type": "AdaptiveCard",

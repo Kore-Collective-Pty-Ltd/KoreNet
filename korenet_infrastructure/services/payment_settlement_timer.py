@@ -1,6 +1,6 @@
 """Payment Settlement Timer - Round 20 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class SettlementTimer:
 class PaymentSettlementTimer:
     """Manages payment settlement timer."""
     def __init__(self) -> None:
-        self._store: Dict[str, SettlementTimer] = {}
+        self._store = ScaffoldSharedDict("payment-settlement-timer", SettlementTimer)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", deadline: str = "", remaining_seconds: float = 0.0, breached: bool = False, rail: str = "", tenant_id: str = "") -> SettlementTimer:
         item = SettlementTimer(kore_id=kore_id, deadline=deadline, remaining_seconds=remaining_seconds, breached=breached, rail=rail, tenant_id=tenant_id)

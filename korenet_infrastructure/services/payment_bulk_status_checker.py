@@ -1,6 +1,6 @@
 """Payment Bulk Status Checker - Round 35 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class BulkStatusCheck:
 class PaymentBulkStatusChecker:
     """Manages payment bulk status checker."""
     def __init__(self) -> None:
-        self._store: Dict[str, BulkStatusCheck] = {}
+        self._store = ScaffoldSharedDict("payment-bulk-status-checker", BulkStatusCheck)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_ids: Optional[List] = None, total_checked: int = 0, settled: int = 0, pending: int = 0, failed: int = 0, tenant_id: str = "") -> BulkStatusCheck:
         item = BulkStatusCheck(kore_ids=kore_ids or [], total_checked=total_checked, settled=settled, pending=pending, failed=failed, tenant_id=tenant_id)

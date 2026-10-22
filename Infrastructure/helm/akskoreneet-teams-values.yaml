@@ -12,10 +12,10 @@ botAgents:
     name: Anna
     slug: anna
     teamsBotSecret: false
-  - appId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
-    name: Benjii
-    slug: benjii
-    teamsBotSecret: false
+  - appId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
+    name: BenjiiPrime
+    slug: benjii-prime
+    teamsBotSecret: true
   - appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
     name: BobTheBuilder
     slug: bob-the-builder
@@ -48,10 +48,7 @@ botAgents:
     name: Frontliners
     slug: frontliners
     teamsBotSecret: false
-  - appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
-    name: GeneralBenjii
-    slug: general-benjii
-    teamsBotSecret: true
+  # RETIRED: GeneralBenjii/general-benjii superseded by benjii-prime above.
   - appId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
     name: Hachiko
     slug: hachiko

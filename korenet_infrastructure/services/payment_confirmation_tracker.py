@@ -1,6 +1,6 @@
 """Payment Confirmation Tracker - Round 34 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ConfirmationTracker:
 class PaymentConfirmationTracker:
     """Manages payment confirmation tracker."""
     def __init__(self) -> None:
-        self._store: Dict[str, ConfirmationTracker] = {}
+        self._store = ScaffoldSharedDict("payment-confirmation-tracker", ConfirmationTracker)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", confirmation_type: str = "", confirmed: bool = False, confirmed_at: str = "", source: str = "", tenant_id: str = "") -> ConfirmationTracker:
         item = ConfirmationTracker(kore_id=kore_id, confirmation_type=confirmation_type, confirmed=confirmed, confirmed_at=confirmed_at, source=source, tenant_id=tenant_id)

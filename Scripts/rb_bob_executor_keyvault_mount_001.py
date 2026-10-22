@@ -22,11 +22,11 @@ CLIENT_ID = "fa3e9230-7400-47f2-8026-4588331f4689"
 ARTIFACTS = {
     "spcSha256": (
         "deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml",
-        "37cac285c300ae547a92d2d78c8379142a01c30ede50f85a53c536a8072e0c62",
+        "4da41cbff080f0c80a30430e8d24f2722db866a945494b34d27b261e074c213d",
     ),
     "patchSha256": (
         "deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml",
-        "23c26b2598d5b4f85b4cd7e516f28a466d19a4ba03c1494bacf99f5d2a36b13a",
+        "2f20c55c44796e51f35fdee72c6f8b4ff717f9632bda94ff7b8199da6be8f507",
     ),
 }
 INTENT = {

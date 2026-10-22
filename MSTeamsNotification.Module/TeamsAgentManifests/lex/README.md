@@ -1,6 +1,6 @@
 ﻿# Lex  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 77777.7.8
+**Version**: 90014.0.0
 **Bot ID / App ID**: `9f15c904-0b62-4a46-94c6-02f7bf7b84a0`
 **Folder**: `lex`
 **Generated from**: `infra/agent-registry/agents.yaml`

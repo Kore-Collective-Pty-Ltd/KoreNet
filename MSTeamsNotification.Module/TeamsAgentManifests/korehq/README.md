@@ -1,6 +1,6 @@
 ﻿# KoreHQ  -  KoreNet Foundry Toolkit Agent Manifest
 
-**Version**: 77777.7.8
+**Version**: 90014.0.0
 **Bot ID / App ID**: `2a711324-b907-4c32-a794-05716a312528`
 **Folder**: `korehq`
 **Generated from**: `infra/agent-registry/agents.yaml`
