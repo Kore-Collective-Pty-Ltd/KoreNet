@@ -1,0 +1,24 @@
+{
+  "generator": "PAYPACK777_v7.7.7_LOCKED",
+  "meta": {
+    "purpose": "USD 477,777,777.77 T+0 target to Khadija Islam Perfume Trading L.L.C, Emirates Islamic Bank \u2014 FNB nostro at Investec via FNB",
+    "state": "DISPATCHED = hand-off boundary acceptance. Not settlement; not beneficiary credit. Bank evidence pending.",
+    "generated_by": "deliverables/mt799-format-test-20261021/generate_paypack_477m_khadija.py"
+  },
+  "generated_at": "2026-10-21T14:23:32.179897",
+  "output_directory": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\globalpi-eib-477m-paypack-v777",
+  "results": [
+    {
+      "payment": "USD 477.8M - Khadija Islam Perfume Trading",
+      "transfer_id": "PAY-20261021-6ECB856B9DB7",
+      "uetr": "59734b12-aa35-4a90-ac6a-82009214750c",
+      "kore_id": "BEN-MEBL-3708501517102",
+      "trn": "STTL-202610211222523d98",
+      "pdf": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\globalpi-eib-477m-paypack-v777/PAY_PACK_v777_PAY-20261021-6ECB856B9DB7.pdf",
+      "mt103": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\globalpi-eib-477m-paypack-v777/MT103_PAY-20261021-6ECB856B9DB7.txt",
+      "mt950": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\globalpi-eib-477m-paypack-v777/MT950_PAY-20261021-6ECB856B9DB7.txt",
+      "pacs008": "C:\\Code\\KoreNetFinal\\KoreNet\\deliverables\\globalpi-eib-477m-paypack-v777/PACS008_PAY-20261021-6ECB856B9DB7.xml",
+      "status": "GENERATED"
+    }
+  ]
+}

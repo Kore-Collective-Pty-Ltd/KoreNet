@@ -55,6 +55,95 @@ _apex_cp = register_apex_elite(app, "admin")
 
 BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 
+# ─────────────── Live admin data proxy ────────────────────────────────────
+# Admin API endpoints proxy to the live KoreNet.API admin surface. When the
+# upstream is not configured/unreachable the endpoint fails closed (503 via
+# the shared no-stubs contract) — never fabricated users/tenants/queues.
+KORENET_API_URL = os.getenv("KORENET_API_URL", "").rstrip("/")
+
+try:
+    from korenet_no_stubs import reject_synthetic  # noqa: E402
+except Exception:  # pragma: no cover - sparse trees
+
+    def reject_synthetic(endpoint: str):  # type: ignore
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "SYNTHETIC_ENDPOINT_DISABLED",
+                    "detail": (
+                        f"{endpoint} requires live KoreNet.API integration; "
+                        "synthetic responses are disabled (NO_STUBS=true)."
+                    ),
+                }
+            ),
+            503,
+        )
+
+
+def _admin_api_proxy():
+    """Proxy the current request to the live KoreNet.API admin surface.
+
+    Returns a Flask response: the upstream JSON when reachable, or an honest
+    fail-closed 5xx when the live backend is not configured/unreachable.
+    """
+    if not KORENET_API_URL:
+        blocked = reject_synthetic(request.path)
+        if blocked is not None:
+            return blocked
+        return (
+            jsonify({"success": False, "error": "KORENET_API_NOT_CONFIGURED"}),
+            503,
+        )
+    import requests as _requests
+
+    upstream = f"{KORENET_API_URL}{request.path}"
+    fwd_headers = {
+        k: v
+        for k, v in request.headers.items()
+        if k.lower() in ("authorization", "x-correlation-id", "x-request-id")
+    }
+    try:
+        resp = _requests.get(upstream, headers=fwd_headers, timeout=8)
+    except Exception as exc:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "KORENET_API_UNREACHABLE",
+                    "detail": f"Live admin backend unreachable: {exc}",
+                }
+            ),
+            503,
+        )
+    if resp.status_code >= 400:
+        try:
+            return jsonify(resp.json()), resp.status_code
+        except Exception:
+            return (
+                jsonify(
+                    {
+                        "success": False,
+                        "error": "KORENET_API_ERROR",
+                        "detail": f"Live admin backend returned HTTP {resp.status_code}",
+                    }
+                ),
+                resp.status_code,
+            )
+    try:
+        return jsonify(resp.json()), 200
+    except Exception:
+        return (
+            jsonify(
+                {
+                    "success": False,
+                    "error": "KORENET_API_BAD_RESPONSE",
+                    "detail": "Live admin backend returned a non-JSON response",
+                }
+            ),
+            502,
+        )
+
 TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -695,64 +784,26 @@ def settings():
 
 @app.route("/api/admin/users", methods=["GET"])
 def api_users():
-    return jsonify(
-        {
-            "users": [
-                {
-                    "id": "USR-001",
-                    "name": "Bryan Wayne Maiden",
-                    "role": "Super Admin",
-                    "tenant": "KoreNet HQ",
-                    "email": "bryan@korenet.cloud",
-                    "status": "ACTIVE",
-                },
-                {
-                    "id": "USR-002",
-                    "name": "David Ford",
-                    "role": "Bank Admin",
-                    "tenant": "FNB",
-                    "email": "david.ford@korenet.cloud",
-                    "status": "ACTIVE",
-                },
-            ],
-            "total": 48291,
-        }
-    )
+    """Live KoreNet.API admin users - proxied; fails closed when unwired."""
+    return _admin_api_proxy()
 
 
 @app.route("/api/admin/tenants", methods=["GET"])
 def api_tenants():
-    return jsonify(
-        {
-            "tenants": [
-                {
-                    "id": "TEN-001",
-                    "name": "FNB",
-                    "country": "ZA",
-                    "users": 14821,
-                    "status": "ACTIVE",
-                },
-                {
-                    "id": "TEN-002",
-                    "name": "Standard Bank",
-                    "country": "ZA",
-                    "users": 8421,
-                    "status": "ACTIVE",
-                },
-            ],
-            "total": 284,
-        }
-    )
+    """Live KoreNet.API tenants - proxied; fails closed when unwired."""
+    return _admin_api_proxy()
 
 
 @app.route("/api/admin/payments/queue", methods=["GET"])
 def api_payment_queue():
-    return jsonify({"queue": [], "pending": 47, "total_today": 8421})
+    """Live payment queue - proxied; fails closed when unwired."""
+    return _admin_api_proxy()
 
 
 @app.route("/api/admin/compliance/alerts", methods=["GET"])
 def api_compliance_alerts():
-    return jsonify({"alerts": [], "active": 2, "cleared_today": 5})
+    """Live compliance alerts - proxied; fails closed when unwired."""
+    return _admin_api_proxy()
 
 
 @app.route("/api/apex/integration-status")

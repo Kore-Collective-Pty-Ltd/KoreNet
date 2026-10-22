@@ -2034,17 +2034,12 @@ AGENT_MANIFEST_ROOT = (
 AGENT_REGISTRY_YAML = (
     Path(__file__).resolve().parents[2] / "infra" / "agent-registry" / "agents.yaml"
 )
-AGENT_MANIFEST_STUB_FOLDERS_FALLBACK = frozenset(
-    {
-        "anna",
-        "bunny",
-        "hummingbird",
-        "korehq",
-        "krypto",
-        "livinci",
-        "sniff-sniff",
-    }
-)
+# Stubs were retired: infra/agent-registry/agents.yaml declares stubManifests: []
+# and every former stub folder now ships a full 7-file production package. The
+# fallback stays empty so an unreadable registry does not silently exclude the
+# seven legacy names (anna, bunny, hummingbird, korehq, krypto, livinci,
+# sniff-sniff) from production health accounting.
+AGENT_MANIFEST_STUB_FOLDERS_FALLBACK = frozenset()
 AGENT_MANIFEST_REQUIRED_FILES = (
     "manifest.json",
     "declarative-agent-manifest.json",
@@ -2077,6 +2072,62 @@ AGENT_MANIFEST_REQUIRED_INSTRUCTION_MARKERS = (
     "Cluster and runtime access posture",
     "Microsoft Graph API",
     "EventHub",
+    # Per-agent LICK request-signing declaration — uniform identity posture
+    # (quantum-sovereign-mesh-topology: lickSignature.required on every call).
+    "getAgentLickSignature",
+)
+# Schema/version pins — mirror MSTeamsNotification.Module/Build-AgentManifests.ps1.
+# Teams manifest is pinned to 1.24 deliberately: at 1.25 Teams requires
+# 'supportsChannelFeatures', which is not viable in this tenant.
+AGENT_MANIFEST_TEAMS_VERSION = "1.24"
+AGENT_MANIFEST_DA_VERSION = "v1.6"
+AGENT_MANIFEST_PLUGIN_SCHEMA = "v2.2"
+# Terms that trip the M365/RAI content classifier on catalog upload (Graph 400)
+# or fail responsible-AI review. Kept in sync with Clear-RaiBlockedWording.
+AGENT_MANIFEST_BANNED_TERMS = (
+    "osint",
+    "forensic",
+    "jailbreak",
+    "exploit",
+    "offensive",
+    "threat intelligence",
+)
+# Teams app manifest schema top-level surface. Anything outside this set is a
+# non-schema custom field that Graph rejects with 400 BadRequest on upload.
+AGENT_MANIFEST_ALLOWED_TOP_LEVEL = frozenset(
+    {
+        "$schema",
+        "manifestVersion",
+        "id",
+        "version",
+        "developer",
+        "name",
+        "description",
+        "icons",
+        "accentColor",
+        "bots",
+        "connectors",
+        "configurableTabs",
+        "staticTabs",
+        "activities",
+        "devicePermissions",
+        "permissions",
+        "validDomains",
+        "webApplicationInfo",
+        "graphConnector",
+        "showLoadingIndicator",
+        "isFullScreen",
+        "defaultGroupCapability",
+        "localizationInfo",
+        "defaultInstallScope",
+        "meetingExtensionDefinition",
+        "supportedChannelTypes",
+        "copilotAgents",
+        "subscriptionOffer",
+        "authorization",
+        "configurableProperties",
+        "copilotExtensions",
+    }
 )
 
 
@@ -2103,9 +2154,12 @@ def _agent_manifest_stub_folders() -> frozenset[str]:
         if "stubManifests" not in data:
             return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
         entries = data["stubManifests"] or []
-        return frozenset(
-            entry.get("slug") for entry in entries if entry.get("slug")
-        )
+        # Tolerate both dict entries ({"slug": ...}) and bare string slugs.
+        slugs = [
+            entry if isinstance(entry, str) else (entry or {}).get("slug")
+            for entry in entries
+        ]
+        return frozenset(slug for slug in slugs if slug)
     except Exception:
         return AGENT_MANIFEST_STUB_FOLDERS_FALLBACK
 
@@ -2205,6 +2259,54 @@ def _load_manifest_agent(folder: str) -> Dict[str, Any]:
     copilot_agents = (manifest.get("copilotAgents") or {}).get(
         "declarativeAgents"
     ) or []
+
+    # Plugin function -> OpenAPI operationId wiring. A plugin may declare
+    # multiple OpenApi runtimes (e.g. benjii-prime ships a second
+    # <agent>-module-openapi.json spec), so collect operationIds across EVERY
+    # referenced spec file, not just korenet-tools-openapi.json.
+    openapi_operation_ids = {
+        op.get("operationId")
+        for _, path_item in (openapi.get("paths") or {}).items()
+        for _, op in (path_item or {}).items()
+        if isinstance(op, dict) and op.get("operationId")
+    }
+    runtime_spec_files: List[str] = []
+    missing_runtime_specs: List[str] = []
+    runtime_covered_functions: set = set()
+    for runtime in plugin.get("runtimes") or []:
+        spec_url = ((runtime.get("spec") or {}).get("url") or "").strip()
+        if not spec_url:
+            continue
+        runtime_spec_files.append(spec_url)
+        spec_path = agent_dir / spec_url
+        if not spec_path.exists():
+            missing_runtime_specs.append(spec_url)
+            continue
+        spec_doc = _json_file(spec_path)
+        spec_op_ids = {
+            op.get("operationId")
+            for _, path_item in (spec_doc.get("paths") or {}).items()
+            for _, op in (path_item or {}).items()
+            if isinstance(op, dict) and op.get("operationId")
+        }
+        openapi_operation_ids |= spec_op_ids
+        run_for = runtime.get("run_for_functions")
+        runtime_covered_functions |= set(run_for) if run_for else spec_op_ids
+    unresolved_functions = sorted(functions - openapi_operation_ids)
+    uncovered_functions = sorted(functions - runtime_covered_functions) if runtime_spec_files else []
+
+    # RAI/catalog-upload hygiene: banned classifier terms and non-schema
+    # top-level manifest fields cause Graph 400 BadRequest on upload.
+    searchable_text = json.dumps(
+        {"manifest": manifest, "declarative": da_manifest, "plugin": plugin}
+    ).lower()
+    banned_terms_found = [
+        term for term in AGENT_MANIFEST_BANNED_TERMS if term in searchable_text
+    ]
+    unknown_manifest_fields = sorted(
+        key for key in manifest if key not in AGENT_MANIFEST_ALLOWED_TOP_LEVEL
+    )
+
     health = {
         "manifestSchema": manifest.get("$schema"),
         "manifestVersion": manifest.get("manifestVersion"),
@@ -2229,6 +2331,22 @@ def _load_manifest_agent(folder: str) -> Dict[str, Any]:
         "requiredFunctionsPresent": not missing_functions,
         "missingFunctions": missing_functions,
         "missingInstructionMarkers": missing_markers,
+        "teamsVersionPinned": manifest.get("manifestVersion")
+        == AGENT_MANIFEST_TEAMS_VERSION,
+        "declarativeVersionPinned": da_manifest.get("version")
+        == AGENT_MANIFEST_DA_VERSION,
+        "pluginSchemaPinned": plugin.get("schema_version")
+        == AGENT_MANIFEST_PLUGIN_SCHEMA,
+        "runtimeSpecsPresent": not missing_runtime_specs,
+        "missingRuntimeSpecs": missing_runtime_specs,
+        "pluginOperationsResolved": not unresolved_functions,
+        "unresolvedFunctions": unresolved_functions,
+        "pluginFunctionsCoveredByRuntimes": not uncovered_functions,
+        "uncoveredFunctions": uncovered_functions,
+        "bannedTermsAbsent": not banned_terms_found,
+        "bannedTermsFound": banned_terms_found,
+        "noCustomManifestFields": not unknown_manifest_fields,
+        "unknownManifestFields": unknown_manifest_fields,
     }
     health["healthy"] = all(
         [
@@ -2238,6 +2356,14 @@ def _load_manifest_agent(folder: str) -> Dict[str, Any]:
             health["personasPresent"],
             health["trainingComplete"],
             health["requiredFunctionsPresent"],
+            health["teamsVersionPinned"],
+            health["declarativeVersionPinned"],
+            health["pluginSchemaPinned"],
+            health["runtimeSpecsPresent"],
+            health["pluginOperationsResolved"],
+            health["pluginFunctionsCoveredByRuntimes"],
+            health["bannedTermsAbsent"],
+            health["noCustomManifestFields"],
         ]
     )
     return {
@@ -17811,62 +17937,585 @@ from korenet_infrastructure.services.webhook_subscription_manager import (
     WebhookSubscriptionManager,
 )
 
-idempotency_mgr = IdempotencyManager()
-routing_rules_engine = PaymentRoutingRulesEngine()
-tenant_billing_mgr = TenantBillingManager()
-api_request_logger = APIRequestLoggerManager()
-payment_link_mgr = PaymentLinkManager()
-beneficiary_mgr = BeneficiaryManager()
-settlement_netting = SettlementNettingEngine()
-system_config_mgr = SystemConfigManager()
-bulk_importer = BulkPaymentImporter()
-multi_currency_wallet = MultiCurrencyWalletManager()
-webhook_subscription_mgr = WebhookSubscriptionManager()
-api_quota_mgr = APIQuotaManager()
-payment_status_webhook = PaymentStatusWebhookManager()
-tenant_onboarding = TenantOnboardingWizard()
-fee_calculator = TransactionFeeCalculator()
-runbook_engine = OperationalRunbookEngine()
-corridor_analytics = PaymentCorridorAnalytics()
-dynamic_pricing = DynamicPricingEngine()
-deduplication_engine = PaymentDeduplicationEngine()
-report_generator = ScheduledReportGenerator()
-sanctions_screener = PaymentSanctionsScreener()
-recon_reporter = PaymentReconciliationReporter()
-rate_analytics = APIRateAnalytics()
-incident_mgr = IncidentManager()
-velocity_monitor = PaymentVelocityMonitor()
-region_config_sync = MultiRegionConfigSync()
-archive_mgr = PaymentArchiveManager()
-response_cache = APIResponseCache()
-flow_visualizer = PaymentFlowVisualizer()
-tenant_sla = TenantSLATracker()
-batch_scheduler = PaymentBatchScheduler()
-failover_orchestrator = AutomatedFailoverOrchestrator()
-orchestration_workflow = PaymentOrchestrationWorkflow()
-data_residency = TenantDataResidency()
-retry_strategy_mgr = PaymentRetryStrategyManager()
-mandate_mgr = PaymentMandateManager()
-balance_monitor = RealTimeBalanceMonitor()
-audit_trail = PaymentAuditTrail()
-compliance_attestation = PaymentComplianceAttestation()
-metrics_collector = KoreNetMetricsCollector()
-approval_workflow = PaymentApprovalWorkflow()
-api_key_mgr = APIKeyManager()
-archival_engine = TransactionArchivalEngine()
-split_engine = PaymentSplitEngine()
-usage_dashboard = TenantUsageDashboard()
-conversion_engine = CurrencyConversionEngine()
-retry_orchestrator = PaymentRetryOrchestrator()
-case_mgr = ComplianceCaseManager()
-channel_mgr = PaymentChannelManager()
-feature_flags = TenantFeatureFlags()
-refund_engine = PaymentRefundEngine()
-deprecation_mgr = APIDeprecationManager()
-enrichment_engine = TransactionEnrichmentEngine()
-notification_hub = PaymentNotificationHub()
-credit_mgr = TenantCreditManager()
-rule_engine = ComplianceRuleEngine()
+# ── Split-brain hardening: shared-state backing ────────────────────────────
+# The Round 11-17 managers below keep their records in per-pod dicts/lists —
+# in a multi-replica deployment each pod used to see only its own writes.
+# Following the pattern established by payment_deduplication.py and
+# fleet_heartbeat_router.py, every stateful manager is wrapped in
+# _SharedStateProxy: before each public method call the manager's declared
+# state attributes are refreshed from the shared scaffold store (Azure SQL,
+# Redis-mirrored) with shared state authoritative, and after the call every
+# added/changed record is written through and every removed record is
+# deleted. This preserves each service's mutation semantics (including
+# in-place dataclass edits) without touching the service classes. When no
+# shared backend is configured (dev/test without
+# KORENET_SQL_CONNECTION_STRING) the proxy is a no-op pass-through —
+# identical to the previous in-memory behaviour.
+import sys as _sys
+import threading as _threading
+import typing as _typing
+from dataclasses import fields as _dataclass_fields, is_dataclass as _is_dataclass
+from typing import get_args as _get_args, get_origin as _get_origin
+from urllib.parse import quote as _urlquote
+
+from korenet_infrastructure.services.scaffold_persistence import (
+    scaffold_decode as _scaffold_decode,
+    scaffold_decode_record as _scaffold_decode_record,
+    scaffold_encode as _scaffold_encode,
+)
+
+_shared_state_lock = _threading.Lock()
+_shared_state_stores: Dict[str, Any] = {}
+_shared_state_broken = False
+
+
+def _shared_item_id(attr: str, key: str) -> str:
+    """Filesystem/SQL-safe store item id for a synced (attr, key) pair.
+
+    Keys are percent-encoded because record keys may contain characters
+    that are illegal in the file-backed dev store (``:``, ``|``, ``~`` —
+    e.g. composite keys like ``PRODUCTION:feature.x`` hit the NTFS ADS
+    separator on Windows and silently lose the record).
+    """
+    return f"{attr}~{_urlquote(str(key), safe='')}"
+
+
+def _shared_state_store(service_name: str):
+    """Lazily resolve the shared scaffold store; None when unconfigured."""
+    global _shared_state_broken
+    if _shared_state_broken:
+        return None
+    store = _shared_state_stores.get(service_name)
+    if store is not None:
+        return store
+    with _shared_state_lock:
+        if _shared_state_broken:
+            return None
+        store = _shared_state_stores.get(service_name)
+        if store is None:
+            try:
+                from korenet_infrastructure.services.scaffold_persistence import (
+                    ScaffoldStore,
+                )
+
+                store = ScaffoldStore(service_name)
+            except Exception as exc:  # noqa: BLE001 - degrade to local state
+                logger.warning(
+                    "shared scaffold store unavailable (%s): %s",
+                    service_name,
+                    exc,
+                )
+                _shared_state_broken = True
+                return None
+            _shared_state_stores[service_name] = store
+    return store
+
+
+def _shared_eval_type(manager: Any, annotation: str) -> Any:
+    """Evaluate a service-module annotation string (e.g. 'Dict[str, APIKey]')
+    in the owning service module's namespace."""
+    module = _sys.modules.get(type(manager).__module__) or importlib.import_module(
+        type(manager).__module__
+    )
+    namespace = dict(vars(_typing))
+    namespace.update(vars(module))
+    return eval(annotation, namespace)  # noqa: S307 - trusted self-authored annotations
+
+
+class _SharedStateProxy:
+    """Pull/push state bridge giving a scaffold manager cross-pod state.
+
+    ``state_attrs`` maps each synced attribute name to its service-module
+    annotation string (e.g. ``{"_keys": "Dict[str, APIKey]"}``). Collections
+    of dataclass records are synced per-record (concurrent writes to
+    different ids on different pods both survive); plain-JSON maps are
+    synced per-key. Scalar attributes are not synced. When the shared store
+    is unavailable the proxy degrades to a direct pass-through of the
+    in-process manager — required for dev/test, identical to the old
+    per-pod behaviour.
+    """
+
+    def __init__(
+        self,
+        manager: Any,
+        service_name: str,
+        state_attrs: Dict[str, str],
+    ) -> None:
+        object.__setattr__(self, "_mgr", manager)
+        object.__setattr__(self, "_service", service_name)
+        object.__setattr__(self, "_spec", dict(state_attrs))
+        object.__setattr__(self, "_compiled", None)
+        object.__setattr__(self, "_last_shared", {})
+        object.__setattr__(self, "_sync_lock", _threading.RLock())
+
+    # ── spec compilation ──────────────────────────────────────────────
+    def _compile(self) -> Dict[str, tuple]:
+        mgr = object.__getattribute__(self, "_mgr")
+        spec = object.__getattribute__(self, "_spec")
+        compiled: Dict[str, tuple] = {}
+        for attr, annotation in spec.items():
+            tp = _shared_eval_type(mgr, annotation)
+            origin, args = _get_origin(tp), _get_args(tp)
+            if (
+                origin is dict
+                and len(args) == 2
+                and isinstance(args[1], type)
+                and _is_dataclass(args[1])
+            ):
+                compiled[attr] = ("rec", args[1], False)
+            elif (
+                origin is list
+                and args
+                and isinstance(args[0], type)
+                and _is_dataclass(args[0])
+            ):
+                compiled[attr] = ("rec", args[0], True)
+            elif origin is dict:
+                compiled[attr] = ("map", args[1] if len(args) == 2 else None)
+            else:
+                # Whole-attribute blob (e.g. a non-record list attribute).
+                compiled[attr] = ("blob", tp)
+        return compiled
+
+    # ── pull: shared → local ─────────────────────────────────────────
+    def _merge_attr(
+        self,
+        attr: str,
+        spec: tuple,
+        shared: Dict[str, Any],
+        last_shared: set,
+    ) -> Dict[tuple, Any]:
+        """Merge shared records into the manager's local attribute; return
+        the {(attr, key): encoded} baseline snapshot for the post-call diff."""
+        mgr = object.__getattribute__(self, "_mgr")
+        container = getattr(mgr, attr, None)
+        kind = spec[0]
+        snapshot: Dict[tuple, Any] = {}
+        if kind == "rec":
+            _, rec_cls, is_list = spec
+            id_field = _dataclass_fields(rec_cls)[0].name
+            decoded: Dict[str, Any] = {}
+            for key, enc in shared.items():
+                try:
+                    decoded[key] = _scaffold_decode_record(rec_cls, enc)
+                except Exception:  # noqa: BLE001 - skip unreadable payload
+                    continue
+            local: Dict[str, Any] = {}
+            if isinstance(container, dict):
+                local = dict(container)
+            elif isinstance(container, list):
+                for obj in container:
+                    local[str(getattr(obj, id_field, ""))] = obj
+            for key in set(last_shared) - set(shared):
+                # Was shared on the previous pull, gone now → deleted
+                # remotely; drop the local copy (tombstone propagation).
+                local.pop(key, None)
+            merged = dict(decoded)  # shared is authoritative
+            for key, obj in local.items():
+                merged.setdefault(key, obj)  # not-yet-pushed local writes
+            if isinstance(container, dict):
+                container.clear()
+                container.update(merged)
+            elif isinstance(container, list):
+                ordered = sorted(
+                    merged.values(),
+                    key=lambda o: (
+                        str(getattr(o, "created_at", "") or ""),
+                        str(getattr(o, id_field, "")),
+                    ),
+                )
+                container[:] = ordered
+            for key, enc in shared.items():
+                snapshot[(attr, key)] = enc
+            # Local-only keys are deliberately NOT in the baseline: with no
+            # baseline entry the post-call diff upserts them — that is how
+            # not-yet-pushed local writes reach the shared store.
+            return snapshot
+        if kind == "map":
+            val_tp = spec[1]
+            local_map = dict(container) if isinstance(container, dict) else {}
+            merged_map = dict(local_map)
+            for key, enc in shared.items():
+                merged_map[key] = _scaffold_decode(val_tp, enc)
+            for key in set(last_shared) - set(shared):
+                merged_map.pop(key, None)  # remote delete → drop local copy
+            if isinstance(container, dict):
+                container.clear()
+                container.update(merged_map)
+            for key, enc in shared.items():
+                snapshot[(attr, key)] = enc
+            return snapshot
+        # blob: whole attribute stored as a single item under key ""
+        enc_whole = shared.get("")
+        if enc_whole is not None:
+            try:
+                setattr(mgr, attr, _scaffold_decode(spec[1], enc_whole))
+            except Exception:  # noqa: BLE001 - keep local on decode failure
+                pass
+            snapshot[(attr, "")] = enc_whole
+        return snapshot
+
+    def _pull(self, store) -> Optional[Dict[tuple, Any]]:
+        try:
+            items = store.list_all()
+        except Exception:  # noqa: BLE001 - cannot read shared → run local
+            return None
+        mgr = object.__getattribute__(self, "_mgr")
+        compiled = object.__getattribute__(self, "_compiled")
+        grouped: Dict[str, Dict[str, Any]] = {a: {} for a in compiled}
+        for payload in items:
+            if not isinstance(payload, dict):
+                continue
+            attr = payload.get("_sa")
+            if attr in grouped:
+                grouped[attr][str(payload.get("_sk", ""))] = payload.get("v")
+        last = object.__getattribute__(self, "_last_shared")
+        snapshot: Dict[tuple, Any] = {}
+        for attr, spec in compiled.items():
+            snapshot.update(
+                self._merge_attr(attr, spec, grouped[attr], last.get(attr, set()))
+            )
+            last[attr] = set(grouped[attr].keys())
+        hook = getattr(mgr, "_post_state_sync", None)
+        if callable(hook):
+            try:
+                hook()
+            except Exception:  # noqa: BLE001 - derived-index rebuild best-effort
+                pass
+        return snapshot
+
+    # ── push: local → shared (diff only) ─────────────────────────────
+    def _encode_attr(self, attr: str, spec: tuple) -> Dict[tuple, Any]:
+        mgr = object.__getattribute__(self, "_mgr")
+        container = getattr(mgr, attr, None)
+        kind = spec[0]
+        out: Dict[tuple, Any] = {}
+        if kind == "rec":
+            rec_cls, is_list = spec[1], spec[2]
+            id_field = _dataclass_fields(rec_cls)[0].name
+            if isinstance(container, dict):
+                for key, obj in container.items():
+                    out[(attr, key)] = _scaffold_encode(obj)
+            elif isinstance(container, list):
+                for obj in container:
+                    key = str(getattr(obj, id_field, ""))
+                    out[(attr, key)] = _scaffold_encode(obj)
+            return out
+        if kind == "map":
+            if isinstance(container, dict):
+                for key, val in container.items():
+                    out[(attr, key)] = _scaffold_encode(val)
+            return out
+        out[(attr, "")] = _scaffold_encode(container)
+        return out
+
+    def _push(self, store, snapshot: Dict[tuple, Any]) -> None:
+        compiled = object.__getattribute__(self, "_compiled")
+        current: Dict[tuple, Any] = {}
+        for attr, spec in compiled.items():
+            current.update(self._encode_attr(attr, spec))
+        last = object.__getattribute__(self, "_last_shared")
+        for ident, enc in current.items():
+            if snapshot.get(ident) != enc:
+                attr, key = ident
+                try:
+                    store.upsert(
+                        _shared_item_id(attr, key),
+                        {"_sa": attr, "_sk": key, "v": enc},
+                    )
+                    last.setdefault(attr, set()).add(key)
+                except Exception:  # noqa: BLE001 - local state already landed
+                    pass
+        for ident in snapshot:
+            if ident not in current:
+                try:
+                    if store.delete(_shared_item_id(*ident)):
+                        last.get(ident[0], set()).discard(ident[1])
+                except Exception:  # noqa: BLE001 - best-effort eviction
+                    pass
+
+    # ── call interception ────────────────────────────────────────────
+    def _call_synced(self, target, *args, **kwargs):
+        service = object.__getattribute__(self, "_service")
+        store = _shared_state_store(service)
+        if store is None:
+            return target(*args, **kwargs)
+        with object.__getattribute__(self, "_sync_lock"):
+            if object.__getattribute__(self, "_compiled") is None:
+                object.__setattr__(self, "_compiled", self._compile())
+            snapshot = self._pull(store)
+            if snapshot is None:
+                return target(*args, **kwargs)
+            result = target(*args, **kwargs)
+            self._push(store, snapshot)
+            return result
+
+    def __getattr__(self, name: str):
+        # Invoked only for attributes not on the proxy itself → delegate to
+        # the wrapped manager; public callables run inside the sync bracket.
+        mgr = object.__getattribute__(self, "_mgr")
+        target = getattr(mgr, name)
+        if name.startswith("_") or not callable(target):
+            return target
+
+        def _synchronized(*args, **kwargs):
+            return self._call_synced(target, *args, **kwargs)
+
+        _synchronized.__name__ = name
+        return _synchronized
+
+
+def _shared(manager: Any, service_name: str, **state_attrs: str) -> Any:
+    """Wrap *manager* in a :class:`_SharedStateProxy` syncing the annotated
+    attributes. With no shared backend configured this is a pass-through."""
+    return _SharedStateProxy(manager, service_name, state_attrs)
+
+
+idempotency_mgr = _shared(
+    IdempotencyManager(), "idempotency-manager",
+    _keys="Dict[str, IdempotencyRecord]",
+)
+routing_rules_engine = _shared(
+    PaymentRoutingRulesEngine(), "payment-routing-rules",
+    _rules="Dict[str, RoutingRule]",
+    _decisions="List[RoutingDecision]",
+)
+tenant_billing_mgr = _shared(
+    TenantBillingManager(), "tenant-billing",
+    _usage="List[UsageRecord]",
+    _invoices="Dict[str, Invoice]",
+    _tenant_pricing="Dict[str, Dict[MeterType, float]]",
+)
+api_request_logger = APIRequestLoggerManager()  # ephemeral per-pod request telemetry — left in-memory
+payment_link_mgr = _shared(
+    PaymentLinkManager(), "payment-link-manager",
+    _links="Dict[str, PaymentLink]",
+    _payments="List[LinkPayment]",
+    _code_map="Dict[str, str]",
+)
+beneficiary_mgr = BeneficiaryManager()  # already CRMPostgresStore-backed when configured — left as-is
+settlement_netting = _shared(
+    SettlementNettingEngine(), "settlement-netting",
+    _sessions="Dict[str, NettingSession]",
+)
+system_config_mgr = _shared(
+    SystemConfigManager(), "system-config-manager",
+    _configs="Dict[str, ConfigEntry]",
+)
+bulk_importer = _shared(
+    BulkPaymentImporter(), "bulk-payment-importer",
+    _batches="Dict[str, ImportBatch]",
+)
+multi_currency_wallet = _shared(
+    MultiCurrencyWalletManager(), "multi-currency-wallet",
+    _wallets="Dict[str, Wallet]",
+    _transactions="List[WalletTransaction]",
+)
+webhook_subscription_mgr = _shared(
+    WebhookSubscriptionManager(), "webhook-subscription-manager",
+    _subscriptions="Dict[str, WebhookSubscription]",
+    _deliveries="List[WebhookDelivery]",
+)
+api_quota_mgr = _shared(
+    APIQuotaManager(), "api-quota-manager",
+    _rules="Dict[str, QuotaRule]",
+    _usage="Dict[str, QuotaUsage]",
+)
+payment_status_webhook = _shared(
+    PaymentStatusWebhookManager(), "payment-status-webhook",
+    _changes="List[StatusChange]",
+    _subscribers="Dict[str, List[str]]",
+)
+tenant_onboarding = _shared(
+    TenantOnboardingWizard(), "tenant-onboarding-wizard",
+    _sessions="Dict[str, OnboardingSession]",
+)
+fee_calculator = _shared(
+    TransactionFeeCalculator(), "transaction-fee-calculator",
+    _schedules="Dict[str, FeeSchedule]",
+    _calculations="List[FeeCalculation]",
+)
+runbook_engine = _shared(
+    OperationalRunbookEngine(), "operational-runbook",
+    _runbooks="Dict[str, Runbook]",
+    _executions="List[RunbookExecution]",
+)
+corridor_analytics = _shared(
+    PaymentCorridorAnalytics(), "payment-corridor-analytics",
+    _corridors="Dict[str, CorridorMetric]",
+)
+dynamic_pricing = _shared(
+    DynamicPricingEngine(), "dynamic-pricing-engine",
+    _rules="Dict[str, PricingRule]",
+    _results="List[PricingResult]",
+    _volume_counters="Dict[str, int]",
+)
+deduplication_engine = PaymentDeduplicationEngine()  # already shared-store backed (prior squad) — left as-is
+report_generator = _shared(
+    ScheduledReportGenerator(), "scheduled-report-generator",
+    _schedules="Dict[str, ReportSchedule]",
+    _reports="List[GeneratedReport]",
+)
+sanctions_screener = _shared(
+    PaymentSanctionsScreener(), "payment-sanctions-screener",
+    _entries="Dict[str, SanctionsEntry]",
+    _checks="List[ScreeningCheck]",
+)
+recon_reporter = _shared(
+    PaymentReconciliationReporter(), "payment-reconciliation-reporter",
+    _reports="Dict[str, ReconciliationReport]",
+)
+rate_analytics = APIRateAnalytics()  # ephemeral per-pod request metrics — left in-memory
+incident_mgr = _shared(
+    IncidentManager(), "incident-manager",
+    _incidents="Dict[str, Incident]",
+)
+velocity_monitor = _shared(
+    PaymentVelocityMonitor(), "payment-velocity-monitor",
+    _rules="Dict[str, VelocityRule]",
+    _events="Dict[str, List[VelocityEvent]]",
+)
+region_config_sync = _shared(
+    MultiRegionConfigSync(), "multi-region-config-sync",
+    _regions="Dict[str, RegionConfig]",
+    _events="List[SyncEvent]",
+)
+archive_mgr = _shared(
+    PaymentArchiveManager(), "payment-archive-manager",
+    _archives="Dict[str, ArchivedPayment]",
+    _kore_id_map="Dict[str, str]",
+)
+response_cache = APIResponseCache()  # TTL'd response cache — ephemeral by definition, left in-memory
+flow_visualizer = _shared(
+    PaymentFlowVisualizer(), "payment-flow-visualizer",
+    _flows="Dict[str, PaymentFlow]",
+)
+tenant_sla = _shared(
+    TenantSLATracker(), "tenant-sla-tracker",
+    _slas="Dict[str, TenantSLA]",
+)
+batch_scheduler = _shared(
+    PaymentBatchScheduler(), "payment-batch-scheduler",
+    _batches="Dict[str, ScheduledBatch]",
+)
+failover_orchestrator = _shared(
+    AutomatedFailoverOrchestrator(), "automated-failover-orchestrator",
+    _regions="Dict[str, RegionHealth]",
+    _events="List[FailoverEvent]",
+)
+orchestration_workflow = _shared(
+    PaymentOrchestrationWorkflow(), "payment-orchestration-workflow",
+    _workflows="Dict[str, Workflow]",
+    _executions="List[WorkflowExecution]",
+)
+data_residency = _shared(
+    TenantDataResidency(), "tenant-data-residency",
+    _policies="Dict[str, ResidencyPolicy]",
+    _checks="List[ResidencyCheck]",
+)
+retry_strategy_mgr = _shared(
+    PaymentRetryStrategyManager(), "payment-retry-strategy",
+    _policies="Dict[str, RetryPolicy]",
+    _attempts="List[RetryAttempt]",
+    _payment_attempts="Dict[str, int]",
+)
+mandate_mgr = _shared(
+    PaymentMandateManager(), "payment-mandate-manager",
+    _mandates="Dict[str, Mandate]",
+)
+balance_monitor = _shared(
+    RealTimeBalanceMonitor(), "realtime-balance-monitor",
+    _accounts="Dict[str, BalanceAccount]",
+    _alerts="List[BalanceAlert]",
+)
+audit_trail = _shared(
+    PaymentAuditTrail(), "payment-audit-trail",
+    _entries="List[AuditEntry]",
+    # _kore_id_index is a positional index — rebuilt locally via the
+    # service's _post_state_sync hook after every pull, never synced.
+)
+compliance_attestation = _shared(
+    PaymentComplianceAttestation(), "payment-compliance-attestation",
+    _attestations="Dict[str, Attestation]",
+)
+metrics_collector = KoreNetMetricsCollector()  # per-pod telemetry series — left in-memory
+approval_workflow = _shared(
+    PaymentApprovalWorkflow(), "payment-approval-workflow",
+    _requests="Dict[str, ApprovalRequest]",
+    _amount_thresholds="Dict[str, List[ApprovalLevel]]",
+)
+api_key_mgr = _shared(
+    APIKeyManager(), "api-key-manager",
+    _keys="Dict[str, APIKey]",
+    _hash_map="Dict[str, str]",
+)
+archival_engine = _shared(
+    TransactionArchivalEngine(), "transaction-archival-engine",
+    _records="Dict[str, ArchivalRecord]",
+    _kore_map="Dict[str, str]",
+)
+split_engine = _shared(
+    PaymentSplitEngine(), "payment-split-engine",
+    _splits="Dict[str, SplitPayment]",
+)
+usage_dashboard = _shared(
+    TenantUsageDashboard(), "tenant-usage-dashboard",
+    _usage="Dict[str, TenantUsage]",
+)
+conversion_engine = _shared(
+    CurrencyConversionEngine(), "currency-conversion-engine",
+    _rates="Dict[str, ExchangeRate]",
+    _locks="Dict[str, RateLock]",
+    _conversions="List[ConversionResult]",
+)
+retry_orchestrator = _shared(
+    PaymentRetryOrchestrator(), "payment-retry-orchestrator",
+    _records="Dict[str, RetryRecord]",
+)
+case_mgr = _shared(
+    ComplianceCaseManager(), "compliance-case-manager",
+    _cases="Dict[str, ComplianceCase]",
+)
+channel_mgr = _shared(
+    PaymentChannelManager(), "payment-channel-manager",
+    _channels="Dict[str, ChannelConfig]",
+    _transactions="List[ChannelTransaction]",
+)
+feature_flags = _shared(
+    TenantFeatureFlags(), "tenant-feature-flags",
+    _flags="Dict[str, FeatureFlag]",
+    _name_map="Dict[str, str]",
+)
+refund_engine = _shared(
+    PaymentRefundEngine(), "payment-refund-engine",
+    _refunds="Dict[str, RefundRequest]",
+    _payment_refunds="Dict[str, List[str]]",
+)
+deprecation_mgr = _shared(
+    APIDeprecationManager(), "api-deprecation-manager",
+    _versions="Dict[str, APIVersion]",
+    _version_map="Dict[str, str]",
+)
+enrichment_engine = _shared(
+    TransactionEnrichmentEngine(), "transaction-enrichment-engine",
+    _results="List[EnrichmentResult]",
+    _enrichment_rules="Dict[str, Dict[str, Any]]",
+)
+notification_hub = _shared(
+    PaymentNotificationHub(), "payment-notification-hub",
+    _notifications="List[Notification]",
+    _templates="Dict[str, NotificationTemplate]",
+)
+credit_mgr = _shared(
+    TenantCreditManager(), "tenant-credit-manager",
+    _credits="Dict[str, TenantCredit]",
+    _transactions="List[CreditTransaction]",
+)
+rule_engine = _shared(
+    ComplianceRuleEngine(), "compliance-rule-engine",
+    _rules="Dict[str, ComplianceRule]",
+    _evaluations="List[EvaluationResult]",
+)
 
 
 # ── Round 11 Endpoints ────────────────────────────────────────────────

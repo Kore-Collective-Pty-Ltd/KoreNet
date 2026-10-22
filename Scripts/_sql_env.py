@@ -196,6 +196,36 @@ def to_pyodbc(connstr: str) -> str:
     return ";".join(out)
 
 
+def _translate_dollar(sql: str, params):
+    """Translate asyncpg ``$n`` placeholders to pyodbc ``?``.
+
+    ``params`` may be a sequence (positional args unpacked by callers into
+    *params) or a single value. ``ANY($n::type[])`` array predicates are
+    expanded to ``IN (?, ?, ...)`` consuming that element of params.
+    """
+    if params is None:
+        return sql, None
+    if not isinstance(params, (tuple, list)) or isinstance(params, Mapping):
+        params = (params,)
+
+    params = list(params)
+    out_params: list = []
+    any_re = r"(?:=\s*ANY|IN)\s*\(\s*\$(\d+)(::\w+(\[\])?)?\s*\)"
+    token_re = re.compile(any_re + r"|\$(\d+)")
+
+    def _emit(match):
+        if match.group(1):  # ANY(...) — expand to IN list
+            seq = params[int(match.group(1)) - 1]
+            seq = list(seq) if isinstance(seq, (tuple, list, set)) else [seq]
+            out_params.extend(seq)
+            return "IN (" + ", ".join("?" for _ in seq) + ")"
+        out_params.append(params[int(match.group(4)) - 1])
+        return "?"
+
+    text = token_re.sub(_emit, sql)
+    return text, tuple(out_params)
+
+
 class _DictRow(dict):
     """RealDictRow analogue: dict keyed by column, int/slice positional access."""
 
@@ -216,6 +246,9 @@ class _CompatCursor:
     def _translate(sql, params):
         if params is None:
             return sql, None
+        # asyncpg-style $n placeholders -> '?', ordering positional params.
+        if re.search(r"\$\d+", sql):
+            return _translate_dollar(sql, params)
         sentinel = "\x00PCT\x00"
         text = sql.replace("%%", sentinel)
         if isinstance(params, Mapping):
@@ -296,6 +329,32 @@ class _CompatConnection:
 
     def dict_cursor(self):
         return _CompatCursor(self._conn.cursor(), dict_rows=True)
+
+    # --- asyncpg-style convenience API (dict rows, $n placeholders) ---
+    def fetch(self, sql, *params):
+        cur = self.dict_cursor()
+        try:
+            cur.execute(sql, params if params else None)
+            return cur.fetchall()
+        finally:
+            cur.close()
+
+    def fetchrow(self, sql, *params):
+        rows = self.fetch(sql, *params)
+        return rows[0] if rows else None
+
+    def fetchval(self, sql, *params):
+        row = self.fetchrow(sql, *params)
+        return next(iter(row.values())) if row else None
+
+    def run(self, sql, *params):
+        """asyncpg ``execute`` analogue — returns affected-row count."""
+        cur = self.dict_cursor()
+        try:
+            cur.execute(sql, params if params else None)
+            return cur.rowcount
+        finally:
+            cur.close()
 
     def commit(self):
         return self._conn.commit()

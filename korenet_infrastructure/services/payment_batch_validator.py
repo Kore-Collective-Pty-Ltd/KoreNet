@@ -1,6 +1,6 @@
 """Payment Batch Validator - Round 19 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class BatchValidationResult:
 class PaymentBatchValidator:
     """Manages payment batch validator."""
     def __init__(self) -> None:
-        self._store: Dict[str, BatchValidationResult] = {}
+        self._store = ScaffoldSharedDict("payment-batch-validator", BatchValidationResult)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, batch_id: str = "", total_records: int = 0, valid_records: int = 0, invalid_records: int = 0, duplicate_records: int = 0, errors: Optional[List] = None, status: str = "", tenant_id: str = "") -> BatchValidationResult:
         item = BatchValidationResult(batch_id=batch_id, total_records=total_records, valid_records=valid_records, invalid_records=invalid_records, duplicate_records=duplicate_records, errors=errors or [], status=status, tenant_id=tenant_id)

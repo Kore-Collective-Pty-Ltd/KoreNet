@@ -160,6 +160,18 @@ botAgents:
     name: Morrison
     appId: 00946523-fd8d-4c29-a05c-1159fdc57b9c
     teamsBotSecret: true
+  - slug: omegafinal-certification-authority
+    name: OmegafinalCertificationAuthority
+    appId: 96817616-dfc5-444c-b12b-40c4e2ccbd42
+    teamsBotSecret: true
+  - slug: omegafinal-librarian
+    name: OmegafinalLibrarian
+    appId: c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063
+    teamsBotSecret: true
+  - slug: omegafinal-training-director
+    name: OmegafinalTrainingDirector
+    appId: 3f2137cf-8ea1-4bb6-a18f-834e54ab2c99
+    teamsBotSecret: true
   - slug: orchestrator
     name: Orchestrator
     appId: da6cb234-2328-4d83-9a63-c2ac82417cb3
