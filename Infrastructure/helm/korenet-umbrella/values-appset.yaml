@@ -1,5 +1,10 @@
 benjii-allocation:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -52,6 +57,11 @@ benjii-allocation:
     tag: "77.7.7"
 benjii-commandcenter:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -94,6 +104,11 @@ benjii-commandcenter:
     tag: "77.7.7"
 binance:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -136,6 +151,11 @@ binance:
     tag: "77.7.7"
 bridge-deployment:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -178,6 +198,11 @@ bridge-deployment:
     tag: "77.7.7"
 chain-deployment:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1028,6 +1053,11 @@ escrow:
     digest: ''
 flashloan-service:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1658,6 +1688,11 @@ koreaudit:
     repository: korenetsacr.azurecr.io/koreaudit
 korechain-orchestration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -1902,6 +1937,11 @@ koreone-card-issuance:
     repository: korenetsacr.azurecr.io/korenet-api
   replicaCount: 1
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2155,6 +2195,11 @@ koresettlement:
     tag: "77.7.7"
 koretradex:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2196,6 +2241,11 @@ koretradex:
     tag: "77.7.7"
 kraken:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2238,6 +2288,11 @@ kraken:
     tag: "77.7.7"
 nft:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2280,6 +2335,11 @@ nft:
     tag: "77.7.7"
 okx:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2797,6 +2857,11 @@ settlements-dashboard:
     tag: "77.7.7"
 smart-contract-deployment:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2874,6 +2939,11 @@ smart-contract-deployment:
     tag: "77.7.7"
 sovereign-escrow:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2916,6 +2986,11 @@ sovereign-escrow:
     tag: "77.7.7"
 supersonic:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -2958,6 +3033,11 @@ supersonic:
     tag: "77.7.7"
 token-launch:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3271,6 +3351,11 @@ universal-settlement:
     repository: korenetsacr.azurecr.io/korenet-api
 usa:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3313,6 +3398,11 @@ usa:
     tag: "77.7.7"
 bank-onboarding:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3338,6 +3428,11 @@ bank-onboarding:
     tag: "77.7.7"
 admin-portal:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3368,6 +3463,11 @@ admin-portal:
     tag: "77.7.7"
 blockchainmonitor:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3398,6 +3498,11 @@ blockchainmonitor:
     tag: "77.7.7"
 central-orchestration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3423,6 +3528,11 @@ central-orchestration:
     tag: "77.7.7"
 koreoracle:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3453,6 +3563,11 @@ koreoracle:
     tag: "77.7.7"
 korequantum:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3483,6 +3598,11 @@ korequantum:
     tag: "77.7.7"
 kores2siban:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3513,6 +3633,11 @@ kores2siban:
     tag: "77.7.7"
 ledger-truth:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3543,6 +3668,11 @@ ledger-truth:
     tag: "77.7.7"
 optimization-engine:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3568,6 +3698,11 @@ optimization-engine:
     tag: "77.7.7"
 post-genesis-verification:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3593,6 +3728,11 @@ post-genesis-verification:
     tag: "77.7.7"
 sentinel-enforce:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3623,6 +3763,11 @@ sentinel-enforce:
     tag: "77.7.7"
 genesis-reconcile:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3867,6 +4012,11 @@ bank-onboarding-enhanced:
     valueFrom: *id004
 blockchain-monitor:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -3897,6 +4047,11 @@ blockchain-monitor:
     tag: "77.7.7"
 configmap-governance:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4213,6 +4368,11 @@ frontend-server:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4438,6 +4598,11 @@ kore-jpm-simulator-multiverse:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4455,6 +4620,11 @@ kore-jpm-simulator-multiverse:
         key: ConnectionStrings__PostgresConnection
 korechain-validators:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4480,6 +4650,11 @@ korechain-validators:
     tag: "77.7.7"
 korenet:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4505,6 +4680,11 @@ korenet:
     tag: "77.7.7"
 apikoremesh:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4530,6 +4710,11 @@ apikoremesh:
     tag: "77.7.7"
 approvals:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4545,6 +4730,11 @@ approvals:
     tag: "77.7.7"
 azureeventgrid-integration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4570,6 +4760,11 @@ azureeventgrid-integration:
     tag: "77.7.7"
 balkc-ledger:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4595,6 +4790,11 @@ balkc-ledger:
     tag: "77.7.7"
 bankserv-sa:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4620,6 +4820,11 @@ bankserv-sa:
     tag: "77.7.7"
 blockchainswiftbridge:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4645,6 +4850,11 @@ blockchainswiftbridge:
     tag: "77.7.7"
 cases:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4670,6 +4880,11 @@ cases:
     tag: "77.7.7"
 channel-sa:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -4695,6 +4910,11 @@ channel-sa:
     tag: "77.7.7"
 compliance-policy:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5009,6 +5229,11 @@ corridor-management:
     valueFrom: *id004
 devinai-integration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5034,6 +5259,11 @@ devinai-integration:
     tag: "77.7.7"
 fiatbridge:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5059,6 +5289,11 @@ fiatbridge:
     tag: "77.7.7"
 fx:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5084,6 +5319,11 @@ fx:
     tag: "77.7.7"
 glcontrol-sa:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5109,6 +5349,11 @@ glcontrol-sa:
     tag: "77.7.7"
 globalmesh:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5136,6 +5381,11 @@ globalmesh:
     tag: "77.7.7"
 governance-audit:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5161,6 +5411,11 @@ governance-audit:
     tag: "77.7.7"
 hummingbird:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5186,6 +5441,11 @@ hummingbird:
     tag: "77.7.7"
 keymanagement:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5467,6 +5727,11 @@ kore-orch:
     valueFrom: *id006
 kore-reconcile:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5492,6 +5757,11 @@ kore-reconcile:
     tag: "77.7.7"
 koredoctor:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5517,6 +5787,11 @@ koredoctor:
     tag: "77.7.7"
 koreguard:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5792,6 +6067,11 @@ koreops:
     valueFrom: *id004
 korepay:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -5817,6 +6097,11 @@ korepay:
     tag: "77.7.7"
 korepayx:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6100,6 +6385,11 @@ korerouter:
     valueFrom: *id004
 koresshdelivery:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6125,6 +6415,11 @@ koresshdelivery:
     tag: "77.7.7"
 korevalues:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6150,6 +6445,11 @@ korevalues:
     tag: "77.7.7"
 korevault-ledger:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6175,6 +6475,11 @@ korevault-ledger:
     tag: "77.7.7"
 korevault-master:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6200,6 +6505,11 @@ korevault-master:
     tag: "77.7.7"
 korevaultdao:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6225,6 +6535,11 @@ korevaultdao:
     tag: "77.7.7"
 ledger-core:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6250,6 +6565,11 @@ ledger-core:
     tag: "77.7.7"
 ledger-layers:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6339,6 +6659,11 @@ node-management:
     valueFrom: *id004
 omnibridge:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6364,6 +6689,11 @@ omnibridge:
     tag: "77.7.7"
 omnifinal-mx:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6389,6 +6719,11 @@ omnifinal-mx:
     tag: "77.7.7"
 payment-diagnostics:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6409,6 +6744,11 @@ payment-diagnostics:
     tag: "77.7.7"
 paymentreconciliation:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6434,6 +6774,11 @@ paymentreconciliation:
     tag: "77.7.7"
 payments:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6459,6 +6804,11 @@ payments:
     tag: "77.7.7"
 playbook-service:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6484,6 +6834,11 @@ playbook-service:
     tag: "77.7.7"
 quest:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6568,6 +6923,11 @@ rails:
     valueFrom: *id004
 reconciliation-cron:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6593,6 +6953,11 @@ reconciliation-cron:
     tag: "77.7.7"
 risk-engine:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6618,6 +6983,11 @@ risk-engine:
     tag: "77.7.7"
 satellite-feed:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -6867,6 +7237,11 @@ security:
     valueFrom: *id004
 security-enforcement:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7157,6 +7532,11 @@ sentinel:
     valueFrom: *id004
 sentinel-ledger-finality:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7181,6 +7561,11 @@ sentinel-ledger-finality:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7190,6 +7575,11 @@ sentinel-ledger-finality:
     value: http://fabric-data.korenet.svc.cluster.local:50051
 shadow-balancing:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7215,6 +7605,11 @@ shadow-balancing:
     tag: "77.7.7"
 signalr-integration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7466,6 +7861,11 @@ smartcontract:
     valueFrom: *id004
 sniffsniff:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7491,6 +7891,11 @@ sniffsniff:
     tag: "77.7.7"
 sovereignbridge:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7516,6 +7921,11 @@ sovereignbridge:
     tag: "77.7.7"
 teams-integration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7546,6 +7956,11 @@ teams-integration:
     tag: "77.7.7"
 unify:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7571,6 +7986,11 @@ unify:
     tag: "77.7.7"
 validation-gate:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7596,6 +8016,11 @@ validation-gate:
     tag: "77.7.7"
 visibility-engine-sa:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7621,6 +8046,11 @@ visibility-engine-sa:
     tag: "77.7.7"
 workflow-job:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7651,6 +8081,11 @@ workflow-job:
     tag: "77.7.7"
 korenet-data:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7676,6 +8111,11 @@ korenet-data:
     tag: "77.7.7"
 koreswiftnet:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7849,6 +8289,11 @@ ledger-dashboard:
     valueFrom: *id004
 module-registry:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -7877,6 +8322,11 @@ omegaomega-korenet-portal:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8099,6 +8549,11 @@ omegaomega-korenet-portal:
     valueFrom: *id004
 onboarding-portal:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8384,6 +8839,11 @@ orchestration:
     valueFrom: *id004
 rail-maturity-scoring:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8409,6 +8869,11 @@ rail-maturity-scoring:
     tag: "77.7.7"
 rails-provisioning:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8656,6 +9121,11 @@ regulatory-gateway:
     valueFrom: *id004
 reporting-platform:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8681,6 +9151,11 @@ reporting-platform:
     tag: "77.7.7"
 sentinel-chat:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8706,6 +9181,11 @@ sentinel-chat:
     tag: "77.7.7"
 sentinelcli:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8731,6 +9211,11 @@ sentinelcli:
     tag: "77.7.7"
 sre-monitoring:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8756,6 +9241,11 @@ sre-monitoring:
     tag: "77.7.7"
 tenant-identity:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -8786,6 +9276,11 @@ tenant-provisioning:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
@@ -9814,6 +10309,11 @@ treasury-sa:
         key: sql-connection-string
 microsoftfabric-integration:
   env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: Azure__Storage__ConnectionString
   - name: Events__Redis__ConnectionString
     valueFrom:
       secretKeyRef:
