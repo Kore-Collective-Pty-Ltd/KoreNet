@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
       - name: nginx
-        image: korenetsacr.azurecr.io/korenet-whitepapers:2026.10.21
+        image: korenetsacr.azurecr.io/korenet-whitepapers:2026.10.22
         ports:
         - containerPort: 80
         resources:
