@@ -1409,7 +1409,7 @@ koreaudit:
   - *id002
   - *id003
   image:
-    tag: sql-latest
+    tag: "77.7.7"
     repository: korenetsacr.azurecr.io/koreaudit
 korechain-orchestration:
   env:
