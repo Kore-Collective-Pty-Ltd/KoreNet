@@ -2,7 +2,7 @@ namespace KoreNet.Persistence.SqlServer;
 
 /// <summary>
 /// Options for the MSSQL persistence substrate. Mirrors
-/// <c>KoreNet.Persistence.Postgres.PostgresOptions</c> (root copy) for the
+/// SQL Server persistence options for the
 /// Microsoft.EntityFrameworkCore.SqlServer provider.
 /// </summary>
 public sealed class SqlServerPersistenceOptions

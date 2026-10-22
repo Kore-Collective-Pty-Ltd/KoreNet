@@ -149,6 +149,36 @@ banks:
     opsMessaging: UNKNOWN
     productionReady: false
 
+  - bank: SGBD
+    displayName: "Singapore Gulf Bank (Bahrain)"
+    environment: PRODUCTION
+    authenticationMethod: NONE           # no channel binding yet
+    credentialReference: null
+    networkPath: NONE
+    capabilities:
+      STATEMENTS: NOT_SUPPORTED          # no statement feed; wildcard
+      NOSTRO: NOT_SUPPORTED              #   authority entries apply —
+      TRANSACTION_HISTORY: NOT_SUPPORTED #   proof = camt.053/MT940-family
+      PAYMENT_STATUS: NOT_SUPPORTED      #   inward rows correlated by UETR
+      BANK_ACKNOWLEDGEMENT: NOT_SUPPORTED
+      SETTLEMENT_STATUS: NOT_SUPPORTED
+      GL_ENTRY: NOT_SUPPORTED
+      CUSTOMER_LEDGER: NOT_SUPPORTED
+      AVAILABLE_BALANCE: NOT_SUPPORTED
+      HOLDS: UNKNOWN
+      RECONCILIATION: UNKNOWN
+    opsMessaging: UNKNOWN
+    productionReady: false
+    note: >-
+      Onboarded 2026-10-21 for owner-directed USD 10m payout
+      RB-INVESTEC-SGBD-MASCON-USD10000000-001 (UETR
+      480f3760-60a4-4e78-b2f3-66ab732fecc9). No SGB bank agent / edge /
+      statement channel exists — inbound credit evidence for that UETR can
+      only arrive via settlement.inward_confirmations /
+      inward_statement_entries (wildcard authority in
+      bank-evidence-authority.v1.yaml) or SWIFT gpi UETR tracker.
+      Watch registered against the UETR; nothing here asserts live access.
+
 # §7 — evidence readers must never hold payment-initiation permission.
 identitySeparation:
   paymentExecutionIdentity: separate

@@ -131,7 +131,7 @@ When PowerShell is unavailable, do not claim `Build-AgentManifests.ps1` itself r
 - Valid permissions are defined in the `Permission` enum
 - Admin-level operations use `system:config`
 - Compliance read operations use `compliance:read`
-- Do NOT use `admin:manage`, `webhook:manage`, `tenant:manage`, or `compliance:review` — these don't exist in the enum and will always 403
+- Do NOT use `admin:manage`, `tenant:manage`, or `compliance:review` — these don't exist in the enum and will always 403. (`webhook:manage` IS a valid enum member — `Permission.WEBHOOK_MANAGE`.)
 
 ## AKS Deployment (Production)
 - ACR: `korenetsacr.azurecr.io`

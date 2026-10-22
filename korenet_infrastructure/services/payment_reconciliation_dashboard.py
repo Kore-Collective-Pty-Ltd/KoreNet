@@ -1,6 +1,6 @@
 """Payment Reconciliation Dashboard - Round 30 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ReconciliationSummary:
 class PaymentReconciliationDashboard:
     """Manages payment reconciliation dashboard."""
     def __init__(self) -> None:
-        self._store: Dict[str, ReconciliationSummary] = {}
+        self._store = ScaffoldSharedDict("payment-reconciliation-dashboard", ReconciliationSummary)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, period: str = "", total_transactions: int = 0, matched: int = 0, unmatched: int = 0, discrepancy_zar: float = 0.0, tenant_id: str = "") -> ReconciliationSummary:
         item = ReconciliationSummary(period=period, total_transactions=total_transactions, matched=matched, unmatched=unmatched, discrepancy_zar=discrepancy_zar, tenant_id=tenant_id)

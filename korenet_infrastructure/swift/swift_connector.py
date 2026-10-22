@@ -75,6 +75,7 @@ class SWIFTMessageType(Enum):
     MT103_STP = "MT103_STP"  # MT103 Straight Through Processing
     MT202 = "MT202"  # General Financial Institution Transfer
     MT202_COV = "MT202.COV"  # Cover payment for underlying customer credit transfer
+    MT199 = "MT199"  # Free-format interbank message (non-value advice)
     MT910 = "MT910"  # Confirmation of Credit
     MT940 = "MT940"  # Customer Statement Message
     MT950 = "MT950"  # Statement Message
@@ -292,6 +293,7 @@ class SWIFTConnector(BankingRailConnector):
             SWIFTMessageType.MT103_STP,
             SWIFTMessageType.MT202,
             SWIFTMessageType.MT202_COV,
+            SWIFTMessageType.MT199,
             SWIFTMessageType.PACS_008,
             SWIFTMessageType.PACS_009,
             SWIFTMessageType.PACS_009_COV,
@@ -741,6 +743,66 @@ class SWIFTConnector(BankingRailConnector):
             content=content,
         )
         message.compute_hash()
+        return message
+
+    def generate_mt199_advice(
+        self,
+        *,
+        sender_bic: str,
+        receiver_bic: str,
+        reference: str,
+        related_reference: str = "",
+        narrative: Any = "",
+    ) -> SWIFTMessage:
+        """Generate a real SWIFT MT199 (free-format interbank) FIN message.
+
+        MT199 carries a non-value advisory — commonly a payroll/corridor
+        pre-advice — between institutions. The message is constructed to FIN
+        spec (Block 1 app header, Block 2 output header, Block 4 text with
+        ``:20:`` TRN, ``:21:`` related reference and ``:79:`` narrative) and
+        recorded in the connector message store for audit/transmission.
+
+        FAIL CLOSED: sender/receiver BICs must pass the ISO 9362 verifier —
+        placeholder BICs (e.g. the "ABOR" pattern) are refused rather than
+        generating a message the FIN network would reject silently.
+
+        Narrative is constrained to the MT199 :79: limit of 35 lines x 50
+        characters; the content hash covers exactly what is emitted.
+        """
+        sender = verify_bic(sender_bic, field_name="sender_bic")
+        receiver = verify_bic(receiver_bic, field_name="receiver_bic")
+        if isinstance(narrative, str):
+            narrative_lines = [ln for ln in narrative.split("\n") if ln.strip()]
+        elif isinstance(narrative, (list, tuple)):
+            narrative_lines = [str(ln) for ln in narrative if str(ln).strip()]
+        else:
+            narrative_lines = [str(narrative)] if narrative else []
+        # MT199 :79: — max 35 lines of 50 chars.
+        narrative_lines = [ln[:50] for ln in narrative_lines[:35]]
+
+        now = datetime.now(timezone.utc)
+        content_lines = [
+            f"{{1:F01{sender}0000000000}}",
+            f"{{2:O199{now.strftime('%H%M')}{now.strftime('%y%m%d')}{receiver}N}}",
+            "{4:",
+            f":20:{reference}",
+        ]
+        if related_reference:
+            content_lines.append(f":21:{related_reference}")
+        if narrative_lines:
+            content_lines.append(":79:" + "\n".join(narrative_lines))
+        content_lines.append("-}")
+        content = "\n".join(content_lines)
+
+        message = SWIFTMessage(
+            message_type=SWIFTMessageType.MT199,
+            uetr="",
+            sender_bic=sender,
+            receiver_bic=receiver,
+            content=content,
+        )
+        message.compute_hash()
+        self._messages.append(message)
         return message
 
     def generate_cover_leg(

@@ -20,7 +20,10 @@ image:
   repository: korenetsacr.azurecr.io/banking-portal
   pullPolicy: Always
   tag: 77.7.7-lick
-  digest: sha256:a0a14f55f62f2d8d86352b02a520eed90245b7d7e45d4d40aafa1ee621e19d23
+  # Omegafinal recovery pin — the korenet namespace deployment
+  # (korenet-akskoreneet-banking) runs banking-portal@sha256:11ef59c9...
+  # per config/fleet/omegafinal-observed-software-inventory.v1.json.
+  digest: sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''

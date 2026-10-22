@@ -55,7 +55,7 @@ governance:
   noSilos:
     # The core promise of V777. Any entity that cannot be discovered AND reached
     # over at least one primary + one fallback transport is a silo and FAILS
-    # governance validation (Scripts/v777/verify-fabric.ps1).
+    # governance validation (Scripts/v777/validate_fabric_spec.py).
     everyEntityDiscoverable: true
     everyEntityAddressable: true
     minTransportsPerEntity: 2          # >=1 primary + >=1 fallback (redundancy)
@@ -537,7 +537,7 @@ namingGovernance:
       - dashboards
       - catalogues
     orphanReferencesPermitted: false
-    validator: Scripts/v777/verify-fabric.ps1
+    validator: Scripts/v777/validate_fabric_spec.py
     driver: Scripts/generate_agent_registry.py    # regenerates all generated catalogues
 
 # ---------------------------------------------------------------------------

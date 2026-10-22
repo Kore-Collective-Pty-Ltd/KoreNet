@@ -102,8 +102,10 @@ async def status():
     stats = _identity_stats()
     return _ok(
         service="GlobalPassport",
-        passportState="SOVEREIGN_LIVE",
-        omegaCompliant=True,
+        passportState="SERVICE_LIVE",
+        backendWired=True,
+        # Omega compliance is not measured in-process - never assert True.
+        omegaComplianceMeasured=False,
         **stats,
     )
 
@@ -116,7 +118,9 @@ async def overview():
         totalPassports=stats["passportsIssued"],
         activePassports=stats["activePassports"],
         revokedPassports=stats["revokedPassports"],
-        expiringSoon=0,
+        # Records carry no expiry field - not measurable, reported as null.
+        expiringSoon=None,
+        expiryTracking=False,
         digitalIds=stats["digitalIds"],
     )
 
@@ -279,13 +283,20 @@ async def biometric_status():
 
 @router.get("/omega/compliance")
 async def omega_compliance():
+    # No in-process omega-compliance measurement exists - report what is
+    # verifiable (the service is wired and records are real), not marketing
+    # posture claims.
+    stats = _identity_stats()
     return _ok(
         service="GlobalPassport",
         omegaId="777",
-        compliant=True,
-        sovereigntyScore=100.0,
-        militaryGrade=True,
-        quantumReady=True,
+        complianceMeasured=False,
+        compliant=None,
+        sovereigntyScore=None,
+        militaryGrade=None,
+        quantumReady=None,
+        recordsOnFile=stats["passportsIssued"],
+        backendWired=True,
     )
 
 

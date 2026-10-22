@@ -112,15 +112,22 @@ stages:
             displayName: Free hosted-agent disk space
           - script: |
               set -euo pipefail
+              # _publish_msteams_tmp is an optional staging tree; nothing creates it
+              # in this pipeline, so fall back to the canonical source locations.
               MANIFEST_DIR="_publish_msteams_tmp/TeamsAgentManifests"
+              [ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="MSTeamsNotification.Module/TeamsAgentManifests"
               PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+              [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
 
               echo "=== Agent Manifests ==="
               if [ -d "${MANIFEST_DIR}" ]; then
-                COUNT=$(find "${MANIFEST_DIR}" -maxdepth 1 -type d | wc -l)
-                echo "Found $((COUNT - 1)) agent manifest directories"
+                # production_zips/ and _sigil_masters/ are build artifacts, not agents
+                COUNT=$(find "${MANIFEST_DIR}" -maxdepth 1 -mindepth 1 -type d \
+                  ! -name production_zips ! -name "_sigil_masters" | wc -l)
+                echo "Found ${COUNT} agent manifest directories"
                 for DIR in "${MANIFEST_DIR}"/*/; do
                   AGENT="$(basename "${DIR}")"
+                  case "${AGENT}" in production_zips|_sigil_masters) continue;; esac
                   if [ -f "${DIR}/manifest.json" ]; then
                     echo "OK: ${AGENT}/manifest.json exists"
                   else
@@ -182,15 +189,22 @@ stages:
 
                 SERVICES=(korenet-msteams teams-approval-integration)
                 for SVC in "${SERVICES[@]}"; do
-                  # Explicit service-to-Dockerfile mapping. A missing mapping or a
-                  # missing file fails the stage: deploying a tag that was never
-                  # built is worse than not deploying.
+                  # Explicit service-to-Dockerfile AND image-repo mapping. A missing
+                  # mapping or a missing file fails the stage: deploying a tag that
+                  # was never built is worse than not deploying.
+                  # NOTE: teams-approval-integration deploys the dedicated
+                  # KoreNet.Approvals.Host image (korenet/approvals-host) — NOT the
+                  # legacy Teams.Integration.Module image and NOT a repo named
+                  # after the chart. The old mapping built
+                  # teams-approval-integration:${TAG}, an image the chart never pulls.
                   case "${SVC}" in
                     korenet-msteams)
                       DOCKERFILE="MSTeamsNotification.Module/Dockerfile"
+                      IMAGE_REPO="${SVC}"
                       ;;
                     teams-approval-integration)
-                      DOCKERFILE="Teams.Integration.Module/Dockerfile"
+                      DOCKERFILE="src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile"
+                      IMAGE_REPO="korenet/approvals-host"
                       ;;
                     *)
                       echo "ERROR: no Dockerfile mapping for ${SVC}" >&2
@@ -203,16 +217,16 @@ stages:
                     exit 1
                   fi
 
-                  echo "Building ${SVC}:${TAG} from ${DOCKERFILE}"
+                  echo "Building ${IMAGE_REPO}:${TAG} from ${DOCKERFILE} (chart: ${SVC})"
                   az acr build \
                     --registry "$(REGISTRY)" \
-                    --image "${SVC}:${TAG}" \
+                    --image "${IMAGE_REPO}:${TAG}" \
                     --file "${DOCKERFILE}" \
                     .
 
                   DIGEST="$(az acr repository show \
                     --name "$(REGISTRY)" \
-                    --image "${SVC}:${TAG}" \
+                    --image "${IMAGE_REPO}:${TAG}" \
                     --query digest -o tsv)"
                   if [ -z "${DIGEST}" ]; then
                     echo "ERROR: ${SVC}:${TAG} is absent from $(REGISTRY) after build" >&2
@@ -318,7 +332,10 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 set -euo pipefail
+                # _publish_msteams_tmp is an optional staging tree; nothing creates it
+                # in this pipeline, so fall back to the canonical production zips.
                 PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+                [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
 
                 if [ ! -d "${PACKAGE_DIR}" ]; then
                   echo "No TeamsAppPackages directory found, skipping publish"

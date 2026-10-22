@@ -186,7 +186,10 @@ class AzureServiceBusErrorEventBus:
                         from azure.servicebus import ServiceBusClient
 
                         self._client = ServiceBusClient.from_connection_string(
-                            self._connection_string
+                            self._connection_string,
+                            retry_total=3,
+                            retry_backoff_factor=0.5,
+                            retry_backoff_max=30,
                         )
                         self._sender = self._client.get_topic_sender(
                             topic_name=self._topic_name
@@ -259,7 +262,10 @@ class AzureServiceBusErrorEventBus:
                 from azure.servicebus.aio import ServiceBusClient as AsyncSBClient
 
                 self._async_client = AsyncSBClient.from_connection_string(
-                    self._connection_string
+                    self._connection_string,
+                    retry_total=3,
+                    retry_backoff_factor=0.5,
+                    retry_backoff_max=30,
                 )
                 self._async_sender = self._async_client.get_topic_sender(
                     topic_name=self._topic_name

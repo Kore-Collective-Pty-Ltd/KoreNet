@@ -23,8 +23,12 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { createExecutorReadiness } from './executorReadiness';
+import { EIB_DEPLOYMENT_PROPOSAL_ID as EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID } from './eibDeploymentProposal';
+import { dispatchEibIntegrationRolloutRunbookAsync, eibIntegrationRolloutInputSchema,
+  type EibIntegrationRolloutResult } from './eibIntegrationRolloutRunbook';
 import { ingressAtomicRolloutRegistration, INGRESS_ATOMIC_ROLLOUT_RUNBOOK_ID, INGRESS_ATOMIC_ROLLOUT_SCRIPT } from './ingressAtomicRolloutRegistration';
 import { bobExecutorKeyvaultMountRegistration, BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID, BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT } from './bobExecutorKeyvaultMountRegistration';
+import { bryanApprovalTableReaderRegistration, BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID, dispatchBryanApprovalTableReaderRunbook } from './bryanApprovalTableReaderRunbook';
 import { startEvidenceSharePointSync } from './sharepointEvidence';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
@@ -60,7 +64,7 @@ import { resolveDualApprovalRequirement } from './dualApprovalSpec';
 import { postTeamsAlert, requiresTeamsAlert } from './teamsAlert';
 import { handleStatelessMcpHttpRequest } from './statelessMcpHttp';
 import { runAsyncProcess } from './asyncProcess';
-import { sanitizedRunbookReason } from './runbookDiagnostic';
+import { retainPcfFailureDiagnostic, sanitizedPcfSchemaDiagnostic, sanitizedRunbookReason } from './runbookDiagnostic';
 import { API_CONNECTIVITY_DIAGNOSTIC_RUNBOOK_ID, dispatchApiConnectivityDiagnostic } from './apiConnectivityDiagnostic';
 import {
   INSTITUTIONAL_WALLET_ACCESS_RUNBOOK_ID,
@@ -526,6 +530,7 @@ const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
+const PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID = 'RB-PCF-STATE-SCHEMA-PREPARE-001';
 const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
 const KOREONE_CHIP_ROLLOUT_RUNBOOK_ID = 'RB-KOREONE-CHIP-ROLLOUT-001';
 const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
@@ -2932,6 +2937,16 @@ type RunbookExecutionResult =
   | FnbKoreCollectiveR25mResult
   | MlgIoltaWfAchResult
   | GlobalPiOutboundResult
+  | {
+      status: 'COMPLETED';
+      message: string;
+      runbookId: string;
+      correlationId: string;
+      executedAt: string;
+      reconciliation: EibIntegrationRolloutResult;
+      dryRun: boolean;
+      bankAuthenticationVerified: false;
+    }
   | {
       status: string;
       message: string;
@@ -6386,7 +6401,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Verification-only. Probes korechain-besu EVM core (chain 7777), the real Geth execution client (ethereum-node:8545), the Lighthouse beacon REST surface (ethereum-beacon:5052) and the alchemy-node gateway /status. The gateway is fail-closed: an unconfigured key is an expected honest state unless requireAlchemyConfigured=true, and a leaked upstream result without a key is a hard failure. Writes an evidence pack to KORENET_EVIDENCE_DIR. Registered per owner directive 2026-10-06.',
+    note: 'Verification-only. Probes the korechain-mainnet EVM core (korechain-rpc, chain 7777), the real Geth execution client (ethereum-node:8545), the Lighthouse beacon REST surface (ethereum-beacon:5052) and the alchemy-node gateway /status. The gateway is fail-closed: an unconfigured key is an expected honest state unless requireAlchemyConfigured=true, and a leaked upstream result without a key is a hard failure. Writes an evidence pack to KORENET_EVIDENCE_DIR. Registered per owner directive 2026-10-06.',
   },
   {
     runbookId: UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID,
@@ -7073,6 +7088,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'DRY-RUN by default. Requires exactly eleven digest-pinned brain and VectorMesh images, preflights shared memory dependencies, verifies every readyz endpoint, and restores prior images on failure.',
+  },
+  {
+    runbookId: EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID,
+    title: 'EIB Isolated Integration First Install',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'native-typescript',
+    requiredParams: ['correlationId', 'image', 'serviceAccount', 'secretProviderClass',
+      'serviceBusNamespace', 'credentialReferences', 'manifestSha256', 'expectedClusterUid',
+      'provenance', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-EIB-INTEGRATION-ROLLOUT-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Disabled by default. Metadata-only unless execute=true; first install of default/emirates-islamic-integration only. No shared API replacement, secret reads, grants, public ingress or bank activation. Unknown outcomes require reconciliation.',
   },
   {
     runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
@@ -8311,6 +8348,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Disabled pending reviewed deployment. Plan-only by default; exact-hash chip SQL artifacts, optional read-only PostgreSQL chip_events port, immutable two-service rollout, TLS evidence and independent consumer application receipt verification. No global migration, financial state, RBAC, secrets or bank instructions. Existing executor gates remain unchanged.',
   },
   {
+    runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+    title: 'PCF Operational State Schema Preparation',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_STATE_SCHEMA_PREPARE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['schemaSha256', 'executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
+  },
+  {
     runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
     title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
     registered: true,
@@ -8528,6 +8585,9 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     ...bobExecutorKeyvaultMountRegistration(),
+  },
+  {
+    ...bryanApprovalTableReaderRegistration(),
   },
   {
     runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -9466,6 +9526,18 @@ function runbookResultLogSummary(result: RunbookExecutionResult): Record<string,
     };
   }
 
+  if ('reconciliation' in result) {
+    return {
+      status: result.status,
+      runbookId: result.runbookId,
+      correlationId: result.correlationId,
+      executedAt: result.executedAt,
+      dryRun: result.dryRun,
+      reconciliationStatus: result.reconciliation.status,
+      reconciliationCode: result.reconciliation.code,
+      bankAuthenticationVerified: false,
+    };
+  }
   return {
     status: result.status,
     runbookId: result.runbookId,
@@ -10359,6 +10431,27 @@ function createMcpServer(): McpServer {
               note: 'Requires all eleven fixed digest-pinned images, checks shared DB/signing dependencies and every readyz endpoint, and reverses all prior image changes on failure.',
             },
             {
+              runbookId: EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID,
+              title: 'EIB Isolated Integration First Install',
+              registered: true,
+              executable: true,
+              disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true),
+              executionPath: 'native-typescript',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EIB-INTEGRATION-ROLLOUT-001',
+              requiredParams: ['correlationId', 'image', 'serviceAccount', 'secretProviderClass',
+                'serviceBusNamespace', 'credentialReferences', 'manifestSha256', 'expectedClusterUid',
+                'provenance', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              eligibleOnlyAfterArming: true,
+              executionIntentRequired: true,
+              risk: 'HIGH',
+              note: 'Disabled by default. Native, first-install-only deployment; preserves both shared API workloads. Registry presence is not bank authentication or execution approval.',
+            },
+            {
               runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
               title: 'Build Immutable SA Bank Observer, MCP, and mTLS Gateway Images',
               executable: true,
@@ -11176,6 +11269,23 @@ function createMcpServer(): McpServer {
               note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
             },
             {
+              runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+              title: 'PCF Operational State Schema Preparation',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_pcf_state_schema_prepare_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001',
+              requiredParams: ['schemaSha256', 'executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              risk: 'HIGH',
+              note: 'Schema-only preparation with fixed target, exact artifact hash and transactional shape verification. Does not provision a writer, import data, select a tenant, flip authority or deploy PCF.',
+            },
+            {
               runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
               title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
               executable: true,
@@ -11229,6 +11339,9 @@ function createMcpServer(): McpServer {
             },
             {
               ...bobExecutorKeyvaultMountRegistration(),
+            },
+            {
+              ...bryanApprovalTableReaderRegistration(),
             },
             {
               runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -14668,6 +14781,57 @@ function createMcpServer(): McpServer {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review unified-memory convergence workflow diagnostics.`);
       }
+    } else if (runbookId === EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID) {
+      const parsedEibInput = eibIntegrationRolloutInputSchema.safeParse(parameters);
+      if (!parsedEibInput.success) throw new Error('EIB request parameters rejected; details redacted');
+      const input = parsedEibInput.data;
+      if (input.correlationId !== corrId) throw new Error('EIB request correlation binding mismatch');
+      const dispatched = await dispatchEibIntegrationRolloutRunbookAsync(input, {
+        beforeCommit: async (commit) => {
+          if (parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true)
+            || !evaluateChangeFreeze(runbookId).allowed) return false;
+          const envelopes = checkerApprovalEnvelope
+            ? [approvalEnvelope, checkerApprovalEnvelope] : [approvalEnvelope];
+          const authorities = loadTrustedAuthoritiesFromEnv();
+          for (const envelope of envelopes) {
+            const expires = Date.parse(envelope.expiresAt);
+            const authority = authorities.find((entry) => entry.authorityId === envelope.authorityId);
+            if (!Number.isFinite(expires) || expires <= Date.now() || !authority?.enabled
+              || !authority.roles.includes(envelope.authorityRole)
+              || !authority.sourceChannels.includes(envelope.sourceChannel)
+              || !authority.algorithms.includes(envelope.algorithm)) return false;
+          }
+          const decision = await checkPnrPreflight({ ...loadPreflightConfigFromEnv(), pnrPreflightDisabled: false });
+          if (!decision.allowed) return false;
+          await publishAuditEvent(corrId, severity, 'korenet-infrastructure-events', {
+            event: 'EIB_ROLLOUT_COMMIT_GATE_VERIFIED', runbookId,
+            phase: commit.phase, resource: commit.resource ?? null, movesMoney: false,
+          });
+          return true;
+        },
+      });
+      if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'METADATA_VERIFIED_NO_EXECUTION') {
+        const unknown = dispatched.status === 'OUTCOME_UNKNOWN'
+          || dispatched.status === 'PARTIAL_FAILURE_REQUIRES_RECONCILIATION';
+        if (!executionStore || !executionClaimed) throw new Error('EIB execution persistence unavailable');
+        await executionStore.finish(executionTenant, corrId, unknown ? 'UNKNOWN' : 'FAILED', {
+          runbookId, correlationId: corrId, reconciliation: dispatched, retryAllowed: false,
+        });
+        executionRecorded = true;
+        await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+          event: unknown ? 'RUNBOOK_EXECUTION_UNKNOWN' : 'RUNBOOK_EXECUTION_FAILED',
+          runbookId, reconciliation: dispatched, retryAllowed: false,
+        });
+        return { isError: true, content: [{ type: 'text', text: JSON.stringify({
+          status: unknown ? 'UNKNOWN' : 'FAILED', runbookId, correlationId: corrId,
+          reconciliation: dispatched, retryAllowed: false,
+        }) }] };
+      }
+      result = {
+        status: 'COMPLETED', runbookId, correlationId: corrId, executedAt: new Date().toISOString(),
+        message: input.execute ? 'Isolated EIB first install verified' : 'EIB metadata verified; no deployment executed',
+        reconciliation: dispatched, dryRun: !input.execute, bankAuthenticationVerified: false,
+      };
     } else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_images_build_001.py'), corrId,
@@ -15200,6 +15364,21 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review scoped source/target identity, migration outcome, rollout ownership and downstream application receipts before retry.`);
+      }
+    } else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_pcf_state_schema_prepare_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      log(corrId, dispatched.status === 'COMPLETED' ? 'LOW' : 'HIGH', 'PCF schema handler outcome', {
+        runbookId, status: dispatched.status, exitCode: dispatched.exitCode,
+        diagnostic: sanitizedPcfSchemaDiagnostic(dispatched.stdoutTail, corrId),
+      });
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await retainPcfFailureDiagnostic(executionStore, executionTenant, corrId, dispatched);
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed. Inspect correlated schema-preparation diagnostics before retrying.`);
       }
     } else if (runbookId === CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
@@ -16294,6 +16473,20 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`
         );
+      }
+    } else if (runbookId === BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID) {
+      const dispatched = await dispatchBryanApprovalTableReaderRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      log(corrId, 'HIGH', 'Bryan approval-table reader result', { runbookId, script: dispatched });
+      await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+        event: dispatched.status === 'COMPLETED' ? 'RUNBOOK_EXECUTION_COMPLETED' : 'RUNBOOK_EXECUTION_FAILED',
+        runbookId, script: dispatched,
+      });
+      if (dispatched.status !== 'COMPLETED') {
+        throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile exact role assignment before any retry`);
       }
     } else if (runbookId === BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

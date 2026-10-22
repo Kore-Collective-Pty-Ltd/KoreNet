@@ -377,6 +377,11 @@ CORS(
     },
 )
 
+# ─────────────── Apex Elite Master Control Plane ────────────────────────────
+from apex_elite_control_plane import register_apex_elite  # noqa: E402
+
+_apex_cp = register_apex_elite(app, "banking")
+
 KOREBANK_AUTH_TEMPLATE = """<!DOCTYPE html>
 <html lang="en" data-korebank-surface="independent-v2">
 <head>
