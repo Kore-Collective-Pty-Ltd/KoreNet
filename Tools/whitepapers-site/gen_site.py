@@ -18,8 +18,19 @@ SECTIONS = [
     ('extracted-marks', 'Brand Marks'),
 ]
 
+BRAND_ASSETS = r'C:/Code/KoreNetFinal/KoreNet/.acr/acq-ctx/assets/branding/derivatives'
+CRESTS = ['korenation-royal-crest-64.png', 'korenation-royal-crest-128.png',
+          'korenation-royal-crest-256.png', 'korenation-royal-crest-512.png']
+
 if os.path.isdir(DST):
     shutil.rmtree(DST)
+
+brand_dir = os.path.join(DST, 'brand')
+os.makedirs(brand_dir, exist_ok=True)
+for f in CRESTS:
+    p = os.path.join(BRAND_ASSETS, f)
+    if os.path.isfile(p):
+        shutil.copy(p, os.path.join(brand_dir, f))
 
 catalog = []
 for sub, title in SECTIONS:
