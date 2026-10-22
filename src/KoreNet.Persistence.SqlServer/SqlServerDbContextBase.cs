@@ -8,7 +8,7 @@ namespace KoreNet.Persistence.SqlServer;
 /// naming convention (physical names remain snake_case for schema parity with
 /// the existing estate and the raw SQL used by the KRPT stores) and the global
 /// tenant query filter for every <see cref="ITenantScoped"/> entity.
-/// Mirror of KoreNet.Persistence.Postgres PostgresDbContextBase.
+/// SQL Server DbContext base for KoreNet persistence.
 /// </summary>
 public abstract class SqlServerDbContextBase : DbContext
 {

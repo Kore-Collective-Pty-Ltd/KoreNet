@@ -131,7 +131,7 @@ describe('ledger controls transaction adapter with mssql call doubles', () => {
     expect(context.query).not.toHaveBeenCalledWith('COMMIT');
   });
   test('outbox failure never executes a ledger operation', async () => {
-    const context = setup(); context.query.mockImplementation(async sql => ({ rows: sql.includes('SELECT event.*')
+    const context = setup(); context.query.mockImplementation(async sql => ({ rows: sql.includes('FROM ledger_freeze.outbox event')
       ? [{ event_id: mappingId, correlation_id: correlationId }] : [] }));
     const deliver = jest.fn().mockRejectedValue(new Error('test delivery failure'));
     await expect(context.adapter.deliverOutbox(deliver)).rejects.toThrow('delivery incomplete');
@@ -263,7 +263,7 @@ describe('ledger controls transaction adapter with mssql call doubles', () => {
   test.each(['ROLLBACK', 'COMMIT'])('outbox %s failure discards the connection', async failure => {
     const context = setup();
     context.query.mockImplementation(async sql => {
-      if (sql === failure || (failure === 'ROLLBACK' && sql.includes('SELECT event.*'))) throw new Error('test lost connection');
+      if (sql === failure || (failure === 'ROLLBACK' && sql.includes('FROM ledger_freeze.outbox event'))) throw new Error('test lost connection');
       return { rows: [] };
     });
     await expect(context.adapter.deliverOutbox(jest.fn())).rejects.toThrow('delivery incomplete');

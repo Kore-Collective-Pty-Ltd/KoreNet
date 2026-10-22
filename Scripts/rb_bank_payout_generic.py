@@ -41,7 +41,9 @@ Spec YAML shape:
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
+import hmac
 import json
 import os
 import sys
@@ -193,8 +195,32 @@ def _pg():
                            connect_timeout=15)
 
 
+def _fleet_lick_headers(body: dict) -> dict:
+    """Fleet LICK auth headers (x-lick-sig / x-lick-ts) per
+    korenet_infrastructure/middleware/auth_middleware.py: the signature is
+    HMAC_SHA256(key, canonical_json(body) + "\\n" + ts) where canonical is
+    compact JSON preserving sent key order. Grants the ops permission set
+    (incl. payment:create) on LICK-gated endpoints."""
+    key = keys.resolve_lick_key()
+    if not key:
+        return {}
+    # Mirror server _get_lick_key_bytes: base64-decode first, UTF-8 fallback.
+    try:
+        key_bytes = base64.b64decode(key, validate=True)
+    except Exception:
+        key_bytes = key.encode("utf-8")
+    canonical = json.dumps(body, separators=(",", ":"), ensure_ascii=False, default=str)
+    ts = str(int(time.time()))
+    sig = hmac.new(
+        key_bytes, f"{canonical}\n{ts}".encode("utf-8"), hashlib.sha256
+    ).hexdigest()
+    return {"x-lick-sig": sig, "x-lick-ts": ts, "x-lick-variant": "sovereign"}
+
+
 def _post(url: str, body: dict, use_lick: bool = True) -> dict:
     hdrs = keys.auth_headers(body if use_lick else None)
+    if use_lick:
+        hdrs.update(_fleet_lick_headers(body))
     hdrs["X-KoreNet-CorrelationId"] = CORR
     try:
         with urlopen(Request(url, data=json.dumps(body).encode(),

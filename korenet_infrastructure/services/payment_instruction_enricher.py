@@ -1,6 +1,6 @@
 """Payment Instruction Enricher - Round 26 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class EnrichedInstruction:
 class PaymentInstructionEnricher:
     """Manages payment instruction enricher."""
     def __init__(self) -> None:
-        self._store: Dict[str, EnrichedInstruction] = {}
+        self._store = ScaffoldSharedDict("payment-instruction-enricher", EnrichedInstruction)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, instruction_id: str = "", original_data: Optional[Dict] = None, enriched_data: Optional[Dict] = None, fields_added: Optional[List] = None, status: str = "", tenant_id: str = "") -> EnrichedInstruction:
         item = EnrichedInstruction(instruction_id=instruction_id, original_data=original_data or {}, enriched_data=enriched_data or {}, fields_added=fields_added or [], status=status, tenant_id=tenant_id)

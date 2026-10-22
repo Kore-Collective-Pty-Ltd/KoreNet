@@ -33,10 +33,15 @@ safe_to_fund:
       role: "KUSDv2 ERC-20 (6 decimals)"
       holdings: "totalSupply ~10.06B"
       verified: "on-chain, 2026-10-20"
-    kkusd_token:
+    kkusd_token_v2:
+      address: "0x155867CB8B5dFA9e8904BDe9888341923ac5aC53"
+      role: "kKUSD WrappedAsset ERC-20 — anchored to CURRENT chain (originToken = M1 KUSDv2 0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9 on chain 7777)"
+      holdings: "totalSupply 0 — awaiting bridge-mint against escrow"
+      verified: "deployed 2026-10-21, tx 0x04c3f761152af7c0283b21d2816f21a67feddd2841cfdc8d27864206d6d10b9a, block 26231386, admin = KUSDv2 multisig"
+    kkusd_token_legacy:
       address: "0x144319b2c2c150DC1702086ec591c171Bcd487bB"
-      role: "kKUSD WrappedAsset ERC-20 (bridge token, origin chain 7777)"
-      holdings: "totalSupply ~387,600"
+      role: "LEGACY kKUSD WrappedAsset — origin points at retired chain (0xe7f1…0512 has no code on chain 7777); supply unbacked"
+      holdings: "totalSupply ~387,600 (treasury 387,200 + owner wallet 400)"
       verified: "on-chain, 2026-10-20"
     lockmint_bridge_eth:
       address: "0x47ab5Ce1fBA3b429634Bfd51C35CdCcF51FfE8c4"
@@ -71,12 +76,20 @@ safe_to_fund:
       reference: "KoreNet.Blockchain/deployments/ecosystem-serial-korechain.json"
       contracts: 14
       note: "AFRI, FUX, HELP, KoreCoin, KoreSilver, KoreSovereignCoin, KoreStable(kUSD), PMIR, KorePaymentMirror, KoreBond, KoreUBI, KoreCard, KoreTimelock, KoreDAO — all live 2026-10-20"
-    escrow_vault:
+    escrow_vault_v2:
+      address: "0x8dcB3Bb941949eD18682e46e16Cad88c72cD61ff"
+      role: "EscrowVault — controlled stack (admin kcd, signers Ed15+treasury, threshold 2, KUSDv2 enabled)"
+      verified: "deployed 2026-10-22"
+    lockmint_bridge_v2:
+      address: "0x6D22cF6113CeEaF32631a66C2ca0d0471F53E88F"
+      role: "LockMintBridge — controlled stack (admin kcd, signers Ed15+treasury, relayer treasury, threshold 2)"
+      verified: "deployed 2026-10-22"
+    escrow_vault_legacy:
       address: "0x655354c01E6e1BC2EC2fdD8930d23611a57F2d85"
-      role: "EscrowVault (deployed, empty)"
-    lockmint_bridge:
+      role: "LEGACY EscrowVault — admin 0xF20C…ffc4, key absent from estate, unusable"
+    lockmint_bridge_legacy:
       address: "0x71227fB374D6Ad79CcbC93769d305DA6aC737c7e"
-      role: "LockMintBridge (deployed)"
+      role: "LEGACY LockMintBridge — admin 0xF20C…ffc4, key absent from estate, unusable"
 
   dragon_vaults:
     reference: "config/vaults/royal-dragon-vault-cluster-addresses.v1.yaml"

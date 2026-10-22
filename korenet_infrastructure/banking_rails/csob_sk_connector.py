@@ -45,6 +45,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 
 logger = logging.getLogger("KoreNet.BankingRails.CsobSk")
@@ -947,7 +948,7 @@ class CsobSkConnector(BankingRailConnector):
                 if self._channel is CsobSkChannel.MULTICASH_EBICS
                 else repr(getattr(self._config, "inbound_dir", ""))
             )
-            raise NotImplementedError(
+            raise StatementRetrievalUnavailableError(
                 f"CSOB SK statement collection for {self._channel.value} is not "
                 f"implemented; configured source is {source}"
             )

@@ -37,8 +37,8 @@ def test_upsert_becomes_schema_qualified_merge(database):
     assert params == ("KORE-1", "PENDING", "2026-10-14T00:00:00+00:00")
 
 
-def test_returning_becomes_output_inserted(database):
-    sql, _ = database._tsql(
+def test_upsert_returning_uses_trigger_safe_key_lookup(database):
+    sql, params = database._tsql(
         "INSERT INTO entity_accounts (account_id, bank_bic, account_number) "
         "VALUES (%s, %s, %s) "
         "ON CONFLICT (bank_bic, account_number) DO UPDATE SET "
@@ -46,8 +46,60 @@ def test_returning_becomes_output_inserted(database):
         ("ACCOUNT-1", "EVIDZAJJ", "123"),
     )
 
-    assert "OUTPUT INSERTED.account_id" in sql
+    assert "OUTPUT INSERTED." not in sql
     assert "RETURNING" not in sql
+    assert params == ("ACCOUNT-1", "EVIDZAJJ", "123")
+    assert database._pending_select == (
+        "SELECT account_id FROM persistence.entity_accounts "
+        "WHERE bank_bic = ? AND account_number = ?",
+        ("EVIDZAJJ", "123"),
+        False,
+    )
+
+
+@pytest.mark.parametrize(
+    "action,rowcount,empty_result",
+    [
+        ("UPDATE SET account_id=EXCLUDED.account_id", 0, False),
+        ("UPDATE SET account_id=EXCLUDED.account_id", 1, False),
+        ("NOTHING", 0, True),
+        ("NOTHING", 1, False),
+    ],
+)
+def test_upsert_returning_executes_bound_lookup(
+    database, action, rowcount, empty_result
+):
+    class Cursor:
+        def __init__(self):
+            self.rowcount = rowcount
+            self.calls = []
+
+        def execute(self, sql, params):
+            self.calls.append((sql, params))
+
+    cursor = Cursor()
+    result = database._exec(
+        cursor,
+        "INSERT INTO entity_accounts (account_id, bank_bic, account_number) "
+        "VALUES (%s, %s, %s) ON CONFLICT (bank_bic, account_number) DO "
+        + action
+        + " RETURNING account_id",
+        ("ACCOUNT-1", "EVIDZAJJ", "123"),
+    )
+
+    assert result is cursor
+    assert len(cursor.calls) == 2
+    merge_sql, merge_params = cursor.calls[0]
+    assert merge_sql.startswith("MERGE persistence.entity_accounts WITH (HOLDLOCK)")
+    assert "OUTPUT INSERTED." not in merge_sql
+    assert merge_params == ("ACCOUNT-1", "EVIDZAJJ", "123")
+    lookup_sql, lookup_params = cursor.calls[1]
+    expected_lookup = (
+        "SELECT account_id FROM persistence.entity_accounts "
+        "WHERE bank_bic = ? AND account_number = ?"
+    )
+    assert lookup_sql == expected_lookup + (" AND 1 = 0" if empty_result else "")
+    assert lookup_params == ("EVIDZAJJ", "123")
 
 
 @pytest.mark.parametrize(

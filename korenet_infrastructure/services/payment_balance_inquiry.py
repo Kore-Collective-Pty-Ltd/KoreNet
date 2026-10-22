@@ -1,6 +1,6 @@
 """Payment Balance Inquiry - Round 34 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class BalanceInquiry:
 class PaymentBalanceInquiry:
     """Manages payment balance inquiry."""
     def __init__(self) -> None:
-        self._store: Dict[str, BalanceInquiry] = {}
+        self._store = ScaffoldSharedDict("payment-balance-inquiry", BalanceInquiry)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, account_number: str = "", bank_bic: str = "", available_balance_zar: float = 0.0, current_balance_zar: float = 0.0, status: str = "", tenant_id: str = "") -> BalanceInquiry:
         item = BalanceInquiry(account_number=account_number, bank_bic=bank_bic, available_balance_zar=available_balance_zar, current_balance_zar=current_balance_zar, status=status, tenant_id=tenant_id)

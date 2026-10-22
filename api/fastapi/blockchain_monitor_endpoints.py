@@ -34,14 +34,15 @@ def _backend_required(operation: str):
 router = APIRouter(prefix="/api/blockchain-monitor", tags=["Blockchain Monitor"])
 
 @router.get("/health")
-async def health(): return _ok(service="BlockchainMonitor", state="LIVE")
+async def health(): return _ok(service="BlockchainMonitor", state="NO_BACKEND_WIRED", backendWired=False)
 
 @router.get("/readiness")
-async def readiness(): return {"ready": True, "service": "BlockchainMonitor"}
+async def readiness(): return {"ready": True, "service": "BlockchainMonitor", "backendWired": False}
 
 @router.get("/status")
 async def status():
-    return _ok(service="BlockchainMonitor", monitorState="LIVE",
+    return _ok(service="BlockchainMonitor", monitorState="NO_BACKEND_WIRED",
+               backendWired=False,
                chainsMonitored=0, blocksProcessedToday=0, alertsOpen=0)
 
 @router.get("/overview")

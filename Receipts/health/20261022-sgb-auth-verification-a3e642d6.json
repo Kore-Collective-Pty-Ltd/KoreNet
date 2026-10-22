@@ -1,0 +1,58 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "a3e642d6-976c-4b59-a981-d11e3e407913",
+  "causationId": "ed036b34-f37a-44dd-b684-45a368df5633",
+  "eventType": "engineering.sgb.authentication.verification",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "verificationDateUtc": "2026-10-22",
+  "bankBic": "SGBDBHB2",
+  "verdict": "LIVE_BANK_AUTHENTICATION_NOT_VERIFIED",
+  "bankAuthenticationAttempted": false,
+  "bankAuthenticationVerified": false,
+  "bankConnectivityService": {
+    "tool": "bank_getConnectivityStatus",
+    "correlationId": "a3e642d6-976c-4b59-a981-d11e3e407913",
+    "httpStatus": 200,
+    "reportedAtUtc": "2026-10-22T00:45:50.877152+00:00",
+    "source": "bank-onboarding+rail-dispatcher",
+    "serviceStatus": "OK",
+    "connectivityState": "DEGRADED",
+    "sovereignSwiftReadinessState": "NOT_READY",
+    "exactSgbBicConnectorRowPresent": false,
+    "sgbAuthenticationAttestationReturned": false,
+    "messageTransmissionAuthorizedByThisEndpoint": false,
+    "interpretation": "The service response succeeded but did not provide a recorded SGB connector authentication result. Aggregate readiness is not a live SGB authentication challenge."
+  },
+  "sgbRailNode": {
+    "observedAtUtc": "2026-10-22T00:45:53.684Z",
+    "context": "akskoreneet",
+    "namespace": "korenet",
+    "service": "sgbd-agent-node",
+    "endpoint": "/health",
+    "accessPath": "authorized-kubernetes-service-proxy",
+    "reachable": true,
+    "status": "ok",
+    "bank": "SGBD",
+    "bankSlug": "sgbd",
+    "authenticationResultFieldReturned": false,
+    "interpretation": "This establishes node uptime, not an authenticated bank channel."
+  },
+  "sourceSemanticsReviewed": {
+    "file": "korenet_infrastructure/api/dashboard_live.py",
+    "function": "_bank_connectivity_status",
+    "description": "Combines bank-onboarding production approval with recorded rail-dispatcher connectivity; no bank credential test is performed by this summary function."
+  },
+  "priorScopedMetadataReceipt": "Receipts/health/20261022-sgb-crm-verification-retry-ed036b34.json",
+  "requiredEvidenceToComplete": "A configured, approved read-only SGB channel probe or fresh runtime attestation showing the bank-specified endpoint, transport identity/pin verification and successful authentication, without exposing credentials or submitting bank instructions.",
+  "limitations": [
+    "No bank credentials were read or authentication challenge performed.",
+    "An absent connector row in this response does not establish that credentials or channels are absent in other systems.",
+    "The local SFTP adapter is not evidence that SGB has approved SFTP for its bank channel. The bank-issued protocol must be established independently.",
+    "No account, balance, statement, payment or settlement evidence was requested."
+  ],
+  "secretValuesRead": false,
+  "productionModified": false,
+  "bankInstructionsSubmitted": false,
+  "financialReadinessAttested": false
+}

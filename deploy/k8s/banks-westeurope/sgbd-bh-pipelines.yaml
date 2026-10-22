@@ -1,0 +1,96 @@
+# Singapore Gulf Bank B.S.C. — inbound statement / status-report collection
+# pipeline.
+#
+# SUSPENDED BY DESIGN, twice over:
+#   1. suspend: true — the CronJob is registered but never fires.
+#   2. ledgerAccounts is "{}" — even if unsuspended, the collector has no
+#      account configured to pull, because the beneficiary account is
+#      UNVERIFIED (counterparty-supplied IBAN from the Mascon Holdings
+#      letter). Do not collect statements for an account the bank has not
+#      confirmed to us.
+#
+# The ledger puller takes NO command-line arguments; it is driven entirely by
+# BANK_SECRETS_DIR, BANK_LEDGER_ACCOUNTS and BANK_LEDGER_WINDOW_HOURS, and
+# reads CSI-mounted files named by env var.
+#
+# Image is the existing, real bank-ledger-puller. No placeholder images.
+---
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: sgbd-bh-statement-collector
+  namespace: bank-sgbdbhb2
+  labels:
+    app.kubernetes.io/part-of: korenet-bank-edge
+    korenet.cloud/bank-bic: sgbdbhb2
+spec:
+  suspend: true
+  schedule: "47 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
+  startingDeadlineSeconds: 600
+  jobTemplate:
+    spec:
+      backoffLimit: 0 # never silently retry a bank file operation
+      template:
+        metadata:
+          labels:
+            korenet.cloud/channel: swift-fin
+        spec:
+          restartPolicy: Never
+          serviceAccountName: sgbd-bh-rail
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 10001
+            fsGroup: 10001
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: collector
+              image: korenetsacr.azurecr.io/bank-ledger-puller:77.7.7@sha256:c58132cca3db27b68ea578f2158ff35697a5ceb6652e5f21f028272ec9320207
+              imagePullPolicy: IfNotPresent
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              envFrom:
+                - secretRef:
+                    name: sgbd-bh-swift
+                    optional: true # secrets do not exist yet; stay crash-safe
+              env:
+                - name: BANK_SECRETS_DIR
+                  value: /mnt/kv-secrets
+                - name: BANK_LEDGER_WINDOW_HOURS
+                  value: "24"
+                - name: KORENET_PRODUCTION
+                  value: "true"
+                - name: BANK_LEDGER_ACCOUNTS
+                  valueFrom:
+                    configMapKeyRef:
+                      name: sgbd-bh-network-contract
+                      key: ledgerAccounts
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: kv-secrets
+                  mountPath: /mnt/kv-secrets
+                  readOnly: true
+                - name: tmp
+                  mountPath: /tmp
+          volumes:
+            - name: kv-secrets
+              csi:
+                driver: secrets-store.csi.k8s.io
+                readOnly: true
+                volumeAttributes:
+                  secretProviderClass: sgbd-bh-swift
+            - name: tmp
+              emptyDir: {}

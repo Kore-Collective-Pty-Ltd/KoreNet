@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "b11a6064-e32d-4c75-ac9b-f4d14251da7e",
+  "eventType": "engineering.eib.candidate.validated.deployment_blocked",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "LOCAL_APPLICATION_AUTH_VERIFIED_LIVE_DEPLOYMENT_BLOCKED",
+  "candidate": {
+    "localTag": "eib-repair:b11a6064-final",
+    "localImageId": "sha256:953cadb15c320c3abdc9a1eb9c19264439c807491eca686343649927356685cf",
+    "registryDigest": null,
+    "registryPublished": false,
+    "deployed": false,
+    "runtime": "dotnet10",
+    "user": "1654",
+    "port": 8080,
+    "sourceBinding": "sealed-workspace-dependency-closure-not-reviewed-main",
+    "dockerBuildCheckPassed": true,
+    "localBuildPassed": true
+  },
+  "offlineTests": {
+    "passed": 46,
+    "failed": 0,
+    "report": "eib-roles-4a26680facb44a2898f3222ae8b40696/eib.trx",
+    "bankAndSecretCallsMocked": true
+  },
+  "containerAuthCanaries": {
+    "observedAtUtc": "2026-10-22T04:36:45.958Z",
+    "scope": "local-candidate-with-ephemeral-test-signing-material",
+    "readOnlyFilesystem": true,
+    "capabilitiesDropped": true,
+    "livenessHttp": 200,
+    "missingConfigurationReadinessHttp": 503,
+    "anonymousCommandHttp": 401,
+    "readOnlyRoleCommandHttp": 403,
+    "authorizedOperatorInvalidRequestHttp": 400,
+    "authorizedOperatorValidationError": "EIB_VALIDATION_FAILED",
+    "bankRequestsSent": 0,
+    "realCredentialsUsed": false
+  },
+  "liveBaseline": {
+    "observedAtUtc": "2026-10-22T03:59:48.905Z",
+    "context": "akskoreneet",
+    "workloads": [
+      {
+        "namespace": "default",
+        "name": "emirates-islamic-bank-module",
+        "uid": "3823d2a1-0b57-4bf9-810b-ac899c117563",
+        "generation": 56,
+        "image": "korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35"
+      },
+      {
+        "namespace": "korenet",
+        "name": "korenet-akskoreneet-emirates-islamic-bank-module",
+        "uid": "3ff618a9-68c2-42a5-b47c-c764473728a7",
+        "generation": 106,
+        "image": "korenetsacr.azurecr.io/korenet-api:pattern-hotfix-7.9.35"
+      }
+    ],
+    "directMatchingIngressRoutesFound": false
+  },
+  "credentialMetadata": {
+    "vault": "koreconfigsa",
+    "operation": "name-list-only",
+    "responseStatus": 200,
+    "exactSourceReferencedNamesMatched": false,
+    "namesChecked": [
+      "EIB-FLEXCUBE-ENDPOINT",
+      "EIB-FLEXCUBE-API-KEY",
+      "EIB-PAYMENT-ENDPOINT",
+      "EIB-PAYMENT-API-KEY",
+      "EIB-WEBHOOK-SECRET"
+    ],
+    "secretValuesRead": false,
+    "limitation": "The exact names were not matched in this vault's returned name list. This is not a claim that bank credentials are absent in other vaults, tenants or systems. No values, enabled/expiry properties or bank-authentication results were retrieved."
+  },
+  "deploymentBlockers": [
+    "Verified bank-issued endpoint and credential bindings have not been established for the candidate runtime.",
+    "The intended dedicated service owner and compatibility with the existing general API workloads require approval.",
+    "The inspected registered runbook catalog has no matching EIB-module rollout handler. The Emirates tenant-portal and platform-control-plane runbooks are different scopes.",
+    "No exact confirmation phrase, fresh bound approval envelope or deployment PNR decision has been supplied for this candidate."
+  ],
+  "resolvedLocalFindings": [
+    "NET8 Dockerfile and incorrect project build path corrected for NET10.",
+    "Operator JWT authentication and settlement.execute role enforcement added.",
+    "Freshness validation and distributed replay claims added; no volatile fallback.",
+    "Initial replay-fixture failure corrected and focused tests rerun successfully.",
+    "Initial local startup socket failure resolved with bounded liveness verification; final canaries passed."
+  ],
+  "remainingValidation": [
+    "Bank-issued API, callback timestamp/freshness and reconciliation contract review.",
+    "Live bank authentication and deployed Redis/Service Bus identity connectivity.",
+    "Approved candidate publication and governed rollout with health gates and rollback."
+  ],
+  "productionModified": false,
+  "bankAuthenticationVerified": false,
+  "financialExecutionAttempted": false,
+  "approvalEnvelopeMinted": false,
+  "runbookExecuted": false
+}

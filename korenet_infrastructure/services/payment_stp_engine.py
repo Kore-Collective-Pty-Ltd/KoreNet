@@ -1,6 +1,6 @@
 """Payment STP Engine - Round 32 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class STPResult:
 class PaymentSTPEngine:
     """Manages payment stp engine."""
     def __init__(self) -> None:
-        self._store: Dict[str, STPResult] = {}
+        self._store = ScaffoldSharedDict("payment-stp-engine", STPResult)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", stp_eligible: bool = False, stp_score: float = 0.0, manual_review_required: bool = False, reason: str = "", tenant_id: str = "") -> STPResult:
         item = STPResult(kore_id=kore_id, stp_eligible=stp_eligible, stp_score=stp_score, manual_review_required=manual_review_required, reason=reason, tenant_id=tenant_id)
