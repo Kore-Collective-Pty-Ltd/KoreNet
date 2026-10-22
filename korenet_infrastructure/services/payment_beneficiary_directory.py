@@ -1,6 +1,6 @@
 """Payment Beneficiary Directory - Round 25 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class BeneficiaryEntry:
 class PaymentBeneficiaryDirectory:
     """Manages payment beneficiary directory."""
     def __init__(self) -> None:
-        self._store: Dict[str, BeneficiaryEntry] = {}
+        self._store = ScaffoldSharedDict("payment-beneficiary-directory", BeneficiaryEntry)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, name: str = "", account_number: str = "", bic: str = "", bank_name: str = "", verified: bool = False, verification_date: str = "", tenant_id: str = "") -> BeneficiaryEntry:
         item = BeneficiaryEntry(name=name, account_number=account_number, bic=bic, bank_name=bank_name, verified=verified, verification_date=verification_date, tenant_id=tenant_id)

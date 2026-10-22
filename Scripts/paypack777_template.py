@@ -232,15 +232,34 @@ class BlackScreen(Flowable):
         c.restoreState()
 
 
+def _e(s):
+    """Escape cell text for Paragraph markup."""
+    return str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
 def tbl(data, w1=52 * mm, w2=118 * mm, fs=9):
-    t = Table(data, colWidths=[w1, w2])
+    lbl = ParagraphStyle("TblLbl", fontName="Helvetica-Bold",
+                         fontSize=fs, leading=fs + 3)
+    cel = ParagraphStyle("TblCel", fontName="Helvetica",
+                         fontSize=fs, leading=fs + 3)
+    rows = [[Paragraph(_e(a), lbl), Paragraph(_e(b), cel)] for a, b in data]
+    t = Table(rows, colWidths=[w1, w2])
+    t.hAlign = "LEFT"
     t.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (0, -1), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), fs),
         ("VALIGN", (0, 0), (-1, -1), "TOP"),
-        ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 3),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 3),
+        ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#e8edf5")),
     ]))
     return t
+
+
+def _pcell(s, fs=8, bold=False):
+    st = ParagraphStyle("TblStep", fontName="Helvetica-Bold" if bold else "Helvetica",
+                        fontSize=fs, leading=fs + 3)
+    return Paragraph(_e(s), st)
 
 
 def create_pay_pack_pdf(payment, output_dir):
@@ -305,13 +324,18 @@ def create_pay_pack_pdf(payment, output_dir):
     elements.append(Paragraph(route, styles["Body777"]))
     elements.append(Spacer(1, 4 * mm))
     elements.append(Paragraph(payment["resync_label"], styles["Header777"]))
-    step_rows = [["Step", "HTTP", "Elapsed"]] + [
-        [s.replace("_", " "), str(h), str(e)]
+    step_rows = [[_pcell("Step", bold=True), _pcell("HTTP", bold=True),
+                  _pcell("Elapsed", bold=True)]] + [
+        [_pcell(s.replace("_", " ")), _pcell(h), _pcell(e)]
         for s, h, e in payment["resync_steps"]]
     st = Table(step_rows, colWidths=[70 * mm, 25 * mm, 30 * mm])
+    st.hAlign = "LEFT"
     st.setStyle(TableStyle([
-        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-        ("FONTSIZE", (0, 0), (-1, -1), 8),
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 4),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ("TOPPADDING", (0, 0), (-1, -1), 2.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 2.5),
         ("GRID", (0, 0), (-1, -1), 0.25, colors.grey),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#e8e2d0")),
     ]))

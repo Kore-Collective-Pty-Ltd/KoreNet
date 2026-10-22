@@ -75,6 +75,46 @@ _ssl_ctx = ssl.create_default_context()
 _ssl_ctx.check_hostname = False
 _ssl_ctx.verify_mode = ssl.CERT_NONE
 
+# Verified context for EXTERNAL endpoints (Graph, login.microsoftonline.com,
+# Teams webhooks, Event Grid). The permissive context above is retained ONLY
+# for cluster-internal targets that may present cluster CA / self-signed
+# certificates — internal calls are plain HTTP anyway, so in practice the
+# permissive context is a no-op for them while every external call verifies.
+_ssl_ctx_verified = ssl.create_default_context()
+
+_INTERNAL_HOST_SUFFIXES = (".svc.cluster.local", ".cluster.local")
+
+
+def _is_ip_literal(host: str) -> bool:
+    try:
+        import ipaddress
+
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+
+def _ssl_context_for(url: str) -> ssl.SSLContext:
+    """Return the appropriate TLS context for *url*.
+
+    Cluster-internal single-label hostnames (e.g. ``korenet-api``),
+    ``*.svc.cluster.local`` names and literal IPs keep the permissive
+    context; every public hostname (Microsoft 365, Graph, Teams webhooks)
+    gets full certificate + hostname verification.
+    """
+    try:
+        from urllib.parse import urlparse
+
+        host = (urlparse(url).hostname or "").lower()
+    except Exception:
+        host = ""
+    if not host or _is_ip_literal(host) or "." not in host or host.endswith(
+        _INTERNAL_HOST_SUFFIXES
+    ):
+        return _ssl_ctx
+    return _ssl_ctx_verified
+
 
 # ── LICK request signing (KoreNet.API verifier contract) ──────────────────────
 # x-lick-sig = HMAC-SHA256(keyBytes, canonical(body) + "\n" + ts) lowercase hex,
@@ -154,7 +194,9 @@ def _http_get(url: str, *, timeout: float = 5.0) -> Optional[Dict[str, Any]]:
         if _is_korenet_api_url(url):
             headers.update(_lick_headers())
         req = urllib.request.Request(url, method="GET", headers=headers)
-        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx) as resp:
+        with urllib.request.urlopen(
+            req, timeout=timeout, context=_ssl_context_for(url)
+        ) as resp:
             body = resp.read(16384).decode("utf-8", errors="replace")
             if "application/json" in (resp.headers.get("Content-Type") or ""):
                 return json.loads(body)
@@ -175,7 +217,9 @@ def _http_post(url: str, payload: Dict, *, timeout: float = 10.0) -> Dict[str, A
             headers=headers,
             method="POST",
         )
-        with urllib.request.urlopen(req, timeout=timeout, context=_ssl_ctx) as resp:
+        with urllib.request.urlopen(
+            req, timeout=timeout, context=_ssl_context_for(url)
+        ) as resp:
             body = resp.read(8192).decode("utf-8", errors="replace")
             return {
                 "status_code": resp.status,
@@ -234,7 +278,9 @@ class TeamsChannel:
                     data=data,
                     headers={"Content-Type": "application/x-www-form-urlencoded"},
                 )
-                with urllib.request.urlopen(req, timeout=10, context=_ssl_ctx) as resp:
+                with urllib.request.urlopen(
+                    req, timeout=10, context=_ssl_context_for(url)
+                ) as resp:
                     body = json.loads(resp.read().decode())
                     self._token = body.get("access_token")
                     return self._token
@@ -243,26 +289,39 @@ class TeamsChannel:
                 return None
 
     def send_adaptive_card(
-        self, title: str, body_fields: Dict[str, str], *, webhook_override: str = ""
+        self,
+        title: str,
+        body_fields: Dict[str, str],
+        *,
+        webhook_override: str = "",
+        card: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
         webhook = webhook_override or self.webhook_url
         if not webhook:
             return {"sent": False, "reason": "no_webhook"}
-        body_items = [
-            {"type": "TextBlock", "text": title, "weight": "bolder", "size": "medium"}
-        ]
-        for k, v in body_fields.items():
-            body_items.append({"type": "TextBlock", "text": f"{k}: {v}"})
+        if card is not None and isinstance(card, dict):
+            # Verbatim card: callers that build a complete Adaptive Card
+            # (e.g. approval cards with actions) post it as-is. Previously the
+            # card dict was str()'d into a TextBlock — the actionable card
+            # never reached Teams.
+            card_content = card
+        else:
+            body_items = [
+                {"type": "TextBlock", "text": title, "weight": "bolder", "size": "medium"}
+            ]
+            for k, v in body_fields.items():
+                body_items.append({"type": "TextBlock", "text": f"{k}: {v}"})
+            card_content = {
+                "type": "AdaptiveCard",
+                "version": "1.4",
+                "body": body_items,
+            }
         card_payload = {
             "type": "message",
             "attachments": [
                 {
                     "contentType": "application/vnd.microsoft.card.adaptive",
-                    "content": {
-                        "type": "AdaptiveCard",
-                        "version": "1.4",
-                        "body": body_items,
-                    },
+                    "content": card_content,
                 }
             ],
         }
@@ -298,7 +357,9 @@ class TeamsChannel:
                     "Content-Type": "application/json",
                 },
             )
-            with urllib.request.urlopen(req, timeout=10, context=_ssl_ctx) as resp:
+            with urllib.request.urlopen(
+                req, timeout=10, context=_ssl_context_for(url)
+            ) as resp:
                 result = {
                     "sent": True,
                     "status": resp.status,
@@ -448,8 +509,21 @@ class EventBusChannel:
         return bool(self.connection_string or self.namespace)
 
     def publish(self, topic: str, payload: Dict[str, Any]) -> Dict[str, Any]:
+        # eventbus-message-schema.v1: every message carries schemaVersion,
+        # eventType, correlationId, causationId, topic. Callers may pass
+        # correlationId/causationId in payload; otherwise correlationId
+        # defaults to the generated event id.
+        event_id = payload.get("event_id") or str(uuid.uuid4())
+        correlation_id = (
+            payload.get("correlationId")
+            or payload.get("correlation_id")
+            or event_id
+        )
         envelope = {
-            "event_id": str(uuid.uuid4()),
+            "schemaVersion": 1,
+            "correlationId": str(correlation_id),
+            "causationId": payload.get("causationId") or payload.get("causation_id"),
+            "event_id": event_id,
             "topic": topic,
             "sovereign_version": VERSION,
             "timestamp": _utcnow(),
@@ -457,7 +531,8 @@ class EventBusChannel:
         }
         record = {
             "topic": topic,
-            "event_id": envelope["event_id"],
+            "event_id": event_id,
+            "correlationId": str(correlation_id),
             "timestamp": _utcnow(),
         }
 
@@ -468,11 +543,23 @@ class EventBusChannel:
                     ServiceBusMessage,
                 )
 
-                client = ServiceBusClient.from_connection_string(self.connection_string)
+                client = ServiceBusClient.from_connection_string(
+                    self.connection_string,
+                    retry_total=3,
+                    retry_backoff_factor=0.5,
+                    retry_backoff_max=30,
+                )
                 with client:
                     sender = client.get_topic_sender(topic_name=topic)
                     with sender:
-                        msg = ServiceBusMessage(json.dumps(envelope, default=str))
+                        # Deterministic message id — republished duplicates
+                        # dedupe at the broker when duplicate detection is on.
+                        msg = ServiceBusMessage(
+                            json.dumps(envelope, default=str),
+                            content_type="application/json",
+                            message_id=str(event_id),
+                            correlation_id=str(correlation_id),
+                        )
                         sender.send_messages(msg)
                 record["published"] = True
             except Exception as exc:
@@ -543,7 +630,11 @@ class EventGridChannel:
                     "aeg-sas-key": self.topic_key,
                 },
             )
-            with urllib.request.urlopen(req, timeout=10, context=_ssl_ctx) as resp:
+            with urllib.request.urlopen(
+                req,
+                timeout=10,
+                context=_ssl_context_for(self.topic_endpoint),
+            ) as resp:
                 self._publish_count += 1
                 return {"published": True, "status": resp.status}
         except Exception as exc:
@@ -1005,7 +1096,9 @@ FLEET_AGENTS = [
     "admiral-togo",
     "ananzi",
     "anna",
-    "benjii",
+    # benjii + general-benjii are retired — both superseded by benjii-prime
+    # (infra/agent-registry/agents.yaml). Keep only the canonical identity.
+    "benjii-prime",
     "bob-the-builder",
     "bryan-fury",
     "bunny",
@@ -1014,7 +1107,6 @@ FLEET_AGENTS = [
     "eternal-dragon-kingdom",
     "emperor-satoshi",
     "frontliners",
-    "general-benjii",
     "hachiko",
     "hardkore-team",
     "hummingbird",
@@ -1501,8 +1593,10 @@ class TeamsResponseCardsControlPlane:
         requester: str = "guy@korenet.cloud",
     ) -> Dict[str, Any]:
         request_id = uuid.uuid4().hex[:12]
+        approval_id = str(uuid.uuid4())
         request = {
             "request_id": request_id,
+            "approval_id": approval_id,
             "title": title,
             "description": description,
             "scope": scope,
@@ -1539,26 +1633,69 @@ class TeamsResponseCardsControlPlane:
             ],
             "actions": [
                 {
-                    "type": "Action.Submit",
+                    # TeamsApprovalInvokeHandler contract: Action.Execute + verb +
+                    # data.action==verb + GUID approvalId + GUID correlationId.
+                    # Action.Submit invokes never reached the handler (dead taps).
+                    "type": "Action.Execute",
                     "title": "YES - Approve",
-                    "data": {"action": "approve", "request_id": request_id},
+                    "verb": "approve",
+                    "data": {
+                        "action": "approve",
+                        "request_id": request_id,
+                        "approvalId": approval_id,
+                        "correlationId": request["correlation_id"],
+                    },
                 },
                 {
-                    "type": "Action.Submit",
+                    "type": "Action.Execute",
                     "title": "NO - Reject",
-                    "data": {"action": "reject", "request_id": request_id},
+                    "verb": "reject",
+                    "data": {
+                        "action": "reject",
+                        "request_id": request_id,
+                        "approvalId": approval_id,
+                        "correlationId": request["correlation_id"],
+                    },
                 },
             ],
         }
-        self._teams.send_adaptive_card(title, {"card": card})
+        send_result = self._teams.send_adaptive_card(title, {}, card=card)
+        request["teams_delivery"] = send_result
         self._eventbus.publish(
-            "approval-events", {"event_type": "APPROVAL_REQUESTED", **request}
+            "approval-events",
+            {
+                "event_type": "APPROVAL_REQUESTED",
+                "teams_delivery": send_result,
+                **request,
+            },
         )
         return request
 
     def process_response(
         self, request_id: str, action: str, decided_by: str
     ) -> Dict[str, Any]:
+        # Governance lock: only the designated approver may resolve — mirrors
+        # CentralApprovalQueue's BRYAN_EMAIL enforcement. Previously any caller
+        # could resolve any pending request with any decided_by value.
+        if (decided_by or "").strip().lower() != self._approver_email:
+            self._eventbus.publish(
+                "approval-events",
+                {
+                    "event_type": "APPROVAL_UNAUTHORIZED_ATTEMPT",
+                    "severity": "critical",
+                    "request_id": request_id,
+                    "attempted_by": decided_by,
+                    "required_approver": self._approver_email,
+                    "timestamp": _utcnow(),
+                },
+            )
+            return {
+                "processed": False,
+                "reason": "unauthorized_approver",
+                "required_approver": self._approver_email,
+            }
+        if action not in ("approve", "reject"):
+            return {"processed": False, "reason": "invalid_action"}
         if request_id not in self._pending:
             return {"processed": False, "reason": "unknown_request_id"}
         request = self._pending.pop(request_id)

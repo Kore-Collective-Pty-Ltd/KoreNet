@@ -153,6 +153,26 @@ repair still requires the existing governed rollout and signed approval.
 
 ## Audit Events
 
+### Fixed Bryan approval-table reader grant
+
+`RB-BRYAN-APPROVAL-TABLE-READER-001` grants only the owner-approved human
+principal the built-in Storage Table Data Reader role at the single
+`koreconfigsa/RunbookApprovalNonces` table. It defaults to dry-run and is disabled
+unless `RUNBOOK_ENABLE_BRYAN_APPROVAL_TABLE_READER=true`. It remains subject to
+the shared signed approval, tenant, nonce, exact confirmation, PNR and kill-switch
+checks. The intent binds the reviewed proposal hash and immutable target fields.
+
+Execution requires the dry-run assignment snapshot hash, rechecks it before
+one deterministic ARM PUT, and verifies the exact assignment and preservation
+of other table-scoped assignments. Existing matching assignments are retained.
+Conflicts, drift, pagination failures and role-definition changes fail closed.
+No scope widening, permission updates, assignment deletion, secret access or
+automatic mutation retries are supported. A failed or lost mutation response
+returns `UNKNOWN_RECONCILE_BEFORE_RETRY` with the deterministic assignment ID.
+Only assignment metadata is verified; Bryan's effective Table read access must
+be checked separately after propagation. Deploying the adapter does not apply
+the grant or establish an authorized execution transport.
+
 Every call publishes to `korenet-infrastructure-errors` Service Bus topic:
 
 | Event | Trigger |

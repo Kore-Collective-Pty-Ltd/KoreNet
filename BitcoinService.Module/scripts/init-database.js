@@ -1,5 +1,9 @@
 #!/usr/bin/env node
 
+// RETIRED (PostgreSQL): CONCURRENTLY/IF NOT EXISTS index DDL is PG-only.
+// KoreNetProd (Azure SQL) is authoritative; schema is owned by db/azure-sql DDL.
+throw new Error("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.");
+
 const { Sequelize } = require('sequelize');
 const path = require('path');
 require('dotenv').config();

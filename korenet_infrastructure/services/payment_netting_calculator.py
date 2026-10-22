@@ -1,6 +1,6 @@
 """Payment Netting Calculator - Round 26 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class NettingResult:
 class PaymentNettingCalculator:
     """Manages payment netting calculator."""
     def __init__(self) -> None:
-        self._store: Dict[str, NettingResult] = {}
+        self._store = ScaffoldSharedDict("payment-netting-calculator", NettingResult)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, party_a: str = "", party_b: str = "", gross_a_to_b_zar: float = 0.0, gross_b_to_a_zar: float = 0.0, net_amount_zar: float = 0.0, net_direction: str = "", tenant_id: str = "") -> NettingResult:
         item = NettingResult(party_a=party_a, party_b=party_b, gross_a_to_b_zar=gross_a_to_b_zar, gross_b_to_a_zar=gross_b_to_a_zar, net_amount_zar=net_amount_zar, net_direction=net_direction, tenant_id=tenant_id)

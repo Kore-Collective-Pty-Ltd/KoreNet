@@ -1,6 +1,6 @@
 """Payment Compliance Reporter - Round 19 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -25,7 +25,7 @@ class ComplianceReport:
 class PaymentComplianceReporter:
     """Manages payment compliance reporter."""
     def __init__(self) -> None:
-        self._store: Dict[str, ComplianceReport] = {}
+        self._store = ScaffoldSharedDict("payment-compliance-reporter", ComplianceReport)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, report_type: str = "", period_start: str = "", period_end: str = "", tenant_id: str = "", total_transactions: int = 0, flagged_transactions: int = 0, blocked_transactions: int = 0, findings: Optional[List] = None, status: str = "") -> ComplianceReport:
         item = ComplianceReport(report_type=report_type, period_start=period_start, period_end=period_end, tenant_id=tenant_id, total_transactions=total_transactions, flagged_transactions=flagged_transactions, blocked_transactions=blocked_transactions, findings=findings or [], status=status)

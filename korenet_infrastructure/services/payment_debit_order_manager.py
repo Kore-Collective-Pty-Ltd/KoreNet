@@ -1,6 +1,6 @@
 """Payment Debit Order Manager - Round 22 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class DebitOrder:
 class PaymentDebitOrderManager:
     """Manages payment debit order manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, DebitOrder] = {}
+        self._store = ScaffoldSharedDict("payment-debit-order-manager", DebitOrder)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, mandate_ref: str = "", debtor_account: str = "", creditor_account: str = "", amount_zar: float = 0.0, frequency: str = "", next_collection_date: str = "", status: str = "", tenant_id: str = "") -> DebitOrder:
         item = DebitOrder(mandate_ref=mandate_ref, debtor_account=debtor_account, creditor_account=creditor_account, amount_zar=amount_zar, frequency=frequency, next_collection_date=next_collection_date, status=status, tenant_id=tenant_id)

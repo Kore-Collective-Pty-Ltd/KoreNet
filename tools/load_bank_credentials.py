@@ -20,12 +20,16 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib
+import json
 import os
 import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Dict, List, Optional, Tuple
+from uuid import uuid4
 
 DEFAULT_VAULT = os.environ.get("KORENET_KEYVAULT_NAME", "koreconfigsa")
 
@@ -252,6 +256,33 @@ BANKS: Dict[str, BankSpec] = {
             CredentialSpec("EFG_LU_BIC", ("EFG-LU-BIC",), required=False),
         ],
     ),
+    # Singapore Gulf Bank (Bahrain) — SWIFT/H2H. Reserved names only; no
+    # connection sheet has been issued by SGB and the beneficiary account
+    # (IBAN BH61SGBD20301000018559, APA Canada Tech Limited) is UNVERIFIED —
+    # counterparty-supplied via the Mascon Holdings letter — so every secret
+    # here is expected MISSING until real onboarding.
+    "sgbd_bh": BankSpec(
+        key="sgbd_bh",
+        display="Singapore Gulf Bank B.S.C. (SGBDBHB2) - SWIFT/H2H",
+        connector_module="korenet_infrastructure.banking_rails.sgbd_bh_connector",
+        connector_class="SgbdBhConnector",
+        credentials=[
+            CredentialSpec("SGBD_BH_H2H_HOST", ("SGBD-BH-H2H-HOST",)),
+            CredentialSpec("SGBD_BH_H2H_PORT", ("SGBD-BH-H2H-PORT",)),
+            CredentialSpec("SGBD_BH_H2H_USERNAME", ("SGBD-BH-H2H-USERNAME",)),
+            CredentialSpec("SGBD_BH_H2H_PASSWORD", ("SGBD-BH-H2H-PASSWORD",)),
+            CredentialSpec(
+                "SGBD_BH_H2H_HOST_KEY_SHA256", ("SGBD-BH-H2H-HOST-KEY-SHA256",)
+            ),
+            CredentialSpec("SGBD_BH_H2H_OUTBOUND_DIR", ("SGBD-BH-H2H-OUTBOUND-DIR",)),
+            CredentialSpec("SGBD_BH_H2H_INBOUND_DIR", ("SGBD-BH-H2H-INBOUND-DIR",)),
+            CredentialSpec("SGBD_BH_BENEFICIARY_IBAN", ("SGBD-BH-BENEFICIARY-IBAN",), required=False),
+            CredentialSpec("SGBD_BH_BENEFICIARY_NAME", ("SGBD-BH-BENEFICIARY-NAME",), required=False),
+            CredentialSpec("SGBD_BH_BIC", ("SGBD-BH-BIC",), required=False),
+            CredentialSpec("SGBD_BH_H2H_ENABLED", (), required=False),
+            CredentialSpec("SGBD_BH_H2H_CHANNEL", (), required=False),
+        ],
+    ),
     # Standard Bank inbound statement collection (SFTP). Distinct from the H2H
     # payment-rail aliases; collection is read-only with its own credentials.
     # No default host: every previously recorded SB host is NXDOMAIN, so the
@@ -408,23 +439,109 @@ def _print_report(bank_key: str, results: List[LoadResult]) -> bool:
     return all_required_ok
 
 
+def _publish_self_test_event(event: dict) -> None:
+    shared_path = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "services", "shared"
+    )
+    if shared_path not in sys.path:
+        sys.path.insert(0, shared_path)
+    event_bus_module = importlib.import_module("benjii_eventbus")
+    domain_module = importlib.import_module("benjii_runtime_domain")
+    envelope = domain_module.EventEnvelope.create(
+        topic=event["topic"],
+        event_type=event["eventType"],
+        payload=event,
+        correlation_id=event["correlationId"],
+        causation_id=event["causationId"],
+        source=event["source"],
+        severity=event["severity"],
+    )
+    publisher = event_bus_module.ServiceBusEventBus(
+        os.environ.get("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
+    )
+    try:
+        publisher.publish(envelope)
+    finally:
+        publisher.close()
+
+
+def _self_test_failure(
+    bank_key: str, code: str, stage: str, correlation_id: str,
+    topic: str = "korenet-infrastructure-errors",
+) -> None:
+    timestamp = datetime.now(timezone.utc).isoformat()
+    event = {
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestamp": timestamp,
+            "timestampUtc": timestamp,
+            "severity": "HIGH",
+            "source": "tools.load_bank_credentials",
+            "eventType": "bank.connector.self_test.failed",
+            "topic": topic,
+            "error": {"code": code, "message": "Connector self-test failed closed."},
+            "context": {"bank": bank_key, "stage": stage},
+        }
+    print(json.dumps(event), file=sys.stderr)
+    try:
+        _publish_self_test_event(event)
+    except Exception:
+        delivery_timestamp = datetime.now(timezone.utc).isoformat()
+        print(json.dumps({
+            **event,
+            "timestamp": delivery_timestamp,
+            "timestampUtc": delivery_timestamp,
+            "eventType": "bank.connector.self_test.error_delivery.failed",
+            "error": {
+                "code": "SELF_TEST_ERROR_DELIVERY_FAILED",
+                "message": "Self-test error publication failed; delivery unconfirmed.",
+            },
+            "context": {**event["context"], "originalErrorCode": code},
+        }), file=sys.stderr)
+
+
 def _self_test(bank_key: str, vault: str = DEFAULT_VAULT) -> int:
     spec = BANKS[bank_key]
+    correlation_id = str(uuid4())
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     if repo_root not in sys.path:
         sys.path.insert(0, repo_root)
-    ensure_env(bank_key, vault=vault)
+    results = ensure_env(bank_key, vault=vault)
+    if any(result.required and not result.present for result in results):
+        _self_test_failure(
+            bank_key, "AUTH_CREDENTIALS_MISSING", "eligibility", correlation_id,
+            topic="korenet-vault-errors",
+        )
+        return 1
     try:
         module = __import__(spec.connector_module, fromlist=[spec.connector_class])
         connector_cls = getattr(module, spec.connector_class)
-    except Exception as exc:  # pragma: no cover - import-time issues surfaced verbatim
-        print(f"  connector import failed: {exc}")
+    except ModuleNotFoundError as exc:
+        if exc.name and (
+            exc.name == spec.connector_module
+            or spec.connector_module.startswith(exc.name + ".")
+        ):
+            code = "CONNECTOR_UNAVAILABLE"
+        elif exc.name:
+            code = "CONNECTOR_DEPENDENCY_MISSING"
+        else:
+            code = "CONNECTOR_IMPORT_FAILED"
+        _self_test_failure(bank_key, code, "import", correlation_id)
         return 2
-    connector = connector_cls()
+    except Exception:
+        _self_test_failure(bank_key, "CONNECTOR_IMPORT_FAILED", "import", correlation_id)
+        return 2
+    try:
+        connector = connector_cls()
+    except Exception:
+        _self_test_failure(
+            bank_key, "CONNECTOR_INITIALIZATION_FAILED", "initialize", correlation_id
+        )
+        return 2
     try:
         connected = connector.connect({})
-    except Exception as exc:
-        print(f"  connect() raised (fail-closed): {exc}")
+    except Exception:
+        _self_test_failure(bank_key, "CONNECTOR_CONNECT_FAILED", "connect", correlation_id)
         return 1
     status = getattr(connector, "_connectivity_status", "UNKNOWN")
     print(f"  connect() -> {connected}  status={status}")

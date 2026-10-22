@@ -26,10 +26,14 @@ const express_1 = __importDefault(require("express"));
 const zod_1 = require("zod");
 const livenessSentinel_1 = require("./livenessSentinel");
 const executorReadiness_1 = require("./executorReadiness");
+const eibDeploymentProposal_1 = require("./eibDeploymentProposal");
+const eibIntegrationRolloutRunbook_1 = require("./eibIntegrationRolloutRunbook");
 const ingressAtomicRolloutRegistration_1 = require("./ingressAtomicRolloutRegistration");
 const bobExecutorKeyvaultMountRegistration_1 = require("./bobExecutorKeyvaultMountRegistration");
+const bryanApprovalTableReaderRunbook_1 = require("./bryanApprovalTableReaderRunbook");
 const sharepointEvidence_1 = require("./sharepointEvidence");
 const node_child_process_1 = require("node:child_process");
+const node_crypto_1 = require("node:crypto");
 const approvalGraphFederationRunbook_1 = require("./approvalGraphFederationRunbook");
 const node_path_1 = __importDefault(require("node:path"));
 const node_fs_1 = __importDefault(require("node:fs"));
@@ -48,6 +52,8 @@ const cascadeCompletionReceipt_1 = require("./cascadeCompletionReceipt");
 const changeFreeze_1 = require("./changeFreeze");
 const runbookFailureResult_1 = require("./runbookFailureResult");
 const runbookExecuteSchema_1 = require("./runbookExecuteSchema");
+const dualApproval_1 = require("./dualApproval");
+const dualApprovalSpec_1 = require("./dualApprovalSpec");
 const teamsAlert_1 = require("./teamsAlert");
 const statelessMcpHttp_1 = require("./statelessMcpHttp");
 const asyncProcess_1 = require("./asyncProcess");
@@ -292,6 +298,7 @@ const KOREORACLE_REPAIR_RUNBOOK_ID = 'RB-KOREORACLE-REPAIR-001';
 const MICROSOFT_FABRIC_E2E_RUNBOOK_ID = 'RB-MICROSOFT-FABRIC-E2E-001';
 const LEDGERGRAPH_MSSQL_RUNBOOK_ID = 'RB-LEDGERGRAPH-MSSQL-001';
 const CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID = 'RB-CRM-SQL-SCHEMA-ALIGN-001';
+const PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID = 'RB-PCF-STATE-SCHEMA-PREPARE-001';
 const KOREONE_CHIP_SQL_SYNC_RUNBOOK_ID = 'RB-KOREONE-CHIP-SQL-SYNC-001';
 const KOREONE_CHIP_ROLLOUT_RUNBOOK_ID = 'RB-KOREONE-CHIP-ROLLOUT-001';
 const CRM_SQL_CUTOVER_RESYNC_RUNBOOK_ID = 'RB-CRM-SQL-CUTOVER-RESYNC-001';
@@ -5128,6 +5135,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Records the authorised KoreNet cheque disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK) after verifying the PAIR-OMG777-ABSAZA-12345 pairing and BEN-FNB-63143136273 onboarding. Source is ABSA Omega777 nostro 4078012345 (OMEGA777-NOSTRO-ABSAZAJJ-ZAR) — 2026-10-10 owner directive: send from ABSA; settlement is a KoreNet cheque instrument on our own rails under Universal Settlement, no bank wire. Supersedes the Investec-bound record (UETR 6f382472-a59b-4f0a-8f7d-7a51fced4620, BANK_REJECTED). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — the cheque instrument is issued from the ABSA treasury nostro; credit is recognised only on deposit/collection evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
     },
     {
+        runbookId: 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001',
+        title: 'Standard Bank nostro 421058796 to FNB Kore Chain (Pty) Ltd ZAR 7,777,777.77 via SAMOS',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR7777777', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script-sealed-register-disbursement',
+        requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+        optionalParams: [],
+        movesMoney: true,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'CRITICAL',
+        specPath: 'config/runbooks/rb-investec-fnb-kore-chain-zar7777777-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-SBZAZAJJ nostro pairing and BEN-FNB-63193784006 onboarding. Source is Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR) per 2026-10-07 owner directive (switched from the Investec nostro; beneficiary formalised on FNB-issued account confirmation letter, e-stamp VODS2ZBR731Q). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the SAMOS instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+    },
+    {
         runbookId: 'RB-ZAR-BATCH-RAIL-DISPATCH-001',
         title: 'ZAR batch rail dispatch — six approved legs via real bank connectors',
         registered: true,
@@ -5465,7 +5492,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         specPath: 'config/runbooks/RB-ETHEREUM-STACK-VERIFY-001.yaml',
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
-        note: 'Verification-only. Probes korechain-besu EVM core (chain 7777), the real Geth execution client (ethereum-node:8545), the Lighthouse beacon REST surface (ethereum-beacon:5052) and the alchemy-node gateway /status. The gateway is fail-closed: an unconfigured key is an expected honest state unless requireAlchemyConfigured=true, and a leaked upstream result without a key is a hard failure. Writes an evidence pack to KORENET_EVIDENCE_DIR. Registered per owner directive 2026-10-06.',
+        note: 'Verification-only. Probes the korechain-mainnet EVM core (korechain-rpc, chain 7777), the real Geth execution client (ethereum-node:8545), the Lighthouse beacon REST surface (ethereum-beacon:5052) and the alchemy-node gateway /status. The gateway is fail-closed: an unconfigured key is an expected honest state unless requireAlchemyConfigured=true, and a leaked upstream result without a key is a hard failure. Writes an evidence pack to KORENET_EVIDENCE_DIR. Registered per owner directive 2026-10-06.',
     },
     {
         runbookId: universalNodeMeshOmegaFinalRunbook_1.UNIVERSAL_NODE_MESH_OMEGAFINAL_RUNBOOK_ID,
@@ -6152,6 +6179,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         registrationStatus: 'ACTIVE',
         implementationStatus: 'READY',
         note: 'DRY-RUN by default. Requires exactly eleven digest-pinned brain and VectorMesh images, preflights shared memory dependencies, verifies every readyz endpoint, and restores prior images on failure.',
+    },
+    {
+        runbookId: eibDeploymentProposal_1.EIB_DEPLOYMENT_PROPOSAL_ID,
+        title: 'EIB Isolated Integration First Install',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'native-typescript',
+        requiredParams: ['correlationId', 'image', 'serviceAccount', 'secretProviderClass',
+            'serviceBusNamespace', 'credentialReferences', 'manifestSha256', 'expectedClusterUid',
+            'provenance', 'executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-EIB-INTEGRATION-ROLLOUT-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'Disabled by default. Metadata-only unless execute=true; first install of default/emirates-islamic-integration only. No shared API replacement, secret reads, grants, public ingress or bank activation. Unknown outcomes require reconciliation.',
     },
     {
         runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
@@ -7323,6 +7372,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
         note: 'Disabled pending reviewed deployment. Plan-only by default; exact-hash chip SQL artifacts, optional read-only PostgreSQL chip_events port, immutable two-service rollout, TLS evidence and independent consumer application receipt verification. No global migration, financial state, RBAC, secrets or bank instructions. Existing executor gates remain unchanged.',
     },
     {
+        runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+        title: 'PCF Operational State Schema Preparation',
+        registered: true,
+        disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_STATE_SCHEMA_PREPARE', false),
+        eligibleOnlyAfterArming: true,
+        executionIntentRequired: true,
+        executable: true,
+        executionPath: 'python-script',
+        requiredParams: ['schemaSha256', 'executionIntentObject'],
+        optionalParams: ['execute'],
+        movesMoney: false,
+        setsCustomerVisible: false,
+        directExecutionSupported: true,
+        risk: 'HIGH',
+        specPath: 'config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml',
+        registrationStatus: 'ACTIVE',
+        implementationStatus: 'READY',
+        note: 'DRY-RUN by default. Exact-hash additive pcf.StateRecords and pcf.StateHistory schema on fixed KoreNetProd only, transactionally verified. No writer grants, tenant selection, import, authority change or deployment.',
+    },
+    {
         runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
         title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
         registered: true,
@@ -7528,6 +7597,9 @@ const EMERGENCY_PAYROLL_RUNBOOKS = [
     },
     {
         ...(0, bobExecutorKeyvaultMountRegistration_1.bobExecutorKeyvaultMountRegistration)(),
+    },
+    {
+        ...(0, bryanApprovalTableReaderRunbook_1.bryanApprovalTableReaderRegistration)(),
     },
     {
         runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -8397,6 +8469,18 @@ function runbookResultLogSummary(result) {
             blockerCount: result.blockers.length,
         };
     }
+    if ('reconciliation' in result) {
+        return {
+            status: result.status,
+            runbookId: result.runbookId,
+            correlationId: result.correlationId,
+            executedAt: result.executedAt,
+            dryRun: result.dryRun,
+            reconciliationStatus: result.reconciliation.status,
+            reconciliationCode: result.reconciliation.code,
+            bankAuthenticationVerified: false,
+        };
+    }
     return {
         status: result.status,
         runbookId: result.runbookId,
@@ -9247,6 +9331,27 @@ function createMcpServer() {
                                     note: 'Requires all eleven fixed digest-pinned images, checks shared DB/signing dependencies and every readyz endpoint, and reverses all prior image changes on failure.',
                                 },
                                 {
+                                    runbookId: eibDeploymentProposal_1.EIB_DEPLOYMENT_PROPOSAL_ID,
+                                    title: 'EIB Isolated Integration First Install',
+                                    registered: true,
+                                    executable: true,
+                                    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true),
+                                    executionPath: 'native-typescript',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-EIB-INTEGRATION-ROLLOUT-001',
+                                    requiredParams: ['correlationId', 'image', 'serviceAccount', 'secretProviderClass',
+                                        'serviceBusNamespace', 'credentialReferences', 'manifestSha256', 'expectedClusterUid',
+                                        'provenance', 'executionIntentObject'],
+                                    optionalParams: ['execute'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    eligibleOnlyAfterArming: true,
+                                    executionIntentRequired: true,
+                                    risk: 'HIGH',
+                                    note: 'Disabled by default. Native, first-install-only deployment; preserves both shared API workloads. Registry presence is not bank authentication or execution approval.',
+                                },
+                                {
                                     runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
                                     title: 'Build Immutable SA Bank Observer, MCP, and mTLS Gateway Images',
                                     executable: true,
@@ -10059,6 +10164,23 @@ function createMcpServer() {
                                     note: 'Scoped chip metadata SQL migration and rollout; PostgreSQL is a read-only optional source. Downstream application receipts are required; broker acceptance is not success.',
                                 },
                                 {
+                                    runbookId: PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID,
+                                    title: 'PCF Operational State Schema Preparation',
+                                    executable: true,
+                                    executionPath: 'python-script',
+                                    scriptPath: 'Scripts/rb_pcf_state_schema_prepare_001.py',
+                                    confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-PCF-STATE-SCHEMA-PREPARE-001',
+                                    requiredParams: ['schemaSha256', 'executionIntentObject'],
+                                    optionalParams: ['execute'],
+                                    movesMoney: false,
+                                    setsCustomerVisible: false,
+                                    idempotent: true,
+                                    pnrPreflightRequired: true,
+                                    approvalEnvelopeRequired: true,
+                                    risk: 'HIGH',
+                                    note: 'Schema-only preparation with fixed target, exact artifact hash and transactional shape verification. Does not provision a writer, import data, select a tenant, flip authority or deploy PCF.',
+                                },
+                                {
                                     runbookId: CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID,
                                     title: 'Azure SQL CRM Schema Alignment (002 + 004, Optional OAuth 005)',
                                     executable: true,
@@ -10112,6 +10234,9 @@ function createMcpServer() {
                                 },
                                 {
                                     ...(0, bobExecutorKeyvaultMountRegistration_1.bobExecutorKeyvaultMountRegistration)(),
+                                },
+                                {
+                                    ...(0, bryanApprovalTableReaderRunbook_1.bryanApprovalTableReaderRegistration)(),
                                 },
                                 {
                                     runbookId: 'RB-MCP-REDIS-ROLLOUT-001',
@@ -10293,9 +10418,25 @@ function createMcpServer() {
                                     note: 'VERIFICATION + PROPOSE-ONLY handler bound (src/cardSyncEvidenceRunbook.ts). It verifies each target card is syncable and emits an INERT, UNSIGNED instruction describing the calls a credentialed card-issuance adapter WOULD make against POST /api/v1/cards/{cardId}/virtual/create (Fabric.Data.Services.CardIssuance.IVirtualCardMirroringService.CreateVirtualCardAsync). It creates NO virtual_card_mirrors, assigns NO mirror_group_id, writes NO evidence bundle, and mints NO LICK signature — the executor holds no LICK key. synchronizationVerified is hard-coded false, so a verifier MUST continue to report NOT VERIFIED until the adapter actually writes real records. Spec: config/runbooks/rb-card-sync-evidence-001.yaml; quorum record docs/runbooks/registration/QUORUM_REQUEST_RB-CARD-SYNC-EVIDENCE-001.json (2/2). Execution still requires the confirmation phrase + PNR preflight + a signed approval envelope from an ENROLLED authority.',
                                 },
                             ];
+                            // Annotate each listed runbook with the maker/checker requirement
+                            // declared by its shipped spec so an operator knows a second
+                            // (checker) envelope must accompany the request.
+                            const annotatedRunbooks = listedRunbooks.map((entry) => {
+                                const id = entry.runbookId;
+                                if (!id)
+                                    return entry;
+                                const requirement = (0, dualApprovalSpec_1.resolveDualApprovalRequirement)(id, REPO_ROOT);
+                                if (requirement.status === 'REQUIRED') {
+                                    return { ...entry, dualApprovalRequired: true };
+                                }
+                                if (requirement.status === 'SPEC_UNREADABLE') {
+                                    return { ...entry, dualApprovalRequired: 'SPEC_UNREADABLE' };
+                                }
+                                return entry;
+                            });
                             return {
-                                runbooks: listedRunbooks,
-                                count: listedRunbooks.length,
+                                runbooks: annotatedRunbooks,
+                                count: annotatedRunbooks.length,
                             };
                         })()),
                     },
@@ -10451,6 +10592,7 @@ function createMcpServer() {
     mcpServer.tool('runbooks_execute', [
         'Execute an approved KoreNet runbook.',
         'REQUIRES an RS256-signed approval envelope from an enabled authority in the trusted registry.',
+        'Runbooks whose spec declares contract.dualApprovalRequired: true additionally REQUIRE checkerApprovalEnvelope — a second RS256 envelope from a distinct enabled authority bound to the same runbookId, correlationId and parametersSha256.',
         'REQUIRES exact confirmation phrase: "CONFIRM RUNBOOK EXECUTION: <runbookId>".',
         'Every call — success or failure — emits an immutable audit event to Service Bus.',
         'HIGH/CRITICAL runbooks also post Teams alert.',
@@ -10460,7 +10602,7 @@ function createMcpServer() {
         destructiveHint: true,
         idempotentHint: false,
         openWorldHint: true,
-    }, async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }) => {
+    }, async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope, checkerApprovalEnvelope }) => {
         const corrId = correlationId ?? approvalEnvelope.correlationId;
         let executionStore;
         let executionTenant = '';
@@ -10547,11 +10689,76 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK-VALIDATION] ${validationError}`);
                 }
             }
+            if (approvalEnvelope) {
+                // Sovereign demand: opening an approval envelope is itself an auditable
+                // event — raised unconditionally, before and regardless of the verdict.
+                await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-events', {
+                    event: 'APPROVAL_ENVELOPE_OPENED',
+                    runbookId,
+                    approvalPosition: 'maker',
+                    authorityId: approvalEnvelope.authorityId,
+                    authorityRole: approvalEnvelope.authorityRole,
+                    algorithm: approvalEnvelope.algorithm,
+                    parametersSha256: approvalEnvelope.parametersSha256,
+                    nonceSha256: (0, node_crypto_1.createHash)('sha256').update(String(approvalEnvelope.nonce), 'utf8').digest('hex'),
+                    issuedAt: approvalEnvelope.issuedAt,
+                    expiresAt: approvalEnvelope.expiresAt,
+                    sovereignInstruction: 'VIEW_PAYLOAD_INSTRUCTIONS',
+                    outcomePending: true,
+                }).catch((pubErr) => {
+                    log(corrId, 'CRITICAL', `Failed to publish envelope-open audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+                });
+            }
+            if (checkerApprovalEnvelope) {
+                // Same sovereign demand applied to the checker envelope — every envelope
+                // presented is audited on open, regardless of the verification outcome.
+                await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-events', {
+                    event: 'APPROVAL_ENVELOPE_OPENED',
+                    runbookId,
+                    approvalPosition: 'checker',
+                    authorityId: checkerApprovalEnvelope.authorityId,
+                    authorityRole: checkerApprovalEnvelope.authorityRole,
+                    algorithm: checkerApprovalEnvelope.algorithm,
+                    parametersSha256: checkerApprovalEnvelope.parametersSha256,
+                    nonceSha256: (0, node_crypto_1.createHash)('sha256').update(String(checkerApprovalEnvelope.nonce), 'utf8').digest('hex'),
+                    issuedAt: checkerApprovalEnvelope.issuedAt,
+                    expiresAt: checkerApprovalEnvelope.expiresAt,
+                    sovereignInstruction: 'VIEW_PAYLOAD_INSTRUCTIONS',
+                    outcomePending: true,
+                }).catch((pubErr) => {
+                    log(corrId, 'CRITICAL', `Failed to publish checker envelope-open audit event: ${pubErr instanceof Error ? pubErr.message : String(pubErr)}`);
+                });
+            }
             let approvalDecision;
             try {
-                approvalDecision = await (0, approvalEnvelope_1.verifyApprovalEnvelope)(approvalEnvelope, getTrustedAuthorities(), getApprovalNonceStore(), { runbookId, correlationId: corrId, parameters }, getApprovalReceiptSigner(), (0, fabricAmountMigrationRunbook_1.fabricAmountOuterApprovalOptions)(runbookId)
+                const outerApprovalOptions = (0, fabricAmountMigrationRunbook_1.fabricAmountOuterApprovalOptions)(runbookId)
                     ?? (0, fnbSyncPrerequisites_1.fnbSyncOuterApprovalOptions)(runbookId)
-                    ?? (0, ledgerFreezeMigrationRunbook_1.ledgerFreezeOuterApprovalOptions)(runbookId));
+                    ?? (0, ledgerFreezeMigrationRunbook_1.ledgerFreezeOuterApprovalOptions)(runbookId);
+                const dualRequirement = (0, dualApprovalSpec_1.resolveDualApprovalRequirement)(runbookId, REPO_ROOT);
+                if (dualRequirement.status === 'SPEC_UNREADABLE') {
+                    // The runbook's contract cannot be confirmed — fail closed rather than
+                    // guess at its approval topology.
+                    approvalDecision = {
+                        allowed: false,
+                        reason: 'APPROVAL_SPEC_UNREADABLE',
+                        detail: dualRequirement.detail,
+                    };
+                }
+                else if (dualRequirement.status === 'REQUIRED' && outerApprovalOptions) {
+                    // Deferred-nonce migration approvals cannot carry a second signer —
+                    // a spec that declares both is a contract defect, fail closed.
+                    approvalDecision = {
+                        allowed: false,
+                        reason: 'APPROVAL_SPEC_CONFLICT',
+                        detail: 'Runbook spec declares dualApprovalRequired but the dispatch path uses deferred outer approval; the two gates cannot be composed',
+                    };
+                }
+                else if (dualRequirement.status === 'REQUIRED') {
+                    approvalDecision = await (0, dualApproval_1.verifyDualApproval)(approvalEnvelope, checkerApprovalEnvelope, getTrustedAuthorities(), getApprovalNonceStore(), { runbookId, correlationId: corrId, parameters }, getApprovalReceiptSigner());
+                }
+                else {
+                    approvalDecision = await (0, approvalEnvelope_1.verifyApprovalEnvelope)(approvalEnvelope, getTrustedAuthorities(), getApprovalNonceStore(), { runbookId, correlationId: corrId, parameters }, getApprovalReceiptSigner(), outerApprovalOptions);
+                }
             }
             catch (error) {
                 approvalDecision = {
@@ -10578,16 +10785,33 @@ function createMcpServer() {
                 });
                 throw new Error(`[AUTHORITY-GATE] Runbook execution refused. Reason: ${approvalDecision.reason}`);
             }
-            log(corrId, 'HIGH', ((0, fabricAmountMigrationRunbook_1.fabricAmountOuterApprovalOptions)(runbookId)
-                ?? (0, fnbSyncPrerequisites_1.fnbSyncOuterApprovalOptions)(runbookId)
-                ?? (0, ledgerFreezeMigrationRunbook_1.ledgerFreezeOuterApprovalOptions)(runbookId))
-                ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
-                : 'Signed approval envelope accepted', {
-                runbookId,
-                authorityId: approvalDecision.authorityId,
-                authorityRole: approvalDecision.authorityRole,
-                nonceSha256: approvalDecision.nonceSha256,
-            });
+            if ('maker' in approvalDecision) {
+                log(corrId, 'HIGH', 'Dual approval accepted — distinct maker and checker envelopes verified', {
+                    runbookId,
+                    maker: approvalDecision.maker,
+                    checker: approvalDecision.checker,
+                });
+            }
+            else {
+                log(corrId, 'HIGH', ((0, fabricAmountMigrationRunbook_1.fabricAmountOuterApprovalOptions)(runbookId)
+                    ?? (0, fnbSyncPrerequisites_1.fnbSyncOuterApprovalOptions)(runbookId)
+                    ?? (0, ledgerFreezeMigrationRunbook_1.ledgerFreezeOuterApprovalOptions)(runbookId))
+                    ? 'Migration approval signature validated; nonce acceptance deferred to locked migration'
+                    : 'Signed approval envelope accepted', {
+                    runbookId,
+                    authorityId: approvalDecision.authorityId,
+                    authorityRole: approvalDecision.authorityRole,
+                    nonceSha256: approvalDecision.nonceSha256,
+                });
+            }
+            // Normalized principal for audit + persistence: under maker/checker the
+            // maker remains the recorded approver; the checker's acceptance rides the
+            // RUNBOOK_EXECUTION_AUTHORIZED event alongside it.
+            const approvalAuthorityId = 'maker' in approvalDecision ? approvalDecision.maker.authorityId : approvalDecision.authorityId;
+            const approvalAuthorityRole = 'maker' in approvalDecision ? approvalDecision.maker.authorityRole : approvalDecision.authorityRole;
+            const approvalNonceSha256 = 'maker' in approvalDecision ? approvalDecision.maker.nonceSha256 : approvalDecision.nonceSha256;
+            const approvalAcceptanceReceipt = 'maker' in approvalDecision ? approvalDecision.maker.acceptanceReceipt : approvalDecision.acceptanceReceipt;
+            const checkerApproval = 'maker' in approvalDecision ? approvalDecision.checker : undefined;
             const freezeDecision = (0, changeFreeze_1.evaluateChangeFreeze)(runbookId);
             if (!freezeDecision.allowed) {
                 log(corrId, 'CRITICAL', 'Runbook execution rejected by the Phase 0 change freeze', {
@@ -10806,10 +11030,16 @@ function createMcpServer() {
                 event: 'RUNBOOK_EXECUTION_AUTHORIZED',
                 runbookId,
                 parametersSha256: approvalEnvelope.parametersSha256,
-                approvalAuthorityId: approvalDecision.authorityId,
-                approvalAuthorityRole: approvalDecision.authorityRole,
-                approvalNonceSha256: approvalDecision.nonceSha256,
-                approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+                approvalAuthorityId,
+                approvalAuthorityRole,
+                approvalNonceSha256,
+                approvalAcceptanceReceipt,
+                ...(checkerApproval ? {
+                    checkerAuthorityId: checkerApproval.authorityId,
+                    checkerAuthorityRole: checkerApproval.authorityRole,
+                    checkerNonceSha256: checkerApproval.nonceSha256,
+                    checkerAcceptanceReceipt: checkerApproval.acceptanceReceipt,
+                } : {}),
                 severity,
                 status: 'PENDING',
             });
@@ -10823,8 +11053,8 @@ function createMcpServer() {
                 const claimed = await executionStore.claim({
                     tenantId: executionTenant, correlationId: corrId, runbookId,
                     idempotencyKey: corrId, parametersSha256: approvalEnvelope.parametersSha256,
-                    authorityId: approvalDecision.authorityId ?? approvalEnvelope.authorityId,
-                    acceptanceReceipt: approvalDecision.acceptanceReceipt,
+                    authorityId: approvalAuthorityId ?? approvalEnvelope.authorityId,
+                    acceptanceReceipt: approvalAcceptanceReceipt,
                 });
                 if (!claimed) {
                     // Idempotent read-back: a prior request (possibly on another replica)
@@ -12272,6 +12502,7 @@ function createMcpServer() {
                 || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
                 || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
                 || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+                || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
                 || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
                 || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
                 || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
@@ -12297,6 +12528,7 @@ function createMcpServer() {
                     'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py',
                     'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
                     'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
+                    'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
                     'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
                     'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
                     'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
@@ -12321,6 +12553,7 @@ function createMcpServer() {
                         || runbookId === 'RB-INVESTEC-SBSA-BW-MAIDEN-ZAR7777777-001'
                         || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
                         || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
+                        || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
                         || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
                     await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
                         event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
@@ -12959,6 +13192,64 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review unified-memory convergence workflow diagnostics.`);
                 }
             }
+            else if (runbookId === eibDeploymentProposal_1.EIB_DEPLOYMENT_PROPOSAL_ID) {
+                const parsedEibInput = eibIntegrationRolloutRunbook_1.eibIntegrationRolloutInputSchema.safeParse(parameters);
+                if (!parsedEibInput.success)
+                    throw new Error('EIB request parameters rejected; details redacted');
+                const input = parsedEibInput.data;
+                if (input.correlationId !== corrId)
+                    throw new Error('EIB request correlation binding mismatch');
+                const dispatched = await (0, eibIntegrationRolloutRunbook_1.dispatchEibIntegrationRolloutRunbookAsync)(input, {
+                    beforeCommit: async (commit) => {
+                        if (parseBooleanEnv('RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT', true)
+                            || !(0, changeFreeze_1.evaluateChangeFreeze)(runbookId).allowed)
+                            return false;
+                        const envelopes = checkerApprovalEnvelope
+                            ? [approvalEnvelope, checkerApprovalEnvelope] : [approvalEnvelope];
+                        const authorities = (0, approvalEnvelope_1.loadTrustedAuthoritiesFromEnv)();
+                        for (const envelope of envelopes) {
+                            const expires = Date.parse(envelope.expiresAt);
+                            const authority = authorities.find((entry) => entry.authorityId === envelope.authorityId);
+                            if (!Number.isFinite(expires) || expires <= Date.now() || !authority?.enabled
+                                || !authority.roles.includes(envelope.authorityRole)
+                                || !authority.sourceChannels.includes(envelope.sourceChannel)
+                                || !authority.algorithms.includes(envelope.algorithm))
+                                return false;
+                        }
+                        const decision = await (0, pnrPreflight_1.checkPnrPreflight)({ ...(0, pnrPreflight_1.loadPreflightConfigFromEnv)(), pnrPreflightDisabled: false });
+                        if (!decision.allowed)
+                            return false;
+                        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-events', {
+                            event: 'EIB_ROLLOUT_COMMIT_GATE_VERIFIED', runbookId,
+                            phase: commit.phase, resource: commit.resource ?? null, movesMoney: false,
+                        });
+                        return true;
+                    },
+                });
+                if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'METADATA_VERIFIED_NO_EXECUTION') {
+                    const unknown = dispatched.status === 'OUTCOME_UNKNOWN'
+                        || dispatched.status === 'PARTIAL_FAILURE_REQUIRES_RECONCILIATION';
+                    if (!executionStore || !executionClaimed)
+                        throw new Error('EIB execution persistence unavailable');
+                    await executionStore.finish(executionTenant, corrId, unknown ? 'UNKNOWN' : 'FAILED', {
+                        runbookId, correlationId: corrId, reconciliation: dispatched, retryAllowed: false,
+                    });
+                    executionRecorded = true;
+                    await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+                        event: unknown ? 'RUNBOOK_EXECUTION_UNKNOWN' : 'RUNBOOK_EXECUTION_FAILED',
+                        runbookId, reconciliation: dispatched, retryAllowed: false,
+                    });
+                    return { isError: true, content: [{ type: 'text', text: JSON.stringify({
+                                    status: unknown ? 'UNKNOWN' : 'FAILED', runbookId, correlationId: corrId,
+                                    reconciliation: dispatched, retryAllowed: false,
+                                }) }] };
+                }
+                result = {
+                    status: 'COMPLETED', runbookId, correlationId: corrId, executedAt: new Date().toISOString(),
+                    message: input.execute ? 'Isolated EIB first install verified' : 'EIB metadata verified; no deployment executed',
+                    reconciliation: dispatched, dryRun: !input.execute, bankAuthenticationVerified: false,
+                };
+            }
             else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID) {
                 const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_sa_bank_edge_images_build_001.py'), corrId, confirmationPhrase, runbookId, parameters);
                 result = { status: dispatched.status, message: buildRunbookExecutionMessage(SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
@@ -13385,6 +13676,19 @@ function createMcpServer() {
                 if (dispatched.status !== 'COMPLETED') {
                     await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
                     throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review scoped source/target identity, migration outcome, rollout ownership and downstream application receipts before retry.`);
+                }
+            }
+            else if (runbookId === PCF_STATE_SCHEMA_PREPARE_RUNBOOK_ID) {
+                const dispatched = await dispatchSimplePythonRunbookAsync(node_path_1.default.join('Scripts', 'rb_pcf_state_schema_prepare_001.py'), corrId, confirmationPhrase, runbookId, parameters);
+                log(corrId, dispatched.status === 'COMPLETED' ? 'LOW' : 'HIGH', 'PCF schema handler outcome', {
+                    runbookId, status: dispatched.status, exitCode: dispatched.exitCode,
+                    diagnostic: (0, runbookDiagnostic_1.sanitizedPcfSchemaDiagnostic)(dispatched.stdoutTail, corrId),
+                });
+                result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+                if (dispatched.status !== 'COMPLETED') {
+                    await (0, runbookDiagnostic_1.retainPcfFailureDiagnostic)(executionStore, executionTenant, corrId, dispatched);
+                    await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+                    throw new Error(`[RUNBOOK] ${runbookId} failed. Inspect correlated schema-preparation diagnostics before retrying.`);
                 }
             }
             else if (runbookId === CRM_SQL_SCHEMA_ALIGN_RUNBOOK_ID) {
@@ -14359,6 +14663,21 @@ function createMcpServer() {
                     throw new Error(`[RUNBOOK] ${runbookId} live enablement refused (exit ${dispatched.exitCode}): ${diagnostic}`);
                 }
             }
+            else if (runbookId === bryanApprovalTableReaderRunbook_1.BRYAN_APPROVAL_TABLE_READER_RUNBOOK_ID) {
+                const dispatched = await (0, bryanApprovalTableReaderRunbook_1.dispatchBryanApprovalTableReaderRunbook)(corrId, confirmationPhrase, runbookId, parameters);
+                result = {
+                    status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+                    runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+                };
+                log(corrId, 'HIGH', 'Bryan approval-table reader result', { runbookId, script: dispatched });
+                await publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', {
+                    event: dispatched.status === 'COMPLETED' ? 'RUNBOOK_EXECUTION_COMPLETED' : 'RUNBOOK_EXECUTION_FAILED',
+                    runbookId, script: dispatched,
+                });
+                if (dispatched.status !== 'COMPLETED') {
+                    throw new Error(`[RUNBOOK] ${runbookId} failed; reconcile exact role assignment before any retry`);
+                }
+            }
             else if (runbookId === bobExecutorKeyvaultMountRegistration_1.BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID) {
                 const dispatched = await dispatchSimplePythonRunbookAsync(bobExecutorKeyvaultMountRegistration_1.BOB_EXECUTOR_KEYVAULT_MOUNT_SCRIPT, corrId, confirmationPhrase, runbookId, parameters);
                 result = {
@@ -14460,7 +14779,7 @@ function createMcpServer() {
                 : 'korenet-infrastructure-errors';
             try {
                 await executionStore.finish(executionTenant, corrId, resultStatus, {
-                    result, approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt, cascadeCompletionReceipt,
+                    result, approvalAcceptanceReceipt, cascadeCompletionReceipt,
                 });
                 executionRecorded = true;
             }
@@ -14484,7 +14803,7 @@ function createMcpServer() {
                         type: 'text',
                         text: JSON.stringify({
                             ...result,
-                            approvalAcceptanceReceipt: approvalDecision.acceptanceReceipt,
+                            approvalAcceptanceReceipt,
                             cascadeCompletionReceipt,
                         }),
                     },

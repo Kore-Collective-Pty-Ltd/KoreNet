@@ -1,7 +1,7 @@
 """Payment Remittance Advice Generator - Production-hardened."""
 
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 
 import logging
 import os
@@ -51,7 +51,7 @@ class PaymentRemittanceAdviceGenerator:
     """Manages payment remittance advice generation via production API."""
 
     def __init__(self) -> None:
-        self._store: Dict[str, RemittanceAdvice] = {}
+        self._store = ScaffoldSharedDict("payment-remittance-advice-generator", RemittanceAdvice)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
 
     def _post(self, path: str, payload: Dict[str, Any]) -> Dict[str, Any]:
