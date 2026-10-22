@@ -5,11 +5,6 @@ benjii-allocation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -57,11 +52,6 @@ benjii-commandcenter:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -99,11 +89,6 @@ binance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -141,11 +126,6 @@ bridge-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -183,11 +163,6 @@ chain-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -230,11 +205,6 @@ clearing-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -461,11 +431,6 @@ compliance-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -497,11 +462,6 @@ credit-settlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__SentinelDb
     valueFrom:
       secretKeyRef:
@@ -1028,11 +988,6 @@ flashloan-service:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1070,11 +1025,6 @@ governance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1123,11 +1073,6 @@ governance-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1164,11 +1109,6 @@ gssc:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1411,11 +1351,6 @@ koreaudit:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1658,11 +1593,6 @@ korechain-orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1902,11 +1832,6 @@ koreone-card-issuance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -1926,11 +1851,6 @@ koresettlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2186,11 +2106,6 @@ kraken:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2228,11 +2143,6 @@ nft:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2270,11 +2180,6 @@ okx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2352,11 +2257,6 @@ one-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2388,11 +2288,6 @@ sentinel-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2424,11 +2319,6 @@ sentinel-persona:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2468,11 +2358,6 @@ settlement-authority:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2756,11 +2641,6 @@ settlements-dashboard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2787,11 +2667,6 @@ smart-contract-deployment:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2864,11 +2739,6 @@ sovereign-escrow:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2906,11 +2776,6 @@ supersonic:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2948,11 +2813,6 @@ token-launch:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -2995,16 +2855,6 @@ universal-settlement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -3262,11 +3112,6 @@ usa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3309,11 +3154,6 @@ bank-onboarding:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3384,11 +3224,6 @@ central-orchestration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3509,11 +3344,6 @@ optimization-engine:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3539,11 +3369,6 @@ post-genesis-verification:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__Redis
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet/post-genesis-verification
     tag: "77.7.7"
@@ -3611,11 +3436,6 @@ bank-onboarding-enhanced:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3858,11 +3678,6 @@ configmap-governance:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -3881,11 +3696,6 @@ credit-reconciler:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4635,11 +4445,6 @@ korechain-validators:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4660,11 +4465,6 @@ korenet:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4685,11 +4485,6 @@ apikoremesh:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4705,21 +4500,6 @@ approvals:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__SentinelDb
-  - name: ConnectionStrings__PostgresConnection
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
-  - name: ConnectionStrings__GenesisDb
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__GenesisDb
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
@@ -4735,11 +4515,6 @@ azureeventgrid-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4760,11 +4535,6 @@ balkc-ledger:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4785,11 +4555,6 @@ bankserv-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4810,11 +4575,6 @@ blockchainswiftbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4835,11 +4595,6 @@ cases:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4860,11 +4615,6 @@ channel-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -4885,11 +4635,6 @@ compliance-policy:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5138,11 +4883,6 @@ corridor-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5194,11 +4934,6 @@ devinai-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5219,11 +4954,6 @@ fiatbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5244,11 +4974,6 @@ fx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5269,11 +4994,6 @@ glcontrol-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5294,11 +5014,6 @@ globalmesh:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5321,11 +5036,6 @@ governance-audit:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5346,11 +5056,6 @@ hummingbird:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5371,11 +5076,6 @@ keymanagement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5399,11 +5099,6 @@ kore-orch:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5652,11 +5347,6 @@ kore-reconcile:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5677,11 +5367,6 @@ koredoctor:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5702,11 +5387,6 @@ koreguard:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5730,11 +5410,6 @@ koreops:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -5977,11 +5652,6 @@ korepay:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6002,11 +5672,6 @@ korepayx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6030,11 +5695,6 @@ korerouter:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6285,11 +5945,6 @@ koresshdelivery:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6310,11 +5965,6 @@ korevalues:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6335,11 +5985,6 @@ korevault-ledger:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6360,11 +6005,6 @@ korevault-master:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6385,11 +6025,6 @@ korevaultdao:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6410,11 +6045,6 @@ ledger-core:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6463,11 +6093,6 @@ node-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6519,11 +6144,6 @@ omnibridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6544,11 +6164,6 @@ omnifinal-mx:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6594,11 +6209,6 @@ paymentreconciliation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6619,11 +6229,6 @@ payments:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6644,11 +6249,6 @@ playbook-service:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6669,11 +6269,6 @@ quest:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6697,11 +6292,6 @@ rails:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6753,11 +6343,6 @@ reconciliation-cron:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6778,11 +6363,6 @@ risk-engine:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6803,11 +6383,6 @@ satellite-feed:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -6831,11 +6406,6 @@ security:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7052,11 +6622,6 @@ security-enforcement:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7337,11 +6902,6 @@ sentinel-ledger-finality:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7365,11 +6925,6 @@ shadow-balancing:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7390,11 +6945,6 @@ signalr-integration:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7418,11 +6968,6 @@ smartcontract:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7641,11 +7186,6 @@ sniffsniff:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7666,11 +7206,6 @@ sovereignbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7716,11 +7251,6 @@ unify:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7741,11 +7271,6 @@ validation-gate:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7766,11 +7291,6 @@ visibility-engine-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7816,11 +7336,6 @@ korenet-data:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -7841,11 +7356,6 @@ koreswiftnet:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8009,11 +7519,6 @@ module-registry:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8254,11 +7759,6 @@ onboarding-portal:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8534,11 +8034,6 @@ rail-maturity-scoring:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8559,11 +8054,6 @@ rails-provisioning:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8587,11 +8077,6 @@ regulatory-gateway:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8806,11 +8291,6 @@ reporting-platform:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8831,11 +8311,6 @@ sentinel-chat:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8856,11 +8331,6 @@ sentinelcli:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8881,11 +8351,6 @@ sre-monitoring:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8906,11 +8371,6 @@ tenant-identity:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -8931,11 +8391,6 @@ tenant-provisioning:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9460,11 +8915,6 @@ sentinel-inbound-worker:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9728,11 +9178,6 @@ treasury-sa:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -9983,11 +9428,6 @@ banks:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10045,11 +9485,6 @@ koreid:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10303,11 +9738,6 @@ koretunnel:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10529,11 +9959,6 @@ nostro-management:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -10588,11 +10013,6 @@ quantum-handshake:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11043,11 +10463,6 @@ settlement-clearing:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11102,11 +10517,6 @@ threat-defense:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11324,11 +10734,6 @@ unified-account-view:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11383,11 +10788,6 @@ uv:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: ConnectionStrings__GenesisDb
     valueFrom:
       secretKeyRef:
@@ -11832,11 +11232,6 @@ global-restriction-revocation:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__PostgresConnection
-  - name: ConnectionStrings__Redis
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: ConnectionStrings__Redis
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
