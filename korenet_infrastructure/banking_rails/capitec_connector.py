@@ -27,6 +27,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 from .sa_rail_connector import SAST, SARailConnector
 
@@ -84,8 +85,8 @@ class CapitecConnector(SARailConnector):
 
         FAIL CLOSED: requires ``CAPITEC_CLIENT_ID`` / ``CAPITEC_CLIENT_SECRET``
         (sourced from Key Vault). Without them the account is skipped explicitly
-        (raises ``NotImplementedError``). A non-OK HTTP response raises so the
-        puller records it as a pull error.
+        (raises ``StatementRetrievalUnavailableError``). A non-OK HTTP response
+        raises so the puller records it as a pull error.
         """
         import os
         from urllib.parse import urlencode
@@ -104,8 +105,9 @@ class CapitecConnector(SARailConnector):
             "CAPITEC_BUSINESS_CLIENT_SECRET", ""
         )
         if client_id in sentinels or client_secret in sentinels:
-            raise NotImplementedError(
-                "Capitec statement retrieval requires CAPITEC_CLIENT_ID/CAPITEC_CLIENT_SECRET"
+            raise StatementRetrievalUnavailableError(
+                "Capitec statement retrieval requires CAPITEC_CLIENT_ID/"
+                "CAPITEC_CLIENT_SECRET from Key Vault (unset or placeholder)"
             )
         if not self._connected:
             self.connect(

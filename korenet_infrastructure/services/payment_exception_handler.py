@@ -1,6 +1,6 @@
 """Payment Exception Handler - Round 33 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class PaymentException:
 class PaymentExceptionHandler:
     """Manages payment exception handler."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentException] = {}
+        self._store = ScaffoldSharedDict("payment-exception-handler", PaymentException)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", exception_type: str = "", description: str = "", severity: str = "", resolved: bool = False, tenant_id: str = "") -> PaymentException:
         item = PaymentException(kore_id=kore_id, exception_type=exception_type, description=description, severity=severity, resolved=resolved, tenant_id=tenant_id)

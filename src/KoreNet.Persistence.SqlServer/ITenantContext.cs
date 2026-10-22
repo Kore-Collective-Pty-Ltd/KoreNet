@@ -3,7 +3,7 @@ namespace KoreNet.Persistence.SqlServer;
 /// <summary>
 /// Ambient tenant context consumed by <see cref="SqlServerDbContextBase"/> when
 /// applying the global tenant query filter. Mirrors the root
-/// KoreNet.Persistence.Postgres contract.
+/// SQL Server persistence contract.
 /// </summary>
 public interface ITenantContext
 {

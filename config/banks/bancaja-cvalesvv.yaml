@@ -1,0 +1,152 @@
+# Bancaja (Caja de Ahorros de Valencia, Castellon y Alicante) - Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+#
+# Onboarded 2026-10-21 from owner-supplied references (Bryan Maiden,
+# REF:2026/RB/EST/678/A08, CDD:6028/14/311, BIC CVALESVVXXX) for SARB-corridor
+# beneficiary registration.
+#
+# CRITICAL CAVEAT — DEAD BIC: CVALESVV maps to Bancaja, a bank that NO LONGER
+# EXISTS. Bancaja was absorbed into Bankia in 2011, and Bankia merged into
+# CaixaBank in 2021. SWIFT will not route to this BIC; any live account sits
+# at the successor institution under a converted IBAN. Recorded AS SUPPLIED
+# — routing must not use this profile until the successor bank and current
+# account identifier are confirmed.
+
+bankCode: CVAL
+bankName: "Caja de Ahorros de Valencia, Castellon y Alicante (BANCAJA)"
+swiftCode: "CVALESVVXXX"
+entityStatus: ABSORBED
+
+successor:
+  # Bancaja -> Bankia (2011) -> CaixaBank (2021). If the account is live it is
+  # held at CaixaBank under CAIXESBBXXX with a converted IBAN — confirm with
+  # bank-issued statement before any routing.
+  institution: "CaixaBank, S.A."
+  swiftCode: "CAIXESBBXXX"
+  absorbedVia: "Bankia, S.A. (2011 merger)"
+  note: "CVALESVVXXX is a legacy identifier; dead on SWIFT"
+
+jurisdiction:
+  country: "ES"
+  regulator: "BdE"                    # Banco de Espana
+  region: "EMEA"
+  timezone: "Europe/Madrid"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "Banco de Espana Regulations"
+    - "EU AML Directives"
+    - "SEPA"
+
+ledgerModel:
+  type: "CORRESPONDENT"
+  accountingStandard: "IFRS"
+  baseCurrency: "EUR"
+  supportedCurrencies:
+    - "EUR"
+    - "USD"
+    - "GBP"
+    - "CHF"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "CORRESPONDENT"      # beneficiary bank only - no KoreNet nostro here
+  prefundingRequired: true
+  minimumBalance: 0
+  overdraftAllowed: false
+
+creditGLGuidance:
+  defaultCreditGL: "GL-CVAL-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-CVAL-CR-SWIFT"
+    INTERNAL_TRANSFER: "GL-CVAL-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-CVAL-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "14:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "13:00"
+  settlementWindows:
+    - name: "TARGET2"
+      startTime: "07:00"
+      endTime: "18:00"
+      daysOfWeek: [1, 2, 3, 4, 5]
+    - name: "SWIFT_GPI"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 500000000
+    dailyAggregate: 2000000000
+    weeklyAggregate: 10000000000
+    monthlyAggregate: 40000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 10000000
+    tier3: 50000000
+    tier4: 150000000
+  velocityLimits:
+    maxTransactionsPerHour: 10
+    maxTransactionsPerDay: 25
+    maxUniqueRecipients: 10
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "THIRD_PARTY_ACCOUNT_NAME"
+    - "LEGACY_BIC_ROUTING"            # dead-BIC destination must always alert
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: false                    # DISABLED — dead BIC; enable only at successor
+    priority: 1
+    maxAmount: 999999999999
+    fees:
+      fixed: 400
+      percentage: 0.002
+
+integration:
+  apiEndpoint: null
+  vaultType: "CORRESPONDENT"
+  complianceLevel: "TIER_2_CORPORATE"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"
