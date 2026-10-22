@@ -3883,7 +3883,7 @@ footer{text-align:center;padding:28px;font-size:11px;color:#484f58;border-top:1p
     <div class="form-section">
       <h3>&#127968; Issuing Bank Details</h3>
       <div class="form-row">
-        <div><label>Bank Name *</label><input type="text" name="bank_name" id="inp-bank-name" required placeholder="e.g. Caisse Financial Group" oninput="livePreviewUpdate()"></div>
+        <div><label>Bank Name *</label><input type="text" name="bank_name" id="inp-bank-name" required placeholder="e.g. Caisse Financial Group"></div>
         <div><label>SWIFT / BIC Code *</label><input type="text" name="swift_code" required placeholder="e.g. CAISFGXX" maxlength="11" style="font-family:monospace;letter-spacing:2px" oninput="this.value=this.value.toUpperCase()"></div>
       </div>
       <div class="form-row">
@@ -5851,7 +5851,8 @@ window.addEventListener('DOMContentLoaded', function() {
   updateKPIsOnly();
   showTab('registry');
 });
-function livePreviewUpdate() { /* real-time preview placeholder — no-op */ }
+// Intentionally no live preview: removed the dead no-op handler; the
+// oninput hook is left unbound (see inp-bank-name).
 function applyIdentifierLocks() {
   var pairs = [
     ['isinImmutableChk', 'isinInput'],

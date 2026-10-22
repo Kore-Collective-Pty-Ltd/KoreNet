@@ -1,9 +1,9 @@
 version: 1.0.0
 manifestVersion: 80.0.0
 counts:
-  productionFleet: 53
+  productionFleet: 56
   stubManifests: 0
-  githubCopilotAgents: 53
+  githubCopilotAgents: 56
 stubManifests: []
 agents:
 - slug: admiral-togo
@@ -21,7 +21,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/admiral-togo/lick-hmac-key
     azureClientIdRef: agents/admiral-togo/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -40,7 +40,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/ananzi/lick-hmac-key
     azureClientIdRef: agents/ananzi/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -59,7 +59,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/anna/lick-hmac-key
     azureClientIdRef: agents/anna/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -79,7 +79,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/bob-the-builder/lick-hmac-key
     azureClientIdRef: agents/bob-the-builder/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -99,7 +99,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/bryan-fury/lick-hmac-key
     azureClientIdRef: agents/bryan-fury/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -118,7 +118,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/bunny/lick-hmac-key
     azureClientIdRef: agents/bunny/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -140,7 +140,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore_agent_captain_balto/lick-hmac-key
     azureClientIdRef: agents/kore_agent_captain_balto/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -160,7 +160,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/captain-benton/lick-hmac-key
     azureClientIdRef: agents/captain-benton/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -181,7 +181,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/copilot-prime/lick-hmac-key
     azureClientIdRef: agents/copilot-prime/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   accessTier: grandmaster-omega-ultra
   channels:
     githubCopilot: true
@@ -203,7 +203,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore_agent_eternal_dragon_kingdom/lick-hmac-key
     azureClientIdRef: agents/kore_agent_eternal_dragon_kingdom/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -224,7 +224,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/emperor-satoshi/lick-hmac-key
     azureClientIdRef: agents/emperor-satoshi/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   accessTier: grandmaster-omega-ultra
   channels:
     githubCopilot: true
@@ -246,7 +246,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/frontliners/lick-hmac-key
     azureClientIdRef: agents/frontliners/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -273,7 +273,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/benjii-prime/lick-hmac-key
     azureClientIdRef: agents/benjii-prime/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   accessTier: grandmaster-omega-ultra
   channels:
     githubCopilot: true
@@ -322,7 +322,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/hachiko/lick-hmac-key
     azureClientIdRef: agents/hachiko/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -342,7 +342,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/hardkore-team/lick-hmac-key
     azureClientIdRef: agents/hardkore-team/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -361,7 +361,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/hummingbird/lick-hmac-key
     azureClientIdRef: agents/hummingbird/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -382,7 +382,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/invisible-force/lick-hmac-key
     azureClientIdRef: agents/invisible-force/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -403,7 +403,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/invisible-hand/lick-hmac-key
     azureClientIdRef: agents/invisible-hand/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -423,7 +423,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/inspector-gadget/lick-hmac-key
     azureClientIdRef: agents/inspector-gadget/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -444,7 +444,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/king-kong/lick-hmac-key
     azureClientIdRef: agents/king-kong/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -463,7 +463,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/korehq/lick-hmac-key
     azureClientIdRef: agents/korehq/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -483,7 +483,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/koremesh/lick-hmac-key
     azureClientIdRef: agents/koremesh/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -504,7 +504,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/korenet-fleet/lick-hmac-key
     azureClientIdRef: agents/korenet-fleet/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -524,7 +524,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/koredoctor/lick-hmac-key
     azureClientIdRef: agents/koredoctor/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -543,7 +543,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/krypto/lick-hmac-key
     azureClientIdRef: agents/krypto/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -563,7 +563,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/lex/lick-hmac-key
     azureClientIdRef: agents/lex/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -582,7 +582,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/livinci/lick-hmac-key
     azureClientIdRef: agents/livinci/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -603,7 +603,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore_agent_livinci/lick-hmac-key
     azureClientIdRef: agents/kore_agent_livinci/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -624,7 +624,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/lord-vader/lick-hmac-key
     azureClientIdRef: agents/lord-vader/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -644,7 +644,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/mass/lick-hmac-key
     azureClientIdRef: agents/mass/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -663,7 +663,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/morrison/lick-hmac-key
     azureClientIdRef: agents/morrison/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -682,7 +682,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/quantum-satellite-mesh/lick-hmac-key
     azureClientIdRef: agents/quantum-satellite-mesh/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -702,7 +702,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/sentinel/lick-hmac-key
     azureClientIdRef: agents/sentinel/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -721,7 +721,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/sniff-sniff/lick-hmac-key
     azureClientIdRef: agents/sniff-sniff/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -744,7 +744,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/sovereign-cloud/lick-hmac-key
     azureClientIdRef: agents/sovereign-cloud/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   accessTier: grandmaster-omega-ultra
   channels:
     githubCopilot: true
@@ -767,7 +767,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore_agent_the_commander/lick-hmac-key
     azureClientIdRef: agents/kore_agent_the_commander/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -786,7 +786,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/the-dominatrix/lick-hmac-key
     azureClientIdRef: agents/the-dominatrix/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -805,7 +805,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/the-jurist/lick-hmac-key
     azureClientIdRef: agents/the-jurist/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -825,7 +825,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/the-oracle/lick-hmac-key
     azureClientIdRef: agents/the-oracle/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -845,7 +845,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/the-scribe/lick-hmac-key
     azureClientIdRef: agents/the-scribe/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -865,7 +865,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/the-tart/lick-hmac-key
     azureClientIdRef: agents/the-tart/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -886,7 +886,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/tokoloshe/lick-hmac-key
     azureClientIdRef: agents/tokoloshe/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -914,7 +914,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/liquidity-oracle-agent/lick-hmac-key
     azureClientIdRef: agents/liquidity-oracle-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -933,7 +933,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/liquidity-agent/lick-hmac-key
     azureClientIdRef: agents/liquidity-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -952,7 +952,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/corridor-agent/lick-hmac-key
     azureClientIdRef: agents/corridor-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -971,7 +971,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/chain-index-agent/lick-hmac-key
     azureClientIdRef: agents/chain-index-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -990,7 +990,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/settlement-reconciliation-agent/lick-hmac-key
     azureClientIdRef: agents/settlement-reconciliation-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1009,7 +1009,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/topology-agent/lick-hmac-key
     azureClientIdRef: agents/topology-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1031,7 +1031,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/hydration-agent/lick-hmac-key
     azureClientIdRef: agents/hydration-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1049,7 +1049,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/orchestrator/lick-hmac-key
     azureClientIdRef: agents/orchestrator/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1069,7 +1069,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/kore-ops-01/lick-hmac-key
     azureClientIdRef: agents/kore-ops-01/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1094,7 +1094,7 @@ agents:
   credentials:
     lickHmacKeyRef: agents/autonomous-operator/lick-hmac-key
     azureClientIdRef: agents/autonomous-operator/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
@@ -1115,8 +1115,72 @@ agents:
   credentials:
     lickHmacKeyRef: agents/graph-agent/lick-hmac-key
     azureClientIdRef: agents/graph-agent/azure-client-id
-    jwtAudience: korenet-sovereign
+    jwtAudience: korenet-fleet
   channels:
     githubCopilot: true
     teamsAgents365: true
     azureBotService: true
+- slug: omegafinal-certification-authority
+  tier: production
+  botId: 96817616-dfc5-444c-b12b-40c4e2ccbd42
+  displayName: OMEGAFINAL Certification Authority
+  accentColor: '#4A148C'
+  errorTopics:
+  - korenet-compliance-errors
+  - korenet-infrastructure-errors
+  domainTopics:
+  - agent.certification.issued
+  - agent.certification.revoked
+  gtCode: GT-L0-OMEGAFINAL-CERTIFICATION-AUTHORITY-20261022-96817616
+  foundryUrl: https://build.nvidia.com/korenet/omegafinal-certification-authority
+  credentials:
+    lickHmacKeyRef: agents/omegafinal-certification-authority/lick-hmac-key
+    azureClientIdRef: agents/omegafinal-certification-authority/azure-client-id
+    jwtAudience: korenet-fleet
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+  entraProvisionedAt: null
+- slug: omegafinal-librarian
+  tier: production
+  botId: c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063
+  displayName: OMEGAFINAL Librarian
+  accentColor: '#37474F'
+  errorTopics:
+  - korenet-infrastructure-errors
+  domainTopics:
+  - library.integrity.finding
+  - library.catalog.updated
+  gtCode: GT-L0-OMEGAFINAL-LIBRARIAN-20261022-C3DBFBE7
+  foundryUrl: https://build.nvidia.com/korenet/omegafinal-librarian
+  credentials:
+    lickHmacKeyRef: agents/omegafinal-librarian/lick-hmac-key
+    azureClientIdRef: agents/omegafinal-librarian/azure-client-id
+    jwtAudience: korenet-fleet
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+  entraProvisionedAt: null
+- slug: omegafinal-training-director
+  tier: production
+  botId: 3f2137cf-8ea1-4bb6-a18f-834e54ab2c99
+  displayName: OMEGAFINAL Training Director
+  accentColor: '#00695C'
+  errorTopics:
+  - korenet-infrastructure-errors
+  domainTopics:
+  - training.assessment.recorded
+  - training.recertification.due
+  gtCode: GT-L0-OMEGAFINAL-TRAINING-DIRECTOR-20261022-3F2137CF
+  foundryUrl: https://build.nvidia.com/korenet/omegafinal-training-director
+  credentials:
+    lickHmacKeyRef: agents/omegafinal-training-director/lick-hmac-key
+    azureClientIdRef: agents/omegafinal-training-director/azure-client-id
+    jwtAudience: korenet-fleet
+  channels:
+    githubCopilot: true
+    teamsAgents365: true
+    azureBotService: true
+  entraProvisionedAt: null

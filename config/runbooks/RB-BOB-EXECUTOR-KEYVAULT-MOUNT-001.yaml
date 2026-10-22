@@ -1,5 +1,5 @@
 runbookId: RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001
-version: "1.0.0"
+version: "1.0.1"
 title: Existing Bob executor Key Vault CSI credential mount
 status: SOURCE_READY_LIVE_REGISTRATION_NOT_VERIFIED
 implementationStatus: READY
@@ -34,9 +34,9 @@ implementation:
   productionCandidateEnablement: explicit-image-environment
 artifacts:
   secretProviderClass: deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml
-  secretProviderClassSha256: 37cac285c300ae547a92d2d78c8379142a01c30ede50f85a53c536a8072e0c62
+  secretProviderClassSha256: 4da41cbff080f0c80a30430e8d24f2722db866a945494b34d27b261e074c213d
   deploymentPatch: deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
-  deploymentPatchSha256: 23c26b2598d5b4f85b4cd7e516f28a466d19a4ba03c1494bacf99f5d2a36b13a
+  deploymentPatchSha256: 2f20c55c44796e51f35fdee72c6f8b4ff717f9632bda94ff7b8199da6be8f507
 requiredParameters:
   - expectedDeploymentUid
   - expectedGeneration

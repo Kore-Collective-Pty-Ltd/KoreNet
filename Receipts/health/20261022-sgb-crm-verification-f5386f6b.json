@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "f5386f6b-0a4d-46a3-98c7-c3df695824c2",
+  "causationId": "bf17fb85-f00c-4e0d-af7b-4cbfc14d0a00",
+  "eventType": "engineering.sgb_crm.verification",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "INCOMPLETE_REQUIRED_EVIDENCE_UNAVAILABLE",
+  "sgb": {
+    "liveBankAuthenticationVerified": false,
+    "bankIssuedSettingsVerified": false,
+    "financialReadinessAttested": false,
+    "mainCluster": {
+      "context": "akskoreneet",
+      "observedAtUtc": "2026-10-22T00:24:44.274Z",
+      "contract": {
+        "namespace": "bank-sgbdbhb2",
+        "configMap": "sgbd-bh-network-contract",
+        "channel": "SWIFT_FIN",
+        "channelsSupported": "SWIFT_FIN,ISO20022_H2H",
+        "channelState": "AWAITING_BANK_ISSUED_CREDENTIALS",
+        "hostKeyPinRequired": "true",
+        "anonymousAuthPermitted": "false"
+      },
+      "checkedWorkloads": [
+        {
+          "namespace": "korenet",
+          "name": "edge-sgbd-westeurope",
+          "readyReplicas": 1,
+          "desiredReplicas": 1,
+          "h2hEnvironmentNames": [],
+          "envFromReferences": [],
+          "csiCredentialVolumes": []
+        },
+        {
+          "namespace": "korenet",
+          "name": "sgbd-agent-node",
+          "readyReplicas": 1,
+          "desiredReplicas": 1,
+          "h2hEnvironmentNames": [],
+          "envFromReferences": [],
+          "csiCredentialVolumes": []
+        }
+      ]
+    },
+    "documentedBankRegion": {
+      "sourceManifest": "deploy/k8s/banks-westeurope/sgbd-bh-edge.yaml",
+      "context": "aks-korenet-banks-westeurope",
+      "observedAtUtc": "2026-10-22T00:26:45.548Z",
+      "namespace": "bank-sgbdbhb2",
+      "namespacePresent": false
+    },
+    "offlineVerification": {
+      "command": "python -m pytest tests/test_sgbd_bh_connector.py tests/test_load_bank_credentials.py -o addopts= -q --noconftest",
+      "passed": 52,
+      "liveBankCalls": false,
+      "credentialLoadingMocked": true,
+      "transportMocked": true,
+      "eventPublicationMocked": true
+    },
+    "limitation": "These are scoped metadata observations, not proof that bank-issued credentials or a channel do not exist elsewhere. Live channel authentication requires approved runtime configuration and evidence; no protocol or bank-issued values were assumed."
+  },
+  "crm": {
+    "fullAuthorizedUserSignInVerified": false,
+    "deployment": {
+      "context": "akskoreneet",
+      "namespace": "default",
+      "name": "crm-portal",
+      "uid": "11f1e6b2-c455-463e-a1ea-e54900aa98fd",
+      "generation": 662,
+      "readyReplicas": 2,
+      "desiredReplicas": 2,
+      "image": "korenetsacr.azurecr.io/crm-portal@sha256:a84c3d247a0d8f2ae084e567f0a41ae25190652a56b685b82e925724c20bdfb1"
+    },
+    "mountedSharedAuth": {
+      "configMap": "crm-korenet-auth-fix",
+      "resourceVersion": "765074977",
+      "mountPath": "/shared/korenet_auth.py",
+      "sha256": "f55afdc0fb91d0b4d36ca6844b93da90c73f39d87b653b977c3be4c3e2d2ca4b",
+      "imageImportControlInspectedOffline": true,
+      "imageImportsLocalAuthBeforeAddingSharedPath": true,
+      "liveProcessModulePathInspected": false,
+      "limitation": "A different mounted shared-file hash alone does not establish that the shared file overrides the local auth module. No pod exec or live process inspection was used."
+    },
+    "publicChecks": {
+      "observedAtUtc": "2026-10-22T00:29:37.338Z",
+      "healthHttp": 200,
+      "authStatusHttp": 200,
+      "authStatusContentType": "application/json",
+      "authStatusJsonObservedAtUtc": "2026-10-22T00:30:27.398Z",
+      "m365Configured": true,
+      "invalidStatePostHttp": 302,
+      "invalidStateReturnsToLocalLogin": true,
+      "realAuthorizationCodeUsed": false
+    },
+    "browserCheck": {
+      "observedAtUtc": "2026-10-22T00:26:08.119Z",
+      "microsoftSignInReached": true,
+      "origin": "https://login.microsoftonline.com",
+      "interactiveSignInRequired": true,
+      "credentialsEnteredByAgent": false,
+      "userAvailableForInteractiveSignIn": false,
+      "callbackFinalizationVerified": false
+    }
+  },
+  "verificationToolLimitations": [
+    "The initial browser script used a URL constructor unavailable in the tool sandbox; supported page-evaluation inspection succeeded afterward.",
+    "The browser tool's API request context does not support Storage.getCookies. No cookie extraction or alternate credential path was attempted.",
+    "The initial combined public-endpoint probe failed without a classified stage. Subsequent per-stage HTTP checks succeeded; that initial failure is not counted as a successful observation."
+  ],
+  "requiredNextEvidence": [
+    "An authorized user completes Microsoft sign-in and MFA in the open browser, followed by verification of the CRM authenticated session and callback finalization.",
+    "An approved SGB bank-issued connection-sheet or live read-only channel attestation, with a configured runtime using the bank-specified protocol. No credentials should be supplied in chat."
+  ],
+  "productionModified": false,
+  "secretValuesRead": false,
+  "bankAuthenticationAttempted": false,
+  "financialExecutionAttempted": false,
+  "userIdentityRecorded": false,
+  "tokensOrCookiesRecorded": false
+}

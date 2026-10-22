@@ -9,9 +9,25 @@ import uuid
 from collections.abc import MutableMapping
 from dataclasses import asdict, fields, is_dataclass
 from datetime import datetime, timezone
+from enum import Enum
 from pathlib import Path
 from threading import RLock
-from typing import Any, Dict, Generic, Iterable, Iterator, List, Optional, Type, TypeVar
+from types import UnionType
+from typing import (
+    Any,
+    Dict,
+    Generic,
+    Iterable,
+    Iterator,
+    List,
+    Optional,
+    Type,
+    TypeVar,
+    Union,
+    get_args,
+    get_origin,
+    get_type_hints,
+)
 
 logger = logging.getLogger("KoreNet.ScaffoldPersistence")
 
@@ -643,3 +659,207 @@ class ScaffoldPersistedRecords(Generic[T]):
 
     def audit_log(self) -> List[Dict[str, Any]]:
         return self._store.list_audit()
+
+
+# ── Split-brain hardening: full-fidelity record codec ─────────────────────
+#
+# ``to_dict()`` on several scaffold records is intentionally lossy (it is a
+# dashboard projection — e.g. ``ApprovalRequest.to_dict`` drops the step list,
+# ``APIKey.to_dict`` drops ``key_hash``). Persisting those projections would
+# corrupt state on rehydration, so cross-pod sync uses a deep codec instead:
+# dataclasses → dicts, Enums → their values, containers recursed. Decoding is
+# driven by the record's own type hints so Enum fields, Optional[...] and
+# nested dataclass collections round-trip back to real objects.
+
+
+def scaffold_encode(value: Any) -> Any:
+    """Deep JSON-safe encoding of a scaffold record/value."""
+    if is_dataclass(value) and not isinstance(value, type):
+        return {f.name: scaffold_encode(getattr(value, f.name)) for f in fields(value)}
+    if isinstance(value, Enum):
+        return value.value
+    if isinstance(value, dict):
+        return {_encode_key(k): scaffold_encode(v) for k, v in value.items()}
+    if isinstance(value, (list, tuple, set, frozenset)):
+        return [scaffold_encode(v) for v in value]
+    return value
+
+
+def _encode_key(key: Any) -> Any:
+    return key.value if isinstance(key, Enum) else key
+
+
+_HINTS_CACHE: Dict[type, Dict[str, Any]] = {}
+
+
+def _hints_for(cls: type) -> Dict[str, Any]:
+    hints = _HINTS_CACHE.get(cls)
+    if hints is None:
+        try:
+            hints = get_type_hints(cls)
+        except Exception:  # noqa: BLE001 - fall back to raw (possibly str) types
+            hints = {f.name: f.type for f in fields(cls)}
+        _HINTS_CACHE[cls] = hints
+    return hints
+
+
+def scaffold_decode(tp: Any, value: Any) -> Any:
+    """Rehydrate a JSON value into the annotated type hint."""
+    if tp is None or isinstance(tp, str):
+        return value
+    origin = get_origin(tp)
+    if origin is Union or origin is UnionType:
+        if value is None:
+            return None
+        args = [a for a in get_args(tp) if a is not type(None)]
+        return scaffold_decode(args[0] if args else None, value)
+    if origin in (list, tuple, set, frozenset):
+        args = get_args(tp)
+        item_tp = args[0] if args else None
+        decoded = [scaffold_decode(item_tp, v) for v in value]
+        if origin is tuple:
+            return tuple(decoded)
+        if origin in (set, frozenset):
+            return origin(decoded)
+        return decoded
+    if origin is dict:
+        args = get_args(tp)
+        key_tp = args[0] if len(args) == 2 else None
+        val_tp = args[1] if len(args) == 2 else None
+        return {
+            _decode_key(key_tp, k): scaffold_decode(val_tp, v)
+            for k, v in value.items()
+        }
+    if isinstance(tp, type):
+        if issubclass(tp, Enum):
+            return tp(value)
+        if is_dataclass(tp) and isinstance(value, dict):
+            return scaffold_decode_record(tp, value)
+    return value
+
+
+def _decode_key(tp: Any, key: Any) -> Any:
+    if isinstance(tp, type) and issubclass(tp, Enum):
+        return tp(key)
+    if tp is int and isinstance(key, str) and key.isdigit():
+        return int(key)
+    return key
+
+
+def scaffold_decode_record(record_cls: Type[T], payload: Dict[str, Any]) -> T:
+    """Rehydrate a dataclass record from a scaffold_encode'd payload."""
+    hints = _hints_for(record_cls)
+    kwargs = {}
+    for f in fields(record_cls):
+        if f.name in payload:
+            kwargs[f.name] = scaffold_decode(hints.get(f.name), payload[f.name])
+    return record_cls(**kwargs)
+
+
+class ScaffoldSharedDict(MutableMapping, Generic[T]):
+    """Non-caching dict facade over the shared :class:`ScaffoldStore`.
+
+    Replica-safe replacement for ``self._store: Dict[str, Rec] = {}`` in the
+    generated scaffold services. Unlike :class:`ScaffoldPersistedDict` it keeps
+    **no** hydrated cache: every read resolves through ``ScaffoldStore.get()``
+    (or ``list_all()`` for whole-collection access) so state written by other
+    pods is visible immediately — the cross-pod consistency the cached variant
+    cannot provide. Writes are write-through: the local dict is updated first
+    (preserving in-process object identity) and the shared store is upserted
+    best-effort, matching the pattern established by ``payment_deduplication``.
+
+    When no shared backend is configured (dev/test without
+    ``KORENET_SQL_CONNECTION_STRING`` / ``KORENET_DEV_VOLATILE``) the facade
+    degrades to a plain in-process dict — identical to the previous behaviour.
+    """
+
+    def __init__(
+        self,
+        service_name: str,
+        record_cls: Type[T],
+        id_field: Optional[str] = None,
+    ) -> None:
+        self._service_name = service_name
+        self._record_cls = record_cls
+        self._id_field = id_field or fields(record_cls)[0].name
+        self._local: Dict[str, T] = {}
+        self._backend_store: Any = None
+        self._backend_broken = False
+
+    def _backend(self) -> Optional[ScaffoldStore]:
+        """Lazily resolve the shared store; never touches infra at import."""
+        if self._backend_store is None and not self._backend_broken:
+            try:
+                self._backend_store = ScaffoldStore(self._service_name)
+            except Exception:  # noqa: BLE001 - fall back to in-process dict
+                self._backend_broken = True
+        return self._backend_store
+
+    def _record_id(self, record: T) -> str:
+        return str(getattr(record, self._id_field, ""))
+
+    def _get_shared(self, key: str) -> Optional[T]:
+        store = self._backend()
+        if store is None:
+            return None
+        try:
+            payload = store.get(key)
+        except Exception:  # noqa: BLE001 - degrade to local state
+            return None
+        if payload is None:
+            return None
+        try:
+            return scaffold_decode_record(self._record_cls, payload)
+        except Exception:  # noqa: BLE001 - unreadable payload → local
+            return None
+
+    def _merged(self) -> Dict[str, T]:
+        """Shared records (authoritative) plus local-only fallback writes."""
+        merged: Dict[str, T] = {}
+        store = self._backend()
+        if store is not None:
+            try:
+                for payload in store.list_all():
+                    rec = scaffold_decode_record(self._record_cls, payload)
+                    merged[self._record_id(rec)] = rec
+            except Exception:  # noqa: BLE001 - degrade to local view
+                merged = {}
+        for key, value in self._local.items():
+            merged.setdefault(key, value)
+        return merged
+
+    def __getitem__(self, key: str) -> T:
+        rec = self._get_shared(key)
+        if rec is not None:
+            return rec
+        if key in self._local:
+            return self._local[key]
+        raise KeyError(key)
+
+    def __setitem__(self, key: str, value: T) -> None:
+        self._local[key] = value
+        store = self._backend()
+        if store is not None:
+            try:
+                store.upsert(key, scaffold_encode(value))
+            except Exception:  # noqa: BLE001 - local write already landed
+                pass
+
+    def __delitem__(self, key: str) -> None:
+        had_local = key in self._local
+        self._local.pop(key, None)
+        removed_remote = False
+        store = self._backend()
+        if store is not None:
+            try:
+                removed_remote = bool(store.delete(key))
+            except Exception:  # noqa: BLE001 - best-effort eviction
+                pass
+        if not had_local and not removed_remote:
+            raise KeyError(key)
+
+    def __iter__(self) -> Iterator[str]:
+        return iter(self._merged())
+
+    def __len__(self) -> int:
+        return len(self._merged())

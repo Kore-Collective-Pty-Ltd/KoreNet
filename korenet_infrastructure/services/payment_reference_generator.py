@@ -1,6 +1,6 @@
 """Payment Reference Generator - Round 22 Feature 8"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import hashlib, uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class PaymentReference:
 class PaymentReferenceGenerator:
     """Manages payment reference generator."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentReference] = {}
+        self._store = ScaffoldSharedDict("payment-reference-generator", PaymentReference)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", reference: str = "", reference_type: str = "", checksum: str = "", tenant_id: str = "") -> PaymentReference:
         item = PaymentReference(kore_id=kore_id, reference=reference, reference_type=reference_type, checksum=checksum, tenant_id=tenant_id)

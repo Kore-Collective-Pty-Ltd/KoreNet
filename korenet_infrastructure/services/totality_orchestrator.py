@@ -33,14 +33,43 @@ import jwt
 import requests
 
 API_BASE_URL = os.environ.get("KORENET_API_URL", "https://api.korenet.cloud/api/v1")
-_lick_hmac_key_raw = (os.environ.get("LICK_HMAC_KEY") or os.environ.get("KORE_LICK_HMAC_KEY") or os.environ.get("UNIVERSAL_LICK_HMAC_KEY"))
-if not _lick_hmac_key_raw:
-    raise RuntimeError("[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
-LICK_HMAC_KEY: str = _lick_hmac_key_raw
-_jwt_secret_raw = os.environ.get("GODMODE_JWT_SECRET")
-if not _jwt_secret_raw:
-    raise RuntimeError("[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not set — refusing to load with an insecure default. Set from Azure Key Vault.")
-JWT_SECRET: str = _jwt_secret_raw
+
+# Secrets are resolved lazily so this module stays import-safe (e.g. when pulled
+# in via korenet_infrastructure.services). The env-gates fire on first actual
+# use — entrypoint or orchestrate() — never at import time.
+LICK_HMAC_KEY: Optional[str] = None
+JWT_SECRET: Optional[str] = None
+
+
+def _ensure_runtime_secrets() -> None:
+    """Populate LICK_HMAC_KEY / JWT_SECRET from env (Key Vault sourced).
+
+    Raises RuntimeError on first use if the required env vars are absent —
+    refusing to run with insecure defaults. Deliberately NOT executed at
+    module top-level so `import` remains side-effect free.
+    """
+    global LICK_HMAC_KEY, JWT_SECRET
+    if LICK_HMAC_KEY is None:
+        raw = (
+            os.environ.get("LICK_HMAC_KEY")
+            or os.environ.get("KORE_LICK_HMAC_KEY")
+            or os.environ.get("UNIVERSAL_LICK_HMAC_KEY")
+        )
+        if not raw:
+            raise RuntimeError(
+                "[LICK_KEY_MISSING] LICK_HMAC_KEY env var not set — refusing "
+                "to run with an insecure default. Set from Azure Key Vault."
+            )
+        LICK_HMAC_KEY = raw
+    if JWT_SECRET is None:
+        raw = os.environ.get("GODMODE_JWT_SECRET")
+        if not raw:
+            raise RuntimeError(
+                "[GODMODE_JWT_SECRET_MISSING] GODMODE_JWT_SECRET env var not "
+                "set — refusing to run with an insecure default. Set from "
+                "Azure Key Vault."
+            )
+        JWT_SECRET = raw
 
 # Wildcard cloud certificate from Azure Key Vault (korenet-kv) for *.korenet.cloud
 _SSL_CERT = os.environ.get(
@@ -114,6 +143,7 @@ class TotalityResult:
 
 
 def _generate_jwt_token() -> str:
+    _ensure_runtime_secrets()
     now = datetime.now(timezone.utc)
     payload = {
         "sub": "korenet-totality",
@@ -159,6 +189,7 @@ def _generate_jwt_token() -> str:
 
 def _lick_headers(payload: Dict, variant: str) -> Dict[str, str]:
     """Generate LICK HMAC-SHA256 headers matching auth_middleware validation."""
+    _ensure_runtime_secrets()
     ts = str(int(time.time()))
     canonical = json.dumps(payload, separators=(",", ":"), sort_keys=True)
     message = f"{canonical}\n{ts}"
@@ -316,7 +347,17 @@ class TotalityOrchestrator:
         return self.result
 
 
-if __name__ == "__main__":
+def main() -> int:
+    """CLI entrypoint — invoked by runbook RB-TOTALITY-ORCHESTRATE-001.
+
+    Prerequisites (env, sourced from Azure Key Vault / CSI — never inline):
+      - LICK_HMAC_KEY (or KORE_LICK_HMAC_KEY / UNIVERSAL_LICK_HMAC_KEY)
+      - GODMODE_JWT_SECRET
+      - KORENET_API_URL (optional; defaults to https://api.korenet.cloud/api/v1)
+      - KORENET_SSL_CERT_PATH (optional; wildcard *.korenet.cloud cert path)
+    Returns 0 on COMPLETED, 1 otherwise.
+    """
+    _ensure_runtime_secrets()
     orch = TotalityOrchestrator()
     result = orch.orchestrate()
     print(
@@ -331,3 +372,8 @@ if __name__ == "__main__":
             indent=2,
         )
     )
+    return 0 if result.status == "COMPLETED" else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -344,6 +344,14 @@ spec:
           objectName: pg-connection-string
           objectAlias: KORENET_PG_CONNECTION_STRING
           objectType: secret
+        # Azure SQL connstring for rail_sync_ledger freshness persist.
+        # Aliased to the canonical env name resolve_sql_connection_string()
+        # reads (un-aliased mounts hydrate a hyphenated name that never
+        # matches; ledger_puller also self-heals the alias at runtime).
+        - |
+          objectName: korenet-sql-connection-string
+          objectAlias: KORENET_SQL_CONNECTION_STRING
+          objectType: secret
 ---
 apiVersion: batch/v1
 kind: CronJob
@@ -385,7 +393,7 @@ spec:
               type: RuntimeDefault
           containers:
           - name: bank-ledger-puller
-            image: korenetsacr.azurecr.io/bank-ledger-puller@sha256:1e3d44de9cb05991badcb56e8dd09d0adfe71a73319f413ec76e55087605f4ed
+            image: korenetsacr.azurecr.io/bank-ledger-puller@sha256:9cce0fd63e645b4dc15ceaa583461fd89f117065bf2ff07b5f33a3e1831f273b
             imagePullPolicy: Always
             envFrom:
             - configMapRef:

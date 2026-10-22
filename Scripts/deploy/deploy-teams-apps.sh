@@ -100,6 +100,7 @@ echo "========================================"
 echo ""
 echo ">> Teams Agent Manifests:"
 MANIFEST_DIR="${REPO_ROOT}/_publish_msteams_tmp/TeamsAppPackages"
+[ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="${REPO_ROOT}/MSTeamsNotification.Module/TeamsAppPackages"
 if [ -d "${MANIFEST_DIR}" ]; then
   for ZIP in "${MANIFEST_DIR}"/*.zip; do
     echo "  Ready: $(basename "${ZIP}")"

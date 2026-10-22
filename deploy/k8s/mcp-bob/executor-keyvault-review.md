@@ -75,6 +75,15 @@ and checks that replicas converge without changing image, replicas or service
 account. It refuses conflicting providers/volumes and concurrent configuration
 changes.
 
+Version 1.0.1 binds the repository's LF artifact bytes: SecretProviderClass
+`4da41cbff080f0c80a30430e8d24f2722db866a945494b34d27b261e074c213d`
+and deployment patch
+`2f20c55c44796e51f35fdee72c6f8b4ff717f9632bda94ff7b8199da6be8f507`.
+These have the same content as the earlier CRLF proposals, but different byte
+hashes. Byte checking remains exact; newline conversion is not accepted at
+execution time. Refresh the separate mount parameters and approval after the
+executor rollout; never reuse the earlier CRLF-bound request.
+
 If verification fails, only this operation's captured deployment spec is restored
 under CAS. A provider created by the operation is retained for reconciliation;
 the adapter never deletes a vault, secret, key or certificate. `COMPLETED` applies
