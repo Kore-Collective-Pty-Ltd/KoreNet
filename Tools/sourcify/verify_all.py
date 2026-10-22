@@ -94,66 +94,71 @@ def get(url):
     r = urllib.request.Request(url, headers={'User-Agent': 'korenet-verify/1.0'})
     return urllib.request.urlopen(r, timeout=60)
 
-results = {}
-constructed_cache = {}
-for label, cname, spath, addr, tx in CONTRACTS:
-    try:
-        # already verified?
+def main():
+    results = {}
+    constructed_cache = {}
+    for label, cname, spath, addr, tx in CONTRACTS:
         try:
-            lu = json.loads(get(f'https://sourcify.dev/server/v2/contract/1/{addr}?fields=match').read())
-            if lu.get('match') in ('exact_match', 'match'):
-                results[label] = {'address': addr, 'status': 'already_verified', 'match': lu['match']}
-                print(label, 'ALREADY', lu['match'], flush=True)
+            # already verified?
+            try:
+                lu = json.loads(get(f'https://sourcify.dev/server/v2/contract/1/{addr}?fields=match').read())
+                if lu.get('match') in ('exact_match', 'match'):
+                    results[label] = {'address': addr, 'status': 'already_verified', 'match': lu['match']}
+                    print(label, 'ALREADY', lu['match'], flush=True)
+                    continue
+            except urllib.error.HTTPError:
+                pass
+
+            key = (spath, cname)
+            if key in BI_INPUTS:
+                inp, solc_long = BI_INPUTS[key]
+                ident = f'{spath}:{cname}'
+            else:
+                if spath not in constructed_cache:
+                    sources = {}
+                    resolve(spath, sources)
+                    constructed_cache[spath] = {
+                        'language': 'Solidity', 'sources': sources,
+                        'settings': {'optimizer': {'enabled': True, 'runs': 200}, 'viaIR': True,
+                                     'evmVersion': 'london',
+                                     'outputSelection': {'*': {'*': ['*']}}}}
+                inp = constructed_cache[spath]
+                solc_long = '0.8.24+commit.e11b9ed9'
+                ident = f'{spath}:{cname}'
+
+            payload = {'stdJsonInput': inp, 'compilerVersion': solc_long, 'contractIdentifier': ident}
+            if tx:
+                payload['creationTransactionHash'] = tx
+
+            res = json.loads(post(f'https://sourcify.dev/server/v2/verify/1/{addr}', payload).read())
+            vid = res.get('verificationId')
+            if not vid:
+                results[label] = {'address': addr, 'status': 'submit_failed', 'response': res}
+                print(label, 'SUBMIT FAILED', res, flush=True)
                 continue
-        except urllib.error.HTTPError:
-            pass
 
-        key = (spath, cname)
-        if key in BI_INPUTS:
-            inp, solc_long = BI_INPUTS[key]
-            ident = f'{spath}:{cname}'
-        else:
-            if spath not in constructed_cache:
-                sources = {}
-                resolve(spath, sources)
-                constructed_cache[spath] = {
-                    'language': 'Solidity', 'sources': sources,
-                    'settings': {'optimizer': {'enabled': True, 'runs': 200}, 'viaIR': True,
-                                 'evmVersion': 'london',
-                                 'outputSelection': {'*': {'*': ['*']}}}}
-            inp = constructed_cache[spath]
-            solc_long = '0.8.24+commit.e11b9ed9'
-            ident = f'{spath}:{cname}'
+            verdict = None
+            for _ in range(90):
+                time.sleep(4)
+                st = json.loads(get(f'https://sourcify.dev/server/v2/verify/{vid}').read())
+                if st.get('isJobCompleted'):
+                    c = st.get('contract', {})
+                    verdict = {'match': c.get('match'), 'runtimeMatch': c.get('runtimeMatch'),
+                               'creationMatch': c.get('creationMatch'), 'error': st.get('error')}
+                    break
+            results[label] = {'address': addr, 'verificationId': vid, 'status': 'done', **(verdict or {'error': 'poll timeout'})}
+            print(label, verdict, flush=True)
+        except Exception as e:
+            results[label] = {'address': addr, 'status': 'error', 'error': str(e)[:300]}
+            print(label, 'ERROR', str(e)[:200], flush=True)
 
-        payload = {'stdJsonInput': inp, 'compilerVersion': solc_long, 'contractIdentifier': ident}
-        if tx:
-            payload['creationTransactionHash'] = tx
+    os.makedirs('evidence/ethereum-estate', exist_ok=True)
+    out = 'evidence/ethereum-estate/sourcify-verification-20261021.json'
+    json.dump({'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+               'chainId': 1, 'verifier': 'sourcify.dev', 'results': results},
+              open(out, 'w'), indent=2)
+    print('wrote', out)
 
-        res = json.loads(post(f'https://sourcify.dev/server/v2/verify/1/{addr}', payload).read())
-        vid = res.get('verificationId')
-        if not vid:
-            results[label] = {'address': addr, 'status': 'submit_failed', 'response': res}
-            print(label, 'SUBMIT FAILED', res, flush=True)
-            continue
 
-        verdict = None
-        for _ in range(90):
-            time.sleep(4)
-            st = json.loads(get(f'https://sourcify.dev/server/v2/verify/{vid}').read())
-            if st.get('isJobCompleted'):
-                c = st.get('contract', {})
-                verdict = {'match': c.get('match'), 'runtimeMatch': c.get('runtimeMatch'),
-                           'creationMatch': c.get('creationMatch'), 'error': st.get('error')}
-                break
-        results[label] = {'address': addr, 'verificationId': vid, 'status': 'done', **(verdict or {'error': 'poll timeout'})}
-        print(label, verdict, flush=True)
-    except Exception as e:
-        results[label] = {'address': addr, 'status': 'error', 'error': str(e)[:300]}
-        print(label, 'ERROR', str(e)[:200], flush=True)
-
-os.makedirs('../evidence/ethereum-estate', exist_ok=True)
-out = 'evidence/ethereum-estate/sourcify-verification-20261021.json'
-json.dump({'generatedAt': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
-           'chainId': 1, 'verifier': 'sourcify.dev', 'results': results},
-          open(out, 'w'), indent=2)
-print('wrote', out)
+if __name__ == '__main__':
+    main()
