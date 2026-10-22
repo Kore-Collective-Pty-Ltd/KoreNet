@@ -4845,6 +4845,11 @@ blockchainswiftbridge:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        key: storage-connection-string
+        name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
@@ -8136,6 +8141,11 @@ koreswiftnet:
       secretKeyRef:
         name: korenet-secrets
         key: ConnectionStrings__GenesisDb
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        key: storage-connection-string
+        name: korenet-secrets
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: "77.7.7"
