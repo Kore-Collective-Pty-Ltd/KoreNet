@@ -59,9 +59,9 @@ public sealed class KrptSchemaMigrationAdapterTests
             new(envelope ?? Envelope, Input, sink, TimeSpan.FromSeconds(30));
 
         /// <summary>
-        /// migrate.py imports pyodbc (via _sql_env) at module scope, so a runner missing it exits
-        /// before producing evidence and the adapter reports INVALID_RUNNER_EVIDENCE - which reads
-        /// as the runner emitting bad output rather than as an unprovisioned machine.
+        /// migrate.py needs pyodbc to apply a batch (_sql_env imports it when connecting). Proving
+        /// the configured interpreter has it keeps an unprovisioned machine from passing the
+        /// dry-run tests here and then failing the first real migration.
         /// </summary>
         private static void AssertRunnerImportsResolve(string python)
         {
@@ -257,6 +257,9 @@ public sealed class KrptSchemaMigrationAdapterTests
     /// dependencies, but it probes with the ambient environment; the adapter runs the migrator with
     /// that environment stripped. This covers the gap - any interpreter that cannot produce
     /// evidence must be reported as a runner fault rather than as bad runner output.
+    /// The dry run needs no third-party package (pyodbc is imported lazily, only to connect), so a
+    /// bare venv alone can run it. A start-up hook makes this one die before the runner loads,
+    /// the same shape as a relocated CPython printing its path-configuration dump.
     /// </summary>
     [Fact]
     public async Task An_interpreter_that_cannot_run_the_runner_is_named_and_leaks_nothing()
@@ -273,6 +276,12 @@ public sealed class KrptSchemaMigrationAdapterTests
                 await build.WaitForExitAsync();
                 Assert.Equal(0, build.ExitCode);
             }
+
+            // Linux venvs expose site-packages twice (lib64 is a symlink to lib); either path works.
+            var sitePackages = Directory.GetDirectories(bare, "site-packages", SearchOption.AllDirectories)
+                .OrderBy(path => path, StringComparer.Ordinal).First();
+            File.WriteAllText(Path.Combine(sitePackages, "krpt_broken_interpreter.pth"),
+                "import sys; sys.stderr.write('Fatal Python error: interpreter start-up failed\\n'); sys.exit(1)\n");
 
             var python = Path.GetFullPath(Path.Combine(
                 bare, OperatingSystem.IsWindows() ? "Scripts/python.exe" : "bin/python"));
