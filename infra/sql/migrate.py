@@ -19,7 +19,8 @@ from uuid import uuid4
 
 # infra/sql/migrate.py -> repo root (parents[2]) holds Scripts/_sql_env.py.
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Scripts"))
-from _sql_env import connect as sql_connect, to_pyodbc  # noqa: E402
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import to_pyodbc  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -35,11 +36,38 @@ _FORBIDDEN_BATCH = re.compile(
 
 # First keyword a T-SQL batch may open with. Anything else (prose, another dialect's
 # command, a truncated file) is rejected before any connection is attempted.
-_STATEMENT_KEYWORDS = frozenset({
-    "ALTER", "BEGIN", "CREATE", "DECLARE", "DELETE", "DENY", "DISABLE", "DROP", "ENABLE",
-    "EXEC", "EXECUTE", "GRANT", "IF", "INSERT", "MERGE", "PRINT", "RAISERROR", "RETURN",
-    "REVOKE", "SELECT", "SET", "THROW", "TRUNCATE", "UPDATE", "USE", "WAITFOR", "WHILE", "WITH",
-})
+_STATEMENT_KEYWORDS = frozenset(
+    {
+        "ALTER",
+        "BEGIN",
+        "CREATE",
+        "DECLARE",
+        "DELETE",
+        "DENY",
+        "DISABLE",
+        "DROP",
+        "ENABLE",
+        "EXEC",
+        "EXECUTE",
+        "GRANT",
+        "IF",
+        "INSERT",
+        "MERGE",
+        "PRINT",
+        "RAISERROR",
+        "RETURN",
+        "REVOKE",
+        "SELECT",
+        "SET",
+        "THROW",
+        "TRUNCATE",
+        "UPDATE",
+        "USE",
+        "WAITFOR",
+        "WHILE",
+        "WITH",
+    }
+)
 
 
 class ParseError(ValueError):
@@ -169,7 +197,8 @@ def apply_migrations(
                 "IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'migrations')"
                 " EXEC (N'CREATE SCHEMA migrations')"
             )
-            cursor.execute("""
+            cursor.execute(
+                """
                 IF OBJECT_ID(N'migrations.sql_migration_history', 'U') IS NULL
                 CREATE TABLE migrations.sql_migration_history (
                     migration_name nvarchar(450) PRIMARY KEY,
@@ -177,7 +206,8 @@ def apply_migrations(
                     applied_at datetimeoffset NOT NULL DEFAULT sysdatetimeoffset(),
                     applied_by nvarchar(128) NOT NULL DEFAULT suser_name()
                 )
-            """)
+            """
+            )
             for migration in migrations:
                 cursor.execute(
                     "SELECT checksum FROM migrations.sql_migration_history WHERE migration_name = ?",
