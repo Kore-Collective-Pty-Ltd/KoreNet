@@ -1,6 +1,6 @@
 """Payment Sanctions List Updater - Round 26 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class SanctionsListVersion:
 class PaymentSanctionsListUpdater:
     """Manages payment sanctions list updater."""
     def __init__(self) -> None:
-        self._store: Dict[str, SanctionsListVersion] = {}
+        self._store = ScaffoldSharedDict("payment-sanctions-list-updater", SanctionsListVersion)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, list_source: str = "", total_entries: int = 0, new_entries: int = 0, removed_entries: int = 0, updated_at: str = "", status: str = "", tenant_id: str = "") -> SanctionsListVersion:
         item = SanctionsListVersion(list_source=list_source, total_entries=total_entries, new_entries=new_entries, removed_entries=removed_entries, updated_at=updated_at, status=status, tenant_id=tenant_id)

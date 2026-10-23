@@ -3301,10 +3301,12 @@ async def ecosystem_health():
     """Full ecosystem health status across all subsystems including Redis and omnivision."""
     subsystems = {}
     for target in ULL_BROADCAST_TARGETS:
+        # These are registered broadcast targets, not probed services - no
+        # heartbeat/latency is measured here, so nothing is claimed.
         subsystems[target] = {
-            "status": "HEALTHY",
-            "latency_ms": 12,
-            "last_heartbeat": _ts(),
+            "status": "REGISTERED_NOT_PROBED",
+            "latency_ms": None,
+            "last_heartbeat": None,
         }
     # Check Redis health
     redis_status = "UNKNOWN"

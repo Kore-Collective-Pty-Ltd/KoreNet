@@ -12,7 +12,7 @@ import logging
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Callable, Dict, List, Optional
 
 VERSION = "7.7.7"
 
@@ -221,6 +221,23 @@ class KORSWatchdogSentinel:
         self.alerts: List[WatchdogAlert] = []
         self.broadcast_log: List[Dict[str, Any]] = []
         self.initialized = False
+        # Optional EventBus silence check (see
+        # korenet_infrastructure.services.eventbus_silence_watchdog). Attach a
+        # zero-arg callable returning a result with .passed / .to_dict() (or a
+        # dict with a "passed" key); run during each health sweep so the
+        # EVENTBUS_SERVICE check reflects real bus liveness, not just boot.
+        self._eventbus_silence_check: Optional[Callable[[], Any]] = None
+
+    def attach_eventbus_silence_check(self, checker: Callable[[], Any]) -> None:
+        """Attach the EventBus silence watchdog to this sentinel's sweep.
+
+        The callable is invoked once per ``run_health_sweep`` and its result
+        drives the ``EVENTBUS_SERVICE`` health entry: a FAIL marks the system
+        UNHEALTHY and raises a watchdog alert. Provider failures inside the
+        checker already fail closed; a checker that raises here is also
+        treated as a failure (no silent fallbacks).
+        """
+        self._eventbus_silence_check = checker
 
     def activate_kill_switch(self, code: str) -> Dict[str, Any]:
         if code != self.kill_switch_code:
@@ -270,6 +287,8 @@ class KORSWatchdogSentinel:
         if self.kill_switch_active:
             return {"status": "BLOCKED", "reason": "Kill switch is active"}
 
+        self._run_eventbus_silence_check()
+
         healthy = 0
         unhealthy = 0
         for system_name, check in self.health_checks.items():
@@ -287,6 +306,48 @@ class KORSWatchdogSentinel:
             "unhealthy": unhealthy,
             "all_healthy": unhealthy == 0,
         }
+
+    def _run_eventbus_silence_check(self) -> None:
+        """Fold the attached EventBus silence check into EVENTBUS_SERVICE health."""
+        if self._eventbus_silence_check is None:
+            return
+        check = self.health_checks.get("EVENTBUS_SERVICE")
+        if check is not None:
+            # Keep the sweep idempotent — drop issues from previous runs.
+            check.issues = [
+                i for i in check.issues
+                if not i.startswith("eventbus silence check")
+            ]
+        try:
+            result = self._eventbus_silence_check()
+            passed = (
+                result.get("passed") if isinstance(result, dict)
+                else getattr(result, "passed", None)
+            )
+            if passed is not True and passed is not False:
+                raise ValueError("silence check returned ambiguous result")
+        except Exception as exc:
+            # Fail closed: a broken silence check means the bus cannot be
+            # verified live — mark EVENTBUS_SERVICE unhealthy, never skip.
+            passed = False
+            if check is not None:
+                check.issues.append(
+                    f"eventbus silence check error: {type(exc).__name__}"
+                )
+        if check is not None:
+            check.status = "HEALTHY" if passed else "UNHEALTHY"
+            if not passed:
+                check.issues.append("eventbus silence check FAILED")
+        if not passed:
+            alert = WatchdogAlert(
+                alert_type="EVENTBUS_SILENCE",
+                severity="CRITICAL",
+                system="EVENTBUS_SERVICE",
+                message="EventBus silence check failed — see eventbus.silence.check "
+                "diagnostic event on korenet-infrastructure-errors",
+            )
+            self.alerts.append(alert)
+            self._broadcast("ALERT", alert.to_dict())
 
     def run_compliance_sweep(self) -> Dict[str, Any]:
         """Run compliance sweep — check all rules across all systems."""

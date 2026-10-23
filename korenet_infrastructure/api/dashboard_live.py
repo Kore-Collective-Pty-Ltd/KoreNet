@@ -772,7 +772,7 @@ _register("swift-dashboard", "metrics", lambda **_: _base_metrics())
 
 _register("sentinel-dashboard", "status", lambda **_: {
     **_base_status(),
-    "armed": True,
+    "monitoring": True,
     "threatLevel": "NORMAL" if _pm().get("status") != "CRITICAL" else "ELEVATED",
 })
 _register("sentinel-dashboard", "overview", lambda **_: _base_overview())

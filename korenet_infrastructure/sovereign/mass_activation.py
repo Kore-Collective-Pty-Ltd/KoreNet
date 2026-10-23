@@ -308,6 +308,11 @@ class MASSActivation:
             )
 
             watchdog = KORSWatchdogSentinel()
+            from korenet_infrastructure.services.eventbus_silence_watchdog import (
+                build_default_silence_check,
+            )
+
+            watchdog.attach_eventbus_silence_check(build_default_silence_check())
             watchdog.arm()
             watchdog.start_perpetual()
             self._systems_armed["KORS_WATCHDOG_SENTINEL"] = True

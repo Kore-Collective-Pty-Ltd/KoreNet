@@ -13,7 +13,10 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
 from pydantic import BaseModel, Field
 
-from .pipeline_endpoints import full_ecosystem_auth, run_global_audit
+try:  # package-relative when imported as api.fastapi.transaction_endpoints
+    from .pipeline_endpoints import full_ecosystem_auth, run_global_audit
+except ImportError:  # top-level import (api/fastapi on sys.path), matching siblings
+    from pipeline_endpoints import full_ecosystem_auth, run_global_audit
 
 logger = logging.getLogger(__name__)
 
@@ -297,7 +300,10 @@ async def get_transaction_by_uetr(uetr: str):
     )
 
 
-@router.get("/payments/history")
+# NOTE: /api/v1/payments/history is canonically owned by main.py's inline route
+# (live KoreNet.API proxy). This local transactions_db variant is namespaced to
+# avoid shadowing the live surface.
+@router.get("/payments/history/local")
 async def get_payments_history(
     page: int = 1,
     pageSize: int = 100,
@@ -515,23 +521,39 @@ async def search_events(kore_id: Optional[str] = None, types: Optional[str] = No
     return {"events": events}
 
 
-@router.get("/escrow/contracts/{escrow_id}")
-async def get_escrow_contract(escrow_id: str):
-    """Get escrow contract details"""
-
+def _find_escrow_record(escrow_id: str) -> Optional[Dict[str, Any]]:
+    """Locate the real record backing an escrow id across the live stores."""
     for tx in transactions_db.values():
         if tx.get("escrowId") == escrow_id:
-            return {
-                "escrowId": escrow_id,
-                "koreId": tx.get("koreId"),
-                "amount": tx.get("amount"),
-                "currency": tx.get("currency"),
-                "status": "ACTIVE",
-                "createdAt": tx.get("createdAt"),
-                "releaseConditions": ["BANK_CONFIRMATION", "MULTISIG_APPROVAL"],
-                "signers": ["Treasury", "Legal"],
-                "clientPortalVisibilityFlag": True,
-            }
+            return tx
+    for record in bridge_operations_db.values():
+        if record.get("escrowId") == escrow_id:
+            return record
+    return None
+
+
+@router.get("/escrow/contracts/{escrow_id}")
+async def get_escrow_contract(escrow_id: str):
+    """Get escrow contract details - derived from the real record only."""
+
+    tx = _find_escrow_record(escrow_id)
+    if tx is not None:
+        response = {
+            "escrowId": escrow_id,
+            "koreId": tx.get("koreId"),
+            "amount": tx.get("amount"),
+            "currency": tx.get("currency"),
+            "status": tx.get("status", "RECORDED"),
+            "createdAt": tx.get("createdAt"),
+            "updatedAt": tx.get("updatedAt"),
+            "recordSource": "transaction_registry",
+        }
+        # Only surface release terms/signers/visibility when they were actually
+        # recorded on the contract - never invent them.
+        for field in ("releaseConditions", "signers", "clientPortalVisibilityFlag"):
+            if field in tx:
+                response[field] = tx[field]
+        return response
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
@@ -541,34 +563,63 @@ async def get_escrow_contract(escrow_id: str):
 
 @router.get("/escrow/contracts/{escrow_id}/audit")
 async def get_escrow_audit(escrow_id: str):
-    """Get escrow audit trail"""
+    """Get escrow audit trail - real recorded events only, 404 for unknown ids."""
+
+    tx = _find_escrow_record(escrow_id)
+    if tx is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Escrow contract {escrow_id} not found",
+        )
+
+    # Bridge operations carry a real signed auditTrail; transaction records
+    # contribute their recorded creation/update timestamps.
+    audit_events: List[Dict[str, Any]] = []
+    recorded_trail = tx.get("auditTrail")
+    if isinstance(recorded_trail, list):
+        audit_events.extend(recorded_trail)
+    if tx.get("createdAt"):
+        audit_events.append(
+            {
+                "event": "ESCROW_RECORDED",
+                "timestamp": tx["createdAt"],
+                "actor": tx.get("createdBy", "transaction_api"),
+            }
+        )
+    if tx.get("updatedAt") and tx.get("updatedAt") != tx.get("createdAt"):
+        audit_events.append(
+            {
+                "event": "ESCROW_UPDATED",
+                "timestamp": tx["updatedAt"],
+                "actor": "transaction_api",
+            }
+        )
 
     return {
         "escrowId": escrow_id,
-        "auditTrail": [
-            {
-                "event": "ESCROW_CREATED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "actor": "System",
-            },
-            {
-                "event": "FUNDS_RESERVED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-                "actor": "Treasury",
-            },
-        ],
+        "auditTrail": audit_events,
+        "eventCount": len(audit_events),
     }
 
 
 @router.get("/escrow/contracts/{escrow_id}/status")
 async def get_escrow_status(escrow_id: str):
-    """Get escrow status"""
+    """Get escrow status - real record state, 404 for unknown ids."""
+
+    tx = _find_escrow_record(escrow_id)
+    if tx is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Escrow contract {escrow_id} not found",
+        )
 
     return {
         "escrowId": escrow_id,
-        "status": "ACTIVE",
-        "fundsReserved": True,
-        "releaseApproved": False,
+        "status": tx.get("status", "RECORDED"),
+        # Only claim fundsReserved/releaseApproved when the record says so.
+        "fundsReserved": bool(tx.get("fundsReserved", False)),
+        "releaseApproved": bool(tx.get("releaseApproved", False)),
+        "updatedAt": tx.get("updatedAt"),
     }
 
 
@@ -587,17 +638,21 @@ async def get_ull_broadcast(kore_id: str):
 
 @router.get("/ull/v1/anchors/{kore_id}")
 async def get_ull_anchors(kore_id: str):
-    """Get ULL blockchain anchors"""
+    """Get ULL blockchain anchors - only fields actually recorded on the broadcast."""
 
     if kore_id in ull_broadcasts_db:
         broadcast = ull_broadcasts_db[kore_id]
-        return {
+        response = {
             "koreId": kore_id,
             "anchorHash": broadcast.get("anchorHash"),
-            "blockchainNetwork": "Ethereum",
-            "confirmations": 24,
             "timestamp": broadcast.get("createdAt"),
         }
+        # Network and confirmation depth are only honest when the broadcast
+        # record carries them - never invent chain-finality evidence.
+        for field in ("blockchainNetwork", "confirmations", "blockHeight", "anchorFinality"):
+            if field in broadcast:
+                response[field] = broadcast[field]
+        return response
 
     raise HTTPException(
         status_code=status.HTTP_404_NOT_FOUND,
@@ -607,17 +662,18 @@ async def get_ull_anchors(kore_id: str):
 
 @router.get("/ull/v1/transactions/{kore_id}")
 async def get_ull_transaction(kore_id: str):
-    """Get ULL transaction record"""
+    """Get ULL transaction record - sync status derived from the real broadcast store."""
 
     if kore_id in transactions_db:
         tx = transactions_db[kore_id]
+        broadcast = ull_broadcasts_db.get(kore_id)
         return {
             "koreId": kore_id,
             "status": tx.get("status"),
             "amount": tx.get("amount"),
             "currency": tx.get("currency"),
-            "ullSyncStatus": "SYNCED",
-            "lastSyncTimestamp": datetime.now(timezone.utc).isoformat(),
+            "ullSyncStatus": "SYNCED" if broadcast else "NOT_BROADCAST",
+            "lastSyncTimestamp": broadcast.get("createdAt") if broadcast else None,
         }
 
     raise HTTPException(
@@ -649,43 +705,90 @@ async def get_vault_status(vault_id: str):
 
 @router.get("/settlements/{kore_id}")
 async def get_settlement(kore_id: str):
-    """Get settlement record"""
+    """Get settlement record - honest state derived from the real transaction/bridge record."""
 
-    if kore_id in transactions_db:
-        tx = transactions_db[kore_id]
-        return {
-            "koreId": kore_id,
-            "settlementType": "T+0",
-            "status": "COMPLETED",
-            "amount": tx.get("amount"),
-            "currency": tx.get("currency"),
-            "settledAt": datetime.now(timezone.utc).isoformat(),
-        }
+    tx = transactions_db.get(kore_id)
+    bridge = None
+    if tx is None:
+        bridge_id = bridge_operations_by_kore_id.get(kore_id)
+        if bridge_id:
+            bridge = bridge_operations_db.get(bridge_id)
+            tx = bridge
+    else:
+        bridge_id = bridge_operations_by_kore_id.get(kore_id)
+        bridge = bridge_operations_db.get(bridge_id) if bridge_id else None
 
-    raise HTTPException(
-        status_code=status.HTTP_404_NOT_FOUND,
-        detail=f"Settlement record for {kore_id} not found",
-    )
+    if tx is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Settlement record for {kore_id} not found",
+        )
+
+    tx_status = str(tx.get("status") or "").upper()
+    settled = tx_status in {"SETTLED", "COMPLETED", "FINALIZED", "RELEASED"}
+    response = {
+        "koreId": kore_id,
+        "status": "COMPLETED" if settled else "NOT_SETTLED",
+        "amount": tx.get("amount"),
+        "currency": tx.get("currency"),
+        "transactionStatus": tx.get("status"),
+    }
+    # Only report settlement details the record actually carries.
+    for field in ("settlementType", "settledAt", "settlementRef", "finalizedAt"):
+        if tx.get(field):
+            response[field] = tx[field]
+    if bridge is not None:
+        response["bridgeId"] = bridge.get("bridgeId")
+        response["bridgeStatus"] = bridge.get("status")
+        response["confirmationReceived"] = bridge.get("confirmationReceived", False)
+    return response
 
 
 @router.get("/settlements/{kore_id}/confirmations")
 async def get_settlement_confirmations(kore_id: str):
-    """Get settlement confirmations"""
+    """Get settlement confirmations - built from real recorded evidence only."""
+
+    tx = transactions_db.get(kore_id)
+    bridge_id = bridge_operations_by_kore_id.get(kore_id)
+    bridge = bridge_operations_db.get(bridge_id) if bridge_id else None
+
+    if tx is None and bridge is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Settlement confirmations for {kore_id} not found",
+        )
+
+    confirmations: List[Dict[str, Any]] = []
+    if bridge is not None:
+        if bridge.get("confirmationReceived"):
+            confirmations.append(
+                {
+                    "type": "BANK_CONFIRMATION",
+                    "status": "RECEIVED",
+                    "timestamp": bridge.get("finalizedAt") or bridge.get("updatedAt"),
+                    "source": "blockchain_bridge",
+                }
+            )
+        for event in bridge.get("auditTrail") or []:
+            if isinstance(event, dict) and "FINALIZE" in str(event.get("operation", "")):
+                confirmations.append(
+                    {
+                        "type": "BRIDGE_FINALIZATION",
+                        "status": "EXECUTED",
+                        "timestamp": event.get("timestamp"),
+                        "source": "blockchain_bridge",
+                    }
+                )
+    # Surface confirmations the transaction record itself captured.
+    if tx is not None:
+        recorded = tx.get("confirmations")
+        if isinstance(recorded, list):
+            confirmations.extend(recorded)
 
     return {
         "koreId": kore_id,
-        "confirmations": [
-            {
-                "type": "BANK_CONFIRMATION",
-                "status": "RECEIVED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            },
-            {
-                "type": "MULTISIG_RELEASE",
-                "status": "EXECUTED",
-                "timestamp": datetime.now(timezone.utc).isoformat(),
-            },
-        ],
+        "confirmations": confirmations,
+        "confirmationCount": len(confirmations),
     }
 
 

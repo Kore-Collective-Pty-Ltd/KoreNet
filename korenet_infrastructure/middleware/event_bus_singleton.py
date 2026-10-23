@@ -21,9 +21,44 @@ import json as _json
 import logging
 import os as _os
 import threading
+from datetime import datetime as _datetime, timezone as _timezone
 from typing import Any, Dict, Optional
 
 logger = logging.getLogger("korenet.event_bus_singleton")
+
+# ---------------------------------------------------------------------------
+# Publish activity tracking — feeds the EventBus silence watchdog
+# (korenet_infrastructure.services.eventbus_silence_watchdog). In-process only:
+# records the timestamp of each successful _publish per topic and the number of
+# lost-event [EVENTBUS-SILENCE] markers emitted.
+# ---------------------------------------------------------------------------
+_TOPIC_LAST_PUBLISH: Dict[str, str] = {}
+_SILENCE_MARKERS = 0
+
+
+def _record_publish(topic: str) -> None:
+    _TOPIC_LAST_PUBLISH[topic] = _datetime.now(_timezone.utc).isoformat()
+
+
+def get_topic_last_publish_at(topic: str) -> Optional[str]:
+    """ISO timestamp of the last successful publish to ``topic`` (None if none)."""
+    return _TOPIC_LAST_PUBLISH.get(topic)
+
+
+def get_silence_marker_count() -> int:
+    """Number of lost-event [EVENTBUS-SILENCE] markers emitted in-process."""
+    return _SILENCE_MARKERS
+
+
+def _mark_event_lost(event_type: str, reason: str) -> None:
+    """Emit the scrapeable silence marker for a lost event and count it."""
+    global _SILENCE_MARKERS
+    _SILENCE_MARKERS += 1
+    logger.critical(
+        "[EVENTBUS-SILENCE] %s — event_type=%s is LOST "
+        "(Service Bus AND Event Hub unreachable/unconfigured)",
+        reason, event_type,
+    )
 
 VERSION = "7.7.7"
 
@@ -49,6 +84,12 @@ def _emergency_eh_publish(event_type: str, details: Dict) -> None:
     conn = _os.environ.get("KORENET_EVENTHUB_CONNECTION_STRING", "")
     hub = _os.environ.get("KORENET_EVENTHUB_ERROR_HUB", "korenet-infrastructure-errors")
     if not conn or not _EH_SDK_AVAILABLE:
+        # The emergency channel is unavailable — the event this publish was
+        # trying to save is lost. Mark it so silence detection can see it.
+        _mark_event_lost(
+            event_type,
+            "emergency Event Hub publish skipped: no connection string or SDK",
+        )
         return
     try:
         payload = _json.dumps(
@@ -61,8 +102,14 @@ def _emergency_eh_publish(event_type: str, details: Dict) -> None:
             batch = client.create_batch()
             batch.add(_EHData(payload))
             client.send_batch(batch)
-    except Exception:
-        pass  # absolute last resort — logger has already captured the error
+    except Exception as eh_exc:
+        # Absolute last resort — if the emergency hub is also unreachable the
+        # event is gone, so emit the loudest possible log record instead of a
+        # bare pass (EventBus-silence detection scrapes for this marker).
+        _mark_event_lost(
+            event_type,
+            f"emergency Event Hub publish failed ({type(eh_exc).__name__}): {eh_exc}",
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -146,7 +193,23 @@ def _publish(topic: str, payload: Dict) -> None:
     try:
         bus = get_event_bus()
         if bus is not None:
-            bus.publish(topic, payload)
+            result = bus.publish(topic, payload)
+            # publish() reports failures via its return status (it never
+            # raises for broker errors). A non-OK status used to be dropped
+            # here silently — route it to the emergency channel instead.
+            if isinstance(result, dict) and result.get("status") == "OK":
+                _record_publish(topic)
+            elif isinstance(result, dict) and result.get("status") != "OK":
+                logger.error(
+                    "_publish non-OK status topic=%s status=%s — routing to Event Hub",
+                    topic, result.get("status"),
+                )
+                _emergency_eh_publish("EVENT_BUS_PUBLISH_FAILURE", {
+                    "topic": topic,
+                    "publish_status": result.get("status"),
+                    "reason": result.get("reason", ""),
+                    "source": "event_bus_singleton._publish",
+                })
     except Exception as exc:
         logger.error(
             "_publish failed topic=%s: %s — routing error to Event Hub", topic, exc

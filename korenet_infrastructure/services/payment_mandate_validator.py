@@ -1,6 +1,6 @@
 """Payment Mandate Validator - Round 27 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class MandateValidation:
 class PaymentMandateValidator:
     """Manages payment mandate validator."""
     def __init__(self) -> None:
-        self._store: Dict[str, MandateValidation] = {}
+        self._store = ScaffoldSharedDict("payment-mandate-validator", MandateValidation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, mandate_ref: str = "", mandate_type: str = "", debtor_account: str = "", creditor_account: str = "", valid: bool = False, reason: str = "", tenant_id: str = "") -> MandateValidation:
         item = MandateValidation(mandate_ref=mandate_ref, mandate_type=mandate_type, debtor_account=debtor_account, creditor_account=creditor_account, valid=valid, reason=reason, tenant_id=tenant_id)

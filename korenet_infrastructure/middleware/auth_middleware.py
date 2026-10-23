@@ -15,9 +15,11 @@ Public paths (no auth required):
 - /api/v1/health
 - /api/v1/auth/login
 - /api/v1/auth/refresh
-- /dashboard
-- /dashboard/data
 - /api/docs, /api/redoc, /openapi.json
+
+The /dashboard and /dashboard/data paths are PROTECTED by default (they serve
+real-time transaction data). Set KORENET_DASHBOARD_PUBLIC=true to restore the
+legacy unauthenticated behaviour in dev environments.
 """
 
 import base64
@@ -42,8 +44,6 @@ PUBLIC_PATHS: Set[str] = {
     "/api/v1/health",
     "/api/v1/auth/login",
     "/api/v1/auth/refresh",
-    "/dashboard",
-    "/dashboard/data",
     "/api/docs",
     "/api/redoc",
     "/openapi.json",
@@ -51,6 +51,16 @@ PUBLIC_PATHS: Set[str] = {
     "/redoc",
     "/",
 }
+
+# Dashboard paths serve real-time transaction data — authenticated by default.
+# KORENET_DASHBOARD_PUBLIC=true restores the legacy open behaviour (dev only).
+if os.environ.get("KORENET_DASHBOARD_PUBLIC", "").strip().lower() in (
+    "1",
+    "true",
+    "yes",
+    "on",
+):
+    PUBLIC_PATHS.update({"/dashboard", "/dashboard/data"})
 
 # Paths that start with these prefixes are also public
 PUBLIC_PREFIXES = (

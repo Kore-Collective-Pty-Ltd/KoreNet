@@ -21,6 +21,18 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger("KoreNet.BankingRails")
 
 
+class StatementRetrievalUnavailableError(NotImplementedError):
+    """Fail-closed: statement retrieval is unavailable for this connector.
+
+    Raised when a connector has no statement channel wired (base class) or
+    when the required bank credentials/configuration are absent (concrete
+    connector). Subclasses ``NotImplementedError`` deliberately: the ledger
+    puller treats ``NotImplementedError`` as the explicit capability-skip
+    signal, so this stays catchable by that path while giving callers a
+    typed, self-describing error name. Never surfaces as an empty statement.
+    """
+
+
 class BankingRailType(Enum):
     """Supported banking rail types for South Africa and international."""
 
@@ -479,13 +491,14 @@ class BankingRailConnector(ABC):
         for ledger/settlement event ingestion via
         :meth:`RailDispatcher.ingest_all_ledgers`.
 
-        FAIL CLOSED: the base implementation raises ``NotImplementedError`` so a
-        bank without statement retrieval wired is skipped explicitly (surfaced by
-        the puller) rather than silently producing no events. Concrete connectors
-        override this with their bank-specific retrieval (API / SFTP / SWIFT MT950).
+        FAIL CLOSED: the base implementation raises
+        ``StatementRetrievalUnavailableError`` so a bank without statement
+        retrieval wired is skipped explicitly (surfaced by the puller) rather
+        than silently producing no events. Concrete connectors override this
+        with their bank-specific retrieval (API / SFTP / SWIFT MT950).
         """
-        raise NotImplementedError(
-            f"{self._bank_name} ({self._bic}) has no statement retrieval implemented"
+        raise StatementRetrievalUnavailableError(
+            f"{self._bank_name} ({self._bic}) has no statement retrieval channel wired"
         )
 
     def get_supported_rails(self) -> List[BankingRailType]:

@@ -1,6 +1,6 @@
 """Payment Fee Reconciler - Round 28 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class FeeReconciliation:
 class PaymentFeeReconciler:
     """Manages payment fee reconciler."""
     def __init__(self) -> None:
-        self._store: Dict[str, FeeReconciliation] = {}
+        self._store = ScaffoldSharedDict("payment-fee-reconciler", FeeReconciliation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, period: str = "", expected_fees_zar: float = 0.0, actual_fees_zar: float = 0.0, discrepancy_zar: float = 0.0, status: str = "", tenant_id: str = "") -> FeeReconciliation:
         item = FeeReconciliation(period=period, expected_fees_zar=expected_fees_zar, actual_fees_zar=actual_fees_zar, discrepancy_zar=discrepancy_zar, status=status, tenant_id=tenant_id)

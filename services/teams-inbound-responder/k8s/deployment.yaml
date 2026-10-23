@@ -27,13 +27,18 @@
 #      Also confirm the app has Graph ChannelMessage.Read.All + ChannelMessage.Send
 #      (admin-consented). Data-plane RBAC propagation is ~5-10 min.
 #
-#   3. Flip INBOUND_RESPONDER_ENABLED to "true" (it ships "false" = fail-closed;
-#      the pod runs its health endpoint but does NOT consume until enabled).
+#   3. Provision CRM_PAYROLL_SERVICE_KEY into this namespace via Key Vault CSI:
+#      k8s/secretproviderclass.yaml (sibling file) syncs it into `korenet-secrets`.
+#      Deploy ordering: RBAC + secret FIRST, then apply this manifest — the pod is
+#      ENABLED below and a missing key/role lands it in the documented fail-closed
+#      path (health serves, consume loops on auth errors).
 #
-#   4. Validate the loop guard first: SELF_APPLICATION_ID must be this bot's
-#      appId so the responder never answers its own replies. With
-#      RESPOND_TO_APPLICATIONS=false (default) all application-authored messages
-#      are skipped, which already prevents loops.
+#   4. INBOUND_RESPONDER_ENABLED is now "true" — the owner authorised enabling the
+#      inbound leg (2026-10-21). It still fails closed on missing prereqs.
+#
+#   5. Loop guard: SELF_APPLICATION_ID must be this bot's appId so the responder
+#      never answers its own replies. With RESPOND_TO_APPLICATIONS=false
+#      (default) all application-authored messages are skipped anyway.
 # ---------------------------------------------------------------------------
 apiVersion: apps/v1
 kind: Deployment
@@ -78,9 +83,10 @@ spec:
               protocol: TCP
 
           env:
-            # Fail-closed master switch. Ships disabled.
+            # Fail-closed master switch. Enabled per owner authorisation — the
+            # pod still refuses to consume if RBAC/CRM key prereqs are absent.
             - name: INBOUND_RESPONDER_ENABLED
-              value: "false"
+              value: "true"
             - name: SERVICE_BUS_NAMESPACE_FQDN
               valueFrom:
                 configMapKeyRef:
@@ -132,16 +138,16 @@ spec:
             # CRM portal (opens incidents for crm-desk channels).
             - name: CRM_BASE_URL
               value: "http://crm-portal.default.svc.cluster.local:8080"
-            # PREREQ (GATED): the CRM service key must be provisioned into this
-            # namespace. crm-portal validates X-KoreNet-Service-Key against
-            # KORENET_SERVICE_SECRET (= korenet-secrets/CRM_PAYROLL_SERVICE_KEY in
-            # the crm-portal namespace). That key is NOT present in korenet-copilot
-            # today — provision it (Key Vault CSI or secret sync) then uncomment:
-            # - name: CRM_SERVICE_KEY
-            #   valueFrom:
-            #     secretKeyRef:
-            #       name: korenet-secrets
-            #       key: CRM_PAYROLL_SERVICE_KEY
+            # crm-portal validates X-KoreNet-Service-Key against
+            # KORENET_SERVICE_SECRET (= korenet-secrets/CRM_PAYROLL_SERVICE_KEY).
+            # Synced into korenet-copilot via k8s/secretproviderclass.yaml —
+            # the CSI volume below materialises `korenet-secrets` in this ns.
+            - name: CRM_SERVICE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: CRM_PAYROLL_SERVICE_KEY
+                  optional: true
 
           securityContext:
             allowPrivilegeEscalation: false
@@ -176,10 +182,19 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            - name: responder-secrets
+              mountPath: /mnt/responder-secrets
+              readOnly: true
 
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: responder-secrets
+          csi:
+            driver: secrets-store.csi.x-k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: teams-inbound-responder-secrets
 ---
 apiVersion: v1
 kind: Service
