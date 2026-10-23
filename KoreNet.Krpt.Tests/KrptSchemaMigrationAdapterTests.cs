@@ -277,7 +277,9 @@ public sealed class KrptSchemaMigrationAdapterTests
                 Assert.Equal(0, build.ExitCode);
             }
 
-            var sitePackages = Assert.Single(Directory.GetDirectories(bare, "site-packages", SearchOption.AllDirectories));
+            // Linux venvs expose site-packages twice (lib64 is a symlink to lib); either path works.
+            var sitePackages = Directory.GetDirectories(bare, "site-packages", SearchOption.AllDirectories)
+                .OrderBy(path => path, StringComparer.Ordinal).First();
             File.WriteAllText(Path.Combine(sitePackages, "krpt_broken_interpreter.pth"),
                 "import sys; sys.stderr.write('Fatal Python error: interpreter start-up failed\\n'); sys.exit(1)\n");
 
