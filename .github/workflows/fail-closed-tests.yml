@@ -32,6 +32,7 @@ on:
       - 'RTGSConnector.Module/**'
       - 'RTGSConnector.Module.Tests/**'
       - 'KoreNet.Common/Krpt/**'
+      - 'KoreNet.Common/Security/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
@@ -144,6 +145,16 @@ jobs:
           dotnet test RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
           --configuration Release
           --filter "FullyQualifiedName~Pacs002AcknowledgementTests"
+
+      # Service tokens minted in KoreNet.Common must validate against the Fabric host's JWT
+      # contract and carry the crypto relay send role; with no signing secret they must
+      # refuse to mint rather than let a call go out unauthenticated.
+      - name: Fabric service tokens round-trip and fail closed
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~ServiceTokenRoundTripTests"
 
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts

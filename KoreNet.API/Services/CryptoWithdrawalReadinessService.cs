@@ -41,17 +41,20 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
     private readonly IHttpClientFactory _httpClientFactory;
     private readonly IConfiguration _configuration;
     private readonly ILogger<CryptoWithdrawalReadinessService> _logger;
+    private readonly KoreNet.API.Auth.FabricServiceTokenProvider _fabricTokens;
 
     public CryptoWithdrawalReadinessService(
         IProductionOperationalGuard guard,
         IHttpClientFactory httpClientFactory,
         IConfiguration configuration,
-        ILogger<CryptoWithdrawalReadinessService> logger)
+        ILogger<CryptoWithdrawalReadinessService> logger,
+        KoreNet.API.Auth.FabricServiceTokenProvider fabricTokens)
     {
         _guard = guard;
         _httpClientFactory = httpClientFactory;
         _configuration = configuration;
         _logger = logger;
+        _fabricTokens = fabricTokens;
     }
 
     public async Task<CryptoWithdrawalReadinessResult> CheckAsync(CancellationToken cancellationToken = default)
@@ -86,7 +89,8 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
 
         var fabricBase = ResolveEnv("FABRIC_GRPC_URL", "Fabric:GrpcUrl")
             ?? "http://fabric-data.default.svc.cluster.local:8080";
-        await ProbeHttpAsync(checks, "fabricCryptoRelay", fabricBase, "/api/blockchain/readiness", cancellationToken);
+        await ProbeHttpAsync(checks, "fabricCryptoRelay", fabricBase, "/api/blockchain/readiness", cancellationToken,
+            authorization: _fabricTokens.ReaderHeader);
 
         var bitcoinService = ResolveEnv("BITCOIN_SERVICE_URL") ?? "http://bitcoin-service.korenet.svc:80";
         await ProbeHttpAsync(checks, "bitcoinService", bitcoinService, "/health", cancellationToken, optional: true);
@@ -309,7 +313,8 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         string baseUrl,
         string path,
         CancellationToken cancellationToken,
-        bool optional = false)
+        bool optional = false,
+        Func<System.Net.Http.Headers.AuthenticationHeaderValue>? authorization = null)
     {
         if (string.IsNullOrWhiteSpace(baseUrl))
         {
@@ -321,7 +326,12 @@ public sealed class CryptoWithdrawalReadinessService : ICryptoWithdrawalReadines
         {
             var client = _httpClientFactory.CreateClient();
             client.Timeout = TimeSpan.FromSeconds(10);
-            using var response = await client.GetAsync($"{baseUrl.TrimEnd('/')}{path}", cancellationToken);
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{baseUrl.TrimEnd('/')}{path}");
+            if (authorization is not null)
+            {
+                request.Headers.Authorization = authorization();
+            }
+            using var response = await client.SendAsync(request, cancellationToken);
             checks[name] = response.IsSuccessStatusCode ? "reachable" : $"http_{(int)response.StatusCode}";
         }
         catch (Exception ex)
