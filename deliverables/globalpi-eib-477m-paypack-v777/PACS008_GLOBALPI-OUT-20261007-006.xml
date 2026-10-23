@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>GLOBALPI-OUT-20261007-006</MsgId>
+      <CreDtTm>NOT SUBMITTED — instruction prepared, not transmitted</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>GLOBALPI-OUT-20261007-006</InstrId>
+        <EndToEndId>BEN-MEBL-3708501517102</EndToEndId>
+        <UETR>b00e2331-7e98-5204-9198-1c6808059116</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">477777777.77</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-10-21</IntrBkSttlmDt>
+      <ChrgBr>SLEV</ChrgBr>
+      <InstgAgt>
+        <FinInstnId><BICFI>CHASUS33XXX</BICFI></FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId><BICFI>MEBLAEADXXX</BICFI></FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+      </Dbtr>
+      <DbtrAcct><Id><Othr><Id>KV:koreconfigsa/JPM-ACCOUNT-NUMBER</Id></Othr></Id></DbtrAcct>
+      <DbtrAgt><FinInstnId><BICFI>CHASUS33XXX</BICFI></FinInstnId></DbtrAgt>
+      <CdtrAgt><FinInstnId><BICFI>MEBLAEADXXX</BICFI></FinInstnId></CdtrAgt>
+      <Cdtr><Nm>KHADIJA ISLAM PERFUME TRADING L.L.C</Nm></Cdtr>
+      <CdtrAcct><Id><Othr><Id>AE100340003708501517102</Id></Othr></Id></CdtrAcct>
+      <RmtInf><Ustrd>SETTLEMENT PREPARED-RB006</Ustrd></RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

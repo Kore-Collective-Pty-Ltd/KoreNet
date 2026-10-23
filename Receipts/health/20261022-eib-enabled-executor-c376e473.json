@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "c376e473-68d6-41f2-8442-8fd57bc6ad32",
+  "causationId": "8d908ca7-94f5-4cf2-a5e1-8b4dc7779a35",
+  "eventType": "engineering.eib.enabled_executor.candidate_verified",
+  "source": "hardkore-team-vscode",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "BOTH_IMAGES_PUBLISHED_EXECUTOR_ENABLED_IN_CANDIDATE_AWAITING_GOVERNED_ROLLOUT",
+  "executorCandidate": {
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:1c7f4764d72df42721a530a833afb72d39d63bd41d687ede0e5dd8ec818be13a",
+    "tag": "candidate-eib-enabled-93ccd221",
+    "registryPublished": true,
+    "remoteMetadataVerified": true,
+    "registryReportedUpdateTimeUtc": "2026-10-22T13:44:18.6085354Z",
+    "baseImage": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c302f356d786651c6bce939e42a873f86a25ac4982b0c8cc6aa78406fda87448",
+    "user": "mcpuser",
+    "dockerfile": "Tools/runbook-executor/runtime/EibOverlay.Dockerfile",
+    "eibDisableFlagValueInCandidateImage": "false",
+    "entrypointOverlayTool": "Scripts/deploy/prepare_eib_executor_overlay.cjs",
+    "nonEibAstParity": "PASS",
+    "syntaxValidation": "PASS",
+    "baseEntrypointSha256": "52286fc7942fa09e2a11f9c0b10dd84eb7dac63e28f6db29c132ea9382b4105a",
+    "overlayEntrypointSha256": "c376e47368d601f214428fd57bc6ad3229bda65a0872e7ce1a227e44e94c05fa",
+    "additionCounts": {
+      "requireDeclarations": 2,
+      "catalogRows": 2,
+      "dispatchBranches": 1,
+      "loggerGuards": 1
+    },
+    "overlayToolTestsPassed": 17,
+    "provenanceLimit": "The proof establishes additive AST preservation and the supplied runtime-file boundary, not reviewed-main provenance or bank readiness."
+  },
+  "offlineCatalog": {
+    "observedAtUtc": "2026-10-22T13:43:33.604Z",
+    "baseRows": 404,
+    "candidateRows": 406,
+    "eibRows": 2,
+    "eibEnabled": true,
+    "nonEibFullRowMultisetParity": "PASS",
+    "network": "none",
+    "secretsUsed": false,
+    "runbookExecuted": false
+  },
+  "liveExecutorBaseline": {
+    "observedAtUtc": "2026-10-22T13:45:48.689Z",
+    "uid": "c2705960-18cc-400a-bf96-2c920b5c08dc",
+    "generation": 1402,
+    "image": "korenetsacr.azurecr.io/mcp/runbook-executor@sha256:c302f356d786651c6bce939e42a873f86a25ac4982b0c8cc6aa78406fda87448",
+    "readyReplicas": 6,
+    "desiredReplicas": 6,
+    "eibDisableSettingExplicitlyOverridden": false,
+    "dedicatedEibWorkloadPresent": false,
+    "revalidateBeforeSubmission": true
+  },
+  "pnrObservation": {
+    "readOnlyChecksSucceeded": true,
+    "rawGoLiveState": 1,
+    "existingExecutorNormalization": "Armed",
+    "killSwitchArmed": false,
+    "liveExecutionPreflightMustBeRepeated": true
+  },
+  "bankServiceCandidate": {
+    "image": "korenetsacr.azurecr.io/emirates-islamic-bank-module@sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b",
+    "registryPublished": true,
+    "deployed": false,
+    "runtimeBankBindingsVerified": false,
+    "bankAuthenticationVerified": false
+  },
+  "executorRolloutRequest": {
+    "runbookId": "RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "parametersFile": "Receipts/health/20261022-eib-enabled-executor-c376e473.parameters.json",
+    "confirmationPhrase": "CONFIRM RUNBOOK EXECUTION: RB-MCP-RUNBOOK-EXECUTOR-ROLLOUT-2026-06-03",
+    "exactConfirmationReceived": false,
+    "freshBoundApprovalReceived": false,
+    "approvalEnvelopeMintedByAgent": false,
+    "submitted": false,
+    "executionRequested": false
+  },
+  "remainingEibInstallRequirements": [
+    "Actual approved bank credential references and matching namespace/service identity/CSI metadata.",
+    "Source and bank API/callback contract review tied to the published image.",
+    "Separately confirmed and signed RB-EIB-INTEGRATION-ROLLOUT-001 request with exact rendered manifest and live PNR preflight."
+  ],
+  "registryModified": true,
+  "liveWorkloadModified": false,
+  "newRbacGranted": false,
+  "secretValuesRead": false,
+  "bankAuthenticationVerified": false,
+  "financialExecutionAttempted": false,
+  "runbookExecuted": false
+}

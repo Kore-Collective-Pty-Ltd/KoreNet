@@ -43,7 +43,7 @@ cronJob:
   command:
   - /bin/sh
   - -c
-  - curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/healthz -o /dev/null
+  - curl -sf http://credit-reconciler.korenet.svc.cluster.local:80/health -o /dev/null
   resources:
     limits:
       cpu: 2000m
@@ -307,7 +307,7 @@ env:
   valueFrom:
     secretKeyRef:
       name: korenet-secrets
-      key: ConnectionStrings__LedgerFinalityDb
+      key: postgres-connection-string
 - name: ConnectionStrings__FabricDb
   valueFrom:
     secretKeyRef:

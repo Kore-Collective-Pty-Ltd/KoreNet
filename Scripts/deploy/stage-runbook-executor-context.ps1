@@ -59,6 +59,7 @@ Copy-RepoPath "Scripts/rb_ingress_nginx_atomic_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_bob_executor_keyvault_mount_001.py"
 Copy-RepoPath "config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml"
+Copy-RepoPath "config/runbooks/RB-BRYAN-APPROVAL-TABLE-READER-001.yaml"
 Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml"
 Copy-RepoPath "deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml"
 Copy-RepoPath "Scripts/rb_korekyc_entra_registration_001.py"
@@ -230,6 +231,9 @@ $scriptFiles = @(
     "Scripts/rb_koreoracle_repair_001.py",
     "Scripts/rb_ledgergraph_mssql_001.py",
     "Scripts/rb_crm_sql_schema_align_001.py",
+    "Scripts/rb_pcf_state_schema_prepare_001.py",
+    "config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml",
+    "services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql",
     "Scripts/rb_crm_sql_cutover_resync_001.py",
     "Scripts/rb_microsoft_fabric_e2e_001.py",
     "Scripts/execute_pnr_golive_route_repair_20260612.py",

@@ -1,6 +1,6 @@
 """Payment Dispute Resolution - Round 30 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class DisputeResolution:
 class PaymentDisputeResolution:
     """Manages payment dispute resolution."""
     def __init__(self) -> None:
-        self._store: Dict[str, DisputeResolution] = {}
+        self._store = ScaffoldSharedDict("payment-dispute-resolution", DisputeResolution)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, dispute_id: str = "", resolution_type: str = "", amount_zar: float = 0.0, resolved_by: str = "", status: str = "", tenant_id: str = "") -> DisputeResolution:
         item = DisputeResolution(dispute_id=dispute_id, resolution_type=resolution_type, amount_zar=amount_zar, resolved_by=resolved_by, status=status, tenant_id=tenant_id)
