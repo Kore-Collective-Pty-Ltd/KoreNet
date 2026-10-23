@@ -92,7 +92,9 @@ except Exception:
 # ─────────────── Apex Elite Master Control Plane ────────────────────────────
 try:
     from apex_elite_control_plane import register_apex_elite  # noqa: E402
-    _apex_cp = register_apex_elite(app, "benjii")
+    # benjii + general-benjii are superseded by benjii-prime
+    # (infra/agent-registry/agents.yaml) — register under the canonical identity.
+    _apex_cp = register_apex_elite(app, "benjii-prime")
 except Exception:  # pragma: no cover
     pass
 

@@ -1,6 +1,6 @@
 """Payment Instruction Validator - Round 24 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class InstructionValidation:
 class PaymentInstructionValidator:
     """Manages payment instruction validator."""
     def __init__(self) -> None:
-        self._store: Dict[str, InstructionValidation] = {}
+        self._store = ScaffoldSharedDict("payment-instruction-validator", InstructionValidation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, instruction_id: str = "", rule_set: str = "", valid: bool = False, errors: Optional[List] = None, warnings: Optional[List] = None, tenant_id: str = "") -> InstructionValidation:
         item = InstructionValidation(instruction_id=instruction_id, rule_set=rule_set, valid=valid, errors=errors or [], warnings=warnings or [], tenant_id=tenant_id)

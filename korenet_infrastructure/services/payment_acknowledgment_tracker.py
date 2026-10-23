@@ -1,6 +1,6 @@
 """Payment Acknowledgment Tracker - Round 24 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class PaymentAcknowledgment:
 class PaymentAcknowledgmentTracker:
     """Manages payment acknowledgment tracker."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentAcknowledgment] = {}
+        self._store = ScaffoldSharedDict("payment-acknowledgment-tracker", PaymentAcknowledgment)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", bank_ref: str = "", acknowledged: bool = False, acknowledged_at: str = "", source_bank: str = "", target_bank: str = "", tenant_id: str = "") -> PaymentAcknowledgment:
         item = PaymentAcknowledgment(kore_id=kore_id, bank_ref=bank_ref, acknowledged=acknowledged, acknowledged_at=acknowledged_at, source_bank=source_bank, target_bank=target_bank, tenant_id=tenant_id)

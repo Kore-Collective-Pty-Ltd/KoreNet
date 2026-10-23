@@ -544,6 +544,10 @@ builder.Services.AddScoped<KoreNet.API.Services.Sovereign.ISovereignBankBridgeOm
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalOmegaUltraOrchestrator, KoreNet.API.Services.Fnb.FnbPortalOmegaUltraOrchestrator>();
 builder.Services.AddScoped<KoreNet.API.Services.Fnb.IFnbPortalCredentialsService, KoreNet.API.Services.Fnb.FnbPortalCredentialsService>();
 builder.Services.AddHttpClient("KoreNetInternal");
+// Bounded client for the Teams approval bridge -> Apex Elite decision hop in
+// TeamsApprovalBridgeController. Internal cluster endpoints only, no TLS
+// termination required, fail-closed on timeout.
+builder.Services.AddHttpClient("TeamsApprovalBridge", client => client.Timeout = TimeSpan.FromSeconds(10));
 builder.Services.AddHttpClient("esim-smdp");
 builder.Services.AddHttpClient("esim-voice");
 // ── Sovereign Gateway: single allow-listed egress to control planes, MCP fleet,

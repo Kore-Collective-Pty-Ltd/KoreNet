@@ -34,6 +34,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 
 logger = logging.getLogger("KoreNet.BankingRails.Investec")
@@ -502,7 +503,7 @@ class InvestecConnector(BankingRailConnector):
         # OAuth with placeholder material.
         sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
         if self._client_id in sentinels or self._client_secret in sentinels:
-            raise NotImplementedError(
+            raise StatementRetrievalUnavailableError(
                 "Investec statement retrieval requires "
                 "INVESTEC_CLIENT_ID/INVESTEC_CLIENT_SECRET"
             )

@@ -35,6 +35,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 from .sa_rail_connector import SAST, SARailConnector
 
@@ -875,7 +876,7 @@ class StandardBankConnector(SARailConnector):
             getattr(self, "_client_id", "") in sentinels
             or getattr(self, "_client_secret", "") in sentinels
         ):
-            raise NotImplementedError(
+            raise StatementRetrievalUnavailableError(
                 "Standard Bank statement retrieval requires "
                 "STANDARD_BANK_CLIENT_ID/STANDARD_BANK_CLIENT_SECRET"
             )

@@ -38,6 +38,7 @@ COPY Scripts/rb_benjii_sentinel_events_sender_001.py ./Scripts/rb_benjii_sentine
 COPY config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml ./config/runbooks/RB-BENJII-SENTINEL-EVENTS-SENDER-001.yaml
 COPY Scripts/rb_pipeline_rollout_001.py Scripts/rb_bob_mcp_agent_catalog_deploy_001.py ./Scripts/
 COPY config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml ./config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml
+COPY config/runbooks/RB-EIB-INTEGRATION-ROLLOUT-001.yaml ./config/runbooks/RB-EIB-INTEGRATION-ROLLOUT-001.yaml
 COPY services/korepipeline/k8s.yaml services/korepipeline/ingress.yaml ./services/korepipeline/
 COPY MSTeamsNotification.Module/TeamsAgentManifests/production_zips/hardkore-team-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/copilot-prime-copilot-manifest-v90014.0.0.zip MSTeamsNotification.Module/TeamsAgentManifests/production_zips/benjii-prime-copilot-manifest-v90014.0.0.zip ./MSTeamsNotification.Module/TeamsAgentManifests/production_zips/
 COPY Tools/runbook-executor/runtime/executor-persistence.mssql.sql ./runtime/executor-persistence.mssql.sql
@@ -152,6 +153,7 @@ COPY Scripts/rb_ingress_nginx_atomic_rollout_001.py ./Scripts/rb_ingress_nginx_a
 COPY config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml ./config/runbooks/RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001.yaml
 COPY Scripts/rb_bob_executor_keyvault_mount_001.py ./Scripts/rb_bob_executor_keyvault_mount_001.py
 COPY config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml ./config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml
+COPY config/runbooks/RB-BRYAN-APPROVAL-TABLE-READER-001.yaml ./config/runbooks/RB-BRYAN-APPROVAL-TABLE-READER-001.yaml
 COPY deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml
 COPY deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
 COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py Scripts/rb_pregenesis_readiness_rollout_001.py Scripts/rb_journal_repair_master_vault_001.py Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/
@@ -208,6 +210,9 @@ COPY Scripts/rb_ledgergraph_mssql_001.py ./Scripts/rb_ledgergraph_mssql_001.py
 COPY config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml ./config/runbooks/RB-LEDGERGRAPH-MSSQL-001.yaml
 COPY db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql ./db/migrations/2026_10_08_ledger_graph_materialization_mssql.sql
 COPY Scripts/rb_crm_sql_schema_align_001.py ./Scripts/rb_crm_sql_schema_align_001.py
+COPY Scripts/rb_pcf_state_schema_prepare_001.py ./Scripts/rb_pcf_state_schema_prepare_001.py
+COPY config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml ./config/runbooks/RB-PCF-STATE-SCHEMA-PREPARE-001.yaml
+COPY services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql ./services/payment-confirmation-fabric/pcf/migrations/20261012_operational_state_v1.sql
 COPY config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml ./config/runbooks/RB-CRM-SQL-SCHEMA-ALIGN-001.yaml
 COPY services/crm-portal/migrations/002_crm_prod_alignment.sql ./services/crm-portal/migrations/002_crm_prod_alignment.sql
 COPY services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql ./services/crm-portal/migrations/004_crm_pnr_go_live_anchor.sql

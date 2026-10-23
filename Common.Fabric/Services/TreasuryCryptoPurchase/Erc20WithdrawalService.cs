@@ -634,9 +634,13 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
 
         private string ComputeKeccak256Hash(string input)
         {
+            // EIP-55 checksums require Keccak-256 — NOT SHA-256 and NOT SHA3-256
+            // (different padding). BouncyCastle KeccakDigest is the real Keccak.
             var inputBytes = Encoding.UTF8.GetBytes(input);
-            using var sha3 = SHA256.Create();
-            var hashBytes = sha3.ComputeHash(inputBytes);
+            var digest = new Org.BouncyCastle.Crypto.Digests.KeccakDigest(256);
+            digest.BlockUpdate(inputBytes, 0, inputBytes.Length);
+            var hashBytes = new byte[digest.GetDigestSize()];
+            digest.DoFinal(hashBytes, 0);
             return Convert.ToHexString(hashBytes).ToLowerInvariant();
         }
 

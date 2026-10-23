@@ -614,6 +614,7 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     import pyodbc
 
     if os.environ.get("AZURE_FEDERATED_TOKEN_FILE"):
+        raw = format_pyodbc_connstr(raw, database=database)
         raw = re.sub(
             r"(?i)\b(UID|User Id|PWD|Password|Authentication)\s*=[^;]*;?",
             "",

@@ -1,6 +1,6 @@
 """Payment Multi-Approval - Round 30 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class ApprovalRequest:
 class PaymentMultiApproval:
     """Manages payment multi-approval."""
     def __init__(self) -> None:
-        self._store: Dict[str, ApprovalRequest] = {}
+        self._store = ScaffoldSharedDict("payment-multi-approval", ApprovalRequest)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", required_approvals: int = 0, current_approvals: int = 0, approvers: Optional[List] = None, status: str = "", tenant_id: str = "") -> ApprovalRequest:
         item = ApprovalRequest(kore_id=kore_id, required_approvals=required_approvals, current_approvals=current_approvals, approvers=approvers or [], status=status, tenant_id=tenant_id)

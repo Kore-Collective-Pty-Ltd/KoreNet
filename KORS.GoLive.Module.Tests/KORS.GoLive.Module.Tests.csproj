@@ -27,6 +27,7 @@
   <ItemGroup>
     <ProjectReference Include="..\KORS.GoLive.Module\KORS.GoLive.Module.csproj" />
     <ProjectReference Include="..\GBA.Module\GBA.Module.csproj" />
+    <ProjectReference Include="..\EmiratesIslamicBank.Module\EmiratesIslamicBank.Module.csproj" />
   </ItemGroup>
 
 </Project>

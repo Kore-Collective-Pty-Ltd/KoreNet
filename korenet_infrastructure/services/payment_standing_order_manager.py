@@ -1,6 +1,6 @@
 """Payment Standing Order Manager - Round 29 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class StandingOrder:
 class PaymentStandingOrderManager:
     """Manages payment standing order manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, StandingOrder] = {}
+        self._store = ScaffoldSharedDict("payment-standing-order-manager", StandingOrder)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, debtor_account: str = "", creditor_account: str = "", amount_zar: float = 0.0, frequency: str = "", next_execution: str = "", status: str = "", tenant_id: str = "") -> StandingOrder:
         item = StandingOrder(debtor_account=debtor_account, creditor_account=creditor_account, amount_zar=amount_zar, frequency=frequency, next_execution=next_execution, status=status, tenant_id=tenant_id)

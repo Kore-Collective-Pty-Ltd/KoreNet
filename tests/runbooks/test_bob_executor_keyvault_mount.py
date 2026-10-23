@@ -65,6 +65,22 @@ def params(execute=False):
     }
 
 
+@pytest.mark.parametrize("field", ["spcSha256", "patchSha256"])
+@pytest.mark.parametrize("mutation", ["crlf", "content"])
+def test_projection_bytes_must_match_exact_reviewed_hash(tmp_path, field, mutation):
+    for relative, _ in RB.ARTIFACTS.values():
+        destination = tmp_path / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_bytes((ROOT / relative).read_bytes())
+    target = tmp_path / RB.ARTIFACTS[field][0]
+    raw = target.read_bytes()
+    target.write_bytes(
+        raw.replace(b"\n", b"\r\n") if mutation == "crlf" else raw + b"# changed\n"
+    )
+    with pytest.raises(ValueError, match="checksum mismatch"):
+        RB.validate(params(), tmp_path)
+
+
 def setup(monkeypatch, execute=False):
     original = deployment()
     calls = []
