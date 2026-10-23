@@ -3,10 +3,10 @@
 """
 Prepare payroll dispersal pack (read-only prep — moves no money).
 
-Refreshes the salary roster from the CRM (crm_payroll_employees via
-KORENET_CRM_PG_CONNECTION_STRING, same row->roster mapping as the dispatch
-runbook uses), applies owner-approved deltas, diffs against the previous
-dispatched period and writes a dispersal-ready pack:
+Refreshes the salary roster from the CRM (KoreNetProd crm.crm_payroll_employees
+over SQL Server, same row->roster mapping as the dispatch runbook uses),
+applies owner-approved deltas, diffs against the previous dispatched period and
+writes a dispersal-ready pack:
 
   deployments/payroll_settlement/<period>/
     roster-<period>.json                 PAYROLL_TRIAL_ROSTER_FILE-compatible
@@ -18,9 +18,10 @@ the owner confirmation phrase + PNR preflight + strict execution intent.
 Point PAYROLL_TRIAL_ROSTER_FILE at roster-<period>.json on the executor.
 
 Env:
-  KORENET_CRM_PG_CONNECTION_STRING  required
-  PAY_PERIOD                        default current YYYY-MM
-  PAYROLL_PREP_INCLUDE_UNSCREENED   '1' to dispatch-hold nothing (default: hold)
+  KORENET_CRM_SQL_CONNECTION_STRING  SQL Server connection string; falls back to
+                                     KORENET_SQL_CONNECTION_STRING (fail-closed)
+  PAY_PERIOD                         default current YYYY-MM
+  PAYROLL_PREP_INCLUDE_UNSCREENED    '1' to dispatch-hold nothing (default: hold)
 """
 
 from __future__ import annotations
@@ -34,6 +35,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(REPO / "Scripts"))
 
 from korenet_infrastructure.sovereign.emergency_payroll_crm import (  # noqa: E402
     crm_payroll_row_to_roster_line,
@@ -85,18 +87,23 @@ def now_utc() -> str:
 
 
 def fetch_crm_rows() -> list[dict]:
-    import psycopg
+    from contextlib import closing
 
-    cs = os.environ["KORENET_CRM_PG_CONNECTION_STRING"]
-    with psycopg.connect(cs, connect_timeout=20) as conn, conn.cursor() as cur:
+    from _sql_env import connect, sql_connection_string
+
+    # Fail-closed: raises when no SQL Server connection string resolves.
+    cs = sql_connection_string("KORENET_CRM_SQL_CONNECTION_STRING")
+    with closing(connect(cs, timeout=20)) as conn, conn.cursor() as cur:
+        # LOWER/CONVERT 121 keep the text identical to the former PostgreSQL ::text casts.
         cur.execute(
             """
-            select employee_id, full_name, position, department, salary_usd, currency,
+            SELECT employee_id, full_name, position, department, salary_usd, currency,
                    email, status, account_number, bank_name, branch_code, swift_bic,
-                   iban, beneficiary_id::text, updated_at::text,
+                   iban, LOWER(CAST(beneficiary_id AS nvarchar(36))) AS beneficiary_id,
+                   CONVERT(nvarchar(27), updated_at, 121) AS updated_at,
                    kyc_status, sanctions_status, pep_status, risk_rating, kore_id
-            from crm_payroll_employees
-            order by employee_id
+            FROM crm.crm_payroll_employees
+            ORDER BY employee_id
             """
         )
         cols = [d[0] for d in cur.description]
@@ -134,8 +141,11 @@ def is_payable(line: dict) -> bool:
 
 def screening_hold(row: dict) -> list[str]:
     holds = []
-    for field, label in (("kyc_status", "KYC"), ("sanctions_status", "SANCTIONS"),
-                         ("pep_status", "PEP")):
+    for field, label in (
+        ("kyc_status", "KYC"),
+        ("sanctions_status", "SANCTIONS"),
+        ("pep_status", "PEP"),
+    ):
         v = (row.get(field) or "").upper()
         if v not in SCREENED_OK:
             holds.append(f"{label}:{v or 'MISSING'}")
@@ -160,7 +170,9 @@ def main() -> int:
     roster_lines: list[dict] = []
     holds: list[dict] = []
     include_unscreened = os.getenv("PAYROLL_PREP_INCLUDE_UNSCREENED", "").strip() in (
-        "1", "true", "yes",
+        "1",
+        "true",
+        "yes",
     )
 
     for row in rows:
@@ -234,7 +246,13 @@ def main() -> int:
     changed = []
     for line in roster_lines:
         eid = line["employeeId"]
-        if eid in prev and abs(float(line.get("amount") or 0) - float(prev[eid].get("amount") or 0)) > 0.005:
+        if (
+            eid in prev
+            and abs(
+                float(line.get("amount") or 0) - float(prev[eid].get("amount") or 0)
+            )
+            > 0.005
+        ):
             changed.append(
                 {
                     "employeeId": eid,
@@ -256,8 +274,11 @@ def main() -> int:
         if l.get("excludedPerOwnerDirective")
     ]
     dispatchable = [
-        l for l in roster_lines
-        if is_payable(l) and not l.get("holdReason") and not l.get("excludedPerOwnerDirective")
+        l
+        for l in roster_lines
+        if is_payable(l)
+        and not l.get("holdReason")
+        and not l.get("excludedPerOwnerDirective")
     ]
     held_ids = {h["employeeId"] for h in holds}
 
@@ -282,7 +303,7 @@ def main() -> int:
 
     roster_doc = {
         "meta": {
-            "source": "crm_payroll_employees via KORENET_CRM_PG (CRM-consistent mapping)",
+            "source": "KoreNetProd crm.crm_payroll_employees via SQL Server (CRM-consistent mapping)",
             "generatedAtUtc": now_utc(),
             "payPeriod": PERIOD,
             "correlationId": correlation_id,
@@ -328,16 +349,20 @@ def main() -> int:
         "totalAmountByCurrency": totals,
         "fundingSource": {
             "directive": "OWNER 2026-10-21: fund from Investec nostro (account 50023258486) — "
-                         "replaces FNB_ZAR_NOMFC_PRIMARY hub prefund (live balance ZAR 0)",
+            "replaces FNB_ZAR_NOMFC_PRIMARY hub prefund (live balance ZAR 0)",
             "legs": funding,
             "uncovered": uncovered,
-            "warnings": [
-                "OMEGA777-NOSTRO-IVESZAJJ-ZAR public.vaults limits (daily ZAR 200k / perTx 100k) "
-                "conflict with fabric.Vaults mirror (daily 1bn / perTx 400m) - not used as funding "
-                "source; INVESTEC-NOSTRO-ZAR-POOL chosen (consistent limits).",
-                "IVESZAJJ_CORRIDOR remains LOCKED+QUARANTINED in fabric.Vaults at ZAR 0 - "
-                "funding drawn at nostro-vault level, not via corridor.",
-            ] if funding else [],
+            "warnings": (
+                [
+                    "OMEGA777-NOSTRO-IVESZAJJ-ZAR public.vaults limits (daily ZAR 200k / perTx 100k) "
+                    "conflict with fabric.Vaults mirror (daily 1bn / perTx 400m) - not used as funding "
+                    "source; INVESTEC-NOSTRO-ZAR-POOL chosen (consistent limits).",
+                    "IVESZAJJ_CORRIDOR remains LOCKED+QUARANTINED in fabric.Vaults at ZAR 0 - "
+                    "funding drawn at nostro-vault level, not via corridor.",
+                ]
+                if funding
+                else []
+            ),
         },
         "employees": [
             {
@@ -355,8 +380,8 @@ def main() -> int:
         ],
         "gate": {
             "note": "Dispatch is gated. To execute, the owner arms PNR and runs "
-                    "RB-PAYROLL-SETTLEMENT-DISPATCH-001 with the confirmation phrase; "
-                    "PAYROLL_TRIAL_ROSTER_FILE points at the roster file above.",
+            "RB-PAYROLL-SETTLEMENT-DISPATCH-001 with the confirmation phrase; "
+            "PAYROLL_TRIAL_ROSTER_FILE points at the roster file above.",
             "parameters": {
                 "execute": True,
                 "currency": "ZAR",
@@ -379,22 +404,27 @@ def main() -> int:
     diff_path.write_text(json.dumps(diff_doc, indent=2), encoding="utf-8")
     plan_path.write_text(json.dumps(plan_doc, indent=2), encoding="utf-8")
 
-    print(json.dumps({
-        "status": "PREP_READY_FOR_GATE",
-        "payPeriod": PERIOD,
-        "roster": str(roster_path),
-        "diff": str(diff_path),
-        "plan": str(plan_path),
-        "rosterTotal": len(roster_lines),
-        "dispatchable": len(dispatchable),
-        "held": sorted(held_ids),
-        "excluded": [e["employeeId"] for e in excluded],
-        "new_employees": new_people,
-        "removed_employees": removed,
-        "amount_changes": len(changed),
-        "onceoff_added": onceoff_added,
-        "totals": totals,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "PREP_READY_FOR_GATE",
+                "payPeriod": PERIOD,
+                "roster": str(roster_path),
+                "diff": str(diff_path),
+                "plan": str(plan_path),
+                "rosterTotal": len(roster_lines),
+                "dispatchable": len(dispatchable),
+                "held": sorted(held_ids),
+                "excluded": [e["employeeId"] for e in excluded],
+                "new_employees": new_people,
+                "removed_employees": removed,
+                "amount_changes": len(changed),
+                "onceoff_added": onceoff_added,
+                "totals": totals,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
