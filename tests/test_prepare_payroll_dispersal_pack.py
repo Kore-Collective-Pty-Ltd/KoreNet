@@ -7,6 +7,7 @@ back to a PostgreSQL driver, and refuse to run without a SQL Server connection.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import sys
 import types
@@ -103,7 +104,25 @@ def test_refuses_to_run_without_a_sql_server_connection(prep, monkeypatch):
     assert "connstr" not in log, "no connection may be attempted"
 
 
-def test_has_no_postgres_driver_dependency():
-    source = _SCRIPT.read_text(encoding="utf-8")
-    assert "psycopg" not in source
-    assert "KORENET_CRM_PG_CONNECTION_STRING" not in source
+def test_imports_only_allowlisted_modules():
+    # An allowlist rather than a deny-list of driver names: any database client
+    # other than the SQL Server layer (_sql_env) fails here, named or not.
+    allowed = {
+        "__future__",
+        "_sql_env",
+        "contextlib",
+        "datetime",
+        "json",
+        "korenet_infrastructure",
+        "os",
+        "pathlib",
+        "sys",
+        "uuid",
+    }
+    imported = set()
+    for node in ast.walk(ast.parse(_SCRIPT.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.Import):
+            imported |= {alias.name.split(".")[0] for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.module:
+            imported.add(node.module.split(".")[0])
+    assert imported <= allowed, f"unexpected imports: {sorted(imported - allowed)}"
