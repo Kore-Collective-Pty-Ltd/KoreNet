@@ -1,8 +1,37 @@
 """Decimals scaling for vault oracle reports (no network access)."""
 
+import importlib.util
+import sys
+import types
+from pathlib import Path
+
 import pytest
 
-import vault_oracle_publish as vop
+_ROOT = Path(__file__).resolve().parents[1]
+
+
+def _load_vault_oracle_publish():
+    # A bare `korenet_auth` import can resolve to a portal copy that lacks
+    # KoreNetAuth; these tests never authenticate, so stub it while loading.
+    stub = types.ModuleType("korenet_auth")
+    stub.KoreNetAuth = object
+    previous = sys.modules.get("korenet_auth")
+    sys.modules["korenet_auth"] = stub
+    try:
+        spec = importlib.util.spec_from_file_location(
+            "vault_oracle_publish_under_test", _ROOT / "vault_oracle_publish.py"
+        )
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+    finally:
+        if previous is None:
+            sys.modules.pop("korenet_auth", None)
+        else:
+            sys.modules["korenet_auth"] = previous
+    return module
+
+
+vop = _load_vault_oracle_publish()
 
 
 def _builder():
