@@ -1105,6 +1105,14 @@
           "Common.Fabric": "[1.0.0, )"
         }
       },
+      "emiratesislamicbank.module": {
+        "type": "Project",
+        "dependencies": {
+          "Common.Fabric": "[1.0.0, )",
+          "Fabric.Data": "[1.0.0, )",
+          "Swashbuckle.AspNetCore": "[10.2.3, )"
+        }
+      },
       "fabric.data": {
         "type": "Project",
         "dependencies": {

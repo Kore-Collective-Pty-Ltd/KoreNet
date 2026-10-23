@@ -112,15 +112,22 @@ stages:
             displayName: Free hosted-agent disk space
           - script: |
               set -euo pipefail
+              # _publish_msteams_tmp is an optional staging tree; nothing creates it
+              # in this pipeline, so fall back to the canonical source locations.
               MANIFEST_DIR="_publish_msteams_tmp/TeamsAgentManifests"
+              [ -d "${MANIFEST_DIR}" ] || MANIFEST_DIR="MSTeamsNotification.Module/TeamsAgentManifests"
               PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+              [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
 
               echo "=== Agent Manifests ==="
               if [ -d "${MANIFEST_DIR}" ]; then
-                COUNT=$(find "${MANIFEST_DIR}" -maxdepth 1 -type d | wc -l)
-                echo "Found $((COUNT - 1)) agent manifest directories"
+                # production_zips/ and _sigil_masters/ are build artifacts, not agents
+                COUNT=$(find "${MANIFEST_DIR}" -maxdepth 1 -mindepth 1 -type d \
+                  ! -name production_zips ! -name "_sigil_masters" | wc -l)
+                echo "Found ${COUNT} agent manifest directories"
                 for DIR in "${MANIFEST_DIR}"/*/; do
                   AGENT="$(basename "${DIR}")"
+                  case "${AGENT}" in production_zips|_sigil_masters) continue;; esac
                   if [ -f "${DIR}/manifest.json" ]; then
                     echo "OK: ${AGENT}/manifest.json exists"
                   else
@@ -182,15 +189,22 @@ stages:
 
                 SERVICES=(korenet-msteams teams-approval-integration)
                 for SVC in "${SERVICES[@]}"; do
-                  # Explicit service-to-Dockerfile mapping. A missing mapping or a
-                  # missing file fails the stage: deploying a tag that was never
-                  # built is worse than not deploying.
+                  # Explicit service-to-Dockerfile AND image-repo mapping. A missing
+                  # mapping or a missing file fails the stage: deploying a tag that
+                  # was never built is worse than not deploying.
+                  # NOTE: teams-approval-integration deploys the dedicated
+                  # KoreNet.Approvals.Host image (korenet/approvals-host) — NOT the
+                  # legacy Teams.Integration.Module image and NOT a repo named
+                  # after the chart. The old mapping built
+                  # teams-approval-integration:${TAG}, an image the chart never pulls.
                   case "${SVC}" in
                     korenet-msteams)
                       DOCKERFILE="MSTeamsNotification.Module/Dockerfile"
+                      IMAGE_REPO="${SVC}"
                       ;;
                     teams-approval-integration)
-                      DOCKERFILE="Teams.Integration.Module/Dockerfile"
+                      DOCKERFILE="src/modules/KoreNet.Approvals/KoreNet.Approvals.Host/Dockerfile"
+                      IMAGE_REPO="korenet/approvals-host"
                       ;;
                     *)
                       echo "ERROR: no Dockerfile mapping for ${SVC}" >&2
@@ -203,16 +217,16 @@ stages:
                     exit 1
                   fi
 
-                  echo "Building ${SVC}:${TAG} from ${DOCKERFILE}"
+                  echo "Building ${IMAGE_REPO}:${TAG} from ${DOCKERFILE} (chart: ${SVC})"
                   az acr build \
                     --registry "$(REGISTRY)" \
-                    --image "${SVC}:${TAG}" \
+                    --image "${IMAGE_REPO}:${TAG}" \
                     --file "${DOCKERFILE}" \
                     .
 
                   DIGEST="$(az acr repository show \
                     --name "$(REGISTRY)" \
-                    --image "${SVC}:${TAG}" \
+                    --image "${IMAGE_REPO}:${TAG}" \
                     --query digest -o tsv)"
                   if [ -z "${DIGEST}" ]; then
                     echo "ERROR: ${SVC}:${TAG} is absent from $(REGISTRY) after build" >&2
@@ -318,24 +332,54 @@ stages:
               scriptLocation: inlineScript
               inlineScript: |
                 set -euo pipefail
+                # _publish_msteams_tmp is an optional staging tree; nothing creates it
+                # in this pipeline, so fall back to the canonical production zips.
                 PACKAGE_DIR="_publish_msteams_tmp/TeamsAppPackages"
+                [ -d "${PACKAGE_DIR}" ] || PACKAGE_DIR="MSTeamsNotification.Module/TeamsAgentManifests/production_zips"
 
                 if [ ! -d "${PACKAGE_DIR}" ]; then
                   echo "No TeamsAppPackages directory found, skipping publish"
                   exit 0
                 fi
 
+                # Real publish: Graph appCatalogs/teamsApps (org catalog).
+                # Requires the service connection's identity to hold
+                # AppCatalogs.ReadWrite.All (application) on Microsoft Graph.
+                TOKEN="$(az account get-access-token --resource https://graph.microsoft.com --query accessToken -o tsv)"
+                if [ -z "${TOKEN}" ]; then
+                  echo "ERROR: could not acquire Graph token from $(AZURE_SERVICE_CONNECTION)" >&2
+                  exit 1
+                fi
+
                 PUBLISHED=0
+                FAILED=0
                 for ZIP in "${PACKAGE_DIR}"/*.zip; do
                   BASENAME="$(basename "${ZIP}")"
-                  echo "Ready to publish: ${BASENAME}"
-                  PUBLISHED=$((PUBLISHED + 1))
+                  HTTP="$(curl -s -o "/tmp/publish-${BASENAME}.json" -w '%{http_code}' \
+                    -X POST "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps?requiresReview=false" \
+                    -H "Authorization: Bearer ${TOKEN}" \
+                    -H "Content-Type: application/zip" \
+                    --data-binary "@${ZIP}")"
+                  if [ "${HTTP}" = "201" ] || [ "${HTTP}" = "200" ]; then
+                    APPID="$(python3 -c "import json,sys;print(json.load(open('/tmp/publish-${BASENAME}.json')).get('id','?'))" 2>/dev/null || echo '?')"
+                    echo "PUBLISHED ${BASENAME} -> appId ${APPID} (${HTTP})"
+                    PUBLISHED=$((PUBLISHED + 1))
+                  elif [ "${HTTP}" = "409" ]; then
+                    echo "ALREADY-PUBLISHED ${BASENAME} (409 conflict)"
+                    PUBLISHED=$((PUBLISHED + 1))
+                  else
+                    echo "FAILED ${BASENAME} -> HTTP ${HTTP}"
+                    head -c 400 "/tmp/publish-${BASENAME}.json" || true
+                    FAILED=$((FAILED + 1))
+                  fi
                 done
 
                 echo ""
-                echo "${PUBLISHED} Teams app package(s) ready for M365 Admin Center upload"
-                echo "Manual step: Upload via https://admin.teams.microsoft.com/policies/manage-apps"
-                echo "Or use Graph API: POST /appCatalogs/teamsApps with ZIP payload"
+                echo "Publish summary: ${PUBLISHED} ok, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "ERROR: ${FAILED} package(s) failed to publish" >&2
+                  exit 1
+                fi
 
   # ---------------------------------------------------------------
   # Stage 5: Health verification
@@ -365,29 +409,36 @@ stages:
               inlineScript: |
                 set -euo pipefail
 
-                HOSTS=(
-                  msteams.korenet.cloud
-                  teams-approval.korenet.cloud
-                )
-
                 PASSED=0
                 FAILED=0
-                for HOST in "${HOSTS[@]}"; do
-                  for ENDPOINT in / /health /healthz; do
-                    CODE="$(curl -s -o /dev/null -w '%{http_code}' \
-                      --connect-timeout 10 --max-time 30 \
-                      "https://${HOST}${ENDPOINT}" || echo "000")"
-                    ACCEPTABLE="200 301 302"
-                    if echo "${ACCEPTABLE}" | grep -qw "${CODE}"; then
-                      echo "OK  ${HOST}${ENDPOINT} -> ${CODE}"
-                      PASSED=$((PASSED + 1))
-                    else
-                      echo "FAIL ${HOST}${ENDPOINT} -> ${CODE}"
-                      echo "##vso[task.logissue type=warning]${HOST}${ENDPOINT} returned ${CODE}"
-                      FAILED=$((FAILED + 1))
-                    fi
-                  done
-                done
+
+                check() { # name url expected_codes [method]
+                  local NAME="$1" URL="$2" EXPECTED="$3" METHOD="${4:-GET}"
+                  CODE="$(curl -s -o /dev/null -w '%{http_code}' \
+                    --connect-timeout 10 --max-time 30 \
+                    -X "${METHOD}" "https://${URL}" || echo "000")"
+                  if echo "${EXPECTED}" | grep -qw "${CODE}"; then
+                    echo "OK  ${NAME} -> ${CODE}"
+                    PASSED=$((PASSED + 1))
+                  else
+                    echo "FAIL ${NAME} -> ${CODE}"
+                    echo "##vso[task.logissue type=warning]${NAME} returned ${CODE}"
+                    FAILED=$((FAILED + 1))
+                  fi
+                }
+
+                # Bot callback ingress only proxies exact /api/messages; a POST
+                # returns 400 (bad request to Bot Framework adapter) when the
+                # handler is live, 502/503/404 when it is not.
+                check "bot-callback"       "msteams.korenet.cloud/api/messages"                          "400" POST
+                # Approval bridge ingress routes to teams-teams-integration;
+                # unauthenticated invoke must fail closed with 401/403.
+                check "approval-bridge"    "teams.korenet.cloud/api/teams/approval-bridge/invoke"       "401 403" POST
+                check "bot-ready"          "msteams.korenet.cloud/health/ready"                         "200"
 
                 echo ""
                 echo "Health check summary: ${PASSED} passed, ${FAILED} failed"
+                if [ "${FAILED}" -gt 0 ]; then
+                  echo "ERROR: health verification failed" >&2
+                  exit 1
+                fi

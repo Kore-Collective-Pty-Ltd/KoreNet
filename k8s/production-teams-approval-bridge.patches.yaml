@@ -33,3 +33,21 @@ spec:
               value: ec240c51-f030-4c33-8691-55d7a9dffb0b
             - name: Teams__ApprovalBridge__Scope
               value: ApprovalDecision.Execute
+            # Backend: api/teams/approval-bridge/invoke on TeamsApprovalBridgeController.
+            # The Entra JWT scheme validates against KORENET_ENTRA_AUDIENCE — the
+            # bridge audience must be added to that allow-list (first entry is the
+            # existing Nostro API audience; do not drop it).
+            - name: KORENET_ENTRA_AUDIENCE
+              value: f6a77858-9d43-4d13-9978-722eefd7558f,ec240c51-f030-4c33-8691-55d7a9dffb0b
+            # Approvals minted by the Apex Elite control plane carry request_id
+            # and resolve here; C# approvals resolve in the SQL approval store.
+            - name: Teams__ApprovalBridge__ApexDecisionEndpoint
+              value: http://apex-elite-console.default.svc.cluster.local:8080/api/apex-elite/teams-cards/respond
+            # Entra group objectId -> required approver group name (env keys can
+            # carry the GUID, not the spaced group name). The delegated token's
+            # `groups` claim carries object ids; RecordDecisionAsync needs the name.
+            # REPLACE_WITH_*: set to the real Entra group object ids before apply.
+            - name: Teams__ApprovalBridge__GroupObjectIds__REPLACE_WITH_TREASURY_GROUP_OBJECT_ID
+              value: Treasury Exec Approvers
+            - name: Teams__ApprovalBridge__GroupObjectIds__REPLACE_WITH_COMPLIANCE_GROUP_OBJECT_ID
+              value: Compliance Exec Approvers

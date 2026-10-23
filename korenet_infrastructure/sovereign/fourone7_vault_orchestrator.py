@@ -685,6 +685,7 @@ class FourOne7VaultOrchestrator:
                     "unified_pack_id": pack_id,
                     "bank_documents_mode": result.bank_documents_mode,
                     "mode": "SOVEREIGN_AUTO",
+                    "synthetic": True,
                 },
             )
         else:
@@ -727,6 +728,7 @@ class FourOne7VaultOrchestrator:
                     "uetr": uetr,
                     "unified_pack_id": pack_id,
                     "mode": "SOVEREIGN_AUTO",
+                    "synthetic": True,
                 },
             )
         else:
@@ -771,6 +773,7 @@ class FourOne7VaultOrchestrator:
                     "unified_pack_id": pack_id,
                     "bilateral_index": bilateral_summary or {},
                     "mode": "SOVEREIGN_AUTO",
+                    "synthetic": True,
                 },
             )
         else:

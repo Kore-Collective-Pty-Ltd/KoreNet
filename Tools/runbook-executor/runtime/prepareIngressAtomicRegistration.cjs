@@ -33,6 +33,9 @@ function prepare(live, compiledSource, profile = 'Ingress') {
     BobMount20261020: { baseline: '99e043ab11162d00e753b115348fecf62609de69e63128fb516946af1a339daf',
       module: 'bobExecutorKeyvaultMountRegistration', factory: 'bobExecutorKeyvaultMountRegistration',
       runbook: 'RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001', id: 'BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID' },
+    BobMount20261022Final: { baseline: '52286fc7942fa09e2a11f9c0b10dd84eb7dac63e28f6db29c132ea9382b4105a',
+      module: 'bobExecutorKeyvaultMountRegistration', factory: 'bobExecutorKeyvaultMountRegistration',
+      runbook: 'RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001', id: 'BOB_EXECUTOR_KEYVAULT_MOUNT_RUNBOOK_ID' },
   };
   const definition = definitions[profile];
   if (!definition) throw new Error('Unknown reviewed registration profile');

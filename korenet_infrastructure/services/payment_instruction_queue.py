@@ -1,6 +1,6 @@
 """Payment Instruction Queue - Round 34 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class InstructionQueueItem:
 class PaymentInstructionQueue:
     """Manages payment instruction queue."""
     def __init__(self) -> None:
-        self._store: Dict[str, InstructionQueueItem] = {}
+        self._store = ScaffoldSharedDict("payment-instruction-queue", InstructionQueueItem)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, instruction_id: str = "", rail: str = "", priority: int = 0, status: str = "", retry_count: int = 0, tenant_id: str = "") -> InstructionQueueItem:
         item = InstructionQueueItem(instruction_id=instruction_id, rail=rail, priority=priority, status=status, retry_count=retry_count, tenant_id=tenant_id)

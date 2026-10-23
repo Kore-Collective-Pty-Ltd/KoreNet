@@ -1,6 +1,6 @@
 """Payment Chain Tracker - Round 20 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class PaymentChain:
 class PaymentChainTracker:
     """Manages payment chain tracker."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentChain] = {}
+        self._store = ScaffoldSharedDict("payment-chain-tracker", PaymentChain)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, root_kore_id: str = "", linked_kore_ids: Optional[List] = None, chain_type: str = "", total_amount_zar: float = 0.0, tenant_id: str = "") -> PaymentChain:
         item = PaymentChain(root_kore_id=root_kore_id, linked_kore_ids=linked_kore_ids or [], chain_type=chain_type, total_amount_zar=total_amount_zar, tenant_id=tenant_id)

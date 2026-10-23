@@ -199,7 +199,7 @@ env:
         key: ENCRYPTION_KEY
 livenessProbe:
   httpGet:
-    path: /healthz
+    path: /health
     port: 8080
   initialDelaySeconds: 10
   periodSeconds: 20
@@ -208,7 +208,7 @@ livenessProbe:
 
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health
     port: 8080
   initialDelaySeconds: 5
   periodSeconds: 10
@@ -216,7 +216,7 @@ readinessProbe:
   failureThreshold: 3
 startupProbe:
   httpGet:
-    path: /healthz
+    path: /health
     port: 8080
   periodSeconds: 5
   timeoutSeconds: 5

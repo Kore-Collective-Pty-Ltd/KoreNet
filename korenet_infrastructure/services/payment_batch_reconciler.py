@@ -1,6 +1,6 @@
 """Payment Batch Reconciler - Round 22 Feature 1"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class BatchReconciliation:
 class PaymentBatchReconciler:
     """Manages payment batch reconciler."""
     def __init__(self) -> None:
-        self._store: Dict[str, BatchReconciliation] = {}
+        self._store = ScaffoldSharedDict("payment-batch-reconciler", BatchReconciliation)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, batch_id: str = "", total_expected: int = 0, total_matched: int = 0, total_unmatched: int = 0, discrepancy_zar: float = 0.0, status: str = "", tenant_id: str = "") -> BatchReconciliation:
         item = BatchReconciliation(batch_id=batch_id, total_expected=total_expected, total_matched=total_matched, total_unmatched=total_unmatched, discrepancy_zar=discrepancy_zar, status=status, tenant_id=tenant_id)

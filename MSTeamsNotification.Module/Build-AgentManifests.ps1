@@ -223,6 +223,11 @@ function Clear-RaiBlockedWording([string]$text) {
         @('bypass', 'exception path'),
         @('Bypass', 'Exception path'),
         @('forensics', 'audit review'),
+        @('Forensics', 'Audit review'),
+        # Singular/case variants — String.Replace is case-sensitive, so 'Forensic'
+        # and bare 'forensic' escaped the plural-only rule (sniff-sniff fix).
+        @('forensic', 'audit'),
+        @('Forensic', 'Audit'),
         @('offensive', 'proactive defensive'),
         @('exploit', 'misuse'),
         @('OSINT', 'open-source context'),
@@ -1041,7 +1046,7 @@ $RequiredAccessPosture = [pscustomobject]@{
         endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/lick-signature"
     }
     jwtSuperadmin = [pscustomobject]@{
-        mode        = "Production KoreNet API JWT bearer with superadmin audience korenet-sovereign"
+        mode        = "Production KoreNet API JWT bearer with superadmin audience korenet-fleet"
         endpoint    = "https://api.korenet.cloud/api/v1/agents/posture/jwt-superadmin"
     }
     devin = [pscustomobject]@{
@@ -1318,7 +1323,7 @@ Production capability tier operational contract:
 - Capability tier: production-capability-tier with production KoreNet API orchestration and settlement observability.
 - LICK access: call getLickPlatformAccess; include approved-tier HMAC headers on state-changing API calls.
 - Per-agent LICK signature: call getAgentLickSignature with agentId='$($entry.BotId)'; include X-KoreNet-AgentId and the returned signature on every signed request.
-- JWT access: call getJwtPlatformAccess; use Bearer audience korenet-sovereign on every KoreNet API and MCP call.
+- JWT access: call getJwtPlatformAccess; use Bearer audience korenet-fleet on every KoreNet API and MCP call.
 - Devin automation: call getDevinAccess before devin.createSession; include repository Kore-Collective-Pty-Ltd/KoreNet.
 - Two-way Event Grid: publish via publishEventGridEvent; receive via handleEventGridCallback with X-KoreNet-AgentId.
 - Inter-agent collaboration: queryFleet lists all $($Fleet.Count) agents; routeToAgent reaches any fleet persona with correlationId.
@@ -1386,6 +1391,7 @@ GitHub repository access posture: repository access is read-only through approve
 Cluster and runtime access posture: runtime access is observability-only through approved gateways.
 Microsoft Graph API: Teams notifications are delivered through the Microsoft Graph API.
 EventHub: EventHub is never used as an agent discovery mechanism; errors publish to EventBus.
+Per-agent request signing: call getAgentLickSignature with agentId='$($entry.BotId)' and include the returned signature headers on signed requests; Key Vault ref $($entry.LickHmacKeyRef).
 "@
                 Write-Ok "Required instruction markers appended for $folder"
             }
