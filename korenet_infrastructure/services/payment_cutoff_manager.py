@@ -1,6 +1,6 @@
 """Payment Cutoff Manager - Round 32 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class CutoffSchedule:
 class PaymentCutoffManager:
     """Manages payment cutoff manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, CutoffSchedule] = {}
+        self._store = ScaffoldSharedDict("payment-cutoff-manager", CutoffSchedule)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, rail: str = "", cutoff_time: str = "", timezone_str: str = "", active: bool = True, next_cutoff: str = "", tenant_id: str = "") -> CutoffSchedule:
         item = CutoffSchedule(rail=rail, cutoff_time=cutoff_time, timezone_str=timezone_str, active=active, next_cutoff=next_cutoff, tenant_id=tenant_id)

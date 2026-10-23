@@ -1,0 +1,73 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "15ec0dfe-72da-4aba-b54b-df9855535034",
+  "causationId": "b11a6064-e32d-4c75-ac9b-f4d14251da7e",
+  "eventType": "engineering.eib.source_remediation.validated",
+  "source": "hardkore-team-vscode",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "SOURCE_REMEDIATED_LIVE_DEPLOYMENT_REQUIRES_EXTERNAL_INPUTS",
+  "tests": {
+    "dotnetFocusedPassed": 61,
+    "dotnetReport": "eib-events-2797bdf413c74d6ba048ec18242fa6cd/eib.trx",
+    "proposalTestsPassed": 7,
+    "executorTypecheckPassed": true,
+    "editorDiagnosticsClean": true,
+    "realBankRequests": 0
+  },
+  "candidate": {
+    "localTag": "eib-repair:remediated-20261022-final",
+    "localImageId": "sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b",
+    "user": "1654",
+    "localBuildPassed": true,
+    "sealedContext": "eib-final-15ec0dfe72da4abab54bdf9855535034",
+    "sourceBinding": "isolated-workspace-dependency-closure-not-reviewed-main",
+    "registryPublished": false,
+    "registryDigest": null
+  },
+  "finalImageAuthentication": {
+    "observedAtUtc": "2026-10-22T05:04:15.206Z",
+    "scope": "local-exact-candidate-with-ephemeral-test-signing-material",
+    "anonymousHttp": 401,
+    "readOnlyRoleHttp": 403,
+    "operatorInvalidRequestHttp": 400,
+    "operatorValidationError": "EIB_VALIDATION_FAILED",
+    "missingConfigurationReadinessHttp": 503,
+    "bankRequestsSent": 0,
+    "realCredentialsUsed": false
+  },
+  "newSourceRepairs": [
+    "Successful HTTP cannot promote explicit provider failure or non-object/generic/ambiguous-reference data into bank evidence.",
+    "Provider error content is redacted from log messages and API results.",
+    "Unsupported or incomplete signed webhook events are rejected before replay claims or processing.",
+    "A constrained dedicated-workload proposal builder requires immutable image and exact credential references, rejecting inline values and arbitrary fields."
+  ],
+  "deploymentProposal": {
+    "source": "Tools/runbook-executor/src/eibDeploymentProposal.ts",
+    "proposedRunbookId": "RB-EIB-INTEGRATION-ROLLOUT-001",
+    "status": "PROPOSAL_ONLY_NOT_REGISTERED",
+    "registered": false,
+    "executable": false,
+    "namespace": "default",
+    "deployment": "emirates-islamic-integration",
+    "serviceType": "ClusterIP",
+    "preservesExistingSharedApiWorkloads": true,
+    "grantsRbac": false,
+    "createsCredentials": false,
+    "createsIngress": false
+  },
+  "remainingExternalRequirements": [
+    "Approved bank-issued endpoint/credential references and a live identity permitted to use them; no secret values should be provided in chat.",
+    "Bank API/callback contract approval for the expected bank reference, timestamp, freshness and reconciliation rules.",
+    "Actual ACR publication and immutable repository digest with reviewed source provenance.",
+    "Owner-reviewed registration and deployment scope, exact runbook confirmation, fresh bound approval, PNR preflight and rollback validation."
+  ],
+  "executorRegistrationModified": false,
+  "newRbacGranted": false,
+  "secretValuesRead": false,
+  "productionModified": false,
+  "bankAuthenticationVerified": false,
+  "financialExecutionAttempted": false,
+  "approvalEnvelopeMinted": false,
+  "runbookExecuted": false,
+  "priorEvidence": "Receipts/health/20261022-eib-candidate-deployment-blocked-b11a6064.json"
+}

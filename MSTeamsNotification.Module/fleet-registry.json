@@ -1,7 +1,7 @@
 {
   "generatedAt": null,
   "version": "80.0.0",
-  "agentCount": 53,
+  "agentCount": 56,
   "agents": [
     {
       "folder": "admiral-togo",
@@ -585,6 +585,52 @@
       ],
       "gtCode": "GT-L0-MORRISON-20260607-D4E5F6A7",
       "lickHmacKeyRef": "agents/morrison/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-certification-authority",
+      "botId": "96817616-dfc5-444c-b12b-40c4e2ccbd42",
+      "shortName": "OMEGAFINAL Certification Authority",
+      "accentColor": "#4A148C",
+      "errorTopics": [
+        "korenet-compliance-errors",
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "agent.certification.issued",
+        "agent.certification.revoked"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-CERTIFICATION-AUTHORITY-20261022-96817616",
+      "lickHmacKeyRef": "agents/omegafinal-certification-authority/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-librarian",
+      "botId": "c3dbfbe7-dc2f-45b0-bdf7-9308adf4f063",
+      "shortName": "OMEGAFINAL Librarian",
+      "accentColor": "#37474F",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "library.integrity.finding",
+        "library.catalog.updated"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-LIBRARIAN-20261022-C3DBFBE7",
+      "lickHmacKeyRef": "agents/omegafinal-librarian/lick-hmac-key"
+    },
+    {
+      "folder": "omegafinal-training-director",
+      "botId": "3f2137cf-8ea1-4bb6-a18f-834e54ab2c99",
+      "shortName": "OMEGAFINAL Training Director",
+      "accentColor": "#00695C",
+      "errorTopics": [
+        "korenet-infrastructure-errors"
+      ],
+      "domainTopics": [
+        "training.assessment.recorded",
+        "training.recertification.due"
+      ],
+      "gtCode": "GT-L0-OMEGAFINAL-TRAINING-DIRECTOR-20261022-3F2137CF",
+      "lickHmacKeyRef": "agents/omegafinal-training-director/lick-hmac-key"
     },
     {
       "folder": "orchestrator",

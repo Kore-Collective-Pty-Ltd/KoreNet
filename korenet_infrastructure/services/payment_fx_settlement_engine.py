@@ -1,6 +1,6 @@
 """Payment FX Settlement Engine - Round 25 Feature 7"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class FXSettlement:
 class PaymentFXSettlementEngine:
     """Manages payment fx settlement engine."""
     def __init__(self) -> None:
-        self._store: Dict[str, FXSettlement] = {}
+        self._store = ScaffoldSharedDict("payment-fx-settlement-engine", FXSettlement)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", source_currency: str = "", target_currency: str = "", source_amount: float = 0.0, target_amount: float = 0.0, exchange_rate: float = 0.0, status: str = "", tenant_id: str = "") -> FXSettlement:
         item = FXSettlement(kore_id=kore_id, source_currency=source_currency, target_currency=target_currency, source_amount=source_amount, target_amount=target_amount, exchange_rate=exchange_rate, status=status, tenant_id=tenant_id)

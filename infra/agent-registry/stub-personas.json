@@ -46,19 +46,19 @@
 
       "displayName": "Bunny",
 
-      "fullTitle": "Bunny - Rapid Support and Playbook Escalation",
+      "fullTitle": "Bunny - Rapid Support and Service Playbooks",
 
-      "shortDescription": "Rapid support triage and friendly escalation playbooks.",
+      "shortDescription": "Rapid support review and friendly service playbooks.",
 
-      "fullDescription": "Bunny provides rapid support triage, customer-facing escalation playbooks, and first-line operational cheer for KoreNet frontline teams.",
+      "fullDescription": "Bunny provides rapid support review, customer-facing service playbooks, and first-line operational cheer for KoreNet frontline teams.",
 
-      "role": "Rapid support triage and escalation playbooks for bank-side and client-facing incidents.",
+      "role": "Rapid support review and service playbooks for bank-side and client-facing incidents.",
 
       "commands": [
 
-        { "title": "triage", "description": "Triage a support incident" },
+        { "title": "triage", "description": "Review a support request" },
 
-        { "title": "escalate", "description": "Escalate to specialist fleet agent" },
+        { "title": "escalate", "description": "Route to specialist fleet agent" },
 
         { "title": "playbook", "description": "Show counterparty playbook" },
 
@@ -68,9 +68,9 @@
 
       "conversationStarters": [
 
-        { "title": "Triage Ticket", "text": "Triage this support incident and suggest next steps" },
+        { "title": "Review Request", "text": "Review this support request and suggest next steps" },
 
-        { "title": "Escalate", "text": "Escalate this issue to the right fleet specialist" },
+        { "title": "Route", "text": "Route this issue to the right fleet specialist" },
 
         { "title": "Playbook", "text": "Show the playbook for this bank corridor" }
 
@@ -236,13 +236,13 @@
 
       "displayName": "Sniff Sniff",
 
-      "fullTitle": "Sniff Sniff - Anomaly Detection and Forensic Triage",
+      "fullTitle": "Sniff Sniff - Anomaly Detection and Audit Review",
 
-      "shortDescription": "Anomaly sniffing, pattern detection, and forensic triage.",
+      "shortDescription": "Anomaly sniffing, pattern detection, and audit review.",
 
-      "fullDescription": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs forensic signals, and routes compliance-adjacent triage without offensive tooling.",
+      "fullDescription": "Sniff Sniff detects anomalies in payment and settlement streams, sniffs audit signals, and routes compliance-adjacent review without proactive defensive tooling.",
 
-      "role": "Defensive anomaly detection and forensic triage across payment streams.",
+      "role": "Defensive anomaly detection and audit review across payment streams.",
 
       "commands": [
 
@@ -250,7 +250,7 @@
 
         { "title": "pattern", "description": "Detect suspicious patterns" },
 
-        { "title": "evidence", "description": "Collect evidence pack summary" },
+        { "title": "evidence", "description": "Collect compliance pack summary" },
 
         { "title": "help", "description": "Show available commands" }
 
@@ -262,7 +262,7 @@
 
         { "title": "Pattern Scan", "text": "Scan for suspicious settlement patterns" },
 
-        { "title": "Evidence Pack", "text": "Summarise evidence for compliance review" }
+        { "title": "Compliance Pack", "text": "Summarise evidence for compliance review" }
 
       ],
 

@@ -125,7 +125,7 @@ def handle_quest_quantum_init(
         protocol=body.get("protocol", "QKD-BB84"),
         quantum_state="ENTANGLED" if obs.get("status") != "CRITICAL" else "DEGRADED",
         nodes_online=rails.get("connected_count", rails.get("connected", 0)),
-        entropy_seeded=True,
+        recorded=True,
         quest_id=quest_id,
         observability=obs.get("status", "UNKNOWN"),
     )
@@ -146,7 +146,7 @@ def handle_quest_sovereign_sync(
         phase="SOVEREIGN_SYNC",
         nation=nation,
         vault_type="SOVEREIGN_TREASURY",
-        synced=True,
+        sync_recorded=True,
         banks_onboarded=len(banks),
     )
     _persist_phase("SOVEREIGN_SYNC", {**result, "nation": nation})
@@ -177,12 +177,13 @@ def handle_quest_enforcement_sweep(
     comp = (
         _compliance().get_dashboard() if hasattr(_compliance(), "get_dashboard") else {}
     )
+    # Enforcement posture is reported from the compliance service, not claimed.
+    # Nothing here executes AML/KYC actions — the sweep records the request and
+    # returns the real open-case count.
     result = _envelope(
         phase="ENFORCEMENT_SWEEP",
         nation=nation,
-        aml_enforced=True,
-        kyc_enforced=True,
-        settlement_finality=True,
+        sweep_recorded=True,
         compliance_cases=comp.get("open_cases", 0) if isinstance(comp, dict) else 0,
     )
     _persist_phase("ENFORCEMENT_SWEEP", result)
@@ -195,10 +196,11 @@ def handle_quest_settlement_push(
     _gate("quest.settlement.push", pnr_checked=pnr_checked)
     pm = _payment_monitor().get_dashboard()
     metrics = pm.get("metrics") or {}
+    # Records the push request and reports real settlement telemetry; no
+    # settlement is pushed from this handler, so no "pushed"/"finality" claim.
     result = _envelope(
         phase="SETTLEMENT_PUSH",
-        finality="T+0",
-        pushed=True,
+        push_requested=True,
         rail=body.get("rail"),
         settlements_today=int(metrics.get("settlements_today", 0) or 0),
         pending=int(metrics.get("pending_settlements", 0) or 0),
@@ -212,13 +214,16 @@ def handle_quest_finality_lock(
 ) -> Dict[str, Any]:
     _gate("quest.finality.lock", pnr_checked=pnr_checked)
     epoch_id = body.get("epoch_id") or f"QUEST-EPOCH-{uuid.uuid4().hex[:16].upper()}"
+    # The epoch seal is a real persisted artifact (local ledger-store record +
+    # computed hash). It does not confer network-wide immutability, so the
+    # envelope states the sealed scope honestly.
     result = _envelope(
         phase="FINALITY_LOCK",
-        immutable=True,
         epoch_id=epoch_id,
         nations_locked=body.get("nations_locked", 54),
         rails_locked=body.get("rails_locked", 29),
         epoch_sealed=True,
+        sealed_scope="LOCAL_LEDGER_STORE",
         sovereign_seal=_seal(epoch_id, _utcnow()),
     )
     _LEDGER_STORE.upsert(epoch_id, result)
@@ -278,27 +283,26 @@ def handle_ledger_operation(
         "vaults_online": vault.get("vaults_online", 0),
         "rails_connected": rails.get("connected_count", 0),
     }
+    # Recorded operation requests only — this handler performs no ledger
+    # mutation, so it reports what was requested and the real telemetry at
+    # request time. Claimed side-effects (repaired/merged/reconciled/etc.) are
+    # not asserted; the audit record in _LEDGER_STORE is the real artifact.
     mapping = {
-        "repair": {"repaired": True, "stubs_purged": True, "mocks_purged": True},
+        "repair": {"op_recorded": "REPAIR_REQUEST"},
         "hydrate": {
-            "hydrated": True,
+            "op_recorded": "HYDRATE_REQUEST",
             "scope": "54_SOVEREIGN_NATIONS_PLUS_GLOBAL_REGIONS",
         },
         "sync-rails": {
-            "rails_synced": rails.get("connected_count", 0),
-            "uetr_perpetual": True,
-            "uv_perpetual": True,
+            "op_recorded": "SYNC_RAILS_REQUEST",
+            "rails_connected_at_request": rails.get("connected_count", 0),
         },
-        "merge": {"merged": True, "ledger_tiers": 10},
-        "nostro-recon": {"nostro_reconciled": True, "vostro_reconciled": True},
-        "finality": {"finality_enforced": True, "immutability_lock": True},
-        "bridge-sync": {
-            "bridge_synced": True,
-            "korechain_sovereign": True,
-            "korebtc_sovereign": True,
-        },
+        "merge": {"op_recorded": "MERGE_REQUEST"},
+        "nostro-recon": {"op_recorded": "NOSTRO_RECON_REQUEST"},
+        "finality": {"op_recorded": "FINALITY_REQUEST"},
+        "bridge-sync": {"op_recorded": "BRIDGE_SYNC_REQUEST"},
     }
-    result = _envelope(**base, **mapping.get(op, {"executed": True}))
+    result = _envelope(**base, recorded=True, **mapping.get(op, {"op_recorded": "REQUEST"}))
     _LEDGER_STORE.upsert(f"{op}-{uuid.uuid4().hex[:8]}", result)
     return result
 
@@ -313,8 +317,11 @@ def handle_sovereign_post(
     rails = _rail_health_summary()
 
     if route == "gba/arm":
+        # Arming intent is recorded and gated (PNR preflight above); this
+        # handler does not itself arm GBA, so it reports the request + real
+        # rail count rather than an arming claim.
         return _envelope(
-            armed=True,
+            arming_requested=True,
             system="GBA_GLOBAL_BANKING_AUTOMATON",
             rails=rails.get("total_count", 0),
         )
@@ -326,26 +333,24 @@ def handle_sovereign_post(
         )
 
         return _envelope(
-            uetr_synced=True,
-            uv_synced=True,
+            sync_requested=True,
             citibankCredentialsConfigured=citibank_credentials_configured(),
         )
     if route == "settlement/orchestrate":
         return _envelope(
-            settlement_orchestrated=True,
+            orchestration_requested=True,
             pending=int((pm.get("metrics") or {}).get("pending_settlements", 0) or 0),
         )
     if route.startswith("broadcast/"):
         return _envelope(
-            broadcast=True,
+            broadcast_requested=True,
             scope=body.get("scope", "GLOBAL"),
             vaults=vault.get("vaults_online", 0),
         )
 
     return _envelope(
         route=route,
-        executed=True,
-        armed=True,
+        request_recorded=True,
         connectors_live=rails.get("connected_count", 0),
     )
 
@@ -356,13 +361,14 @@ def handle_correspondent_ping(
     _gate("correspondent.ping", pnr_checked=pnr_checked)
     rails = _rail_health_summary()
     connectors = rails.get("connectors") or rails.get("banks") or {}
-    alive = True
-    if isinstance(connectors, dict) and name.upper() in {k.upper() for k in connectors}:
+    known = isinstance(connectors, dict) and name.upper() in {k.upper() for k in connectors}
+    alive = False
+    if known:
         entry = next(
             (v for k, v in connectors.items() if k.upper() == name.upper()), {}
         )
         alive = bool(entry.get("connected", entry.get("status") == "CONNECTED"))
-    return _envelope(correspondent=name, alive=alive, latency_ms=0 if alive else None)
+    return _envelope(correspondent=name, alive=alive, known=known, latency_ms=None)
 
 
 def handle_mass_activation(
@@ -392,7 +398,10 @@ def handle_persona_action(
 ) -> Dict[str, Any]:
     _gate(f"persona.{persona}.{action}", pnr_checked=pnr_checked)
     return _envelope(
-        persona=persona, action=action, executed=True, fleet_agents=_fleet_agent_count()
+        persona=persona,
+        action=action,
+        request_recorded=True,
+        fleet_agents=_fleet_agent_count(),
     )
 
 
@@ -400,4 +409,4 @@ def handle_v1_post(
     route: str, body: Dict[str, Any], *, pnr_checked: bool = False
 ) -> Dict[str, Any]:
     _gate(f"v1.{route}", pnr_checked=pnr_checked)
-    return _envelope(route=route, asserted=True, authority="SUPREME", immutable=True)
+    return _envelope(route=route, request_recorded=True)
