@@ -29,7 +29,12 @@ def _onchain(**overrides):
     return base
 
 
-VAULT = {"vault_id": "kcsa", "vault_type": "KCSA_MASTER", "currency": "USD", "balance": 0}
+VAULT = {
+    "vault_id": "kcsa",
+    "vault_type": "KCSA_MASTER",
+    "currency": "USD",
+    "balance": 0,
+}
 
 
 def test_scale_to_usd6_exact():
