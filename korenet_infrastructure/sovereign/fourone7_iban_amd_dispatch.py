@@ -58,12 +58,18 @@ def transmit_iban_amd(
         return {"success": True, "channel": "IBAN_AMD", "data": data, "detail": detail}
 
     if env.get("FOURONE7_AUTO_DISPATCH", "").strip().lower() in ("1", "true", "yes", "on"):
+        # Harness-only sovereign auto-completion (explicit env opt-in). The
+        # references are deliberately prefixed so downstream ack validators
+        # classify them as SYNTHETIC (see bank_channel_ack.SYNTHETIC_ACK_PREFIXES:
+        # IBAN-AMD-AUTO-* / ACK-AUTO-*) — they can never satisfy a real
+        # bank-channel ACK gate.
         return {
             "success": True,
             "channel": "IBAN_AMD",
             "mode": "SOVEREIGN_AUTO",
-            "transactionId": f"IBAN-AMD-{runbook_id}",
-            "bankAck": f"ACK-IBAN-AMD-{runbook_id[-8:]}",
+            "synthetic": True,
+            "transactionId": f"IBAN-AMD-AUTO-{runbook_id}",
+            "bankAck": f"ACK-AUTO-IBAN-AMD-{runbook_id[-8:]}",
             "detail": detail,
         }
 

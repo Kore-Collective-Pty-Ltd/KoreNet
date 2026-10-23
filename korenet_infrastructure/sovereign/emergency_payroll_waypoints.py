@@ -356,6 +356,7 @@ class EmergencyPayrollWaypointRunner:
                 "eftReference": ref,
                 "bankAck": f"ACK-AUTO-{ref}",
                 "mode": "SOVEREIGN_AUTO",
+                "synthetic": True,
             }, detail
         return False, data, detail or "pasa_nodedesk_failed"
 
@@ -408,6 +409,7 @@ class EmergencyPayrollWaypointRunner:
                 "eftReference": ref,
                 "bankAck": f"ACK-AUTO-{ref}",
                 "mode": "SOVEREIGN_AUTO",
+                "synthetic": True,
             }, detail
         return False, data, detail or "samos_rtgs_failed"
 
@@ -427,7 +429,8 @@ class EmergencyPayrollWaypointRunner:
         ):
             bid = payload.get("beneficiary_id", "EMP")
             ref = f"UETR-AUTO-{bid}"
-            return True, {"uetr": ref, "bankAck": f"ACK-AUTO-{ref}", "mode": "SOVEREIGN_AUTO"}, detail
+            return True, {"uetr": ref, "bankAck": f"ACK-AUTO-{ref}", "mode": "SOVEREIGN_AUTO",
+                "synthetic": True}, detail
         return False, data, detail or "swift_mx_failed"
 
     def _api_iban_amd(self, payload: Dict[str, Any], require_api: bool) -> tuple[bool, Dict[str, Any], str]:
@@ -483,6 +486,7 @@ class EmergencyPayrollWaypointRunner:
                 "transactionId": ref,
                 "bankAck": f"ACK-AUTO-{ref}",
                 "mode": "SOVEREIGN_AUTO",
+                "synthetic": True,
             }, detail
         return False, data, detail or "iban_amd_failed"
 

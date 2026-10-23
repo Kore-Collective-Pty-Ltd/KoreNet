@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1.0",
+  "correlationId": "8d908ca7-94f5-4cf2-a5e1-8b4dc7779a35",
+  "causationId": "4108d64a-a164-4a63-bf5d-c17240329717",
+  "eventType": "engineering.eib.rollout.source_registration.verified",
+  "source": "hardkore-team-vscode",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "verificationDateUtc": "2026-10-22",
+  "verdict": "APPROVED_SOURCE_REGISTRATION_COMPLETE_LIVE_ACTIVATION_NOT_PERFORMED",
+  "ownerApproval": {
+    "source": "owner-chat-reply",
+    "replySummary": "Owner approved the requested source-registration work and asked what the bank-binding request meant.",
+    "scope": "Implement and register RB-EIB-INTEGRATION-ROLLOUT-001 for isolated default/emirates-islamic-integration, preserving both shared API workloads.",
+    "coversLiveDeployment": false,
+    "coversRbacOrCredentialProvisioning": false,
+    "liveExecutionConfirmationReceived": false
+  },
+  "sourceRegistration": {
+    "runbookId": "RB-EIB-INTEGRATION-ROLLOUT-001",
+    "handler": "Tools/runbook-executor/src/eibIntegrationRolloutRunbook.ts",
+    "dispatch": "dispatchEibIntegrationRolloutRunbookAsync",
+    "spec": "config/runbooks/RB-EIB-INTEGRATION-ROLLOUT-001.yaml",
+    "nativeCatalogAndListingWired": true,
+    "disabledByDefault": true,
+    "activationSetting": "RUNBOOK_DISABLE_EIB_INTEGRATION_ROLLOUT",
+    "defaultActivationSettingValue": true,
+    "pythonRegistryEntryRequired": false,
+    "dockerSpecCopyAdded": true,
+    "bothExistingStagersCoverPayload": true,
+    "compiledModulesPresent": [
+      "dist/eibIntegrationRolloutRunbook.js",
+      "dist/eibDeploymentProposal.js",
+      "dist/eibDeploymentPreflight.js"
+    ],
+    "liveCatalogVerified": false,
+    "executorImagePublishedOrDeployed": false
+  },
+  "scope": {
+    "namespace": "default",
+    "deployment": "emirates-islamic-integration",
+    "service": "emirates-islamic-integration",
+    "firstInstallOnly": true,
+    "preexistingResourcesRefused": true,
+    "sharedApiWorkloadsPreserved": true,
+    "createsCredentialsIdentitiesOrGrants": false
+  },
+  "safety": {
+    "existingOuterApprovalNonceConfirmationFreezeAndPnrGatesPreserved": true,
+    "commitGateRechecksApprovalExpiryAndAuthority": true,
+    "commitGateRechecksFreezeAndPnr": true,
+    "approvalNonceConsumedAgainAtCommit": false,
+    "requestCorrelationBound": true,
+    "schemaErrorsRedacted": true,
+    "serverDryRunBeforeCreate": true,
+    "cleanupRequiresUidAndResourceVersion": true,
+    "unknownOrPartialOutcomesPersistAsUnknownWithEvidence": true,
+    "automaticRetryOfUnknownOutcome": false,
+    "bankAuthenticationCanary": false,
+    "paymentCanary": false
+  },
+  "validation": {
+    "focusedEibTestsPassed": 114,
+    "combinedEibAndSharedGateTestsPassed": 169,
+    "suitesPassed": 8,
+    "executorTypecheckPassed": true,
+    "executorBuildPassed": true,
+    "specYamlAndHandoffLinksValidated": true,
+    "editorDiagnosticsClean": true,
+    "whitespaceCheckPassed": true,
+    "loopbackKubectlDeleteOptions": {
+      "passed": true,
+      "uidPreconditionPreserved": true,
+      "resourceVersionPreconditionPreserved": true,
+      "clusterContacted": false
+    }
+  },
+  "bankServiceCandidate": "korenetsacr.azurecr.io/emirates-islamic-bank-module@sha256:4108d64aa1647a63bf5dc172403297179be471faab9bd7454ad9325a42b6529b",
+  "remainingRequirements": [
+    "Identify the bank integration/configuration owner or reviewed source of bank endpoint and credential references; no secret values in chat.",
+    "Verify runtime identity, CSI mappings, bank contract, Redis and Service Bus access.",
+    "Separately approve executor publication/rollout and activation of the disabled registration.",
+    "Before bank-service installation, supply the exact confirmation phrase, fresh parameter-bound approval and passing PNR preflight with reviewed permissions and cleanup policy."
+  ],
+  "liveWorkloadModified": false,
+  "newRbacGranted": false,
+  "secretValuesRead": false,
+  "bankAuthenticationVerified": false,
+  "financialExecutionAttempted": false,
+  "approvalEnvelopeMinted": false,
+  "runbookExecuted": false
+}

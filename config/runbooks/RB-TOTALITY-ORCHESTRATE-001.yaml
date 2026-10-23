@@ -1,0 +1,80 @@
+# Totality Orchestrator — sovereign totality state assertion runbook.
+# Wires korenet_infrastructure/services/totality_orchestrator.py (previously a
+# dead-end standalone CLI with import-time env-gates) as a governed,
+# runbook-invoked step. The module was remediated so its env-gates are lazy
+# (resolved at first use, not at import) and it is now exported from
+# korenet_infrastructure.services — import-safe, fail-closed at execution.
+#
+# What the step does: POSTs five totality phases (INIT, ASSERT, BIND, SEAL,
+# OMNIFINAL) to the KoreNet API orchestrator/totality/* endpoints with LICK
+# HMAC-SHA256 signed headers and a GODMODE JWT. It asserts orchestration
+# authority only — it carries no payment, settlement, ledger, or vault payload.
+runbookId: RB-TOTALITY-ORCHESTRATE-001
+version: "1.0.0"
+status: ACTIVE
+title: Totality Orchestration (INIT / ASSERT / BIND / SEAL / OMNIFINAL)
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TOTALITY-ORCHESTRATE-001"
+pnrPreflightRequired: true
+killSwitchMustBeArmed: false
+financialAuthority: false
+armingAuthority: none
+contract:
+  movesMoney: false
+  submitsBankInstructions: false
+  mutatesBalances: false
+  idempotent: false   # each run mints a fresh TOT-<hex> execution_id
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dryRunByDefault: false  # the module has no dry-run mode; gate is the phrase + PNR
+  failClosed: true        # missing env => RuntimeError before any API call
+scope:
+  modulePath: korenet_infrastructure/services/totality_orchestrator.py
+  endpoints:
+    - orchestrator/totality/init
+    - orchestrator/totality/assert
+    - orchestrator/totality/bind
+    - orchestrator/totality/seal
+    - orchestrator/totality/omnifinal
+  apiBaseEnv: KORENET_API_URL   # default https://api.korenet.cloud/api/v1
+environment:
+  required:
+    - name: LICK_HMAC_KEY       # or KORE_LICK_HMAC_KEY / UNIVERSAL_LICK_HMAC_KEY
+      source: Azure Key Vault (koreconfigsa / CSI) — never inline
+    - name: GODMODE_JWT_SECRET
+      source: Azure Key Vault — never inline
+  optional:
+    - name: KORENET_API_URL
+      default: https://api.korenet.cloud/api/v1
+    - name: KORENET_SSL_CERT_PATH
+      default: /etc/ssl/certs/wildcardcloudcert.pem
+      note: wildcard *.korenet.cloud cert; falls back to system CA bundle
+  inlineSecrets: forbidden
+execution:
+  apply:
+    - python -m korenet_infrastructure.services.totality_orchestrator
+      # equivalent: python korenet_infrastructure/services/totality_orchestrator.py
+      # exit 0 = COMPLETED (all five phases SUCCESS), exit 1 = any phase FAILED
+invariants:
+  - no payment, settlement, ledger, vault, or bank-instruction mutation
+  - secrets resolved from env / Key Vault at execution time only; module import
+    is side-effect free (lazy env-gates)
+  - every request carries LICK HMAC-SHA256 headers (x-lick-ts / -sig / -variant
+    lick-totality / -nonce) — no unsigned calls
+  - exit code is the verdict: non-zero aborts the runbook chain
+acceptance:
+  - stdout JSON reports status COMPLETED with all five phases SUCCESS
+  - a TOT-<hex> execution_id is emitted and correlatable in API logs
+  - RuntimeError [LICK_KEY_MISSING] / [GODMODE_JWT_SECRET_MISSING] on missing
+    env counts as fail-closed PASS for the gate, not a partial run
+rollback:
+  - "none required — the step performs API-side authority assertions only; a
+    partial run leaves phase results recorded under its execution_id and is
+    superseded by the next passing run"
+registration:
+  registered: true
+  executable: true
+  disabledForExecution: false
+  executionApproved: false  # gated: requires confirmation phrase + PNR preflight
+  production: true

@@ -1,6 +1,6 @@
 """Payment Reversal Engine - Round 19 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -24,7 +24,7 @@ class PaymentReversal:
 class PaymentReversalEngine:
     """Manages payment reversal engine."""
     def __init__(self) -> None:
-        self._store: Dict[str, PaymentReversal] = {}
+        self._store = ScaffoldSharedDict("payment-reversal-engine", PaymentReversal)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, original_kore_id: str = "", reversal_type: str = "", original_amount_zar: float = 0.0, reversal_amount_zar: float = 0.0, reason: str = "", status: str = "", initiated_by: str = "", tenant_id: str = "") -> PaymentReversal:
         item = PaymentReversal(original_kore_id=original_kore_id, reversal_type=reversal_type, original_amount_zar=original_amount_zar, reversal_amount_zar=reversal_amount_zar, reason=reason, status=status, initiated_by=initiated_by, tenant_id=tenant_id)

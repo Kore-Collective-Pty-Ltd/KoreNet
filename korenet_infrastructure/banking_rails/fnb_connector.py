@@ -33,6 +33,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 
 logger = logging.getLogger("KoreNet.BankingRails.FNB")
@@ -463,7 +464,7 @@ class FNBConnector(BankingRailConnector):
         """
         sentinels = {"", "REPLACE_ME", "PENDING", "CHANGEME", "TBD"}
         if self._client_id in sentinels or self._client_secret in sentinels:
-            raise NotImplementedError(
+            raise StatementRetrievalUnavailableError(
                 "FNB statement retrieval requires FNB_CLIENT_ID/FNB_CLIENT_SECRET"
             )
         from .bank_ledger_ingestion import statement_from_api

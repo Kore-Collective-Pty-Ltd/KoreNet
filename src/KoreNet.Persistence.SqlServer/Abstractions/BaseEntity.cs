@@ -2,7 +2,7 @@ namespace KoreNet.Persistence.SqlServer.Abstractions;
 
 /// <summary>
 /// Tenant-scoped, audited aggregate base with domain-event accumulation.
-/// Mirror of KoreNet.Persistence.Postgres.Abstractions.BaseEntity — identical
+/// Canonical SQL Server persistence base entity.
 /// semantics so consumer entities port with only a namespace change.
 /// </summary>
 public abstract class BaseEntity : ITenantEntity, IAuditableEntity, IHasDomainEvents

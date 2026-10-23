@@ -1,6 +1,6 @@
 """Payment Lifecycle Logger - Round 24 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -23,7 +23,7 @@ class LifecycleEvent:
 class PaymentLifecycleLogger:
     """Manages payment lifecycle logger."""
     def __init__(self) -> None:
-        self._store: Dict[str, LifecycleEvent] = {}
+        self._store = ScaffoldSharedDict("payment-lifecycle-logger", LifecycleEvent)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, kore_id: str = "", from_state: str = "", to_state: str = "", trigger: str = "", actor: str = "", metadata: Optional[Dict] = None, tenant_id: str = "") -> LifecycleEvent:
         item = LifecycleEvent(kore_id=kore_id, from_state=from_state, to_state=to_state, trigger=trigger, actor=actor, metadata=metadata or {}, tenant_id=tenant_id)

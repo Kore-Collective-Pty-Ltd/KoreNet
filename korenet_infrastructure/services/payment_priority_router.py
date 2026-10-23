@@ -1,6 +1,6 @@
 """Payment Priority Router - Round 21 Feature 5"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -21,7 +21,7 @@ class PriorityRoute:
 class PaymentPriorityRouter:
     """Manages payment priority router."""
     def __init__(self) -> None:
-        self._store: Dict[str, PriorityRoute] = {}
+        self._store = ScaffoldSharedDict("payment-priority-router", PriorityRoute)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, priority_level: str = "", target_rail: str = "", sla_minutes: int = 0, routed_count: int = 0, tenant_id: str = "") -> PriorityRoute:
         item = PriorityRoute(priority_level=priority_level, target_rail=target_rail, sla_minutes=sla_minutes, routed_count=routed_count, tenant_id=tenant_id)

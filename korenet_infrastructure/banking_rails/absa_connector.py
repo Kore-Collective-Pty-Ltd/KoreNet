@@ -34,6 +34,7 @@ from .base import (
     PaymentResponse,
     PaymentStatus,
     SlipCapture,
+    StatementRetrievalUnavailableError,
 )
 
 logger = logging.getLogger("KoreNet.BankingRails.ABSA")
@@ -478,7 +479,7 @@ class ABSAConnector(BankingRailConnector):
             token = consent_token
         else:
             if self._client_id in sentinels or self._client_secret in sentinels:
-                raise NotImplementedError(
+                raise StatementRetrievalUnavailableError(
                     "ABSA statement retrieval requires "
                     "ABSA_CLIENT_ID/ABSA_CLIENT_SECRET or a consent-issued "
                     "ABSA_ACCESS_TOKEN"

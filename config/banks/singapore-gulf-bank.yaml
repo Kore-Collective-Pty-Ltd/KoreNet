@@ -1,0 +1,147 @@
+# Singapore Gulf Bank B.S.C. - Bank Profile
+# KoreNet Bank Profile Configuration
+# Config-Only Architecture - No code changes required to add this bank
+#
+# Onboarded 2026-10-21 from the Mascon Holdings / Kore Collective "Letter of
+# Confirmation - Banking Details" (2026-10-20). Coordinates are COUNTERPARTY-
+# SUPPLIED, not bank-issued: SGB has not confirmed the account, the corridor,
+# or endpoint details through any bank channel. Regulatory registration
+# (Central Bank of Bahrain, wholesale bank) is stated per public licensing;
+# the beneficiary account itself remains UNVERIFIED until bank-issued
+# confirmation or an explicit owner waiver.
+
+bankCode: SGB
+bankName: "Singapore Gulf Bank B.S.C."
+swiftCode: "SGBDBHB2XXX"
+
+jurisdiction:
+  country: "BH"
+  regulator: "CBB"                    # Central Bank of Bahrain
+  region: "EMEA"
+  timezone: "Asia/Bahrain"
+  complianceFrameworks:
+    - "FATF"
+    - "Basel III"
+    - "CBB Regulations"
+    - "Bahrain AML Law"
+
+ledgerModel:
+  type: "CORRESPONDENT"
+  accountingStandard: "IFRS"
+  baseCurrency: "BHD"
+  supportedCurrencies:
+    - "BHD"
+    - "USD"
+    - "EUR"
+    - "GBP"
+    - "SAR"
+    - "AED"
+  reconciliationMode: "EOD"
+  ledgerSyncTargets:
+    - "ULL"
+    - "UBL"
+    - "CoreLedger"
+    - "KoreLedger"
+    - "TreasuryLedger"
+
+debitSource:
+  primarySource: "CORRESPONDENT"      # beneficiary bank only - no KoreNet nostro here
+  prefundingRequired: true
+  minimumBalance: 0
+  overdraftAllowed: false
+
+creditGLGuidance:
+  defaultCreditGL: "GL-SGB-CR-001"
+  glMappings:
+    SWIFT_INCOMING: "GL-SGB-CR-SWIFT"
+    INTERNAL_TRANSFER: "GL-SGB-CR-INT"
+  postingRules:
+    - transactionType: "SWIFT_INCOMING"
+      glCode: "GL-SGB-CR-SWIFT"
+      requiresApproval: true
+      approvalThreshold: 10000000
+
+prohibitedRoutes:
+  blockedCountries:
+    - "KP"
+    - "IR"
+    - "SY"
+    - "CU"
+  blockedBanks: []
+  blockedTransactionTypes:
+    - "CRYPTO_DIRECT"
+  sanctionsLists:
+    - "OFAC_SDN"
+    - "UN_CONSOLIDATED"
+    - "EU_SANCTIONS"
+  highRiskJurisdictions:
+    - "AF"
+    - "MM"
+    - "YE"
+    - "LY"
+
+postingSLA:
+  domesticPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "14:00"
+  internationalPayments:
+    standardSLA: "P1D"
+    expressSLA: "PT4H"
+    cutoffTime: "13:00"
+  settlementWindows:
+    - name: "SWIFT_GPI"
+      startTime: "00:00"
+      endTime: "23:59"
+      daysOfWeek: [1, 2, 3, 4, 5]
+
+sentinelThresholds:
+  transactionLimits:
+    singleTransaction: 500000000
+    dailyAggregate: 2000000000
+    weeklyAggregate: 10000000000
+    monthlyAggregate: 40000000000
+  alertThresholds:
+    tier1: 1000000
+    tier2: 10000000
+    tier3: 50000000
+    tier4: 150000000
+  velocityLimits:
+    maxTransactionsPerHour: 10
+    maxTransactionsPerDay: 25
+    maxUniqueRecipients: 10
+  krptTriggers:
+    - "AMOUNT_EXCEEDS_TIER4"
+    - "VELOCITY_BREACH"
+    - "NEW_BENEFICIARY_HIGH_VALUE"
+    - "CROSS_BORDER_HIGH_VALUE"
+    - "SANCTIONS_NEAR_MATCH"
+    - "THIRD_PARTY_ACCOUNT_NAME"
+
+artefactWording:
+  bankLetterhead: "/templates/letterheads/sgb_letterhead.html"
+  legalDisclaimer: "Singapore Gulf Bank B.S.C. is a regulated financial institution licensed by the Central Bank of Bahrain. This document is confidential and intended solely for the addressee."
+  paymentConfirmationTemplate: "/templates/confirmations/sgb_payment_confirmation.html"
+  mt103Template: "/templates/swift/sgb_mt103.html"
+  complianceCertificateTemplate: "/templates/compliance/sgb_compliance_cert.html"
+  brandingGuidelines:
+    primaryColor: "#0A2540"
+    secondaryColor: "#FFFFFF"
+    logoPath: "/assets/logos/sgb_logo.svg"
+    fontFamily: "Arial, sans-serif"
+
+paymentRails:
+  - type: "SWIFT"
+    enabled: true
+    priority: 1
+    maxAmount: 999999999999
+    fees:
+      fixed: 400
+      percentage: 0.002
+
+integration:
+  apiEndpoint: null                   # no bank-side rail provisioned; SWIFT via sender bank only
+  vaultType: "CORRESPONDENT"
+  complianceLevel: "TIER_2_CORPORATE"
+  multiSigThreshold: 2
+  lickVariant: "sovereign"

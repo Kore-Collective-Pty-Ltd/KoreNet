@@ -495,6 +495,24 @@ onboardings:
       pnrArmed: true
       verifiedAt: "2026-10-13"
 
+  - gatewayId: "GW-V8-SINGAPORE-GULF-001"
+    institution: "Singapore Gulf Bank B.S.C."
+    bic: "SGBDBHB2"
+    bankProfileRef: "config/banks/singapore-gulf-bank.yaml"
+    jurisdiction:
+      country: "BH"
+      regulator: "CBB"
+      complianceLevel: "TIER_2_CORPORATE"
+    rails:
+      - SWIFT
+    status: "ONBOARDED (declared)"
+    enrolledToLiveRails: false
+    liveState:
+      connector: "AWAITING_BANK_ISSUED_CREDENTIALS"
+      note: "onboarded 2026-10-21 for owner-directed USD 10m payout RB-INVESTEC-SGBD-MASCON-USD10000000-001 (UETR 480f3760-60a4-4e78-b2f3-66ab732fecc9); beneficiary coordinates counterparty-supplied and UNVERIFIED — no bank-issued connection sheet or statement channel; edge scaffold bank-sgbdbhb2 + sgbd-bh agent triplet declared, no live channel"
+      pnrArmed: true
+      verifiedAt: "2026-10-21"
+
 settlementAuthority:
   ref: config/settlement/settlement-authority.v1.yaml
   bankLegacySystemAuthority: REVOKED   # every onboarding above: bank systems are evidence-only, never authoritative

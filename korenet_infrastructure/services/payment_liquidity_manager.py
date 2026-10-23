@@ -1,6 +1,6 @@
 """Payment Liquidity Manager - Round 29 Feature 3"""
 from __future__ import annotations
-from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords
+from korenet_infrastructure.services.scaffold_persistence import ScaffoldPersistedDict, ScaffoldPersistedRecords, ScaffoldSharedDict
 import uuid
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
@@ -22,7 +22,7 @@ class LiquidityPosition:
 class PaymentLiquidityManager:
     """Manages payment liquidity manager."""
     def __init__(self) -> None:
-        self._store: Dict[str, LiquidityPosition] = {}
+        self._store = ScaffoldSharedDict("payment-liquidity-manager", LiquidityPosition)
         self._initialized_at = datetime.now(timezone.utc).isoformat()
     def create(self, corridor: str = "", available_zar: float = 0.0, reserved_zar: float = 0.0, minimum_zar: float = 0.0, status: str = "", tenant_id: str = "") -> LiquidityPosition:
         item = LiquidityPosition(corridor=corridor, available_zar=available_zar, reserved_zar=reserved_zar, minimum_zar=minimum_zar, status=status, tenant_id=tenant_id)

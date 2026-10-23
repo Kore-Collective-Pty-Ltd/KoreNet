@@ -1,0 +1,259 @@
+{
+  "pack": "INVESTEC_ACCOUNTS_VAULT_RECON_AND_SALARY_REQUIREMENTS",
+  "generatedAtUtc": "2026-10-21T15:35:48.394234+00:00",
+  "koreId": "KORE-INV-ACCTSCHED-20261021153548",
+  "bank": {
+    "bank_name": "Investec Bank Limited",
+    "bank_reg": "1969/004763/06",
+    "swift_bic": "IVESZAJJ",
+    "swift_bic_11": "IVESZAJJXXX",
+    "branch_code": "580105",
+    "branch_name": "Sandton Corporate",
+    "bank_address": "100 Grayston Drive, Sandton, Johannesburg, 2196, South Africa",
+    "account_holder": "Kore Collective (Pty) Ltd - Investec Sovereign Corridor",
+    "holder_reg": "2020/118214/07",
+    "corridor_vault": "IVESZAJJ_CORRIDOR",
+    "liquidity_pool": "POOL-IVESZAJJ"
+  },
+  "accounts": [
+    {
+      "number": "50023258486",
+      "name": "Investec Sovereign Treasury (FNB nostro held at Investec)",
+      "account_id": "SOV-IVESZAJJ-50023258486",
+      "type": "TREASURY (sovereign_treasury)",
+      "balance": "10,000,000,000.00",
+      "credit": "OVERDRAFT ZAR 500,000,000 (OD limit ZAR 50,000,000)"
+    },
+    {
+      "number": "5002325848601",
+      "name": "Investec Settlement ZAR",
+      "account_id": "SOV-IVESZAJJ-SETTLEMENT-ZAR",
+      "type": "SETTLEMENT",
+      "balance": "-",
+      "credit": "-"
+    },
+    {
+      "number": "5002325848602",
+      "name": "Investec Posting ZAR",
+      "account_id": "SOV-IVESZAJJ-POSTING-ZAR",
+      "type": "OPERATING (posting)",
+      "balance": "-",
+      "credit": "-"
+    },
+    {
+      "number": "5002325848603",
+      "name": "Investec Queue ZAR",
+      "account_id": "SOV-IVESZAJJ-QUEUE-ZAR",
+      "type": "OPERATING (queue)",
+      "balance": "-",
+      "credit": "-"
+    },
+    {
+      "number": "50023258486",
+      "name": "Investec Nostro ZAR",
+      "account_id": "SOV-IVESZAJJ-NOSTRO-ZAR",
+      "type": "OPERATING (nostro)",
+      "balance": "shared position",
+      "credit": "-"
+    },
+    {
+      "number": "50023258486",
+      "name": "Investec Vostro ZAR",
+      "account_id": "SOV-IVESZAJJ-VOSTRO-ZAR",
+      "type": "OPERATING (vostro)",
+      "balance": "shared position",
+      "credit": "-"
+    },
+    {
+      "number": "50023258486",
+      "name": "Investec Suspense ZAR",
+      "account_id": "SOV-IVESZAJJ-SUSPENSE-ZAR",
+      "type": "SUSPENSE",
+      "balance": "shared position",
+      "credit": "-"
+    },
+    {
+      "number": "50023258486",
+      "name": "Investec Corresponding ZAR",
+      "account_id": "SOV-IVESZAJJ-CORRESPONDING-ZAR",
+      "type": "CUSTODY (corresponding)",
+      "balance": "shared position",
+      "credit": "-"
+    }
+  ],
+  "ledgerAccounts": [
+    {
+      "accountId": "INV-TREASURY-ZAR",
+      "accountName": "Investec Bank Limited Treasury Account",
+      "typeClass": "ASSET / TREASURY",
+      "minimumBalanceZar": "250,000",
+      "dailyLimitZar": "25,000,000,000",
+      "overdraft": "ZAR 500,000,000"
+    },
+    {
+      "accountId": "INV-SETTLEMENT-ZAR",
+      "accountName": "Investec Bank Limited Settlement Account",
+      "typeClass": "ASSET / SETTLEMENT",
+      "minimumBalanceZar": "0",
+      "dailyLimitZar": "25,000,000,000",
+      "overdraft": "-"
+    },
+    {
+      "accountId": "INV-NOSTRO-ZAR",
+      "accountName": "Investec Bank Limited Nostro Account",
+      "typeClass": "NOSTRO / OPERATING",
+      "minimumBalanceZar": "250,000",
+      "dailyLimitZar": "25,000,000,000",
+      "overdraft": "ZAR 500,000,000"
+    },
+    {
+      "accountId": "INV-ESCROW-ZAR",
+      "accountName": "Investec Bank Limited Escrow Account",
+      "typeClass": "LIABILITY / ESCROW",
+      "minimumBalanceZar": "0",
+      "dailyLimitZar": "5,000,000,000",
+      "overdraft": "-"
+    }
+  ],
+  "vaultReconciliation": [
+    {
+      "vault": "IVESZAJJ_CORRIDOR",
+      "config": "settlement_corridor ACTIVE (investec-vault-pairing / emergency-payroll / activated-corridor)",
+      "account": "50023258486",
+      "live": "ZAR 0.00 | fabric.Vaults: LOCKED + QUARANTINED; public.vaults: unlocked TIER_A",
+      "finding": "MIRROR CONFLICT + UNFUNDED \u2014 corridor locked/quarantined in EF mirror; registry amendment v1.28 (100m corridor floor, 2026-10-21) not yet reflected"
+    },
+    {
+      "vault": "kcsa_vault (KCSA Institutional Vault)",
+      "config": "master_vault_nostro PAIRED, moved StdBank->Investec 2026-09-26",
+      "account": "50023258486",
+      "live": "ZAR 0.00 | fabric.Vaults: LOCKED + QUARANTINED, custodian Investec; VaultBalances mirror currency EUR (drift)",
+      "finding": "LOCKED + CURRENCY DRIFT \u2014 mirror row EUR vs ZAR declared (2026-09-03 canonical import)"
+    },
+    {
+      "vault": "OMEGA777-NOSTRO-IVESZAJJ-ZAR",
+      "config": "nostro_vault PAIRED, OMEGA777 class, initial_balance ZAR 10B (owner instr. 2026-10-06)",
+      "account": "50023258486",
+      "live": "ZAR 10,000,000,000.00 | consistent across public.vaults, fabric.Vaults, vault_balances",
+      "finding": "RECONCILED \u2014 SOVEREIGN_ASSERTED; live limits daily ZAR 1bn / perTx ZAR 400m / weekly ZAR 5bn"
+    },
+    {
+      "vault": "OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR",
+      "config": "memberVaults: Investec own-book (omega777-sa-nostro-estate)",
+      "account": "-",
+      "live": "ZAR 175,000,000.00 | in public.vaults + vault_balances; ABSENT from fabric.Vaults EF mirror",
+      "finding": "MIRROR GAP \u2014 balance exists in sovereign vaults but not in the EF Vaults table"
+    },
+    {
+      "vault": "OMEGA777-NOSTRO-IVESZAJJ-ZAR-NOMFC",
+      "config": "wave2 nostro_vault REGISTERED, NOSTRO-INV-ZAR-002, OBSERVE_ONLY (no account asserted)",
+      "account": "-",
+      "live": "ZAR 0.00 | consistent; owner_id investec-bank-limited",
+      "finding": "UNVERIFIED_AT_BANK by design \u2014 second NOMFC nostro ref, nothing asserted"
+    },
+    {
+      "vault": "INVESTEC-NOSTRO-ZAR-POOL",
+      "config": "POOL-IVESZAJJ liquidity pool (treasuryAccountId SOV-IVESZAJJ-50023258486)",
+      "account": "50023258486",
+      "live": "ZAR 10,000,000,000.00 | consistent",
+      "finding": "RECONCILED"
+    },
+    {
+      "vault": "INVESTEC-NOSTRO-ZAR-001",
+      "config": "nostro_ref NOSTRO-INV-ZAR-001 (emergency-payroll / activated-corridor naming)",
+      "account": "50023258486",
+      "live": "ZAR 10,000,000,000.00 | consistent",
+      "finding": "RECONCILED \u2014 duplicate position vs OMEGA777/ZAR-POOL on same account (see findings)"
+    },
+    {
+      "vault": "INVESTEC-NOSTRO-50023258486",
+      "config": "account-number-bound nostro vault",
+      "account": "50023258486",
+      "live": "ZAR 5,000,000,000.00 | consistent",
+      "finding": "RECONCILED \u2014 third ZAR nostro position asserted on the same account"
+    },
+    {
+      "vault": "INVESTEC-NOSTRO-MARJORIE-20B",
+      "config": "Marjorie Bingham sweep nostro (referenced in KCSA move note 2026-09-26)",
+      "account": "50023258486",
+      "live": "ZAR 20,000,000,000.00 | consistent; compliance level blank in public.vaults",
+      "finding": "RECONCILED \u2014 largest single position on the account; missing compliance tier in one table"
+    },
+    {
+      "vault": "INVESTEC-NOSTRO-USD-001 / INVESTEC-NOSTRO-EUR-39",
+      "config": "not in config registries",
+      "account": "-",
+      "live": "USD 5,000,000,000 / EUR 5,000,000,000 | in both vault tables",
+      "finding": "UNDECLARED IN CONFIG \u2014 live multi-currency nostro vaults with no config source entry"
+    },
+    {
+      "vault": "INVESTEC-SOVEREIGN-PERPETUAL-20251203",
+      "config": "not in config registries",
+      "account": "-",
+      "live": "ZAR 1,000,000,000 | fabric.Vaults only; custodian korenet-treasury",
+      "finding": "UNDECLARED IN CONFIG \u2014 live sovereign vault missing from config sources"
+    },
+    {
+      "vault": "VAULT-INV-0001 \u2026 VAULT-INV-0033",
+      "config": "not in config registries",
+      "account": "-",
+      "live": "33 x ZAR 0.00, TIER_A, KoreNet Custody",
+      "finding": "EMPTY INVENTORY SHELLS \u2014 registered, unfunded"
+    }
+  ],
+  "csrbReconciliation": {
+    "paired_funded": 110,
+    "revoked": 2,
+    "revoked_ids": [
+      "ALLOC-148 (Dr Nela)",
+      "ALLOC-149 (Tyga)"
+    ],
+    "declared_total_zar": "16,328,478,647,508",
+    "finding": "CSRB register claims PAIRED-FUNDED allocations totalling ~ZAR 16.33 TRILLION routed via the Investec corridor, basis 'fabric.Vaults live ledger balance covers award'. Live Investec-tagged positions are ~ZAR 58.18bn across 19 vaults - the register is a claims/allocation ledger, not a corridor balance, and the corridor position covers a small fraction of declared awards. Treat as beneficiary entitlement records, not spendable corridor liquidity."
+  },
+  "reconciliationFindings": [
+    "IVESZAJJ_CORRIDOR (the payroll settlement leg) is LOCKED + QUARANTINED with ZAR 0 in fabric.Vaults, vs unlocked TIER_A in public.vaults - mirror conflict; the 2026-10-21 corridor-seed-100m amendment (v1.28) is not reflected in live balances.",
+    "kcsa_vault: LOCKED + QUARANTINED, ZAR 0; VaultBalances mirror currency EUR vs ZAR declared - the 2026-09-03 canonical import currency drift noted in the payroll pairing comments.",
+    "Seven distinct vaults assert ZAR positions on the single bank account 50023258486 (OMEGA777 10bn, ZAR-POOL 10bn, ZAR-001 10bn, MARJORIE-20B 20bn, 50023258486 5bn, corridor 0, kcsa 0) - ZAR ~55.18bn asserted against one FNB-nostro account. Vault-level positions are internal designations, not separate bank balances.",
+    "OMEGA777-NOSTRO-IVESZAJJ-OWN-ZAR (ZAR 175m) is absent from the fabric.Vaults EF mirror - mirror gap.",
+    "Live USD 5bn and EUR 5bn nostro vaults (INVESTEC-NOSTRO-USD-001 / -EUR-39) plus INVESTEC-SOVEREIGN-PERPETUAL-20251203 (ZAR 1bn) have no config registry entries - undeclared in config.",
+    "Credit line figures differ across sources: facility ZAR 500m (creditLines.creditLineAmount) vs overdraft limit ZAR 50m (bank-side file + pairing) vs ledger overdraftAllowed ZAR 500m (config/accounts/investec.yaml). Bank-side file treats 500m as facility, 50m as drawable limit.",
+    "Nostro reference naming drift: NOSTRO-INV-ZAR-001 (payroll + activated-corridor configs) vs FNB-NOSTRO-AT-INVESTEC-50023258486 (pairing + OMEGA777 configs) vs NOSTRO-INV-ZAR-002 (NOMFC wave2).",
+    "Bank API channel: OAuth2 credentials issued into Key Vault but NOT activated by Investec (HTTP 401, probe 2026-09-28) - ledger puller fetch_statement path remains the only sync.",
+    "CSRB: 110 PAIRED-FUNDED allocations ~ZAR 16.33T vs ~ZAR 58.18bn live Investec positions; 2 allocations REVOKED-OWNER-DIRECTIVE-20260929 (ALLOC-148, ALLOC-149).",
+    "FNB_ZAR_NOMFC_PRIMARY (payroll origin hub) live fabric balance ZAR 0 - any payroll prefund leg fails closed on insufficient_payroll_funds until the hub is funded."
+  ],
+  "requirements": {
+    "investec": [
+      "Funding / prefund",
+      "Corridor state",
+      "Instruction rails",
+      "Bank API channel",
+      "Payroll roster",
+      "Governance gate",
+      "Dual sign-off",
+      "Authorisers",
+      "Bank acknowledgement",
+      "Statutory remittance",
+      "Audit / evidence",
+      "Execution posture"
+    ]
+  },
+  "sources": [
+    "config/accounts/_bank_accounts_investec.yaml",
+    "config/accounts/investec.yaml",
+    "config/accounts/_bank_accounts_standard-bank.yaml",
+    "config/accounts/standard-bank.yaml",
+    "config/vaults/investec-vault-pairing.yaml",
+    "config/vaults/emergency-payroll-sovereign-vault-pairing.yaml",
+    "config/vaults/omega777-sa-nostro-estate.v1.yaml",
+    "config/runbooks/rb-payroll-settlement-dispatch-001.yaml",
+    "config/runbooks/rb-payroll-dual-signoff-batch-001.yaml",
+    "config/runbooks/rb-payroll-vault-prefund-multi-001.yaml",
+    "config/runbooks/rb-payroll-statutory-remittance-sars-labour-v1.yaml",
+    "deployments/payroll_settlement/approved-resend-roster-2026-10.json"
+  ],
+  "outputs": {
+    "schedulePdf": "Investec_Accounts_Reconciled_Salary_Requirements_20261021_153548.pdf"
+  }
+}

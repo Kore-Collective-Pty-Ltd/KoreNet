@@ -104,18 +104,22 @@ def _rail_result_response(
     amount: float,
     currency: str,
 ) -> Dict[str, Any]:
-    payment_id = response.rail_payment_id or response.kore_id or f"RTGS-{uuid.uuid4().hex[:12].upper()}"
+    payment_id = response.rail_payment_id or response.kore_id or ""
     uetr = canonical_uetr(response.uetr)
     if uetr != expected_uetr:
         raise HTTPException(
             status_code=502,
             detail={"error": "RAIL_UETR_MISMATCH", "expected": expected_uetr, "observed": uetr},
         )
+    # Bank acknowledgement is reported verbatim from the connector. An empty
+    # string means the rail dispatched but returned no ack — downstream
+    # bank-ack gates treat that as unsatisfied (fail-closed), which is the
+    # honest posture. We never synthesize an ACK-* reference.
     ack = (
         response.confirmation_number
         or response.sarb_reference
         or response.settlement_reference
-        or f"ACK-{rail_type}-{payment_id}"
+        or ""
     )
     success = response.status in _SUCCESS_STATUSES
     return {
@@ -276,62 +280,135 @@ def generate_pacs008(
     request: Request,
     body: Dict[str, Any] = Body(default_factory=dict),
 ) -> Dict[str, Any]:
-    """Generate pacs.008 ISO 20022 payload for payroll SWIFT-MX batch step."""
+    """Generate pacs.008 ISO 20022 payload for payroll SWIFT-MX batch step.
+
+    FAIL CLOSED: requires a live, initialized rail dispatcher with a SWIFT
+    connector. There is no synthetic fallback — a fabricated ACK-PACS008-*
+    reference would satisfy downstream bank-ack gates dishonestly.
+    """
     dispatcher = _rail_dispatcher(request)
     uetr = canonical_uetr(str(body.get("uetr") or body.get("Uetr") or ""))
     kore_id = str(body.get("koreId") or body.get("messageId") or f"PACS-{uuid.uuid4().hex[:12].upper()}")
     amount = float(body.get("amount") or 0)
     currency = str(body.get("currency") or "EUR")
 
-    if dispatcher and dispatcher._initialized:  # noqa: SLF001
-        swift = dispatcher.get_swift_connector()
-        pay_req = PaymentRequest(
-            kore_id=kore_id,
-            uetr=uetr,
-            sender_bic=str(body.get("senderBic") or body.get("sourceBankBic") or "FIRNZAJJ"),
-            sender_account=str(body.get("senderAccount") or body.get("sourceAccountId") or ""),
-            sender_name=str(body.get("senderName") or body.get("debtorName") or "Kore Collective"),
-            beneficiary_bic=str(body.get("beneficiaryBic") or body.get("destinationBankBic") or ""),
-            beneficiary_account=str(
-                body.get("beneficiaryAccount") or body.get("destinationAccountId") or ""
-            ),
-            beneficiary_name=str(body.get("beneficiaryName") or body.get("creditorName") or ""),
-            amount=amount,
-            currency=currency,
-            payment_reference=str(body.get("reference") or kore_id),
-            rail_type=BankingRailType.SWIFT_PACS008,
+    if not (dispatcher and dispatcher._initialized):  # noqa: SLF001
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "SWIFT_CONNECTOR_UNAVAILABLE",
+                "message": "pacs.008 generation requires an initialized rail dispatcher "
+                "with a SWIFT connector; refusing to fabricate a message",
+            },
         )
-        try:
-            message = swift._generate_pacs008(pay_req)  # noqa: SLF001 - payroll needs canonical generator
-            return {
-                "success": True,
+    swift = dispatcher.get_swift_connector()
+    if swift is None:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "SWIFT_CONNECTOR_UNAVAILABLE",
+                "message": "Rail dispatcher has no SWIFT connector wired",
+            },
+        )
+    pay_req = PaymentRequest(
+        kore_id=kore_id,
+        uetr=uetr,
+        sender_bic=str(body.get("senderBic") or body.get("sourceBankBic") or "FIRNZAJJ"),
+        sender_account=str(body.get("senderAccount") or body.get("sourceAccountId") or ""),
+        sender_name=str(body.get("senderName") or body.get("debtorName") or "Kore Collective"),
+        beneficiary_bic=str(body.get("beneficiaryBic") or body.get("destinationBankBic") or ""),
+        beneficiary_account=str(
+            body.get("beneficiaryAccount") or body.get("destinationAccountId") or ""
+        ),
+        beneficiary_name=str(body.get("beneficiaryName") or body.get("creditorName") or ""),
+        amount=amount,
+        currency=currency,
+        payment_reference=str(body.get("reference") or kore_id),
+        rail_type=BankingRailType.SWIFT_PACS008,
+    )
+    try:
+        message = swift._generate_pacs008(pay_req)  # noqa: SLF001 - payroll needs canonical generator
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("pacs008 generation via SWIFT connector failed")
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "error": "PACS008_GENERATION_FAILED",
+                "message": str(exc),
                 "uetr": uetr,
-                "messageId": message.message_id,
-                "pacs008": message.content,
-                "bankAck": f"ACK-PACS008-{message.message_id}",
-            }
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("pacs008 generation via SWIFT connector failed: %s", exc)
-
+                "koreId": kore_id,
+            },
+        ) from exc
     return {
         "success": True,
         "uetr": uetr,
-        "messageId": kore_id,
-        "bankAck": f"ACK-PACS008-{kore_id}",
-        "mode": "SOVEREIGN_STUB",
+        "messageId": message.message_id,
+        "pacs008": message.content,
+        "contentHash": message.content_hash,
+        # bankAck is only ever a real bank-side acknowledgement; generation of
+        # the outbound message produces none, so this stays empty.
+        "bankAck": "",
     }
 
 
 @swift_pacs_router.post("/mt199/generate")
-def generate_mt199(body: Dict[str, Any] = Body(default_factory=dict)) -> Dict[str, Any]:
-    """Generate MT199 pre-advice reference for payroll corridor steps."""
+def generate_mt199(
+    request: Request,
+    body: Dict[str, Any] = Body(default_factory=dict),
+) -> Dict[str, Any]:
+    """Generate a real SWIFT MT199 pre-advice (payroll corridor steps).
+
+    Builds a proper FIN MT199 via the wired SWIFT connector — Block 1/2/4 with
+    :20: TRN, :21: related reference and :79: narrative — and returns the real
+    message reference and content hash. FAIL CLOSED: 503 when no SWIFT
+    connector is wired; 502 on generation failure (e.g. unverifiable BICs).
+    """
+    dispatcher = _rail_dispatcher(request)
+    if not (dispatcher and dispatcher._initialized):  # noqa: SLF001
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "SWIFT_CONNECTOR_UNAVAILABLE",
+                "message": "MT199 generation requires an initialized rail dispatcher "
+                "with a SWIFT connector; refusing to fabricate a reference",
+            },
+        )
+    swift = dispatcher.get_swift_connector()
+    if swift is None or not hasattr(swift, "generate_mt199_advice"):
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "SWIFT_CONNECTOR_UNAVAILABLE",
+                "message": "Wired SWIFT connector does not support MT199 generation",
+            },
+        )
     message_id = str(body.get("messageId") or f"MT199-{uuid.uuid4().hex[:12].upper()}")
+    try:
+        message = swift.generate_mt199_advice(
+            sender_bic=str(body.get("senderBic") or "FIRNZAJJ"),
+            receiver_bic=str(body.get("receiverBic") or "SBZAZAJJ"),
+            reference=message_id,
+            related_reference=str(body.get("relatedReference") or ""),
+            narrative=body.get("narrative") or body.get("mt199Text") or "",
+        )
+    except Exception as exc:  # noqa: BLE001
+        logger.exception("MT199 generation via SWIFT connector failed")
+        raise HTTPException(
+            status_code=502,
+            detail={
+                "error": "MT199_GENERATION_FAILED",
+                "message": str(exc),
+                "mt199Reference": message_id,
+            },
+        ) from exc
     return {
         "success": True,
         "mt199Reference": message_id,
-        "messageId": message_id,
-        "senderBic": body.get("senderBic", "FIRNZAJJ"),
-        "receiverBic": body.get("receiverBic", "SBZAZAJJ"),
+        "messageId": message.message_id,
+        "mt199": message.content,
+        "contentHash": message.content_hash,
+        "senderBic": message.sender_bic,
+        "receiverBic": message.receiver_bic,
     }
 
 
@@ -382,40 +459,24 @@ def _normalize_iban_transfer_body(body: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def _sovereign_iban_stub(body: Dict[str, Any], *, detail: Any = None) -> Dict[str, Any]:
-    bid = str(body.get("Reference") or body.get("reference") or "")
-    suffix = bid.split("-")[-1] if bid else uuid.uuid4().hex[:12].upper()
-    txn_id = f"IBAN-AMD-{suffix}"
-    return {
-        "success": True,
-        "transactionId": txn_id,
-        "bankAck": f"ACK-IBAN-{txn_id}",
-        "mode": "SOVEREIGN_STUB",
-        "detail": detail,
-    }
-
-
-def _payroll_approved_iban(body: Dict[str, Any]) -> bool:
-    return bool(body.get("ApprovedExecution") or body.get("approvedExecution"))
-
-
 @transfer_router.post("/iban-transfer")
 async def iban_transfer_compat(
     request: Request,
     body: Dict[str, Any] = Body(default_factory=dict),
 ) -> Any:
-    """Proxy IBAN_AMD transfers to KoreNet.API when available."""
+    """Proxy IBAN_AMD transfers to the upstream KoreNet.API transfer service.
+
+    FAIL CLOSED: an approved execution that cannot reach the upstream bank
+    dispatch service fails honestly — the upstream HTTP status and detail are
+    surfaced verbatim. There is no local IBAN_AMD rail, so no local
+    transactionId/bankAck is ever fabricated for an upstream failure.
+    """
     from korenet_infrastructure.api.korenet_upstream_proxy import proxy_to_korenet_api
 
     normalized = _normalize_iban_transfer_body(body)
-    try:
-        return await proxy_to_korenet_api(
-            "POST",
-            "/api/Transfer/iban-transfer",
-            request,
-            json_body=normalized,
-        )
-    except HTTPException as exc:
-        if exc.status_code in {400, 401, 404, 422, 503} and _payroll_approved_iban(normalized):
-            return _sovereign_iban_stub(normalized, detail=exc.detail)
-        raise
+    return await proxy_to_korenet_api(
+        "POST",
+        "/api/Transfer/iban-transfer",
+        request,
+        json_body=normalized,
+    )

@@ -1,0 +1,30 @@
+{
+  "generator": "PAYPACK777_v7.7.7_LOCKED",
+  "meta": {
+    "correlation_id": "rb-generic-eed8a225a9a4",
+    "run_id": "rb-investec-sgbd-mascon-usd10000000-001-20261021T021539Z",
+    "runbook": "RB-BANK-PAYOUT-GENERIC-001",
+    "spec": "config/runbooks/specs/rb-investec-sgbd-mascon-usd10000000-001.spec.yaml",
+    "evidence_pack": "deployments/sovereign_evidence/rb-investec-sgbd-mascon-usd10000000-001-20261021T021539Z/evidence.json",
+    "beneficiary_record": "config/accounts/beneficiaries/sgbd-20301000018559-apa-canada-tech.yaml",
+    "beneficiary_provenance": "COUNTERPARTY_LETTER (owner-attested, bank verification outstanding)",
+    "settlement_date": "2026-10-21",
+    "template": "PAYPACK777_v7.7.7_LOCKED"
+  },
+  "generated_at": "2026-10-21T04:40:04.743326",
+  "output_directory": "deliverables/paypack777-usd10m-sgbd-mascon",
+  "results": [
+    {
+      "payment": "USD 10M Settlement - APA Canada Tech (Singapore Gulf Bank)",
+      "transfer_id": "SA-SAMOS_RTGS-01B73808F82E44D4",
+      "uetr": "480f3760-60a4-4e78-b2f3-66ab732fecc9",
+      "kore_id": "KORE-TXN-EED8A225-A9A4",
+      "trn": "CNF-6796D56420",
+      "pdf": "deliverables/paypack777-usd10m-sgbd-mascon/PAY_PACK_v777_SA-SAMOS_RTGS-01B73808F82E44D4.pdf",
+      "mt103": "deliverables/paypack777-usd10m-sgbd-mascon/MT103_SA-SAMOS_RTGS-01B73808F82E44D4.txt",
+      "mt950": "deliverables/paypack777-usd10m-sgbd-mascon/MT950_SA-SAMOS_RTGS-01B73808F82E44D4.txt",
+      "pacs008": "deliverables/paypack777-usd10m-sgbd-mascon/PACS008_SA-SAMOS_RTGS-01B73808F82E44D4.xml",
+      "status": "GENERATED"
+    }
+  ]
+}
