@@ -121,7 +121,7 @@ def test_existing_key_alias_is_passed_to_issuer(parameters, monkeypatch, tmp_pat
     for name in ("KORENET_DEV_VOLATILE", "KOREID_ALLOW_DEV_KEY", "KORE_LICK_HMAC_KEY",
                  "KORENET_SIGNING_KEY", "LICK_HMAC_KEY"):
         monkeypatch.delenv(name, raising=False)
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     monkeypatch.setenv(key_name, "test-only-signing-material")
     monkeypatch.setenv("KORENET_SOVEREIGN_EVIDENCE_DIR", str(tmp_path))
     constructor = Mock()
@@ -158,10 +158,11 @@ def test_issued_identity_is_linked_and_read_back_before_commit(parameters, monke
                                              "requestedAction": onboarding.REQUESTED_ACTION,
                                              "verificationOnly": False})
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     connection = MagicMock()
     cursor = connection.cursor.return_value.__enter__.return_value
     cursor.fetchone.side_effect = [
+        (0,),
         None, None, None, None,
         (0, False, "ZAR", 0, 0, 0),
         (parameters["ownerId"], "FNB"),
@@ -170,7 +171,7 @@ def test_issued_identity_is_linked_and_read_back_before_commit(parameters, monke
         (0,),
     ]
     connection.__enter__.return_value = connection
-    monkeypatch.setattr(onboarding, "connect_postgres", Mock(return_value=connection))
+    monkeypatch.setattr(onboarding, "_sql_connect", Mock(return_value=connection))
     issuer = Mock(return_value="TEST-ISSUED-IDENTITY")
     monkeypatch.setattr(onboarding, "issue_persisted_owner", issuer)
     onboarding.main()
@@ -191,12 +192,12 @@ def test_issuance_failure_prevents_vault_inserts(parameters, monkeypatch):
                                              "requestedAction": onboarding.REQUESTED_ACTION,
                                              "verificationOnly": False})
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
-    monkeypatch.setenv("KORENET_PG_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
+    monkeypatch.setenv("KORENET_SQL_CONNECTION_STRING", "TEST-CONNECTION-NOT-USED")
     connection = MagicMock()
     connection.__enter__.return_value = connection
     cursor = connection.cursor.return_value.__enter__.return_value
-    cursor.fetchone.return_value = None
-    monkeypatch.setattr(onboarding, "connect_postgres", Mock(return_value=connection))
+    cursor.fetchone.side_effect = [(0,), None, None, None, None]
+    monkeypatch.setattr(onboarding, "_sql_connect", Mock(return_value=connection))
     monkeypatch.setattr(onboarding, "issue_persisted_owner", Mock(side_effect=RuntimeError("test persistence failure")))
     with pytest.raises(RuntimeError, match="test persistence failure"):
         onboarding.main()
