@@ -277,9 +277,6 @@ def run() -> None:
     proposal = load_yaml(PROPOSAL_PATH, correlation_id)
     plan, context = build_plan(registry, proposal, parameters, correlation_id)
 
-    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
-    if not connection_string:
-        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
     try:
         import sys as _sqle_sys, pathlib as _sqle_plib
         for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
@@ -290,6 +287,10 @@ def run() -> None:
                               sql_errors as _sql_errors)  # noqa: E402
     except ImportError as exc:
         fail(correlation_id, "pyodbc/_sql_env is required", error=str(exc))
+
+    connection_string = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING")
+    if not connection_string:
+        fail(correlation_id, "KORENET_SQL_CONNECTION_STRING is required")
 
     vault_ids = [entry["vaultId"] for entry in plan]
 

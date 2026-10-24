@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import sys
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -34,6 +35,12 @@ PROFILES = {
         "durableCheckpoint",
     ),
 }
+PROFILES["OMEGA_FULL"] = PROFILES["OMEGAPRIME"] + (
+    "sqlCutover",
+    "approvalReplayContinuity",
+    "platformReadiness",
+    "communicationsDelivery",
+)
 STATES = {"PASS", "FAIL", "MISSING", "UNKNOWN"}
 
 
@@ -74,7 +81,7 @@ def assess(
         state, reason = "MISSING", "Source-linked evidence has not been supplied"
         if isinstance(item, dict):
             state = item.get("status", "UNKNOWN")
-            if state not in STATES:
+            if not isinstance(state, str) or state not in STATES:
                 state, reason = "FAIL", "Unsupported source evidence state"
             elif item.get("scope") != scope:
                 state, reason = (
@@ -140,6 +147,7 @@ def assess(
         "validationScope": "EVIDENCE_COMPLETENESS_ONLY",
         "certificateIssued": False,
         "requiresIndependentAuthorityVerification": True,
+        "eventType": "korenet.chip.release.assessment",
         "checks": checks,
         "recommendedActions": [
             f"Obtain or reconcile {name} evidence"
@@ -156,12 +164,14 @@ def prime_handoff(bundle: dict[str, Any]) -> dict:
         "workType": "chip-release-assessment",
         "handoffStatus": "NOT_DISPATCHED",
         "requiresHandlerRegistration": True,
+        "requiredHandler": "chip-release-assessment",
         "idempotencyKey": assessment["assessmentId"],
         "correlationId": assessment["correlationId"],
         "classification": "ENGINEERING_READ_ONLY",
         "requiresBackend": "MSSQL",
         "resumePolicy": "RECONCILE_EVIDENCE_BEFORE_RETRY",
         "authorizesDeployment": False,
+        "payload": {"profile": "OMEGAPRIME", "bundle": bundle},
         "assessment": assessment,
     }
 
@@ -172,10 +182,16 @@ def main() -> int:
     parser.add_argument("--profile", choices=tuple(PROFILES), default="OMEGAFINAL")
     parser.add_argument("--prime-handoff", action="store_true")
     args = parser.parse_args()
+    correlation_id = str(uuid.uuid4())
     try:
         document = json.loads(args.input.read_text(encoding="utf-8"))
         if not isinstance(document, dict):
             raise ValueError("Release input must be an evidence object")
+        if (
+            isinstance(document.get("correlationId"), str)
+            and document["correlationId"].strip()
+        ):
+            correlation_id = document["correlationId"]
         result = (
             prime_handoff(document)
             if args.prime_handoff
@@ -193,6 +209,8 @@ def main() -> int:
                     "status": "FAIL",
                     "severity": "HIGH",
                     "errorType": type(error).__name__,
+                    "correlationId": correlation_id,
+                    "causationId": correlation_id,
                     "timestampUtc": datetime.now(timezone.utc).isoformat(),
                 }
             ),
