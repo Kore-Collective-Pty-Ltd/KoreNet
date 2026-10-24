@@ -15293,6 +15293,11 @@ korefleet:
 korepaymentmirror:
   enabled: true
   env:
+  - name: ConnectionStrings__FabricSqlDb
+    valueFrom:
+      secretKeyRef:
+        key: ConnectionStrings__FabricSqlDb
+        name: korenet-secrets
   - name: ALPHAOMEGA_ENABLED
     value: 'true'
   - name: APEX_SOVEREIGN_MODE
