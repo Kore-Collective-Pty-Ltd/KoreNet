@@ -571,9 +571,11 @@
    "resolvedFrom": "777"
   },
   "flashloan": {
-   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "digest": "sha256:9db15726467bcb49fe854bf10f586b8ca71636be4b885a23aa65293d9f1bb265",
    "tag": "77.7.7",
-   "resolvedFrom": "existing-77.7.7"
+   "resolvedFrom": "existing-77.7.7",
+   "digestRefreshedFromTag": "77.7.7",
+   "refreshNote": "pinned digest gc/absent; re-pinned to live 77.7.7 tag digest (sweep 2026-10-23)"
   },
   "flashmint": {
    "digest": "sha256:f805a2437b56286baa0f599fb099ab2138f19c3279c7d20332fe7f5787124811",
@@ -1151,9 +1153,10 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet-api": {
-   "digest": "sha256:fe6c8fa02bcf3c21a73cbfa65fca6c1426273113b4265e26b948b59724b7fe2f",
+   "digest": "sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69",
    "tag": "77.7.7",
-   "resolvedFrom": "korenetsacr live 2026-10-05 (tag re-pushed after 6340e88e pull)"
+   "resolvedFrom": "korenetsacr live 2026-10-05 (tag re-pushed after 6340e88e pull)",
+   "refreshNote": "re-pinned to fleet-fixes-7.9.37 (2026-10-23): FabricGatewayAccountCatalog public->fabric schema fix"
   },
   "korenet-api-client": {
    "digest": "sha256:e6755c0a335062edb00d3f569f9ce7c8ee2d3d5838b887b218c1d851faa72632",
@@ -3986,9 +3989,11 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "controlcenter": {
-   "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
+   "digest": "sha256:f46135337f9c94d2c46ea00bdc965f6bb20a8b69c698cd4e6af7679a852c8da2",
    "tag": "77.7.7",
-   "resolvedFrom": "existing-77.7.7"
+   "resolvedFrom": "existing-77.7.7",
+   "digestRefreshedFromTag": "77.7.7",
+   "refreshNote": "pinned digest gc/absent; re-pinned to live 77.7.7 tag digest (sweep 2026-10-23)"
   },
   "cardcorrespondence": {
    "digest": "sha256:78176c1f123c8152ad196d3edbe8cc14fc078dd11b5343d22bc747dd78a90fe5",
