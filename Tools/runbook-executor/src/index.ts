@@ -244,6 +244,7 @@ import { FNB_WORKER_ROLLOUT_ID, dispatchFnbWorkerRollout } from './fnbWorkerRoll
 import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
+import { BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID, dispatchBlockscoutDuplicateReleaseRunbook } from './blockscoutDuplicateReleaseRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
@@ -6739,6 +6740,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Only akskoreneet/korenet/cardportal HPA, only if Argo marks it requiresPruning and its Deployment target is absent. Persists original HPA before UID/resource-version guarded deletion; no workload changes or broad pruning. Shared signed approval, PNR and audit boundary applies.',
+  },
+  {
+    runbookId: BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID,
+    title: 'Duplicate Blockscout Helm Release Retirement',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BLOCKSCOUT_DUPLICATE_RELEASE', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-exact-target-cleanup',
+    requiredParams: ['executionIntentObject'],
+    optionalParams: ['execute'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Dry-run by default. Deletes only the named objects of non-Argo Helm release korenet/korenet-akskoreneet-korechain-blockscout-backend (2 Deployments, 2 Services, SecretProviderClass, 3 Helm release records) after confirming each is owned by that release and not Argo, the live Argo explorer is available, the shared ServiceAccount korechain-blockscout exists, and nothing routes to the duplicate. UID/resource-version guarded; snapshot persisted first; release-record data never persisted. Databases untouched.',
   },
   {
     runbookId: EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID,
@@ -14422,6 +14443,22 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID) {
       const dispatched = dispatchCardportalOrphanHpaRunbook(corrId, confirmationPhrase, runbookId, parameters);
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
+      }
+    } else if (runbookId === BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID) {
+      const dispatched = dispatchBlockscoutDuplicateReleaseRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
