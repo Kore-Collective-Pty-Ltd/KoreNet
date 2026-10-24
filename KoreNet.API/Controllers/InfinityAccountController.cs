@@ -11,7 +11,8 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/infinity-account")]
-    public partial class InfinityAccountController : ControllerBase
+    [Authorize]
+    public partial class InfinityAccountController : ControllerBase
         {
             private readonly ILogger<InfinityAccountController> _logger;
     private readonly global::Common.Fabric.Services.IUniversalLickService _lickService;
@@ -35,9 +36,8 @@ namespace KoreNet.API.Controllers
         /// <response code="400">Bad Request</response>
         /// <response code="401">Unauthorized</response>
         /// <response code="500">Internal Server Error</response>
-        [HttpPost("drawdown")]
-        [AllowAnonymous] // Auto approval for internal operations as per user notes
-        public async Task<IActionResult> ExecuteDrawdown([FromBody] InfinityDrawdownRequest request)
+        [HttpPost("drawdown")]
+        public async Task<IActionResult> ExecuteDrawdown([FromBody] InfinityDrawdownRequest request)
         {
             if (string.IsNullOrEmpty(request.InfinityAccountId))
             {

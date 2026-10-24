@@ -15,19 +15,22 @@ namespace KoreNet.API.Services
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
         private readonly KoreNet.API.Auth.FabricServiceTokenProvider _fabricTokens;
+        private readonly ICryptoWithdrawalApprovalGate _approvalGate;
 
         public VaultWithdrawalService(
             IVaultHandler vaultHandler,
             IPdfConfirmationService pdfService,
             IAuditTrail auditTrail,
             IKoreIdService koreIdService,
-            KoreNet.API.Auth.FabricServiceTokenProvider fabricTokens)
+            KoreNet.API.Auth.FabricServiceTokenProvider fabricTokens,
+            ICryptoWithdrawalApprovalGate approvalGate)
         {
             _vaultHandler = vaultHandler;
             _pdfService = pdfService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
             _fabricTokens = fabricTokens;
+            _approvalGate = approvalGate;
         }
 
         // The Fabric relay requires a service token carrying the relay send role. It is set on
@@ -188,7 +191,8 @@ namespace KoreNet.API.Services
             string memo,
             string idempotencyKey,
             bool bypassBitcoinCore,
-            bool useHotWallet)
+            bool useHotWallet,
+            string? approvalRequestId)
         {
             var transactionId = _koreIdService.GenerateTransactionKoreId();
             var timestamp = DateTime.UtcNow;
@@ -198,6 +202,7 @@ namespace KoreNet.API.Services
                 await _auditTrail.LogAsync("CryptoWithdrawalInitiated", new
                 {
                     transactionId,
+                    approvalRequestId,
                     vaultId = LogSanitizer.MaskVaultId(vaultId),
                     cryptocurrency,
                     amount,
@@ -234,24 +239,9 @@ namespace KoreNet.API.Services
                 }
 
                 string txHash = string.Empty;
+                var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(cryptocurrency);
 
-                if (cryptocurrency.ToUpper() == "BTC" || cryptocurrency.ToUpper() == "BITCOIN")
-                {
-                    txHash = await ExecuteBitcoinTransferAsync(vaultId, amount, destinationAddress, priority, memo, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "ETH" || cryptocurrency.ToUpper() == "ETHEREUM")
-                {
-                    txHash = await ExecuteEthereumWithdrawalAsync(vaultId, amount, destinationAddress, priority, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "USDT")
-                {
-                    txHash = await ExecuteUsdtWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "USDC")
-                {
-                    txHash = await ExecuteUsdcWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
-                }
-                else
+                if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
                 {
                     // For unsupported cryptocurrencies, return pending status for manual treasury processing
                     await _auditTrail.LogAsync("CryptoWithdrawal_ManualProcessingRequired", new
@@ -273,6 +263,37 @@ namespace KoreNet.API.Services
                         ErrorMessage = $"Cryptocurrency {cryptocurrency} requires manual treasury processing - contact treasury@korenet.cloud",
                         ErrorDetails = "PENDING_MANUAL_PROCESSING"
                     };
+                }
+
+                var approval = await _approvalGate.AuthorizeAndConsumeAsync(new CryptoWithdrawalApprovalClaim(
+                    approvalRequestId, vaultId, cryptocurrency, amount, destinationAddress, transactionId));
+                if (!approval.Authorized)
+                {
+                    return new CryptoWithdrawalResult
+                    {
+                        Success = false,
+                        TransactionId = transactionId,
+                        Status = CryptoWithdrawalResult.ApprovalRefusedStatus,
+                        ErrorMessage = $"{approval.Code}: {approval.Reason}",
+                        ErrorDetails = approval.Code
+                    };
+                }
+
+                if (asset == "BTC")
+                {
+                    txHash = await ExecuteBitcoinTransferAsync(vaultId, amount, destinationAddress, priority, memo, transactionId);
+                }
+                else if (asset == "ETH")
+                {
+                    txHash = await ExecuteEthereumWithdrawalAsync(vaultId, amount, destinationAddress, priority, transactionId);
+                }
+                else if (asset == "USDT")
+                {
+                    txHash = await ExecuteUsdtWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
+                }
+                else
+                {
+                    txHash = await ExecuteUsdcWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
                 }
 
                 if (string.IsNullOrEmpty(txHash))

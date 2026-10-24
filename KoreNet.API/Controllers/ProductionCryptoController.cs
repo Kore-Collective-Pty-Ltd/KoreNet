@@ -10,7 +10,7 @@ namespace KoreNet.API.Controllers
 {
     [ApiController]
     [Route("api/production")]
-    [AllowAnonymous]
+    [Authorize]
     public class ProductionCryptoController : ControllerBase
     {
         private readonly IVaultWithdrawalService _withdrawalService;
@@ -56,10 +56,16 @@ namespace KoreNet.API.Controllers
                     request.Memo ?? string.Empty,
                     request.IdempotencyKey ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     request.BypassBitcoinCore,
-                    request.UseHotWallet
-                );
-
-                if (result.Success)
+                    request.UseHotWallet,
+                    request.ApprovalRequestId
+                );
+
+                if (!result.Success && result.Status == CryptoWithdrawalResult.ApprovalRefusedStatus)
+                {
+                    return StatusCode(403, result);
+                }
+
+                if (result.Success)
                 {
                     return Ok(result);
                 }
@@ -83,7 +89,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("health")]
-    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
+    [AllowAnonymous]
+    public IActionResult Health() => KoreNet.API.Helpers.LiveHealthResponses.Health(this);
     /// <summary>
     /// Readiness.
     /// </summary>
@@ -93,7 +100,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("readiness")]
-    public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
+    [AllowAnonymous]
+    public IActionResult Readiness() => KoreNet.API.Helpers.LiveHealthResponses.Readiness(this);
     /// <summary>
     /// Metrics.
     /// </summary>
@@ -103,7 +111,8 @@ namespace KoreNet.API.Controllers
     /// <response code="401">Unauthorized</response>
     /// <response code="500">Internal Server Error</response>
     [HttpGet("metrics")]
-    public IActionResult Metrics() => Ok(new { service = "ProductionCrypto", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
+    [AllowAnonymous]
+    public IActionResult Metrics() => Ok(new { service = "ProductionCrypto", uptime = Environment.TickCount64 / 1000, requests = 0, errors = 0 });
     /// <summary>
     /// Lick Authenticate.
     /// </summary>
