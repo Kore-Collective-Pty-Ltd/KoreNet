@@ -119,6 +119,13 @@ namespace PaymentFinality.Module.Services
             PaymentFinalityStates.ECONOMICALLY_FINAL
         };
 
+        /// <summary>
+        /// The tracking-row key minted for an instruction/transfer reference when
+        /// the caller supplies no KoreId. Resync callers must use this to find the
+        /// row this service minted, so the derivation lives in one place.
+        /// </summary>
+        public static string ReferenceKoreId(string reference) => $"KORE-US-{reference}";
+
         private readonly PaymentFinalityDbContext _dbContext;
         private readonly IPaymentFinalityService _finality;
         private readonly IReconciliationEngineService _reconciliation;
@@ -376,9 +383,9 @@ namespace PaymentFinality.Module.Services
             var koreId = !string.IsNullOrWhiteSpace(input.KoreId)
                 ? input.KoreId.Trim()
                 : !string.IsNullOrWhiteSpace(input.InstructionId)
-                    ? $"KORE-US-{input.InstructionId.Trim()}"
+                    ? ReferenceKoreId(input.InstructionId.Trim())
                     : !string.IsNullOrWhiteSpace(input.TransferId)
-                        ? $"KORE-US-{input.TransferId.Trim()}"
+                        ? ReferenceKoreId(input.TransferId.Trim())
                         : null;
             if (koreId is null) return null;
 
