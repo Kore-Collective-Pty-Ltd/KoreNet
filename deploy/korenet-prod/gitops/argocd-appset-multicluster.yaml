@@ -164,7 +164,7 @@ spec:
           values: ''
         path: Infrastructure/helm/korenet-umbrella
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
-        targetRevision: 9d1ee1ee522c765e81e5389df4a10e0bf822d871
+        targetRevision: 299d3a87c79f84378b99030aa2c6813117fe042a
       syncPolicy:
         automated:
           prune: false
