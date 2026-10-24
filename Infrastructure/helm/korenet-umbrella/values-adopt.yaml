@@ -1677,6 +1677,8 @@ benjii-allocation:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -1790,6 +1792,8 @@ benjii-commandcenter:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -2224,6 +2228,8 @@ binance:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -3152,6 +3158,8 @@ bridge-deployment:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -5400,6 +5408,8 @@ chain-deployment:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -8071,6 +8081,8 @@ flashloan-service:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -10287,6 +10299,8 @@ governance-dashboard:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -14379,6 +14393,8 @@ korecrm:
         key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
+  - name: AZURE_CLIENT_ID
+    value: 3341be5d-c099-4d9d-8649-019164ec667f
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -15828,6 +15844,8 @@ kraken:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -16350,6 +16368,8 @@ nft:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -17005,6 +17025,8 @@ okx:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -20974,6 +20996,8 @@ token-launch:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -22028,6 +22052,8 @@ usa:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
@@ -22358,6 +22384,8 @@ vale:
       secretKeyRef:
         key: sql-connection-string
         name: korenet-secrets
+  - name: AZURE_CLIENT_ID
+    value: 6b76befb-f4aa-40b8-bf1a-b457d3dbb7f1
   image:
     repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
