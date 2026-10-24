@@ -103,5 +103,6 @@ public sealed class CryptoWithdrawalReadinessServiceTests
         new Mock<IProductionOperationalGuard>(MockBehavior.Strict).Object,
         new Mock<IHttpClientFactory>(MockBehavior.Strict).Object,
         new ConfigurationBuilder().Build(),
-        NullLogger<CryptoWithdrawalReadinessService>.Instance);
+        NullLogger<CryptoWithdrawalReadinessService>.Instance,
+        new KoreNet.API.Auth.FabricServiceTokenProvider(new ConfigurationBuilder().Build()));
 }
