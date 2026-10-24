@@ -114,6 +114,21 @@ spec:
             secretKeyRef:
               name: korenet-secrets
               key: sql-connection-string
+        - name: ConnectionStrings__GenesisDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__GenesisDb
+        - name: ConnectionStrings__DefaultConnection
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__DefaultConnection
+        - name: ConnectionStrings__FabricSqlDb
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: ConnectionStrings__FabricSqlDb
         - name: ENCRYPTION_KEY
           valueFrom:
             secretKeyRef:
