@@ -154,10 +154,10 @@ def main() -> int:
                    '62907062442', 'FIRNZAJJ',
                    '62890547123', '62890547123',
                    SYSUTCDATETIME(), CURRENT_DATE,
-                   'MANUAL_PLACEMENT_PENDING', ARRAY['DUAL_APPROVAL_REQUIRED'],
-                   'INSTRUCTION_RECORDED', false, 'NOT_SYNCED',
+                   'MANUAL_PLACEMENT_PENDING', 'DUAL_APPROVAL_REQUIRED',
+                   'INSTRUCTION_RECORDED', 0, 'NOT_SYNCED',
                    'INTRA_BANK_BOOK_TRANSFER', 'FNB-NOSTRO-62890547123',
-                   false, false, false,
+                   0, 0, 0,
                    'PENDING_EVIDENCE', SYSUTCDATETIME(), %(meta)s)""",
                 {"uetr": uetr, "kore_id": kore_id, "meta": json.dumps({
                     "runbookId": RUNBOOK,
