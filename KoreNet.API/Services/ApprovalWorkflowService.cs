@@ -239,9 +239,30 @@ namespace KoreNet.API.Services
                 request.Amount <= 0)
                 throw new ArgumentException("VaultId, cryptocurrency, a positive amount and a destination address are required.");
 
+            var venue = CryptoWithdrawalApprovalGate.NormalizeVenue(request.Venue);
             var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(request.Cryptocurrency);
-            if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
-                throw new ArgumentException($"Crypto withdrawals of '{request.Cryptocurrency}' are processed manually by treasury.");
+            var network = request.Network;
+            if (venue == CryptoWithdrawalApprovalGate.VaultVenue)
+            {
+                // The vault relay only broadcasts these; anything else is manual treasury work.
+                if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
+                    throw new ArgumentException($"Crypto withdrawals of '{request.Cryptocurrency}' are processed manually by treasury.");
+            }
+            else if (venue == CryptoWithdrawalApprovalGate.SpectraCoinVenue)
+            {
+                // SpectraCoin lists its own currencies, so any well-formed code may be approved; the
+                // normalised code is stored and the gate compares it ordinally with what is sent,
+                // and a vault approval can never be spent here (or this one on the vault relay).
+                if (!CryptoWithdrawalApprovalGate.IsExchangeAssetCode(asset))
+                    throw new ArgumentException($"'{request.Cryptocurrency}' is not a valid SpectraCoin currency code.");
+                network = CryptoWithdrawalApprovalGate.NormalizeNetwork(request.Network);
+                if (network.Length == 0)
+                    throw new ArgumentException("A network code is required for a SpectraCoin withdrawal approval.");
+            }
+            else
+            {
+                throw new ArgumentException($"Unknown crypto withdrawal venue '{request.Venue}'.");
+            }
 
             var approvalRequest = new ApprovalRequest
             {
@@ -259,7 +280,8 @@ namespace KoreNet.API.Services
                 ExpiresAt = DateTime.UtcNow.AddHours(12),
                 Metadata = JsonSerializer.Serialize(new
                 {
-                    network = request.Network,
+                    venue,
+                    network,
                     reason = request.Reason
                 })
             };
@@ -270,6 +292,8 @@ namespace KoreNet.API.Services
             {
                 requestId = approvalRequest.RequestId,
                 paymentId = approvalRequest.PaymentId,
+                venue,
+                network,
                 asset,
                 amount = request.Amount,
                 initiatedBy = approvalRequest.InitiatedBy,
