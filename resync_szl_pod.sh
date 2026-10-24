@@ -3,7 +3,7 @@ BASE=${BASE:-http://[::1]:8080}
 TOKEN_CHECK=${KORE_ADMIN_TOKEN:?"KORE_ADMIN_TOKEN is required: supply a short-lived admin JWT from the auth service"}
 SIGN_URL=${SIGN_URL:-$BASE/api/omniview/lick/sign}
 # sign_req <signreqfile>: emits 'ts sig' produced by the platform's own
-# LickKeyService (pod LICK__HmacKey) — key material never leaves the pod.
+# LickKeyService (pod LICK__HmacKey) â€” key material never leaves the pod.
 sign_req() {
   RESP=$(curl -sS --max-time 60 -X POST $SIGN_URL -H 'Content-Type: application/json' -d @$1)
   TS=$(echo "$RESP" | grep -o '"timestamp":"[0-9]*"' | cut -d\" -f4)
