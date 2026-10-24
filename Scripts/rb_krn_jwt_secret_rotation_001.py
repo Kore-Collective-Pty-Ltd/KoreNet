@@ -190,6 +190,35 @@ def rollback(snap: Dict[str, str]) -> None:
     log("ROLLBACK complete")
 
 
+def apply_requested(cli_apply: bool) -> bool:
+    """Executor dispatch passes no argv — the apply signal arrives as
+    KORENET_RUNBOOK_PARAMETERS {"approvedExecution": true}. When the phrase env
+    is present it must match; standalone --apply likewise requires the phrase."""
+    raw = os.environ.get("KORENET_RUNBOOK_PARAMETERS", "")
+    params_approved = False
+    if raw:
+        try:
+            params = json.loads(raw)
+            if isinstance(params, dict):
+                val = params.get("approvedExecution", params.get("execute"))
+                params_approved = val is True or str(val).strip().lower() in {
+                    "true",
+                    "1",
+                    "yes",
+                }
+        except Exception:
+            params_approved = False
+    phrase = os.environ.get("KORENET_CONFIRMATION_PHRASE", "").strip()
+    expected = "CONFIRM RUNBOOK EXECUTION: RB-KRN-JWT-SECRET-ROTATION-001"
+    wants_apply = cli_apply or params_approved
+    if wants_apply and phrase != expected:
+        raise SystemExit(
+            "FAIL-CLOSED: mutation requires KORENET_CONFIRMATION_PHRASE="
+            f"'{expected}'"
+        )
+    return wants_apply
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument(
@@ -204,7 +233,7 @@ def main() -> int:
     if not snap:
         raise SystemExit(f"no {SECRET_NAME}/{SECRET_KEY} found in any of {NAMESPACES}")
 
-    if not args.apply:
+    if not apply_requested(args.apply):
         log(
             "DRY-RUN: would rotate "
             + f"{SECRET_KEY} across {sorted(snap.keys())} then restart:"

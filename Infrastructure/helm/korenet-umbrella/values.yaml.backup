@@ -233,12 +233,13 @@ cardcorrespondence:
 
   # Security configuration
   security:
-    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
-    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
+    # RETIRED-EXPOSED 2026-10-24: literals removed; inject fresh values via runbook
+    jwtSecret: ""
+    encryptionKey: ""
 
   # PayLockX configuration
   paylockx:
-    apiKey: your-paylockx-api-key
+    apiKey: ""
 
   # Azure configuration
   azure:
@@ -248,12 +249,12 @@ cardcorrespondence:
 
   # KoreVault configuration
   korevault:
-    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
-    hmacKey: KoreVault-HMAC-Key-2024-Production
+    jwtSecret: ""
+    hmacKey: ""
 
   # Blockchain configuration
   blockchain:
-    ovexJwtToken: default-ovex-token
+    ovexJwtToken: ""
 
 # PostgreSQL configuration
 postgresql:
