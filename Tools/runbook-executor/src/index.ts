@@ -472,6 +472,9 @@ const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
+const BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID = 'RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001';
+const ESCROW_IMAGE_BUILD_RUNBOOK_ID = 'RB-ESCROW-IMAGE-BUILD-001';
+const FX_IMAGE_BUILD_RUNBOOK_ID = 'RB-FX-IMAGE-BUILD-001';
 const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
 const API_REDIS_READ_RBAC_RUNBOOK_ID = 'RB-API-REDIS-READ-RBAC-APPLY-001';
 const FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID = 'RB-FNB-R1-BINDING-RBAC-APPLY-001';
@@ -10950,6 +10953,60 @@ function createMcpServer(): McpServer {
               note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
             },
             {
+              runbookId: BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'BlockchainMonitor Immutable Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_blockchainmonitor_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
+            },
+            {
+              runbookId: ESCROW_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'Escrow Immutable Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_escrow_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ESCROW-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
+            },
+            {
+              runbookId: FX_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'FX Immutable Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_fx_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FX-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'executionIntentObject'],
+              optionalParams: ['execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
+            },
+            {
               runbookId: KOREPULSE_RBAC_APPLY_RUNBOOK_ID,
               title: 'Apply KorePulse Rollout RBAC',
               executable: true,
@@ -15058,6 +15115,36 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KorePulse image-build workflow and receipt diagnostics.`);
+      }
+    } else if (runbookId === BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_blockchainmonitor_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review BlockchainMonitor image-build workflow and receipt diagnostics.`);
+      }
+    } else if (runbookId === ESCROW_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_escrow_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Escrow image-build workflow and receipt diagnostics.`);
+      }
+    } else if (runbookId === FX_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_fx_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review FX image-build workflow and receipt diagnostics.`);
       }
     } else if (runbookId === FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
