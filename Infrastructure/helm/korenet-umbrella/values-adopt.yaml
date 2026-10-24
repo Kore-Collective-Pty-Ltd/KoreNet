@@ -1,6 +1,8 @@
 acquisition-bond:
   enabled: true
+  fullnameOverride: acquisition-bond
   image:
+    repository: korenetsacr.azurecr.io/korenet-api
     tag: pattern-hotfix-7.9.35
 afri-commodity-nexus:
   enabled: true
@@ -260,8 +262,8 @@ afri-commodity-nexus:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -528,8 +530,8 @@ afri-token:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -791,9 +793,8 @@ africa-dashboard:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: c91b8fafb3956f2903bf2504348762b5191372ef39df2b722b79d6dd11abc800
+    digest: sha256:63d7a05765e31830ee1f0a3ec214764b3fc23e7bcd47a30d930509cd73af8039
     repository: korenetsacr.azurecr.io/africa-dashboard
-    tag: 77.7.7@sha256:c91b8fafb3956f2903bf2504348762b5191372ef39df2b722b79d6dd11abc800
   replicaCount: 1
   resources:
     limits:
@@ -1090,8 +1091,8 @@ alie:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '2'
@@ -1345,9 +1346,8 @@ azureaifoundry:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: aab0ae1657f764f9991789d78f9dbef1ddfc6dc7180973c65e20c6c7dd1db537
+    digest: sha256:a6a21f77af2cdf0c4de67a7e3f69aeedba48e445d3ff5e19ed5348f4d01c5657
     repository: korenetsacr.azurecr.io/azureaifoundry
-    tag: 77.7.7@sha256:aab0ae1657f764f9991789d78f9dbef1ddfc6dc7180973c65e20c6c7dd1db537
   resources:
     limits:
       cpu: '2'
@@ -1531,7 +1531,6 @@ banking-module:
   image:
     digest: sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
     repository: korenetsacr.azurecr.io/banking-module
-    tag: 77.7.7
   livenessProbe:
     failureThreshold: 3
     httpGet:
@@ -1679,8 +1678,8 @@ benjii-allocation:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 benjii-commandcenter:
   enabled: true
   env:
@@ -1792,8 +1791,8 @@ benjii-commandcenter:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 benjii-dashboard:
   enabled: true
   env:
@@ -1850,8 +1849,8 @@ benjii-dashboard:
         name: korenet-secrets
   fullnameOverride: benjii-dashboard
   image:
-    digest: e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4
-    tag: 77.7.7@sha256:e3e45f832b2c0b4c78e4d4278a92d1e8c5be51360c9cf58b2c2af1d437ec85d4
+    digest: sha256:43da04506f8a2b0b1d60dbb0dd646fa7f5e4438d3d1fe1c776f2ccd3bf3f55b4
+    repository: korenetsacr.azurecr.io/korenet/benjii-dashboard
 benjii-frontend:
   enabled: true
   env:
@@ -2105,9 +2104,8 @@ benjii-frontend:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: 57263e8bc3a5b49625b1239d11b359635b62101914a1b2858de03f1bfe2d0692
+    digest: sha256:57263e8bc3a5b49625b1239d11b359635b62101914a1b2858de03f1bfe2d0692
     repository: korenetsacr.azurecr.io/benjii
-    tag: 77.7.7@sha256:57263e8bc3a5b49625b1239d11b359635b62101914a1b2858de03f1bfe2d0692
   replicaCount: 1
   resources:
     limits:
@@ -2227,8 +2225,8 @@ binance:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 bitcoin-service:
   enabled: true
 bitcoinservice:
@@ -2499,8 +2497,8 @@ bitcoinservice:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '2'
@@ -2772,8 +2770,8 @@ bonds:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -3034,9 +3032,8 @@ bridge-bsc-polygon:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: 3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603
+    digest: sha256:ece9bdd764b3403e2f1bb16a9a01ab2d81f77ab3f13d9fc09db0f163906af5dc
     repository: korenetsacr.azurecr.io/bridge-bsc-polygon
-    tag: 77.7.7@sha256:3a2ca32dbc6b065aa2cfcbb3a48062d01cd092b0d677f347c7cb352865913603
   replicaCount: 1
   resources:
     limits:
@@ -3156,8 +3153,8 @@ bridge-deployment:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 bridge-eth-btc:
   enabled: true
   env:
@@ -3416,8 +3413,8 @@ bridge-eth-btc:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -3684,8 +3681,8 @@ bridge-tron-eth:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -3952,8 +3949,8 @@ bullion-backed-carbon:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -4220,8 +4217,8 @@ carbon-credits:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -4473,8 +4470,8 @@ cardcorrespondence:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
 cardprocessor:
   enabled: true
@@ -4738,8 +4735,8 @@ cardprocessor:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -5010,8 +5007,8 @@ cardtokenvault:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -5284,8 +5281,8 @@ certifications:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -5404,8 +5401,8 @@ chain-deployment:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 command-dashboard:
   enabled: true
   env:
@@ -5669,8 +5666,8 @@ command-dashboard:
     value: millicent@korenet.cloud,millicent.bozeman@korenet.cloud,guy@korenet.cloud,guy.vandal@korenet.cloud,brett@korenet.cloud,brett.riley@korenet.cloud,buddy@korenet.cloud,buddyf@korenet.cloud,sarah@korenet.cloud,sarah.thompson@korenet.cloud,bryan@korenet.cloud,bryan.maiden@korenet.cloud,zaheer@korenet.cloud,thabiso@korenet.cloud,thabiso.mokoena@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud,lara@korenet.cloud,luke@korenet.cloud,francis@korenet.cloud,kris@korenet.cloud,michael@korenet.cloud,morrisonbank@korenet.cloud
   fullnameOverride: command-dashboard
   image:
-    digest: 77c1853381e511d12ed9d69eb5a0cbc1fba953e3f31f3ecd77f4a4babb2cd5e9
-    tag: 77.7.7@sha256:77c1853381e511d12ed9d69eb5a0cbc1fba953e3f31f3ecd77f4a4babb2cd5e9
+    digest: sha256:e050158365ba98c54ee64e585791a883d4940a1f020884d080f5f51ac93ed5f6
+    repository: korenetsacr.azurecr.io/command-dashboard
   replicaCount: 2
 community-projects-tax:
   enabled: true
@@ -5930,8 +5927,8 @@ community-projects-tax:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -6198,8 +6195,8 @@ deploy-job:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -6264,8 +6261,8 @@ dex-dashboard:
         name: korenet-secrets
   fullnameOverride: dex-dashboard
   image:
-    digest: 428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
-    tag: 77.7.7@sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
+    digest: sha256:ed795aa8e132f81b36da2778643b121f0ef66877818f0eef91c20a5bf8822786
+    repository: korenetsacr.azurecr.io/dex-dashboard
 dex2:
   enabled: true
   env:
@@ -6322,8 +6319,8 @@ dex2:
         name: korenet-secrets
   fullnameOverride: dex2
   image:
-    digest: 428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
-    tag: 77.7.7@sha256:428eeecac2db1b475c9287527f4519d6e4a6295ad572a2b6aa164660cb13e317
+    digest: sha256:ed795aa8e132f81b36da2778643b121f0ef66877818f0eef91c20a5bf8822786
+    repository: korenetsacr.azurecr.io/dex-dashboard
   readinessProbe:
     failureThreshold: 3
     httpGet:
@@ -6592,8 +6589,8 @@ diamond-certification:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -6866,8 +6863,8 @@ digitalbridge:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -7138,8 +7135,8 @@ emirates-islamic-bank-module:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 energy-credits:
   enabled: true
   env:
@@ -7397,8 +7394,8 @@ energy-credits:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -7955,9 +7952,8 @@ extensions:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e
+    digest: sha256:cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e
     repository: korenetsacr.azurecr.io/extensions
-    tag: 77.7.7@sha256:cb6fb481818c4f18b0cc855a4bca5cc511e3fc0a597f8be6d706223b93dc1e6e
   resources:
     limits:
       cpu: '2'
@@ -8076,8 +8072,8 @@ flashloan-service:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 0
 flashmint:
   enabled: true
@@ -8320,8 +8316,8 @@ flashmint:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   service:
     http:
       targetPort: 80
@@ -8584,8 +8580,8 @@ form-43-101:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -8858,8 +8854,8 @@ frontliners:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -9125,8 +9121,8 @@ fux-token:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -9397,8 +9393,8 @@ gfv-tokens:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -9646,8 +9642,8 @@ globalmesh-dashboard:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -9919,8 +9915,8 @@ globalpassport:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -10186,8 +10182,8 @@ gold-tourism:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -10292,8 +10288,8 @@ governance-dashboard:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 grafana-dashboard:
   enabled: true
   env:
@@ -10552,8 +10548,8 @@ grafana-dashboard:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -10564,9 +10560,10 @@ grafana-dashboard:
       memory: 256Mi
 grandmaster:
   enabled: true
+  fullnameOverride: grandmaster
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 green-bonds:
   enabled: true
   env:
@@ -10840,9 +10837,8 @@ green-bonds:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -10945,9 +10941,8 @@ gssc:
         name: korenet-sql-connection
         optional: true
   image:
-    digest: 2a6b763d5669369e6a9bde8bef50bdbbea5b02571a4ea47e1551a2a50356d8d9
+    digest: sha256:c28af4b986d1cadac33fc4608f42e5b1c67f7a0709264250cc09b79b9e5a1eef
     repository: korenetsacr.azurecr.io/gssc
-    tag: 77.7.7@sha256:2a6b763d5669369e6a9bde8bef50bdbbea5b02571a4ea47e1551a2a50356d8d9
   resources:
     limits:
       cpu: '1'
@@ -11213,8 +11208,8 @@ help-token:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -11459,8 +11454,8 @@ ifich:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0
-    tag: 77.7.7@sha256:f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0
+    digest: sha256:f8b28e38ed0c3bee0893ca3d683851b90c7d7fc172e4ccc782d4ed36812414d0
+    repository: korenetsacr.azurecr.io/ifich
 inspectorgadget:
   enabled: true
   env:
@@ -11738,9 +11733,8 @@ inspectorgadget:
     value: sqlserver
   fullnameOverride: inspectorgadget
   image:
-    digest: 101ba3861d28fce1fa571e1209a0a2bf7f4ec6cf2ded8f2a9b50088b48b4c1bc
+    digest: sha256:101ba3861d28fce1fa571e1209a0a2bf7f4ec6cf2ded8f2a9b50088b48b4c1bc
     repository: korenetsacr.azurecr.io/inspectorgadget
-    tag: 77.7.7@sha256:101ba3861d28fce1fa571e1209a0a2bf7f4ec6cf2ded8f2a9b50088b48b4c1bc
   replicaCount: 2
   resources:
     limits:
@@ -12007,8 +12001,8 @@ iot-rfid-tracking:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -12281,8 +12275,8 @@ itt:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -12551,8 +12545,8 @@ itt-dashboard:
         name: korenet-secrets
   fullnameOverride: itt-dashboard
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   service:
     port: 80
@@ -12821,8 +12815,8 @@ jurist:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -13112,8 +13106,8 @@ kcsa:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -13358,8 +13352,8 @@ kesf:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: 217490f6220c866a0fd8fb6a30d1aa4df6b5af4c337d9d7bfaa1ba943e15246c
-    tag: 77.7.7@sha256:217490f6220c866a0fd8fb6a30d1aa4df6b5af4c337d9d7bfaa1ba943e15246c
+    digest: sha256:217490f6220c866a0fd8fb6a30d1aa4df6b5af4c337d9d7bfaa1ba943e15246c
+    repository: korenetsacr.azurecr.io/kesf
 kip:
   enabled: true
   env:
@@ -13624,8 +13618,8 @@ kip:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -13635,10 +13629,10 @@ kip:
       memory: 256Mi
 kma:
   enabled: true
+  fullnameOverride: kma
   image:
-    digest: c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1
+    digest: sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1
     repository: korenetsacr.azurecr.io/kma
-    tag: 77.7.7@sha256:c88931b475d44da7ca61591fab9d19e3cc283cf6f41a863fb2a6fd1c6d9d63b1
 kore-aegis:
   enabled: true
   env:
@@ -13685,8 +13679,8 @@ kore-aegis:
   - name: ORCHESTRATION_LEVEL
     value: Military
   image:
-    digest: 8ef21394e65329827403d80f7ae8495cee65ffb9af439d855ee7652f3e567ca5
-    tag: 77.7.7@sha256:8ef21394e65329827403d80f7ae8495cee65ffb9af439d855ee7652f3e567ca5
+    digest: sha256:ddff312a5774cce357d42284dade300c5ea40c9143d18d3adf1a8261985ad4bf
+    registry: korenetsacr.azurecr.io
   livenessProbe:
     failureThreshold: 3
     httpGet:
@@ -13754,8 +13748,8 @@ kore-diplomat:
   - name: ORCHESTRATION_LEVEL
     value: Military
   image:
-    digest: 128b41ab812b10e535e19d6b608c8f4c1d72514949ce72557e2460c45fdb497e
-    tag: 77.7.7@sha256:128b41ab812b10e535e19d6b608c8f4c1d72514949ce72557e2460c45fdb497e
+    digest: sha256:ff539e9aa12c38fc24c6ba92fa129d9f5d4bff757a21e3a5af016109c171e41a
+    registry: korenetsacr.azurecr.io
   livenessProbe:
     failureThreshold: 3
     httpGet:
@@ -13823,8 +13817,8 @@ kore-praetor:
   - name: ORCHESTRATION_LEVEL
     value: Military
   image:
-    digest: ef223752b1be8bd4b6602a43cb0a14cfb7f16c39a2bd40740d2b9c605bc3767b
-    tag: 77.7.7@sha256:ef223752b1be8bd4b6602a43cb0a14cfb7f16c39a2bd40740d2b9c605bc3767b
+    digest: sha256:a72bb1169ded462caadbb353de71bd020f5ab0ca7e96d337374645f06f130a35
+    registry: korenetsacr.azurecr.io
   livenessProbe:
     failureThreshold: 3
     httpGet:
@@ -13892,8 +13886,8 @@ kore-veritas:
   - name: ORCHESTRATION_LEVEL
     value: Military
   image:
-    digest: 24680f0ef5502a2d9d247f34d1c5291d3b74bc52f18c5fa6006a1cb0e8bde047
-    tag: 77.7.7@sha256:24680f0ef5502a2d9d247f34d1c5291d3b74bc52f18c5fa6006a1cb0e8bde047
+    digest: sha256:d597fb5ab215fb99db7c00c16a4ed9009a58daa7c32e197031d6e9ffd46bdae8
+    registry: korenetsacr.azurecr.io
   livenessProbe:
     failureThreshold: 3
     httpGet:
@@ -13918,9 +13912,8 @@ kore-veritas:
 korebtc-node:
   enabled: true
   image:
-    digest: 2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
     repository: korenetsacr.azurecr.io/korebtc-node
-    tag: 77.7.7@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
+    tag: 77.7.7
 korecardgateway:
   enabled: true
   env:
@@ -14164,8 +14157,8 @@ korecardgateway:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -14176,9 +14169,10 @@ korecardgateway:
       memory: 512Mi
 korecardorchestrator:
   enabled: true
+  fullnameOverride: korecardorchestrator
   image:
-    digest: 0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1
-    tag: 77.7.7@sha256:0b70f1c7964616b29e62f997fe44617b98d517fb074b00ecd68ec4c4b10265f1
+    digest: sha256:b28ae4008b3dfcaa7a6acfad3313afd8eed00ff0fea1619bc8da262e85b9ef89
+    repository: korenetsacr.azurecr.io/korecardorchestrator
 korechain-besu:
   enabled: true
   keyVault:
@@ -14386,8 +14380,8 @@ korecrm:
         name: korenet-sql-connection
         optional: true
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   livenessProbe:
     failureThreshold: 10
     httpGet:
@@ -14683,9 +14677,8 @@ koredex:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -14957,8 +14950,8 @@ koreexchange:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -15230,8 +15223,8 @@ korefleet:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -15477,8 +15470,8 @@ korepaymentmirror:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: b97f77961730aa9cf1c566e0ea8e42a1340d9d2c56282935af0f5b197aa9a784
-    tag: 77.7.7@sha256:b97f77961730aa9cf1c566e0ea8e42a1340d9d2c56282935af0f5b197aa9a784
+    digest: sha256:cacd60a8682a041f6b60978f6be72b7ddb53628ebf56a03662e367a9069f63fd
+    repository: korenetsacr.azurecr.io/korepaymentmirror
 korevirtualcardmanager:
   enabled: true
   env:
@@ -15722,8 +15715,8 @@ korevirtualcardmanager:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
 kraken:
   enabled: true
@@ -15836,8 +15829,8 @@ kraken:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 morrison:
   enabled: true
   env:
@@ -16096,8 +16089,8 @@ morrison:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -16237,9 +16230,8 @@ network-token-service:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
   image:
-    digest: 19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e
+    digest: sha256:19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e
     repository: korenetsacr.azurecr.io/network-token-service
-    tag: 77.7.7@sha256:19e83feb3e10e56a5a245f5af52369aca18153f43b0683cf76730b9c15d99f4e
   replicaCount: 2
   resources:
     limits:
@@ -16359,8 +16351,8 @@ nft:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 nomfc-community:
   enabled: true
   env:
@@ -16618,8 +16610,8 @@ nomfc-community:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -16895,8 +16887,8 @@ nvidiaaifoundry-integration:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -17014,8 +17006,8 @@ okx:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 onofframp:
   enabled: true
   env:
@@ -17264,8 +17256,8 @@ onofframp:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: 6f86fbe8b1d782d3c34d1e0b1c7ec002e625a687093c15b7af10c83ac6d06e4a
-    tag: 77.7.7@sha256:6f86fbe8b1d782d3c34d1e0b1c7ec002e625a687093c15b7af10c83ac6d06e4a
+    digest: sha256:08351b9f8da4cac16dd082f49fe56451dc260c70a255e3085b9be9c1bf7c57d3
+    repository: korenetsacr.azurecr.io/onofframp
   replicaCount: 1
   resources:
     limits:
@@ -17538,8 +17530,8 @@ payblockx:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -17783,8 +17775,8 @@ paylocksx:
         key: storage-connection-string
         name: korenet-secrets
   image:
-    digest: 75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be
-    tag: 77.7.7@sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be
+    digest: sha256:75fe57360df0608f72ccf176227b93a52245f84158c74b5b2547a95bfb4247be
+    repository: korenetsacr.azurecr.io/paylocksx
 paystack:
   enabled: true
   env:
@@ -18049,8 +18041,8 @@ paystack:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -18316,8 +18308,8 @@ physical-storage-network:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -18590,8 +18582,8 @@ rememberme:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -18863,8 +18855,8 @@ revolut:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -19147,9 +19139,8 @@ rrr:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -19421,8 +19412,8 @@ sahara:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -19687,8 +19678,8 @@ skr-issuance:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -19960,8 +19951,8 @@ smartcity:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   resources:
     limits:
       cpu: '1'
@@ -20227,8 +20218,8 @@ spot-commodity-exchange:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -20503,8 +20494,8 @@ stablecoin:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -20775,8 +20766,8 @@ sustainable-gold:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -20871,8 +20862,8 @@ toggle-management:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 token-launch:
   enabled: true
   env:
@@ -20984,8 +20975,8 @@ token-launch:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 tokenization:
   enabled: true
   env:
@@ -21254,8 +21245,8 @@ tokenization:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -21361,9 +21352,8 @@ ual:
   - name: FABRIC_DATA_API_ENDPOINT
     value: http://korenet-akskoreneet-korenet-api.korenet.svc.cluster.local/api/v1
   image:
-    digest: 6c824d86d469abd938d249b0a340bbc2af5a8bd294742704586d18a95085d1f2
+    digest: sha256:a9dd149e8b0e4184da6ee5af798c3bb01a02df2abb6c0499a101bfd8f39c62d3
     repository: korenetsacr.azurecr.io/ual
-    tag: 77.7.7@sha256:6c824d86d469abd938d249b0a340bbc2af5a8bd294742704586d18a95085d1f2
   replicaCount: 1
   resources:
     limits:
@@ -21640,8 +21630,8 @@ ucc:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -21918,8 +21908,8 @@ ufg:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 10
   resources:
     limits:
@@ -22039,8 +22029,8 @@ usa:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
 vale:
   enabled: true
   env:
@@ -22369,8 +22359,8 @@ vale:
         key: sql-connection-string
         name: korenet-secrets
   image:
-    digest: 6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
-    tag: 77.7.7@sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69
+    repository: korenetsacr.azurecr.io/korenet-api
+    tag: pattern-hotfix-7.9.35
   replicaCount: 1
   resources:
     limits:
@@ -22660,8 +22650,8 @@ wise:
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
   image:
-    digest: 9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2
-    tag: 77.7.7@sha256:9f4eea17aa5d9b2ed6d88eb4c6cdffba1c6c45d450a9db0d18fc4e9d0227acf2
+    digest: sha256:c6b17440f329907398c54e31313a5953b250be63bbef683947a8901953f264e9
+    repository: korenetsacr.azurecr.io/wise-portal
   readinessProbe:
     failureThreshold: 3
     httpGet:
