@@ -117,6 +117,11 @@ def register_routers(app) -> None:
     # NOT mounted (duplicate surface — see module notes):
     #   rails_gateway_endpoints — mounted in main.py via
     #     register_rails_gateway(app, verify_token).
+    #   trade_finance_endpoints — usance-LC surface is served by the
+    #     KoreNet infrastructure API (korenet_infrastructure/api/app.py);
+    #     the legacy gateway must not re-expose it (unauthenticated portal).
+    #   quest QUEST/sovereign legacy stub module — /quest/* and sovereign
+    #     root paths are served by sovereign_stack_live_proxy (KoreNet.API).
     # ------------------------------------------------------------------
     _PRIORITY_ENDPOINT_MODULES = [
         "onekore_endpoints",
@@ -158,14 +163,12 @@ def register_routers(app) -> None:
         "orchestration_endpoints",
         "pipeline_endpoints",
         "quantum_endpoints",
-        "quest_sovereign_endpoints",
         "sentinel_dashboard_endpoints",
         "settlement_endpoints",
         "settlements_dashboard_endpoints",
         "stablecoin_endpoints",
         "superadmin_endpoints",
         "swift_dashboard_endpoints",
-        "trade_finance_endpoints",
         "transaction_endpoints",
         "treasury_dashboard_endpoints",
         "treasury_hub_endpoints",

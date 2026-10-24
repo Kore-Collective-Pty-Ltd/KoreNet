@@ -551,3 +551,7 @@ autoscaling:
   minReplicas: 1
   maxReplicas: 10
   targetCPUUtilizationPercentage: 80
+# AZURE_CLIENT_SECRET is bound only while workload identity is off; keep
+# false until the pod runs under a federated ServiceAccount.
+workloadIdentity:
+  enabled: false
