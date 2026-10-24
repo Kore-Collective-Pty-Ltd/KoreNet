@@ -132,15 +132,15 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
     assert report["status"] == "BLOCKED"
     assert report["validatorReplicas"] == 77
     assert report["regionalClusters"] == 38
-    assert report["declaredMainnets"] == 99
+    assert report["declaredMainnets"] == 109
     assert report["requestedMainnets"] == 109
-    assert report["nativeChainServices"] == 8
+    assert report["nativeChainServices"] == 14
     assert report["readyNativeChainServices"] == 0
     assert report["regionalCoreGroups"] == 6
     assert report["regionalCoreReplicas"] == 6
     assert report["regionalUniversalNodeReplicas"] == 42
     assert report["regionalStorageTiB"] == 192
-    assert any("requested target is 109" in blocker for blocker in report["blockers"])
+    assert not any("requested target is" in blocker for blocker in report["blockers"])
     assert any(
         "quorum has no verified RPC endpoint" in blocker
         for blocker in report["blockers"]
@@ -154,11 +154,13 @@ def test_renderer_outputs_77_validators_and_reports_mainnet_blockers(
         for blocker in report["blockers"]
     )
     assert any(
-        "chain service bitcoin is not ready: BUILT_AWAITING_ROLLOUT" in blocker
+        "chain service bitcoin is not ready: ROLLED_OUT_AWAITING_VERIFICATION"
+        in blocker
         for blocker in report["blockers"]
     )
     assert any(
-        "chain service ethereum is not ready: BLOCKED_MISSING_NATIVE_CLIENT" in blocker
+        "chain service ethereum is not ready: IMPLEMENTED_AWAITING_VERIFICATION"
+        in blocker
         for blocker in report["blockers"]
     )
 
@@ -450,6 +452,12 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
         "tron",
         "avalanche",
         "arbitrum_one",
+        "solana",
+        "cardano",
+        "ripple",
+        "polkadot",
+        "quorum",
+        "hyperledger_besu",
     }
     assert services["bitcoin"]["role"] == "FULL_RPC_NODE"
     assert services["bitcoin"]["consensusSigning"] is False
@@ -458,15 +466,17 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
         "kubernetesSecret": "kbtcnode-federation",
         "fields": ["KOREBTC_FEDERATION_PUBKEYS", "KOREBTC_FEDERATION_THRESHOLD"],
     }
-    assert services["bitcoin"]["status"] == "BUILT_AWAITING_ROLLOUT"
+    assert services["bitcoin"]["status"] == "ROLLED_OUT_AWAITING_VERIFICATION"
     assert services["bitcoin"]["buildRunId"] == "df5ry"
     assert services["bitcoin"]["receiptWorkflowRunId"] == 33329894546
     assert services["bitcoin"]["imageReference"] == (
         "korenetsacr.azurecr.io/korebtc-node@"
-        "sha256:a05685718d8606fc62b107f434d22fe9c2de7c0dd285e1b65fb2a5d6d77133a9"
+        "sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
     )
-    assert services["ethereum"]["status"] == "BLOCKED_MISSING_NATIVE_CLIENT"
-    assert services["ethereum"]["implementationPath"] is None
+    assert services["ethereum"]["status"] == "IMPLEMENTED_AWAITING_VERIFICATION"
+    assert services["ethereum"]["implementationPath"] == (
+        "Infrastructure/helm/korenet-umbrella/charts/ethereum-node"
+    )
     assert services["korechain"]["role"] == "NATIVE_AUTHORITY_NODE"
     assert services["korechain"]["privateKeyRequired"] is True
     assert services["korechain"]["keyCustody"] == {
@@ -478,7 +488,7 @@ def test_native_chain_services_are_explicit_and_fail_closed() -> None:
         "objectNames": ["KORECHAIN-SIGNER-KEY", "KORECHAIN-DEPLOYER-KEY"],
         "workloadIdentityServiceAccount": "korechain-besu",
     }
-    assert services["korechain"]["status"] == "BLOCKED_GENESIS_BOOTSTRAP"
+    assert services["korechain"]["status"] == "IMPLEMENTED_AWAITING_VERIFICATION"
     assert all(
         service["privateKeyRequired"] is False
         for service in services.values()
