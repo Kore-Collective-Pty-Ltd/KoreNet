@@ -70,8 +70,9 @@ data:
   # Additional Configuration
   OKX_USDT_TRC20_ADDRESS: "TNXJvJdXi8YQSsofvdyyieuNisQb76EL6J"
   VALE_WALLET_ADDRESS: "TNXJvJdXi8YQSsofvdyyieuNisQb76EL6J"
-  KORENET_PROD_TOKEN: "NotMyCircus-NotMyMonkeys"
-  KORE_API_KEY: "kore_prod_9f2d3b4c5a6e7f8d1c2b3a4e5f6d7c8b"
+  # RETIRED-EXPOSED 2026-10-24: KORENET_PROD_TOKEN and KORE_API_KEY moved out of
+  # this ConfigMap. Supply both via the korenet-ledger-secrets Secret (already
+  # wired through envFrom.secretRef on the Deployment below).
   
   # Connectivity
   SKIP_CONNECTIVITY_CHECK: "true"
