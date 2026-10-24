@@ -3710,6 +3710,11 @@ bank-onboarding-enhanced:
     repository: korenetsacr.azurecr.io/bank-onboarding-enhanced
     tag: "77.7.7"
   env:
+  - name: ConnectionStrings__LedgerFinalityDb
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-conn-ledger_finality
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
@@ -9463,6 +9468,11 @@ kore-jpm-ledger-oracle:
     digest: ''
 mlg-anomaly-hunt:
   env:
+  - name: MLG_DATABASE_CONNECTION_STRING
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: pg-conn-korenet_mlg_anomaly
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
