@@ -5,94 +5,180 @@ metadata:
   namespace: argocd
 spec:
   generators:
-    - list:
-        elements:
-          - cluster: akskoreneet
-            region: eastus
-            class: m
-            server: https://kubernetes.default.svc
-            clusterOverlay: akskoreneet-eastus
+  - list:
+      elements:
+      - class: m
+        cluster: akskoreneet
+        clusterOverlay: akskoreneet-eastus
+        region: eastus
+        server: https://kubernetes.default.svc
   template:
     metadata:
-      name: 'korenet-{{cluster}}'
-      namespace: argocd
       labels:
         app.kubernetes.io/part-of: korenet
-        korenet.cloud/region: '{{region}}'
         korenet.cloud/cluster-class: '{{class}}'
+        korenet.cloud/region: '{{region}}'
+      name: korenet-{{cluster}}
+      namespace: argocd
     spec:
-      project: default
       destination:
         namespace: korenet
         server: '{{server}}'
-      source:
-        repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
-        # Immutable repair release validated by full Helm render and API-server
-        # dry-runs. Never point this fleet ApplicationSet at a moving branch.
-        targetRevision: af530ce4ef54274d242b55d667e14dd8806317fe
-        path: Infrastructure/helm/korenet-umbrella
-        helm:
-          valueFiles:
-            - values.yaml
-            - values-prod.yaml
-            - values-prod-tls.yaml
-            - values-prod-endpoints.yaml
-            - values-{{region}}.yaml
-          parameters:
-            # :77.7.7 verified present in ACR for all four repos.
-            - name: kore-aegis.image.tag
-              value: "77.7.7"
-            - name: kore-praetor.image.tag
-              value: "77.7.7"
-            - name: kore-veritas.image.tag
-              value: "77.7.7"
-            - name: kore-diplomat.image.tag
-              value: "77.7.7"
-            - name: sentinel-enforce.service.http.targetPort
-              value: "80"
-            - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
-              value: "153559a8-cfd1-4b80-b370-44b03a2ba721"
       ignoreDifferences:
-        # Secrets are operator-managed (Key Vault / CSI / kubectl injection) —
-        # the chart renders empty placeholders; never let a sync overwrite them.
-        - group: ""
-          kind: Secret
-          jsonPointers:
-            - /data
-        # Runtime tuning (env, probes, schedulability) is applied to the live
-        # fleet out-of-band; keep GitOps rollouts to image/spec changes so a
-        # sync cannot revert validated operational fixes.
-        - group: apps
-          kind: Deployment
-          jqPathExpressions:
-            - .spec.template.spec.containers[].env
-            - .spec.template.spec.containers[].envFrom
-            - .spec.template.spec.containers[].livenessProbe
-            - .spec.template.spec.containers[].readinessProbe
-            - .spec.template.spec.nodeSelector
-        - group: apps
-          kind: StatefulSet
-          jqPathExpressions:
-            - .spec.template.spec.containers[].env
-            - .spec.template.spec.containers[].envFrom
-            - .spec.template.spec.nodeSelector
-        - group: batch
-          kind: CronJob
-          jqPathExpressions:
-            - .spec.jobTemplate.spec.template.spec.nodeSelector
+      - group: ''
+        jsonPointers:
+        - /data
+        kind: ConfigMap
+        name: korechain-besu-genesis
+        namespace: korenet
+      - group: apps
+        kind: Deployment
+        jsonPointers:
+        - /spec/replicas
+      - group: apps
+        kind: Deployment
+        jsonPointers:
+        - /spec/template/metadata/annotations/kubectl.kubernetes.io~1restartedAt
+      - group: apps
+        kind: Deployment
+        jsonPointers:
+        - /spec/template/metadata/labels/prometheus.io~1scrape
+        - /spec/template/metadata/labels/prometheus.io~1port
+        - /spec/template/metadata/labels/azure.workload.identity~1use
+      project: default
+      source:
+        helm:
+          parameters:
+          - name: kore-aegis.image.tag
+            value: 77.7.62-envelope
+          - name: kore-praetor.image.tag
+            value: 77.7.7
+          - name: kore-veritas.image.tag
+            value: 77.7.7
+          - name: kore-diplomat.image.tag
+            value: 77.7.7
+          - name: sentinel-enforce.service.http.targetPort
+            value: '80'
+          - name: microsoftfabric-integration.serviceAccount.workloadIdentityClientId
+            value: 153559a8-cfd1-4b80-b370-44b03a2ba721
+          - name: one-dashboard.replicaCount
+            value: '0'
+          - name: transaction-gate.replicaCount
+            value: '0'
+          - name: international-receptors.replicaCount
+            value: '0'
+          - name: settlements-dashboard.replicaCount
+            value: '0'
+          - name: koretradex.replicaCount
+            value: '0'
+          - name: genesisblock07.replicaCount
+            value: '0'
+          - name: deployment-orchestrator.replicaCount
+            value: '0'
+          - name: moneysupply.replicaCount
+            value: '0'
+          - name: atomic-settlement-service.replicaCount
+            value: '0'
+          - name: sentinel-dashboard.replicaCount
+            value: '0'
+          - name: governance.replicaCount
+            value: '0'
+          - name: sovereign-escrow.replicaCount
+            value: '0'
+          - name: korechain-orchestration.replicaCount
+            value: '0'
+          - name: supersonic.replicaCount
+            value: '0'
+          - name: topology.replicaCount
+            value: '0'
+          - name: compliance-dashboard.replicaCount
+            value: '0'
+          - name: smart-contract-deployment.replicaCount
+            value: '0'
+          - name: paylockx-monitor.replicaCount
+            value: '0'
+          - name: fleet-persona-modules.modules.bryan.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.laura.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.life-orchestrator.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.eternal-dragon.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.emperor-satoshi.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.fastpass.enabled
+            value: 'false'
+          - name: fleet-persona-modules.modules.eternal-gateway.enabled
+            value: 'false'
+          - name: korenet-api.image.digest
+            value: sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84
+          - name: korenet-api.image.tag
+            value: fleet-fixes-7.9.38
+          - name: approvals.image.tag
+            value: 77.7.7
+          - name: benjii-frontend.image.repository
+            value: korenetsacr.azurecr.io/benjii
+          - name: benjii-frontend.image.tag
+            value: 77.7.7
+          - name: koreglobal.image.repository
+            value: korenetsacr.azurecr.io/koreglobal
+          - name: koreglobal.image.tag
+            value: real-77.7.7
+          - name: ledger-truth.image.repository
+            value: korenetsacr.azurecr.io/korenet-ledgertruth
+          - name: ledger-truth.image.tag
+            value: 77.7.7
+          - name: reliability-service.image.repository
+            value: korenetsacr.azurecr.io/autoheal-controller
+          - name: reliability-service.image.tag
+            value: 77.7.7
+          - name: lickcli.image.repository
+            value: korenetsacr.azurecr.io/korenet-lick
+          - name: lickcli.image.tag
+            value: 77.7.7
+          - name: lick.autoRecovery.image.repository
+            value: korenetsacr.azurecr.io/lick-autofix
+          - name: lick.autoRecovery.image.tag
+            value: 7.7.7
+          - name: unify.image.repository
+            value: korenetsacr.azurecr.io/korenet-api
+          - name: unify.image.tag
+            value: 77.7.7
+          - name: universal-settlement.image.digest
+            value: sha256:4daf4e6197413092e9012de0d25117972730157242c941a7be763bb399b87cc3
+          - name: universal-settlement.image.tag
+            value: 77.7.7
+          - name: koreorchestrator.image.tag
+            value: 77.7.61-endpoints
+          - name: koreorchestrator.image.digest
+            value: sha256:e35b52421903af0a1f8fbd4ad16eb7b164421fe867fdcb2b460c31d693e07b0e
+          valueFiles:
+          - values.yaml
+          - values-prod.yaml
+          - values-prod-tls.yaml
+          - values-prod-endpoints.yaml
+          - values-{{region}}.yaml
+          - values-appset.yaml
+          - values-adopt.yaml
+          values: ''
+        path: Infrastructure/helm/korenet-umbrella
+        repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
+        targetRevision: 299d3a87c79f84378b99030aa2c6813117fe042a
       syncPolicy:
         automated:
           prune: false
           selfHeal: true
-        syncOptions:
-          - CreateNamespace=true
-          - ServerSideApply=true
-          - PrunePropagationPolicy=foreground
-          - Force=true
-          - RespectIgnoreDifferences=true
         retry:
-          limit: 3
           backoff:
             duration: 30s
             factor: 2
             maxDuration: 5m
+          limit: 3
+        syncOptions:
+        - CreateNamespace=true
+        - ServerSideApply=true
+        - PrunePropagationPolicy=foreground
+        - Force=true
+        - RespectIgnoreDifferences=true
+        - ServerSideDiff=true
