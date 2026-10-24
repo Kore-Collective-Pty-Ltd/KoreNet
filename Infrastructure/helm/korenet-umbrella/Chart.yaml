@@ -557,6 +557,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/banking
   condition: banking.enabled
+- name: banking-module
+  version: 7.7.7
+  repository: file://./charts/banking-module
+  condition: banking-module.enabled
 - name: koreswiftnet
   version: 7.7.7
   repository: file://./charts/koreswiftnet
