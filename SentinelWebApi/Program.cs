@@ -194,12 +194,11 @@ if (secretClient != null)
 
 string connectionString;
 
-// Prefer explicit PostgreSQL connection string from environment
+// Prefer explicit SQL Server connection string from environment
 var envConnectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SentinelDb")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
     ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING");
 
 if (!string.IsNullOrWhiteSpace(envConnectionString))
@@ -221,7 +220,7 @@ else
     {
         connectionString = builder.Configuration.GetConnectionString("SentinelDb")
             ?? builder.Configuration.GetConnectionString("DefaultConnection")
-            ?? throw new InvalidOperationException("[DB-CONNECTION] No PostgreSQL connection string available.");
+            ?? throw new InvalidOperationException("[DB-CONNECTION] No SQL Server connection string available.");
     }
 }
 
