@@ -225,6 +225,63 @@ namespace KoreNet.API.Services
             return approvalRequest;
         }
 
+        public async Task<ApprovalRequest> CreateCryptoWithdrawalApprovalAsync(
+            CryptoWithdrawalApprovalCreateRequest request,
+            string initiatedBy,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            if (string.IsNullOrWhiteSpace(initiatedBy))
+                throw new UnauthorizedAccessException("An authenticated maker identity is required.");
+            if (string.IsNullOrWhiteSpace(request.VaultId) ||
+                string.IsNullOrWhiteSpace(request.Cryptocurrency) ||
+                string.IsNullOrWhiteSpace(request.DestinationAddress) ||
+                request.Amount <= 0)
+                throw new ArgumentException("VaultId, cryptocurrency, a positive amount and a destination address are required.");
+
+            var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(request.Cryptocurrency);
+            if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
+                throw new ArgumentException($"Crypto withdrawals of '{request.Cryptocurrency}' are processed manually by treasury.");
+
+            var approvalRequest = new ApprovalRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"CWD-{Guid.NewGuid():N}",
+                PaymentType = CryptoWithdrawalApprovalGate.PaymentType,
+                Amount = request.Amount,
+                Currency = asset,
+                FromVaultId = request.VaultId,
+                ToAddress = request.DestinationAddress,
+                InitiatedBy = initiatedBy.Trim(),
+                Status = ApprovalStatus.Pending,
+                RequiredApprovers = new[] { DelegatedAuthorityApprovalPolicy.CheckerRole },
+                RequiredApprovalCount = 1,
+                ExpiresAt = DateTime.UtcNow.AddHours(12),
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    network = request.Network,
+                    reason = request.Reason
+                })
+            };
+
+            await SetRequestAsync(approvalRequest);
+
+            await _auditTrail.LogAsync("CryptoWithdrawalApprovalCreated", new
+            {
+                requestId = approvalRequest.RequestId,
+                paymentId = approvalRequest.PaymentId,
+                asset,
+                amount = request.Amount,
+                initiatedBy = approvalRequest.InitiatedBy,
+                requiredApprovers = approvalRequest.RequiredApprovers,
+                requiredCount = approvalRequest.RequiredApprovalCount
+            });
+
+            await NotifyApproversAsync(approvalRequest);
+            await _messageBus.PublishAsync("approval.requested", approvalRequest);
+            return approvalRequest;
+        }
+
         public async Task<ApprovalRequest> CreatePaymentApprovalAsync(
             PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default)
         {
