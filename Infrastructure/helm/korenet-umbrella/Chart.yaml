@@ -773,6 +773,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/paylockx-monitor
   condition: paylockx-monitor.enabled
+- name: ethereum-node-api
+  version: 7.7.7
+  repository: file://./charts/ethereum-node-api
+  condition: ethereum-node-api.enabled
 - name: korepay
   version: 7.7.7
   repository: file://./charts/korepay
