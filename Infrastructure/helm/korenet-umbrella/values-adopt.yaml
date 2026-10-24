@@ -1529,8 +1529,9 @@ banking-module:
     app.kubernetes.io/part-of: korenet-fleet-persona
   fullnameOverride: banking-module
   image:
+    digest: sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
     repository: korenetsacr.azurecr.io/banking-module
-    tag: 77.7.7@sha256:519401a92cba057d64418f2b5aff8cdfc6d25f232159aa7c3be8b5b0752edaa6
+    tag: 77.7.7
   livenessProbe:
     failureThreshold: 3
     httpGet:
