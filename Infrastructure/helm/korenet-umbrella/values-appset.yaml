@@ -4291,7 +4291,7 @@ credit-reconciler:
 frontend-server:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "77.7.7-bridge3"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
@@ -8225,7 +8225,7 @@ module-registry:
 omegaomega-korenet-portal:
   image:
     repository: korenetsacr.azurecr.io/korenet-api
-    tag: "77.7.7"
+    tag: "77.7.7-bridge3"
   env:
   - name: Events__Redis__ConnectionString
     valueFrom:
