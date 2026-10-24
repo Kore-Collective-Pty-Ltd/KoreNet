@@ -1153,9 +1153,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet-api": {
-   "digest": "sha256:6789120fa220d0848041c2afd02531caee46e649c38164b187eb819d718fbe69",
-   "tag": "77.7.7",
-   "resolvedFrom": "korenetsacr live 2026-10-05 (tag re-pushed after 6340e88e pull)",
+   "digest": "sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84",
+   "tag": "fleet-fixes-7.9.38",
+   "resolvedFrom": "unified build 7a0be4e28d (catalog schema fix + UPDLOCK fix)",
    "refreshNote": "re-pinned to fleet-fixes-7.9.37 (2026-10-23): FabricGatewayAccountCatalog public->fabric schema fix"
   },
   "korenet-api-client": {
@@ -4096,9 +4096,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet/korenet-api": {
-   "digest": "sha256:ba57235f2592cff47e065ad8a02922eaca6ce9741c96bd3834710fa608c332c0",
-   "tag": "77.7.7",
-   "resolvedFrom": "existing-77.7.7"
+   "digest": "sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84",
+   "tag": "fleet-fixes-7.9.38",
+   "resolvedFrom": "unified build 7a0be4e28d (catalog schema fix + UPDLOCK fix)"
   },
   "korenet/koreai-integration": {
    "digest": "sha256:e840f777a7d946ee3df00e515ed15296ed1e76810e4416afea0d53eeb73c5e9e",
