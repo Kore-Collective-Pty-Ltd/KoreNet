@@ -46,7 +46,13 @@ trustProfile:
   allowedRails: []
 
 vaultMapping:
-  vaultId: FNB-ZAR-VAULT-LANDHOUSE-AGRIC-629070
+  # Live register bindings created by RB-FNB-ACCOUNT-ONBOARD-001 on
+  # 2026-10-24 (correlationId dba9589d-8d75-4af1-9d5b-0f844322d300).
+  vaultId: FNB-ZAR-VAULT-LANDHOUSE-629070
+  pairingId: PAIR-FNB-LANDHOUSE-62907062442
+  linkedAccountId: LINK-FNB-LANDHOUSE-62907062442
+  koreId: "24102605/05540001-3489-0a1b-03e8-000050000140"
+  registerState: ONBOARDED_ZERO_BALANCE
 
 ledgerSync:
   syncTargets: [ULL, UBL, CoreLedger, KoreLedger, BeneficiaryLedger, ComplianceLedger]
