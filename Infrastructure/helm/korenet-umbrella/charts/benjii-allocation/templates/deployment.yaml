@@ -135,11 +135,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
+            {{- if not (has "Azure__Storage__ConnectionString" $envNames) }}
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
+            {{- end }}
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:
