@@ -30,8 +30,11 @@ class Migration:
     content: str
 
 
+# Transaction control is refused at a line start or after a statement terminator, so
+# a one-line ``BEGIN TRANSACTION; ...; COMMIT;`` cannot commit independently.
 _FORBIDDEN_BATCH = re.compile(
-    r"(?im)^\s*(?:BEGIN\s+TRAN|COMMIT|ROLLBACK|BULK\s+INSERT)\b"
+    r"(?im)(?:^|;)\s*(?:BEGIN\s+(?:DISTRIBUTED\s+)?TRAN(?:SACTION)?|COMMIT|ROLLBACK"
+    r"|BULK\s+INSERT)\b"
 )
 
 # First keyword a T-SQL batch may open with. Anything else (prose, another dialect's
@@ -74,8 +77,11 @@ class ParseError(ValueError):
     """A batch is not lexically well-formed T-SQL. Messages never carry script text."""
 
 
-def check_batch(batch: str) -> None:
+def check_batch(batch: str) -> bool:
     """Structural T-SQL check for the offline dry run.
+
+    Returns ``True`` when the batch contains a statement and ``False`` when it holds
+    only comments, whitespace or statement terminators.
 
     Verifies that string literals, quoted and bracketed identifiers and block comments
     terminate, parentheses balance, and the batch opens with a T-SQL statement keyword.
@@ -137,8 +143,11 @@ def check_batch(batch: str) -> None:
         i += 1
     if depth != 0:
         raise ParseError("Unbalanced parentheses")
-    if first_word is not None and first_word.upper() not in _STATEMENT_KEYWORDS:
+    if first_word is None:
+        return False
+    if first_word.upper() not in _STATEMENT_KEYWORDS:
         raise ParseError("Batch does not begin with a T-SQL statement")
+    return True
 
 
 def load_migrations(directory: Path) -> list[Migration]:
@@ -153,14 +162,15 @@ def load_migrations(directory: Path) -> list[Migration]:
             for batch in re.split(r"(?im)^\s*GO\s*$", content)
             if batch.strip()
         ]
-        if not batches:
-            raise ValueError("Empty migration script")
+        has_statement = False
         for batch in batches:
             if _FORBIDDEN_BATCH.search(batch):
                 raise ValueError(
                     "The runner owns transactions; bulk-copy requires a separate data-import workflow"
                 )
-            check_batch(batch)
+            has_statement = check_batch(batch) or has_statement
+        if not has_statement:
+            raise ValueError("Empty migration script")
         migrations.append(
             Migration(path.name, hashlib.sha256(raw).hexdigest(), content)
         )
