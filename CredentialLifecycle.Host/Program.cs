@@ -40,7 +40,6 @@ var fabricDbConnectionString = GetFirstReal(
     Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
     Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
     Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
@@ -48,7 +47,7 @@ var fabricDbConnectionString = GetFirstReal(
 if (string.IsNullOrWhiteSpace(fabricDbConnectionString))
 {
     throw new InvalidOperationException(
-        "[DB-CONNECTION] No PostgreSQL connection string found for credential-lifecycle. " +
+        "[DB-CONNECTION] No SQL Server connection string found for credential-lifecycle. " +
         "Set ConnectionStrings:FabricDb or ConnectionStrings__FabricDb.");
 }
 
