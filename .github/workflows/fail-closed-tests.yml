@@ -31,6 +31,8 @@ on:
       - 'KoreOps.PNR.Module.Tests/**'
       - 'RTGSConnector.Module/**'
       - 'RTGSConnector.Module.Tests/**'
+      - 'Rtn.Module/**'
+      - 'Rtn.Module.Tests/**'
       - 'KoreNet.Common/Krpt/**'
       - 'KoreNet.Common/Security/**'
       - 'KoreNet.Krpt.Tests/**'
@@ -145,6 +147,15 @@ jobs:
           dotnet test RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
           --configuration Release
           --filter "FullyQualifiedName~Pacs002AcknowledgementTests"
+
+      # Inbound SWIFT x99 notices must classify as ACK/NACK, and non-x99 traffic must be
+      # refused by the notice parser so an executable message is never classified through
+      # the notice path. Nothing ran this project before.
+      - name: RTN SWIFT notice parser refuses non-x99 traffic
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test Rtn.Module.Tests/Rtn.Module.Tests.csproj
+          --configuration Release
 
       # Service tokens minted in KoreNet.Common must validate against the Fabric host's JWT
       # contract and carry the crypto relay send role; with no signing secret they must
