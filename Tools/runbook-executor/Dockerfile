@@ -132,6 +132,7 @@ COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
+COPY config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml ./config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml
 COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
