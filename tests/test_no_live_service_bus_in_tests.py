@@ -24,10 +24,14 @@ def test_no_service_bus_connection_string_reaches_tests():
 
 
 def test_event_bus_connector_resolves_no_connection_in_tests():
-    connector = pytest.importorskip("korenet_infrastructure.middleware.event_bus_connector")
+    connector = pytest.importorskip(
+        "korenet_infrastructure.middleware.event_bus_connector"
+    )
 
     assert connector._resolve_conn_str_from_keyvault() == ""
     assert connector._resolve_conn_str() == ""
 
-    result = connector.EventBusConnector().publish("korenet-infrastructure-errors", {"eventType": "test.probe"})
+    result = connector.EventBusConnector().publish(
+        "korenet-infrastructure-errors", {"eventType": "test.probe"}
+    )
     assert result["status"] == "NO_CONNECTION_STRING"
