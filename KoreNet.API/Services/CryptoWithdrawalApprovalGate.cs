@@ -1,3 +1,4 @@
+using System.Text.Json;
 using global::Common.Fabric.Audit;
 using KoreNet.API.Messaging;
 using KoreNet.API.Models;
@@ -6,11 +7,12 @@ using KoreNet.API.Utilities;
 namespace KoreNet.API.Services
 {
     /// <summary>
-    /// Maker-checker gate in front of every crypto withdrawal that reaches the Fabric relay or a
-    /// chain. A withdrawal is broadcast only against an Approved, unconsumed approval of type
-    /// <see cref="PaymentType"/> whose vault, asset, amount and destination match the request
-    /// exactly, and whose approving votes come from someone other than the maker. The approval is
-    /// consumed before the broadcast, so one approval can never authorise two sends.
+    /// Maker-checker gate in front of every crypto withdrawal that reaches the Fabric relay, a
+    /// chain or an exchange (SpectraCoin). A withdrawal is sent only against an Approved,
+    /// unconsumed approval of type <see cref="PaymentType"/> whose vault/account, asset, amount,
+    /// destination and venue (and network, when the caller binds one) match the request exactly,
+    /// and whose approving votes come from someone other than the maker. The approval is
+    /// consumed before the send, so one approval can never authorise two sends.
     /// </summary>
     public interface ICryptoWithdrawalApprovalGate
     {
@@ -19,13 +21,21 @@ namespace KoreNet.API.Services
             CancellationToken cancellationToken = default);
     }
 
+    /// <summary>
+    /// The withdrawal about to be sent. <see cref="Venue"/> binds the approval to the rail it
+    /// was approved for (a vault approval cannot authorise an exchange withdrawal and vice
+    /// versa). When <see cref="Network"/> is supplied the approval must record the same network,
+    /// so an approval for one chain cannot be spent on another that shares the address format.
+    /// </summary>
     public sealed record CryptoWithdrawalApprovalClaim(
         string? ApprovalRequestId,
         string VaultId,
         string Cryptocurrency,
         decimal Amount,
         string DestinationAddress,
-        string TransactionId);
+        string TransactionId,
+        string? Network = null,
+        string? Venue = null);
 
     public sealed record CryptoWithdrawalApprovalDecision(
         bool Authorized,
@@ -36,6 +46,21 @@ namespace KoreNet.API.Services
     {
         public static CryptoWithdrawalApprovalDecision Deny(string code, string reason, string? approvalRequestId) =>
             new(false, code, reason, approvalRequestId, null);
+    }
+
+    /// <summary>
+    /// Raised by a withdrawal path that cannot return a refusal result: nothing was sent and the
+    /// caller must surface <see cref="Decision"/> (403 with its code), never retry around it.
+    /// </summary>
+    public sealed class CryptoWithdrawalApprovalRefusedException : Exception
+    {
+        public CryptoWithdrawalApprovalRefusedException(CryptoWithdrawalApprovalDecision decision)
+            : base($"{decision.Code}: {decision.Reason}")
+        {
+            Decision = decision;
+        }
+
+        public CryptoWithdrawalApprovalDecision Decision { get; }
     }
 
     public sealed class CryptoWithdrawalApprovalGate : ICryptoWithdrawalApprovalGate
@@ -65,6 +90,12 @@ namespace KoreNet.API.Services
             _logger = logger;
         }
 
+        /// <summary>Withdrawals broadcast from a KoreNet vault through the Fabric relay.</summary>
+        public const string VaultVenue = "vault";
+
+        /// <summary>Withdrawals submitted to the SpectraCoin exchange API.</summary>
+        public const string SpectraCoinVenue = "spectracoin";
+
         public static string NormalizeAsset(string? asset) =>
             (asset ?? string.Empty).Trim().ToUpperInvariant() switch
             {
@@ -72,6 +103,21 @@ namespace KoreNet.API.Services
                 "ETHEREUM" => "ETH",
                 var other => other
             };
+
+        public static string NormalizeNetwork(string? network) =>
+            (network ?? string.Empty).Trim().ToUpperInvariant();
+
+        /// <summary>An absent venue is the vault relay, so approvals created before venues existed keep their meaning.</summary>
+        public static string NormalizeVenue(string? venue) =>
+            string.IsNullOrWhiteSpace(venue) ? VaultVenue : venue.Trim().ToLowerInvariant();
+
+        /// <summary>
+        /// Exchange currency codes are validated by the exchange itself; this only rejects values
+        /// that cannot be a currency code (2-10 ASCII letters or digits after normalisation).
+        /// </summary>
+        public static bool IsExchangeAssetCode(string normalizedAsset) =>
+            normalizedAsset.Length is >= 2 and <= 10 &&
+            normalizedAsset.All(c => c is (>= 'A' and <= 'Z') or (>= '0' and <= '9'));
 
         public async Task<CryptoWithdrawalApprovalDecision> AuthorizeAndConsumeAsync(
             CryptoWithdrawalApprovalClaim claim,
@@ -129,6 +175,8 @@ namespace KoreNet.API.Services
                         .Select(v => v.VoterId)
                         .ToArray(),
                     vaultId = LogSanitizer.MaskVaultId(claim.VaultId),
+                    venue = NormalizeVenue(claim.Venue),
+                    network = claim.Network is null ? null : NormalizeNetwork(claim.Network),
                     asset = NormalizeAsset(claim.Cryptocurrency),
                     amount = claim.Amount,
                     destinationAddress = LogSanitizer.MaskAddress(claim.DestinationAddress),
@@ -179,6 +227,28 @@ namespace KoreNet.API.Services
                     approvalId);
             }
 
+            if (!TryReadApprovedRouting(approval.Metadata, out var approvedVenue, out var approvedNetwork) ||
+                !string.Equals(NormalizeVenue(approvedVenue), NormalizeVenue(claim.Venue), StringComparison.Ordinal))
+            {
+                return CryptoWithdrawalApprovalDecision.Deny(
+                    "APPROVAL_MISMATCH",
+                    "The approval was not granted for this withdrawal venue.",
+                    approvalId);
+            }
+
+            if (claim.Network is not null)
+            {
+                var requestedNetwork = NormalizeNetwork(claim.Network);
+                if (requestedNetwork.Length == 0 ||
+                    !string.Equals(NormalizeNetwork(approvedNetwork), requestedNetwork, StringComparison.Ordinal))
+                {
+                    return CryptoWithdrawalApprovalDecision.Deny(
+                        "APPROVAL_MISMATCH",
+                        "The approval does not match this withdrawal's network.",
+                        approvalId);
+                }
+            }
+
             var maker = approval.InitiatedBy?.Trim();
             if (string.IsNullOrEmpty(maker))
             {
@@ -205,6 +275,36 @@ namespace KoreNet.API.Services
             return new CryptoWithdrawalApprovalDecision(true, "APPROVED", "Maker-checker approval verified.", approvalId, maker);
         }
 
+        /// <summary>
+        /// Reads the venue and network the checker approved. Empty metadata is a vault approval
+        /// with no recorded network; metadata that is present but unreadable is refused rather
+        /// than treated as permissive.
+        /// </summary>
+        private static bool TryReadApprovedRouting(string? metadata, out string? venue, out string? network)
+        {
+            venue = null;
+            network = null;
+            if (string.IsNullOrWhiteSpace(metadata))
+                return true;
+
+            try
+            {
+                using var document = JsonDocument.Parse(metadata);
+                if (document.RootElement.ValueKind != JsonValueKind.Object)
+                    return false;
+
+                if (document.RootElement.TryGetProperty("venue", out var v) && v.ValueKind == JsonValueKind.String)
+                    venue = v.GetString();
+                if (document.RootElement.TryGetProperty("network", out var n) && n.ValueKind == JsonValueKind.String)
+                    network = n.GetString();
+                return true;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+
         private async Task<CryptoWithdrawalApprovalDecision> DenyAsync(
             CryptoWithdrawalApprovalClaim claim,
             CryptoWithdrawalApprovalDecision decision,
@@ -222,6 +322,8 @@ namespace KoreNet.API.Services
                 code = decision.Code,
                 reason = decision.Reason,
                 vaultId = LogSanitizer.MaskVaultId(claim.VaultId),
+                venue = NormalizeVenue(claim.Venue),
+                network = claim.Network is null ? null : NormalizeNetwork(claim.Network),
                 asset = NormalizeAsset(claim.Cryptocurrency),
                 amount = claim.Amount,
                 destinationAddress = LogSanitizer.MaskAddress(claim.DestinationAddress),
@@ -242,6 +344,7 @@ namespace KoreNet.API.Services
                     context = new
                     {
                         asset = NormalizeAsset(claim.Cryptocurrency),
+                        venue = NormalizeVenue(claim.Venue),
                         vaultId = LogSanitizer.MaskVaultId(claim.VaultId)
                     },
                     fundsMoved = false
