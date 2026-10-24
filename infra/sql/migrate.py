@@ -17,8 +17,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from uuid import uuid4
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "Scripts"))
-from _sql_env import connect as sql_connect, to_pyodbc  # noqa: E402
+# infra/sql/migrate.py -> repo root (parents[2]) holds Scripts/_sql_env.py.
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "Scripts"))
+from _sql_env import connect as sql_connect  # noqa: E402
+from _sql_env import to_pyodbc  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -28,9 +30,124 @@ class Migration:
     content: str
 
 
+# Transaction control is refused at a line start or after a statement terminator, so
+# a one-line ``BEGIN TRANSACTION; ...; COMMIT;`` cannot commit independently.
 _FORBIDDEN_BATCH = re.compile(
-    r"(?im)^\s*(?:BEGIN\s+TRAN|COMMIT|ROLLBACK|BULK\s+INSERT)\b"
+    r"(?im)(?:^|;)\s*(?:BEGIN\s+(?:DISTRIBUTED\s+)?TRAN(?:SACTION)?|COMMIT|ROLLBACK"
+    r"|BULK\s+INSERT)\b"
 )
+
+# First keyword a T-SQL batch may open with. Anything else (prose, another dialect's
+# command, a truncated file) is rejected before any connection is attempted.
+_STATEMENT_KEYWORDS = frozenset(
+    {
+        "ALTER",
+        "BEGIN",
+        "CREATE",
+        "DECLARE",
+        "DELETE",
+        "DENY",
+        "DISABLE",
+        "DROP",
+        "ENABLE",
+        "EXEC",
+        "EXECUTE",
+        "GRANT",
+        "IF",
+        "INSERT",
+        "MERGE",
+        "PRINT",
+        "RAISERROR",
+        "RETURN",
+        "REVOKE",
+        "SELECT",
+        "SET",
+        "THROW",
+        "TRUNCATE",
+        "UPDATE",
+        "USE",
+        "WAITFOR",
+        "WHILE",
+        "WITH",
+    }
+)
+
+
+class ParseError(ValueError):
+    """A batch is not lexically well-formed T-SQL. Messages never carry script text."""
+
+
+def check_batch(batch: str) -> bool:
+    """Structural T-SQL check for the offline dry run.
+
+    Returns ``True`` when the batch contains a statement and ``False`` when it holds
+    only comments, whitespace or statement terminators.
+
+    Verifies that string literals, quoted and bracketed identifiers and block comments
+    terminate, parentheses balance, and the batch opens with a T-SQL statement keyword.
+    It is deliberately not a full grammar: SQL Server validates complete syntax when the
+    batch is applied, and a partial grammar would reject valid production T-SQL.
+    """
+    depth = 0
+    first_word = None
+    i, n = 0, len(batch)
+    while i < n:
+        ch = batch[i]
+        nxt = batch[i + 1] if i + 1 < n else ""
+        if ch == "-" and nxt == "-":
+            end = batch.find("\n", i)
+            i = n if end < 0 else end + 1
+            continue
+        if ch == "/" and nxt == "*":
+            nesting, i = 1, i + 2
+            while i < n and nesting:
+                if batch.startswith("/*", i):
+                    nesting, i = nesting + 1, i + 2
+                elif batch.startswith("*/", i):
+                    nesting, i = nesting - 1, i + 2
+                else:
+                    i += 1
+            if nesting:
+                raise ParseError("Unterminated block comment")
+            continue
+        if ch in "'\"[":
+            close = "]" if ch == "[" else ch
+            i += 1
+            while True:
+                if i >= n:
+                    raise ParseError("Unterminated string literal or quoted identifier")
+                if batch[i] == close:
+                    if i + 1 < n and batch[i + 1] == close:
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+            if first_word is None:
+                first_word = ""
+            continue
+        if ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth < 0:
+                raise ParseError("Unbalanced parentheses")
+        elif first_word is None and (ch.isalpha() or ch in "_@#"):
+            start = i
+            while i < n and (batch[i].isalnum() or batch[i] in "_@#$"):
+                i += 1
+            first_word = batch[start:i]
+            continue
+        elif first_word is None and not ch.isspace() and ch != ";":
+            first_word = ""
+        i += 1
+    if depth != 0:
+        raise ParseError("Unbalanced parentheses")
+    if first_word is None:
+        return False
+    if first_word.upper() not in _STATEMENT_KEYWORDS:
+        raise ParseError("Batch does not begin with a T-SQL statement")
+    return True
 
 
 def load_migrations(directory: Path) -> list[Migration]:
@@ -45,13 +162,15 @@ def load_migrations(directory: Path) -> list[Migration]:
             for batch in re.split(r"(?im)^\s*GO\s*$", content)
             if batch.strip()
         ]
-        if not batches:
-            raise ValueError("Empty migration script")
+        has_statement = False
         for batch in batches:
             if _FORBIDDEN_BATCH.search(batch):
                 raise ValueError(
                     "The runner owns transactions; bulk-copy requires a separate data-import workflow"
                 )
+            has_statement = check_batch(batch) or has_statement
+        if not has_statement:
+            raise ValueError("Empty migration script")
         migrations.append(
             Migration(path.name, hashlib.sha256(raw).hexdigest(), content)
         )
@@ -88,7 +207,8 @@ def apply_migrations(
                 "IF NOT EXISTS (SELECT 1 FROM sys.schemas WHERE name = N'migrations')"
                 " EXEC (N'CREATE SCHEMA migrations')"
             )
-            cursor.execute("""
+            cursor.execute(
+                """
                 IF OBJECT_ID(N'migrations.sql_migration_history', 'U') IS NULL
                 CREATE TABLE migrations.sql_migration_history (
                     migration_name nvarchar(450) PRIMARY KEY,
@@ -96,7 +216,8 @@ def apply_migrations(
                     applied_at datetimeoffset NOT NULL DEFAULT sysdatetimeoffset(),
                     applied_by nvarchar(128) NOT NULL DEFAULT suser_name()
                 )
-            """)
+            """
+            )
             for migration in migrations:
                 cursor.execute(
                     "SELECT checksum FROM migrations.sql_migration_history WHERE migration_name = ?",
