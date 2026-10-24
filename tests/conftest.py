@@ -110,8 +110,51 @@ _TEST_HARNESS_ENV = {
 for _k, _v in _TEST_HARNESS_ENV.items():
     os.environ.setdefault(_k, _v)
 
+# ---------------------------------------------------------------------------
+# Tests never reach a live Azure Service Bus.
+#
+# EventBusConnector resolves a connection string from these env vars and, when
+# none is set, hydrates one from the koreconfigsa Key Vault with
+# DefaultAzureCredential. On a self-hosted runner with an Azure identity that
+# made unit tests (e.g. AgentFleetManager.initialize) publish to the real bus;
+# when the broker stalled, the AMQP handshake blocked in an SSL read and the
+# whole suite hit the 75-minute CI timeout at ~25%. Unlike the toggles above,
+# these are removed unconditionally: a CI-provided value is exactly what must
+# not leak into tests. A test that needs one sets it with monkeypatch.
+# ---------------------------------------------------------------------------
+_LIVE_SERVICE_BUS_ENV = (
+    "SERVICE_BUS_CONNECTION_STRING",
+    "AZURE_SERVICE_BUS_CONNECTION_STRING",
+    "SERVICEBUS_CONNECTION_STRING",
+    "AZURE_SERVICEBUS_CONNECTION_STRING",
+)
+for _k in _LIVE_SERVICE_BUS_ENV:
+    os.environ.pop(_k, None)
+
 # Import pytest after path setup
 import pytest
+
+
+@pytest.fixture(autouse=True, scope="session")
+def _no_live_service_bus_hydration():
+    """Disable EventBusConnector's Key Vault fallback for the whole session.
+
+    With the connection-string env vars removed above, the connector would
+    otherwise fetch the production Service Bus connection string from Key
+    Vault. Patching the resolver keeps every publish on the connector's
+    NO_CONNECTION_STRING path, which tests already treat as a dropped event.
+    """
+    patcher = pytest.MonkeyPatch()
+    try:
+        from korenet_infrastructure.middleware import event_bus_connector
+    except Exception:  # noqa: BLE001 - an unimportable connector cannot publish either
+        event_bus_connector = None
+    if event_bus_connector is not None:
+        patcher.setattr(
+            event_bus_connector, "_resolve_conn_str_from_keyvault", lambda: ""
+        )
+    yield
+    patcher.undo()
 
 
 @pytest.fixture(autouse=True)
