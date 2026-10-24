@@ -1,6 +1,5 @@
 from pathlib import Path
 
-
 REPO_ROOT = Path(__file__).resolve().parents[2]
 CHART_ROOT = (
     REPO_ROOT
@@ -12,7 +11,9 @@ CHART_ROOT = (
 )
 BOB_APP_ID = "8c8a3bd1-bb93-45a6-a495-380783e62b49"
 BOB_SECRET_KEY = "bot-secret-bob-the-builder"
-AKS_DISABLE_VALUES = REPO_ROOT / "Infrastructure" / "helm" / "akskoreneet-disable-all-subcharts.yaml"
+AKS_DISABLE_VALUES = (
+    REPO_ROOT / "Infrastructure" / "helm" / "akskoreneet-disable-all-subcharts.yaml"
+)
 
 
 def test_public_bot_chart_keeps_bob_authentication_binding_authoritative() -> None:
@@ -22,9 +23,9 @@ def test_public_bot_chart_keeps_bob_authentication_binding_authoritative() -> No
     values = (CHART_ROOT / "values.yaml").read_text(encoding="utf-8")
 
     operator_env_end = template.index("{{- end }}", template.index(".Values.env"))
-    bob_name = template.index("- name: BotAgents__13__Name")
-    bob_app_id = template.index("- name: BotAgents__13__AppId")
-    bob_password = template.index("- name: BotAgents__13__AppPassword")
+    bob_name = template.index("- name: BotAgents__101__Name")
+    bob_app_id = template.index("- name: BotAgents__101__AppId")
+    bob_password = template.index("- name: BotAgents__101__AppPassword")
     critical_env = template.index("# Critical secret-backed env vars")
 
     assert operator_env_end < bob_name < bob_app_id < bob_password < critical_env
