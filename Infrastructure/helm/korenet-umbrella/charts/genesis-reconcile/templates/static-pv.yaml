@@ -1,4 +1,4 @@
-{{- if .Values.staticPV.enabled }}
+{{- if and .Values.staticPV .Values.staticPV.enabled }}
 # Adopted live object: static Azure Files PV backing the genesis-reconcile
 # evidence PVC in the default namespace. Reclaim Retain — charting it records
 # ownership; it does not move or rebind the volume.
