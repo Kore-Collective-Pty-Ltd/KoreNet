@@ -318,6 +318,9 @@ namespace KoreNet.API.Services
         public decimal Amount { get; set; }
         public string DestinationAddress { get; set; } = string.Empty;
         public string? Network { get; set; }
+
+        /// <summary>Approved maker-checker request authorising exactly this drawdown leg.</summary>
+        public string? ApprovalRequestId { get; set; }
     }
 
     public class InfinityDrawdownResult
