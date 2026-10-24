@@ -28,6 +28,31 @@ spec:
           ports:
             - containerPort: 8080
           env:
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__DefaultConnection
+            - name: ConnectionStrings__GenesisDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__GenesisDb
+            - name: ConnectionStrings__PostgresConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__PostgresConnection
+            - name: Data__PostgresConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: Data__PostgresConnectionString
+            - name: Events__Redis__ConnectionString
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__Redis
             - name: ASPNETCORE_URLS
               value: "http://+:8080"
             - name: VECTOR_ZULU_JWT_SECRET
