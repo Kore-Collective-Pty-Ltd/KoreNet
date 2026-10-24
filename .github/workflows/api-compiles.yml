@@ -53,10 +53,11 @@ jobs:
           --configuration Release
 
       # KoreNet.API.Tests is run by no other pull-request workflow. Scoped to the
-      # controls on the crypto withdrawal path: the maker-checker gate in front of
-      # the Fabric relay and the financial-controller authorization guard.
+      # controls on the crypto withdrawal paths: the maker-checker gate in front of
+      # the Fabric relay and the SpectraCoin exchange, and the financial-controller
+      # authorization guard.
       - name: Test crypto withdrawal controls
         run: >-
           dotnet test KoreNet.API.Tests/KoreNet.API.Tests.csproj
           --configuration Release
-          --filter "FullyQualifiedName~KoreNet.API.Tests.CryptoWithdrawalApprovalGateTests|FullyQualifiedName~KoreNet.API.Tests.VaultWithdrawalServiceApprovalTests|FullyQualifiedName~KoreNet.API.Tests.FinancialControllerAuthorizationGuardTests"
+          --filter "FullyQualifiedName~KoreNet.API.Tests.CryptoWithdrawalApprovalGateTests|FullyQualifiedName~KoreNet.API.Tests.VaultWithdrawalServiceApprovalTests|FullyQualifiedName~KoreNet.API.Tests.SpectraCoinWithdrawalApprovalTests|FullyQualifiedName~KoreNet.API.Tests.FinancialControllerAuthorizationGuardTests"
