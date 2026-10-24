@@ -45,6 +45,11 @@ spec:
         - /spec/template/metadata/labels/prometheus.io~1scrape
         - /spec/template/metadata/labels/prometheus.io~1port
         - /spec/template/metadata/labels/azure.workload.identity~1use
+      - group: apps
+        kind: Deployment
+        jqPathExpressions:
+        - .spec.template.spec.containers[].image
+        - .spec.template.spec.initContainers[].image
       project: default
       source:
         helm:
