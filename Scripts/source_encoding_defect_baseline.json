@@ -210,7 +210,7 @@
       "crcrlf": 339
     },
     "KoreNet.API/Controllers/CryptoWithdrawalController.cs": {
-      "crcrlf": 311
+      "crcrlf": 305
     },
     "KoreNet.API/Controllers/DashboardController.cs": {
       "crcrlf": 408
@@ -378,7 +378,7 @@
       "crcrlf": 225
     },
     "KoreNet.API/Controllers/InfinityAccountController.cs": {
-      "crcrlf": 206
+      "crcrlf": 202
     },
     "KoreNet.API/Controllers/InstitutionalVaultController.cs": {
       "crcrlf": 1115
@@ -666,7 +666,7 @@
       "crcrlf": 515
     },
     "KoreNet.API/Controllers/ProductionCryptoController.cs": {
-      "crcrlf": 195
+      "crcrlf": 187
     },
     "KoreNet.API/Controllers/PrologisBankOfAmericaController.cs": {
       "crcrlf": 392

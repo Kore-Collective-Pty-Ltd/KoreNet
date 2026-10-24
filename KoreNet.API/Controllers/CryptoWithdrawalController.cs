@@ -85,10 +85,23 @@ namespace KoreNet.API.Controllers
                     memo: request.Memo,
                     idempotencyKey: request.IdempotencyKey ?? $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
                     bypassBitcoinCore: request.BypassBitcoinCore,
-                    useHotWallet: request.UseHotWallet
-                );
-
-                if (result.Success)
+                    useHotWallet: request.UseHotWallet,
+                    approvalRequestId: request.ApprovalRequestId
+                );
+
+                if (!result.Success && result.Status == CryptoWithdrawalResult.ApprovalRefusedStatus)
+                {
+                    return StatusCode(403, new
+                    {
+                        success = false,
+                        txid = result.TransactionId,
+                        status = result.Status,
+                        code = result.ErrorDetails,
+                        error = result.ErrorMessage
+                    });
+                }
+
+                if (result.Success)
                 {
                     _logger.LogInformation(
                         "✅ Crypto withdrawal successful: TX {TxId}",
@@ -310,5 +323,8 @@ namespace KoreNet.API.Controllers
         public bool MfaVerified { get; set; }
         public bool ZeroTrustBypass { get; set; }
         public string SignedBy { get; set; }
-    }
-}
+
+        /// <summary>Approved maker-checker request authorising exactly this withdrawal.</summary>
+        public string? ApprovalRequestId { get; set; }
+    }
+}
