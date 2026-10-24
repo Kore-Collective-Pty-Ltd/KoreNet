@@ -54,11 +54,23 @@ FINANCIAL_TABLES = {
     "stagedtransactions",
 }
 
+# A table identifier in any dialect the estate writes: bare, ANSI/T-SQL quoted
+# ("x", [x]) or MySQL-style (`x`). The SQL Server port in #7910 moved most writes
+# to bracketed names and MERGE statements, which a bare-word pattern cannot see.
+_IDENT = (
+    r"(?:\[[^\]\r\n]+\]|\"[^\"\r\n]+\"|'[^'\r\n]+'|`[^`\r\n]+`|[A-Za-z_][A-Za-z0-9_]*)"
+)
+
 _WRITE_RE = re.compile(
-    r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+"
-    r'["\']?(?:[A-Za-z_][A-Za-z0-9_]*\.)?["\']?([A-Za-z_][A-Za-z0-9_]*)',
+    r"\b(INSERT\s+INTO|UPDATE|DELETE\s+FROM|MERGE\s+INTO|MERGE)\s+"
+    rf"(?:{_IDENT}\s*\.\s*)*({_IDENT})",
     re.IGNORECASE,
 )
+
+
+def _table_name(identifier: str) -> str:
+    return identifier.strip("[]\"'`").lower()
+
 
 # Directories that describe schema or exercise code rather than running against
 # production state. A migration is the one legitimate way to touch these tables
@@ -161,8 +173,8 @@ def _tables_written(fn: ast.AST) -> set[str]:
     for child in _own_nodes(fn):
         if isinstance(child, ast.Constant) and isinstance(child.value, str):
             for _, table in _WRITE_RE.findall(child.value):
-                if table.lower() in FINANCIAL_TABLES:
-                    found.add(table.lower())
+                if _table_name(table) in FINANCIAL_TABLES:
+                    found.add(_table_name(table))
     return found
 
 
@@ -291,6 +303,28 @@ def test_detector_treats_a_latch_call_as_binding(tmp_path):
     )
     found = find_unbound_writes.__wrapped__(tmp_path)
     assert not found, f"flagged a latch-bound write: {found}"
+
+
+def test_detector_sees_sql_server_dialect_writes(tmp_path):
+    """Bracketed, quoted and MERGE writes are writes: the T-SQL port must not
+    let a financial write slip past the gate by changing its quoting."""
+    (tmp_path / "probe.py").write_text(
+        "def bracketed(cur):\n"
+        "    cur.execute('UPDATE [dbo].[TreasuryTransfers] SET Status = ?')\n"
+        "def quoted(cur):\n"
+        "    cur.execute('INSERT INTO dbo.\"BankAccountPairings\" (Id) VALUES (?)')\n"
+        "def merged(cur):\n"
+        "    cur.execute('MERGE dbo.linked_bank_accounts WITH (HOLDLOCK) AS t USING s ON 1=0')\n"
+        "def not_financial(cur):\n"
+        "    cur.execute('MERGE dbo.[CardRecords] AS t USING s ON 1=0')\n",
+        encoding="utf-8",
+    )
+    found = find_unbound_writes.__wrapped__(tmp_path)
+    assert set(found) == {
+        "probe.py::bracketed#0",
+        "probe.py::quoted#0",
+        "probe.py::merged#0",
+    }
 
 
 def test_repeated_function_names_get_distinct_keys():
