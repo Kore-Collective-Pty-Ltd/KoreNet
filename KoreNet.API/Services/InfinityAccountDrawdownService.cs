@@ -153,7 +153,7 @@ namespace KoreNet.API.Services
 
             try
             {
-                _logger.LogInformation("Executing {Currency} drawdown: {Amount} to {Address}", 
+                _logger.LogInformation("Executing {Currency} drawdown: {Amount} to {Address}",
                     drawdown.Currency, drawdown.Amount, drawdown.DestinationAddress);
 
                 var vaultId = $"{infinityAccountId}-{drawdown.Currency.ToLower()}";
