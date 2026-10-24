@@ -225,6 +225,87 @@ namespace KoreNet.API.Services
             return approvalRequest;
         }
 
+        public async Task<ApprovalRequest> CreateCryptoWithdrawalApprovalAsync(
+            CryptoWithdrawalApprovalCreateRequest request,
+            string initiatedBy,
+            CancellationToken cancellationToken = default)
+        {
+            ArgumentNullException.ThrowIfNull(request);
+            if (string.IsNullOrWhiteSpace(initiatedBy))
+                throw new UnauthorizedAccessException("An authenticated maker identity is required.");
+            if (string.IsNullOrWhiteSpace(request.VaultId) ||
+                string.IsNullOrWhiteSpace(request.Cryptocurrency) ||
+                string.IsNullOrWhiteSpace(request.DestinationAddress) ||
+                request.Amount <= 0)
+                throw new ArgumentException("VaultId, cryptocurrency, a positive amount and a destination address are required.");
+
+            var venue = CryptoWithdrawalApprovalGate.NormalizeVenue(request.Venue);
+            var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(request.Cryptocurrency);
+            var network = request.Network;
+            if (venue == CryptoWithdrawalApprovalGate.VaultVenue)
+            {
+                // The vault relay only broadcasts these; anything else is manual treasury work.
+                if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
+                    throw new ArgumentException($"Crypto withdrawals of '{request.Cryptocurrency}' are processed manually by treasury.");
+            }
+            else if (venue == CryptoWithdrawalApprovalGate.SpectraCoinVenue)
+            {
+                // SpectraCoin lists its own currencies, so any well-formed code may be approved; the
+                // normalised code is stored and the gate compares it ordinally with what is sent,
+                // and a vault approval can never be spent here (or this one on the vault relay).
+                if (!CryptoWithdrawalApprovalGate.IsExchangeAssetCode(asset))
+                    throw new ArgumentException($"'{request.Cryptocurrency}' is not a valid SpectraCoin currency code.");
+                network = CryptoWithdrawalApprovalGate.NormalizeNetwork(request.Network);
+                if (network.Length == 0)
+                    throw new ArgumentException("A network code is required for a SpectraCoin withdrawal approval.");
+            }
+            else
+            {
+                throw new ArgumentException($"Unknown crypto withdrawal venue '{request.Venue}'.");
+            }
+
+            var approvalRequest = new ApprovalRequest
+            {
+                RequestId = Guid.NewGuid().ToString(),
+                PaymentId = $"CWD-{Guid.NewGuid():N}",
+                PaymentType = CryptoWithdrawalApprovalGate.PaymentType,
+                Amount = request.Amount,
+                Currency = asset,
+                FromVaultId = request.VaultId,
+                ToAddress = request.DestinationAddress,
+                InitiatedBy = initiatedBy.Trim(),
+                Status = ApprovalStatus.Pending,
+                RequiredApprovers = new[] { DelegatedAuthorityApprovalPolicy.CheckerRole },
+                RequiredApprovalCount = 1,
+                ExpiresAt = DateTime.UtcNow.AddHours(12),
+                Metadata = JsonSerializer.Serialize(new
+                {
+                    venue,
+                    network,
+                    reason = request.Reason
+                })
+            };
+
+            await SetRequestAsync(approvalRequest);
+
+            await _auditTrail.LogAsync("CryptoWithdrawalApprovalCreated", new
+            {
+                requestId = approvalRequest.RequestId,
+                paymentId = approvalRequest.PaymentId,
+                venue,
+                network,
+                asset,
+                amount = request.Amount,
+                initiatedBy = approvalRequest.InitiatedBy,
+                requiredApprovers = approvalRequest.RequiredApprovers,
+                requiredCount = approvalRequest.RequiredApprovalCount
+            });
+
+            await NotifyApproversAsync(approvalRequest);
+            await _messageBus.PublishAsync("approval.requested", approvalRequest);
+            return approvalRequest;
+        }
+
         public async Task<ApprovalRequest> CreatePaymentApprovalAsync(
             PaymentApprovalCreateRequest request, string initiatedBy, CancellationToken cancellationToken = default)
         {

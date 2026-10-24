@@ -31,7 +31,10 @@ on:
       - 'KoreOps.PNR.Module.Tests/**'
       - 'RTGSConnector.Module/**'
       - 'RTGSConnector.Module.Tests/**'
+      - 'Rtn.Module/**'
+      - 'Rtn.Module.Tests/**'
       - 'KoreNet.Common/Krpt/**'
+      - 'KoreNet.Common/Security/**'
       - 'KoreNet.Krpt.Tests/**'
       - 'config/krpt/**'
       - 'KoreReconcile.Core/Validation/**'
@@ -144,6 +147,25 @@ jobs:
           dotnet test RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj
           --configuration Release
           --filter "FullyQualifiedName~Pacs002AcknowledgementTests"
+
+      # Inbound SWIFT x99 notices must classify as ACK/NACK, and non-x99 traffic must be
+      # refused by the notice parser so an executable message is never classified through
+      # the notice path. Nothing ran this project before.
+      - name: RTN SWIFT notice parser refuses non-x99 traffic
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test Rtn.Module.Tests/Rtn.Module.Tests.csproj
+          --configuration Release
+
+      # Service tokens minted in KoreNet.Common must validate against the Fabric host's JWT
+      # contract and carry the crypto relay send role; with no signing secret they must
+      # refuse to mint rather than let a call go out unauthenticated.
+      - name: Fabric service tokens round-trip and fail closed
+        if: ${{ !cancelled() }}
+        run: >-
+          dotnet test Common.Fabric.Tests/Common.Fabric.Tests.csproj
+          --configuration Release
+          --filter "FullyQualifiedName~ServiceTokenRoundTripTests"
 
       # Every trigger in the canonical catalog must resolve to an explicit outcome. An
       # unimplemented one has to refuse, not silently do nothing, or the catalog starts
