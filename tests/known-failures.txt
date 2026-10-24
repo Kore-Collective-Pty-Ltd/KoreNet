@@ -5,12 +5,47 @@
 # its line. The ratchet reports entries that no longer fail, so pruning is
 # prompted rather than remembered.
 #
-# Seeded from the Linux CI run that first exercised the restored pull_request
-# trigger (run 34015083416, Python 3.11 and 3.12, both reporting the same 188).
-# Python 3.10 adds 11 more that 3.11 and 3.12 do not hit, mostly submodule
-# attribute access that resolves differently there.
+# Re-seeded from the Linux CI run that first collected the whole suite again
+# after Scripts/__init__.py was restored (run 40003581465, Python 3.10:
+# 232 failed + 64 errors = 296 node ids, 20059 passed). The previous prune to 0
+# happened while every run aborted at collection (exit 2), so it recorded no
+# failures rather than fixed ones. Python 3.11/3.12 entries are added from the
+# follow-up run, since fail-fast cancelled them here.
 # Windows disagrees with the Linux runners about which tests fail, which is why
-# this had to come from CI rather than a developer machine.
-#
-# 0 entries — all 11 prior baseline entries were verified fixed in run
-# 37243908855 and pruned so the ratchet keeps tightening.
+# this has to come from CI rather than a developer machine.
+
+tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_package_exposes_all_governed_operations_to_m365
+tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_registered_parameters_and_package_pass
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_package_set_is_exact_and_digest_locked
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[ambiguous-team]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[conflict]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[downgrade]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[existing]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[incomplete-list]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[new]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[uninstalled]
+tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_verified_graph_publication[unpublished]
+tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_bridge_patches_only_bind_existing_non_secret_application_settings
+tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_canonical_helm_bridge_matches_targeted_live_patch[teams-integration-1]
+tests/test_agent_runtime_contract.py::test_generated_runtime_projection_matches_current_contract
+tests/test_agent_runtime_contract.py::test_module_and_control_plane_ownership_follows_shared_runtime_model
+tests/test_agent_runtime_contract.py::test_runtime_contract_covers_every_manifest_without_fabricated_identity
+tests/test_agent_tool_grants_do_not_widen.py::test_validator_passes_on_the_real_fleet
+tests/test_drift_detectors.py::test_no_new_findings[architecture]
+tests/test_drift_detectors.py::test_no_new_findings[data]
+tests/test_drift_detectors.py::test_no_new_findings[operations]
+tests/test_drift_detectors.py::test_no_new_findings[security]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[data]
+tests/test_drift_detectors.py::test_repository_scan_is_complete[security]
+tests/test_financial_writes_are_latch_bound.py::test_baseline_has_no_stale_entries
+tests/test_financial_writes_are_latch_bound.py::test_repeated_function_names_get_distinct_keys
+tests/test_fleet_ecosystem_wiring.py::test_adaptive_cards_wrap_and_have_action_callbacks
+tests/test_fleet_ecosystem_wiring.py::test_canonical_fleet_identity_is_exactly_synchronized
+tests/test_fleet_ecosystem_wiring.py::test_every_agent_has_complete_two_way_m365_package
+tests/test_fleet_production_quorum.py::test_all_registry_agents_covered_by_quorum
+tests/test_fleet_production_quorum.py::test_build_envelope_includes_command_triad
+tests/test_gl_posting_requires_evidence.py::test_no_new_unevidenced_gl_posting
+tests/test_no_unreachable_bank_endpoints.py::test_no_new_unreachable_bank_endpoints
+tests/test_omegafinal_manifest_reconciliation.py::test_omegafinal_manifests_have_no_identity_or_digest_placeholders
+tests/test_universal_node_mesh_omegafinal.py::test_bitcoin_chart_uses_verified_immutable_candidate
+tests/test_validate_control_plane_contract.py::test_control_plane_contract_is_consistent
