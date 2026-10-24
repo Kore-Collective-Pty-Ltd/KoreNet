@@ -3,8 +3,9 @@
 global:
   korevault:
     databaseConnectionString: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Database=KoreNetProd;Authentication=Active Directory Default;Encrypt=True"
-    jwtSecret: "KoreVault-JWT-Secret-Key-2024-Production"
-    hmacKey: "KoreVault-HMAC-Key-2024-Production"
+    # RETIRED-EXPOSED 2026-10-24: literals removed; inject fresh values via runbook
+    jwtSecret: ""
+    hmacKey: ""
 
 grpc:
   maxRecvMsgSize: 50mb
