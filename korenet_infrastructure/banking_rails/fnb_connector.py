@@ -144,11 +144,15 @@ class FNBConnector(BankingRailConnector):
         msg = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return hmac.new(key.encode(), msg.encode(), "sha256").hexdigest()
 
-    def _http_post_form(self, url: str, form_data: dict, timeout: int = 10) -> dict:
+    def _http_post_form(
+        self, url: str, form_data: dict, token: str = "", timeout: int = 10
+    ) -> dict:
         headers = {
             "Content-Type": "application/x-www-form-urlencoded",
             "X-Sovereign-Version": VERSION,
         }
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
         mtls_cert = self._resolve_mtls_cert()
         try:
             from urllib.parse import urlencode
