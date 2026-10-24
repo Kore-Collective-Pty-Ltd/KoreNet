@@ -737,9 +737,6 @@
     "KoreNet.API/Controllers/SovereignSignoffOverrideController.cs": {
       "invalid_utf8": 2
     },
-    "KoreNet.API/Controllers/SpectraCoinController.cs": {
-      "crcrlf": 140
-    },
     "KoreNet.API/Controllers/SsoAuthController.cs": {
       "crcrlf": 454
     },
