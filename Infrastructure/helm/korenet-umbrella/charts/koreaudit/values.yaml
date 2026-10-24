@@ -302,27 +302,29 @@ healthCheck:
   # kubelet restarts a healthy container.
   # Liveness/startup answer "is the process alive" via /health/live;
   # readiness uses /health/ready for the dependency-gated check.
+  # Probes target the named container port "http" (8082) so they cannot drift
+  # from the Kestrel binding again.
   startup:
     # BicDirectoryPopulationService loads 46,878 banks in StartAsync before
     # Kestrel binds - measured at ~32s, which already exceeded the old 30s
     # liveness delay, so pods were killed mid-startup and never converged.
     # 30 x 10s = 5 minutes of headroom; liveness only begins after this passes.
     path: /health/live
-    port: 8082
+    port: http
     initialDelaySeconds: 10
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 30
   liveness:
     path: /health/live
-    port: 8082
+    port: http
     initialDelaySeconds: 0
     periodSeconds: 10
     timeoutSeconds: 5
     failureThreshold: 3
   readiness:
     path: /health/ready
-    port: 8082
+    port: http
     initialDelaySeconds: 5
     periodSeconds: 5
     timeoutSeconds: 3
