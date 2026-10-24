@@ -13792,6 +13792,41 @@ kore-diplomat:
     periodSeconds: 10
     successThreshold: 1
     timeoutSeconds: 1
+kore-jpm-simulator-multiverse:
+  # Adopt live objects verbatim - chart enabled only to claim the
+  # deploy/svc/hpa flagged requiresPruning. Spec pins match live: 4
+  # secretKeyRef env vars (rest of live env comes from template literals +
+  # hydration configmap envFroms), cpu limit 2 (= chart default 2000m,
+  # pinned to the live string to avoid a cosmetic OutOfSync restart).
+  enabled: true
+  env:
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        key: Azure__Storage__ConnectionString
+        name: korenet-secrets
+  - name: Events__Redis__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        key: ConnectionStrings__Redis
+        name: korenet-secrets
+  - name: ConnectionStrings__SentinelDb
+    valueFrom:
+      secretKeyRef:
+        key: ConnectionStrings__SentinelDb
+        name: korenet-secrets
+  - name: ConnectionStrings__PostgresConnection
+    valueFrom:
+      secretKeyRef:
+        key: ConnectionStrings__PostgresConnection
+        name: korenet-secrets
+  resources:
+    limits:
+      cpu: '2'
+      memory: 8Gi
+    requests:
+      cpu: 250m
+      memory: 1Gi
 kore-praetor:
   enabled: true
   env:
