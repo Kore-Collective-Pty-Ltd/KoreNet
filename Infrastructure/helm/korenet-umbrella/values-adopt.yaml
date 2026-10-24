@@ -7414,6 +7414,13 @@ energy-credits:
     requests:
       cpu: 100m
       memory: 256Mi
+ethereum-node:
+  # Real Geth execution client — renamed to ethereum-geth so its rendered
+  # fullname never collides with ethereum-node-api's
+  # (korenet-akskoreneet-ethereum-node) or the ethereum-node.korenet.cloud host.
+  enabled: false
+  fullnameOverride: ethereum-geth
+  nameOverride: ethereum-geth
 ethereum-node-api:
   enabled: true
   env:
