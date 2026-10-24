@@ -76,8 +76,8 @@ namespace KoreNet.API.Models
 
     /// <summary>
     /// Maker request for a single crypto withdrawal. Creates a Pending approval only; nothing
-    /// is sent until a checker other than the maker approves it and the exact vault, asset,
-    /// amount and destination are presented to the withdrawal endpoint.
+    /// is sent until a checker other than the maker approves it and the exact vault (or exchange
+    /// account), asset, amount, destination and venue are presented to the withdrawal endpoint.
     /// </summary>
     public class CryptoWithdrawalApprovalCreateRequest
     {
@@ -87,6 +87,13 @@ namespace KoreNet.API.Models
         public string DestinationAddress { get; set; } = string.Empty;
         public string? Network { get; set; }
         public string? Reason { get; set; }
+
+        /// <summary>
+        /// Where the withdrawal will be sent: "vault" (default, Fabric relay) or "spectracoin"
+        /// (exchange account; <see cref="VaultId"/> is the SpectraCoin account id and
+        /// <see cref="Network"/> is required and bound by the gate).
+        /// </summary>
+        public string? Venue { get; set; }
     }
 
     /// <summary>
