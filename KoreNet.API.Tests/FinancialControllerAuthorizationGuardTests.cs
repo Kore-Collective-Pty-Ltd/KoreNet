@@ -232,6 +232,26 @@ public sealed class FinancialControllerAuthorizationGuardTests
                       .Select(x => $"  - {x.Name}: {x.Count}")));
     }
 
+    [Theory]
+    [InlineData(typeof(KoreNet.API.Controllers.CryptoWithdrawalController), "WithdrawCrypto")]
+    [InlineData(typeof(KoreNet.API.Controllers.ProductionCryptoController), "WithdrawCrypto")]
+    [InlineData(typeof(KoreNet.API.Controllers.InfinityAccountController), "ExecuteDrawdown")]
+    [InlineData(typeof(KoreNet.API.Controllers.SpectraCoinController), "Withdraw")]
+    public void CryptoWithdrawalEntryPointsRequireAuthentication(Type controller, string method)
+    {
+        // These reach the Fabric crypto relay or an exchange. Two of them were anonymous, one with
+        // a comment calling it "auto approval for internal operations".
+        var action = controller.GetMethod(method);
+        Assert.NotNull(action);
+        var metadata = controller.GetCustomAttributes(inherit: true)
+            .Concat(action!.GetCustomAttributes(inherit: true))
+            .ToArray();
+        Assert.Contains(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAuthorizeData);
+        Assert.DoesNotContain(metadata, attribute =>
+            attribute is Microsoft.AspNetCore.Authorization.IAllowAnonymous);
+    }
+
     [Fact]
     public void OpenBankingNostroAccountsRequiresAuthentication()
     {
