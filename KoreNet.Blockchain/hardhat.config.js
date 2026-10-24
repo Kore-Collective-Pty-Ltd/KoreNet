@@ -175,7 +175,9 @@ module.exports = {
     enabled: true
   },
   etherscan: {
-    apiKey: {
+    // hardhat-verify only uses the Etherscan V2 (multichain) API when apiKey is a
+    // single string; the per-network map below still targets the retired V1 API.
+    apiKey: process.env.ETHERSCAN_V2_API_KEY || {
       mainnet:       process.env.ETHERSCAN_API_KEY || "",
       polygon:       process.env.POLYGONSCAN_API_KEY || "",
       bsc:           process.env.BSCSCAN_API_KEY || "",
