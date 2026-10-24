@@ -11,7 +11,6 @@ KoreNet.API/Controllers/TreasuryBookingController.cs::161  digest
 KoreNet.API/Controllers/TreasuryBookingController.cs::337  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1699  digest
 OmniView.Module/Services/OmniVisionGodMode48Service.cs::1782  digest
-Scripts/allocate_royal_dragon_vaults.py::331  random
 Scripts/anchor_visibility_omniview_lick_uv.py::349  random
 Scripts/anchor_visibility_omniview_lick_uv.py::477  random
 Scripts/execute_1_5m_usd_wells_fargo_ach_debit_hamilton_reserve.py::605  random

@@ -28,7 +28,10 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from korenet_mssql import connect  # noqa: E402
+
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy  # noqa: E402
 
 BATCH = "finalize-20261020"
 NOTE_SETTLE = {
@@ -76,6 +79,7 @@ def merge_note(metadata, note):
 def main():
     conn = connect()
     cur = conn.cursor()
+    require_autonomy(cur, "csrb_finalize_disbursements", dialect="mssql")
     report = {"batch": BATCH, "steps": []}
 
     # ---- Step 1: settle the 8 IN_VAULT_ONLY/PENDING vault-credit rows ----
@@ -93,7 +97,8 @@ def main():
             "classification='CSRB_DISBURSEMENT', is_spendable=1, "
             "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
             "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE), cid,
+            merge_note(md, NOTE_SETTLE),
+            cid,
         )
         n += cur.rowcount
     report["steps"].append({"settle_in_vault_only": n})
@@ -114,7 +119,8 @@ def main():
             "classification='CSRB_DISBURSEMENT', is_spendable=1, "
             "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
             "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE), cid,
+            merge_note(md, NOTE_SETTLE),
+            cid,
         )
         n += cur.rowcount
     report["steps"].append({"settle_instruction_as_credit": n})
@@ -133,7 +139,8 @@ def main():
             "UPDATE fabric.vault_forced_credits SET status='SUPERSEDED', "
             "updated_at=SYSUTCDATETIME(), metadata=? "
             "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SUPERSEDE), cid,
+            merge_note(md, NOTE_SUPERSEDE),
+            cid,
         )
         n += cur.rowcount
     report["steps"].append({"supersede_shadow_instructions": n})
@@ -152,7 +159,8 @@ def main():
             "UPDATE fabric.vault_forced_credits SET status='SETTLED', is_spendable=1, "
             "settled_at=SYSUTCDATETIME(), updated_at=SYSUTCDATETIME(), metadata=? "
             "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_SETTLE), cid,
+            merge_note(md, NOTE_SETTLE),
+            cid,
         )
         n += cur.rowcount
     report["steps"].append({"settle_treasury": n})
@@ -172,7 +180,8 @@ def main():
             "cannot settle an unfunded leg - flagged for owner review', "
             "updated_at=SYSUTCDATETIME(), metadata=? "
             "WHERE correlation_id=? AND status='PENDING'",
-            merge_note(md, NOTE_VOID), cid,
+            merge_note(md, NOTE_VOID),
+            cid,
         )
         n += cur.rowcount
     report["steps"].append({"void_unfunded_treasury": n})
