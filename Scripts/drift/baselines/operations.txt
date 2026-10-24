@@ -361,8 +361,6 @@ STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-m
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|fastpass:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|laura-module:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|life-orchestrator:latest#0
-STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/rendered-clean.yaml|azure-cli:7.7.7#0
-STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/rendered.yaml|azure-cli:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/templates/tls-cert-sync.yaml|azure-cli:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korevault-fix-values.yaml|vault:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/k8s/cert-rotation-cronjob.yaml|azure-cli:7.7.7#0
