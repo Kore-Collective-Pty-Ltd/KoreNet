@@ -9468,11 +9468,6 @@ kore-jpm-ledger-oracle:
     digest: ''
 mlg-anomaly-hunt:
   env:
-  - name: MLG_DATABASE_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        name: korenet-secrets
-        key: pg-conn-korenet_mlg_anomaly
   - name: Azure__Storage__ConnectionString
     valueFrom:
       secretKeyRef:
