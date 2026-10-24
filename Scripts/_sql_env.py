@@ -406,6 +406,30 @@ class _CompatConnection:
         return getattr(self._conn, name)
 
 
+_SQL_SS_TIMESTAMPOFFSET = -155  # ODBC verbose type for datetimeoffset
+
+
+def _decode_timestamptz(value):
+    """Decode a raw SQL_SS_TIMESTAMPOFFSET struct for pyodbc builds that
+    cannot bind ODBC type -155 (breaks SELECTs over datetimeoffset columns)."""
+    import struct
+    from datetime import datetime, timezone, timedelta
+    if value is None:
+        return None
+    if isinstance(value, str):
+        # ISO text fallback if the driver already rendered it
+        try:
+            return datetime.fromisoformat(value)
+        except ValueError:
+            return value
+    year, month, day, hour, minute, second, fraction, tzh, tzm = struct.unpack(
+        "<h5HI2h", bytes(value[:20])
+    )
+    tz = timezone(timedelta(hours=tzh, minutes=tzm))
+    return datetime(year, month, day, hour, minute, second,
+                    fraction // 1000, tzinfo=tz)
+
+
 def connect(connstr: str | None = None, autocommit: bool = False, timeout: int = 30,
             database: str | None = None, **legacy_kwargs):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
@@ -436,9 +460,12 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
             odbc = re.sub(r"(?i)DATABASE=[^;]*", f"DATABASE={database}", odbc)
         else:
             odbc += f";DATABASE={database}"
-    return _CompatConnection(
-        pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
-    )
+    conn = pyodbc.connect(odbc, timeout=timeout, autocommit=autocommit)
+    try:
+        conn.add_output_converter(_SQL_SS_TIMESTAMPOFFSET, _decode_timestamptz)
+    except Exception:
+        pass
+    return _CompatConnection(conn)
 
 
 def try_sql_connection_string(env: str | None = None) -> str:
