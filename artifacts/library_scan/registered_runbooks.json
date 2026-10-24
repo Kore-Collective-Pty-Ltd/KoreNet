@@ -4361,6 +4361,84 @@
       "note": "DRY-RUN by default. Separates trading.korenet.cloud (Tier One) from koretradex.korenet.cloud, requires an immutable image and two reviewed artifact hashes, verifies identity/readiness, and restores every prior resource on failure. It deploys UI/proposal routing only and cannot mint, burn, bridge, trade, or settle assets. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
     },
     {
+      "runbookId": "RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001",
+      "title": "Blockchainmonitor Immutable Image Build Only",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "executionPath": "python-script",
+      "requiredParams": [
+        "sourceSha",
+        "executionIntentObject"
+      ],
+      "optionalParams": [
+        "execute",
+        "timeoutSeconds"
+      ],
+      "movesMoney": false,
+      "setsCustomerVisible": false,
+      "directExecutionSupported": true,
+      "risk": "HIGH",
+      "specPath": "config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml",
+      "registrationStatus": "ACTIVE",
+      "implementationStatus": "READY",
+      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+    },
+    {
+      "runbookId": "RB-ESCROW-IMAGE-BUILD-001",
+      "title": "Escrow Immutable Image Build Only",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "executionPath": "python-script",
+      "requiredParams": [
+        "sourceSha",
+        "executionIntentObject"
+      ],
+      "optionalParams": [
+        "execute",
+        "timeoutSeconds"
+      ],
+      "movesMoney": false,
+      "setsCustomerVisible": false,
+      "directExecutionSupported": true,
+      "risk": "HIGH",
+      "specPath": "config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml",
+      "registrationStatus": "ACTIVE",
+      "implementationStatus": "READY",
+      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+    },
+    {
+      "runbookId": "RB-FX-IMAGE-BUILD-001",
+      "title": "Fx Immutable Image Build Only",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "executionPath": "python-script",
+      "requiredParams": [
+        "sourceSha",
+        "executionIntentObject"
+      ],
+      "optionalParams": [
+        "execute",
+        "timeoutSeconds"
+      ],
+      "movesMoney": false,
+      "setsCustomerVisible": false,
+      "directExecutionSupported": true,
+      "risk": "HIGH",
+      "specPath": "config/runbooks/RB-FX-IMAGE-BUILD-001.yaml",
+      "registrationStatus": "ACTIVE",
+      "implementationStatus": "READY",
+      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
+    },
+    {
       "runbookId": "RB-KOREPULSE-IMAGE-BUILD-001",
       "title": "KorePulse Immutable Image Build Only",
       "registered": true,
