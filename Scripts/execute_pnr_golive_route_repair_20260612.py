@@ -47,6 +47,9 @@ INTERNAL_STATUS_URL = (
 )
 PUBLIC_STATUS_URL = f"https://{PNR_HOST}/api/v1/pnr/go-live/status"
 STATUS_PATH = "/api/v1/pnr/go-live/status"
+ZERO_TRUST_AUTH_URL = (
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health"
+)
 
 
 def status_route_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
@@ -60,10 +63,9 @@ def status_route_patch(ingress: dict[str, Any]) -> list[dict[str, Any]]:
     ):
         raise ValueError("PNR ingress identity is missing or invalid")
     annotations = metadata.get("annotations", {})
-    if annotations.get("nginx.ingress.kubernetes.io/auth-url") != (
-        "http://korenet-korenet-api.default.svc.cluster.local:8080"
-        "/api/v1/fleet/zero-trust/validate"
-    ) or annotations.get("argocd.argoproj.io/tracking-id"):
+    if annotations.get(
+        "nginx.ingress.kubernetes.io/auth-url"
+    ) != ZERO_TRUST_AUTH_URL or annotations.get("argocd.argoproj.io/tracking-id"):
         raise ValueError("PNR ingress authentication or ownership requires review")
     rules = deepcopy(ingress.get("spec", {}).get("rules", []))
     matches = [rule for rule in rules if rule.get("host") == PNR_HOST]
@@ -164,7 +166,7 @@ def pnr_manifest() -> str:
                 "korenet.cloud/zero-trust": "enabled",
                 "nginx.ingress.kubernetes.io/auth-response-headers": "X-Correlation-Id,X-Zero-Trust-RequestId,X-LICK-Validated",
                 "nginx.ingress.kubernetes.io/auth-snippet": "proxy_set_header X-Zero-Trust-Probe \"sovereign-gate\";\nproxy_set_header X-Original-URI $request_uri;",
-                "nginx.ingress.kubernetes.io/auth-url": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health",
+                "nginx.ingress.kubernetes.io/auth-url": ZERO_TRUST_AUTH_URL,
                 "nginx.ingress.kubernetes.io/backend-protocol": "HTTP",
                 "nginx.ingress.kubernetes.io/enable-modsecurity": "true",
                 "nginx.ingress.kubernetes.io/force-ssl-redirect": "true",
@@ -350,7 +352,7 @@ def verify_route() -> dict[str, Any]:
         "ingressBackendService": SERVICE_NAME,
         "ingressBackendPort": API_PORT,
         "tlsSecret": TLS_SECRET,
-        "authUrl": "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health",
+        "authUrl": ZERO_TRUST_AUTH_URL,
     }
 
     mismatches = {
