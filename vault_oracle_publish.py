@@ -13,12 +13,12 @@ snapshot are emitted from the same contract.
 NO MOCKS OR SIMULATIONS - Production mode only
 """
 
-import os
-import sys
-import json
-import hashlib
 import asyncio
+import hashlib
+import json
+import os
 import subprocess
+import sys
 
 # Console-safe output on cp1252/GBK terminals
 try:
@@ -27,7 +27,8 @@ try:
 except Exception:
     pass
 from datetime import datetime, timezone
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 from korenet_auth import KoreNetAuth
 
 PRODUCTION_MODE = os.getenv("PRODUCTION_MODE", "true").lower() == "true"
@@ -41,12 +42,8 @@ PUBLISH_SCRIPT = os.path.join(
 )
 
 # On-chain read config — value is MEASURED on each chain, not asserted.
-ETHEREUM_RPC_URL = os.getenv(
-    "ETHEREUM_RPC_URL", "https://ethereum-rpc.publicnode.com"
-)
-KORECHAIN_RPC_URL = os.getenv(
-    "KORECHAIN_RPC_URL", "https://rpc.korenet.cloud"
-)
+ETHEREUM_RPC_URL = os.getenv("ETHEREUM_RPC_URL", "https://ethereum-rpc.publicnode.com")
+KORECHAIN_RPC_URL = os.getenv("KORECHAIN_RPC_URL", "https://rpc.korenet.cloud")
 KUSDV2_ETH_ADDRESS = os.getenv(
     "KUSDV2_ETH_ADDRESS", "0x199A47637Bb6E5e6E7c3b7241A69A5Bf1996bba1"
 )
@@ -124,13 +121,25 @@ def _to_usd6(amount: float, rate_to_usd: float) -> int:
 
 
 _ADDRESS_FIELDS_ETH = (
-    "eth_address", "ethereum_address", "eth_custody", "ethereum_custody",
-    "escrow_contract_address", "escrow_contract", "escrowAddress",
-    "custody_address", "custodyAddress", "wallet_address", "walletAddress",
+    "eth_address",
+    "ethereum_address",
+    "eth_custody",
+    "ethereum_custody",
+    "escrow_contract_address",
+    "escrow_contract",
+    "escrowAddress",
+    "custody_address",
+    "custodyAddress",
+    "wallet_address",
+    "walletAddress",
 )
 _ADDRESS_FIELDS_KORE = (
-    "korechain_address", "kore_custody", "korechain_custody",
-    "korechain_wallet", "kore_wallet", "korechain_escrow",
+    "korechain_address",
+    "kore_custody",
+    "korechain_custody",
+    "korechain_wallet",
+    "kore_wallet",
+    "korechain_escrow",
 )
 
 
@@ -161,7 +170,9 @@ def _eth_call(rpc_url: str, to: str, data: str, timeout: int = 10) -> Optional[s
         resp = requests.post(
             rpc_url,
             json={
-                "jsonrpc": "2.0", "id": 1, "method": "eth_call",
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "eth_call",
                 "params": [{"to": to, "data": data}, "latest"],
             },
             timeout=timeout,
@@ -179,7 +190,9 @@ def _eth_get_balance(rpc_url: str, address: str, timeout: int = 10) -> int:
         resp = requests.post(
             rpc_url,
             json={
-                "jsonrpc": "2.0", "id": 1, "method": "eth_getBalance",
+                "jsonrpc": "2.0",
+                "id": 1,
+                "method": "eth_getBalance",
                 "params": [address, "latest"],
             },
             timeout=timeout,
@@ -192,6 +205,8 @@ def _eth_get_balance(rpc_url: str, address: str, timeout: int = 10) -> int:
 
 
 _BALANCE_OF_SELECTOR = "0x70a08231"  # balanceOf(address)
+_DECIMALS_SELECTOR = "0x313ce567"  # decimals()
+_DECIMALS_CACHE: Dict[tuple, Optional[int]] = {}
 
 
 def _erc20_balance(rpc_url: str, token: str, account: str) -> Optional[int]:
@@ -201,6 +216,33 @@ def _erc20_balance(rpc_url: str, token: str, account: str) -> Optional[int]:
     if res and res != "0x":
         return int(res, 16)
     return None
+
+
+def _erc20_decimals(rpc_url: str, token: str) -> Optional[int]:
+    """ERC-20 decimals() read on-chain (cached per chain/token); None if unreadable."""
+    key = (rpc_url, token.lower())
+    if key not in _DECIMALS_CACHE:
+        res = _eth_call(rpc_url, token, _DECIMALS_SELECTOR)
+        dec: Optional[int] = None
+        if res and res != "0x":
+            value = int(res, 16)
+            if 0 <= value <= 77:
+                dec = value
+        _DECIMALS_CACHE[key] = dec
+    return _DECIMALS_CACHE[key]
+
+
+def _scale_to_usd6(raw: int, decimals: int) -> int:
+    """Exact conversion of a USD-pegged token balance in token-native units to
+    USD-6. Raises ValueError rather than rounding when precision would be lost."""
+    if decimals <= 6:
+        return raw * 10 ** (6 - decimals)
+    quotient, remainder = divmod(raw, 10 ** (decimals - 6))
+    if remainder:
+        raise ValueError(
+            f"balance {raw} at {decimals} decimals is not exactly representable in USD-6"
+        )
+    return quotient
 
 
 class VaultOracleReportBuilder:
@@ -290,7 +332,9 @@ class VaultOracleReportBuilder:
             }
         ]
 
-    def _coin_contents(self, vault: Dict[str, Any], detail: Optional[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    def _coin_contents(
+        self, vault: Dict[str, Any], detail: Optional[Dict[str, Any]]
+    ) -> List[Dict[str, Any]]:
         """Coin/token contents — [{symbol, amount, chain}] from vault detail
         (token holdings) when available."""
         src = detail or vault
@@ -302,9 +346,16 @@ class VaultOracleReportBuilder:
                     continue
                 out.append(
                     {
-                        "symbol": str(_first(c, "symbol", "tokenCode", "token_code", default="")).upper(),
-                        "amount": float(_first(c, "amount", "balance", "totalSupply", default=0) or 0),
-                        "chain": str(_first(c, "chain", "blockchain", default="korechain")).lower(),
+                        "symbol": str(
+                            _first(c, "symbol", "tokenCode", "token_code", default="")
+                        ).upper(),
+                        "amount": float(
+                            _first(c, "amount", "balance", "totalSupply", default=0)
+                            or 0
+                        ),
+                        "chain": str(
+                            _first(c, "chain", "blockchain", default="korechain")
+                        ).lower(),
                     }
                 )
         return [c for c in out if c["symbol"]]
@@ -340,8 +391,11 @@ class VaultOracleReportBuilder:
             "eth_addr": eth_addr,
             "kore_addr": kore_addr,
             "kusdv2_eth": None,
+            "kusdv2_eth_decimals": None,
             "kusdv2_kore": None,
+            "kusdv2_kore_decimals": None,
             "ksov_kore": None,
+            "ksov_kore_decimals": None,
             "eth_native_wei": 0,
             "kore_native_wei": 0,
         }
@@ -349,16 +403,28 @@ class VaultOracleReportBuilder:
             out["kusdv2_eth"] = _erc20_balance(
                 ETHEREUM_RPC_URL, KUSDV2_ETH_ADDRESS, eth_addr
             )
+            if out["kusdv2_eth"] is not None:
+                out["kusdv2_eth_decimals"] = _erc20_decimals(
+                    ETHEREUM_RPC_URL, KUSDV2_ETH_ADDRESS
+                )
             out["eth_native_wei"] = _eth_get_balance(ETHEREUM_RPC_URL, eth_addr)
         if kore_addr:
             if KUSDV2_KORECHAIN_ADDRESS:
                 out["kusdv2_kore"] = _erc20_balance(
                     KORECHAIN_RPC_URL, KUSDV2_KORECHAIN_ADDRESS, kore_addr
                 )
+                if out["kusdv2_kore"] is not None:
+                    out["kusdv2_kore_decimals"] = _erc20_decimals(
+                        KORECHAIN_RPC_URL, KUSDV2_KORECHAIN_ADDRESS
+                    )
             if KSOVV2_KORECHAIN_ADDRESS:
                 out["ksov_kore"] = _erc20_balance(
                     KORECHAIN_RPC_URL, KSOVV2_KORECHAIN_ADDRESS, kore_addr
                 )
+                if out["ksov_kore"] is not None:
+                    out["ksov_kore_decimals"] = _erc20_decimals(
+                        KORECHAIN_RPC_URL, KSOVV2_KORECHAIN_ADDRESS
+                    )
             out["kore_native_wei"] = _eth_get_balance(KORECHAIN_RPC_URL, kore_addr)
         return out
 
@@ -375,14 +441,55 @@ class VaultOracleReportBuilder:
 
         currencies = self._currency_contents({**vault, **src})
         coins = self._coin_contents(vault, detail)
+        errors: List[str] = []
+
+        def measured_usd6(raw_key: str, label: str) -> Optional[int]:
+            # Token balances must be scaled by the token's on-chain decimals;
+            # an unscaled 18-decimal balance in a USD-6 field overstates value 10^12x.
+            raw = onchain.get(raw_key)
+            if raw is None:
+                return None
+            decimals = onchain.get(f"{raw_key}_decimals")
+            if decimals is None:
+                errors.append(f"{label}: balance read but decimals() unreadable")
+                return None
+            try:
+                return _scale_to_usd6(int(raw), int(decimals))
+            except ValueError as exc:
+                errors.append(f"{label}: {exc}")
+                return None
 
         # Measured on-chain coin balances augment reported contents
         if onchain.get("eth_native_wei"):
-            coins.append({"symbol": "ETH", "amount": onchain["eth_native_wei"] / 1e18, "chain": "ethereum"})
+            coins.append(
+                {
+                    "symbol": "ETH",
+                    "amount": onchain["eth_native_wei"] / 1e18,
+                    "chain": "ethereum",
+                }
+            )
         if onchain.get("kore_native_wei"):
-            coins.append({"symbol": "KORE", "amount": onchain["kore_native_wei"] / 1e18, "chain": "korechain"})
+            coins.append(
+                {
+                    "symbol": "KORE",
+                    "amount": onchain["kore_native_wei"] / 1e18,
+                    "chain": "korechain",
+                }
+            )
         if onchain.get("ksov_kore"):
-            coins.append({"symbol": "KSOVV2", "amount": onchain["ksov_kore"] / USD6, "chain": "korechain"})
+            ksov_decimals = onchain.get("ksov_kore_decimals")
+            if ksov_decimals is None:
+                errors.append(
+                    "KSOVV2 korechain: balance read but decimals() unreadable"
+                )
+            else:
+                coins.append(
+                    {
+                        "symbol": "KSOVV2",
+                        "amount": onchain["ksov_kore"] / 10 ** int(ksov_decimals),
+                        "chain": "korechain",
+                    }
+                )
         custody = onchain.get("eth_addr") or onchain.get("kore_addr") or ""
 
         # USD totals: currencies priced at loaded FX rates; KUSDv2-family coins
@@ -404,19 +511,33 @@ class VaultOracleReportBuilder:
 
         # Chain-attributed value: measured on-chain balance wins; attested
         # field is the fallback when no custody address exists to read.
-        kusdv2_eth = onchain.get("kusdv2_eth")
-        kusdv2_kore = onchain.get("kusdv2_kore")
+        kusdv2_eth = measured_usd6("kusdv2_eth", "KUSDv2 ethereum")
+        kusdv2_kore = measured_usd6("kusdv2_kore", "KUSDv2 korechain")
         if kusdv2_eth is not None:
             ethereum_usd6 = int(kusdv2_eth)
         else:
             ethereum_usd6 = int(
-                _to_usd6(float(_first(src, "ethereum_value_usd", "ethereumValueUsd", default=0) or 0), 1.0)
+                _to_usd6(
+                    float(
+                        _first(src, "ethereum_value_usd", "ethereumValueUsd", default=0)
+                        or 0
+                    ),
+                    1.0,
+                )
             )
         if kusdv2_kore is not None:
             korechain_usd6 = int(kusdv2_kore)
         else:
             korechain_usd6 = int(
-                _to_usd6(float(_first(src, "korechain_value_usd", "koreChainValueUsd", default=0) or 0), 1.0)
+                _to_usd6(
+                    float(
+                        _first(
+                            src, "korechain_value_usd", "koreChainValueUsd", default=0
+                        )
+                        or 0
+                    ),
+                    1.0,
+                )
             )
 
         # M1 KUSDv2 liquidity: measured on-chain > explicit field > coin sum
@@ -444,7 +565,7 @@ class VaultOracleReportBuilder:
 
         nonce = int(self.nonce_state.get(vault_id, 0)) + 1
 
-        return {
+        report = {
             "vaultId": vault_id,
             "vaultType": vault_type,
             "koreChainValueUsd6": korechain_usd6,
@@ -470,6 +591,11 @@ class VaultOracleReportBuilder:
             "currencyContents": currencies,
             "coinContents": coins,
         }
+        if errors:
+            # Fail closed: publish-vault-reports.js skips __stale reports.
+            report["__stale"] = True
+            report["errors"] = errors
+        return report
 
     async def build_bundle(self, vaults: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Build reports for every vault of every type, in parallel."""
@@ -528,7 +654,9 @@ class VaultOracleReportBuilder:
             "vaults": bundle["reportCount"],
             "totalValueUsd6": sum(r["totalValueUsd6"] for r in bundle["reports"]),
             "m1BackingUsd6": sum(r["m1BackingUsd6"] for r in bundle["reports"]),
-            "koreChainValueUsd6": sum(r["koreChainValueUsd6"] for r in bundle["reports"]),
+            "koreChainValueUsd6": sum(
+                r["koreChainValueUsd6"] for r in bundle["reports"]
+            ),
             "ethereumValueUsd6": sum(r["ethereumValueUsd6"] for r in bundle["reports"]),
             "kusdM1Liquidity": sum(r["kusdM1Liquidity"] for r in bundle["reports"]),
         }
@@ -556,10 +684,16 @@ class VaultOracleReportBuilder:
                 f.write(f"  kusdM1Liquidity     : {r['kusdM1Liquidity']}\n")
                 f.write(f"  m1BackingUsd6       : {r['m1BackingUsd6']}\n")
                 f.write(f"  custody             : {r['custody'] or 'n/a'}\n")
-                f.write(f"  onchain measured    : eth={r['onchainMeasured']['ethereum']} kore={r['onchainMeasured']['korechain']}\n")
+                f.write(
+                    f"  onchain measured    : eth={r['onchainMeasured']['ethereum']} kore={r['onchainMeasured']['korechain']}\n"
+                )
                 f.write(f"  evidenceHash        : {r['evidenceHash']}\n")
                 if r.get("unpriced"):
                     f.write(f"  ⚠️  unpriced         : {','.join(r['unpriced'])}\n")
+                if r.get("__stale"):
+                    f.write(
+                        f"  ⛔ NOT PUBLISHED    : {'; '.join(r.get('errors', []))}\n"
+                    )
         print(f"\n✅ Saved vault oracle bundle: {json_path}")
         print(f"✅ Saved summary: {txt_path}")
         return json_path
@@ -569,7 +703,9 @@ class VaultOracleReportBuilder:
         VAULT_ORACLE_PUBLISH=true AND VAULT_ORACLE_ADDRESS set."""
         if not VAULT_ORACLE_PUBLISH:
             print("\nℹ️  VAULT_ORACLE_PUBLISH not set — bundle prepared only")
-            print("   Set VAULT_ORACLE_PUBLISH=true and VAULT_ORACLE_ADDRESS to publish on-chain")
+            print(
+                "   Set VAULT_ORACLE_PUBLISH=true and VAULT_ORACLE_ADDRESS to publish on-chain"
+            )
             return 0
         if not VAULT_ORACLE_ADDRESS:
             print("\n❌ VAULT_ORACLE_PUBLISH=true but VAULT_ORACLE_ADDRESS is unset")
