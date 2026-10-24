@@ -320,7 +320,7 @@
         "pipelines/go-live-elite-apex-mesh.yml",
         "pipelines/go-live-teams-apps.yml",
         "Scripts/deploy/verify-production-readiness.sh",
-        "Scripts/v777/verify-fabric.ps1",
+        "Scripts/v777/validate_fabric_spec.py",
         "Scripts/validate_control_plane_contract.py",
         "Scripts/verify_fleet_option3_profiles.py"
       ],
