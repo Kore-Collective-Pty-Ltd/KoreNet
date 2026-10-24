@@ -236,10 +236,11 @@ public sealed class FinancialControllerAuthorizationGuardTests
     [InlineData(typeof(KoreNet.API.Controllers.CryptoWithdrawalController), "WithdrawCrypto")]
     [InlineData(typeof(KoreNet.API.Controllers.ProductionCryptoController), "WithdrawCrypto")]
     [InlineData(typeof(KoreNet.API.Controllers.InfinityAccountController), "ExecuteDrawdown")]
+    [InlineData(typeof(KoreNet.API.Controllers.SpectraCoinController), "Withdraw")]
     public void CryptoWithdrawalEntryPointsRequireAuthentication(Type controller, string method)
     {
-        // These reach the Fabric crypto relay. Two of them were anonymous, one with a comment
-        // calling it "auto approval for internal operations".
+        // These reach the Fabric crypto relay or an exchange. Two of them were anonymous, one with
+        // a comment calling it "auto approval for internal operations".
         var action = controller.GetMethod(method);
         Assert.NotNull(action);
         var metadata = controller.GetCustomAttributes(inherit: true)
