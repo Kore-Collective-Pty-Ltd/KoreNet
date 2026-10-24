@@ -111,8 +111,6 @@ spec:
             value: 'false'
           - name: fleet-persona-modules.modules.eternal-gateway.enabled
             value: 'false'
-          - name: paylockx-monitor.enabled
-            value: 'false'
           - name: korenet-api.image.digest
             value: sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84
           - name: korenet-api.image.tag
@@ -166,7 +164,7 @@ spec:
           values: ''
         path: Infrastructure/helm/korenet-umbrella
         repoURL: https://github.com/Kore-Collective-Pty-Ltd/KoreNet.git
-        targetRevision: main
+        targetRevision: 416c3a818b3c149f9f9e0d5cbe6e7dc578adfbcc
       syncPolicy:
         automated:
           prune: false
