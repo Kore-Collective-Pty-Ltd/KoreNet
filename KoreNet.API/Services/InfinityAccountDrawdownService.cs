@@ -172,7 +172,8 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false);
+                        useHotWallet: false,
+                        approvalRequestId: drawdown.ApprovalRequestId);
                 }
                 else if (drawdown.Currency.ToUpper() == "ETH" || drawdown.Currency.ToUpper() == "ETHEREUM")
                 {
@@ -186,7 +187,8 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false);
+                        useHotWallet: false,
+                        approvalRequestId: drawdown.ApprovalRequestId);
                 }
                 else if (drawdown.Currency.ToUpper() == "USDT")
                 {
@@ -200,7 +202,8 @@ namespace KoreNet.API.Services
                         memo: $"Infinity drawdown: {parentDrawdownId}",
                         idempotencyKey: transactionId,
                         bypassBitcoinCore: false,
-                        useHotWallet: false);
+                        useHotWallet: false,
+                        approvalRequestId: drawdown.ApprovalRequestId);
                 }
                 else
                 {
