@@ -1,7 +1,7 @@
 """Refusal-path harness for RB-PIPELINE-TREASURY-INIT-001 (no database required).
 
 Every gate and every config check runs before the script opens a connection, so a
-case that reaches "KORENET_PG_CONNECTION_STRING is required" has passed all
+case that reaches "KORENET_SQL_CONNECTION_STRING is required" has passed all
 validation. That is the assertion for the positive cases; it is not a claim that
 the registration itself succeeded, which needs a database.
 """
@@ -17,20 +17,30 @@ ACTION = "REGISTER_PIPELINE_TREASURY_VAULTS_ZERO_BALANCE"
 INTENT = {"runbookId": RB, "requestedAction": ACTION}
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "Scripts", "rb_pipeline_treasury_init_001.py")
-REACHED_DB = "KORENET_PG_CONNECTION_STRING is required"
+REACHED_DB = "KORENET_SQL_CONNECTION_STRING is required"
+# Every variable _sql_env resolves a connection string from; all are cleared so
+# the harness can never open a real database connection.
+SQL_ENV_VARS = (
+    "KORENET_SQL_CONNECTION_STRING",
+    "SQL_CONNECTION_STRING",
+    "ConnectionStrings__SqlConnection",
+    "ConnectionStrings__FabricSqlDb",
+    "ConnectionStrings__KoreNetDb",
+    "SQL_SERVER",
+    "SQL_DATABASE",
+)
 
 VALID = {"executionIntentObject": INTENT}
 
 
-def run(params, phrase=PHRASE, runbook_id=RB, pg=""):
-    env = dict(os.environ)
+def run(params, phrase=PHRASE, runbook_id=RB):
+    env = {k: v for k, v in os.environ.items() if k not in SQL_ENV_VARS}
     env.update(
         {
             "KORENET_RUNBOOK_ID": runbook_id,
             "KORENET_CORRELATION_ID": "harness",
             "KORENET_CONFIRMATION_PHRASE": phrase,
             "KORENET_RUNBOOK_PARAMETERS": json.dumps(params),
-            "KORENET_PG_CONNECTION_STRING": pg,
         }
     )
     proc = subprocess.run(
@@ -179,8 +189,8 @@ def test_script_never_writes_a_non_zero_balance():
     argument rather than by changing this file.
     """
     source = open(SCRIPT, encoding="utf-8").read()
-    assert "VALUES (%s, %s, 0, 0, NOW())" in source
-    assert "%s, %s, 0, %s, 0, FALSE" in source
+    assert "VALUES (?, ?, 0, 0, SYSUTCDATETIME())" in source
+    assert "?, ?, 0, ?, 0, FALSE" in source
 
 
 def _module():
