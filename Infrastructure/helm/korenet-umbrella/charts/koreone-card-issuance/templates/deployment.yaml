@@ -39,6 +39,13 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            {{- $envNames := list -}}
+            {{- if kindIs "slice" .Values.env }}
+            {{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
+            {{- else }}
+            {{- range $k, $v := .Values.env }}{{ $envNames = append $envNames $k }}{{- end }}
+            {{- end }}
+            {{- range .Values.extraEnv }}{{ $envNames = append $envNames .name }}{{- end }}
             {{- if kindIs "slice" .Values.env }}
             {{- toYaml .Values.env | nindent 12 }}
             {{- else }}
@@ -175,11 +182,13 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: UNIVERSAL_LICK_HMAC_KEY
+            {{- if not (has "Azure__Storage__ConnectionString" $envNames) }}
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
+            {{- end }}
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
