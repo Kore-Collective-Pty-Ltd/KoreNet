@@ -14,24 +14,40 @@ namespace KoreNet.API.Services
         private readonly IPdfConfirmationService _pdfService;
         private readonly IAuditTrail _auditTrail;
         private readonly IKoreIdService _koreIdService;
+        private readonly KoreNet.API.Auth.FabricServiceTokenProvider _fabricTokens;
+        private readonly ICryptoWithdrawalApprovalGate _approvalGate;
 
         public VaultWithdrawalService(
             IVaultHandler vaultHandler,
             IPdfConfirmationService pdfService,
             IAuditTrail auditTrail,
-            IKoreIdService koreIdService)
+            IKoreIdService koreIdService,
+            KoreNet.API.Auth.FabricServiceTokenProvider fabricTokens,
+            ICryptoWithdrawalApprovalGate approvalGate)
         {
             _vaultHandler = vaultHandler;
             _pdfService = pdfService;
             _auditTrail = auditTrail;
             _koreIdService = koreIdService;
+            _fabricTokens = fabricTokens;
+            _approvalGate = approvalGate;
+        }
+
+        // The Fabric relay requires a service token carrying the relay send role. It is set on
+        // the individual request so the shared HttpClient never forwards it to other hosts.
+        private async Task<System.Net.Http.HttpResponseMessage> PostToFabricRelayAsync(
+            System.Net.Http.HttpClient httpClient, string url, System.Net.Http.HttpContent content)
+        {
+            using var request = new System.Net.Http.HttpRequestMessage(System.Net.Http.HttpMethod.Post, url) { Content = content };
+            request.Headers.Authorization = _fabricTokens.RelaySenderHeader();
+            return await httpClient.SendAsync(request);
         }
 
         public async Task<VaultWithdrawalResult> ExecuteWithdrawalAsync(
-            string vaultId, 
-            decimal amount, 
-            string currency, 
-            string beneficiaryAccount, 
+            string vaultId,
+            decimal amount,
+            string currency,
+            string beneficiaryAccount,
             string beneficiaryName,
             string reference,
             string? reservationId = null)
@@ -79,7 +95,7 @@ namespace KoreNet.API.Services
                 });
 
                 var currentBalance = await _vaultHandler.GetBalanceAsync(vaultId);
-                
+
                 if (currentBalance < (double)amount)
                 {
                     await _auditTrail.LogAsync("VaultWithdrawalFailed", new
@@ -175,16 +191,18 @@ namespace KoreNet.API.Services
             string memo,
             string idempotencyKey,
             bool bypassBitcoinCore,
-            bool useHotWallet)
+            bool useHotWallet,
+            string? approvalRequestId)
         {
             var transactionId = _koreIdService.GenerateTransactionKoreId();
             var timestamp = DateTime.UtcNow;
-            
+
             try
             {
                 await _auditTrail.LogAsync("CryptoWithdrawalInitiated", new
                 {
                     transactionId,
+                    approvalRequestId,
                     vaultId = LogSanitizer.MaskVaultId(vaultId),
                     cryptocurrency,
                     amount,
@@ -221,24 +239,9 @@ namespace KoreNet.API.Services
                 }
 
                 string txHash = string.Empty;
+                var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(cryptocurrency);
 
-                if (cryptocurrency.ToUpper() == "BTC" || cryptocurrency.ToUpper() == "BITCOIN")
-                {
-                    txHash = await ExecuteBitcoinTransferAsync(vaultId, amount, destinationAddress, priority, memo, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "ETH" || cryptocurrency.ToUpper() == "ETHEREUM")
-                {
-                    txHash = await ExecuteEthereumWithdrawalAsync(vaultId, amount, destinationAddress, priority, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "USDT")
-                {
-                    txHash = await ExecuteUsdtWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
-                }
-                else if (cryptocurrency.ToUpper() == "USDC")
-                {
-                    txHash = await ExecuteUsdcWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
-                }
-                else
+                if (asset is not ("BTC" or "ETH" or "USDT" or "USDC"))
                 {
                     // For unsupported cryptocurrencies, return pending status for manual treasury processing
                     await _auditTrail.LogAsync("CryptoWithdrawal_ManualProcessingRequired", new
@@ -251,7 +254,7 @@ namespace KoreNet.API.Services
                         network,
                         reason = $"Cryptocurrency {cryptocurrency} requires manual treasury processing"
                     });
-                    
+
                     return new CryptoWithdrawalResult
                     {
                         Success = false,
@@ -260,6 +263,37 @@ namespace KoreNet.API.Services
                         ErrorMessage = $"Cryptocurrency {cryptocurrency} requires manual treasury processing - contact treasury@korenet.cloud",
                         ErrorDetails = "PENDING_MANUAL_PROCESSING"
                     };
+                }
+
+                var approval = await _approvalGate.AuthorizeAndConsumeAsync(new CryptoWithdrawalApprovalClaim(
+                    approvalRequestId, vaultId, cryptocurrency, amount, destinationAddress, transactionId));
+                if (!approval.Authorized)
+                {
+                    return new CryptoWithdrawalResult
+                    {
+                        Success = false,
+                        TransactionId = transactionId,
+                        Status = CryptoWithdrawalResult.ApprovalRefusedStatus,
+                        ErrorMessage = $"{approval.Code}: {approval.Reason}",
+                        ErrorDetails = approval.Code
+                    };
+                }
+
+                if (asset == "BTC")
+                {
+                    txHash = await ExecuteBitcoinTransferAsync(vaultId, amount, destinationAddress, priority, memo, transactionId);
+                }
+                else if (asset == "ETH")
+                {
+                    txHash = await ExecuteEthereumWithdrawalAsync(vaultId, amount, destinationAddress, priority, transactionId);
+                }
+                else if (asset == "USDT")
+                {
+                    txHash = await ExecuteUsdtWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
+                }
+                else
+                {
+                    txHash = await ExecuteUsdcWithdrawalAsync(vaultId, amount, destinationAddress, network, priority, transactionId);
                 }
 
                 if (string.IsNullOrEmpty(txHash))
@@ -315,9 +349,9 @@ namespace KoreNet.API.Services
         }
 
         private async Task<string> ExecuteBitcoinTransferAsync(
-            string vaultId, 
-            decimal amount, 
-            string destinationAddress, 
+            string vaultId,
+            decimal amount,
+            string destinationAddress,
             string priority,
             string memo,
             string transactionId)
@@ -326,7 +360,7 @@ namespace KoreNet.API.Services
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             try
@@ -350,13 +384,13 @@ namespace KoreNet.API.Services
                     System.Text.Encoding.UTF8,
                     "application/json");
 
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/bitcoin/send", jsonContent);
-                
+                var response = await PostToFabricRelayAsync(httpClient, $"{fabricServiceUrl}/api/bitcoin/send", jsonContent);
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseBody = await response.Content.ReadAsStringAsync();
                     var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                    
+
                     await _auditTrail.LogAsync("BitcoinTransfer_Broadcast", new
                     {
                         transactionId,
@@ -378,7 +412,7 @@ namespace KoreNet.API.Services
                         statusCode = (int)response.StatusCode,
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
-                    
+
                     return string.Empty; // Production: empty string return
                 }
             }
@@ -389,7 +423,7 @@ namespace KoreNet.API.Services
                     transactionId,
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
-                
+
                 throw new InvalidOperationException($"Bitcoin blockchain transfer failed: {ex.Message}", ex);
             }
         }
@@ -577,13 +611,13 @@ namespace KoreNet.API.Services
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/ethereum/send", jsonContent);
-                    
+                    var response = await PostToFabricRelayAsync(httpClient, $"{fabricServiceUrl}/api/ethereum/send", jsonContent);
+
                     if (response.IsSuccessStatusCode)
                     {
                         var responseBody = await response.Content.ReadAsStringAsync();
                         var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                        
+
                         await _auditTrail.LogAsync("EthereumWithdrawal_Broadcast", new
                         {
                             transactionId,
@@ -604,7 +638,7 @@ namespace KoreNet.API.Services
                     hasKoreChain = !string.IsNullOrEmpty(koreChainEndpoint),
                     hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
                 });
-                    
+
                 return string.Empty;
             }
             catch (Exception ex)
@@ -614,7 +648,7 @@ namespace KoreNet.API.Services
                     transactionId,
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
-                
+
                 throw new InvalidOperationException($"Ethereum blockchain withdrawal failed: {ex.Message}", ex);
             }
         }
@@ -810,13 +844,13 @@ namespace KoreNet.API.Services
                         System.Text.Encoding.UTF8,
                         "application/json");
 
-                    var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
-                    
+                    var response = await PostToFabricRelayAsync(httpClient, $"{fabricServiceUrl}/api/stablecoin/usdt/send", jsonContent);
+
                     if (response.IsSuccessStatusCode)
                     {
                         var responseBody = await response.Content.ReadAsStringAsync();
                         var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                        
+
                         await _auditTrail.LogAsync("UsdtWithdrawal_Broadcast", new
                         {
                             transactionId,
@@ -839,7 +873,7 @@ namespace KoreNet.API.Services
                     hasKoreChain = !string.IsNullOrEmpty(koreChainEndpoint),
                     hasFabric = !string.IsNullOrEmpty(fabricServiceUrl)
                 });
-                    
+
                 return string.Empty;
             }
             catch (Exception ex)
@@ -850,7 +884,7 @@ namespace KoreNet.API.Services
                     network = networkType,
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
-                
+
                 throw new InvalidOperationException($"USDT {networkType} withdrawal failed: {ex.Message}", ex);
             }
         }
@@ -867,7 +901,7 @@ namespace KoreNet.API.Services
             httpClient.Timeout = TimeSpan.FromMinutes(2);
 
             // PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be explicitly configured
-            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL") 
+            var fabricServiceUrl = Environment.GetEnvironmentVariable("FABRIC_GRPC_URL")
                 ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: FABRIC_GRPC_URL must be configured."); // Production: operation guard
 
             // Determine network type for USDC(ERC20, Polygon, Solana, etc.)
@@ -899,13 +933,13 @@ namespace KoreNet.API.Services
                     System.Text.Encoding.UTF8,
                     "application/json");
 
-                var response = await httpClient.PostAsync($"{fabricServiceUrl}/api/stablecoin/usdc/send", jsonContent);
-                
+                var response = await PostToFabricRelayAsync(httpClient, $"{fabricServiceUrl}/api/stablecoin/usdc/send", jsonContent);
+
                 if (response.IsSuccessStatusCode)
                 {
                     var responseBody = await response.Content.ReadAsStringAsync();
                     var result = System.Text.Json.JsonSerializer.Deserialize<BitcoinTransferResponse>(responseBody);
-                    
+
                     await _auditTrail.LogAsync("UsdcWithdrawal_Broadcast", new
                     {
                         transactionId,
@@ -929,7 +963,7 @@ namespace KoreNet.API.Services
                         statusCode = (int)response.StatusCode,
                         error = LogSanitizer.SanitizeForLog(errorBody)
                     });
-                    
+
                     return string.Empty; // Production: empty string return
                 }
             }
@@ -941,7 +975,7 @@ namespace KoreNet.API.Services
                     network = networkType,
                     error = LogSanitizer.SanitizeForLog(ex.Message)
                 });
-                
+
                 throw new InvalidOperationException($"USDC {networkType} withdrawal failed: {ex.Message}", ex);
             }
         }
@@ -952,7 +986,11 @@ namespace KoreNet.API.Services
                 ?? throw new InvalidOperationException("FABRIC_GRPC_URL is not configured. Cannot query withdrawal status.");
 
             using var httpClient = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
-            var response = await httpClient.GetAsync($"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}");
+            using var statusRequest = new System.Net.Http.HttpRequestMessage(
+                System.Net.Http.HttpMethod.Get,
+                $"{fabricServiceUrl}/api/blockchain/withdrawal-status/{Uri.EscapeDataString(txId)}");
+            statusRequest.Headers.Authorization = _fabricTokens.ReaderHeader();
+            var response = await httpClient.SendAsync(statusRequest);
             response.EnsureSuccessStatusCode();
 
             var result = await response.Content.ReadFromJsonAsync<WithdrawalStatus>();
