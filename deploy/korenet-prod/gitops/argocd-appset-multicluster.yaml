@@ -114,9 +114,9 @@ spec:
           - name: paylockx-monitor.enabled
             value: 'false'
           - name: korenet-api.image.digest
-            value: sha256:bf29a86bd6de1f014022dab6c458c47f2f4fded66e31812955e923c1563afbd5
+            value: sha256:91c74ce4e0722e17e1a5bad75d397209df3eeafcd781fe833bcfcb6fcafc6a84
           - name: korenet-api.image.tag
-            value: hotfix-7.9.34-sqlupdlock
+            value: fleet-fixes-7.9.38
           - name: approvals.image.tag
             value: 77.7.7
           - name: benjii-frontend.image.repository
