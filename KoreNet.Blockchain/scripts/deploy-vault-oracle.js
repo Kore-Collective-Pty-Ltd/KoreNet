@@ -163,7 +163,7 @@ async function main() {
   const evidenceFile = process.env.EVIDENCE_FILE
     || path.join(__dirname, "..", "deployments", `vault-oracle-${net.chainId}-${Date.now()}.json`);
   fs.mkdirSync(path.dirname(evidenceFile), { recursive: true });
-  fs.writeFileSync(evidenceFile, JSON.stringify(evidence, null, 2));
+  fs.writeFileSync(evidenceFile, `${JSON.stringify(evidence, null, 2)}\n`);
   console.log(JSON.stringify({ event: "vault_oracle_deploy_complete", oracle: oracleAddress, evidenceFile, explorerUrl: evidence.explorerUrl }));
 }
 
