@@ -254,11 +254,6 @@ afri-commodity-nexus:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -527,11 +522,6 @@ afri-token:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -579,11 +569,6 @@ africa-dashboard:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -1099,11 +1084,6 @@ alie:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -1576,12 +1556,6 @@ benjii-allocation:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -1695,12 +1669,6 @@ benjii-commandcenter:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -1754,11 +1722,6 @@ benjii-dashboard:
     value: 'true'
   - name: ORCHESTRATION_LEVEL
     value: Military
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: KORENET_API_URL
     value: https://api.korenet.cloud/api/v1
   - name: BLOCKCHAIN_MODE
@@ -1803,11 +1766,6 @@ benjii-frontend:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -2146,12 +2104,6 @@ binance:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -2424,11 +2376,6 @@ bitcoinservice:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -2702,11 +2649,6 @@ bonds:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -2753,11 +2695,6 @@ bridge-bsc-polygon:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -3096,12 +3033,6 @@ bridge-deployment:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -3362,11 +3293,6 @@ bridge-eth-btc:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -3635,11 +3561,6 @@ bridge-tron-eth:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -3908,11 +3829,6 @@ bullion-backed-carbon:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4181,11 +4097,6 @@ carbon-credits:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4439,11 +4350,6 @@ cardcorrespondence:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4709,11 +4615,6 @@ cardprocessor:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -4986,11 +4887,6 @@ cardtokenvault:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -5265,11 +5161,6 @@ certifications:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -5390,12 +5281,6 @@ chain-deployment:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -5435,11 +5320,6 @@ command-dashboard:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -5927,11 +5807,6 @@ community-projects-tax:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -6200,11 +6075,6 @@ deploy-job:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -6266,11 +6136,6 @@ dex-dashboard:
     value: 'true'
   - name: ORCHESTRATION_LEVEL
     value: Military
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: KORENET_API_URL
     value: https://api.korenet.cloud/api/v1
   - name: BLOCKCHAIN_MODE
@@ -6329,11 +6194,6 @@ dex2:
     value: 'true'
   - name: ORCHESTRATION_LEVEL
     value: Military
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: KORENET_API_URL
     value: https://api.korenet.cloud/api/v1
   - name: BLOCKCHAIN_MODE
@@ -6609,11 +6469,6 @@ diamond-certification:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -6888,11 +6743,6 @@ digitalbridge:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -7165,11 +7015,6 @@ emirates-islamic-bank-module:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -7429,11 +7274,6 @@ energy-credits:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -8113,12 +7953,6 @@ flashloan-service:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -8363,11 +8197,6 @@ flashmint:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -8632,11 +8461,6 @@ form-43-101:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -8911,11 +8735,6 @@ frontliners:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9183,11 +9002,6 @@ fux-token:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9460,11 +9274,6 @@ gfv-tokens:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9712,11 +9521,6 @@ globalmesh-dashboard:
       secretKeyRef:
         key: Azure__Storage__ConnectionString
         name: korenet-secrets
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -9990,11 +9794,6 @@ globalpassport:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -10262,11 +10061,6 @@ gold-tourism:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -10371,12 +10165,6 @@ governance-dashboard:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   - name: ConnectionStrings__DefaultConnection
@@ -10639,11 +10427,6 @@ grafana-dashboard:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -10932,11 +10715,6 @@ green-bonds:
       secretKeyRef:
         key: ConnectionStrings__Redis
         name: korenet-secrets
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -11045,12 +10823,6 @@ gssc:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   image:
@@ -11316,11 +11088,6 @@ help-token:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -11368,11 +11135,6 @@ ifich:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -11609,11 +11371,6 @@ inspectorgadget:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -12125,11 +11882,6 @@ iot-rfid-tracking:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -12404,11 +12156,6 @@ itt:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -12949,11 +12696,6 @@ jurist:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -13245,11 +12987,6 @@ kcsa:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -13297,11 +13034,6 @@ kesf:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -13767,11 +13499,6 @@ kip:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -14312,11 +14039,6 @@ korecardgateway:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -14836,11 +14558,6 @@ koredex:
       secretKeyRef:
         key: VECTOR_ZULU_LICK_KEY
         name: korenet-api-vector-zulu-credentials
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -15115,11 +14832,6 @@ koreexchange:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -15393,11 +15105,6 @@ korefleet:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -15444,11 +15151,6 @@ korepaymentmirror:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -15895,11 +15597,6 @@ korevirtualcardmanager:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -16012,12 +15709,6 @@ kraken:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   - name: ConnectionStrings__DefaultConnection
@@ -16280,11 +15971,6 @@ morrison:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -16426,11 +16112,6 @@ network-token-service:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: CONNECTIONSTRINGS__FABRICSQLDB
     valueFrom:
       secretKeyRef:
@@ -16551,12 +16232,6 @@ nft:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   - name: ConnectionStrings__DefaultConnection
@@ -16818,11 +16493,6 @@ nomfc-community:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -17100,11 +16770,6 @@ nvidiaaifoundry-integration:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -17224,12 +16889,6 @@ okx:
         key: ConnectionStrings__FabricSqlDb
         name: korenet-sql-connection
         optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
-        optional: true
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -17269,11 +16928,6 @@ onofframp:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -17759,11 +17413,6 @@ payblockx:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -17810,11 +17459,6 @@ paylocksx:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
@@ -18280,11 +17924,6 @@ paystack:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -18552,11 +18191,6 @@ physical-storage-network:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -18831,11 +18465,6 @@ rememberme:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -19109,11 +18738,6 @@ revolut:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -19398,11 +19022,6 @@ rrr:
       secretKeyRef:
         key: VECTOR_ZULU_LICK_KEY
         name: korenet-api-vector-zulu-credentials
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -19677,11 +19296,6 @@ sahara:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -19948,11 +19562,6 @@ skr-issuance:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -20226,11 +19835,6 @@ smartcity:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -20498,11 +20102,6 @@ spot-commodity-exchange:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -20779,11 +20378,6 @@ stablecoin:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21056,11 +20650,6 @@ sustainable-gold:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21157,11 +20746,6 @@ toggle-management:
       secretKeyRef:
         key: storage-connection-string
         name: korenet-secrets
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21273,12 +20857,6 @@ token-launch:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   - name: ConnectionStrings__DefaultConnection
@@ -21551,11 +21129,6 @@ tokenization:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -21617,11 +21190,6 @@ ual:
     value: 'true'
   - name: ORCHESTRATION_LEVEL
     value: Military
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ASPNETCORE_ENVIRONMENT
     value: Production
   - name: UAL__Version
@@ -21947,11 +21515,6 @@ ucc:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -22230,11 +21793,6 @@ ufg:
     value: sqlserver
   - name: DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -22354,12 +21912,6 @@ usa:
     valueFrom:
       secretKeyRef:
         key: ConnectionStrings__FabricSqlDb
-        name: korenet-sql-connection
-        optional: true
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
         optional: true
   - name: ConnectionStrings__DefaultConnection
@@ -22692,11 +22244,6 @@ vale:
     value: sqlserver
   - name: FABRIC_DB_PROVIDER
     value: sqlserver
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: ConnectionStrings__DefaultConnection
     valueFrom:
       secretKeyRef:
@@ -22746,11 +22293,6 @@ wise:
     value: 'true'
   - name: SOVEREIGN_APEX_MODE
     value: 'true'
-  - name: KORENET_SQL_CONNECTION_STRING
-    valueFrom:
-      secretKeyRef:
-        key: KORENET_SQL_CONNECTION_STRING
-        name: korenet-sql-connection
   - name: KORENET_API_URL
     value: http://korenet-api.default.svc.cluster.local:8080
   - name: KORENET_SERVICE_SECRET
