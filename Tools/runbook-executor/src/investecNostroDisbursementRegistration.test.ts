@@ -19,6 +19,7 @@ interface LegSpec {
   payeeIdentifier: string;
   rtnNode: string;
   rail: string;
+  amount: string;
 }
 
 const LEGS: LegSpec[] = [
@@ -37,6 +38,7 @@ const LEGS: LegSpec[] = [
     rtnNode: 'bank-standard-bank-southafricanorth',
     // SBSA treasury -> SBSA beneficiary is intra-bank: book transfer, not SAMOS.
     rail: 'INTRA_BANK_BOOK_TRANSFER',
+    amount: '7777777.77',
   },
   {
     // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
@@ -52,6 +54,7 @@ const LEGS: LegSpec[] = [
     payeeIdentifier: 'BEN-KORE-COLLECTIVE-20251222-001',
     rtnNode: 'bank-capitec-southafricanorth',
     rail: 'KORENET_CHEQUE',
+    amount: '7777777.77',
   },
   {
     // 2026-10-10 owner directive: ABSA Omega777 nostro source, KoreNet cheque rail.
@@ -67,6 +70,24 @@ const LEGS: LegSpec[] = [
     payeeIdentifier: 'BEN-FNB-63143136273',
     rtnNode: 'bank-fnb-southafricanorth',
     rail: 'KORENET_CHEQUE',
+    amount: '7777777.77',
+  },
+  {
+    // 2026-10-23 owner instruction, amended 2026-10-24: FNB ZAR nostro to the
+    // same nostro, for further credit to Landhouse Agricultural Pty Ltd.
+    runbookId: 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001',
+    specPath: 'config/runbooks/rb-fnb-nostro-landhouse-agric-zar50000-001.yaml',
+    script: 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
+    disableEnv: 'RUNBOOK_DISABLE_FNB_NOSTRO_LANDHOUSE_AGRIC_ZAR50000',
+    sourceVaultId: 'OMEGA777-NOSTRO-FIRNZAJJ-ZAR',
+    sourceNostroAccount: '62890547123',
+    sourcePairingId: 'PAIR-OMG777-FNB-NOSTRO-001',
+    beneficiaryAccount: '62907062442',
+    beneficiaryBic: 'FIRNZAJJ',
+    payeeIdentifier: 'BEN-FNB-62907062442',
+    rtnNode: 'bank-fnb-southafricanorth',
+    rail: 'INTRA_BANK_BOOK_TRANSFER',
+    amount: '50000.00',
   },
 ];
 
@@ -110,7 +131,7 @@ describe('ZAR 7,777,777.77 trio disbursement runbooks (SBSA book transfer + 2 x 
       expect(spec.scope.sourceNostroAccount).toBe(leg.sourceNostroAccount);
       expect(spec.scope.sourceVaultId).toBe(leg.sourceVaultId);
       expect(spec.scope.sourcePairingId).toBe(leg.sourcePairingId);
-      expect(spec.scope.amount).toBe('7777777.77');
+      expect(spec.scope.amount).toBe(leg.amount);
       expect(spec.scope.currency).toBe('ZAR');
       expect(spec.parties.destination.accountNumber).toBe(leg.beneficiaryAccount);
       expect(spec.parties.destination.bic).toBe(leg.beneficiaryBic);
@@ -136,7 +157,7 @@ describe('ZAR 7,777,777.77 trio disbursement runbooks (SBSA book transfer + 2 x 
       expect(src).toContain(`"sourceNostroAccount": "${leg.sourceNostroAccount}"`);
       expect(src).toContain(leg.sourcePairingId);
       expect(src).toContain('"ackStage": "PRE_ACK"');
-      expect(src).toContain('"amount": "7777777.77"');
+      expect(src).toContain(`"amount": "${leg.amount}"`);
       expect(src).toContain("'INSTRUCTION_RECORDED'");
       expect(src).toContain("'PENDING_EVIDENCE'");
       expect(src).toContain('"bankInstructionSent": False');
