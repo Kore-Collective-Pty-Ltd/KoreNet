@@ -23,7 +23,7 @@ on:
       deployer_key_secret:
         description: "Key Vault secret holding the deployer private key"
         type: choice
-        options: [ETHEREUM-PRIVATE-KEY, oracle-deployer-wallet]
+        options: [ETHEREUM-PRIVATE-KEY, oracle-deployer-wallet, KORECHAIN-DEPLOYER-KEY]
         default: ETHEREUM-PRIVATE-KEY
       expected_deployer:
         description: "Address the deployer key must control (fail closed on mismatch)"
@@ -286,7 +286,7 @@ jobs:
               req = urllib.request.Request(hook, data=json.dumps(msg).encode(), method="POST",
                                            headers={"Content-Type": "application/json"})
               with urllib.request.urlopen(req, timeout=30) as r:
-                  if r.status not in (200, 201, 202):
+                  if not 200 <= r.status < 300:
                       raise RuntimeError(f"status {r.status}")
           except Exception as e:
               errors.append(f"Teams: {e}")
