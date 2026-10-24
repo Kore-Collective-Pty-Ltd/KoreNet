@@ -150,7 +150,9 @@ def _no_live_service_bus_hydration():
     except Exception:  # noqa: BLE001 - an unimportable connector cannot publish either
         event_bus_connector = None
     if event_bus_connector is not None:
-        patcher.setattr(event_bus_connector, "_resolve_conn_str_from_keyvault", lambda: "")
+        patcher.setattr(
+            event_bus_connector, "_resolve_conn_str_from_keyvault", lambda: ""
+        )
     yield
     patcher.undo()
 
