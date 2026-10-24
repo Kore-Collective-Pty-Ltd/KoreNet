@@ -54,8 +54,6 @@ Infrastructure/helm/korenet-umbrella/charts/bank-onboarding/templates/networkpol
 Infrastructure/helm/korenet-umbrella/charts/bitcoin-service/values.yaml:373: [port 5432]
 Infrastructure/helm/korenet-umbrella/charts/korenet-api/values.yaml:978: [port 5432]
 Infrastructure/helm/korenet-umbrella/charts/koreswiftnet/values.yaml:398: [port 5432]
-Infrastructure/helm/korenet-umbrella/rendered-clean.yaml:36: [port 5432]
-Infrastructure/helm/korenet-umbrella/rendered.yaml:36: [port 5432]
 Infrastructure/helm/korenet-umbrella/values-appset.yaml:37: [POSTGRES_ env var]
 Infrastructure/helm/korenet-umbrella/values-appset.yaml:94: [POSTGRES_ env var]
 Infrastructure/helm/korenet-umbrella/values-appset.yaml:141: [POSTGRES_ env var]
