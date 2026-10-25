@@ -1,5 +1,5 @@
 {
- "version": "2.0.0",
+ "version": "2.0.1",
  "sequenceId": "RB-GENESIS-MASTER-SEQUENCE-001",
  "chainId": 7777,
  "genesisBlockHash": "0xaef706e7d48c4f1ac8909abb35fbdcb3545a19384a3947819e194cea9aa4d07b",
@@ -113,6 +113,7 @@
    "supply": {
     "status": "VERIFIED_ON_CHAIN",
     "expectedBaseUnits": "0",
+    "baselineBlockNumber": 5,
     "expectedTokens": 0,
     "note": "M2 token supply is issued/retired through MonetaryLayerV2.mintM2/burnM2 under OPERATOR_ROLE; genesis state is zero supply."
    }
