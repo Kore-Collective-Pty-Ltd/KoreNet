@@ -66,13 +66,23 @@ def test_workflow_receipt_python_executes_and_upload_contract_matches(
 ):
     workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
     steps = workflow["jobs"]["build-only"]["steps"]
+    expected_python_steps = {
+        "Validate source SHA, confirmation and inputs",
+        "Write build receipt",
+    }
+    python_blocks = {}
     for step in steps:
-        for embedded in re.findall(
-            r"python - <<'PY'\n(.*?)\nPY", step.get("run", ""), re.S
-        ):
-            compile(embedded, step.get("name", "workflow-python"), "exec")
+        script = step.get("run", "")
+        embedded_blocks = re.findall(
+            r"^python - <<'PY'\n(.*?)\nPY$", script, re.S | re.M
+        )
+        if step.get("name") in expected_python_steps or "python - <<" in script:
+            assert len(embedded_blocks) == 1, step.get("name")
+            python_blocks[step["name"]] = embedded_blocks[0]
+            compile(embedded_blocks[0], step["name"], "exec")
+    assert set(python_blocks) == expected_python_steps
     writer = next(step for step in steps if step.get("name") == "Write build receipt")
-    code = re.search(r"python - <<'PY'\n(.*?)\nPY", writer["run"], re.S).group(1)
+    code = python_blocks[writer["name"]]
     environment = {
         "CORRELATION_ID": "12345678-1234-4234-8234-123456789abc",
         "SOURCE_SHA": "a" * 40,

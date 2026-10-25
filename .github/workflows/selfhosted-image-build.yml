@@ -92,21 +92,21 @@ jobs:
           git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
           test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
           git checkout --detach "${SOURCE_SHA}"
-            python - <<'PY'
-            import os
-            from pathlib import Path, PurePosixPath
-            import re
+          python - <<'PY'
+          import os
+          from pathlib import Path, PurePosixPath
+          import re
 
-            root = Path.cwd().resolve()
-            for key in ("DOCKERFILE", "BUILD_CONTEXT"):
-              value = os.environ[key]
-              path = PurePosixPath(value)
-              if (not value or not re.fullmatch(r"[a-zA-Z0-9_./-]+", value)
-                  or value.startswith(("/", "-")) or ".." in path.parts
-                  or str(path) != value):
-                raise SystemExit(f"{key} must be a repository-relative path")
-              (root / value).resolve(strict=True).relative_to(root)
-            PY
+          root = Path.cwd().resolve()
+          for key in ("DOCKERFILE", "BUILD_CONTEXT"):
+            value = os.environ[key]
+            path = PurePosixPath(value)
+            if (not value or not re.fullmatch(r"[a-zA-Z0-9_./-]+", value)
+                or value.startswith(("/", "-")) or ".." in path.parts
+                or str(path) != value):
+              raise SystemExit(f"{key} must be a repository-relative path")
+            (root / value).resolve(strict=True).relative_to(root)
+          PY
           test -f "${DOCKERFILE}"
           test -d "${BUILD_CONTEXT}"
           {
