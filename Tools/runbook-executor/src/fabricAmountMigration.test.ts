@@ -44,7 +44,7 @@ function setup(execute = false, overrides: { receiptRow?: Record<string, unknown
       return { rows: [{ receipt_table: overrides.receiptRow === undefined ? null : 'fabric_migration.receipts' }] };
     if (sql.includes('FROM fabric_migration.receipts WHERE migration_id'))
       return { rows: overrides.receiptRow ? [overrides.receiptRow] : [] };
-    if (sql.includes('sys.columns')) {
+    if (sql.startsWith('SELECT c.name AS column_name')) {
       const type = converted ? 'numeric(28,8)' : 'float(53)';
       return { rows: [{ column_name: 'Amount', column_type: type, not_null: true },
         { column_name: 'BalanceAfter', column_type: type, not_null: true }] };
@@ -257,8 +257,9 @@ describe('execution', () => {
     expect(result.status).toBe('APPLIED');
     const sql = query.mock.calls.map(call => String(call[0]));
     expect(sql).toContain('BEGIN ISOLATION LEVEL READ COMMITTED');
-    expect(sql.some(statement => statement.includes('sp_getapplock')
-      && statement.includes('fabric-amount-migration-7140778'))).toBe(true);
+    expect(query).toHaveBeenCalledWith(
+      expect.stringContaining('sp_getapplock'), ['fabric-amount-migration-7140778'],
+    );
     expect(sql.some(statement => statement.includes('TABLOCKX'))).toBe(true);
     const ddl = sql.findIndex(statement => statement.includes('ALTER COLUMN Amount numeric(28,8)'));
     const receipt = sql.findIndex(statement => statement.startsWith('INSERT INTO fabric_migration.receipts'));

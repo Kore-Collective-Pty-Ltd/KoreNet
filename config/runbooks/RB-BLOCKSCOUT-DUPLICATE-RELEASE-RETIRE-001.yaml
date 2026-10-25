@@ -1,6 +1,6 @@
 runbookId: RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001
 title: Duplicate Blockscout Helm Release Retirement
-version: "1.0.0"
+version: "1.1.0"
 risk: HIGH
 confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001"
 contract:
@@ -11,7 +11,7 @@ contract:
   executionIntentRequired: true
   dryRunByDefault: true
 requiredParameters: [executionIntentObject]
-optionalParameters: [execute]
+optionalParameters: [execute, releaseName]
 executionIntent:
   requestedAction: RETIRE_DUPLICATE_BLOCKSCOUT_HELM_RELEASE
   movesMoney: false
@@ -19,7 +19,11 @@ executionIntent:
 scope:
   context: akskoreneet
   namespace: korenet
-  helmRelease: korenet-akskoreneet-korechain-blockscout-backend
+  # releaseName selects one entry; default is the first. Targets below are shown for
+  # <release> = korenet-akskoreneet-korechain-blockscout-backend and are identical in shape for each.
+  helmReleases:
+    - korenet-akskoreneet-korechain-blockscout-backend
+    - korenet-akskoreneet-explorer
   application: argocd/korenet-akskoreneet
   targets:
     - apps/Deployment:korenet-akskoreneet-korechain-blockscout-backend-frontend
@@ -36,6 +40,11 @@ scope:
     - apps/Deployment:korenet-akskoreneet-korechain-blockscout-frontend  # live Argo explorer frontend (explorer.korenet.cloud)
     - Blockscout PostgreSQL databases (genesis and Key Vault BLOCKSCOUT-PG-CONNECTION-STRING)
 rationale: >-
+  korenet-akskoreneet-explorer (chart korechain-blockscout, 2026-05-25) is a third Blockscout whose
+  pods carry the same app.kubernetes.io labels as the Argo explorer, so the live explorer Services
+  load-balance onto its v1.34.1 frontend and its backend (separate database). Once the Argo frontend
+  moved to v1.37.6 the mixed builds made explorer.korenet.cloud JS chunks 404 on alternate requests.
+  Its two Ingresses are already gone; its remaining objects match the target shape below.
   A manual Helm release (chart korechain-blockscout 7.7.7, revision 3, 2026-05-26) runs a second
   Blockscout backend + frontend beside the Argo-managed explorer. It has no ingress, nothing routes
   to it, and its backend runs a duplicate indexer against the same KoreChain RPC into its own
