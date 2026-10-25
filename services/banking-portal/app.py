@@ -451,6 +451,7 @@ from api_routes import (
     transactions_params,
     transactions_path,
 )
+
 from korenet_auth import register_auth  # noqa: E402
 
 app = Flask(__name__)
