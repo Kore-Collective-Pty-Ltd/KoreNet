@@ -23,6 +23,8 @@ import type { Request, Response } from 'express';
 import { z } from 'zod';
 import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel';
 import { createExecutorReadiness } from './executorReadiness';
+import { GADGET_AUDIT_READ_ID, normalizeGadgetGrantDispatch } from './gadgetAuditReadDispatch';
+import { GADGET_AUDIT_READ_SCRIPT, gadgetAuditReadRegistration } from './gadgetAuditReadRegistration';
 import { EIB_DEPLOYMENT_PROPOSAL_ID as EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID } from './eibDeploymentProposal';
 import { dispatchEibIntegrationRolloutRunbookAsync, eibIntegrationRolloutInputSchema,
   type EibIntegrationRolloutResult } from './eibIntegrationRolloutRunbook';
@@ -1879,7 +1881,8 @@ async function dispatchSimplePythonRunbookAsync(
   confirmationPhrase: string,
   runbookId: string,
   parameters: Record<string, unknown>,
-  timeoutMs = 1_800_000
+  timeoutMs = 1_800_000,
+  approvalEnvelopeJson?: string
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
   return runAsyncProcess('python', [scriptPath], {
@@ -1893,6 +1896,7 @@ async function dispatchSimplePythonRunbookAsync(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+      ...(approvalEnvelopeJson ? { KORENET_APPROVAL_ENVELOPE_JSON: approvalEnvelopeJson } : {}),
     },
   });
 }
@@ -7565,6 +7569,9 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     implementationStatus: 'READY',
     specPath: 'config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml',
     note: 'Owner-approved four-object read grant only. Source/hash validation and existing signed approval/PNR gates; a separate OIDC workflow refuses conflicting RBAC and verifies both reads. Dispatch acceptance is not installation. Never activates Redis reconciliation or changes workloads.',
+  },
+  {
+    ...gadgetAuditReadRegistration(),
   },
   {
     runbookId: KOREPULSE_RBAC_APPLY_RUNBOOK_ID,
@@ -15211,6 +15218,22 @@ function createMcpServer(): McpServer {
       const script = { ...dispatched, status: receipt.status };
       result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
         runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script };
+    } else if (runbookId === GADGET_AUDIT_READ_ID) {
+      const rawDispatch = await dispatchSimplePythonRunbookAsync(
+        GADGET_AUDIT_READ_SCRIPT, corrId, confirmationPhrase, runbookId, parameters,
+        120_000, JSON.stringify(approvalEnvelope)
+      );
+      const dispatched = normalizeGadgetGrantDispatch(runbookId, corrId, rawDispatch);
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED' && dispatched.status !== 'ACCEPTED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
+      }
     } else if (runbookId === API_REDIS_READ_RBAC_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_api_redis_read_rbac_apply_001.py'), corrId,
