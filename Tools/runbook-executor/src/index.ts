@@ -419,6 +419,7 @@ const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const VAULT_CANONICAL_IMPORT_RUNBOOK_ID = 'RB-VAULT-CANONICAL-IMPORT-001';
+const VAULT_RECON_BACKFILL_RUNBOOK_ID = 'RB-VAULT-RECON-BACKFILL-001';
 const PIPELINE_TREASURY_INIT_RUNBOOK_ID = 'RB-PIPELINE-TREASURY-INIT-001';
 const VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID = 'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001';
 const VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID = 'RB-VAULT-SEED-JOURNAL-BACKFILL-001';
@@ -846,6 +847,34 @@ function dispatchVaultCanonicalImportRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_canonical_import_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchVaultReconBackfillRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_recon_backfill_001.py');
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -9920,6 +9949,17 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             },
             {
+              runbookId: VAULT_RECON_BACKFILL_RUNBOOK_ID,
+              title: 'Vault Reconciliation Backfill (Insert-Only, Zero Balance)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vault_recon_backfill_001.py',
+              requiredParams: ['executionIntentObject', 'manifestSha256'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
               runbookId: VAULT_CANONICAL_IMPORT_RUNBOOK_ID,
               title: 'Canonical Vault Import and Zero-Balance Backfill',
               executable: true,
@@ -12529,6 +12569,33 @@ function createMcpServer(): McpServer {
         throw new Error(
           `[RUNBOOK] ${GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID} failed (exit ${dispatched.exitCode}). ` +
             `stderrTail=${JSON.stringify(stderrSnippet)} stdoutTail=${JSON.stringify(stdoutSnippet)}`
+        );
+      }
+    } else if (runbookId === VAULT_RECON_BACKFILL_RUNBOOK_ID) {
+      const dispatched = dispatchVaultReconBackfillRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(VAULT_RECON_BACKFILL_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${VAULT_RECON_BACKFILL_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
         );
       }
     } else if (runbookId === VAULT_CANONICAL_IMPORT_RUNBOOK_ID) {

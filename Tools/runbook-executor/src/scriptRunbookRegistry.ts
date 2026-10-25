@@ -200,6 +200,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001': 'Scripts/rb_vault_attribute_confirmed_credit_001.py',
   'RB-VAULT-CANONICAL-IMPORT-001': 'Scripts/rb_vault_canonical_import_001.py',
   'RB-VAULT-OWNERSHIP-BACKFILL-001': 'Scripts/rb_vault_ownership_backfill_001.py',
+  'RB-VAULT-RECON-BACKFILL-001': 'Scripts/rb_vault_recon_backfill_001.py',
   'RB-VAULT-SEED-JOURNAL-BACKFILL-001': 'Scripts/rb_vault_seed_journal_backfill_001.py',
   'RB-VERIFY-INGRESS-DUPLICATE-CLEANUP-001': 'Scripts/rb_verify_ingress_duplicate_cleanup_001.py',
   'RB-VZ-MTLS-CERT-REISSUE-001': 'Scripts/rb_vz_mtls_cert_reissue_001.py',
