@@ -2,6 +2,20 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## Genesis verification and rollout image identities
+
+The monetary checker binds its read-only RPC queries to the declared chain ID,
+block-zero hash and a rechecked pinned head. Historical block-five checks are
+separate from current state, and controller circulation is minted minus burned.
+Canonical v2 monetary definitions ship alongside v1 in both build-context paths.
+Missing sealed stage evidence remains pending; it is not a completed ceremony.
+
+The fixed Genesis rollout accepts immutable images from exactly
+`korenetsacr.azurecr.io/genesis` and `korenetsacr.azurecr.io/mcp/genesis`, including
+cross-repository rollback. Provenance reads use the declared repository.
+The additional name does not waive source-CI, snapshot, rollback or approval
+checks. The Genesis service's SQL evidence-anchor heights are not EVM blocks.
+
 ## Shared ingress atomic-publication rollout
 
 `RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001` is wired into both registration surfaces,
