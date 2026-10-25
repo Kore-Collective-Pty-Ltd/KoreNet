@@ -451,6 +451,10 @@ COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/sc
 FROM scratch AS runtime-payload-5
 WORKDIR /payload
 COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
+COPY Scripts/rb_gadget_audit_read_prerequisites_001.py Scripts/generate_approval_envelope.py ./Scripts/
+COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml ./config/runbooks/
+COPY deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml ./deploy/k8s/mcp-runbook-executor/
 COPY config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml ./config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml
 COPY deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml ./deploy/k8s/mcp-runbook-executor/rbac-api-redis-verification.yaml
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREVAULTS-ROLLOUT-001.yaml config/runbooks/RB-MTLS-TRUST-BUNDLE-ROTATE-001.yaml config/runbooks/RB-MCP-BOB-ROLLOUT-001.yaml ./config/runbooks/
