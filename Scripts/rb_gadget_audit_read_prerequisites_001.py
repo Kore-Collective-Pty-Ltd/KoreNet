@@ -15,11 +15,7 @@ from uuid import UUID
 
 import yaml
 from generate_approval_envelope import canonicalize
-from rb_api_redis_read_rbac_apply_001 import (
-    kubectl,
-    target,
-    verify_object,
-)
+from rb_api_redis_read_rbac_apply_001 import kubectl, target, verify_object
 
 RUNBOOK_ID = "RB-GADGET-AUDIT-READ-PREREQUISITES-001"
 PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
