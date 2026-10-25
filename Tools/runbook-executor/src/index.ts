@@ -25,6 +25,8 @@ import { startLivenessSentinel, type LivenessSentinel } from './livenessSentinel
 import { createExecutorReadiness } from './executorReadiness';
 import { GADGET_AUDIT_READ_ID, normalizeGadgetGrantDispatch } from './gadgetAuditReadDispatch';
 import { GADGET_AUDIT_READ_SCRIPT, gadgetAuditReadRegistration } from './gadgetAuditReadRegistration';
+import { ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID, ZERO_REPLICA_PIN_SCALE_DISABLE_ENV,
+  dispatchZeroReplicaPinScaleRunbook } from './zeroReplicaPinScaleRunbook';
 import { EIB_DEPLOYMENT_PROPOSAL_ID as EIB_INTEGRATION_ROLLOUT_RUNBOOK_ID } from './eibDeploymentProposal';
 import { dispatchEibIntegrationRolloutRunbookAsync, eibIntegrationRolloutInputSchema,
   type EibIntegrationRolloutResult } from './eibIntegrationRolloutRunbook';
@@ -7572,6 +7574,29 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
   },
   {
     ...gadgetAuditReadRegistration(),
+  },
+  {
+    runbookId: ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID,
+    title: 'Reviewed fixed-target zero-replica pin and scale',
+    registered: true,
+    disabledForExecution: parseBooleanEnv(ZERO_REPLICA_PIN_SCALE_DISABLE_ENV, true),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'in-process-zero-replica-pin-scale',
+    requiredParams: ['target', 'tenantId', 'expectedDeploymentUid',
+      'expectedResourceVersion', 'expectedSpecSha256', 'executionIntentObject'],
+    optionalParams: ['execute', 'evidenceCorrelationId', 'preflightEvidenceSha256'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    pnrPreflightRequired: true,
+    approvalEnvelopeRequired: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    specPath: 'config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml',
+    note: 'Disabled by default. Fixed reviewed images and one stopped target only; live changes require tenant-scoped hash-bound readiness evidence and existing execution gates. No financial startup or fabricated readiness.',
   },
   {
     runbookId: KOREPULSE_RBAC_APPLY_RUNBOOK_ID,
@@ -15218,6 +15243,28 @@ function createMcpServer(): McpServer {
       const script = { ...dispatched, status: receipt.status };
       result = { status: receipt.status, message: buildRunbookExecutionMessage(runbookId, script),
         runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script };
+    } else if (runbookId === ZERO_REPLICA_PIN_SCALE_RUNBOOK_ID) {
+      const tenant = z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
+      const dispatched = await dispatchZeroReplicaPinScaleRunbook(
+        corrId, confirmationPhrase, runbookId, parameters, {
+          tenantId: tenant,
+          readArtifact: async (evidenceCorrelationId, name) => {
+            const store = executionStore;
+            if (!store) throw new Error('Durable executor evidence store unavailable');
+            return store.getArtifact(tenant, evidenceCorrelationId, name);
+          },
+        }
+      );
+      result = {
+        status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
+        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
+        });
+        throw new Error(buildRunbookExecutionMessage(runbookId, dispatched));
+      }
     } else if (runbookId === GADGET_AUDIT_READ_ID) {
       const rawDispatch = await dispatchSimplePythonRunbookAsync(
         GADGET_AUDIT_READ_SCRIPT, corrId, confirmationPhrase, runbookId, parameters,
