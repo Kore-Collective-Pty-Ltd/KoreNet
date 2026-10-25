@@ -43,6 +43,7 @@ from employee_activation import ACTIVATION_GATED_MODULES, checks_for_module, enf
 from employee_kyc import NON_SPENDING_FUNCTIONS, SPENDING_FUNCTIONS, evaluate_kyc, kyc_register_record, spending_function_for
 from employee_kyc import enforcement_enabled as kyc_enforcement_enabled
 from employee_privacy import employer_roles_present, identity_override_parameters
+from investec_nostro import NostroReadError, read_activity
 from operational_fanout import IncidentRoutingError, route_incident, validate_fanout_config
 from platform_handoff import evaluate_platform_handoff
 from requests.adapters import HTTPAdapter
@@ -377,11 +378,6 @@ CORS(
     },
 )
 
-# ─────────────── Apex Elite Master Control Plane ────────────────────────────
-from apex_elite_control_plane import register_apex_elite  # noqa: E402
-
-_apex_cp = register_apex_elite(app, "banking")
-
 KOREBANK_AUTH_TEMPLATE = """<!DOCTYPE html>
 <html lang="en" data-korebank-surface="independent-v2">
 <head>
@@ -630,6 +626,7 @@ def _kyc_record(email: str, correlation_id: str):
 
 
 def _authorize_module(claims: dict):
+  g.banking_claims = claims
   roles = claims.get("roles")
   g.banking_profile = {
     "email": request.user_email,
@@ -1465,6 +1462,7 @@ DASHBOARD_TEMPLATE = """<!DOCTYPE html>
     <div>
       <div class="card">
         <div class="card-title">Recent Transactions <span class="badge badge-blue">LIVE</span></div>
+        {% if transaction_source_description %}<div class="page-subtitle">{{ transaction_source_description }}</div>{% endif %}
         {% if recent_txns %}
         <table>
           <thead><tr><th>Date</th><th>Description</th><th>Amount</th><th>Status</th></tr></thead>
@@ -1625,15 +1623,17 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
-<title>KoreBank — Transactions</title>
+<title>KoreBank — {{ page_title|default('Transactions') }}</title>
 <style>""" + _BASE_CSS + """</style>
 </head>
 <body>
 """ + _TOPBAR + """
 """ + _SIDEBAR + """
 <div class="main">
-  <div class="page-title">Transaction History</div>
-  <div class="page-subtitle">All transactions sourced live from the KoreNet settlement ledger.</div>
+  <div class="page-title">{{ page_title|default('Transaction History') }}</div>
+  <div class="page-subtitle">{{ source_description|default('All transactions sourced live from the KoreNet settlement ledger.') }}</div>
+  {% if activity_window %}<div class="page-subtitle">Booking dates: {{ activity_window.fromDate }} to {{ activity_window.toDate }} (inclusive)</div>{% endif %}
+  {% if activity_window and activity_window.truncated %}<div class="page-subtitle">Showing {{ transactions|length }} of {{ activity_window.availableCount }} matching entries. Refine the date window for more detail.</div>{% endif %}
   <div class="card">
     <div class="card-title">All Transactions</div>
     {% if transactions %}
@@ -1644,6 +1644,7 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
           <th>Date</th>
           <th>Description</th>
           <th>Rail</th>
+          <th>Direction</th>
           <th>Currency</th>
           <th>Amount</th>
           <th>Status</th>
@@ -1656,9 +1657,10 @@ TRANSACTIONS_TEMPLATE = """<!DOCTYPE html>
           <td style="color:#8b949e;font-size:12px">{{ t.date or t.created_at or '—' }}</td>
           <td>{{ t.description|default('—') }}</td>
           <td style="font-size:12px;color:#8b949e">{{ t.rail or t.payment_rail or '—' }}</td>
+          <td>{{ t.direction or '—' }}</td>
           <td>{{ t.currency }}</td>
           <td style="font-weight:600;color:""" + _BRAND_GOLD + """">{{ t.amount }}</td>
-          <td><span class="badge-status s-{{ t.status|default('settled') }}">{{ t.status|default('settled') }}</span></td>
+          <td><span class="badge-status s-{{ t.status or 'unavailable' }}">{{ t.status or 'Unavailable' }}</span></td>
         </tr>
         {% endfor %}
       </tbody>
@@ -2226,11 +2228,7 @@ def dashboard():
         accounts = _banking_collection(acct_data, "accounts")
         rails_data = _api.get(PAYMENT_RAILS, correlation_id=correlation_id)
         rails = _banking_collection(rails_data, "rails")
-        txn_data = _api.get(
-            transactions_path(email),
-            params=transactions_params(email, limit=5),
-            correlation_id=correlation_id,
-        )
+        txn_data = _personal_transaction_data(email, limit=5)
         recent_txns = _banking_collection(txn_data, "transactions")
         fx_data = _api.get(
           FX_RATES,
@@ -2248,6 +2246,9 @@ def dashboard():
         accounts=_enrich_accounts(accounts),
         rails=rails,
         recent_txns=recent_txns,
+        transaction_source_description=(
+            _transaction_source_description(txn_data) if txn_data.get("source") == "investec-pb" else None
+        ),
         fx_snapshot=fx_snapshot,
         portal_links=_EXTERNAL_PORTAL_LINKS,
     )
@@ -2329,9 +2330,7 @@ def transactions():
     correlation_id = g.get("correlation_id", "")
     email = request.user_email  # type: ignore[attr-defined]
     try:
-        data = _api.get(transactions_path(email),
-                        params=transactions_params(email),
-                        correlation_id=correlation_id)
+        data = _personal_transaction_data(email)
         items = _banking_collection(data, "transactions")
     except KoreNetAPIError as exc:
         return _api_error(exc)
@@ -2341,7 +2340,27 @@ def transactions():
         user_email=email,
         auth_method=request.auth_method,  # type: ignore[attr-defined]
         transactions=items,
+        source_description=_transaction_source_description(data),
+        activity_window=data if data.get("source") == "investec-pb" else None,
     )
+
+
+@app.route("/nostro")
+@require_auth
+def nostro_page():
+    try:
+        data = _investec_activity("institutional", _activity_limit())
+    except KoreNetAPIError as exc:
+        return _api_error(exc)
+    response = make_response(render_template_string(
+        TRANSACTIONS_TEMPLATE, transactions=data["transactions"],
+        page_title="Investec Nostro Activity",
+        source_description="Institutional bank activity. Not employee-owned transaction history.",
+        activity_window=data, user_email=request.user_email,
+        auth_method=request.auth_method,
+    ))
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/payments", methods=["GET"])
@@ -2813,6 +2832,60 @@ def api_cards_wallet_provision():
 # API Routes (JSON)
 # ─────────────────────────────────────────────────────────────────────────────
 
+def _activity_limit() -> int:
+    value = request.args.get("limit", "50")
+    if len(value) > 3 or not value.isascii() or not value.isdecimal() or not 1 <= int(value) <= 100:
+        raise KoreNetAPIError("limit must be an integer between 1 and 100", status_code=400)
+    return int(value)
+
+
+def _investec_activity(scope: str, limit: int) -> dict:
+    correlation_id = g.get("correlation_id", "")
+    if set(request.args) - {"fromDate", "toDate", "limit"}:
+        raise KoreNetAPIError("Unsupported activity parameters", status_code=400)
+    if any(len(request.args.getlist(key)) > 1 for key in ("fromDate", "toDate", "limit")):
+        raise KoreNetAPIError("Repeated activity parameters are not permitted", status_code=400)
+    try:
+        data = read_activity(
+            scope=scope, email=request.user_email, claims=g.banking_claims,
+            correlation_id=correlation_id, limit=limit,
+            from_date=request.args.get("fromDate"), to_date=request.args.get("toDate"),
+        )
+    except NostroReadError as exc:
+        raise KoreNetAPIError(str(exc), status_code=exc.status) from None
+    try:
+        route_incident(
+            event_type="banking.investec.nostro.read",
+            message="Scoped read-only Investec activity retrieved.",
+            correlation_id=correlation_id, causation_id=correlation_id,
+            severity="LOW", category="infrastructure",
+            context={"scope": scope, "returnedCount": len(data["transactions"])},
+        )
+    except IncidentRoutingError as exc:
+        slog("error", "investec_read_audit_failed", correlation_id=correlation_id,
+             severity="HIGH", failed_destinations=exc.failed_destinations)
+        raise KoreNetAPIError("Investec read audit unavailable", status_code=503) from None
+    return data
+
+
+def _personal_transaction_data(email: str, limit: int | None = None) -> dict:
+    source = os.getenv("KOREBANK_TRANSACTION_SOURCE", "backend").strip()
+    if source == "investec-nostro":
+        return _investec_activity("customer", limit if limit is not None else _activity_limit())
+    if source != "backend":
+        raise KoreNetAPIError("Unsupported personal transaction source", status_code=503)
+    return _api.get(
+        transactions_path(email), params=transactions_params(email, limit=limit),
+        correlation_id=g.get("correlation_id", ""),
+    )
+
+
+def _transaction_source_description(data: dict) -> str:
+    if data.get("source") == "investec-pb":
+        return "Your reviewed customer allocations against Investec bank activity. Allocated does not mean bank settlement."
+    return "All transactions sourced live from the KoreNet settlement ledger."
+
+
 def _banking_collection(data: dict, key: str) -> list[dict]:
   if not isinstance(data, dict) or data.get("success") is False:
     raise KoreNetAPIError("Invalid banking response", status_code=502)
@@ -2825,7 +2898,11 @@ def _banking_collection(data: dict, key: str) -> list[dict]:
 def _versioned_banking_read(path: str, params: dict, collection: str):
   correlation_id = g.get("correlation_id", "")
   try:
-    data = _api.get(path, params=params, correlation_id=correlation_id)
+    data = (
+      _personal_transaction_data(request.user_email, limit=params.get("limit"))
+      if collection == "transactions"
+      else _api.get(path, params=params, correlation_id=correlation_id)
+    )
     items = _banking_collection(data, collection)
   except KoreNetAPIError as exc:
     return _api_error(exc)
@@ -2834,7 +2911,21 @@ def _versioned_banking_read(path: str, params: dict, collection: str):
     "source": data.get("source"),
     "sourceTimestamp": data.get("timestamp"),
     "correlationId": correlation_id,
+    **({key: data[key] for key in ("scope", "fromDate", "toDate", "allocationSource", "financialExecution", "availableCount", "truncated", "historyCoverage")}
+       if data.get("source") == "investec-pb" else {}),
   })
+
+
+@app.route("/api/v2/treasury/nostro/transactions")
+@require_auth
+def api_v2_nostro_transactions():
+  try:
+    data = _investec_activity("institutional", _activity_limit())
+  except KoreNetAPIError as exc:
+    return _api_error(exc)
+  response = jsonify(data)
+  response.headers["Cache-Control"] = "no-store"
+  return response
 
 
 @app.route("/api/v2/accounts")
