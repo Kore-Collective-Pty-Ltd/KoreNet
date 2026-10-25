@@ -607,6 +607,8 @@ env:
     value: 'true'
   - name: SENTINEL_PERSONAS_ENABLED
     value: 'true'
+  - name: Sentinel__ConfigBasePath
+    value: '/config'
   - name: SNIFFSNIFF_ENABLED
     value: 'true'
   - name: HUMMINGBIRD_ENABLED
