@@ -118,6 +118,31 @@ def _auth_headers(module) -> dict[str, str]:
     }
 
 
+@pytest.mark.parametrize("host", ["korebank.korenet.cloud", "banking.korenet.cloud"])
+@pytest.mark.parametrize("method,path", [
+    ("GET", "/api/apex-elite/master-dashboard"),
+    ("POST", "/api/apex-elite/toggles/test"),
+    ("POST", "/api/apex-elite/fabric/execute"),
+    ("POST", "/api/apex-elite/autonomy/arm-all"),
+    ("POST", "/api/apex-elite/autonomy/kill-switch"),
+])
+def test_customer_hosts_do_not_register_administrative_routes(
+    portal, monkeypatch, host, method, path
+):
+    module, fake_api = portal
+    monkeypatch.setattr(module, "CANONICAL_HOST", host)
+    headers = {**_auth_headers(module), "Host": host}
+
+    response = module.app.test_client().open(path, method=method, headers=headers)
+
+    assert response.status_code == 404
+    assert not any(
+        rule.rule.startswith("/api/apex-elite/") for rule in module.app.url_map.iter_rules()
+    )
+    assert fake_api.gets == []
+    assert fake_api.posts == []
+
+
 def test_card_management_directory_is_scoped_and_backend_independent(portal) -> None:
     module, fake_api = portal
     response = module.app.test_client().get("/cards/management", headers=_auth_headers(module))
