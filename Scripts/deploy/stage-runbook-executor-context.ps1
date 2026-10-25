@@ -50,6 +50,7 @@ Copy-RepoPath "runbooks" -Recurse
 Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
@@ -363,6 +364,7 @@ Copy-RepoPath "Scripts/verify_genesis_block07.py"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.json"
 Copy-RepoPath "config/blockchain/omegafinal-ledger-target.v1.json"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
 Copy-RepoPath "config/blockchain/reserve-attestations.v1.json"
 Copy-RepoPath "config/blockchain/reserve-attestation-job-manifest.json"
 Copy-RepoPath "config/blockchain/reserve-attestation-evidence" -Recurse
