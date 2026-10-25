@@ -155,18 +155,30 @@ def test_dry_run_records_actor_reason_and_does_not_mutate(monkeypatch, capsys):
 
 def helm_release(image="old"):
     deployment = {
-        "apiVersion": "apps/v1", "kind": "Deployment",
+        "apiVersion": "apps/v1",
+        "kind": "Deployment",
         "metadata": {"name": runbook.HELM_DEPLOYMENT, "namespace": "korenet"},
-        "spec": {"template": {"spec": {"containers": [
-            {"name": "banking", "image": image},
-            {"name": "sidecar", "image": "unchanged"},
-        ]}}},
+        "spec": {
+            "template": {
+                "spec": {
+                    "containers": [
+                        {"name": "banking", "image": image},
+                        {"name": "sidecar", "image": "unchanged"},
+                    ]
+                }
+            }
+        },
     }
     return {
-        "name": runbook.HELM_RELEASE, "namespace": "korenet", "version": 4,
-        "manifest": yaml.safe_dump_all([
-            deployment, ingress("korenet", runbook.HELM_DEPLOYMENT, "banking.korenet.cloud"),
-        ]),
+        "name": runbook.HELM_RELEASE,
+        "namespace": "korenet",
+        "version": 4,
+        "manifest": yaml.safe_dump_all(
+            [
+                deployment,
+                ingress("korenet", runbook.HELM_DEPLOYMENT, "banking.korenet.cloud"),
+            ]
+        ),
     }
 
 
@@ -175,7 +187,9 @@ def test_helm_plan_accepts_only_banking_image_change():
     runbook.validate_helm_plan(helm_release("new"), helm_release("new"), "new")
 
 
-@pytest.mark.parametrize("change", ["ingress", "sidecar", "duplicate", "extra", "hooks", "release"])
+@pytest.mark.parametrize(
+    "change", ["ingress", "sidecar", "duplicate", "extra", "hooks", "release"]
+)
 def test_helm_plan_rejects_changes_outside_fixed_image(change):
     proposed = helm_release("new")
     documents = list(yaml.safe_load_all(proposed["manifest"]))
@@ -206,15 +220,33 @@ def both_parameters(monkeypatch, *, execute=False):
 
 
 def two_site_fixture(monkeypatch):
-    default = {"metadata": {"uid": "default-uid"}, "spec": {"template": {"spec": {
-        "containers": [{"name": "banking-portal", "image": "old-default"}],
-    }}}}
-    banking = {"metadata": {"annotations": {
-        "meta.helm.sh/release-name": runbook.HELM_RELEASE,
-        "meta.helm.sh/release-namespace": "korenet",
-    }, "labels": {"app.kubernetes.io/managed-by": "Helm"}}}
-    banking["spec"] = {"template": {"spec": {"containers": [{"name": "banking", "image": "old"}]}}}
-    monkeypatch.setattr(runbook, "kube_json", lambda namespace, *_: default if namespace == "default" else banking)
+    default = {
+        "metadata": {"uid": "default-uid"},
+        "spec": {
+            "template": {
+                "spec": {
+                    "containers": [{"name": "banking-portal", "image": "old-default"}],
+                }
+            }
+        },
+    }
+    banking = {
+        "metadata": {
+            "annotations": {
+                "meta.helm.sh/release-name": runbook.HELM_RELEASE,
+                "meta.helm.sh/release-namespace": "korenet",
+            },
+            "labels": {"app.kubernetes.io/managed-by": "Helm"},
+        }
+    }
+    banking["spec"] = {
+        "template": {"spec": {"containers": [{"name": "banking", "image": "old"}]}}
+    }
+    monkeypatch.setattr(
+        runbook,
+        "kube_json",
+        lambda namespace, *_: default if namespace == "default" else banking,
+    )
     before = helm_release()
     before["info"] = {"status": "deployed"}
     monkeypatch.setattr(runbook, "helm_snapshot", lambda: copy.deepcopy(before))
@@ -236,7 +268,10 @@ def test_both_sites_dry_run_only_plans(monkeypatch):
     assert calls == [parameters["bankingImage"]]
 
 
-@pytest.mark.parametrize("field,value", [("rolloutScope", "all"), ("execute", "true"), ("helmChartSha256", "0" * 64)])
+@pytest.mark.parametrize(
+    "field,value",
+    [("rolloutScope", "all"), ("execute", "true"), ("helmChartSha256", "0" * 64)],
+)
 def test_both_sites_rejects_invalid_scope_or_chart(monkeypatch, field, value):
     parameters = both_parameters(monkeypatch)
     parameters[field] = value
@@ -289,12 +324,21 @@ def test_two_site_failure_rolls_back_exact_helm_revision_and_default_image(monke
         default["spec"]["template"]["spec"]["containers"][0]["image"] = desired
 
     monkeypatch.setattr(runbook, "default_image_patch", patch)
-    monkeypatch.setattr(runbook, "verify_banking_hosts", lambda: (_ for _ in ()).throw(runbook.RunbookError("health failed")))
+    monkeypatch.setattr(
+        runbook,
+        "verify_banking_hosts",
+        lambda: (_ for _ in ()).throw(runbook.RunbookError("health failed")),
+    )
     rollbacks = []
-    monkeypatch.setattr(runbook, "helm_run", lambda args: rollbacks.append(args) or "rolled back")
+    monkeypatch.setattr(
+        runbook, "helm_run", lambda args: rollbacks.append(args) or "rolled back"
+    )
     with pytest.raises(runbook.RunbookError, match=r"rollback errors=\[\]"):
         runbook.execute(parameters)
-    assert patches == [("old-default", parameters["bankingImage"]), (parameters["bankingImage"], "old-default")]
+    assert patches == [
+        ("old-default", parameters["bankingImage"]),
+        (parameters["bankingImage"], "old-default"),
+    ]
     assert rollbacks[0][:3] == ["rollback", runbook.HELM_RELEASE, "4"]
     assert "-o" not in rollbacks[0]
 
@@ -312,8 +356,12 @@ def test_two_site_success_updates_only_fixed_images(monkeypatch):
         return result
 
     monkeypatch.setattr(runbook, "helm_upgrade", upgrade)
-    monkeypatch.setattr(runbook, "default_image_patch", lambda *args: patches.append(args[1:]))
-    monkeypatch.setattr(runbook, "verify_banking_hosts", lambda: {"bothHosts": "passed"})
+    monkeypatch.setattr(
+        runbook, "default_image_patch", lambda *args: patches.append(args[1:])
+    )
+    monkeypatch.setattr(
+        runbook, "verify_banking_hosts", lambda: {"bothHosts": "passed"}
+    )
     assert runbook.execute(parameters) == 0
     assert upgrades == [True, False]
     assert patches == [("old-default", parameters["bankingImage"])]
@@ -391,7 +439,11 @@ def test_chart_hash_binds_paths_and_content(monkeypatch, tmp_path):
 
 
 def test_scope_contract_preserves_existing_execution_gates():
-    spec = yaml.safe_load((ROOT / "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml").read_text(encoding="utf-8"))
+    spec = yaml.safe_load(
+        (ROOT / "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
     assert spec["contract"]["pnrPreflightRequired"] is True
     assert spec["contract"]["approvalEnvelopeRequired"] is True
     assert spec["contract"]["dryRunByDefault"] is True
