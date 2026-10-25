@@ -129,9 +129,11 @@ def test_banking_scope_builds_only_dedicated_repository(monkeypatch) -> None:
     candidate["images"] = {
         "korebank": f"korenetsacr.azurecr.io/korebank-portal@sha256:{'a' * 64}"
     }
-    assert set(module.validate_receipt(
-        candidate, candidate["sourceSha"], candidate["correlationId"]
-    )) == {"korebank"}
+    assert set(
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
+    ) == {"korebank"}
 
 
 @pytest.mark.parametrize("scope", ["all", "", True, None, [], {}])
@@ -155,15 +157,23 @@ def test_banking_scope_rejects_payroll_receipt(monkeypatch) -> None:
     banking_parameters(monkeypatch)
     candidate = receipt()
     with pytest.raises(module.base.RunbookError, match="imageScope mismatch"):
-        module.validate_receipt(candidate, candidate["sourceSha"], candidate["correlationId"])
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
     candidate["imageScope"] = "banking"
     with pytest.raises(module.base.RunbookError, match="invalid image map"):
-        module.validate_receipt(candidate, candidate["sourceSha"], candidate["correlationId"])
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
 
 
 def test_dispatch_preserves_approved_scope(monkeypatch) -> None:
     banking_parameters(monkeypatch)
     calls = []
-    monkeypatch.setattr(module.base, "github_request", lambda *args, **kwargs: calls.append(args))
-    module.dispatch_workflow("synthetic", "a" * 40, "12345678-1234-4234-8234-123456789abc")
+    monkeypatch.setattr(
+        module.base, "github_request", lambda *args, **kwargs: calls.append(args)
+    )
+    module.dispatch_workflow(
+        "synthetic", "a" * 40, "12345678-1234-4234-8234-123456789abc"
+    )
     assert calls[0][3]["inputs"]["imageScope"] == "banking"
