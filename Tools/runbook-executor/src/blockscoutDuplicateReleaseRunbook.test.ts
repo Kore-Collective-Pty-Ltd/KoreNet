@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
   BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID as runbookId,
+  blockscoutDuplicateTargets,
   BLOCKSCOUT_DUPLICATE_TARGETS as targets,
   dispatchBlockscoutDuplicateReleaseRunbook as dispatch,
 } from './blockscoutDuplicateReleaseRunbook';
@@ -19,9 +20,10 @@ beforeEach(() => { jest.resetAllMocks(); delete process.env.KORENET_SOVEREIGN_EV
 type Options = {
   absent?: string[]; argoTracked?: string; foreignOwner?: string; explorerDown?: boolean; sharedAccountMissing?: boolean;
   routedIngress?: boolean; externalName?: boolean; argoManages?: string; readError?: boolean; conflict?: boolean; retained?: boolean;
-  driftAfterSnapshot?: boolean;
+  driftAfterSnapshot?: boolean; release?: string;
 };
 function setup(options: Options = {}) {
+  const owner = options.release ?? release;
   const deleted = new Set<string>(options.absent ?? []);
   const deletes: Array<{ path: string; body: Record<string, unknown> }> = [];
   let snapshotTaken = false;
@@ -34,10 +36,10 @@ function setup(options: Options = {}) {
         name, namespace: 'korenet', uid: uidFor(name),
         resourceVersion: options.driftAfterSnapshot && snapshotTaken ? '2' : '1',
         annotations: {
-          ...(helm ? {} : { 'meta.helm.sh/release-name': options.foreignOwner === name ? 'someone-else' : release }),
+          ...(helm ? {} : { 'meta.helm.sh/release-name': options.foreignOwner === name ? 'someone-else' : owner }),
           ...(options.argoTracked === name ? { 'argocd.argoproj.io/tracking-id': 'korenet-akskoreneet:x' } : {}),
         },
-        labels: helm ? { owner: 'helm', name: release } : {},
+        labels: helm ? { owner: 'helm', name: owner } : {},
       },
     };
   };
@@ -60,16 +62,16 @@ function setup(options: Options = {}) {
     }
     const listing = args.includes('get') && args[args.indexOf('get') + 2] === '-o';
     if (listing && args.includes('ingresses')) {
-      return ok({ items: options.routedIngress ? [{ spec: { rules: [{ http: { paths: [{ backend: { service: { name: `${release}-frontend` } } }] } }] } }] : [] });
+      return ok({ items: options.routedIngress ? [{ spec: { rules: [{ http: { paths: [{ backend: { service: { name: `${owner}-frontend` } } }] } }] } }] : [] });
     }
     if (listing && args.includes('services')) {
-      return ok({ items: options.externalName ? [{ spec: { externalName: `${release}-frontend.korenet.svc.cluster.local` } }] : [] });
+      return ok({ items: options.externalName ? [{ spec: { externalName: `${owner}-frontend.korenet.svc.cluster.local` } }] : [] });
     }
     if (listing) throw new Error(`Unexpected list ${args.join(' ')}`);
     if (args.includes('get')) {
       const resource = args[args.indexOf('get') + 1];
       const name = args[args.indexOf('get') + 2];
-      if (name.startsWith('korenet-akskoreneet-korechain-blockscout-') && !name.startsWith(`${release}-`) && resource === 'deployment') {
+      if (name.startsWith('korenet-akskoreneet-korechain-blockscout-') && !name.startsWith(`${owner}-`) && resource === 'deployment') {
         return ok({ kind: 'Deployment', metadata: { name, namespace: 'korenet', uid: uidFor(name), resourceVersion: '9', annotations: { 'argocd.argoproj.io/tracking-id': 'korenet-akskoreneet:apps/Deployment' } }, status: { availableReplicas: options.explorerDown ? 0 : 1 } });
       }
       if (resource === 'serviceaccount') {
@@ -186,6 +188,47 @@ test.each<Options>([{ conflict: true }, { retained: true }])('does not claim com
   const result = dispatch(correlationId, confirm, runbookId, { ...parameters, execute: true });
   expect(result.status).toBe('FAILED');
   expect(result.stderrTail).toContain('completion unverified');
+});
+
+const explorer = 'korenet-akskoreneet-explorer';
+const explorerParameters = { ...parameters, releaseName: explorer };
+
+test('explorer release targets only its own objects', () => {
+  const names = blockscoutDuplicateTargets(explorer).map((spec) => spec.name);
+  expect(names).toEqual([
+    `${explorer}-frontend`, `${explorer}-backend`, `${explorer}-frontend`, `${explorer}-backend`, `${explorer}-kv`,
+    `sh.helm.release.v1.${explorer}.v1`, `sh.helm.release.v1.${explorer}.v2`, `sh.helm.release.v1.${explorer}.v3`,
+  ]);
+  expect(names.some((name) => name.startsWith('korenet-akskoreneet-korechain-blockscout'))).toBe(false);
+  expect(names).not.toContain('korechain-blockscout');
+});
+
+test('explorer release dry-run and execution delete only its targets', () => {
+  let calls = setup({ release: explorer });
+  const dry = dispatch(correlationId, '', runbookId, explorerParameters);
+  expect(dry.status).toBe('COMPLETED');
+  expect(JSON.parse(dry.stdoutTail)).toMatchObject({ mode: 'DRY_RUN', release: explorer });
+  expect(calls.realDeletes()).toHaveLength(0);
+  jest.resetAllMocks();
+  calls = setup({ release: explorer });
+  process.env.KORENET_SOVEREIGN_EVIDENCE_DIR = '/evidence';
+  const result = dispatch(correlationId, confirm, runbookId, { ...explorerParameters, execute: true });
+  expect(result.status).toBe('COMPLETED');
+  expect(calls.realDeletes().map((entry) => entry.path)).toEqual(blockscoutDuplicateTargets(explorer).map((spec) => spec.apiPath));
+});
+
+test('explorer release refuses objects owned by the other duplicate release', () => {
+  const calls = setup({ release: release });
+  process.env.KORENET_SOVEREIGN_EVIDENCE_DIR = '/evidence';
+  expect(dispatch(correlationId, confirm, runbookId, { ...explorerParameters, execute: true }).status).toBe('FAILED');
+  expect(calls.realDeletes()).toHaveLength(0);
+});
+
+test('release names outside the allowlist are rejected before kubectl', () => {
+  for (const releaseName of ['korenet-akskoreneet-korechain-blockscout', 'korenet-akskoreneet', '']) {
+    expect(dispatch(correlationId, confirm, runbookId, { ...parameters, releaseName, execute: true }).status).toBe('FAILED');
+  }
+  expect(spawn).not.toHaveBeenCalled();
 });
 
 test('runbook is registered behind shared dispatch and its manifest ships', () => {
