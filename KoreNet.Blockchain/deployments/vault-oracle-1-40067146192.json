@@ -14,8 +14,15 @@
     {
       "action": "grantReporter",
       "to": "0xe0A1A06668779f998fd21293c7EEa7e7c7f0EaC1",
-      "status": "pending",
-      "requiredSigner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E"
+      "status": "granted",
+      "requiredSigner": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "signer": "0xEd157eFd7Bba38dB1e615409aD0125124D6ee49E",
+      "role": "0xbe70bdea4fd0e1afdfe1dbaf3f90843e549c26043d4f73bde45a21a96d44101d",
+      "txHash": "0x02cc5e233c4cb36f42ce984a364b7cbc40ebda67691a79141accdd95283024b3",
+      "block": 26268591,
+      "feeEth": "0.000002199381167269",
+      "grantedAt": "2026-10-25T08:47:38.534Z",
+      "explorer": "https://etherscan.io/tx/0x02cc5e233c4cb36f42ce984a364b7cbc40ebda67691a79141accdd95283024b3"
     }
   ],
   "spentEth": "0.000149598147330227",
