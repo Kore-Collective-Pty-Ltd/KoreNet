@@ -14,7 +14,6 @@ from pathlib import Path
 from uuid import UUID
 
 import yaml
-
 from generate_approval_envelope import canonicalize
 from rb_api_redis_read_rbac_apply_001 import (
     kubectl,
