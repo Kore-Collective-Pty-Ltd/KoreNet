@@ -54,6 +54,23 @@ jobs:
           echo "AZURE_CONFIG_DIR=$RUNNER_TEMP/az-gadget-read-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
           echo "KUBECONFIG=$RUNNER_TEMP/kube-gadget-read-$GITHUB_RUN_ID" >> "$GITHUB_ENV"
           echo "RECEIPT_PATH=$RUNNER_TEMP/gadget-read-$GITHUB_RUN_ID.json" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import json, os
+          from datetime import datetime, timezone
+          from pathlib import Path
+          path = Path(os.environ['RUNNER_TEMP']) / ('gadget-read-' + os.environ['GITHUB_RUN_ID'] + '.json')
+          path.write_text(json.dumps({
+              'eventType': 'gadget.audit.read-prerequisites.result',
+              'source': 'gadget-read-workflow', 'status': 'FAILED',
+              'phase': 'PRE_EXECUTION_VALIDATION', 'severity': 'HIGH',
+              'correlationId': os.environ['KORENET_CORRELATION_ID'],
+              'causationId': os.environ['KORENET_CORRELATION_ID'],
+              'timestampUtc': datetime.now(timezone.utc).isoformat(),
+              'runbookId': os.environ['KORENET_RUNBOOK_ID'],
+              'retainedOrRequestedObjects': [], 'retryAllowed': False,
+              'reason': 'No verified installation result; inspect workflow validation outcome',
+          }, indent=2))
+          PY
 
       - name: Validate source, workflow origin and single-use dispatch
         env:
@@ -64,6 +81,7 @@ jobs:
           python - <<'PY'
           import json, os, subprocess
           from uuid import UUID
+          from Scripts.ci.check_gadget_workflow_publisher import require_executor_publisher
           parameters = json.loads(os.environ['KORENET_RUNBOOK_PARAMETERS'])
           UUID(os.environ['KORENET_CORRELATION_ID'])
           if os.environ['GITHUB_REF'] != 'refs/heads/main' or parameters['sourceSha'] != os.environ['GITHUB_SHA']:
@@ -72,11 +90,7 @@ jobs:
               raise SystemExit('Workflow rerun refused; reconcile prior attempt')
           with open(os.environ['GITHUB_EVENT_PATH']) as file:
               event = json.load(file)
-          if event.get('sender', {}).get('type') != 'Bot' or event['sender'].get('login') != 'korenet-mcp-github[bot]':
-              raise SystemExit('Executor GitHub App dispatch required')
-          app = json.loads(subprocess.check_output(['gh', 'api', '/apps/korenet-mcp-github'], text=True))
-          if str(app['id']) != '3909795':
-              raise SystemExit('Executor GitHub App identity changed')
+          require_executor_publisher(event, os.environ['GITHUB_ACTOR_ID'])
           endpoint = '/repos/Kore-Collective-Pty-Ltd/KoreNet/actions/workflows/gadget-audit-read-prerequisites.yml/runs?event=workflow_dispatch&per_page=100'
           history = json.loads(subprocess.check_output(['gh', 'api', endpoint], text=True))
           if not isinstance(history.get('workflow_runs'), list) or len(history['workflow_runs']) >= 100 or history.get('total_count') != len(history['workflow_runs']):
