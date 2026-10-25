@@ -403,7 +403,10 @@ def validate_helm_plan(
     before: dict[str, Any], after: dict[str, Any], image: str
 ) -> None:
     for release in (before, after):
-        if release.get("name") != HELM_RELEASE or release.get("namespace") != HELM_NAMESPACE:
+        if (
+            release.get("name") != HELM_RELEASE
+            or release.get("namespace") != HELM_NAMESPACE
+        ):
             raise RunbookError("Helm release identity mismatch")
     if before.get("hooks", []) != after.get("hooks", []):
         raise RunbookError("Helm plan changes release hooks")
@@ -420,11 +423,18 @@ def validate_helm_plan(
                 raise RunbookError("Helm manifest contains a non-object")
             metadata = document.get("metadata", {})
             key = (
-                document.get("apiVersion"), document.get("kind"),
-                metadata.get("namespace", HELM_NAMESPACE), metadata.get("name"),
+                document.get("apiVersion"),
+                document.get("kind"),
+                metadata.get("namespace", HELM_NAMESPACE),
+                metadata.get("name"),
             )
-            if not all(isinstance(value, str) and value for value in key) or key in objects:
-                raise RunbookError("Helm manifest has invalid or duplicate resource identity")
+            if (
+                not all(isinstance(value, str) and value for value in key)
+                or key in objects
+            ):
+                raise RunbookError(
+                    "Helm manifest has invalid or duplicate resource identity"
+                )
             objects[key] = document
         return objects
 
@@ -458,7 +468,9 @@ def helm_run(args: list[str]) -> str:
         ["helm", *args], text=True, capture_output=True, timeout=240, check=False
     )
     if result.returncode != 0:
-        raise RunbookError(f"Helm {args[0]} failed (exit {result.returncode}); output withheld")
+        raise RunbookError(
+            f"Helm {args[0]} failed (exit {result.returncode}); output withheld"
+        )
     return result.stdout
 
 
@@ -479,10 +491,23 @@ def helm_snapshot() -> dict[str, Any]:
 def helm_upgrade(image: str, *, dry_run: bool) -> dict[str, Any]:
     repository, digest = image.split("@", 1)
     args = [
-        "upgrade", HELM_RELEASE, str(HELM_CHART), "-n", HELM_NAMESPACE,
-        "--reuse-values", "--no-hooks", "--skip-crds", "--wait", "--timeout", "180s",
-        "--set-string", f"banking.image.repository={repository}",
-        "--set-string", f"banking.image.digest={digest}", "-o", "json",
+        "upgrade",
+        HELM_RELEASE,
+        str(HELM_CHART),
+        "-n",
+        HELM_NAMESPACE,
+        "--reuse-values",
+        "--no-hooks",
+        "--skip-crds",
+        "--wait",
+        "--timeout",
+        "180s",
+        "--set-string",
+        f"banking.image.repository={repository}",
+        "--set-string",
+        f"banking.image.digest={digest}",
+        "-o",
+        "json",
     ]
     if dry_run:
         args.append("--dry-run=server")
@@ -491,7 +516,9 @@ def helm_upgrade(image: str, *, dry_run: bool) -> dict[str, Any]:
 
 def default_image_patch(snapshot: dict[str, Any], expected: str, desired: str) -> None:
     containers = snapshot["spec"]["template"]["spec"]["containers"]
-    indices = [index for index, item in enumerate(containers) if item.get("name") == CONTAINER]
+    indices = [
+        index for index, item in enumerate(containers) if item.get("name") == CONTAINER
+    ]
     if len(indices) != 1:
         raise RunbookError("Default banking container is missing or duplicated")
     image_path = f"/spec/template/spec/containers/{indices[0]}/image"
@@ -500,15 +527,31 @@ def default_image_patch(snapshot: dict[str, Any], expected: str, desired: str) -
         {"op": "test", "path": image_path, "value": expected},
         {"op": "replace", "path": image_path, "value": desired},
     ]
-    result = kubectl([
-        "-n", NAMESPACE, "patch", "deployment", DEPLOYMENT, "--type=json",
-        "-p", json.dumps(patch, separators=(",", ":")),
-    ])
+    result = kubectl(
+        [
+            "-n",
+            NAMESPACE,
+            "patch",
+            "deployment",
+            DEPLOYMENT,
+            "--type=json",
+            "-p",
+            json.dumps(patch, separators=(",", ":")),
+        ]
+    )
     if result.returncode != 0:
         raise RunbookError("Default banking image compare-and-swap failed")
-    result = kubectl([
-        "-n", NAMESPACE, "rollout", "status", f"deployment/{DEPLOYMENT}", "--timeout=180s",
-    ], timeout=210)
+    result = kubectl(
+        [
+            "-n",
+            NAMESPACE,
+            "rollout",
+            "status",
+            f"deployment/{DEPLOYMENT}",
+            "--timeout=180s",
+        ],
+        timeout=210,
+    )
     if result.returncode != 0:
         raise RunbookError("Default banking rollout did not converge")
 
@@ -518,8 +561,13 @@ def verify_banking_hosts() -> dict[str, Any]:
     for host in (HOST, "banking.korenet.cloud"):
         statuses = {}
         for path in ("/health", "/health/ready", "/health/site-capabilities"):
-            with urllib.request.urlopen(f"https://{host}{path}", timeout=20) as response:
-                if response.status != 200 or response.geturl() != f"https://{host}{path}":
+            with urllib.request.urlopen(
+                f"https://{host}{path}", timeout=20
+            ) as response:
+                if (
+                    response.status != 200
+                    or response.geturl() != f"https://{host}{path}"
+                ):
                     raise RunbookError(f"{host}{path} failed direct health validation")
                 document = json.load(response)
                 if not isinstance(document, dict):
@@ -536,14 +584,17 @@ def verify_banking_hosts() -> dict[str, Any]:
     return evidence
 
 
-def execute_both_images(parameters: dict[str, Any], mapping_evidence: dict[str, Any]) -> int:
+def execute_both_images(
+    parameters: dict[str, Any], mapping_evidence: dict[str, Any]
+) -> int:
     image = parameters["bankingImage"]
     default_before = kube_json(NAMESPACE, "deployment", DEPLOYMENT)
     metadata = default_before["metadata"]
     if metadata.get("annotations", {}).get("meta.helm.sh/release-name"):
         raise RunbookError("Default banking Deployment unexpectedly belongs to Helm")
     old_images = [
-        item["image"] for item in default_before["spec"]["template"]["spec"]["containers"]
+        item["image"]
+        for item in default_before["spec"]["template"]["spec"]["containers"]
         if item.get("name") == CONTAINER
     ]
     if len(old_images) != 1:
@@ -553,24 +604,47 @@ def execute_both_images(parameters: dict[str, Any], mapping_evidence: dict[str, 
     if (
         annotations.get("meta.helm.sh/release-name") != HELM_RELEASE
         or annotations.get("meta.helm.sh/release-namespace") != HELM_NAMESPACE
-        or helm_deployment["metadata"].get("labels", {}).get("app.kubernetes.io/managed-by") != "Helm"
+        or helm_deployment["metadata"]
+        .get("labels", {})
+        .get("app.kubernetes.io/managed-by")
+        != "Helm"
     ):
         raise RunbookError("Banking Helm ownership mismatch")
     before = helm_snapshot()
     revision = before.get("version")
-    if type(revision) is not int or revision < 1 or before.get("info", {}).get("status") != "deployed":
+    if (
+        type(revision) is not int
+        or revision < 1
+        or before.get("info", {}).get("status") != "deployed"
+    ):
         raise RunbookError("Helm release is not at a deployed revision")
-    live_containers = helm_deployment.get("spec", {}).get("template", {}).get("spec", {}).get("containers", [])
-    live_images = [item.get("image") for item in live_containers if item.get("name") == HELM_CONTAINER]
+    live_containers = (
+        helm_deployment.get("spec", {})
+        .get("template", {})
+        .get("spec", {})
+        .get("containers", [])
+    )
+    live_images = [
+        item.get("image")
+        for item in live_containers
+        if item.get("name") == HELM_CONTAINER
+    ]
     if len(live_images) != 1 or not isinstance(live_images[0], str):
         raise RunbookError("Live Helm banking container is missing or duplicated")
     validate_helm_plan(before, before, live_images[0])
     proposed = helm_upgrade(image, dry_run=True)
     validate_helm_plan(before, proposed, image)
     if parameters.get("execute") is not True:
-        emit("LOW", "Two-site banking image dry-run completed", mode="DRY_RUN",
-             image=image, helmRevision=revision, mappingEvidence=mapping_evidence,
-             helmChartSha256=parameters["helmChartSha256"], ingressMutation=False)
+        emit(
+            "LOW",
+            "Two-site banking image dry-run completed",
+            mode="DRY_RUN",
+            image=image,
+            helmRevision=revision,
+            mappingEvidence=mapping_evidence,
+            helmChartSha256=parameters["helmChartSha256"],
+            ingressMutation=False,
+        )
         return 0
 
     if (
@@ -595,12 +669,17 @@ def execute_both_images(parameters: dict[str, Any], mapping_evidence: dict[str, 
         if default_attempted:
             try:
                 current = kube_json(NAMESPACE, "deployment", DEPLOYMENT)
-                images = [item.get("image") for item in current["spec"]["template"]["spec"]["containers"]
-                          if item.get("name") == CONTAINER]
+                images = [
+                    item.get("image")
+                    for item in current["spec"]["template"]["spec"]["containers"]
+                    if item.get("name") == CONTAINER
+                ]
                 if images != [old_images[0]]:
                     default_image_patch(default_before, image, old_images[0])
             except Exception as rollback_error:
-                rollback_errors.append(type(rollback_error).__name__ + ": default rollback failed")
+                rollback_errors.append(
+                    type(rollback_error).__name__ + ": default rollback failed"
+                )
         if helm_attempted:
             try:
                 current = helm_snapshot()
@@ -609,19 +688,37 @@ def execute_both_images(parameters: dict[str, Any], mapping_evidence: dict[str, 
                         raise RunbookError("Concurrent Helm revision; rollback refused")
                     validate_helm_plan(before, current, image)
                     rollback_args = [
-                        "rollback", HELM_RELEASE, str(revision), "-n", HELM_NAMESPACE,
-                        "--no-hooks", "--wait", "--timeout", "180s",
+                        "rollback",
+                        HELM_RELEASE,
+                        str(revision),
+                        "-n",
+                        HELM_NAMESPACE,
+                        "--no-hooks",
+                        "--wait",
+                        "--timeout",
+                        "180s",
                     ]
                     helm_run(rollback_args)
             except Exception as rollback_error:
-                rollback_errors.append(type(rollback_error).__name__ + ": Helm rollback failed or refused")
+                rollback_errors.append(
+                    type(rollback_error).__name__ + ": Helm rollback failed or refused"
+                )
         raise RunbookError(
             f"Two-site banking rollout failed; cause={type(error).__name__}; rollback errors={rollback_errors}"
         ) from error
-    emit("HIGH", "Two-site banking image rollout completed", mode="EXECUTE", image=image,
-         operatorIdentity=parameters["operatorIdentity"], reason=parameters["reason"],
-         helmRevision=revision + 1, helmChartSha256=parameters["helmChartSha256"],
-         mappingEvidence=mapping_evidence, validationResult=validation, ingressMutation=False)
+    emit(
+        "HIGH",
+        "Two-site banking image rollout completed",
+        mode="EXECUTE",
+        image=image,
+        operatorIdentity=parameters["operatorIdentity"],
+        reason=parameters["reason"],
+        helmRevision=revision + 1,
+        helmChartSha256=parameters["helmChartSha256"],
+        mappingEvidence=mapping_evidence,
+        validationResult=validation,
+        ingressMutation=False,
+    )
     return 0
 
 
