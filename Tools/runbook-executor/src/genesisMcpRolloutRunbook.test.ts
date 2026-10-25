@@ -427,6 +427,86 @@ describe('Genesis daemonless build verification', () => {
     expect(state.github).toHaveBeenCalledTimes(4);
   });
 
+  type PlatformDescriptor = {
+    digest: string; size: number; mediaType: string;
+    platform: { os: string; architecture: string; variant?: string };
+  };
+  async function indexedHarness(
+    modify: (entries: PlatformDescriptor[]) => PlatformDescriptor[] = entries => entries,
+    indexType = 'application/vnd.oci.image.index.v1+json',
+    childOverride?: Buffer,
+  ) {
+    const state = await buildHarness('genesis');
+    const child = childOverride ?? state.manifest;
+    const childDigest = `sha256:${digest(child)}`;
+    const index = Buffer.from(JSON.stringify({
+      schemaVersion: 2, mediaType: indexType,
+      manifests: modify([{
+        digest: childDigest, size: child.length,
+        mediaType: 'application/vnd.oci.image.manifest.v1+json',
+        platform: { os: 'linux', architecture: 'amd64' },
+      }]),
+    }));
+    const indexDigest = `sha256:${digest(index)}`;
+    const ports: GenesisBuildReader = {
+      ...state.ports,
+      manifest: jest.fn(async requested => {
+        if (requested === indexDigest) return index;
+        if (requested === childDigest) return child;
+        throw new Error('Unexpected platform manifest request');
+      }),
+    };
+    return { ...state, child, index, indexDigest, childDigest, ports,
+      build: { ...state.build, image: `korenetsacr.azurecr.io/genesis@${indexDigest}` } };
+  }
+
+  test.each(['application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json'])(
+    'verifies the uniquely selected linux/amd64 runtime through %s', async indexType => {
+      const state = await indexedHarness(entries => [
+        { ...entries[0], platform: { os: 'linux', architecture: 'arm64' } }, ...entries,
+      ], indexType);
+      await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
+      expect(state.ports.manifest).toHaveBeenNthCalledWith(1, state.indexDigest);
+      expect(state.ports.manifest).toHaveBeenNthCalledWith(2, state.childDigest);
+      expect(state.ports.blob).toHaveBeenCalledTimes(1);
+    });
+
+  test.each([
+    { name: 'no platform', modify: () => [] },
+    { name: 'wrong operating system', modify: (entries: PlatformDescriptor[]) =>
+      entries.map(entry => ({ ...entry, platform: { os: 'windows', architecture: 'amd64' } })) },
+    { name: 'ambiguous platform', modify: (entries: PlatformDescriptor[]) => [...entries, ...entries] },
+    { name: 'excessive index', modify: (entries: PlatformDescriptor[]) => Array.from({ length: 17 }, () => entries[0]) },
+  ])('rejects $name indexes before inspecting runtime layers', async ({ modify }) => {
+    const state = await indexedHarness(modify);
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects a tampered platform manifest even when the index digest is valid', async () => {
+    const state = await indexedHarness();
+    state.ports.manifest = jest.fn(async requested =>
+      requested === state.indexDigest ? state.index : Buffer.from('tampered'));
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects a wrong platform descriptor size even when its digest is valid', async () => {
+    const state = await indexedHarness(entries => entries.map(entry => ({ ...entry, size: entry.size + 1 })));
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects nested indexes instead of following an unbounded manifest chain', async () => {
+    const nested = Buffer.from(JSON.stringify({
+      schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [],
+    }));
+    const state = await indexedHarness(entries => entries, undefined, nested);
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('Nested Genesis');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
   test.each(['genesis', 'mcp/genesis'] as const)('verifies immutable build evidence for the approved %s repository', async repository => {
     const state = await buildHarness(repository);
     expect(parseGenesisImageReference(state.build.image)).toEqual({

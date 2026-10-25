@@ -14,7 +14,10 @@ The fixed Genesis rollout accepts immutable images from exactly
 `korenetsacr.azurecr.io/genesis` and `korenetsacr.azurecr.io/mcp/genesis`, including
 cross-repository rollback. Provenance reads use the declared repository.
 The additional name does not waive source-CI, snapshot, rollback or approval
-checks. The Genesis service's SQL evidence-anchor heights are not EVM blocks.
+checks. OCI indexes and Docker manifest lists require exactly one Linux AMD64
+platform; the index digest and selected manifest digest/descriptor size are
+verified before runtime inspection. Missing, ambiguous, nested or tampered platform declarations
+fail closed. The Genesis service's SQL evidence-anchor heights are not EVM blocks.
 
 ## Shared ingress atomic-publication rollout
 
