@@ -222,10 +222,13 @@ paths:
       operationId: getKoreBankTransactionsV2
       x-ms-visibility: important
       x-required-module: Accounts
+      description: Session-bound customer history. The opt-in Investec source requires a verified tenant/account register and transaction-level customer allocations; it never returns the full nostro feed. Allocated is an ownership allocation state, not a bank settlement assertion.
       parameters:
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
       responses:
         '200':
           description: Backend transaction records when ownership-scoped reads are available. The containment backend otherwise returns 503; no empty-success fallback or inferred settlement state.
@@ -242,6 +245,56 @@ paths:
                         items:
                           type: object
                           additionalProperties: true
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '502': { $ref: '#/components/responses/DependencyError' }
+        '503': { $ref: '#/components/responses/DependencyError' }
+  /api/v2/treasury/nostro/transactions:
+    get:
+      operationId: getKoreBankInvestecNostroTransactionsV2
+      x-ms-visibility: advanced
+      x-required-module: Nostro
+      description: Institutional Investec activity for an existing Nostro module holder explicitly listed as a treasury reader for the authenticated tenant. No caller-selected tenant or bank account. Response is no-store and mandatory read auditing must succeed.
+      parameters:
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+        - $ref: '#/components/parameters/FromDate'
+        - $ref: '#/components/parameters/ToDate'
+      responses:
+        '200':
+          description: Bank-sourced activity, not personal history or proof of settlement. Fingerprints are collection identifiers, never bank-issued references.
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [transactions, source, scope, fromDate, toDate, timestamp, correlationId, financialExecution, availableCount, truncated]
+                properties:
+                  source: { type: string, enum: [investec-pb] }
+                  scope: { type: string, enum: [institutional] }
+                  fromDate: { type: string, format: date }
+                  toDate: { type: string, format: date }
+                  timestamp: { type: string, format: date-time }
+                  correlationId: { type: string }
+                  financialExecution: { type: boolean, enum: [false] }
+                  availableCount: { type: integer, minimum: 0 }
+                  truncated: { type: boolean }
+                  transactions:
+                    type: array
+                    items:
+                      type: object
+                      required: [reference, referenceType, date, direction, amount, currency, status]
+                      properties:
+                        reference: { type: string }
+                        referenceType: { type: string, enum: [collection-fingerprint] }
+                        date: { type: string, description: Bank posting date retained as supplied. }
+                        direction: { type: string, enum: [CREDIT, DEBIT] }
+                        amount: { type: string, description: Exact non-negative decimal. No rounding. }
+                        currency: { type: string }
+                        status: { type: string, nullable: true }
+                        description: { type: string, nullable: true }
+                        account: { type: string, description: Reviewed display name; not a bank account number. }
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -308,6 +361,17 @@ paths:
                     additionalProperties: { type: array, items: { type: string } }
         '401': { $ref: '#/components/responses/Unauthorized' }
 components:
+  parameters:
+    FromDate:
+      name: fromDate
+      in: query
+      description: Investec booking-date window start, inclusive. Defaults to UTC today minus 30 days. Applies only to the Investec source.
+      schema: { type: string, format: date }
+    ToDate:
+      name: toDate
+      in: query
+      description: Investec booking-date window end, inclusive. Defaults to UTC today. Must not be future-dated or more than 93 days after the start.
+      schema: { type: string, format: date }
   securitySchemes:
     bearerAuth:
       type: http
@@ -328,6 +392,14 @@ components:
         error: { type: string }
         correlationId: { type: string }
         correlation_id: { type: string }
+        upstream_status: { type: integer, nullable: true }
+        incident_routing:
+          type: object
+          properties:
+            failed_destinations:
+              type: array
+              items: { type: string, enum: [Teams, EventBus] }
+            teams_http_status: { type: integer, nullable: true }
   responses:
     Unauthorized:
       description: Authentication required.
