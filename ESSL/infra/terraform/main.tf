@@ -78,19 +78,6 @@ module "keyvault" {
   tags                = var.tags
 }
 
-module "postgres" {
-  source              = "./modules/postgres"
-  resource_group_name = azurerm_resource_group.essl.name
-  location            = azurerm_resource_group.essl.location
-  server_name         = "${var.prefix}-pg"
-  database_name       = "essl"
-  admin_username      = var.pg_admin_username
-  admin_password      = var.pg_admin_password
-  subnet_id           = module.networking.db_subnet_id
-  private_dns_zone_id = module.networking.postgres_private_dns_zone_id
-  tags                = var.tags
-}
-
 module "redis" {
   source              = "./modules/redis"
   resource_group_name = azurerm_resource_group.essl.name
