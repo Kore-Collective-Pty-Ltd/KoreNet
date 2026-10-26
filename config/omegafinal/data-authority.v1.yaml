@@ -61,13 +61,13 @@ domains:
   - domain: EVIDENCE_VAULT
     dataClass: EVIDENCE
     currentAuthority: "IN_PROCESS:pcf"        # hash-chained vault; durable store
-    targetAuthority: "BLOB_IMMUTABLE"          # pending — append-only evidence store
+    targetAuthority: "SQL:korenet-sql"          # pending — append-only evidence store
     migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: FLIGHT_RECORDER
     dataClass: AUDIT
     currentAuthority: "IN_PROCESS:pcf"        # JSONL recorder; durable persist pending
-    targetAuthority: "BLOB_IMMUTABLE"
+    targetAuthority: "SQL:korenet-sql"
     migrationRequired: true
     owner: OWNER_REQUIRED
   - domain: EVENT_HISTORY
@@ -79,6 +79,6 @@ domains:
   - domain: AUDIT_TRAIL
     dataClass: AUDIT
     currentAuthority: "IN_PROCESS:pcf"
-    targetAuthority: "APPEND_ONLY_AUDIT_STORE"
+    targetAuthority: "SQL:korenet-sql"
     migrationRequired: true
     owner: OWNER_REQUIRED
