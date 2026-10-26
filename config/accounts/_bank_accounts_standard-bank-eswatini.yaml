@@ -5,7 +5,7 @@
 # here. The vault is credited only from a settled interbank payment, each entry
 # keyed to the bank-issued reference (UETR / MT103 / SIRESS) of that payment.
 
-bankCode: STANDARD_BANK_ESWATINI
+bankCode: STANDARD_BANK_SZ
 bankName: "Standard Bank Eswatini Limited"
 swiftCode: SBICSZMX
 baseCurrency: SZL
