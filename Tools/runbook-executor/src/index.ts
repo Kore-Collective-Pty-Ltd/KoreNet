@@ -468,6 +468,7 @@ const SA_BANK_EDGE_MSSQL_INFRA_RUNBOOK_ID =
 const GLOBALPIPELINES_IMAGE_BUILD_RUNBOOK_ID = 'RB-GLOBALPIPELINES-IMAGE-BUILD-001';
 const PAYMENT_RECONCILIATION_IMAGE_BUILD_RUNBOOK_ID =
   'RB-PAYMENT-RECONCILIATION-IMAGE-BUILD-001';
+const SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID = 'RB-SELFHOSTED-IMAGE-BUILD-001';
 const KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID = 'RB-KOREBANK-PAYROLL-IMAGES-BUILD-001';
 const MISSING_IMAGE_REMEDIATION_RUNBOOK_ID = 'RB-MISSING-IMAGE-REMEDIATION-001';
 const OMEGA_CONTROL_PLANE_IMAGE_BUILD_RUNBOOK_ID =
@@ -5336,7 +5337,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
       'bankingImage', 'pipelineMapSha256', 'fleetInventorySha256',
       'operatorIdentity', 'reason', 'executionIntentObject',
     ],
-    optionalParams: ['execute'],
+    optionalParams: ['execute', 'rolloutScope', 'helmChartSha256'],
     movesMoney: false,
     setsCustomerVisible: true,
     directExecutionSupported: true,
@@ -5344,7 +5345,7 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Rolls out only default/banking-portal at an immutable digest, validates Cards/Vaults/payment-rail presentation plus Pipeline Project CRM and fleet mappings, converges korebank.korenet.cloud to one owner, emits receipt evidence, and rolls back image and ingress changes on failure. No financial execution.',
+    note: 'DRY-RUN by default. Canonical scope retains KoreBank ingress convergence. Explicit intent-bound both-sites-images scope updates only the fixed default banking image and Helm-owned korenet banking image, requires the packaged chart hash, rejects other manifest changes, preserves ingress ownership, and rolls back on failure without overwriting a newer Helm revision. No financial execution.',
   },
   {
     runbookId: WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -7443,8 +7444,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Builds the exact-current-main PaymentReconciliation image, validates a correlation-bound immutable digest receipt, and exposes no deployment API.',
   },
   {
+    runbookId: SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID,
+    title: 'Single Immutable Image Build Only',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_SELFHOSTED_IMAGE_BUILD', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    requiredParams: ['sourceSha', 'image', 'dockerfile', 'executionIntentObject'],
+    optionalParams: ['context', 'execute', 'timeoutSeconds'],
+    movesMoney: false,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-SELFHOSTED-IMAGE-BUILD-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'DRY-RUN by default. Builds one intent-bound image from exact current main using OIDC and verifies its immutable receipt. No deployment or financial execution.',
+  },
+  {
     runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
-    title: 'KoreBank Payroll Seven Images Build Only',
+    title: 'KoreBank Scoped Images Build Only',
     registered: true,
     disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_KOREBANK_PAYROLL_IMAGES_BUILD', false),
     eligibleOnlyAfterArming: true,
@@ -7452,10 +7473,11 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     executable: true,
     executionPath: 'python-script',
     requiredParams: ['sourceSha', 'executionIntentObject'],
+    optionalParams: ['execute', 'timeoutSeconds', 'imageScope'],
     movesMoney: false,
     setsCustomerVisible: false,
     risk: 'HIGH',
-    note: 'DRY-RUN by default. Builds exactly seven KoreBank payroll release repositories and verifies a correlation-bound immutable digest receipt. It cannot deploy any image.',
+    note: 'DRY-RUN by default. Defaults to seven payroll repositories; explicit intent-bound imageScope=banking builds only korebank-portal. Verifies the exact scope and correlation-bound immutable digest receipt. Cannot deploy any image.',
   },
   {
     runbookId: MISSING_IMAGE_REMEDIATION_RUNBOOK_ID,
@@ -10822,6 +10844,24 @@ function createMcpServer(): McpServer {
               deploymentPerformed: false,
               risk: 'HIGH',
               note: 'DRY-RUN by default. Dispatches one exact-current-main build-only workflow and verifies the immutable PaymentReconciliation digest. No deployment API is available.',
+            },
+            {
+              runbookId: SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID,
+              title: 'Single Immutable Image Build Only',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_selfhosted_image_build_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-SELFHOSTED-IMAGE-BUILD-001',
+              requiredParams: ['sourceSha', 'image', 'dockerfile', 'executionIntentObject'],
+              optionalParams: ['context', 'execute', 'timeoutSeconds'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              idempotent: true,
+              pnrPreflightRequired: true,
+              approvalEnvelopeRequired: true,
+              deploymentPerformed: false,
+              risk: 'HIGH',
+              note: 'DRY-RUN by default. Dispatches the fixed single-image workflow on main, binds all build inputs to intent, and verifies its correlation-bound immutable receipt. No deployment API.',
             },
             {
               runbookId: KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID,
@@ -15207,6 +15247,16 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review PaymentReconciliation image-build diagnostics.`);
+      }
+    } else if (runbookId === SELFHOSTED_IMAGE_BUILD_RUNBOOK_ID) {
+      const dispatched = await dispatchSimplePythonRunbookAsync(
+        path.join('Scripts', 'rb_selfhosted_image_build_001.py'), corrId,
+        confirmationPhrase, runbookId, parameters
+      );
+      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
+        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review single-image build diagnostics.`);
       }
     } else if (runbookId === KOREBANK_PAYROLL_IMAGES_BUILD_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
