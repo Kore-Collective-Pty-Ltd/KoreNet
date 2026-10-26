@@ -312,6 +312,7 @@ COPY Scripts/rb_cbe_eswatini_edge_mssql_bootstrap_001.py ./Scripts/rb_cbe_eswati
 COPY Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py ./Scripts/rb_sbs_eswatini_edge_mssql_bootstrap_001.py
 COPY Scripts/rb_sa_bank_edge_mssql_infra_001.py ./Scripts/rb_sa_bank_edge_mssql_infra_001.py
 COPY Scripts/rb_globalpipelines_image_build_001.py ./Scripts/rb_globalpipelines_image_build_001.py
+COPY Scripts/rb_selfhosted_image_build_001.py ./Scripts/rb_selfhosted_image_build_001.py
 COPY Scripts/rb_korebank_payroll_images_build_001.py ./Scripts/rb_korebank_payroll_images_build_001.py
 COPY Scripts/rb_omega_control_plane_image_build_001.py ./Scripts/rb_omega_control_plane_image_build_001.py
 COPY Scripts/rb_globalpipelines_rollout_001.py Scripts/rb_korevaults_rollout_001.py Scripts/rb_mtls_trust_bundle_rotate_001.py Scripts/rb_search_discovery_catalog_infra_001.py Scripts/rb_search_discovery_catalog_image_build_001.py Scripts/rb_search_discovery_catalog_rollout_001.py ./Scripts/
