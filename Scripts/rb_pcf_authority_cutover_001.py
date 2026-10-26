@@ -172,10 +172,15 @@ def verify_live(connection, check: str, domain: str) -> None:
             raise ValidationError("ksscp registry tables missing")
 
 
+def registry_path(root: Path) -> Path:
+    override = os.environ.get("KORENET_REGISTRY_YAML", "").strip()
+    return Path(override) if override else root / REGISTRY_REL
+
+
 def flip_registry(root: Path, domains: list[str]) -> tuple[str, str]:
     """Flip currentAuthority->targetAuthority + migrationRequired for requested domains.
     Returns (new_yaml, old_yaml)."""
-    path = root / REGISTRY_REL
+    path = registry_path(root)
     old_yaml = path.read_text(encoding="utf-8")
     new_yaml = old_yaml
     for domain in domains:
@@ -232,7 +237,7 @@ def execute(root: Path, parameters: dict[str, Any]) -> dict[str, Any]:
         new_sha = hashlib.sha256(new_yaml.encode()).hexdigest()
         if hashlib.sha256(old_yaml.encode()).hexdigest() != parameters["registryYamlSha256"]:
             raise ValidationError("Registry YAML hash mismatch with declared source")
-        (root / REGISTRY_REL).write_text(new_yaml, encoding="utf-8")
+        registry_path(root).write_text(new_yaml, encoding="utf-8")
         verdict = emit_verdict(domains, new_sha, evidence_docs)
         connection.commit()
         return {"mode": "EXECUTE", "domains": domains, "changedDomains": domains,
