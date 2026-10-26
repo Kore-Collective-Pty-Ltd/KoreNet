@@ -141,6 +141,12 @@ COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.
 COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
 COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
 COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
+COPY Scripts/rb_watchdog_route_repair_001.py ./Scripts/rb_watchdog_route_repair_001.py
+COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
+COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
+COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
+COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
+COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
 COPY Scripts/rb_blockchainmonitor_image_build_001.py ./Scripts/rb_blockchainmonitor_image_build_001.py
 COPY config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml ./config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_escrow_image_build_001.py ./Scripts/rb_escrow_image_build_001.py
@@ -167,12 +173,12 @@ COPY config/runbooks/RB-BOB-EXECUTOR-KEYVAULT-MOUNT-001.yaml ./config/runbooks/R
 COPY config/runbooks/RB-BRYAN-APPROVAL-TABLE-READER-001.yaml ./config/runbooks/RB-BRYAN-APPROVAL-TABLE-READER-001.yaml
 COPY deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.proposal.yaml
 COPY deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml ./deploy/k8s/mcp-bob/executor-keyvault.deployment.proposal.yaml
-COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py Scripts/rb_pregenesis_readiness_rollout_001.py Scripts/rb_journal_repair_master_vault_001.py Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/
+COPY Scripts/rb_vault_ownership_backfill_001.py Scripts/rb_vault_canonical_import_001.py Scripts/rb_vault_recon_backfill_001.py Scripts/rb_admin_controlcentre_deploy_001.py Scripts/rb_kcm_host_swap_001.py Scripts/rb_crm_benjii_search_rollout_001.py Scripts/rb_korepulse_image_build_001.py Scripts/rb_korepulse_rbac_apply_001.py Scripts/rb_korepulse_rollout_001.py Scripts/rb_pregenesis_readiness_rollout_001.py Scripts/rb_journal_repair_master_vault_001.py Scripts/rb_vault_seed_journal_backfill_001.py ./Scripts/
 COPY Scripts/rb_fnb_r1_binding_rbac_apply_001.py ./Scripts/rb_fnb_r1_binding_rbac_apply_001.py
 COPY Scripts/pnr_preflight_check.py ./Scripts/pnr_preflight_check.py
 COPY config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml ./config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml
 COPY deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml ./deploy/k8s/mcp-runbook-executor/rbac-fnb-r1-binding-read.yaml
-COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
+COPY config/runbooks/RB-VAULT-OWNERSHIP-BACKFILL-001.yaml config/runbooks/RB-VAULT-CANONICAL-IMPORT-001.yaml config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml config/runbooks/RB-ADMIN-CONTROLCENTRE-DEPLOY-001.yaml config/runbooks/rb-kcm-host-swap-001.yaml config/runbooks/RB-KOREPULSE-IMAGE-BUILD-001.yaml config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml config/runbooks/RB-KOREPULSE-ROLLOUT-001.yaml config/runbooks/RB-PREGENESIS-READINESS-ROLLOUT-001.yaml ./config/runbooks/
 COPY deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml ./deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
 COPY Infrastructure/helm/korenet-umbrella/charts/korepulse ./Infrastructure/helm/korenet-umbrella/charts/korepulse
 COPY Scripts/rb_admin_ingress_duplicate_cleanup_001.py ./Scripts/rb_admin_ingress_duplicate_cleanup_001.py
@@ -375,6 +381,7 @@ COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore
 COPY Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py ./Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py
 COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
 COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+COPY Scripts/rb_investec_fnb_kore_chain_zar5000_001.py ./Scripts/rb_investec_fnb_kore_chain_zar5000_001.py
 COPY Scripts/rb_zar_batch_rail_dispatch_001.py ./Scripts/rb_zar_batch_rail_dispatch_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
@@ -382,6 +389,7 @@ COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/ru
 COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml ./config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml
 COPY config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml ./config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml
 COPY config/runbooks/rb-zar-batch-rail-dispatch-001.yaml ./config/runbooks/rb-zar-batch-rail-dispatch-001.yaml
 COPY deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007 ./deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
