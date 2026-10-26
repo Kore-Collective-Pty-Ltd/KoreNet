@@ -1,5 +1,5 @@
 {
- "version": "2.0.1",
+ "version": "2.0.0",
  "sequenceId": "RB-GENESIS-MASTER-SEQUENCE-001",
  "chainId": 7777,
  "genesisBlockHash": "0xaef706e7d48c4f1ac8909abb35fbdcb3545a19384a3947819e194cea9aa4d07b",
@@ -16,7 +16,10 @@
    "reserveRatioBps()": "0xc383d344",
    "totalMintOperations()": "0x99f223a3",
    "totalSupply()": "0x18160ddd",
-   "decimals()": "0x313ce567"
+   "decimals()": "0x313ce567",
+   "m1TotalBurned()": "0xfce8c9e4",
+   "m1MintableHeadroom()": "0xd88e23cf",
+   "genesisM0Amount()": "0x6a20dd68"
   }
  },
  "layers": [
@@ -40,7 +43,12 @@
     "seededVia": "seedGenesis (tx 0x70e174af67c076275117ddc9bb300428c20c7bdc32057723e51667612cec54af, block 12)",
     "adjustedVia": "adjustM0Reserves reason=GENESIS_M1_ISSUANCE_ALLOCATION_5Q (tx 0xe09c106c343f75aed91cb3aae60193199765e55efae8a5d3c52ca0e38fc70a3a, block 13)",
     "genesisSeedComplete": true,
-    "note": "Genesis monetary base 32Q = 27Q M0 reserves + 5Q M1 issuance. The adjustment debits M0 by the full M1 schedule so reserves reflect post-issuance atomic money."
+    "note": "Genesis monetary base 32Q = 27Q M0 reserves + 5Q M1 issuance. The adjustment debits M0 by the full M1 schedule so reserves reflect post-issuance atomic money.",
+    "reconciliation": {
+     "observedReservesBaseUnits": "27000000000000000000000",
+     "note": "circulating+headroom==reserves verified on-chain 2026-10-25"
+    },
+    "expectedBaseUnits": "27000000000000000000000"
    }
   },
   {
@@ -92,7 +100,59 @@
       "amountBaseUnits": "2000000000000000000000",
       "mintTx": "0x4561cafe11d1deee2a6ce1825d0f9ac8a9072dabb3d1f72b87cbff7d24346b11"
      }
-    ]
+    ],
+    "expectedCirculatingBaseUnits": "5000001070250000000000",
+    "expectedTotalSupplyBaseUnits": "5000051070250007000000",
+    "postGenesisControllerMints": [
+     {
+      "beneficiary": "0xBc15D8B9114C8b1a0c5239abD8D73606E8E5f1b3",
+      "label": "KoreVault reserve tranche",
+      "amountBaseUnits": "1000000000000000",
+      "reason": "VAULT-RESERVE-TRANCHE-1B|owner-directive-20261019|post-reinit"
+     },
+     {
+      "beneficiary": "0x940613d2f1E2c62F251bE1A173564F8Defbc16Aa",
+      "label": "EscrowVault bridge-escrow float",
+      "amountBaseUnits": "10000000000000",
+      "reason": "BRIDGE-ESCROW-FLOAT-10M|owner-directive-20261019|post-reinit"
+     },
+     {
+      "beneficiary": "0xFbafF5ef6f3f020bbE5127b0e7b5104B1DbE71d7",
+      "label": "CentralBankEscrow float",
+      "amountBaseUnits": "10000000000000",
+      "reason": "owner-directive escrow float"
+     },
+     {
+      "beneficiary": "0xF20C7A7EC13B326736DD34AeB036D4978f17FFc4",
+      "label": "pair seed (deployer->PrivateKoreLiquidityPair)",
+      "amountBaseUnits": "50250000000000",
+      "reason": "PAIR-SEED-KUSDV2-50.25M|RB-DEX-LIQUIDITY-SEED-001|post-reinit"
+     }
+    ],
+    "counterBypassedHoldings": [
+     {
+      "beneficiary": "0x8dcb3bb941949ed18682e46e16cad88c72cd61ff",
+      "label": "canonical treasury (config/vaults/canonical-treasury-addresses.v1.yaml; bridge-stack-korechain-mainnet.json)",
+      "amountBaseUnits": "50000000000000000",
+      "note": "token-level mint bypassing MonetaryLayerV2 counters; see GENESIS-MONETARY-RECONCILE-20261021-001"
+     },
+     {
+      "beneficiary": "0x000000000000000000000000000000000000dEaD",
+      "label": "ceremonial supply sent to dead address (block 11)",
+      "amountBaseUnits": "7000000",
+      "note": "counted in totalSupply; economically burned"
+     }
+    ],
+    "reconciliation": {
+     "verifiedAtBlock": 128,
+     "verifiedOn": "2026-10-25",
+     "m1TotalMinted": "7000001120500000000000",
+     "m1TotalBurned": "2000000050250000000000",
+     "m1MintableHeadroom": "21999998929750000000000",
+     "genesisM0Amount": "32000000000000000000000",
+     "totalMintOperations": 10,
+     "note": "circulating = tranches 5Q + controller-tracked operational mints 1,070,250,000 (vault/escrow/cbescrow/pair-seed). tokenSupply = circulating + counterBypassedHoldings (treasury 50G + dead 7). All controller mint records carry owner-directive reasons; timelock relocation mint/burn pairs net to zero in circulating."
+    }
    }
   },
   {
@@ -112,10 +172,9 @@
    },
    "supply": {
     "status": "VERIFIED_ON_CHAIN",
-    "expectedBaseUnits": "0",
-    "baselineBlockNumber": 5,
-    "expectedTokens": 0,
-    "note": "M2 token supply is issued/retired through MonetaryLayerV2.mintM2/burnM2 under OPERATOR_ROLE; genesis state is zero supply."
+    "expectedBaseUnits": "50750000000000",
+    "expectedTokens": 50750000,
+    "note": "M2 KSOVv2 observed totalSupply 50,750,000 (chain 7777): mints \u2014 500,000 to 0xa513e6e4 (block 29), 50,250,000 to 0xf20c7a7e (block 30), 50,250,000 to treasury 0xfe0Df97e (block 92); 50,250,000 burned from 0xa5ab4c65 (block 96). Verified via Transfer event enumeration 2026-10-25."
    }
   },
   {
@@ -128,7 +187,13 @@
     "decimals": 6,
     "name": "KoreBond NCD series aggregate (per-series ERC-1155 units, settlement in KUSDv2)"
    },
-   "carrier": {
+   "carrier": "KoreBond@0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
+   "supply": {
+    "status": "SIGNAL_LAYER",
+    "note": "M3 supply = sum of active KoreBond NCD-series principalEscrow denominated in the series settlement currency. No series are issued at genesis; any asserted figure requires an issued Series record and must fail closed if read as VERIFIED_ON_CHAIN before phase-6 deployment.",
+    "seriesClassification": "series.isin/issuer metadata plus issuance-time instrumentClass field selects M3 (NCD, large time deposit, repo) vs M4 (treasury bill, commercial paper, negotiable instrument, eligible bond)."
+   },
+   "carrierDetail": {
     "contract": "KoreBond",
     "address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
     "deploymentStatus": "DEPLOYED",
@@ -137,11 +202,6 @@
     "issuerRoleHolder": "MONETARY_ADMIN",
     "registryRows": "35 bond/instrument rows per table repointed to this address via RB-KORECHAIN-CONTRACT-REGISTRY-001 (correlationId 4532e0cf-b9a5-4f73-bb2b-e46e122fb32d, 2026-10-20)",
     "deploymentEvidence": "deployTxHash 0xd7c3af5d34fc17e9243d9c61800f523035c2f17ee0375050eabad73887156463; verified PREDEPLOYED correlationId 6EE371C4-B1BC-4DB0-AF0B-83ABF5BB6D33"
-   },
-   "supply": {
-    "status": "PENDING_INSTRUMENT_DEFINITION",
-    "note": "M3 supply = sum of active KoreBond NCD-series principalEscrow denominated in the series settlement currency. No series are issued at genesis; any asserted figure requires an issued Series record and must fail closed if read as VERIFIED_ON_CHAIN before phase-6 deployment.",
-    "seriesClassification": "series.isin/issuer metadata plus issuance-time instrumentClass field selects M3 (NCD, large time deposit, repo) vs M4 (treasury bill, commercial paper, negotiable instrument, eligible bond)."
    }
   },
   {
@@ -154,7 +214,12 @@
     "decimals": 6,
     "name": "KoreBond eligible-instrument series aggregate (per-series ERC-1155 units, settlement in KUSDv2)"
    },
-   "carrier": {
+   "carrier": "KoreBond@0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
+   "supply": {
+    "status": "SIGNAL_LAYER",
+    "note": "M4 supply = sum of active KoreBond bond/T-bill/CP-series principalEscrow. KoreBond is a multi-series ERC-1155 (series: ISIN, issuer, currency, principal, couponBps, tenor, escrow); every issuance event (SeriesIssued) carries the data needed to classify the series into M3 or M4 for reporting. Same owner-gated posture as M3 for any asserted figure."
+   },
+   "carrierDetail": {
     "contract": "KoreBond",
     "address": "0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25",
     "deploymentStatus": "DEPLOYED",
@@ -162,10 +227,6 @@
     "sourcePath": "KoreNet.Blockchain/contracts/instruments/KoreBond.sol",
     "issuerRoleHolder": "MONETARY_ADMIN",
     "deploymentEvidence": "deployTxHash 0xd7c3af5d34fc17e9243d9c61800f523035c2f17ee0375050eabad73887156463; verified PREDEPLOYED correlationId 6EE371C4-B1BC-4DB0-AF0B-83ABF5BB6D33"
-   },
-   "supply": {
-    "status": "PENDING_INSTRUMENT_DEFINITION",
-    "note": "M4 supply = sum of active KoreBond bond/T-bill/CP-series principalEscrow. KoreBond is a multi-series ERC-1155 (series: ISIN, issuer, currency, principal, couponBps, tenor, escrow); every issuance event (SeriesIssued) carries the data needed to classify the series into M3 or M4 for reporting. Same owner-gated posture as M3 for any asserted figure."
    }
   }
  ],
@@ -188,6 +249,8 @@
   "M3/M4 semantics follow the canonical taxonomy in config/tenants/global-bank-of-commerce-antigua.yaml monetaryReporting.layers.",
   "The 2Q LOCKED_SOVEREIGN_RESERVE beneficiary is a KoreTimelock-controlled address; spendable only via its propose/execute flow.",
   "KoreBond is deployed on this chain at 0xceF0e24DB18Cdf4C2B46a24bdA9AfDA41041bB25 (estate phase 6, deployTx 0xd7c3af5d...463); the retired-chain address 0xc8029d1E47ddc0d531499e5366592E0f86C59a77 has no code and is fully repointed in the SQL registry.",
-  "No value in this file is asserted by the executor without an on-chain read or an owner-supplied figure carried in execution parameters."
+  "No value in this file is asserted by the executor without an on-chain read or an owner-supplied figure carried in execution parameters.",
+  "2026-10-25 reconciliation: M1 expectedCirculatingBaseUnits/counterBypassedHoldings/postGenesisControllerMints added from live reads at block 128. verifier compares m1Circulating to expectedCirculatingBaseUnits and KUSDv2.totalSupply to circulating+SUM(counterBypassedHoldings).",
+  "Actual on-chain authority 2026-10-25: MLV2 ADMIN/POLICY/OPERATOR, KUSDv2+KSOVv2 DEFAULT_ADMIN and KoreTimelock PROPOSER/EXECUTOR are held by treasury 0xfe0Df97e10f04CB100065334CD2117F01bAF6f90 \u2014 see genesis-role-mapping.v1.json repoint."
  ]
 }
