@@ -141,6 +141,12 @@ COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.
 COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
 COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
 COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
+COPY Scripts/rb_watchdog_route_repair_001.py ./Scripts/rb_watchdog_route_repair_001.py
+COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
+COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
+COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
+COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
+COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
 COPY Scripts/rb_blockchainmonitor_image_build_001.py ./Scripts/rb_blockchainmonitor_image_build_001.py
 COPY config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml ./config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml
 COPY Scripts/rb_escrow_image_build_001.py ./Scripts/rb_escrow_image_build_001.py
@@ -374,6 +380,7 @@ COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore
 COPY Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py ./Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py
 COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
 COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+COPY Scripts/rb_investec_fnb_kore_chain_zar5000_001.py ./Scripts/rb_investec_fnb_kore_chain_zar5000_001.py
 COPY Scripts/rb_zar_batch_rail_dispatch_001.py ./Scripts/rb_zar_batch_rail_dispatch_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
@@ -381,6 +388,7 @@ COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/ru
 COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml ./config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml
 COPY config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml ./config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml
 COPY config/runbooks/rb-zar-batch-rail-dispatch-001.yaml ./config/runbooks/rb-zar-batch-rail-dispatch-001.yaml
 COPY deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007 ./deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
