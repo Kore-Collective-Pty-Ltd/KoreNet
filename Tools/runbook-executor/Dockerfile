@@ -1,5 +1,5 @@
 # Stage 1: Build
-FROM node:20-alpine AS builder
+FROM node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 AS builder
 WORKDIR /app
 # Increase Node.js heap for TypeScript compilation with large dep trees
 ENV NODE_OPTIONS=--max-old-space-size=4096
@@ -9,7 +9,7 @@ COPY Tools/runbook-executor/tsconfig.json ./
 COPY Tools/runbook-executor/src/ ./src/
 RUN npm run build
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS redis-verifier-build
+FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:de4fe90a98845d75910b9769662465c84de1a934665c431279d1382b2bddc02b AS redis-verifier-build
 WORKDIR /redis-verifier
 COPY Tools/runbook-executor/runtime/RedisVerifier/RedisVerifier.csproj ./
 RUN dotnet restore -r linux-x64
@@ -19,7 +19,7 @@ RUN dotnet publish -c Release -r linux-x64 --self-contained true --no-restore -o
 # kubelogin ships no release newer than v0.2.19, whose published binary links a Go stdlib
 # carrying 9 HIGH findings. Rebuilding the same released commit on a current toolchain
 # clears them; the commit pin replaces the published-checksum check the download had.
-FROM golang:1.26 AS kubelogin-build
+FROM golang:1.26@sha256:672c944cfd07599b5f1bb179869270cdc94c6254e41db4d431259693cb286b82 AS kubelogin-build
 ARG KUBELOGIN_VERSION=v0.2.19
 ARG KUBELOGIN_COMMIT=a9b10fbf8422f0c5b687eb58f26d7995f2fe206d
 ENV GOFLAGS=-buildvcs=false
@@ -587,7 +587,7 @@ COPY manifests/arena.desired-state.json ./manifests/arena.desired-state.json
 COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bridge.desired-state.json
 
 # Stage 2: Runtime
-FROM node:20-bookworm-slim AS runtime
+FROM node:20-bookworm-slim@sha256:2cf067cfed83d5ea958367df9f966191a942351a2df77d6f0193e162b5febfc0 AS runtime
 ARG SOURCE_SHA
 ENV KORENET_IMAGE_SOURCE_SHA=${SOURCE_SHA}
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
