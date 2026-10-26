@@ -419,6 +419,7 @@ const SOVEREIGN_CUTOVER_RUNBOOK_ID = 'sovereign-cutover-v1';
 const FORCE_LIQUIDITY_LIFT_RUNBOOK_ID = 'RB-FORCE-LIQUIDITY-LIFT-QUANTUM-SOV-001';
 const GLOBAL_VAULT_SYNC_PAIRING_RUNBOOK_ID = 'RB-GLOBAL-VAULT-SYNC-PAIRING-001';
 const VAULT_CANONICAL_IMPORT_RUNBOOK_ID = 'RB-VAULT-CANONICAL-IMPORT-001';
+const VAULT_RECON_BACKFILL_RUNBOOK_ID = 'RB-VAULT-RECON-BACKFILL-001';
 const PIPELINE_TREASURY_INIT_RUNBOOK_ID = 'RB-PIPELINE-TREASURY-INIT-001';
 const VAULT_ATTRIBUTE_CREDIT_RUNBOOK_ID = 'RB-VAULT-ATTRIBUTE-CONFIRMED-CREDIT-001';
 const VAULT_SEED_JOURNAL_BACKFILL_RUNBOOK_ID = 'RB-VAULT-SEED-JOURNAL-BACKFILL-001';
@@ -500,6 +501,9 @@ const EMIRATES_TENANT_PORTAL_ROLLOUT_RUNBOOK_ID =
 const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
   'RB-CRM-BENJII-SEARCH-ROLLOUT-001';
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
+const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
+const TEAMS_ESTATE_CONVERGE_RUNBOOK_ID = 'RB-TEAMS-ESTATE-CONVERGE-001';
+const WATCHDOG_ROUTE_REPAIR_RUNBOOK_ID = 'RB-WATCHDOG-ROUTE-REPAIR-001';
 const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
 const TEAMS_ESTATE_CONVERGE_RUNBOOK_ID = 'RB-TEAMS-ESTATE-CONVERGE-001';
 const KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID = 'RB-KORETRADEX-INGRESS-RECONCILE-001';
@@ -847,6 +851,34 @@ function dispatchVaultCanonicalImportRunbook(
   parameters: Record<string, unknown>
 ): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
   const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_canonical_import_001.py');
+  assertHandlerPresent(scriptPath, runbookId);
+  const proc = spawnSync('python', [scriptPath], {
+    cwd: REPO_ROOT,
+    encoding: 'utf8',
+    timeout: 1_800_000,
+    env: {
+      ...process.env,
+      KORENET_RUNBOOK_ID: runbookId,
+      KORENET_CORRELATION_ID: correlationId,
+      KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
+      KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
+    },
+  });
+  return {
+    status: proc.status === 0 ? 'COMPLETED' : 'FAILED',
+    exitCode: proc.status,
+    stdoutTail: (proc.stdout ?? '').slice(-12000),
+    stderrTail: (proc.stderr ?? '').slice(-3000),
+  };
+}
+
+function dispatchVaultReconBackfillRunbook(
+  correlationId: string,
+  confirmationPhrase: string,
+  runbookId: string,
+  parameters: Record<string, unknown>
+): { status: string; exitCode: number | null; stdoutTail: string; stderrTail: string } {
+  const scriptPath = path.join(REPO_ROOT, 'Scripts', 'rb_vault_recon_backfill_001.py');
   assertHandlerPresent(scriptPath, runbookId);
   const proc = spawnSync('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -6077,6 +6109,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-SBZAZAJJ nostro pairing and BEN-FNB-63193784006 onboarding. Source is Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR) per 2026-10-07 owner directive (switched from the Investec nostro; beneficiary formalised on FNB-issued account confirmation letter, e-stamp VODS2ZBR731Q). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the SAMOS instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001',
+    title: 'Omega777 Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR5000', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-OMG777-INVNOSTRO-58486 nostro pairing and BEN-FNB-63193784006 onboarding. Owner instruction 2026-10-25: ZAR 5,000.00 to Kore Chain (Pty) Ltd FNB 63193784006 (FIRNZAJJ), value T+0, reference EMERGENCY ACCOMMODATION — "use the nostro key via korenet api with omega777": source is the Omega777 Investec nostro vault OMEGA777-NOSTRO-IVESZAJJ-ZAR and dispatch is delegated to the KoreNet API nostro-transfer surface (LICK-HMAC-SHA256, Key Vault key). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. Credit is recognised only on beneficiary-bank pacs.002/MT910 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001',
     title: 'FNB ZAR Nostro to Same Nostro FFC Landhouse Agricultural Pty Ltd ZAR 50,000.00 (internal book transfer)',
     registered: true,
@@ -9942,6 +9994,17 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
             },
             {
+              runbookId: VAULT_RECON_BACKFILL_RUNBOOK_ID,
+              title: 'Vault Reconciliation Backfill (Insert-Only, Zero Balance)',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_vault_recon_backfill_001.py',
+              requiredParams: ['executionIntentObject', 'manifestSha256'],
+              optionalParams: ['execute'],
+              movesMoney: false,
+              risk: 'CRITICAL',
+            },
+            {
               runbookId: VAULT_CANONICAL_IMPORT_RUNBOOK_ID,
               title: 'Canonical Vault Import and Zero-Balance Backfill',
               executable: true,
@@ -12571,6 +12634,33 @@ function createMcpServer(): McpServer {
             `stderrTail=${JSON.stringify(stderrSnippet)} stdoutTail=${JSON.stringify(stdoutSnippet)}`
         );
       }
+    } else if (runbookId === VAULT_RECON_BACKFILL_RUNBOOK_ID) {
+      const dispatched = dispatchVaultReconBackfillRunbook(
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(VAULT_RECON_BACKFILL_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED',
+          runbookId,
+          severity,
+          status: dispatched.status,
+          script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${VAULT_RECON_BACKFILL_RUNBOOK_ID} failed (exit ${dispatched.exitCode}).`
+        );
+      }
     } else if (runbookId === VAULT_CANONICAL_IMPORT_RUNBOOK_ID) {
       const dispatched = dispatchVaultCanonicalImportRunbook(
         corrId,
@@ -14246,6 +14336,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
       || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
@@ -14273,6 +14364,7 @@ function createMcpServer(): McpServer {
         'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
         'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
         'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
+        'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001': 'Scripts/rb_investec_fnb_kore_chain_zar5000_001.py',
         'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001': 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
@@ -14299,6 +14391,7 @@ function createMcpServer(): McpServer {
           || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
+          || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
           || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
           || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
