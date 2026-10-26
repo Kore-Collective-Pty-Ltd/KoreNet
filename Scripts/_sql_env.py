@@ -434,7 +434,7 @@ def connect(connstr: str | None = None, autocommit: bool = False, timeout: int =
             database: str | None = None, **legacy_kwargs):
     """Open a pyodbc connection (compat-wrapped) to SQL Server / Azure SQL.
 
-    ``legacy_kwargs`` swallows psycopg-era connect kwargs that are meaningless
+    ``legacy_kwargs`` swallows legacy-driver connect kwargs that are meaningless
     on ODBC (sslmode, connect_timeout, options, keepalives...). Host/dbname/
     user-style kwargs are NOT accepted — callers must pass a connstring.
     """
