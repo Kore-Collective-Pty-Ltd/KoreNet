@@ -147,6 +147,7 @@ jobs:
             --registry "${ACR_NAME}" \
             --image "${IMAGE}" \
             --build-arg "SOURCE_SHA=${SOURCE_SHA}" \
+            --no-cache \
             --file "${DOCKERFILE}" \
             "${BUILD_CONTEXT}"
 
