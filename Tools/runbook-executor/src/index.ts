@@ -506,8 +506,6 @@ const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
 const TEAMS_ESTATE_CONVERGE_RUNBOOK_ID = 'RB-TEAMS-ESTATE-CONVERGE-001';
 const WATCHDOG_ROUTE_REPAIR_RUNBOOK_ID = 'RB-WATCHDOG-ROUTE-REPAIR-001';
-const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
-const TEAMS_ESTATE_CONVERGE_RUNBOOK_ID = 'RB-TEAMS-ESTATE-CONVERGE-001';
 const KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID = 'RB-KORETRADEX-INGRESS-RECONCILE-001';
 const FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID = 'RB-FLEET-IMAGE-CONVERGENCE-777-001';
 const KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID = 'RB-KORETRADEX-GITOPS-PREPARE-001';
@@ -12435,15 +12433,15 @@ function createMcpServer(): McpServer {
         nonceStore: getApprovalNonceStore(),
         receiptSigner: getApprovalReceiptSigner(),
         currentAuthorities: async () => loadTrustedAuthoritiesFromEnv(),
-        report: async event => {
-          const auditSeverity = event.severity === 'INFO' ? 'LOW' : event.severity;
+        report: async (event: Record<string, unknown>) => {
+          const auditSeverity: Severity = event.severity === 'INFO' ? 'LOW' : (event.severity as Severity);
           const auditEvent = { ...event, severity: auditSeverity };
-          log(corrId, auditSeverity, event.eventType, auditEvent);
+          log(corrId, auditSeverity, event.eventType as string, auditEvent);
           await Promise.all([
             publishAuditEvent(corrId, auditSeverity, 'korenet-infrastructure-errors', auditEvent),
             postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: auditSeverity,
-              topic: 'korenet-infrastructure-errors', event: event.eventType,
-              runbookId, status: event.outcome }),
+              topic: 'korenet-infrastructure-errors', event: event.eventType as string,
+              runbookId, status: event.outcome as string | undefined }),
           ]);
         },
       });
@@ -14825,12 +14823,13 @@ function createMcpServer(): McpServer {
     } else if (runbookId === FNB_WORKER_ROLLOUT_ID) {
       const dispatched = await dispatchFnbWorkerRollout(parameters, corrId, confirmationPhrase, {
         env: process.env,
-        report: async event => {
-          log(corrId, event.severity, event.eventType, event);
+        report: async (event: Record<string, unknown>) => {
+          const eventSeverity = event.severity as Severity;
+          log(corrId, eventSeverity, event.eventType as string, event);
           await Promise.all([
-            publishAuditEvent(corrId, event.severity, 'korenet-infrastructure-errors', event),
-            postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: event.severity,
-              topic: 'korenet-infrastructure-errors', event: event.eventType, runbookId, status: event.outcome }),
+            publishAuditEvent(corrId, eventSeverity, 'korenet-infrastructure-errors', event),
+            postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: eventSeverity,
+              topic: 'korenet-infrastructure-errors', event: event.eventType as string, runbookId, status: event.outcome as string | undefined }),
           ]);
         },
       });
@@ -15230,7 +15229,7 @@ function createMcpServer(): McpServer {
           if (!decision.allowed) throw new Error('PCF storage PNR preflight refused');
           assertApproved();
         },
-        report: async event => {
+        report: async (event: Record<string, unknown>) => {
           log(corrId, 'HIGH', 'PCF storage provisioning', event);
           await Promise.all([
             publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event),
