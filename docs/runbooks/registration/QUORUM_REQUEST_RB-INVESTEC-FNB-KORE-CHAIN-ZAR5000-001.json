@@ -1,0 +1,89 @@
+{
+  "requestId": "QUORUM-RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001",
+  "runbookId": "RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001",
+  "status": "PENDING_SIGNATURES",
+  "createdUtc": "2026-10-25T00:00:00Z",
+  "changeClass": "money-movement-disbursement",
+  "moneyMovement": true,
+  "blastRadius": "single-payment",
+  "summary": "ZAR 5,000.00 from Omega777 Investec nostro vault OMEGA777-NOSTRO-IVESZAJJ-ZAR (nostro acct ****8486, IVESZAJJ) to Kore Chain (Pty) Ltd FNB ****4006 (FIRNZAJJ) via SAMOS RTGS, value T+0, reference EMERGENCY ACCOMMODATION. Dispatch via KoreNet API /api/transfer/nostro-transfer, LICK-HMAC-SHA256 signed (KORE_LICK_HMAC_KEY from Key Vault). Spec: config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml. Owner instruction 2026-10-25.",
+  "correlationId": "2d46faac-33fc-40b8-a854-8f293b8f65e3",
+  "parameters": {
+    "amount": "5000.00",
+    "beneficiaryAccount": "63193784006",
+    "beneficiaryBic": "FIRNZAJJ",
+    "currency": "ZAR",
+    "rail": "SAMOS_RTGS",
+    "sourceNostroAccount": "50023258486",
+    "sourceVaultId": "OMEGA777-NOSTRO-IVESZAJJ-ZAR"
+  },
+  "parametersCanonical": "{\"amount\":\"5000.00\",\"beneficiaryAccount\":\"63193784006\",\"beneficiaryBic\":\"FIRNZAJJ\",\"currency\":\"ZAR\",\"rail\":\"SAMOS_RTGS\",\"sourceNostroAccount\":\"50023258486\",\"sourceVaultId\":\"OMEGA777-NOSTRO-IVESZAJJ-ZAR\"}",
+  "parametersSha256": "f4af15fb818610ed8fe5d5f7fb92448f68382fb6e23b04551e853fa1651bc414",
+  "quorumPolicy": {
+    "quorumSize": 2,
+    "distinctSignersRequired": true,
+    "selfApprovalAllowed": false,
+    "signatureScheme": "RS256-approval-envelope",
+    "agentMayNotSign": true,
+    "dualApprovalRequired": true,
+    "note": "Spec declares contract.dualApprovalRequired: true — runbooks_execute requires TWO RS256 approval envelopes (maker + checkerApprovalEnvelope) from DISTINCT enabled authorities, both bound to runbookId RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001, correlationId 2d46faac-33fc-40b8-a854-8f293b8f65e3 and parametersSha256 f4af15fb818610ed8fe5d5f7fb92448f68382fb6e23b04551e853fa1651bc414. The runbook must also be registered in the executor registry and armed (eligibleOnlyAfterArming); PNR preflight must pass and the kill-switch must be clear."
+  },
+  "authorizedSigners": [
+    {
+      "signerId": "bryan-maiden",
+      "role": "sovereign-signer",
+      "publicKey": "wzVM4dGK/lsx9zJNGjpyOQeXO9NH3/RGziJHzqM6UTI="
+    },
+    {
+      "signerId": "guy",
+      "role": "sovereign-signer",
+      "publicKey": "I+aByfb8IdwU1YE5hoq86uLLLsbkow0gJyXoVI7FNUI="
+    },
+    {
+      "signerId": "zaheer",
+      "role": "sovereign-signer",
+      "publicKey": "KpCFDv6DXicv3z0n5xpzRKkn72UYS3iGEN0SN/ba4Qk="
+    },
+    {
+      "signerId": "buddy",
+      "role": "sovereign-signer",
+      "publicKey": "rHHf5Bt0V4rHMTQpbVfIuGB0OOeaHGXP5Ivfn/Gd6GA="
+    },
+    {
+      "signerId": "millicent",
+      "role": "sovereign-signer",
+      "publicKey": "3tNKLFw+bDSHwS4VEbkjVqSwFmZ1Cg8R0lBthhtSEiE="
+    }
+  ],
+  "approvalEnvelopeTemplate": {
+    "version": 1,
+    "algorithm": "RS256",
+    "authorityId": "<signer authority id>",
+    "authorityRole": "<signer authority role>",
+    "sourceChannel": "<approval channel>",
+    "runbookId": "RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001",
+    "correlationId": "2d46faac-33fc-40b8-a854-8f293b8f65e3",
+    "parametersSha256": "f4af15fb818610ed8fe5d5f7fb92448f68382fb6e23b04551e853fa1651bc414",
+    "nonce": "<fresh [A-Za-z0-9_-]{16,128}>",
+    "issuedAt": "<ISO8601>",
+    "expiresAt": "<ISO8601, short-lived>",
+    "signature": "<RS256 signature over envelope>"
+  },
+  "signatures": [],
+  "instructions": [
+    "The runbook spec must first be registered in the executor registry (currently unregistered; spec is in-repo at config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml).",
+    "Each signer produces an RS256 approval envelope bound to runbookId + correlationId + parametersSha256 above; the checker envelope MUST come from a distinct authority.",
+    "The executing agent MUST NOT generate, fabricate, or self-supply any signature or envelope, and holds no private keys.",
+    "Owner confirmation phrase received in-session 2026-10-25: CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001.",
+    "Execution also requires a passing PNR preflight (state == Armed, killSwitchArmed == false) and runbook arming (eligibleOnlyAfterArming).",
+    "Dispatch is via the KoreNet API nostro-transfer endpoint signed with the LICK key from Key Vault; no manual bank instruction is placed. Credit is recognised only on beneficiary-bank evidence (pacs.002/MT910 from FIRNZAJJ)."
+  ],
+  "currentState": {
+    "signaturesPresent": 0,
+    "signaturesRequired": 2,
+    "quorumObtained": false,
+    "registered": false,
+    "armed": false
+  },
+  "registeredUpdatedUtc": null
+}
