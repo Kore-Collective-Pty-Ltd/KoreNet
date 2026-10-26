@@ -1916,6 +1916,7 @@ async function dispatchSimplePythonRunbookAsync(
   timeoutMs = 1_800_000,
   approvalContext?: string | { expiresAt: string; authorityId: string; authorityRole: string; sourceChannel: string; publicKeySha256: string; envelopeJson?: string }
 ): Promise<{ status: string; exitCode: number | null; stdoutTail: string; stderrTail: string }> {
+  const approvalEnvelopeJson = typeof approvalContext === 'string' ? approvalContext : undefined;
   const scriptPath = path.join(REPO_ROOT, scriptRelPath);
   return normalizeGadgetGrantDispatch(runbookId, correlationId, await runAsyncProcess('python', [scriptPath], {
     cwd: REPO_ROOT,
@@ -1928,7 +1929,8 @@ async function dispatchSimplePythonRunbookAsync(
       KORENET_CORRELATION_ID: correlationId,
       KORENET_CONFIRMATION_PHRASE: confirmationPhrase,
       KORENET_RUNBOOK_PARAMETERS: JSON.stringify(parameters),
-      ...(typeof approvalContext === 'string' ? { KORENET_APPROVAL_ENVELOPE_JSON: approvalContext } : approvalContext ? {
+      ...(approvalEnvelopeJson ? { KORENET_APPROVAL_ENVELOPE_JSON: approvalEnvelopeJson } : {}),
+      ...(typeof approvalContext === 'object' ? {
         KORENET_APPROVAL_EXPIRES_AT: approvalContext.expiresAt,
         KORENET_APPROVED_AUTHORITY_ID: approvalContext.authorityId,
         KORENET_APPROVED_AUTHORITY_ROLE: approvalContext.authorityRole,
