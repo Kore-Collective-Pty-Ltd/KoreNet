@@ -78,7 +78,7 @@ public class ExternalObservation
     public bool IsParsed { get; set; } = false;
 
     /// <summary>Parsed data as JSON (optional, non-binding)</summary>
-    [Column("parsed_data_json", TypeName = "nvarchar(max)")]
+    [Column("parsed_data_json", TypeName = "jsonb")]
     public string? ParsedDataJson { get; set; }
 
     /// <summary>Parse error if parsing failed</summary>
@@ -110,7 +110,7 @@ public class ExternalObservation
     public bool IsSystemGenerated { get; set; } = false;
 
     /// <summary>Additional metadata as JSON</summary>
-    [Column("metadata_json", TypeName = "nvarchar(max)")]
+    [Column("metadata_json", TypeName = "jsonb")]
     public string? MetadataJson { get; set; }
 
     /// <summary>Record creation timestamp</summary>

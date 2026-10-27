@@ -1,0 +1,63 @@
+{
+  "document_id": "ESC-SSB2-20260118_181656-6DC5C12A",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "SSB2",
+    "name": "1ST STATE BANK, INC.",
+    "swift": "TTAEUS33",
+    "region": "AMERICAS_NORTH",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "1ST STATE BANK, INC. Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "1ST STATE BANK, INC. Treasury",
+    "compliance": "1ST STATE BANK, INC. Compliance",
+    "operations": "1ST STATE BANK, INC. Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 6,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 6,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 12,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 18,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 24,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 30,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 36,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "OCC",
+    "FED",
+    "FDIC"
+  ],
+  "lick_signature": "LICK-E87BA22C677AE993125F20A7EDE3774F",
+  "confirmation_hash": "47898ad2f041c7309cfb83086fe524ec69387cfd528635a9ba76a6d8b596169f"
+}

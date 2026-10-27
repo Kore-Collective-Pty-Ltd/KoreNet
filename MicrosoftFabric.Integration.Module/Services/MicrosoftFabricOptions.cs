@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
-using KoreNet.Common.Persistence;
-using Microsoft.Data.SqlClient;
+using Npgsql;
+
 namespace MicrosoftFabric.Integration.Module.Services;
 
 public sealed class MicrosoftFabricOptions
@@ -45,22 +45,10 @@ public sealed class MicrosoftFabricLedgerOptions
     {
         try
         {
-            var sql = new SqlConnectionStringBuilder(value);
-            var dataSource = sql.DataSource;
-            if (dataSource.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase))
-            {
-                dataSource = dataSource[4..];
-            }
-            var portIndex = dataSource.IndexOf(',');
-            if (portIndex >= 0)
-            {
-                dataSource = dataSource[..portIndex];
-            }
-            return !string.IsNullOrWhiteSpace(dataSource)
-                && dataSource.EndsWith(".database.windows.net", StringComparison.OrdinalIgnoreCase)
-                && sql.Encrypt
-                && !sql.TrustServerCertificate
-                && !string.IsNullOrWhiteSpace(sql.InitialCatalog);
+            var connection = new NpgsqlConnectionStringBuilder(value);
+            return !string.IsNullOrWhiteSpace(connection.Host)
+                && connection.Host.EndsWith(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase)
+                && string.Equals(connection.Database, "korenet_fabric", StringComparison.Ordinal);
         }
         catch (ArgumentException)
         {

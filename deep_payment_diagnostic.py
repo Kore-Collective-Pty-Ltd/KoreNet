@@ -1,6 +1,4 @@
 #!/usr/bin/env python3
-# RETIRED (PostgreSQL): pre-consolidation tool. KoreNetProd (Azure SQL) is authoritative.
-raise RuntimeError("RETIRED: PostgreSQL-era tool - KoreNetProd (Azure SQL) is authoritative; this script is provenance only and cannot run.")
 
 """
 KoreNet Deep Payment Diagnostic System

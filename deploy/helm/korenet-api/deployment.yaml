@@ -21,25 +21,11 @@ spec:
               value: "{{ .Values.env.BUS__FULLYQUALIFIEDNAMESPACE }}"
             - name: BUS__TOPICEVENTS
               value: "{{ .Values.env.BUS__TOPICEVENTS }}"
-            # Azure SQL is the only provider.
-            - name: KORENET_DB_PROVIDER
-              value: '{{ .Values.env.KORENET_DB_PROVIDER | default "sqlserver" }}'
-            - name: KORE_DB_PROVIDER
-              value: '{{ .Values.env.KORE_DB_PROVIDER | default "sqlserver" }}'
-            - name: FABRIC_DB_PROVIDER
-              value: '{{ .Values.env.FABRIC_DB_PROVIDER | default "sqlserver" }}'
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: DATA__POSTGRESCONNECTIONSTRING
               valueFrom:
                 secretKeyRef:
-                  name: korenet-sql-connection
-                  key: KORENET_SQL_CONNECTION_STRING
-                  optional: true
-            - name: ConnectionStrings__FabricSqlDb
-              valueFrom:
-                secretKeyRef:
-                  name: korenet-sql-connection
-                  key: ConnectionStrings__FabricSqlDb
-                  optional: true
+                  name: korenet-secrets
+                  key: postgresConnectionString
             - name: KEYVAULT__VAULTURI
               value: "{{ .Values.env.KEYVAULT__VAULTURI }}"
             - name: EXECUTION__ENABLED

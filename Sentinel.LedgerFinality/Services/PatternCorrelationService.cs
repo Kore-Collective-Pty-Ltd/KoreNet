@@ -1,8 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using System.Transactions;
-using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using QuestPDF.Fluent;
@@ -44,9 +42,6 @@ public class PatternCorrelationService : IPatternCorrelationService
         _dbContext = dbContext;
         _lickService = lickService;
         _logger = logger;
-
-        // Configure QuestPDF license
-        QuestPDF.Settings.License = LicenseType.Community;
     }
 
     public async Task AnalyzeTransactionAsync(Guid transactionId)
@@ -328,7 +323,7 @@ public class PatternCorrelationService : IPatternCorrelationService
         if (!transaction.SettledAt.HasValue) return;
 
         var settlementHour = transaction.SettledAt.Value.Hour;
-
+        
         // Check for delays during specific time windows (e.g., end of day)
         if (settlementHour >= 15 && settlementHour <= 18) // 3 PM - 6 PM
         {
@@ -383,30 +378,54 @@ public class PatternCorrelationService : IPatternCorrelationService
         var patternConfig = PatternDetectionConfiguration.PatternConfigs[patternType];
         var patternCode = $"{patternType}-{bankCode}-{corridor ?? "ALL"}-{accountType ?? "ALL"}";
 
-        // Fast path: single-statement atomic upsert on an isolated, ambient-
-        // transaction-suppressed connection. The tracker table has a handful of
-        // globally shared rows; the previous EF read-modify-write held row locks
-        // for the duration of the caller's entire unit of work, serializing
-        // every service in the fleet behind one hot row (LCK_M_S_XACT_MODIFY
-        // commit convoy). This holds the lock for one statement only.
-        var atomicResult = await TryAtomicPatternIncrementAsync(
-            patternCode, delayMinutes, transactionId, patternConfig.MinOccurrences);
+        var existingPattern = await _dbContext.PatternTrackers
+            .FirstOrDefaultAsync(p => p.PatternCode == patternCode);
 
-        if (atomicResult.HasValue)
+        if (existingPattern != null)
         {
-            if (atomicResult.Value.NewlyExposed)
+            // Update existing pattern
+            existingPattern.OccurrenceCount++;
+            existingPattern.LastOccurrenceAt = DateTime.UtcNow;
+            
+            // Update delay statistics
+            var currentAvg = existingPattern.AverageDelayMinutes ?? 0;
+            var currentMax = existingPattern.MaxDelayMinutes ?? 0;
+            var currentMin = existingPattern.MinDelayMinutes ?? double.MaxValue;
+            
+            existingPattern.AverageDelayMinutes = 
+                ((currentAvg * (existingPattern.OccurrenceCount - 1)) + delayMinutes) / existingPattern.OccurrenceCount;
+            existingPattern.MaxDelayMinutes = Math.Max(currentMax, (double)delayMinutes);
+            existingPattern.MinDelayMinutes = Math.Min(currentMin, (double)delayMinutes);
+
+            // Update confidence score based on occurrences
+            existingPattern.ConfidenceScore = (int)Math.Min(
+                (existingPattern.OccurrenceCount * 10) + ((existingPattern.AverageDelayMinutes ?? 0) / 60),
+                100);
+
+            // Add transaction to contributing list
+            var contributingIds = JsonSerializer.Deserialize<List<Guid>>(existingPattern.ContributingTransactionIdsJson ?? "[]") ?? new List<Guid>();
+            if (!contributingIds.Contains(transactionId))
             {
+                contributingIds.Add(transactionId);
+                existingPattern.ContributingTransactionIdsJson = JsonSerializer.Serialize(contributingIds);
+            }
+
+            existingPattern.UpdatedAt = DateTime.UtcNow;
+
+            // Check if pattern should be exposed
+            if (existingPattern.OccurrenceCount >= patternConfig.MinOccurrences &&
+                existingPattern.ConfidenceScore >= PatternDetectionConfiguration.ConfidenceThresholdForExposure &&
+                !existingPattern.IsExposed)
+            {
+                existingPattern.IsExposed = true;
+                existingPattern.ExposedAt = DateTime.UtcNow;
+
                 _logger.LogWarning(
                     "Pattern {PatternCode} exposed for bank {BankCode}. Occurrences: {Count}, Confidence: {Confidence}",
-                    patternCode, bankCode, atomicResult.Value.OccurrenceCount, atomicResult.Value.ConfidenceScore);
+                    patternCode, bankCode, existingPattern.OccurrenceCount, existingPattern.ConfidenceScore);
             }
-            return;
         }
-
-        // Cold path: first occurrence of this pattern code — insert via EF.
-        // Rare by construction (PatternCode is unique); races resolve to the
-        // unique index, which surfaces as DbUpdateException at SaveChanges —
-        // unchanged from prior behavior.
+        else
         {
             // Create new pattern
             var newPattern = new PatternTracker
@@ -443,146 +462,6 @@ public class PatternCorrelationService : IPatternCorrelationService
             _logger.LogInformation(
                 "Created new pattern {PatternCode} for bank {BankCode}",
                 patternCode, bankCode);
-        }
-    }
-
-    private readonly record struct PatternIncrementResult(
-        int OccurrenceCount, int ConfidenceScore, bool NewlyExposed, bool Skipped = false);
-
-    /// <summary>
-    /// Atomically increments an existing pattern_tracker row in a single
-    /// autocommit statement on a dedicated connection with the ambient
-    /// transaction suppressed. Returns null when no row exists for the
-    /// pattern code (caller inserts via EF).
-    /// </summary>
-    private async Task<PatternIncrementResult?> TryAtomicPatternIncrementAsync(
-        string patternCode,
-        int delayMinutes,
-        Guid transactionId,
-        int minOccurrences)
-    {
-        var connectionString = _dbContext.Database.IsRelational()
-            ? _dbContext.Database.GetConnectionString()
-            : null;
-        if (string.IsNullOrEmpty(connectionString))
-        {
-            // No direct connection string — preserve prior behavior via the
-            // tracked EF path rather than failing the analysis.
-            var existing = await _dbContext.PatternTrackers
-                .FirstOrDefaultAsync(p => p.PatternCode == patternCode);
-            if (existing == null) return null;
-
-            var now = DateTime.UtcNow;
-            existing.OccurrenceCount++;
-            existing.LastOccurrenceAt = now;
-            existing.UpdatedAt = now;
-            var currentAvg = existing.AverageDelayMinutes ?? 0;
-            existing.AverageDelayMinutes =
-                ((currentAvg * (existing.OccurrenceCount - 1)) + delayMinutes) / existing.OccurrenceCount;
-            existing.MaxDelayMinutes = Math.Max(existing.MaxDelayMinutes ?? 0, delayMinutes);
-            existing.MinDelayMinutes = Math.Min(existing.MinDelayMinutes ?? double.MaxValue, delayMinutes);
-            existing.ConfidenceScore = (int)Math.Min(
-                (existing.OccurrenceCount * 10) + ((existing.AverageDelayMinutes ?? 0) / 60), 100);
-            var ids = JsonSerializer.Deserialize<List<Guid>>(existing.ContributingTransactionIdsJson ?? "[]") ?? new List<Guid>();
-            if (!ids.Contains(transactionId))
-            {
-                ids.Add(transactionId);
-                existing.ContributingTransactionIdsJson = JsonSerializer.Serialize(ids);
-            }
-            var newlyExposed = !existing.IsExposed &&
-                existing.OccurrenceCount >= minOccurrences &&
-                existing.ConfidenceScore >= PatternDetectionConfiguration.ConfidenceThresholdForExposure;
-            if (newlyExposed)
-            {
-                existing.IsExposed = true;
-                existing.ExposedAt = now;
-            }
-            return new PatternIncrementResult(existing.OccurrenceCount, existing.ConfidenceScore, newlyExposed);
-        }
-
-        // Hot-path hardening:
-        // - LOCK_TIMEOUT keeps a contended hot row from parking a fleet
-        //   worker thread for seconds; a lock timeout drops the increment
-        //   (telemetry, not financial state) instead of joining a convoy.
-        // - ContributingTransactionIdsJson is write-only and not maintained
-        //   here: parsing and rewriting the blob under the row lock was the
-        //   dominant per-statement cost. Cold-path insert still populates it.
-        const string sql = @"
-SET LOCK_TIMEOUT 750;
-UPDATE t SET
-    OccurrenceCount = c.NewCount,
-    LastOccurrenceAt = @now,
-    UpdatedAt = @now,
-    AverageDelayMinutes = a.NewAvg,
-    MaxDelayMinutes = CASE WHEN @delayMinutes > COALESCE(t.MaxDelayMinutes, 0) THEN CAST(@delayMinutes AS float) ELSE t.MaxDelayMinutes END,
-    MinDelayMinutes = CASE WHEN @delayMinutes < COALESCE(t.MinDelayMinutes, 1.0E308) THEN CAST(@delayMinutes AS float) ELSE t.MinDelayMinutes END,
-    ConfidenceScore = cf.NewConfidence,
-    IsExposed = CASE WHEN t.IsExposed = 0 AND c.NewCount >= @minOccurrences AND cf.NewConfidence >= @confThreshold
-                     THEN CAST(1 AS bit) ELSE t.IsExposed END,
-    ExposedAt = CASE WHEN t.IsExposed = 0 AND c.NewCount >= @minOccurrences AND cf.NewConfidence >= @confThreshold
-                     THEN @now ELSE t.ExposedAt END
-OUTPUT inserted.OccurrenceCount, inserted.ConfidenceScore, inserted.IsExposed, deleted.IsExposed
-FROM ledger_finality.pattern_trackers AS t WITH (UPDLOCK, ROWLOCK)
-CROSS APPLY (SELECT t.OccurrenceCount + 1 AS NewCount) c
-CROSS APPLY (SELECT ((COALESCE(t.AverageDelayMinutes, 0) * t.OccurrenceCount) + CAST(@delayMinutes AS float)) / (t.OccurrenceCount + 1) AS NewAvg) a
-CROSS APPLY (SELECT CASE WHEN c.NewCount * 10 + a.NewAvg / 60.0 >= 100 THEN 100 ELSE CAST(c.NewCount * 10 + a.NewAvg / 60.0 AS int) END AS NewConfidence) cf
-WHERE t.PatternCode = @patternCode;";
-
-        var utcNow = DateTime.UtcNow;
-
-        // Suppress any ambient transaction so this statement commits
-        // immediately and cannot ride the caller's unit of work.
-        using var scope = new TransactionScope(
-            TransactionScopeOption.Suppress,
-            TransactionScopeAsyncFlowOption.Enabled);
-
-        // Belt-and-braces: Enlist=false makes ambient enlistment physically
-        // impossible for this connection regardless of ambient state.
-        var dedicatedConnectionString = new SqlConnectionStringBuilder(connectionString)
-        {
-            Enlist = false
-        }.ConnectionString;
-
-        await using var connection = new SqlConnection(dedicatedConnectionString);
-        await connection.OpenAsync();
-        await using var command = connection.CreateCommand();
-        command.CommandText = sql;
-        command.CommandTimeout = 15;
-        command.Parameters.AddWithValue("@patternCode", patternCode);
-        command.Parameters.AddWithValue("@delayMinutes", (double)delayMinutes);
-        command.Parameters.AddWithValue("@now", utcNow);
-        command.Parameters.AddWithValue("@minOccurrences", minOccurrences);
-        command.Parameters.AddWithValue("@confThreshold", PatternDetectionConfiguration.ConfidenceThresholdForExposure);
-
-        System.Data.Common.DbDataReader reader;
-        try
-        {
-            reader = await command.ExecuteReaderAsync();
-        }
-        catch (SqlException ex) when (ex.Number == 1222)
-        {
-            // LOCK_TIMEOUT — a hot pattern row stayed contended past the
-            // budget. Drop this increment instead of queueing behind the
-            // convoy; the tracker is aggregate telemetry, not ledger state.
-            // Skipped (not null) so the caller does not fall into the cold
-            // insert path for a row that exists.
-            _logger.LogDebug(
-                "Pattern increment skipped on lock timeout for {PatternCode}",
-                patternCode);
-            return new PatternIncrementResult(0, 0, false, Skipped: true);
-        }
-
-        await using (reader)
-        {
-            if (!await reader.ReadAsync()) return null;
-
-            var occurrenceCount = reader.GetInt32(0);
-            var confidenceScore = reader.GetInt32(1);
-            var isExposed = reader.GetBoolean(2);
-            var wasExposed = reader.GetBoolean(3);
-            scope.Complete();
-
-            return new PatternIncrementResult(occurrenceCount, confidenceScore, isExposed && !wasExposed);
         }
     }
 

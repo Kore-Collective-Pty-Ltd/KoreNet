@@ -22,34 +22,34 @@ namespace Fabric.Data.Entities.EntityIntegration
         [MaxLength(64)]
         public string RegulatoryStatus { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string Licenses { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ServicesProvided { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string IntegrationsRequired { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string IpRanges { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string Contacts { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string TechnicalCapabilities { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string SecurityModel { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string CompliancePosture { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string RequestedPermissions { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string Documents { get; set; } = "[]";
 
         [Column(TypeName = "decimal(5,2)")]
@@ -62,7 +62,7 @@ namespace Fabric.Data.Entities.EntityIntegration
         [MaxLength(64)]
         public string ValidationState { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ValidationDetails { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -216,7 +216,7 @@ namespace Fabric.Data.Entities.EntityIntegration
         [MaxLength(256)]
         public string Actor { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string EventData { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -250,7 +250,7 @@ namespace Fabric.Data.Entities.EntityIntegration
         [MaxLength(32)]
         public string Result { get; set; } = "pending";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string Details { get; set; } = "{}";
 
         [Column(TypeName = "decimal(5,2)")]

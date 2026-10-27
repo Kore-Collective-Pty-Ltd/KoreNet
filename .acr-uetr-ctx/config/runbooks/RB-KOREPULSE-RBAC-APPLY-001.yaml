@@ -1,0 +1,57 @@
+runbookId: RB-KOREPULSE-RBAC-APPLY-001
+version: "1.0.0"
+status: ACTIVE
+title: Apply KorePulse Rollout RBAC
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-KOREPULSE-RBAC-APPLY-001"
+
+contract:
+  movesMoney: false
+  setsCustomerVisible: false
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+  autoRollbackOnFailure: true
+
+scope:
+  namespace: korenet
+  serviceAccount: korenet-copilot/mcp-runbook-executor-sa
+  manifestPath: deploy/k8s/mcp-runbook-executor/rbac-korepulse-rollout.yaml
+  role: korepulse-rollout-executor
+  roleBinding: korepulse-rollout-executor
+  argoApplicationMutation: forbidden
+
+requiredParameters:
+  - sourceSha
+  - manifestSha256
+  - executionIntentObject
+
+optionalParameters:
+  - manifestPath
+  - execute
+  - timeoutSeconds
+
+verification:
+  - sourceSha is the exact current main commit
+  - manifestSha256 matches the packaged and checked-out manifest bytes
+  - PNR is Armed and the kill-switch is clear immediately before apply
+  - server-side dry-run succeeds
+  - the executor may patch only the canonical KorePulse Deployment and Service
+  - the executor may delete only the canonical or legacy KorePulse Ingress
+  - an out-of-scope Deployment remains denied
+  - a correlation-bound receipt is uploaded
+
+forbiddenCapabilities:
+  - ClusterRole or ClusterRoleBinding mutation
+  - create permissions for workload resources
+  - Argo Application mutation
+  - resources outside the declared KorePulse scope
+  - payment ledger Fabric or bank mutation
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_korepulse_rbac_apply_001.py
+  workflowPath: .github/workflows/korepulse-rbac-apply.yml

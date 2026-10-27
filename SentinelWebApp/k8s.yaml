@@ -10,44 +10,6 @@ metadata:
   annotations:
     azure.workload.identity/client-id: "${WORKLOAD_IDENTITY_CLIENT_ID}"
 ---
-apiVersion: v1
-kind: ConfigMap
-metadata:
-  name: sentinel-web-app-nginx
-  namespace: default
-  labels:
-    app: sentinel-web-app
-data:
-  # Unprivileged nginx conf: listen 8080 (uid 1000 cannot bind 80), all
-  # writable paths under emptyDir mounts — readOnlyRootFilesystem stays on.
-  default.conf: |
-    server {
-      listen 8080;
-      server_name _;
-      root /usr/share/nginx/html;
-      index index.html;
-      location / {
-        try_files $uri $uri/ /index.html;
-      }
-      location /health/live { return 200 "ok\n"; }
-      location /health/ready { return 200 "ok\n"; }
-    }
-  nginx.conf: |
-    pid /tmp/nginx.pid;
-    worker_processes auto;
-    error_log /dev/stderr warn;
-    events { worker_connections 1024; }
-    http {
-      access_log /dev/stdout;
-      client_body_temp_path /tmp/nginx/client_body;
-      proxy_temp_path /tmp/nginx/proxy;
-      fastcgi_temp_path /tmp/nginx/fastcgi;
-      uwsgi_temp_path /tmp/nginx/uwsgi;
-      scgi_temp_path /tmp/nginx/scgi;
-      sendfile on;
-      include /etc/nginx/conf.d/default.conf;
-    }
----
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -78,7 +40,7 @@ spec:
         azure.workload.identity/use: "true"
       annotations:
         prometheus.io/scrape: "true"
-        prometheus.io/port: "8080"
+        prometheus.io/port: "80"
         prometheus.io/path: "/metrics"
     spec:
       serviceAccountName: sentinel-web-app-sa
@@ -102,7 +64,7 @@ spec:
           imagePullPolicy: Always
           ports:
             - name: http
-              containerPort: 8080
+              containerPort: 80
               protocol: TCP
 
           securityContext:
@@ -129,7 +91,7 @@ spec:
           livenessProbe:
             httpGet:
               path: /health/live
-              port: 8080
+              port: 80
             initialDelaySeconds: 30
             periodSeconds: 20
             failureThreshold: 3
@@ -137,7 +99,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /health/ready
-              port: 8080
+              port: 80
             initialDelaySeconds: 15
             periodSeconds: 10
             failureThreshold: 3
@@ -145,7 +107,7 @@ spec:
           startupProbe:
             httpGet:
               path: /health/ready
-              port: 8080
+              port: 80
             initialDelaySeconds: 20
             periodSeconds: 10
             failureThreshold: 18
@@ -153,29 +115,8 @@ spec:
           volumeMounts:
             - name: tmp-dir
               mountPath: /tmp
-            - name: nginx-cache
-              mountPath: /var/cache/nginx
-            - name: nginx-run
-              mountPath: /var/run
-            - name: nginx-conf
-              mountPath: /etc/nginx/nginx.conf
-              subPath: nginx.conf
-            - name: nginx-conf
-              mountPath: /etc/nginx/conf.d/default.conf
-              subPath: default.conf
-            - name: nginx-tmp
-              mountPath: /tmp/nginx
       volumes:
         - name: tmp-dir
-          emptyDir: {}
-        - name: nginx-cache
-          emptyDir: {}
-        - name: nginx-run
-          emptyDir: {}
-        - name: nginx-conf
-          configMap:
-            name: sentinel-web-app-nginx
-        - name: nginx-tmp
           emptyDir: {}
 ---
 apiVersion: v1
@@ -193,7 +134,7 @@ spec:
   ports:
     - name: http
       port: 80
-      targetPort: 8080
+      targetPort: 80
       protocol: TCP
 
   type: ClusterIP

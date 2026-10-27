@@ -75,7 +75,7 @@ repository. Paths are repository-relative.
 | Fleet registry / API surface | `KoreNet.API/Controllers/FleetController.cs`, `KoreNet.API/Controllers/FleetGovernanceController.cs`; registry adapter `Tools/benjii-controlplane/src/infrastructure/fleet/jsonFleetRegistry.ts` |
 | 5. Agent Execution | `Tools/benjii-controlplane/src/infrastructure/agents/httpAgentInvoker.ts` |
 | 6. EventBus Publication | `Common.Fabric/Messaging/IMessageBus.cs` + `Common.Fabric/Messaging/MessageBus.cs`; agent-facing `eventbus.publish` (eventbus-mcp) |
-| 7. Reads (PostgreSQL MCP) | `sql-mcp` read-only tools (`postgres.query` / `listSchemas` / `listTables` / `describeTable`); persistence layer `KoreNet.Persistence.Postgres` |
+| 7. Reads (PostgreSQL MCP) | `postgres-mcp` read-only tools (`postgres.query` / `listSchemas` / `listTables` / `describeTable`); persistence layer `KoreNet.Persistence.Postgres` |
 | 7. Writes (Fabric Gateway) | `fabric-proxy-mcp` (`fabric.execute` / `fabric.postgresExecute` / `fabric.confirmRoute`); route store `KoreNet.API/Services/Fleet/FabricFleetRouteStore.cs` |
 | 8. Response (Microsoft Graph) | `graph-mcp` `msgraph_postTeamsMessage` |
 | correlationId traceability | `Common.Fabric/Messaging/CorrelationEnforcingMessageBus.cs` (Off/Warn/Enforce at the single messaging seam) |

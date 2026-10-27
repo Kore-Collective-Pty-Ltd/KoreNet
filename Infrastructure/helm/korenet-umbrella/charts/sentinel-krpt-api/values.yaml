@@ -2,7 +2,7 @@ replicaCount: 1
 image:
   repository: korenetsacr.azurecr.io/sentinel-krpt-api
   pullPolicy: Always
-  tag: "77.7.64-phasedispatch"
+  tag: "77.7.7"
 imagePullSecrets:
 - name: acr-secret
 nameOverride: ''
@@ -88,13 +88,11 @@ env:
     value: /config/sentinel
   - name: SENTINEL_ARTIFACTS_PATH
     value: /app/artifacts
-  - name: GENESIS_WEBHOOK_SECRET
+  - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: GENESIS_WEBHOOK_SECRET
-  - name: GENESIS_RECONCILE_URL
-    value: http://genesis-reconcile
+        key: postgres-connection-string
   - name: BLOCKCHAIN_MODE
     value: PRODUCTION
   - name: NO_MOCKS

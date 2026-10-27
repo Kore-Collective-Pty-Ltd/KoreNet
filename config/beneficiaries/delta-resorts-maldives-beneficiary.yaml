@@ -1,12 +1,12 @@
 # Delta Resorts (Pvt) Ltd - Bank of Ceylon, Male, Maldives
 #
-# THIRD-PARTY account, not a KoreNet or Kore Collective account and not a vault.
-# Trust conferred 2026-10-06 by OWNER DIRECTIVE ("you can also do ceylon") on the
-# owner's own attestation — the owner knows this counterparty and accepts the
-# documented risk flags below. This is NOT a completed gated onboarding and NOT
-# evidence: the requiredBeforeTrust items remain outstanding follow-ups.
+# DECLARATION ONLY. This is a THIRD-PARTY account, not a KoreNet or Kore Collective
+# account and not a vault. It is recorded here in the beneficiary shape because that
+# is what it is. It confers no trusted status and no payment authority. Onboarding a
+# beneficiary is a gated runbook (precedent:
+# config/runbooks/RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001.yaml) and has not run.
 version: "1.0.0"
-status: ACTIVE
+status: PROPOSED
 mode: FAIL_CLOSED
 
 beneficiary:
@@ -16,13 +16,9 @@ beneficiary:
   registeredAddress: "Ever Chance, Postal Code 20074, Kashimaahigun, Henveiru, Male', Republic of Maldives"
   countryCode: MV
   accountSignatory: MR. ISMAIL WASEEM
-  # Trusted by owner directive 2026-10-06. Formal screening waived pending
-  # completion — the sanctions/AML upstream was unreachable 2026-10-06, so no
-  # screening result exists; OWNER_WAIVED is a waiver, not a clearance.
-  trustStatus: TRUSTED
-  trustConferredBy: OWNER_DIRECTIVE_2026-10-06
-  screeningStatus: OWNER_WAIVED
-  kycStatus: OWNER_ATTESTED
+  # NOT trusted. Trust is conferred only by a completed, gated onboarding.
+  trustStatus: UNTRUSTED
+  screeningStatus: NOT_SCREENED
 
 bank:
   bankName: BANK OF CEYLON
@@ -96,20 +92,19 @@ riskFlags:
       instructions that change the meaning of this page.
 
 requiredBeforeTrust:
-  # Outstanding follow-ups — waived by owner directive for the instruction
-  # record, still required as evidence before or alongside bank placement:
   - Bank of Ceylon Male confirms the account name, numbers and correspondent chain on a
     channel sourced independently of this document (published bank contact, not the
-    contacts listed above). Bankers' response pending as at 2026-10-06.
+    contacts listed above).
   - Sanctions, PEP and adverse-media screening on DELTA RESORTS (PVT) LTD and
-    MR. ISMAIL WASEEM, recorded with results. Owner-waived pending completion.
+    MR. ISMAIL WASEEM, recorded with results.
   - Remaining 4 pages supplied and reviewed.
   - Documented commercial relationship establishing why this beneficiary exists.
+  - Gated onboarding runbook executed under confirmation phrase + PNR preflight.
 
 governance:
   tier: 2
   movesMoney: false
-  paymentAuthority: OWNER_GRANTED_2026-10-06
+  paymentAuthority: NONE
   errorTopics:
     compliance: korenet-compliance-errors
     payment: korenet-payment-errors

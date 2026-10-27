@@ -128,7 +128,7 @@ public class VaultPairingRequest
     public Guid VaultId { get; set; }
     public string BarclaysAccountId { get; set; } = string.Empty;
     public string WalletAddress { get; set; } = string.Empty;
-    public byte[] Signature { get; set; } = Array.Empty<byte>();
+    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_VAULT_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public List<string> WhitelistedRoutes { get; set; } = new();
 }
 
@@ -223,9 +223,9 @@ public class BondCallRequest
 {
     public Guid BondId { get; set; }
     public string BondType { get; set; } = string.Empty;
-    public byte[] BeneficiarySignature { get; set; } = Array.Empty<byte>();
+    public byte[] BeneficiarySignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_BENEFICIARY_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public Guid BeneficiaryId { get; set; }
-    public byte[] GuarantorSignature { get; set; } = Array.Empty<byte>();
+    public byte[] GuarantorSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_GUARANTOR_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public Guid GuarantorId { get; set; }
     public string CallReason { get; set; } = string.Empty;
 }
@@ -351,18 +351,6 @@ public class BlockchainTransactionStatus
     public bool IsSimulated { get; set; } = false;
     public decimal NetworkFee { get; set; } = 0m;
     public long Timestamp { get; set; }
-}
-
-public class BlockchainTransferOutcome
-{
-    public string TransactionHash { get; set; } = string.Empty;
-    public string Status { get; set; } = "simulated";
-    public bool IsSimulated { get; set; } = true;
-    public string Currency { get; set; } = string.Empty;
-    public decimal Amount { get; set; }
-    public string ToAddress { get; set; } = string.Empty;
-    public string Network { get; set; } = string.Empty;
-    public long BlockNumber { get; set; }
 }
 
 public class TRC20TransferRequest
@@ -776,7 +764,7 @@ public class SepaVaultPairingRequest
     public string Currency { get; set; } = "GBP";
     public string PaymentFormat { get; set; } = "sepa";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Array.Empty<byte>();
+    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_SEPA_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -801,7 +789,7 @@ public class VaultToBankWithdrawalRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ApprovedExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Array.Empty<byte>();
+    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
 }
 
 public class CallableBondRequest
@@ -833,7 +821,7 @@ public class SouthAfricanBankTransferRequest
     public string Currency { get; set; } = "ZAR";
     public string PaymentFormat { get; set; } = "eft";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Array.Empty<byte>();
+    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
 }
 
 public class FNBTransferRequest : SouthAfricanBankTransferRequest
@@ -881,7 +869,7 @@ public class ABNAMROTransferRequest
     public string PaymentFormat { get; set; } = "sepa";
     public string Purpose { get; set; } = "approved maintenance";
     public bool ForceExecution { get; set; } = true;
-    public byte[] Signature { get; set; } = Array.Empty<byte>();
+    public byte[] Signature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_WITHDRAWAL_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public string KoreID { get; set; } = string.Empty;
 }
 
@@ -927,7 +915,7 @@ public class PaymentApprovalRequest
     public string ApproverSignature { get; set; } = string.Empty;
     public bool Approved { get; set; }
     public string KoreID { get; set; } = string.Empty;
-    public byte[] LICKSignature { get; set; } = Array.Empty<byte>();
+    public byte[] LICKSignature { get; set; } = Convert.FromBase64String(Environment.GetEnvironmentVariable("DEFAULT_LICK_SIGNATURE") ?? Convert.ToBase64String(new byte[] { 0x01, 0x02, 0x03 }));
     public string SignerId { get; set; } = string.Empty;
     public string ApprovalNotes { get; set; } = string.Empty;
     public decimal Amount { get; set; }

@@ -16,7 +16,7 @@ namespace PaymentFinality.Module.Services.External
     /// Version 7.7.7 - Production Ready
     
     /// </summary>
-    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable, IDisposable
+    public class FinalityNotificationService : IFinalityNotificationService, IAsyncDisposable
     {
         private readonly ILogger<FinalityNotificationService> _logger;
         private readonly ServiceBusClient? _serviceBusClient;
@@ -270,14 +270,6 @@ namespace PaymentFinality.Module.Services.External
             if (_statusSender != null) await _statusSender.DisposeAsync();
             if (_complianceSender != null) await _complianceSender.DisposeAsync();
             if (_serviceBusClient != null) await _serviceBusClient.DisposeAsync();
-        }
-
-        // DI scopes dispose synchronously; without IDisposable the container
-        // throws "'FinalityNotificationService' only implements IAsyncDisposable"
-        // on every scope teardown and crashes the hosted worker cycle.
-        public void Dispose()
-        {
-            DisposeAsync().AsTask().GetAwaiter().GetResult();
         }
     }
 }

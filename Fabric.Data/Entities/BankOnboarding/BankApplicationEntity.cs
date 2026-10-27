@@ -36,22 +36,22 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(256)]
         public string Website { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string RailsCapabilities { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ContactMatrix { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ComplianceStack { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string IpRanges { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string RequestedModules { get; set; } = "[]";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string Documents { get; set; } = "[]";
 
         [Column(TypeName = "decimal(5,2)")]
@@ -64,7 +64,7 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(64)]
         public string ValidationResult { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ValidationDetails { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -200,7 +200,7 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(256)]
         public string Actor { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string EventData { get; set; } = "{}";
 
         [MaxLength(64)]

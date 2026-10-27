@@ -18,6 +18,8 @@ from typing import Dict, List, Optional, Tuple
 
 API_BASE_URL = os.getenv('KORENET_API_URL', 'https://api.korenet.cloud/api')
 API_TOKEN = os.getenv('KORENET_PROD_TOKEN')
+DB_HOST = os.getenv('DB_HOST', 'localhost')
+DB_NAME = os.getenv('DB_NAME', 'fabricdb')
 
 REQUEST_TIMEOUT = 120  # seconds
 POLL_INTERVAL = 5  # seconds
@@ -213,33 +215,41 @@ def get_pending_transactions_from_db() -> Tuple[List[str], List[str], List[str]]
         Tuple of (settlement_ids, staged_ids, card_ids)
     """
     try:
-        from korenet_infrastructure.persistence.sync_ledger_schema import sql_connect
-
-        conn = sql_connect()
-
+        import psycopg2
+        
+        conn = psycopg2.connect(
+            host=DB_HOST,
+            database=DB_NAME,
+            user=os.getenv('DB_USER', 'postgres'),
+            password=os.getenv('DB_PASSWORD')
+        )
+        
         cursor = conn.cursor()
-
+        
         cursor.execute("""
-            SELECT TOP 100 CONVERT(NVARCHAR(64), id)
+            SELECT id::TEXT 
             FROM settlement_transactions
             WHERE realignment_status = 'pending_realignment'
             ORDER BY realignment_requested_at ASC
+            LIMIT 100
         """)
         settlement_ids = [row[0] for row in cursor.fetchall()]
-
+        
         cursor.execute("""
-            SELECT TOP 100 CONVERT(NVARCHAR(64), [Id])
-            FROM [StagedTransactions]
-            WHERE [State] = 0
-            AND [PreparedAt] >= DATEADD(DAY, -180, SYSUTCDATETIME())
+            SELECT "Id"::TEXT 
+            FROM "StagedTransactions"
+            WHERE "State" = 0
+            AND "PreparedAt" >= NOW() - INTERVAL '180 days'
+            LIMIT 100
         """)
         staged_ids = [row[0] for row in cursor.fetchall()]
-
+        
         cursor.execute("""
-            SELECT TOP 100 CONVERT(NVARCHAR(64), id)
+            SELECT id::TEXT 
             FROM card_transactions
             WHERE settlement_status IN ('PENDING', 'FAILED')
-            AND created_at >= DATEADD(DAY, -180, SYSUTCDATETIME())
+            AND created_at >= NOW() - INTERVAL '180 days'
+            LIMIT 100
         """)
         card_ids = [row[0] for row in cursor.fetchall()]
         
@@ -249,8 +259,8 @@ def get_pending_transactions_from_db() -> Tuple[List[str], List[str], List[str]]
         return settlement_ids, staged_ids, card_ids
         
     except ImportError:
-        print("Warning: pyodbc not installed. Cannot query database directly.")
-        print("Install with: pip install pyodbc")
+        print("Warning: psycopg2 not installed. Cannot query database directly.")
+        print("Install with: pip install psycopg2-binary")
         return [], [], []
     except Exception as e:
         print(f"Error querying database: {e}")

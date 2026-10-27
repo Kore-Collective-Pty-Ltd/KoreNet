@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using KoreNet.Common.Persistence;
 
 namespace FX.Module.Data;
 
@@ -11,13 +10,12 @@ public class DesignTimeFXDbContextFactory : IDesignTimeDbContextFactory<FXDbCont
     {
         var optionsBuilder = new DbContextOptionsBuilder<FXDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("FX_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set FX_DB_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
+                "Set FX_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
         {
-            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx");
+            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "fx");
         });
         return new FXDbContext(optionsBuilder.Options);
     }

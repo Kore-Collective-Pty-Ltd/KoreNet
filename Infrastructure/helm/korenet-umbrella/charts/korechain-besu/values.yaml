@@ -31,30 +31,26 @@ chain:
   clique:
     period: 5        # block time seconds
     epoch: 30000
-    createEmptyBlocks: true
   # Hard-fork schedule for Clique PoA chain.
   # shanghaiTime/cancunTime set to far-future to avoid activating withdrawal validation
   # (EIP-4895) which Clique does not implement in mined blocks.
   hardforks:
     shanghaiTime: 9999999999
     cancunTime: 9999999999
-  gasLimit: "0x1C9C380"
+  gasLimit: "0x1C9C380"   # 30,000,000
   difficulty: "0x1"
-  timestamp: "0x0"
-  zeroBaseFee: false
-  # SEALED genesis for THIS chain (korenet/korechain-besu, PVC data-korechain-besu-0).
-  # Any change to timestamp/gasLimit/extraData/alloc/nonce rewrites genesis block 0
-  # and Besu refuses to start against the persisted chaindata.
+  # Clique signer address(es) baked into the GENESIS extraData. This must remain the
+  # original genesis signer: changing it changes the genesis hash and the node can no
+  # longer load the existing chain. It is NOT the current validator.
   #
-  # Recovered from the live ConfigMap's kubectl last-applied annotation captured
-  # 2026-10-02 (docs/omegafinal/evidence/orphan-korechain-besu-genesis.before.json).
-  # NOTE: the previous revision (timestamp 0x6ab6fc85 / three signers) had copied
-  # the korechain-mainnet genesis - a different chain - which crash-looped this node.
+  # The live validator set is held in chain state and rotated via clique_propose.
+  # As of 2026-09-06 the sole validator is 0xc031848fA5e72360b31eBbFD817a87C86409816A
+  # (KoreSafe-held, koreconfigsa/KORECHAIN-SIGNER-KEY). Query clique_getSigners for truth.
   signerAddresses:
     - "f39fd6e51aad88f6f4ce6ab8827279cfffb92266"
-  # Genesis allocations (wei) - verbatim from the sealed genesis.
+  # Genesis allocations (wei). Both signer and deployer funded for Clique operation.
   alloc:
-    "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266":
+    f39fd6e51aad88f6f4ce6ab8827279cfffb92266:
       balance: "0x21e19e0c9bab2400000"
 
 # RPC + P2P ----------------------------------------------------------------------------
@@ -221,40 +217,6 @@ env:
     value: mainnet
   - name: KORECHAIN_CHAIN_ID
     value: "7777"
-  # Supersonic + sync tuning applied live on the node; codified here so Argo
-  # converges instead of stripping them on every sync.
-  - name: SUPERSONIC_ENABLED
-    value: 'true'
-  - name: SUPERSONIC_PARALLEL_PROCESSING
-    value: 'true'
-  - name: SUPERSONIC_BATCH_SIZE
-    value: '1000'
-  - name: SUPERSONIC_CACHE_ENABLED
-    value: 'true'
-  - name: SUPERSONIC_COMPRESSION
-    value: 'true'
-  - name: SUPERSONIC_ASYNC_OPERATIONS
-    value: 'true'
-  - name: SUPERSONIC_PARALLEL_DOWNLOADS
-    value: '8'
-  - name: SUPERSONIC_PARALLEL_VALIDATIONS
-    value: '16'
-  - name: BLOCKCHAIN_FAST_SYNC
-    value: 'true'
-  - name: BLOCKCHAIN_CACHE_SIZE
-    value: '65536'
-  - name: BLOCKCHAIN_MEMPOOL_SIZE
-    value: '32768'
-  - name: BLOCKCHAIN_MAX_CONNECTIONS
-    value: '500'
-  - name: BLOCKCHAIN_PARALLEL_THREADS
-    value: '32'
-  - name: BLOCKCHAIN_SNAP_SYNC
-    value: 'true'
-  - name: BLOCKCHAIN_STATE_SYNC
-    value: 'true'
-  - name: BLOCKCHAIN_TYPE
-    value: korechain
   # No signer-key fallback. The key must come from the AKV CSI mount
   # (koreconfigsa/KORECHAIN-SIGNER-KEY); if that mount is empty the initContainer
   # fails closed rather than starting with a key that is not in the validator set.

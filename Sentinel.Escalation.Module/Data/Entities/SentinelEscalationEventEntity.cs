@@ -136,13 +136,13 @@ public sealed class SentinelEscalationEventEntity
     /// <summary>
     /// JSON object containing the evidence submitted.
     /// </summary>
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string? EvidenceJson { get; set; }
 
     /// <summary>
     /// JSON object containing the full request payload.
     /// </summary>
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string? RequestPayloadJson { get; set; }
 
     /// <summary>

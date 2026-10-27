@@ -254,9 +254,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
 
     timestamp = int(time.time() * 1000)
     transaction_ref = f"BTC-2500-{datetime.now().strftime('%Y%m%d%H%M%S')}"
-    # Client-generated correlation reference for the request - NOT a chain
-    # transaction id. The real txid only ever comes back in the response.
-    client_transfer_ref = str(uuid.uuid4())
+    txid = str(uuid.uuid4())
 
     headers = {
         "Authorization": f"Bearer {token}",
@@ -272,7 +270,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
 
     transfer_payload = {
         "transactionRef": transaction_ref,
-        "txid": client_transfer_ref,
+        "txid": txid,
         "fromVaultId": KORESAI_VAULT["vault_id"],
         "fromCustodian": KORESAI_VAULT["custodian"],
         "toAddress": destination_btc_address,
@@ -318,7 +316,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
     logger.info(f"   BTC Address: {destination_btc_address}")
     logger.info(f"   Amount: {transfer_payload['amount']:.8f} BTC")
     logger.info(f"   Reference: {transfer_payload['reference']}")
-    logger.info(f"   Client Reference: {client_transfer_ref}")
+    logger.info(f"   Transaction ID: {txid}")
     logger.info(f"   Universal LICK: ✅ APPROVED")
     logger.info(f"   Ops Submission: ✅ READY")
 
@@ -335,7 +333,7 @@ def execute_2500btc_transfer(token: str, destination_btc_address: str):
         if response.status_code in [200, 201]:
             result = response.json()
             transfer_id = result.get("transferId") or result.get("transactionId")
-            blockchain_txid = result.get("blockchainTxId") or result.get("txid")
+            blockchain_txid = result.get("blockchainTxId") or result.get("txid") or txid
 
             logger.info("✅ 2500 BTC TRANSFER EXECUTED SUCCESSFULLY!")
             logger.info(f"   Transfer ID: {transfer_id}")

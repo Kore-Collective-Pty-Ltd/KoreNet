@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>MX-20260107-B91CBE43</MsgId>
+      <CreDtTm>2026-01-07T12:33:24.397770+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <TtlIntrBkSttlmAmt Ccy="EUR">40000000.00</TtlIntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+        <ClrSys>
+          <Cd>TGT</Cd>
+        </ClrSys>
+      </SttlmInf>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>ABNANL2A</BICFI>
+        </FinInstnId>
+      </InstdAgt>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>MX-20260107-B91CBE43</InstrId>
+        <EndToEndId>KORE-TXN-9A00C897-26010712</EndToEndId>
+        <UETR>43bdf17b-511c-45a3-b7da-050ff759530d</UETR>
+        <TxId>MX-20260107-B91CBE43</TxId>
+      </PmtId>
+      <PmtTpInf>
+        <InstrPrty>HIGH</InstrPrty>
+        <SvcLvl>
+          <Cd>URGP</Cd>
+        </SvcLvl>
+        <LclInstrm>
+          <Cd>INST</Cd>
+        </LclInstrm>
+        <CtgyPurp>
+          <Cd>CASH</Cd>
+        </CtgyPurp>
+      </PmtTpInf>
+      <IntrBkSttlmAmt Ccy="EUR">40000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>KORENETVXXX</BICFI>
+          <Nm>KoreNet Settlement Node</Nm>
+          <PstlAdr>
+            <Ctry>ZA</Ctry>
+            <AdrLine>70 Kruger St, President Park AH, Midrand, 1685</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>ABNANL2A</BICFI>
+          <Nm>ABN AMRO Bank N.V.</Nm>
+          <PstlAdr>
+            <Ctry>NL</Ctry>
+            <AdrLine>Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>Kore Collective Pty Ltd</Nm>
+        <PstlAdr>
+          <StrtNm>70 Kruger St, President Park AH</StrtNm>
+          <PstCd>1685</PstCd>
+          <TwnNm>Midrand</TwnNm>
+          <Ctry>ZA</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <IBAN>DE89370400440532013000</IBAN>
+        </Id>
+        <Nm>Deutsche Bank NCD Balance Sheet</Nm>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>DEUTDEFFXXX</BICFI>
+          <Nm>Deutsche Bank AG</Nm>
+          <PstlAdr>
+            <Ctry>DE</Ctry>
+            <AdrLine>Taunusanlage 12, 60325 Frankfurt am Main, Germany</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>ABNANL2A</BICFI>
+          <Nm>ABN AMRO Bank N.V.</Nm>
+          <PstlAdr>
+            <Ctry>NL</Ctry>
+            <AdrLine>Gustav Mahlerlaan 10, 1082 PP Amsterdam, Netherlands</AdrLine>
+          </PstlAdr>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>Wieglia Beheer B.V.</Nm>
+        <PstlAdr>
+          <TwnNm>Amsterdam</TwnNm>
+          <Ctry>NL</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>WIEGLIA-BV-NL</Id>
+              <SchmeNm>
+                <Cd>CUST</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <IBAN>NL12ABNA0555670082</IBAN>
+        </Id>
+        <Nm>Wieglia Beheer B.V.</Nm>
+        <Tp>
+          <Cd>CACC</Cd>
+        </Tp>
+      </CdtrAcct>
+      <Purp>
+        <Cd>CASH</Cd>
+      </Purp>
+      <RmtInf>
+        <Ustrd>DEUTSCHE-WIEGLIA-40M-MX-T0 - KoreID: KORE-TXN-9A00C897-26010712 - Treasury Balance Sheet Transfer</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -1,0 +1,8 @@
+{
+  "status": "PLACEHOLDER_UNRESOLVED",
+  "document": "HSBC_HK_15000000000.00_Comprehensive_PDF_Package_20251015_192807.json",
+  "note": "The broadcast step wrote a self-referential copy stub (\"[COPY] Refer to original: <this same file>\") instead of the pack contents. No source pack exists in this repository, so the pack contents are unavailable. This file asserts no transaction evidence.",
+  "original_stub_text": "[COPY] Refer to original: HSBC_HK_15000000000.00_Comprehensive_PDF_Package_20251015_192807.json",
+  "generator": "generate_hsbc_hk_4_transactions_forensic_report.py",
+  "broadcast_summary": "HSBC_HK_BROADCAST_PACKS/broadcast_summary.txt"
+}

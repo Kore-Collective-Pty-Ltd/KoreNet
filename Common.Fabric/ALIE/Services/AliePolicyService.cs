@@ -7,7 +7,6 @@ using Microsoft.Extensions.Configuration;
 using Common.Fabric.ALIE.Interfaces;
 using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.Persistence;
-using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 
 namespace Common.Fabric.ALIE.Services;
@@ -24,7 +23,7 @@ public sealed class AliePolicyService : IAliePolicyService
 
     private readonly IAlieAuditService _audit;
     private readonly IAlieEventService _events;
-    private readonly SqlJsonStateStore? _stateStore;
+    private readonly PostgresJsonStateStore? _stateStore;
     private readonly ConcurrentDictionary<string, Policy> _policies = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _byIdempotencyKey = new(StringComparer.Ordinal);
     private readonly SemaphoreSlim _gate = new(1, 1);
@@ -34,7 +33,7 @@ public sealed class AliePolicyService : IAliePolicyService
     {
         _audit = audit ?? throw new ArgumentNullException(nameof(audit));
         _events = events ?? throw new ArgumentNullException(nameof(events));
-        _stateStore = SqlJsonStateStore.TryCreate(configuration);
+        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
     }
 
     public async Task<Policy> CreatePolicyAsync(CreatePolicyRequest request, CancellationToken ct = default)

@@ -28,13 +28,13 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
         var approvals = modelBuilder.Entity<TeamsApprovalEntity>();
         approvals.HasOne(approval => approval.Case).WithMany().HasForeignKey(approval => approval.CaseId);
         approvals.Ignore(approval => approval.RowVersion);
-        approvals.Property(approval => approval.ContextJson).HasColumnType("nvarchar(max)");
+        approvals.Property(approval => approval.ContextJson).HasColumnType("jsonb");
         var audit = modelBuilder.Entity<TeamsAuditLogEntity>();
         audit.HasOne(entry => entry.Case).WithMany().HasForeignKey(entry => entry.CaseId);
-        audit.Property(entry => entry.PayloadJson).HasColumnType("nvarchar(max)");
-        audit.Property(entry => entry.ResponseJson).HasColumnType("nvarchar(max)");
+        audit.Property(entry => entry.PayloadJson).HasColumnType("jsonb");
+        audit.Property(entry => entry.ResponseJson).HasColumnType("jsonb");
         modelBuilder.Entity<TeamsCaseEntity>().Ignore(entry => entry.RowVersion);
-        modelBuilder.Entity<TeamsCaseEntity>().Property(entry => entry.MetadataJson).HasColumnType("nvarchar(max)");
+        modelBuilder.Entity<TeamsCaseEntity>().Property(entry => entry.MetadataJson).HasColumnType("jsonb");
         var decisions = modelBuilder.Entity<TeamsApprovalDecisionEntity>();
         decisions.Ignore(decision => decision.RowVersion);
         decisions.HasOne(decision => decision.Approval).WithMany()

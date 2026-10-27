@@ -80,7 +80,7 @@ spec:
 
           readinessProbe:
             httpGet:
-              path: /readyz
+              path: /healthz
               port: health
             initialDelaySeconds: 10
             periodSeconds: 10
