@@ -6130,6 +6130,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-OMG777-INVNOSTRO-58486 nostro pairing and BEN-FNB-63193784006 onboarding. Owner instruction 2026-10-25: ZAR 5,000.00 to Kore Chain (Pty) Ltd FNB 63193784006 (FIRNZAJJ), value T+0, reference EMERGENCY ACCOMMODATION — "use the nostro key via korenet api with omega777": source is the Omega777 Investec nostro vault OMEGA777-NOSTRO-IVESZAJJ-ZAR and dispatch is delegated to the KoreNet API nostro-transfer surface (LICK-HMAC-SHA256, Key Vault key). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. Credit is recognised only on beneficiary-bank pacs.002/MT910 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-FNB-RTC-KORE-CHAIN-ZAR20000-001',
+    title: 'Kore Collective FNB 63193789155 to Kore Chain Pty Ltd FNB 63193784006 ZAR 20,000.00 via FNB RTC T+0',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_FNB_RTC_KORE_CHAIN_ZAR20000', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-fnb-rtc-kore-chain-zar20000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the canonical payment in railsync.canonical_payment (idempotent on UETR, DUAL_APPROVAL_REQUIRED risk flag) then dispatches live via the KoreNet API FNB RTC endpoint (POST /api/v1/fnb/payments/rtc, LICK-HMAC-SHA256 + Key Vault JWT) — the admitted TrustedTopology rail (FnbApi:TrustedTopology=true, RtcLive). Owner instruction 2026-10-27: "PLEASE DO r20000 FROM FNBROUTING TO KORE CHAIN ... USE RTC FOR THE 20K". Source is Kore Collective Pty Ltd FNB 63193789155; beneficiary BEN-FNB-63193784006 (Kore Chain Pty Ltd, FNB 63193784006, FIRNZAJJ, e-stamp VODS2ZBR731Q). Credit is recognised only on beneficiary-bank evidence. Parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001',
     title: 'FNB ZAR Nostro to Same Nostro FFC Landhouse Agricultural Pty Ltd ZAR 50,000.00 (internal book transfer)',
     registered: true,
@@ -14383,8 +14403,10 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
+      || runbookId === 'RB-FNB-RTC-KORE-CHAIN-ZAR20000-001'
       || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
+      || runbookId === 'RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
       || runbookId === 'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001'
       || runbookId === 'RB-KORENET-OMEGAFINAL-MIGRATION-001'
@@ -14411,8 +14433,10 @@ function createMcpServer(): McpServer {
         'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
         'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
         'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001': 'Scripts/rb_investec_fnb_kore_chain_zar5000_001.py',
+        'RB-FNB-RTC-KORE-CHAIN-ZAR20000-001': 'Scripts/rb_fnb_rtc_kore_chain_zar20000_001.py',
         'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001': 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
+        'RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001': 'Scripts/rb_sbukoacres_sbicszmx_vault_funding_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
         'RB-KCSA-USDT-ERC20-WITHDRAW-BINANCE-001': 'Scripts/rb_kcsa_usdt_erc20_withdraw_001.py',
         'RB-CUSTOMER-VISIBLE-FULL-STACK-GO-LIVE-V1': 'Scripts/execute_customer_visible_full_stack_go_live_v1.py',
@@ -14438,8 +14462,10 @@ function createMcpServer(): McpServer {
           || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
+          || runbookId === 'RB-FNB-RTC-KORE-CHAIN-ZAR20000-001'
           || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
-          || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
+          || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
+          || runbookId === 'RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
           event: 'RUNBOOK_EXECUTION_FAILED', runbookId, status: dispatched.status, script: dispatched,
         });
