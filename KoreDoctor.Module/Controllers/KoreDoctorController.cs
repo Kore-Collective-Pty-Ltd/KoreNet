@@ -68,7 +68,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -127,7 +127,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -188,7 +188,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -249,7 +249,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -321,7 +321,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -382,7 +382,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -440,7 +440,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 return Ok(new
 
@@ -505,7 +505,7 @@ namespace KoreDoctor.Module.Controllers
 
 
 
-
+                
 
                 if (diagnosis.OverallHealthScore == 100.0)
 
@@ -561,9 +561,9 @@ namespace KoreDoctor.Module.Controllers
 
                     },
 
-                    Message = executionResult.Success
+                    Message = executionResult.Success 
 
-                        ? "FATF Travel Rule violation cured successfully"
+                        ? "FATF Travel Rule violation cured successfully" 
 
                         : "FATF cure failed - escalating to human surgeon",
 
@@ -592,3 +592,4 @@ namespace KoreDoctor.Module.Controllers
     }
 
 }
+

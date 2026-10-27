@@ -3,7 +3,6 @@ using Block07.Module.Services;
 using Common.Fabric.Clients;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using KoreNet.Common.Persistence;
 
 namespace Block07.Module;
 
@@ -15,10 +14,11 @@ public static class DependencyInjection
         // A context factory is used because the ledger service is a singleton.
         var connectionString = configuration.GetConnectionString("Block07Db")
             ?? Environment.GetEnvironmentVariable("BLOCK07_DB_CONNECTION_STRING")
-            ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+            ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_block07;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
         services.AddDbContextFactory<Block07DbContext>(options =>
-            options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
-                sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07")));
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "block07")));
 
         // IFabricClient (gRPC to Fabric.Data) — singleton so the singleton ledger service can
         // anchor extinguishment audit hashes through Fabric without crossing into other modules.

@@ -116,7 +116,7 @@ MCP_HOSTS=(
   mcp-settlement.korenet.cloud
   mcp-ull.korenet.cloud
   mcp-koreoracle.korenet.cloud
-  mcp-sql.korenet.cloud
+  mcp-postgres.korenet.cloud
   mcp-redis.korenet.cloud
   mcp-fabric-proxy.korenet.cloud
   mcp-github.korenet.cloud

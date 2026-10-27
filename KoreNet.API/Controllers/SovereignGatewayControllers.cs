@@ -227,7 +227,7 @@ namespace KoreNet.API.Controllers
     /// <summary>VectorMesh unified durable memory (retrieve + signed write) via the Benjii Prime backend.</summary>
     [ApiController]
     [Route("api/v1/memory")]
-    [Authorize(AuthenticationSchemes = "Bearer,AgentApiKey")]
+    [Authorize]
     public sealed class MemoryGatewayController : ControllerBase
     {
         private readonly ISovereignGatewayService _gateway;

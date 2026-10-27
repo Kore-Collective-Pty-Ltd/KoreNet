@@ -240,7 +240,7 @@ namespace Common.Fabric.Services.TreasuryCryptoPurchase
     }
 
     // ======================================================
-    // Transaction Store - Azure SQL via Fabric Layer
+    // Transaction Store - PostgreSQL via Fabric Layer
     // Real queries against korenet_persistence
     // ======================================================
 

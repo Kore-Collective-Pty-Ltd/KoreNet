@@ -25,6 +25,10 @@ for _path in (str(REPO_ROOT), str(_CITIBANK_DIR)):
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
+from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
+    OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
+    CitibankConnector,
+)
 from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
     AMOUNT_USD,
     BENEFICIARY_ACCOUNT_ENV,
@@ -32,11 +36,6 @@ from execute_citibank_pacs008_1b_elaine_papa import (  # noqa: E402
     OPERATOR_APPROVAL_REQUIRED_ACTOR,
     SOURCE_ACCOUNT_NUMBER,
     generate_uuid4_uetr,
-)
-
-from korenet_infrastructure.banking_rails.citibank_connector import (  # noqa: E402
-    OPERATOR_APPROVAL_SECRET_DEFAULT_NAME,
-    CitibankConnector,
 )
 
 APPROVAL_SCOPE = "CITIBANK_PACS008_USD_1B_ELAINE_PAPA_T0"

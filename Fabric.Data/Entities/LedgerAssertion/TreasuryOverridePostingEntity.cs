@@ -180,7 +180,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public string? PolicyApprovalReference { get; set; }
 
         /// <summary>Authorized signers (JSON array)</summary>
-        [Column("authorized_signers", TypeName = "nvarchar(max)")]
+        [Column("authorized_signers", TypeName = "jsonb")]
         public string? AuthorizedSignersJson { get; set; }
 
         /// <summary>Multi-sig threshold required</summary>
@@ -240,7 +240,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public DateTime? BlockchainAnchorAt { get; set; }
 
         /// <summary>Additional metadata (JSON)</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

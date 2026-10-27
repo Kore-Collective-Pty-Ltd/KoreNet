@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using KoreNet.Common.Persistence;
 
 namespace KoreVault.CreditReconciliation.Infrastructure;
 
@@ -10,8 +9,8 @@ public class DesignTimeCreditReconciliationDbContextFactory : IDesignTimeDbConte
     {
         var optionsBuilder = new DbContextOptionsBuilder<CreditReconciliationDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("CREDIT_RECONCILIATION_DB_CONNECTION")
-            ?? "Server=localhost,1433;Database=korenet_credit_reconciliation;User Id=sa;Password=DevPassword123!;Encrypt=False";
-        optionsBuilder.UseKoreDb(connectionString);
+            ?? "Host=localhost;Database=korenet_credit_reconciliation;Username=postgres;Password=postgres";
+        optionsBuilder.UseNpgsql(connectionString);
         return new CreditReconciliationDbContext(optionsBuilder.Options);
     }
 }

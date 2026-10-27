@@ -1,8 +1,8 @@
 # KoreNet Omega 10 — Settlement Intelligence Engine (SIE)
 #
 # Read-only intelligence service + its MCP server. No PVC required (stateless;
-# durable records live in Azure SQL). Workload Identity provides the KoreNet
-# API token, Service Bus access, and Azure SQL connection via Key Vault CSI.
+# durable records live in PostgreSQL). Workload Identity provides the KoreNet
+# API token, Service Bus access, and PostgreSQL connection via Key Vault CSI.
 #
 # Apply:
 #   kubectl apply -f deploy/omega10/settlement-intelligence/k8s.yaml
@@ -41,7 +41,7 @@ data:
 ---
 # Secrets are provided by the Key Vault CSI driver in production. This
 # SecretProviderClass mounts KORENET_JWT_SECRET, KORENET_JWT_PUBLIC_KEY,
-# SIE_LICK_KEY, and KORENET_SQL_CONNECTION_STRING as a synced Kubernetes Secret.
+# SIE_LICK_KEY, and KORENET_PG_CONNECTION_STRING as a synced Kubernetes Secret.
 apiVersion: secrets-store.csi.x-k8s.io/v1
 kind: SecretProviderClass
 metadata:
@@ -67,7 +67,7 @@ spec:
           objectName: sie-lick-key
           objectType: secret
         - |
-          objectName: korenet-sql-connection-string
+          objectName: korenet-pg-connection-string
           objectType: secret
   secretObjects:
     - secretName: omega10-sie-secrets
@@ -79,8 +79,8 @@ spec:
           key: KORENET_JWT_PUBLIC_KEY
         - objectName: sie-lick-key
           key: SIE_LICK_KEY
-        - objectName: korenet-sql-connection-string
-          key: KORENET_SQL_CONNECTION_STRING
+        - objectName: korenet-pg-connection-string
+          key: KORENET_PG_CONNECTION_STRING
 ---
 apiVersion: apps/v1
 kind: Deployment

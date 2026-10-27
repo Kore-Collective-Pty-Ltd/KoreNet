@@ -9,13 +9,7 @@ import re
 import subprocess
 from decimal import ROUND_HALF_UP, Decimal
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
 
 OUT = os.path.join("artifacts", "sage_import")
 
@@ -74,7 +68,7 @@ def main() -> None:
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
 
-    conn = _sql_connect(
+    conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
         user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
     )
@@ -82,7 +76,7 @@ def main() -> None:
     cur.execute(
         """SELECT employee_id, full_name, position, department, salary_usd, currency,
                   email, start_date, bank_name, branch_code, account_number
-           FROM dbo.crm_payroll_employees
+           FROM public.crm_payroll_employees
            WHERE status = 'ACTIVE' ORDER BY full_name"""
     )
     rows = cur.fetchall()

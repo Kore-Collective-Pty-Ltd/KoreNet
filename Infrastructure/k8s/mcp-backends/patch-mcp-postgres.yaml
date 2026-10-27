@@ -1,6 +1,3 @@
-# RETIRED (PostgreSQL retirement): superseded by mcp-sql.korenet.cloud.
-# PostgreSQL is no longer authoritative anywhere in KoreNet - do not apply.
-# Kept as provenance of the restore that reinstated the registered endpoint.
 # =============================================================================
 # Strategic-merge patch: mcp-postgres  (namespace: korenet-copilot)
 # -----------------------------------------------------------------------------

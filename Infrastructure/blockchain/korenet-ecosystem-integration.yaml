@@ -413,11 +413,11 @@ state:
     host: korenet-redis.redis.cache.windows.net
     port: 6380
     ssl: true
-  sqlserver:
+  postgresql:
     enabled: false
-    host: korenet-sql-san-prod.database.windows.net
-    port: 1433
-    encrypt: true
+    host: korenetprog.postgres.database.azure.com
+    port: 5432
+    sslMode: require
   messageBus:
     type: azureServiceBus
     namespace: korenet-servicebus.servicebus.windows.net

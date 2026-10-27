@@ -6,10 +6,7 @@
 // Every identifier in the result comes from Wells Fargo — this code mints none
 // and fails closed if the bank's response is incomplete.
 
-import {
-  DEFAULT_API_JWT_SIGNING_KEY_FILE,
-  resolveApiServiceToken,
-} from './apiServiceAuth';
+import fs from 'node:fs';
 
 export const MLG_IOLTA_WF_ACH_RUNBOOK_ID = 'RB-MLG-IOLTA-WF-ONUS-ACH-USD777777-001';
 
@@ -41,7 +38,7 @@ export type MlgIoltaWfAchConfig = {
   apiToken?: string;
   allowedHosts: string[];
   timeoutMs: number;
-  jwtSigningKeyFile: string;
+  jwtSecretFile: string;
 };
 
 export type MlgIoltaWfAchRequest = (
@@ -131,16 +128,18 @@ export function loadMlgIoltaWfAchConfig(): MlgIoltaWfAchConfig {
       || 'korenet-api.default.svc.cluster.local')
       .split(',').map((host) => host.trim().toLowerCase()).filter(Boolean),
     timeoutMs,
-    jwtSigningKeyFile: process.env['MLG_IOLTA_WF_ACH_JWT_SIGNING_KEY_FILE']?.trim()
-      || process.env['MLG_IOLTA_WF_ACH_JWT_SECRET_FILE']?.trim()
-      || DEFAULT_API_JWT_SIGNING_KEY_FILE,
+    jwtSecretFile: process.env['MLG_IOLTA_WF_ACH_JWT_SECRET_FILE']?.trim()
+      || '/mnt/runbook-executor-kv/KORENET_API_JWT_SECRET',
   };
 }
 
 function resolveApiToken(config: MlgIoltaWfAchConfig): string {
-  return resolveApiServiceToken(
-    config.apiToken, config.jwtSigningKeyFile, 'MLG IOLTA Wells Fargo ACH API signing key',
-  );
+  if (config.apiToken?.trim()) return config.apiToken.trim();
+  try {
+    return fs.readFileSync(config.jwtSecretFile, 'utf8').trim();
+  } catch (error) {
+    throw new Error(`MLG IOLTA Wells Fargo ACH API token is unavailable: ${String(error)}`);
+  }
 }
 
 function validateBaseUrl(config: MlgIoltaWfAchConfig): URL {

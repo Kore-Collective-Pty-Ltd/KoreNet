@@ -34,18 +34,11 @@ try {
     }
 
     if (-not $SkipRollout) {
-        # Single-writer deploy: Lease mutex + digest pinning + atomic patch.
-        # Direct `kubectl set image` races other writers (observed: truncated
-        # digest -> InvalidImageName, competing rollout generations).
-        Write-Host "Rolling $Namespace/$Deployment to $Image (lease-guarded)"
-        python (Join-Path $PSScriptRoot "deploy_runbook_executor.py") `
-            --image "mcp/runbook-executor:$Tag" `
-            --namespace $Namespace `
-            --deployment $Deployment `
-            --holder ("ps1-" + $PID)
-        if ($LASTEXITCODE -ne 0) {
-            throw "Guarded rollout failed for $Image"
-        }
+        Write-Host "Rolling $Namespace/$Deployment to $Image"
+        kubectl set image "deployment/$Deployment" `
+            "mcp-runbook-executor=$Image" `
+            -n $Namespace
+        kubectl rollout status "deployment/$Deployment" -n $Namespace --timeout=300s
     }
 
     Write-Host "Done: $Image"

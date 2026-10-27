@@ -1,13 +1,5 @@
 #!/usr/bin/env python3
-"""RETIRED (PostgreSQL): restore drill for the pre-cutover PostgreSQL estate.
-
-The consolidated authority is KoreNetProd (Azure SQL), whose restore posture is
-Azure SQL PITR/LTR and bacpac export — not pg_dump/pg_restore. This script is
-retained for provenance and cannot run: its guards reject every non-PG DSN and
-there is no PostgreSQL source left. A SQL Server restore drill is a separate
-tool (bacpac import into an isolated database + reconciliation).
-
-Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
+"""Restore drill for KoreNet critical PostgreSQL stores — DRY-RUN BY DEFAULT.
 
 Exercises a restore of a declared critical store into an ISOLATED target database,
 reconciles row counts against the source, and emits machine-readable evidence
@@ -396,23 +388,15 @@ def _objective_verdict(context: dict[str, Any], measured_seconds: float | None) 
 
 def _connect(endpoint_dsn: str):
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
+        import psycopg  # type: ignore
     except ImportError:
         try:
-            from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                                  try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                                  sql_errors as _sql_errors)  # noqa: E402
+            import psycopg2 as psycopg  # type: ignore
         except ImportError as exc:
             raise RuntimeError(
                 "neither psycopg nor psycopg2 is installed; the drill cannot connect"
             ) from exc
-    return _sql_connect(endpoint_dsn)
+    return psycopg.connect(endpoint_dsn)
 
 
 def _quote_ident(value: str) -> str:
