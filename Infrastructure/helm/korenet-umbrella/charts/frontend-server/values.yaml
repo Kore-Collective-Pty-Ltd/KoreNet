@@ -6,7 +6,7 @@ image:
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8080
+  targetPort: 80
   name: http
 ingress:
   enabled: true
@@ -476,6 +476,11 @@ env:
     value: http://omnifinal-mx.korenet.svc:80
   - name: OMNIBRIDGE_ENDPOINT
     value: http://omnibridge.korenet.svc:80
+  - name: Azure__Storage__ConnectionString
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: storage-connection-string
 omniversalIntegration:
   enabled: true
   aiMl:

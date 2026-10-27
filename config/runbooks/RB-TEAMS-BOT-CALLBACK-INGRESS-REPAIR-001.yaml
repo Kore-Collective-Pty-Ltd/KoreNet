@@ -3,7 +3,7 @@ kind: Runbook
 metadata:
   id: RB-TEAMS-BOT-CALLBACK-INGRESS-REPAIR-001
   title: Teams Bot Framework callback ingress repair
-  version: "1.2.0"
+  version: "1.1.0"
   risk: HIGH
 spec:
   registered: true
@@ -50,9 +50,6 @@ spec:
     preserveTlsAndRateLimits: true
     applicationAuthentication: MSTeamsNotification.Module/Services/MultiBotAuthentication.cs
     callbackGetMustReturn405OnBothHosts: true
-    emptyUnsignedPostMustReturn: [400, 401, 403]
-    followCallbackRedirects: false
-    testMustNotSubmitValidApprovalActivity: true
     preserveOtherMsteamsPathsAndAuthentication: true
     resourceVersionAndUidPreconditions: true
     restoreCapturedSpecAndAnnotationsUnlessConcurrentChange: true

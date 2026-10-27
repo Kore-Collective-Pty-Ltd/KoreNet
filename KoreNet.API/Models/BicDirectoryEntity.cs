@@ -42,16 +42,16 @@ public class BicDirectoryEntity
     [Required] [MaxLength(100)]
     public string PrimaryConnector { get; set; } = string.Empty;
 
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string Corridors { get; set; } = "[]";
 
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string Branches { get; set; } = "[]";
 
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string ConnectorTypes { get; set; } = "[]";
 
-    [Column(TypeName = "nvarchar(max)")]
+    [Column(TypeName = "jsonb")]
     public string AuthorizedRoles { get; set; } = "[]";
 
     // --- Profile ---
@@ -85,9 +85,9 @@ public class BicDirectoryEntity
 
     // === OVERLAY 1: COMPLIANCE ===
     [MaxLength(100)] public string ComplianceLevel { get; set; } = "FULL";
-    [Column(TypeName = "nvarchar(max)")] public string ComplianceFrameworks { get; set; } = "[\"FIC_ACT\",\"FATF\",\"AMLD6\",\"BSA_AML\"]";
-    [Column(TypeName = "nvarchar(max)")] public string SanctionsLists { get; set; } = "[\"OFAC\",\"EU_SANCTIONS\",\"UN_SANCTIONS\",\"UK_SANCTIONS\"]";
-    [Column(TypeName = "nvarchar(max)")] public string BlockedCountries { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string ComplianceFrameworks { get; set; } = "[\"FIC_ACT\",\"FATF\",\"AMLD6\",\"BSA_AML\"]";
+    [Column(TypeName = "jsonb")] public string SanctionsLists { get; set; } = "[\"OFAC\",\"EU_SANCTIONS\",\"UN_SANCTIONS\",\"UK_SANCTIONS\"]";
+    [Column(TypeName = "jsonb")] public string BlockedCountries { get; set; } = "[]";
 
     // === OVERLAY 2: RISK ===
     [MaxLength(30)] public string RiskClassification { get; set; } = "LOW";
@@ -95,15 +95,15 @@ public class BicDirectoryEntity
     public int SlaPostingMaxHours { get; set; } = 4;
 
     // === OVERLAY 3: LIQUIDITY ===
-    [Column(TypeName = "decimal(38,18)")] public decimal WeeklyLimit { get; set; }
-    [Column(TypeName = "decimal(38,18)")] public decimal DailyLimit { get; set; }
-    [Column(TypeName = "decimal(38,18)")] public decimal SingleTransactionLimit { get; set; }
+    [Column(TypeName = "numeric")] public decimal WeeklyLimit { get; set; }
+    [Column(TypeName = "numeric")] public decimal DailyLimit { get; set; }
+    [Column(TypeName = "numeric")] public decimal SingleTransactionLimit { get; set; }
     public int MultiSigThreshold { get; set; } = 1;
 
     // === OVERLAY 4: FX ===
     [MaxLength(100)] public string FxSettlementAccount { get; set; } = string.Empty;
     [MaxLength(10)] public string FxBaseCurrency { get; set; } = string.Empty;
-    [Column(TypeName = "nvarchar(max)")] public string FxSupportedCurrencies { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string FxSupportedCurrencies { get; set; } = "[]";
 
     // === OVERLAY 5: SETTLEMENT ===
     [MaxLength(30)] public string SettlementWindow { get; set; } = "T+0";
@@ -118,12 +118,12 @@ public class BicDirectoryEntity
     public bool CrossBorderCorridorActive { get; set; } = true;
     public bool DomesticCorridorActive { get; set; } = true;
     public bool FxCorridorActive { get; set; } = true;
-    [Column(TypeName = "nvarchar(max)")] public string ActiveCorridorIds { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string ActiveCorridorIds { get; set; } = "[]";
 
     // === OVERLAY 7: TREASURY ===
     [MaxLength(100)] public string TreasuryDebitSource { get; set; } = string.Empty;
     [MaxLength(100)] public string TreasuryFallbackSource { get; set; } = string.Empty;
-    [Column(TypeName = "decimal(38,18)")] public decimal OverdraftLimit { get; set; }
+    [Column(TypeName = "numeric")] public decimal OverdraftLimit { get; set; }
     [MaxLength(30)] public string VaultType { get; set; } = "SOVEREIGN";
 
     // === OVERLAY 8: CARD ===
@@ -137,13 +137,13 @@ public class BicDirectoryEntity
     public bool OpenBankingEnabled { get; set; } = true;
 
     // === OVERLAY 10: REGULATORY ===
-    [Column(TypeName = "nvarchar(max)")] public string Regulators { get; set; } = "[]";
-    [Column(TypeName = "nvarchar(max)")] public string RegulatoryRoutingMatrix { get; set; } = "{}";
-    [Column(TypeName = "nvarchar(max)")] public string IsoStandards { get; set; } = "[\"ISO20022\",\"ISO8583\",\"ISO9362\",\"ISO4217\",\"ISO3166\",\"ISO13616\"]";
+    [Column(TypeName = "jsonb")] public string Regulators { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string RegulatoryRoutingMatrix { get; set; } = "{}";
+    [Column(TypeName = "jsonb")] public string IsoStandards { get; set; } = "[\"ISO20022\",\"ISO8583\",\"ISO9362\",\"ISO4217\",\"ISO3166\",\"ISO13616\"]";
 
     // === OVERLAY 11: AML/KYC ===
     [MaxLength(50)] public string AmlComplianceFramework { get; set; } = "FATF";
-    [Column(TypeName = "nvarchar(max)")] public string AmlRequirements { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string AmlRequirements { get; set; } = "[]";
     public bool EnhancedDueDiligence { get; set; } = true;
     public bool TransactionMonitoringActive { get; set; } = true;
     public bool SuspiciousActivityReportingActive { get; set; } = true;
@@ -170,7 +170,7 @@ public class BicDirectoryEntity
     public bool GovernanceLayerActive { get; set; } = true;
 
     // === RAILS (27+ payment rails permanently syncing) ===
-    [Column(TypeName = "nvarchar(max)")] public string ActiveRails { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string ActiveRails { get; set; } = "[]";
     public bool PermanentRailSyncEnabled { get; set; } = true;
     public bool SupportsSWIFT { get; set; } = true;
     public bool SupportsRTGS { get; set; }
@@ -205,7 +205,7 @@ public class BicDirectoryEntity
     public bool SupportsVIBER { get; set; }
 
     // === TOGGLES ===
-    [Column(TypeName = "nvarchar(max)")] public string Toggles { get; set; } = "{}";
+    [Column(TypeName = "jsonb")] public string Toggles { get; set; } = "{}";
     public int TogglesConfigured { get; set; }
     public bool AutomationOverrideEnabled { get; set; } = true;
     public bool NarrativeSuppressionEnabled { get; set; }
@@ -223,7 +223,7 @@ public class BicDirectoryEntity
     public bool EventBusEnabled { get; set; } = true;
     public bool UllBroadcastEnabled { get; set; } = true;
     public bool Mt199NotificationsEnabled { get; set; } = true;
-    [Column(TypeName = "nvarchar(max)")] public string MessagingProtocols { get; set; } = "[\"ISO20022\",\"SWIFT_MT\",\"SWIFT_MX\",\"FIN\",\"MT199\"]";
+    [Column(TypeName = "jsonb")] public string MessagingProtocols { get; set; } = "[\"ISO20022\",\"SWIFT_MT\",\"SWIFT_MX\",\"FIN\",\"MT199\"]";
 
     // === INSTITUTIONAL REGISTRATIONS ===
     public bool AfraRegistered { get; set; } = true;
@@ -246,8 +246,8 @@ public class BicDirectoryEntity
     public bool BinanceRegistered { get; set; } = true;
     [MaxLength(100)] public string EuroclearParticipantId { get; set; } = string.Empty;
     [MaxLength(100)] public string ClearstreamParticipantId { get; set; } = string.Empty;
-    [Column(TypeName = "nvarchar(max)")] public string RegulatoryBodiesRegistered { get; set; } = "[]";
-    [Column(TypeName = "nvarchar(max)")] public string IsoRegistrations { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string RegulatoryBodiesRegistered { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string IsoRegistrations { get; set; } = "[]";
 
     // === SOVEREIGNTY ===
     public bool KoreNationSovereigntyRegistered { get; set; } = true;
@@ -268,7 +268,7 @@ public class BicDirectoryEntity
     public bool TelecommunicationsNetworkActive { get; set; } = true;
 
     // === CLUSTERS & SOVEREIGN CLOUDS ===
-    [Column(TypeName = "nvarchar(max)")] public string ActiveClusters { get; set; } = "[]";
+    [Column(TypeName = "jsonb")] public string ActiveClusters { get; set; } = "[]";
     public bool AllRegionalClustersActive { get; set; } = true;
     public bool SovereignCloudActive { get; set; } = true;
 

@@ -42,7 +42,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("lifecycle_state")]
         public string LifecycleState { get; set; } = "DRAFT";
 
-        [Column("jurisdictions", TypeName = "nvarchar(max)")]
+        [Column("jurisdictions", TypeName = "jsonb")]
         public string Jurisdictions { get; set; } = "[]";
 
         [Required]
@@ -60,28 +60,28 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("redemption_model")]
         public string RedemptionModel { get; set; } = string.Empty;
 
-        [Column("supply_policy", TypeName = "nvarchar(max)")]
+        [Column("supply_policy", TypeName = "jsonb")]
         public string SupplyPolicy { get; set; } = "{}";
 
-        [Column("transfer_rules", TypeName = "nvarchar(max)")]
+        [Column("transfer_rules", TypeName = "jsonb")]
         public string TransferRules { get; set; } = "{}";
 
-        [Column("risk_declaration", TypeName = "nvarchar(max)")]
+        [Column("risk_declaration", TypeName = "jsonb")]
         public string RiskDeclaration { get; set; } = "{}";
 
-        [Column("legal_documentation", TypeName = "nvarchar(max)")]
+        [Column("legal_documentation", TypeName = "jsonb")]
         public string LegalDocumentation { get; set; } = "{}";
 
-        [Column("reserve_proof", TypeName = "nvarchar(max)")]
+        [Column("reserve_proof", TypeName = "jsonb")]
         public string ReserveProof { get; set; } = "{}";
 
-        [Column("compliance_disclosures", TypeName = "nvarchar(max)")]
+        [Column("compliance_disclosures", TypeName = "jsonb")]
         public string ComplianceDisclosures { get; set; } = "{}";
 
-        [Column("requested_capabilities", TypeName = "nvarchar(max)")]
+        [Column("requested_capabilities", TypeName = "jsonb")]
         public string RequestedCapabilities { get; set; } = "[]";
 
-        [Column("target_platforms", TypeName = "nvarchar(max)")]
+        [Column("target_platforms", TypeName = "jsonb")]
         public string TargetPlatforms { get; set; } = "[]";
 
         [Column("total_supply", TypeName = "decimal(38,18)")]
@@ -124,7 +124,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("current_risk_tier")]
         public string CurrentRiskTier { get; set; } = string.Empty;
 
-        [Column("metadata", TypeName = "nvarchar(max)")]
+        [Column("metadata", TypeName = "jsonb")]
         public string Metadata { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -191,7 +191,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("application_state")]
         public string ApplicationState { get; set; } = "SUBMITTED";
 
-        [Column("jurisdictions", TypeName = "nvarchar(max)")]
+        [Column("jurisdictions", TypeName = "jsonb")]
         public string Jurisdictions { get; set; } = "[]";
 
         [MaxLength(64)]
@@ -206,43 +206,43 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("redemption_model")]
         public string RedemptionModel { get; set; } = string.Empty;
 
-        [Column("supply_policy", TypeName = "nvarchar(max)")]
+        [Column("supply_policy", TypeName = "jsonb")]
         public string SupplyPolicy { get; set; } = "{}";
 
-        [Column("transfer_rules", TypeName = "nvarchar(max)")]
+        [Column("transfer_rules", TypeName = "jsonb")]
         public string TransferRules { get; set; } = "{}";
 
-        [Column("risk_declaration", TypeName = "nvarchar(max)")]
+        [Column("risk_declaration", TypeName = "jsonb")]
         public string RiskDeclaration { get; set; } = "{}";
 
-        [Column("legal_documentation", TypeName = "nvarchar(max)")]
+        [Column("legal_documentation", TypeName = "jsonb")]
         public string LegalDocumentation { get; set; } = "{}";
 
-        [Column("reserve_proof", TypeName = "nvarchar(max)")]
+        [Column("reserve_proof", TypeName = "jsonb")]
         public string ReserveProof { get; set; } = "{}";
 
-        [Column("compliance_disclosures", TypeName = "nvarchar(max)")]
+        [Column("compliance_disclosures", TypeName = "jsonb")]
         public string ComplianceDisclosures { get; set; } = "{}";
 
-        [Column("requested_capabilities", TypeName = "nvarchar(max)")]
+        [Column("requested_capabilities", TypeName = "jsonb")]
         public string RequestedCapabilities { get; set; } = "[]";
 
-        [Column("target_platforms", TypeName = "nvarchar(max)")]
+        [Column("target_platforms", TypeName = "jsonb")]
         public string TargetPlatforms { get; set; } = "[]";
 
-        [Column("submission_data", TypeName = "nvarchar(max)")]
+        [Column("submission_data", TypeName = "jsonb")]
         public string SubmissionData { get; set; } = "{}";
 
-        [Column("validation_results", TypeName = "nvarchar(max)")]
+        [Column("validation_results", TypeName = "jsonb")]
         public string ValidationResults { get; set; } = "{}";
 
-        [Column("validation_result", TypeName = "nvarchar(max)")]
+        [Column("validation_result", TypeName = "jsonb")]
         public string ValidationResult { get; set; } = "{}";
 
-        [Column("review_notes", TypeName = "nvarchar(max)")]
+        [Column("review_notes", TypeName = "jsonb")]
         public string ReviewNotes { get; set; } = "[]";
 
-        [Column("rejection_reasons", TypeName = "nvarchar(max)")]
+        [Column("rejection_reasons", TypeName = "jsonb")]
         public string RejectionReasons { get; set; } = "[]";
 
         [MaxLength(256)]
@@ -292,34 +292,34 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("asset_id")]
         public string AssetId { get; set; } = string.Empty;
 
-        [Column("settlement_rails", TypeName = "nvarchar(max)")]
+        [Column("settlement_rails", TypeName = "jsonb")]
         public string SettlementRails { get; set; } = "[]";
 
-        [Column("ledger_requirements", TypeName = "nvarchar(max)")]
+        [Column("ledger_requirements", TypeName = "jsonb")]
         public string LedgerRequirements { get; set; } = "{}";
 
-        [Column("reporting_obligations", TypeName = "nvarchar(max)")]
+        [Column("reporting_obligations", TypeName = "jsonb")]
         public string ReportingObligations { get; set; } = "[]";
 
-        [Column("compliance_controls", TypeName = "nvarchar(max)")]
+        [Column("compliance_controls", TypeName = "jsonb")]
         public string ComplianceControls { get; set; } = "[]";
 
-        [Column("monitoring_controls", TypeName = "nvarchar(max)")]
+        [Column("monitoring_controls", TypeName = "jsonb")]
         public string MonitoringControls { get; set; } = "[]";
 
-        [Column("liquidity_features", TypeName = "nvarchar(max)")]
+        [Column("liquidity_features", TypeName = "jsonb")]
         public string LiquidityFeatures { get; set; } = "[]";
 
-        [Column("monetisation_permissions", TypeName = "nvarchar(max)")]
+        [Column("monetisation_permissions", TypeName = "jsonb")]
         public string MonetisationPermissions { get; set; } = "[]";
 
-        [Column("transfer_permissions", TypeName = "nvarchar(max)")]
+        [Column("transfer_permissions", TypeName = "jsonb")]
         public string TransferPermissions { get; set; } = "[]";
 
-        [Column("upgrade_roadmap", TypeName = "nvarchar(max)")]
+        [Column("upgrade_roadmap", TypeName = "jsonb")]
         public string UpgradeRoadmap { get; set; } = "{}";
 
-        [Column("risk_report", TypeName = "nvarchar(max)")]
+        [Column("risk_report", TypeName = "jsonb")]
         public string RiskReport { get; set; } = "{}";
 
         [Column("contract_signature")]
@@ -374,10 +374,10 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("liquidity_state")]
         public string LiquidityState { get; set; } = "PRE_LIQUID";
 
-        [Column("liquidity_sources", TypeName = "nvarchar(max)")]
+        [Column("liquidity_sources", TypeName = "jsonb")]
         public string LiquiditySources { get; set; } = "[]";
 
-        [Column("active_sources", TypeName = "nvarchar(max)")]
+        [Column("active_sources", TypeName = "jsonb")]
         public string ActiveSources { get; set; } = "[]";
 
         [Column("total_liquidity", TypeName = "decimal(38,18)")]
@@ -401,19 +401,19 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("maximum_liquidity_cap", TypeName = "decimal(38,18)")]
         public decimal MaximumLiquidityCap { get; set; }
 
-        [Column("throttle_policy", TypeName = "nvarchar(max)")]
+        [Column("throttle_policy", TypeName = "jsonb")]
         public string ThrottlePolicy { get; set; } = "{}";
 
-        [Column("throttle_config", TypeName = "nvarchar(max)")]
+        [Column("throttle_config", TypeName = "jsonb")]
         public string ThrottleConfig { get; set; } = "{}";
 
-        [Column("rebalance_policy", TypeName = "nvarchar(max)")]
+        [Column("rebalance_policy", TypeName = "jsonb")]
         public string RebalancePolicy { get; set; } = "{}";
 
-        [Column("rebalance_config", TypeName = "nvarchar(max)")]
+        [Column("rebalance_config", TypeName = "jsonb")]
         public string RebalanceConfig { get; set; } = "{}";
 
-        [Column("pool_allocations", TypeName = "nvarchar(max)")]
+        [Column("pool_allocations", TypeName = "jsonb")]
         public string PoolAllocations { get; set; } = "{}";
 
         [Column("is_throttled")]
@@ -477,17 +477,17 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("new_balance", TypeName = "decimal(38,18)")]
         public decimal NewBalance { get; set; }
 
-        [Column("operation_data", TypeName = "nvarchar(max)")]
+        [Column("operation_data", TypeName = "jsonb")]
         public string OperationData { get; set; } = "{}";
 
-        [Column("policy_check", TypeName = "nvarchar(max)")]
+        [Column("policy_check", TypeName = "jsonb")]
         public string PolicyCheck { get; set; } = "{}";
 
         [MaxLength(64)]
         [Column("initiated_by")]
         public string InitiatedBy { get; set; } = string.Empty;
 
-        [Column("approvals", TypeName = "nvarchar(max)")]
+        [Column("approvals", TypeName = "jsonb")]
         public string Approvals { get; set; } = "[]";
 
         [MaxLength(64)]
@@ -541,7 +541,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("dissolution_state")]
         public string DissolutionState { get; set; } = "INITIATED";
 
-        [Column("threshold_signatures", TypeName = "nvarchar(max)")]
+        [Column("threshold_signatures", TypeName = "jsonb")]
         public string ThresholdSignatures { get; set; } = "[]";
 
         [Column("ledger_entry_hash")]
@@ -556,10 +556,10 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("frozen_at_dissolution", TypeName = "decimal(38,18)")]
         public decimal FrozenAtDissolution { get; set; }
 
-        [Column("supply_reconciliation", TypeName = "nvarchar(max)")]
+        [Column("supply_reconciliation", TypeName = "jsonb")]
         public string SupplyReconciliation { get; set; } = "{}";
 
-        [Column("reconciliation_report", TypeName = "nvarchar(max)")]
+        [Column("reconciliation_report", TypeName = "jsonb")]
         public string ReconciliationReport { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -570,7 +570,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("replacement_asset_id")]
         public string ReplacementAssetId { get; set; } = string.Empty;
 
-        [Column("balance_migration", TypeName = "nvarchar(max)")]
+        [Column("balance_migration", TypeName = "jsonb")]
         public string BalanceMigration { get; set; } = "{}";
 
         [Column("lick_operations_required")]
@@ -579,7 +579,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("lick_operations_completed")]
         public int LickOperationsCompleted { get; set; }
 
-        [Column("lick_operation_log", TypeName = "nvarchar(max)")]
+        [Column("lick_operation_log", TypeName = "jsonb")]
         public string LickOperationLog { get; set; } = "[]";
 
         [Column("scheduled_at")]
@@ -588,14 +588,14 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("expiry_date")]
         public DateTime? ExpiryDate { get; set; }
 
-        [Column("execution_log", TypeName = "nvarchar(max)")]
+        [Column("execution_log", TypeName = "jsonb")]
         public string ExecutionLog { get; set; } = "[]";
 
         [MaxLength(64)]
         [Column("initiated_by")]
         public string InitiatedBy { get; set; } = string.Empty;
 
-        [Column("approvals", TypeName = "nvarchar(max)")]
+        [Column("approvals", TypeName = "jsonb")]
         public string Approvals { get; set; } = "[]";
 
         [Column("started_at")]
@@ -652,10 +652,10 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("endpoint")]
         public string Endpoint { get; set; } = string.Empty;
 
-        [Column("configuration", TypeName = "nvarchar(max)")]
+        [Column("configuration", TypeName = "jsonb")]
         public string Configuration { get; set; } = "{}";
 
-        [Column("config", TypeName = "nvarchar(max)")]
+        [Column("config", TypeName = "jsonb")]
         public string Config { get; set; } = "{}";
 
         [Column("health_check_url")]
@@ -722,7 +722,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("webhook_url")]
         public string WebhookUrl { get; set; } = string.Empty;
 
-        [Column("configuration", TypeName = "nvarchar(max)")]
+        [Column("configuration", TypeName = "jsonb")]
         public string Configuration { get; set; } = "{}";
 
         [Column("is_active")]
@@ -788,13 +788,13 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("issuer_health_score", TypeName = "decimal(5,2)")]
         public decimal IssuerHealthScore { get; set; }
 
-        [Column("scoring_inputs", TypeName = "nvarchar(max)")]
+        [Column("scoring_inputs", TypeName = "jsonb")]
         public string ScoringInputs { get; set; } = "{}";
 
-        [Column("factor_weights", TypeName = "nvarchar(max)")]
+        [Column("factor_weights", TypeName = "jsonb")]
         public string FactorWeights { get; set; } = "{}";
 
-        [Column("triggered_controls", TypeName = "nvarchar(max)")]
+        [Column("triggered_controls", TypeName = "jsonb")]
         public string TriggeredControls { get; set; } = "[]";
 
         [Column("triggered_action")]
@@ -863,10 +863,10 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("to_state")]
         public string ToState { get; set; } = string.Empty;
 
-        [Column("detail", TypeName = "nvarchar(max)")]
+        [Column("detail", TypeName = "jsonb")]
         public string Detail { get; set; } = "{}";
 
-        [Column("policy_evaluation", TypeName = "nvarchar(max)")]
+        [Column("policy_evaluation", TypeName = "jsonb")]
         public string PolicyEvaluation { get; set; } = "{}";
 
         [MaxLength(64)]
@@ -921,22 +921,22 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("amount", TypeName = "decimal(38,18)")]
         public decimal Amount { get; set; }
 
-        [Column("legal_authority", TypeName = "nvarchar(max)")]
+        [Column("legal_authority", TypeName = "jsonb")]
         public string LegalAuthority { get; set; } = "{}";
 
-        [Column("legal_authority_proof", TypeName = "nvarchar(max)")]
+        [Column("legal_authority_proof", TypeName = "jsonb")]
         public string LegalAuthorityProof { get; set; } = "{}";
 
-        [Column("custody_proof", TypeName = "nvarchar(max)")]
+        [Column("custody_proof", TypeName = "jsonb")]
         public string CustodyProof { get; set; } = "{}";
 
-        [Column("reserve_proof", TypeName = "nvarchar(max)")]
+        [Column("reserve_proof", TypeName = "jsonb")]
         public string ReserveProof { get; set; } = "{}";
 
-        [Column("issuance_rules", TypeName = "nvarchar(max)")]
+        [Column("issuance_rules", TypeName = "jsonb")]
         public string IssuanceRules { get; set; } = "{}";
 
-        [Column("redemption_rules", TypeName = "nvarchar(max)")]
+        [Column("redemption_rules", TypeName = "jsonb")]
         public string RedemptionRules { get; set; } = "{}";
 
         [Column("underlying_asset_ref")]
@@ -951,7 +951,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("tokenised_amount", TypeName = "decimal(38,18)")]
         public decimal TokenisedAmount { get; set; }
 
-        [Column("validation_results", TypeName = "nvarchar(max)")]
+        [Column("validation_results", TypeName = "jsonb")]
         public string ValidationResults { get; set; } = "{}";
 
         [MaxLength(256)]
@@ -962,7 +962,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("initiated_by")]
         public string InitiatedBy { get; set; } = string.Empty;
 
-        [Column("approvals", TypeName = "nvarchar(max)")]
+        [Column("approvals", TypeName = "jsonb")]
         public string Approvals { get; set; } = "[]";
 
         [Column("evidence_hash")]
@@ -1024,16 +1024,16 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("duration_days")]
         public int DurationDays { get; set; }
 
-        [Column("terms", TypeName = "nvarchar(max)")]
+        [Column("terms", TypeName = "jsonb")]
         public string Terms { get; set; } = "{}";
 
-        [Column("policy_approval", TypeName = "nvarchar(max)")]
+        [Column("policy_approval", TypeName = "jsonb")]
         public string PolicyApproval { get; set; } = "{}";
 
         [Column("risk_score_at_creation", TypeName = "decimal(5,2)")]
         public decimal RiskScoreAtCreation { get; set; }
 
-        [Column("monitoring_config", TypeName = "nvarchar(max)")]
+        [Column("monitoring_config", TypeName = "jsonb")]
         public string MonitoringConfig { get; set; } = "{}";
 
         [Column("is_revocable")]
@@ -1050,7 +1050,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("initiated_by")]
         public string InitiatedBy { get; set; } = string.Empty;
 
-        [Column("approvals", TypeName = "nvarchar(max)")]
+        [Column("approvals", TypeName = "jsonb")]
         public string Approvals { get; set; } = "[]";
 
         [Column("expires_at")]
@@ -1096,16 +1096,16 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("description")]
         public string Description { get; set; } = string.Empty;
 
-        [Column("event_data", TypeName = "nvarchar(max)")]
+        [Column("event_data", TypeName = "jsonb")]
         public string EventData { get; set; } = "{}";
 
-        [Column("metric_values", TypeName = "nvarchar(max)")]
+        [Column("metric_values", TypeName = "jsonb")]
         public string MetricValues { get; set; } = "{}";
 
-        [Column("threshold_breached", TypeName = "nvarchar(max)")]
+        [Column("threshold_breached", TypeName = "jsonb")]
         public string ThresholdBreached { get; set; } = "{}";
 
-        [Column("thresholds_breached", TypeName = "nvarchar(max)")]
+        [Column("thresholds_breached", TypeName = "jsonb")]
         public string ThresholdsBreached { get; set; } = "[]";
 
         [Column("auto_action_taken")]
@@ -1114,7 +1114,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("auto_action_executed")]
         public bool AutoActionExecuted { get; set; }
 
-        [Column("auto_actions_taken", TypeName = "nvarchar(max)")]
+        [Column("auto_actions_taken", TypeName = "jsonb")]
         public string AutoActionsTaken { get; set; } = "[]";
 
         [MaxLength(32)]
@@ -1186,7 +1186,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("token_requestor_name")]
         public string TokenRequestorName { get; set; } = string.Empty;
 
-        [Column("domain_restrictions", TypeName = "nvarchar(max)")]
+        [Column("domain_restrictions", TypeName = "jsonb")]
         public string DomainRestrictions { get; set; } = "[]";
 
         [MaxLength(64)]
@@ -1197,7 +1197,7 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("network_token_suffix")]
         public string NetworkTokenSuffix { get; set; } = string.Empty;
 
-        [Column("cryptogram_config", TypeName = "nvarchar(max)")]
+        [Column("cryptogram_config", TypeName = "jsonb")]
         public string CryptogramConfig { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -1270,19 +1270,19 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("failover_network")]
         public string FailoverNetwork { get; set; } = string.Empty;
 
-        [Column("geographic_restrictions", TypeName = "nvarchar(max)")]
+        [Column("geographic_restrictions", TypeName = "jsonb")]
         public string GeographicRestrictions { get; set; } = "[]";
 
-        [Column("delegation_config", TypeName = "nvarchar(max)")]
+        [Column("delegation_config", TypeName = "jsonb")]
         public string DelegationConfig { get; set; } = "{}";
 
-        [Column("metadata", TypeName = "nvarchar(max)")]
+        [Column("metadata", TypeName = "jsonb")]
         public string Metadata { get; set; } = "{}";
 
-        [Column("lifecycle_events", TypeName = "nvarchar(max)")]
+        [Column("lifecycle_events", TypeName = "jsonb")]
         public string LifecycleEvents { get; set; } = "[]";
 
-        [Column("compliance_gates", TypeName = "nvarchar(max)")]
+        [Column("compliance_gates", TypeName = "jsonb")]
         public string ComplianceGates { get; set; } = "{}";
 
         [Column("risk_score")]
@@ -1327,16 +1327,16 @@ namespace Fabric.Data.Entities.AssetLifecycle
         [Column("multi_sig_required")]
         public bool MultiSigRequired { get; set; }
 
-        [Column("multi_sig_config", TypeName = "nvarchar(max)")]
+        [Column("multi_sig_config", TypeName = "jsonb")]
         public string MultiSigConfig { get; set; } = "{}";
 
-        [Column("multi_sig_approvals", TypeName = "nvarchar(max)")]
+        [Column("multi_sig_approvals", TypeName = "jsonb")]
         public string MultiSigApprovals { get; set; } = "[]";
 
-        [Column("analytics", TypeName = "nvarchar(max)")]
+        [Column("analytics", TypeName = "jsonb")]
         public string Analytics { get; set; } = "{}";
 
-        [Column("migration_history", TypeName = "nvarchar(max)")]
+        [Column("migration_history", TypeName = "jsonb")]
         public string MigrationHistory { get; set; } = "[]";
     }
 }

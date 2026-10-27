@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Document xmlns="urn:iso:std:iso:20022:tech:xsd:pacs.008.001.08">
+  <FIToFICstmrCdtTrf>
+    <GrpHdr>
+      <MsgId>FDW-20260318-CF19</MsgId>
+      <CreDtTm>2026-03-18T13:39:00.000000+00:00</CreDtTm>
+      <NbOfTxs>1</NbOfTxs>
+      <SttlmInf>
+        <SttlmMtd>INDA</SttlmMtd>
+      </SttlmInf>
+    </GrpHdr>
+    <CdtTrfTxInf>
+      <PmtId>
+        <InstrId>FDW-20260318-CF19</InstrId>
+        <EndToEndId>FDW-20260318-CF19</EndToEndId>
+        <UETR>841013C2-1961-5272-B461-EC3058FF7AE9</UETR>
+      </PmtId>
+      <IntrBkSttlmAmt Ccy="USD">10000000.00</IntrBkSttlmAmt>
+      <IntrBkSttlmDt>2026-06-25</IntrBkSttlmDt>
+      <ChrgBr>DEBT</ChrgBr>
+      <InstgAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstgAgt>
+      <InstdAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <Nm>Bank of America N.A.</Nm>
+        </FinInstnId>
+      </InstdAgt>
+      <Dbtr>
+        <Nm>KORE COLLECTIVE PTY LTD</Nm>
+        <PstlAdr>
+          <StrtNm>Bank of America Corporate Center</StrtNm>
+          <TwnNm>Charlotte</TwnNm>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+        <Id>
+          <OrgId>
+            <Othr>
+              <Id>2020/118214/07</Id>
+              <SchmeNm>
+                <Cd>TXID</Cd>
+              </SchmeNm>
+            </Othr>
+          </OrgId>
+        </Id>
+      </Dbtr>
+      <DbtrAcct>
+        <Id>
+          <Othr>
+            <Id>4830012847591</Id>
+          </Othr>
+        </Id>
+      </DbtrAcct>
+      <DbtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <ClrSysMmbId>
+            <MmbId>026009593</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </DbtrAgt>
+      <CdtrAgt>
+        <FinInstnId>
+          <BICFI>BOFAUS3N</BICFI>
+          <ClrSysMmbId>
+            <MmbId>026009593</MmbId>
+          </ClrSysMmbId>
+        </FinInstnId>
+      </CdtrAgt>
+      <Cdtr>
+        <Nm>MEDIA LAW GROUP</Nm>
+        <PstlAdr>
+          <StrtNm>1875 Century Park East</StrtNm>
+          <TwnNm>Los Angeles</TwnNm>
+          <Ctry>US</Ctry>
+        </PstlAdr>
+      </Cdtr>
+      <CdtrAcct>
+        <Id>
+          <Othr>
+            <Id>138135116634</Id>
+          </Othr>
+        </Id>
+      </CdtrAcct>
+      <RmtInf>
+        <Ustrd>MEDIA LAW GROUP - KORE COLLECTIVE PAYMENT REF FDW-20260318-CF19</Ustrd>
+      </RmtInf>
+    </CdtTrfTxInf>
+  </FIToFICstmrCdtTrf>
+</Document>

@@ -39,7 +39,7 @@ namespace Fabric.Data.Entities.CorePlatform
         /// Full credential data as JSON (complete KYC profile or credential structure)
         /// </summary>
         [Required]
-        [Column("credential_json", TypeName = "nvarchar(max)")]
+        [Column("credential_json", TypeName = "jsonb")]
         public string CredentialJson { get; set; } = string.Empty;
 
         /// <summary>

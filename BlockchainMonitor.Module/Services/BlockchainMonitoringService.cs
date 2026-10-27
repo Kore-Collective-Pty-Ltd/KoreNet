@@ -11,6 +11,7 @@ using Common.Fabric.Compliance;
 using Common.Fabric.Messaging;
 using Common.Fabric.Models;
 using Grpc.Core;
+using Npgsql;
 
 namespace BlockchainMonitor.Module.Services
 {

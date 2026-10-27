@@ -573,7 +573,7 @@ def main() -> int:
                                 "-n",
                                 BACKEND_NAMESPACE,
                                 f"Entra__TenantId={TENANT_ID}",
-                                "Entra__Audience=40509499-c09d-481f-ba4b-8e514efcad0f",
+                                "Entra__Audience=api://korenet-production",
                                 "JwtValidation__SecretKey-",
                                 "JwtValidation__Issuer-",
                                 "JwtValidation__Audience-",

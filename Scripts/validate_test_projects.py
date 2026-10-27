@@ -138,21 +138,22 @@ UNREFERENCED_BASELINE: frozenset[str] = frozenset(
         "KoreEcoSystem/repos/VerificationPortal/tests/VerificationPortal.UnitTests/VerificationPortal.UnitTests.csproj",
         "KoreNet.API.BatchMigration.Tests/KoreNet.API.BatchMigration.Tests.csproj",
         "KoreNet.API.ComplianceDigest.Tests/KoreNet.API.ComplianceDigest.Tests.csproj",
+        "KoreNet.Data.Migrator.Tests/KoreNet.Data.Migrator.Tests.csproj",
         "KoreNet.Governance.Tests/KoreNet.Governance.Tests.csproj",
         "KoreNet.JPM.Totality/JPMHandlers.Tests/JPMHandlers.Tests.csproj",
         "KoreNet.Ledger.Core.Tests/KoreNet.Ledger.Core.Tests.csproj",
         "KoreNet.Platform.Tests/KoreNet.Platform.Tests.csproj",
         "KoreNet.Sovereign.Core.Tests/KoreNet.Sovereign.Core.Tests.csproj",
+        "KoreNet.Teams.Tests/KoreNet.Teams.Tests.csproj",
         "KoreSwiftNet.Module.Tests/KoreSwiftNet.Module.Tests.csproj",
         "KoreVault.Master.Tests/KoreVault.Master.Tests.csproj",
         "KoreVaultDAO.Module.Tests/KoreVaultDAO.Module.Tests.csproj",
+        "MSTeamsNotification.Module.Tests/MSTeamsNotification.Module.Tests.csproj",
         "MicrosoftFabric.Integration.Module.Tests/MicrosoftFabric.Integration.Module.Tests.csproj",
         "Quest.Module.Tests/Quest.Module.Tests.csproj",
+        "RTGSConnector.Module.Tests/RTGSConnector.Module.Tests.csproj",
         "RailSync.Module.Tests/RailSync.Module.Tests.csproj",
         "UniversalBridges.Module.Tests/UniversalBridges.Module.Tests.csproj",
-        # Moved here from KoreNet.Data.Migrator.Tests/ when the Postgres migration
-        # tooling was retired (#7910); the platform is SQL Server only.
-        "retired/pg-migration-tooling/KoreNet.Data.Migrator.Tests/KoreNet.Data.Migrator.Tests.csproj",
         "tests/CardManagementPortal.Module.Tests/CardManagementPortal.Module.Tests.csproj",
     }
 )

@@ -9,7 +9,7 @@ RUN npm run build
 
 FROM node:20-alpine AS runtime
 LABEL org.opencontainers.image.source="https://github.com/korenet/korenet"
-LABEL org.opencontainers.image.description="KoreNet MCP VectorMesh Server (read-only VectorMesh semantic search over Azure SQL)"
+LABEL org.opencontainers.image.description="KoreNet MCP VectorMesh Server (read-only pgvector semantic search)"
 RUN addgroup -S mcpgroup && adduser -S mcpuser -G mcpgroup
 WORKDIR /app
 COPY package*.json ./

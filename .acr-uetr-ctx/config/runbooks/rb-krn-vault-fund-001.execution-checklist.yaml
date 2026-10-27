@@ -1,0 +1,79 @@
+# RB-KRN-VAULT-FUND-001 — Execution Enablement + Run Checklist (human-gated)
+# ---------------------------------------------------------------------------
+# Reviewable governance ARTIFACT. Lists the ordered HUMAN steps to enable and
+# run the verification-only handler for RB-KRN-VAULT-FUND-001. This file EXECUTES
+# NOTHING and authorises NOTHING by itself. Every step is performed by a human
+# operator / reviewer; no agent self-issues any of these.
+#
+# IMPORTANT: the handler is VERIFICATION-ONLY. Even fully enabled and run, it
+# validates the funding plan and returns VERIFIED_PENDING_TREASURY_ADAPTER. It
+# CANNOT mint a KoreID, create a vault, or call any payment/settlement/ledger/
+# treasury API. It moves NO funds. Actual funding is a separate Tier-2 adapter/
+# operator action that does not exist yet.
+
+checklistId: RB-KRN-VAULT-FUND-001-EXECUTION-CHECKLIST-001
+version: "0.1.0"
+status: DRAFT
+mode: FAIL_CLOSED
+runbookId: RB-KRN-VAULT-FUND-001
+handler: Tools/runbook-executor/src/koreVaultFundRunbook.ts   # verification-only
+movesFunds: false
+
+# --- Preconditions that gate execution (ALL must be true) -------------------
+# Enabling the RUNBOOK_DISABLE_KRN_VAULT_FUND=false flag is necessary but NOT
+# sufficient. The runbook-executor enforces every gate below independently.
+executionGates:
+  - id: G1-ENABLED
+    requirement: "RUNBOOK_DISABLE_KRN_VAULT_FUND=false on deployment/mcp-runbook-executor."
+    current: "DISABLED (env absent -> parseBooleanEnv default TRUE)."
+    setBy: "reviewed manifest change (see accompanying enable-flag PR) + deploy."
+  - id: G2-CHANGE-FREEZE
+    requirement: "KORENET_CHANGE_FREEZE allow-list must permit RB-KRN-VAULT-FUND-001."
+    current: "KORENET_CHANGE_FREEZE=true; RB-KRN-VAULT-FUND-001 is NOT on the read/repair allow-list."
+    setBy: "governance owner (changeFreeze.ts allow-list) — separate reviewed change."
+    note: "While change-freeze blocks it, enabling G1 alone does nothing."
+  - id: G3-APPROVAL-ENVELOPE
+    requirement: "RS256-signed approval envelope from an enabled authority in the trusted registry, bound to runbookId + parametersSha256 + short expiry + nonce."
+    current: "NOT PRESENT."
+    setBy: "trusted approval authority (Key Vault-provisioned registry). Agents cannot mint this."
+  - id: G4-PNR-PREFLIGHT
+    requirement: "PNR preflight PASS: GO-LIVE state Armed AND kill-switch not armed."
+    current: "Read live via KoreOps.PNR.Module /api/v1/pnr/go-live/status."
+    setBy: "sovereign arming authority (KORS.GoLive) — out of scope of this runbook."
+  - id: G5-CONFIRMATION-PHRASE
+    requirement: 'Exact phrase (typed by a human operator): "CONFIRM RUNBOOK EXECUTION: RB-KRN-VAULT-FUND-001"'
+    current: "NOT SUPPLIED. Note: 'COMMIT ...' or an env-var name is NOT accepted."
+    setBy: "human operator at the runbook-executor."
+  - id: G6-EXECUTION-INTENT
+    requirement: "parameters.executionIntentObject = { runbookId: RB-KRN-VAULT-FUND-001, requestedAction: VERIFY_VAULT_FUNDING_PLAN, verificationOnly: true } + parameters.allocations[]."
+    current: "operator-supplied at call time."
+
+# --- Ordered run sequence (human operator) ----------------------------------
+runSequence:
+  - step: 1
+    action: "Merge + deploy the enable-flag PR (G1). Confirm the pod env shows RUNBOOK_DISABLE_KRN_VAULT_FUND=false."
+  - step: 2
+    action: "Obtain a governance decision to allow RB-KRN-VAULT-FUND-001 through KORENET_CHANGE_FREEZE (G2), or run in a window where change-freeze permits it."
+  - step: 3
+    action: "Confirm PNR preflight is Armed + kill-switch clear (G4) via /api/v1/pnr/go-live/status."
+  - step: 4
+    action: "A trusted authority issues a short-lived RS256 approval envelope bound to runbookId + parametersSha256 (G3)."
+  - step: 5
+    action: "Human operator calls runbooks_execute with the exact confirmation phrase (G5), the approval envelope (G3), and the executionIntentObject + allocations (G6)."
+  - step: 6
+    action: "Handler returns VERIFIED_PENDING_TREASURY_ADAPTER with per-allocation readiness. NO funds move. Review blockingReasons; feed into the (not-yet-built) treasury funding adapter."
+
+# --- What this NEVER does ---------------------------------------------------
+invariants:
+  - agent_never_self_supplies_confirmation_phrase_or_approval_envelope
+  - enabling_the_flag_does_not_grant_execution_by_itself
+  - handler_moves_no_funds_creates_no_vault_mints_no_koreid
+  - lloyds_subledger_blocked_until_syndicate_4472_checklist_all_confirmed
+  - actual_funding_requires_a_separate_tier2_adapter_that_does_not_exist_yet
+
+observability:
+  correlationIdRequired: true
+  errorRouting:
+    vault_auth: korenet-vault-errors
+    compliance: korenet-compliance-errors
+  visibility: [eventbus, dashboard, teams]

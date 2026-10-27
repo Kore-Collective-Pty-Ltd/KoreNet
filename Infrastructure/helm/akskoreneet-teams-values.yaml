@@ -12,10 +12,10 @@ botAgents:
     name: Anna
     slug: anna
     teamsBotSecret: false
-  - appId: 8d24ea6f-a117-424c-88e9-1cbf04b67cd3
-    name: BenjiiPrime
-    slug: benjii-prime
-    teamsBotSecret: true
+  - appId: 7178fbe6-a8a9-4637-b28b-89f55ee03307
+    name: Benjii
+    slug: benjii
+    teamsBotSecret: false
   - appId: 8c8a3bd1-bb93-45a6-a495-380783e62b49
     name: BobTheBuilder
     slug: bob-the-builder
@@ -48,7 +48,10 @@ botAgents:
     name: Frontliners
     slug: frontliners
     teamsBotSecret: false
-  # RETIRED: GeneralBenjii/general-benjii superseded by benjii-prime above.
+  - appId: 4e87a6ca-db47-4fbe-ad55-f8633d2c1823
+    name: GeneralBenjii
+    slug: general-benjii
+    teamsBotSecret: true
   - appId: d1a90a20-592f-4c7b-887c-48c8b7cc8ebc
     name: Hachiko
     slug: hachiko
@@ -159,7 +162,7 @@ grpcIngress:
 image:
   pullPolicy: Always
   repository: korenetsacr.azurecr.io/korenet-api
-  tag: "77.7.7-bridge3@sha256:f9fcb912d889cfb818ba99b19b1736b0d556c39ca91e55d1ed82b660b47055a1"
+  tag: "77.7.7@sha256:6340e88e3e80f101ef39431a503946a1da26f2b454157cd9c72b2a80858d86cb"
 ingress:
   enabled: true
 replicaCount: 2

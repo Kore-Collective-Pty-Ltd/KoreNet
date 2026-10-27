@@ -6,7 +6,7 @@ replicaCount: 1
 service:
   type: ClusterIP
   port: 80
-  targetPort: 8080
+  targetPort: 80
   name: http
   grpcPort: 50051
   signalrPort: 8081

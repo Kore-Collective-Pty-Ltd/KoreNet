@@ -113,44 +113,6 @@ accounts:
     koreId: "KORE-CITI-CORR-USD-001"
     syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger"]
 
-  - accountId: "CITIUS33-CORPTREAS-NOSTRO"
-    accountName: "KoreNet Corporate Treasury Sovereign Nostro at Citibank"
-    accountType: "NOSTRO"
-    accountClass: "OPERATING"
-    currency: "USD"
-    glCode: "GL-CITI-CR-NOSTRO-001"
-    status: "ACTIVE"
-    hostAccountNumber: "10958274"
-    corridorVaultId: CITIUS33_CORRIDOR
-    edgeNodeId: edge-citibank-ny-eastus
-    koreId: "KORE-CITI-CORPTREAS-NOSTRO-USD-001"
-    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger", "USComplianceLedger"]
-    accountOwner: "KoreNet Sovereign Treasury"
-    heldAtBic: "CITIUS33"
-    nostroRef: "NOSTRO-CORPTREAS-AT-CITI-USD-001"
-    vaultId: "OMEGA777-NOSTRO-CITIUS33-USD"
-    pairingRef: "config/vaults/omega777-citibank-treasury-nostro-pairing.yaml"
-    consolidatesTo: "KORENET-MASTER-USD"
-    evidenceState: "UNVERIFIED_AT_BANK"
-
-  - accountId: "GS-NOSTRO-AT-CITI-USD-001"
-    accountName: "Goldman Sachs nostro held at Citibank (GS USD clearing nostro)"
-    accountType: "NOSTRO"
-    accountClass: "CORRESPONDENT"
-    currency: "USD"
-    glCode: "GL-CITI-CR-GS-NOSTRO-001"
-    status: "ACTIVE"
-    corridorVaultId: CITIUS33_CORRIDOR
-    edgeNodeId: edge-citibank-ny-eastus
-    koreId: "KORE-CITI-GS-NOSTRO-USD-001"
-    syncTargets: ["ULL", "UBL", "CoreLedger", "KoreLedger", "TreasuryLedger"]
-    accountOwner: "Goldman Sachs Bank USA"
-    heldAtBic: "CITIUS33"
-    nostroRef: "NOSTRO-GS-AT-CITI-USD-001"
-    vaultId: "OMEGA777-NOSTRO-CITIUS33-GS-USD"
-    pairingRef: "config/vaults/omega777-goldman-sachs-nostro-pairing.yaml"
-    evidenceState: "UNVERIFIED_AT_BANK"
-
 ledgerSyncTargets:
   - "ULL"
   - "UBL"

@@ -92,6 +92,3 @@ signatories:
   - CFO
   - Operator
   - The Scribe
-
-# Bound orchestrator (spec phase map executor)
-scriptPath: Scripts/execute_consolidated_payroll_realise_v1.py

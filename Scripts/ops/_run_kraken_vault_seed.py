@@ -29,11 +29,11 @@ def _load_conn_from_fabric_data(namespace: str = "default") -> None:
         if "=" in segment:
             k, v = segment.split("=", 1)
             parts[k.strip().lower()] = v.strip()
-    os.environ["KORENET_SQL_HOST"] = parts.get("host") or parts.get("server", "")
-    os.environ["KORENET_SQL_USER"] = parts.get("username") or parts.get("user id", "")
-    os.environ["KORENET_SQL_PASSWORD"] = parts.get("password", "")
-    os.environ["KORENET_SQL_DATABASE"] = parts.get("database") or parts.get("initial catalog", "korenet_fabric")
-    os.environ["KORENET_SQL_PORT"] = parts.get("port", "5432")
+    os.environ["KORENET_PG_HOST"] = parts.get("host") or parts.get("server", "")
+    os.environ["KORENET_PG_USER"] = parts.get("username") or parts.get("user id", "")
+    os.environ["KORENET_PG_PASS"] = parts.get("password", "")
+    os.environ["KORENET_PG_DB"] = parts.get("database") or parts.get("initial catalog", "korenet_fabric")
+    os.environ["KORENET_PG_PORT"] = parts.get("port", "5432")
 
 
 if __name__ == "__main__":

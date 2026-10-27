@@ -21,69 +21,81 @@ spec:
             - -c
             - |
               cat << 'PYSRC' > /tmp/migrate.py
-              import json, os, sys
-              import pyodbc
+              import asyncio, asyncpg, json, os, sys
 
               COLS = [
-                  ("settlement_status",   "NVARCHAR(64) NOT NULL CONSTRAINT DF_tl_settlement_status DEFAULT 'PENDING'"),
-                  ("ledger_truth",        "NVARCHAR(64) NOT NULL CONSTRAINT DF_tl_ledger_truth DEFAULT 'UNVERIFIED'"),
-                  ("finality_at",         "DATETIME2 NULL"),
-                  ("reconciled_at",       "DATETIME2 NULL"),
-                  ("reconciliation_ref",  "NVARCHAR(256) NULL"),
-                  ("ledger_hash",         "NVARCHAR(256) NULL"),
-                  ("settlement_cycle",    "NVARCHAR(64) NULL"),
+                  ("settlement_status",   "TEXT NOT NULL DEFAULT 'PENDING'"),
+                  ("ledger_truth",        "TEXT NOT NULL DEFAULT 'UNVERIFIED'"),
+                  ("finality_at",         "TIMESTAMPTZ"),
+                  ("reconciled_at",       "TIMESTAMPTZ"),
+                  ("reconciliation_ref",  "TEXT"),
+                  ("ledger_hash",         "TEXT"),
+                  ("settlement_cycle",    "TEXT"),
               ]
 
-              def main():
-                  conn = pyodbc.connect(os.environ["DB_CONNECTION_STRING"], timeout=15)
+              async def main():
+                  dsn = os.environ["DB_CONNECTION_STRING"]
+                  # asyncpg needs postgresql:// scheme
+                  if dsn.startswith("Host="):
+                      parts = {}
+                      for p in dsn.split(";"):
+                          if "=" in p:
+                              k, v = p.split("=", 1)
+                              parts[k.strip()] = v.strip()
+                      dsn = (f"postgresql://{parts.get('Username','bryanadmin')}:"
+                             f"{parts.get('Password','')}@"
+                             f"{parts.get('Host','localhost')}:"
+                             f"{parts.get('Port','5432')}/"
+                             f"{parts.get('Database','korenet_fabric')}"
+                             f"?ssl=require")
+                  conn = await asyncio.wait_for(asyncpg.connect(dsn, ssl="require"), timeout=15)
                   applied = []
                   skipped = []
                   try:
-                      cur = conn.cursor()
-                      # Check table exists
-                      cur.execute("SELECT OBJECT_ID('dbo.transaction_legs')")
-                      if cur.fetchone()[0] is None:
-                          print(json.dumps({"status": "SKIP", "reason": "transaction_legs table not found"}))
-                          return
-                      for col, defn in COLS:
-                          cur.execute(
-                              "SELECT COL_LENGTH('dbo.transaction_legs', ?)", col)
-                          if cur.fetchone()[0] is None:
-                              cur.execute(f"ALTER TABLE dbo.transaction_legs ADD {col} {defn}")
-                              applied.append(col)
-                          else:
-                              skipped.append(col)
-                      # Backfill settlement_status from current_state
-                      cur.execute("""
-                          UPDATE dbo.transaction_legs
-                          SET settlement_status = CASE
-                              WHEN current_state IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
-                              WHEN current_state IN ('FAILED','REJECTED','CANCELLED')   THEN 'REJECTED'
-                              WHEN current_state IN ('PROCESSING','CLEARING')           THEN 'IN_PROGRESS'
-                              ELSE 'PENDING'
-                          END
-                          WHERE settlement_status = 'PENDING' OR settlement_status IS NULL
-                      """)
-                      applied.append("BACKFILL_settlement_status")
-                      # Backfill ledger_truth
-                      cur.execute("""
-                          UPDATE dbo.transaction_legs
-                          SET ledger_truth = CASE
-                              WHEN settlement_status = 'SETTLED' THEN 'PENDING_HASH'
-                              ELSE 'UNVERIFIED'
-                          END
-                          WHERE ledger_truth = 'UNVERIFIED' OR ledger_truth IS NULL
-                      """)
-                      applied.append("BACKFILL_ledger_truth")
-                      conn.commit()
-                  except Exception:
-                      conn.rollback()
-                      raise
+                      async with conn.transaction():
+                          # Check table exists
+                          exists = await conn.fetchval(
+                              "SELECT EXISTS(SELECT 1 FROM information_schema.tables WHERE table_name='transaction_legs')"
+                          )
+                          if not exists:
+                              print(json.dumps({"status": "SKIP", "reason": "transaction_legs table not found"}))
+                              return
+                          for col, defn in COLS:
+                              col_exists = await conn.fetchval(
+                                  "SELECT EXISTS(SELECT 1 FROM information_schema.columns "
+                                  "WHERE table_name='transaction_legs' AND column_name=$1)", col)
+                              if not col_exists:
+                                  await conn.execute(f"ALTER TABLE transaction_legs ADD COLUMN {col} {defn}")
+                                  applied.append(col)
+                              else:
+                                  skipped.append(col)
+                          # Backfill settlement_status from current_state
+                          await conn.execute("""
+                              UPDATE transaction_legs
+                              SET settlement_status = CASE
+                                  WHEN current_state IN ('SETTLED','FINALIZED','COMPLETED') THEN 'SETTLED'
+                                  WHEN current_state IN ('FAILED','REJECTED','CANCELLED')   THEN 'REJECTED'
+                                  WHEN current_state IN ('PROCESSING','CLEARING')           THEN 'IN_PROGRESS'
+                                  ELSE 'PENDING'
+                              END
+                              WHERE settlement_status = 'PENDING' OR settlement_status IS NULL
+                          """)
+                          applied.append("BACKFILL_settlement_status")
+                          # Backfill ledger_truth
+                          await conn.execute("""
+                              UPDATE transaction_legs
+                              SET ledger_truth = CASE
+                                  WHEN settlement_status = 'SETTLED' THEN 'PENDING_HASH'
+                                  ELSE 'UNVERIFIED'
+                              END
+                              WHERE ledger_truth = 'UNVERIFIED' OR ledger_truth IS NULL
+                          """)
+                          applied.append("BACKFILL_ledger_truth")
                   finally:
-                      conn.close()
+                      await conn.close()
                   print(json.dumps({"status": "OK", "applied": applied, "skipped": skipped}))
 
-              main()
+              asyncio.run(main())
               PYSRC
               python3 /tmp/migrate.py && echo "Migration complete" || echo "Migration failed"
           env:
@@ -91,7 +103,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
                   optional: false
           resources:
             requests:

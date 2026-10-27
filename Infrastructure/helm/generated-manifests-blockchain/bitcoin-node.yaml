@@ -383,3 +383,4 @@ spec:
           persistentVolumeClaim:
 
             claimName: bitcoin-node-data
+

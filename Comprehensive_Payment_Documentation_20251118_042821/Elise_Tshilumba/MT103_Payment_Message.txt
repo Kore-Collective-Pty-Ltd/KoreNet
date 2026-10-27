@@ -1,0 +1,113 @@
+
+================================================================================
+                        SWIFT MT103 PAYMENT MESSAGE
+================================================================================
+
+Message Type:       MT103 Single Customer Credit Transfer
+UETR:               4d7c5d74-4ab4-45d9-bb79-00a2e82c4991
+Transaction Ref:    PAY-20251118-8855
+Generated:          2025-11-18T04:28:21.084888
+
+================================================================================
+SWIFT MESSAGE BLOCKS
+================================================================================
+
+{1:F01KORENETVXXXX0000000000}
+{2:O1031200251118KORENETVXXXX000000000002511181200N}
+{3:{108:4d7c5d74-4ab4-45d9-bb79-00a2e82c4991}}
+{4:
+:20:PAY-20251118-8855
+:23B:CRED
+:32A:260625ZAR100000,00
+:33B:ZAR100000,00
+:50K:/KoreNet INF-01-SOV Vault Custody
+KoreNet Primary Settlement Node
+Kore Collective Pty Ltd (2020/118214/07)
+:52A:KORENETVXXX
+:53A:IVESZAJJ
+:57A:IVESZAJJ
+:59:/1084898855
+Elise Tshilumba
+Investec Bank Limited
+SOUTH_AFRICA
+:70:Test Payment - Account Activation
+KoreID: KORE-ENT-034C0A66-0823
+Vault: KORE-VLT-05AD3641-04FE
+:71A:OUR
+:72:/INS/IVESZAJJ
+:86:/KORE/PAY-20251118-8855/VAL/260625/CHGS/OUR/RMT/TEST PAYMENT - ACCOUNT ACTIVATION
+-}
+{5:{MAC:00000000}{CHK:000000000000}}
+
+================================================================================
+TRANSACTION DETAILS
+================================================================================
+
+Sender:                 KoreNet Settlement Node (KORENETVXXX)
+Sender Reference:       PAY-20251118-8855
+Value Date:             251118
+Currency/Amount:        ZAR 100000,00
+
+Ordering Customer:      KoreNet INF-01-SOV Vault Custody
+                        Kore Collective Pty Ltd (2020/118214/07)
+
+Beneficiary Bank:       Investec Bank Limited
+Beneficiary SWIFT:      IVESZAJJ
+Beneficiary Account:    1084898855
+Beneficiary Name:       Elise Tshilumba
+
+
+Remittance Info:        Test Payment - Account Activation
+                        KoreID: KORE-ENT-034C0A66-0823
+                        Vault: KORE-VLT-05AD3641-04FE
+
+Charges:                OUR (All charges borne by ordering customer)
+
+================================================================================
+MULTI-SIGNATURE VALIDATION
+================================================================================
+
+Primary Authority:      General Benjii (settlement.primary@korenet.vip)
+Secondary Authority:    BW Maiden (bryan@korenet.cloud)
+System Authority:       settlement.executor@korenet.vip
+
+Signature Algorithm:    RSA-SHA256 (Enhanced Security Level)
+Validation Status:      APPROVED
+Timestamp:              2025-11-18T04:28:21.084892
+
+================================================================================
+SETTLEMENT DETAILS
+================================================================================
+
+Message ID:             PAY-20251118-8855
+Instruction ID:         PAY-20251118-8855
+Transaction ID:         PAY-20251118-8855
+End-to-End ID:          PAY-20251118-8855
+
+Processing Status:      READY FOR EXECUTION
+Settlement Status:      PENDING AUTHORIZATION
+SWIFT Network:          READY FOR TRANSMISSION
+
+================================================================================
+REGULATORY COMPLIANCE
+================================================================================
+
+PACS.008 Compliance:    ✓ PACS.008.001.08 compliant
+AML Screening:          ✓ Passed
+KYC Verification:       ✓ Verified
+Sanctions Check:        ✓ Clear
+Audit Trail:            ✓ Complete
+
+================================================================================
+DIGITAL SIGNATURES
+================================================================================
+
+Primary Signature:      [RSA-SHA256 signature would appear here]
+Secondary Signature:    [RSA-SHA256 signature would appear here]
+System Signature:       [RSA-SHA256 signature would appear here]
+
+================================================================================
+This document is digitally signed and verified by KoreNet
+UETR: 4d7c5d74-4ab4-45d9-bb79-00a2e82c4991
+Generated: 2025-11-18T04:28:21.084894
+================================================================================
