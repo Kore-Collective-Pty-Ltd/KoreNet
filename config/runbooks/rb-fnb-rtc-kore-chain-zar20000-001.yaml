@@ -1,0 +1,69 @@
+# Runbook — Kore Collective FNB 63193789155 -> Kore Chain (Pty) Ltd FNB
+# 63193784006, ZAR 20,000.00 via FNB Real-Time Clearing (RTC).
+# Owner instruction 2026-10-27: "PLEASE DO r20000 FROM FNBROUTING TO KORE
+# CHAIN" then "USE RTC FOR THE 20K". Derived from
+# RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001 with amount set to ZAR 20,000.00,
+# source bound to the Kore Collective FNB account, and dispatch changed to
+# the KoreNet API FNB RTC endpoint (/api/v1/fnb/payments/rtc, LICK-signed) —
+# the admitted TrustedTopology rail (FnbApi:TrustedTopology=true, RtcLive).
+# Beneficiary BEN-FNB-63193784006 unchanged: formalised 2026-10-06 on
+# FNB-issued account confirmation letter, electronic stamp ref VODS2ZBR731Q.
+
+runbookId: RB-FNB-RTC-KORE-CHAIN-ZAR20000-001
+version: "1.0.0"
+status: ACTIVE
+title: Kore Collective FNB to Kore Chain Pty Ltd ZAR 20,000.00 via FNB RTC T+0
+risk: CRITICAL
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-FNB-RTC-KORE-CHAIN-ZAR20000-001"
+
+contract:
+  movesMoney: true
+  submitsBankInstructions: true
+  mutatesBalances: true
+  idempotent: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  dualApprovalRequired: true
+  failClosed: true
+
+scope:
+  # Source: the Kore Collective Pty Ltd FNB account 63193789155 — internal
+  # FNB-to-FNB book transfer to Kore Chain (Pty) Ltd via the RTC instant
+  # rail. Owner directive 2026-10-27: "USE RTC FOR THE 20K".
+  sourceVaultId: KORE-COLLECTIVE-FNB-63193789155
+  sourceAccount: "63193789155"
+  sourceBankBic: FIRNZAJJ
+  beneficiaryId: BEN-FNB-63193784006
+  beneficiaryName: Kore Chain (Pty) Ltd
+  beneficiaryKoreId: KORE-CHAIN-PTY-LTD
+  beneficiaryBic: FIRNZAJJ
+  beneficiaryBank: First National Bank
+  beneficiaryAccountSuffix: "4006"
+  amount: "20000.00"
+  currency: ZAR
+  rail: RTC
+  reference: KORE-CHAIN-FUNDING-RTC-20000
+
+parties:
+  destination:
+    beneficiaryId: BEN-FNB-63193784006
+    accountName: "Kore Chain (Pty) Ltd"
+    accountNumber: "63193784006"
+    accountType: "PLATINUM BUSINESS ACCOUNT"
+    bank: First National Bank
+    bic: FIRNZAJJ
+    onboarded: 2026-10-06
+    evidenceRef: VODS2ZBR731Q
+
+execution:
+  handler: Scripts/rb_fnb_rtc_kore_chain_zar20000_001.py
+  dispatchEndpoint: /api/v1/fnb/payments/rtc
+  signatureScheme: LICK-HMAC-SHA256
+  channel: FNB_RTC
+  evidenceContract: rtc-ack-required-before-credit
+  notes: >-
+    The handler records the canonical payment (railsync.canonical_payment,
+    idempotent on UETR) then POSTs the RTC instruction to the KoreNet API
+    FNB endpoint and seals the bank response verbatim. Credit is only
+    recognised on beneficiary-bank evidence.
