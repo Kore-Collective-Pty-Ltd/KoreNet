@@ -18,16 +18,16 @@ data:
     maxconnections=125
     maxuploadtarget=0
 
-    # Memory Pool Settings
-    maxmempool=1024
+    # Memory Pool Settings -- reduced during IBD (was 4096, caused OOMKill with 32Gi limit)
+    maxmempool=512
     mempoolexpiry=336
 
-    # Database Cache -- 16GB on dedicated 64Gi node (btccore8, 56Gi pod limit)
-    dbcache=16384
+    # Database Cache -- reduced to 8GB (was 16384/16GB, caused OOMKill during IBD)
+    dbcache=8192
     maxorphantx=1000
 
-    # Signature cache
-    maxsigcachesize=256
+    # Signature cache -- reduced to 50MB during IBD (cold cache, no benefit, was 500MB)
+    maxsigcachesize=50
 
     # Block Validation -- match CPU limit
     par=16
@@ -107,21 +107,12 @@ spec:
         app: bitcoin-supersonic
         version: supersonic
     spec:
-      nodeSelector:
-        dedicated: bitcoin-core
-      tolerations:
-      - key: dedicated
-        operator: Equal
-        value: bitcoin-core
-        effect: NoSchedule
       imagePullSecrets:
         - name: korenetsacr-secret
       containers:
       - name: bitcoin-supersonic
         image: korenetsacr.azurecr.io/korebtc-node:77.7.7@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4
         imagePullPolicy: IfNotPresent
-        # korebtc-node image has no ENTRYPOINT — command must be supplied here
-        command: ["bitcoind", "-conf=/config/bitcoin.conf", "-datadir=/data"]
         ports:
         - containerPort: 8332
           name: rpc
@@ -143,10 +134,10 @@ spec:
         resources:
           requests:
             cpu: "4"
-            memory: "32Gi"
+            memory: "16Gi"
           limits:
             cpu: "16"
-            memory: "56Gi"
+            memory: "32Gi"
         env:
         - name: KOREBTC_RPC_USER
           valueFrom:

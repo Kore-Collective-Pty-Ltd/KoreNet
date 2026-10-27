@@ -21,7 +21,6 @@ const authoritySchema = z.object({
   sourceChannels: z.array(z.string().min(1)).nonempty(),
   algorithms: z.array(z.literal('RS256')).nonempty(),
   publicKeyPem: z.string().min(1),
-  automated: z.boolean().optional(),
 }).strict();
 
 export const registryShapeRecoveryRequestSchema = z.object({

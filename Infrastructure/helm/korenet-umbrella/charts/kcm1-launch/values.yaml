@@ -3,9 +3,7 @@ replicaCount: 2
 image:
   repository: korenetsacr.azurecr.io/kcm1-launch
   pullPolicy: IfNotPresent
-  tag: "sql-latest"
-  # Digest-pinned per config/fleet/image-digests-77.7.7.json and the
-  # omegafinal observed inventory (korenet/korenet-akskoreneet-kcm1-launch).
+  tag: "77.7.7"
   digest: "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292"
 
 imagePullSecrets:

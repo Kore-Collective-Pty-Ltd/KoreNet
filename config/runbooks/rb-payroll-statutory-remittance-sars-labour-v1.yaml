@@ -45,37 +45,7 @@ steps:
   - id: SEAL_EVIDENCE
     required: true
 
-parameters:
-  rosterPath:
-    required: false
-    description: Authoritative payroll roster artifact (repo-relative). Each ACTIVE
-      ZAR employee amount flows through za_statutory_tax_overrides — the June
-      fleet-250 live basis. Absence falls back to last-run artifacts / operator amounts.
-  uifReference:
-    requiredForLive: true
-    description: Department of Employment and Labour uFiling employer reference.
-  fromVaultId:
-    requiredForLive: true
-    description: Treasury funding vault for both statutory legs.
-  sarsRecipientCode:
-    requiredForLive: true
-    description: fabric.TreasuryRecipients code for the SARS beneficiary.
-  labourRecipientCode:
-    requiredForLive: true
-    description: fabric.TreasuryRecipients code for the Labour beneficiary.
-  sarsApprovalRequestId:
-    requiredForLive: true
-    description: Maker-bound approved approval request for the SARS leg
-      (exact amount/currency/vault/recipient match).
-  labourApprovalRequestId:
-    requiredForLive: true
-    description: Maker-bound approved approval request for the Labour leg.
-
 operatorNotes:
   - Arm PNR first with CONFIRM RUNBOOK EXECUTION: RB-PNR-GOLIVE-ARM-20260612
   - Generate per-employee packs before remittance dispatch
   - Do not dispatch without live EMP201 PRN from SARS eFiling
-  - Live dispatch posts CreateTransferRequest to /api/v1/bank/transfer per leg;
-    recipients and approvals must exist before execution (fail closed)
-
-scriptPath: Scripts/execute_payroll_statutory_remittance_v1.py

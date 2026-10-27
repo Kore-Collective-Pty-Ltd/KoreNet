@@ -13,7 +13,7 @@ the Top-50 enhancement blueprint (see
 | `core/ports` | hexagonal interfaces | dependency inversion; app depends only on ports |
 | `application/services` | `QueryFleetService`, `RouteToAgentService` | queryFleet→getAgentStatus→routeToAgent ordering; failover; error events |
 | `security` | `LickSigner` | HMAC-SHA256 seal + freshness + tamper rejection |
-| `infrastructure` | `ErrorPublisher`, `PostgresMcpReadClient`, `FabricProxyWriteClient` | reads-only-via-sql-mcp; writes-only-via-fabric-proxy-mcp (LICK-sealed); mapped error topics |
+| `infrastructure` | `ErrorPublisher`, `PostgresMcpReadClient`, `FabricProxyWriteClient` | reads-only-via-postgres-mcp; writes-only-via-fabric-proxy-mcp (LICK-sealed); mapped error topics |
 
 ## Non-negotiables baked in
 

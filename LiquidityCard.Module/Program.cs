@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Logging;
 using Fabric.Data.Data;
 using LiquidityCard.Module.Services;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,12 +30,11 @@ builder.Services.AddSwaggerGen(c =>
 
 // Database Context - FabricDbContext for liquidity card persistence - Always use Azure PostgreSQL
 var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb")
     ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb.");
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+    options.UseNpgsql(connectionString));
 
 // Liquidity Card Service
 builder.Services.AddScoped<ILiquidityCardService, LiquidityCardService>();

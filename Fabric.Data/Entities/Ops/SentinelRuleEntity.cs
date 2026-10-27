@@ -15,152 +15,152 @@ namespace Fabric.Data.Entities.Ops
     public class SentinelRuleEntity
     {
         [Key]
-        [Column("Id")]
+        [Column("id")]
         public Guid Id { get; set; }
 
         [Required]
-        [Column("RuleCode")]
-        [MaxLength(100)]
+        [Column("rule_code")]
+        [MaxLength(50)]
         public string RuleCode { get; set; } = string.Empty;
 
         [Required]
-        [Column("RuleName")]
-        [MaxLength(200)]
+        [Column("rule_name")]
+        [MaxLength(255)]
         public string RuleName { get; set; } = string.Empty;
 
-        [Column("Description")]
+        [Column("rule_description")]
         [MaxLength(2000)]
         public string? RuleDescription { get; set; }
 
         [Required]
-        [Column("RuleCategory")]
+        [Column("rule_category")]
         [MaxLength(50)]
         public string RuleCategory { get; set; } = string.Empty;
 
         [Required]
-        [Column("RuleType")]
+        [Column("rule_type")]
         [MaxLength(50)]
         public string RuleType { get; set; } = string.Empty;
 
         [Required]
-        [Column("TriggerEventTypesJson")]
+        [Column("trigger_event_types_json")]
         public string TriggerEventTypesJson { get; set; } = "[]";
 
         [Required]
-        [Column("ConditionExpression")]
+        [Column("condition_expression")]
         public string ConditionExpression { get; set; } = string.Empty;
 
-        [Column("ConditionParametersJson")]
+        [Column("condition_parameters_json")]
         public string? ConditionParametersJson { get; set; }
 
         [Required]
-        [Column("ActionType")]
+        [Column("action_type")]
         [MaxLength(50)]
         public string ActionType { get; set; } = string.Empty;
 
-        [Column("ActionParametersJson")]
+        [Column("action_parameters_json")]
         public string? ActionParametersJson { get; set; }
 
-        [Column("TargetState")]
+        [Column("target_state")]
         [MaxLength(50)]
         public string? TargetState { get; set; }
 
         [Required]
-        [Column("Priority")]
+        [Column("priority")]
         public int Priority { get; set; } = 100;
 
-        [Column("Severity")]
+        [Column("severity")]
         [MaxLength(20)]
         public string? Severity { get; set; }
 
-        [Column("BankCodesJson")]
+        [Column("bank_codes_json")]
         public string? BankCodesJson { get; set; }
 
-        [Column("ProviderIdsJson")]
+        [Column("provider_ids_json")]
         public string? ProviderIdsJson { get; set; }
 
-        [Column("MinAmount")]
+        [Column("min_amount")]
         [Precision(18, 4)]
         public decimal? MinAmount { get; set; }
 
-        [Column("MaxAmount")]
+        [Column("max_amount")]
         [Precision(18, 4)]
         public decimal? MaxAmount { get; set; }
 
-        [Column("CurrenciesJson")]
+        [Column("currencies_json")]
         public string? CurrenciesJson { get; set; }
 
-        [Column("CooldownSeconds")]
+        [Column("cooldown_seconds")]
         public int? CooldownSeconds { get; set; }
 
-        [Column("MaxExecutionsPerHour")]
+        [Column("max_executions_per_hour")]
         public int? MaxExecutionsPerHour { get; set; }
 
-        [Column("DedupeWindowSeconds")]
+        [Column("dedupe_window_seconds")]
         public int? DedupeWindowSeconds { get; set; }
 
-        [Column("RequiresApproval")]
+        [Column("requires_approval")]
         public bool RequiresApproval { get; set; } = false;
 
-        [Column("ApprovalRolesJson")]
+        [Column("approval_roles_json")]
         public string? ApprovalRolesJson { get; set; }
 
-        [Column("NotificationChannelsJson")]
+        [Column("notification_channels_json")]
         public string? NotificationChannelsJson { get; set; }
 
-        [Column("NotificationTemplate")]
+        [Column("notification_template")]
         [MaxLength(500)]
         public string? NotificationTemplate { get; set; }
 
         [Required]
-        [Column("IsEnabled")]
+        [Column("is_enabled")]
         public bool IsEnabled { get; set; } = true;
 
-        [Column("EnabledAt")]
+        [Column("enabled_at")]
         public DateTime? EnabledAt { get; set; }
 
-        [Column("DisabledAt")]
+        [Column("disabled_at")]
         public DateTime? DisabledAt { get; set; }
 
-        [Column("DisabledReason")]
+        [Column("disabled_reason")]
         [MaxLength(500)]
         public string? DisabledReason { get; set; }
 
-        [Column("EffectiveFrom")]
+        [Column("effective_from")]
         public DateTime? EffectiveFrom { get; set; }
 
-        [Column("EffectiveUntil")]
+        [Column("effective_until")]
         public DateTime? EffectiveUntil { get; set; }
 
-        [Column("ExecutionCount")]
+        [Column("execution_count")]
         public long ExecutionCount { get; set; } = 0;
 
-        [Column("LastExecutedAt")]
+        [Column("last_executed_at")]
         public DateTime? LastExecutedAt { get; set; }
 
-        [Column("LastExecutionResult")]
+        [Column("last_execution_result")]
         [MaxLength(50)]
         public string? LastExecutionResult { get; set; }
 
-        [Column("MetadataJson")]
+        [Column("metadata_json")]
         public string? MetadataJson { get; set; }
 
         [Required]
-        [Column("CreatedAt")]
+        [Column("created_at")]
         public DateTime CreatedAt { get; set; }
 
-        [Column("CreatedBy")]
+        [Column("created_by")]
         [MaxLength(100)]
         public string? CreatedBy { get; set; }
 
-        [Column("UpdatedAt")]
+        [Column("updated_at")]
         public DateTime? UpdatedAt { get; set; }
 
-        [Column("UpdatedBy")]
+        [Column("updated_by")]
         [MaxLength(100)]
         public string? UpdatedBy { get; set; }
 
-        [Column("RowVersion")]
+        [Column("row_version")]
         [Timestamp]
         public byte[]? RowVersion { get; set; }
     }

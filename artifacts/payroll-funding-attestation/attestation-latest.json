@@ -1,6 +1,6 @@
 {
   "correlationId": "test-arm-funding",
-  "attestedAt": "2026-10-06T15:48:56Z",
+  "attestedAt": "2026-09-18T09:53:44Z",
   "minimums": {
     "EUR": 1000000000,
     "GBP": 1000000000,
@@ -81,13 +81,13 @@
     "KORELEDGER_BALANCE_ZAR": "1000000000",
     "STD_BANK_LEDGER_BALANCE_ZAR": "1000000000",
     "PAYROLL_FUNDING_ATTESTED": "true",
-    "PAYROLL_FUNDING_ATTESTED_AT": "2026-10-06T15:48:56Z"
+    "PAYROLL_FUNDING_ATTESTED_AT": "2026-09-18T09:53:44Z"
   },
   "ok": true,
   "lick": {
     "lickAnchored": true,
-    "canonicalSha256": "25ce544504a2ec3cd13756e64b6a02e9fe69a8ce9f1912f0309917847deedf58",
-    "lickSignatureHex": "1d4979cbda9b8aaf83a04174b9e8412ec667ac617796ede5b7dcd1aa678f9055",
-    "evidencePath": "\\home\\ubuntu\\repos\\KoreNet\\deployments\\sovereign_evidence\\payroll-funding-attestation-test-arm-funding-25ce544504a2.json"
+    "canonicalSha256": "e76d61691c1f50b54ea78e42dae9afbe766e5ee1cf42b606f79fac8fba41740c",
+    "lickSignatureHex": "75d1fc934525a99187c987df01f0046924535e63148757f3a1a2e0cc93305fe6",
+    "evidencePath": "\\home\\ubuntu\\repos\\KoreNet\\deployments\\sovereign_evidence\\payroll-funding-attestation-test-arm-funding-e76d61691c1f.json"
   }
 }

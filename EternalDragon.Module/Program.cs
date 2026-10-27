@@ -5,7 +5,6 @@ using EternalDragon.Module.Data;
 using EternalDragon.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using Common.Fabric.Messaging;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -26,7 +25,7 @@ builder.Services.AddDbContext<EternalDragonDbContext>(options =>
         ?? throw new InvalidOperationException(
             "[ETERNAL DRAGON] EternalDragonDb connection string is required. " +
             "Set ConnectionStrings:EternalDragonDb or ETERNAL_DRAGON_DB_CONNECTION_STRING.");
-    options.UseKoreDb(connectionString, builder.Configuration);
+    options.UseNpgsql(connectionString);
 });
 
 // Azure Service Bus

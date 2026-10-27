@@ -55,7 +55,7 @@ governance:
   noSilos:
     # The core promise of V777. Any entity that cannot be discovered AND reached
     # over at least one primary + one fallback transport is a silo and FAILS
-    # governance validation (Scripts/v777/validate_fabric_spec.py).
+    # governance validation (Scripts/v777/verify-fabric.ps1).
     everyEntityDiscoverable: true
     everyEntityAddressable: true
     minTransportsPerEntity: 2          # >=1 primary + >=1 fallback (redundancy)
@@ -400,7 +400,7 @@ dataSources:
     - blobStorage
     - vectorStorage
     - vectorMesh                         # sovereign durable memory
-    - sqlServer                          # KORENET_SQL_CONNECTION_STRING (KV/WI)
+    - postgresql                         # KORENET_PG_CONNECTION_STRING (KV/WI)
     - cosmosDb
     - redis
     - dataWarehouse
@@ -440,7 +440,7 @@ integrations:
 # 9. Enterprise memory tiers. Searchable, permission-aware, encrypted, auditable.
 # ---------------------------------------------------------------------------
 enterpriseMemory:
-  backingMcp: memory-mcp                 # Knowledge Memory Fabric
+  backingMcp: memory-mcp                 # Knowledge Memory Fabric (pgvector)
   properties:
     searchable: true
     permissionAware: true
@@ -537,7 +537,7 @@ namingGovernance:
       - dashboards
       - catalogues
     orphanReferencesPermitted: false
-    validator: Scripts/v777/validate_fabric_spec.py
+    validator: Scripts/v777/verify-fabric.ps1
     driver: Scripts/generate_agent_registry.py    # regenerates all generated catalogues
 
 # ---------------------------------------------------------------------------

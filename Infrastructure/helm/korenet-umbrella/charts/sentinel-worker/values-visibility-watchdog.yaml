@@ -70,10 +70,10 @@ visibilityWatchdog:
 
 # Database Configuration
 database:
-  # Azure SQL connection string (set via secrets in production)
+  # PostgreSQL connection string (set via secrets in production)
   connectionString: ""
-  # Azure SQL host
-  host: "korenet-sql-san-prod.database.windows.net"
-  database: "KoreNetProd"
+  # Azure managed PostgreSQL host
+  host: "sentinel-postgres.postgres.database.azure.com"
+  database: "sentinel"
   username: "sentinel_admin"
   sslMode: "Require"

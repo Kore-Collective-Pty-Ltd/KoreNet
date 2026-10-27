@@ -71,3 +71,4 @@ korenetsacr.azurecr.io/korepulse:7.7.7
 korenetsacr.azurecr.io/korevalues:7.7.7
 
 quay.io/jetstack/cert-manager-acmesolver:v1.18.2
+

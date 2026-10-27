@@ -80,7 +80,7 @@ namespace Fabric.Data.Entities.SAReconciliation
         [MaxLength(256)]
         public string? LickSignature { get; set; }
 
-        [Column("result_json", TypeName = "nvarchar(max)")]
+        [Column("result_json", TypeName = "jsonb")]
         public string? ResultJson { get; set; }
 
         [Required]

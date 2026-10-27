@@ -89,15 +89,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
-            {{- $envNames := list -}}
-{{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
-{{- if not (has "AZURE_CLIENT_ID" $envNames) }}
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
-            {{- end }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
@@ -108,16 +104,16 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: encryption-key
-            - name: KORENET_SQL_CONNECTION_STRING
+            - name: POSTGRES_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
-            - name: ConnectionStrings__KoreNetDb
+                  key: postgres-connection-string
+            - name: ConnectionStrings__PostgresConnection
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: sql-connection-string
+                  key: postgres-connection-string
             - name: MicrosoftGraph__TenantId
               valueFrom:
                 secretKeyRef:
@@ -133,13 +129,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: MicrosoftGraph__ClientSecret
-            {{- if not (has "Azure__Storage__ConnectionString" $envNames) }}
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
-            {{- end }}
             - name: LICK__HmacKey
               valueFrom:
                 secretKeyRef:

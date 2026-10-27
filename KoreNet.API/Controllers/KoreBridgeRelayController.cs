@@ -52,8 +52,6 @@ public class KoreBridgeRelayController : ControllerBase
 
     private readonly IConfiguration _configuration;
 
-    private readonly global::Common.Fabric.Services.IKoreIdService _koreIdService;
-
 
 
     // All LICK authentication variants
@@ -118,17 +116,13 @@ public class KoreBridgeRelayController : ControllerBase
 
             global::Common.Fabric.Services.IUniversalLickService lickService,
 
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
-
-            global::Common.Fabric.Services.IKoreIdService koreIdService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
 
     {
 
             _lickService = lickService;
 
             _visibilityService = visibilityService;
-
-            _koreIdService = koreIdService;
 
         _httpClientFactory = httpClientFactory;
 
@@ -174,7 +168,7 @@ public class KoreBridgeRelayController : ControllerBase
 
             var lickAuthResult = AuthenticateWithAllLickVariants(request);
 
-            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH",
+            steps.Add(new KoreBridgeStep(1, "LICK_ALL_VARIANTS_AUTH", 
 
                 $"Authenticated with {AllLickVariants.Length}/{AllLickVariants.Length} LICK variants",
 
@@ -854,7 +848,7 @@ public class KoreBridgeRelayController : ControllerBase
 
 
 
-                railRef ??= _koreIdService.GenerateSpecialKoreId("INT-SWIFT", submissionId);
+                railRef ??= $"KORE-INT-SWIFT-{submissionId}";
 
                 return (true, railRef, null);
 
@@ -1538,3 +1532,4 @@ public record KoreBridgeStep(
     string? Detail = null
 
 );
+

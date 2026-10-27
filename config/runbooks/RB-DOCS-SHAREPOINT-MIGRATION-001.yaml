@@ -20,8 +20,6 @@ scope:
   sourceTrees:
     - artifacts/
     - evidence/
-    - deliverables/
-  includeUntracked: true   # owner directive: all generated documents upload, not only git-tracked
   externalPathsAllowed: false
   sharePointSite: https://4one7.sharepoint.com/sites/Docs
   docsPortal: https://docs.korenet.cloud
@@ -38,12 +36,10 @@ implementation:
       - Scripts/migrate_static_to_sharepoint.py
       - --dry-run
       - --generated-only
-      - --include-untracked
     execute:
       - python
       - Scripts/migrate_static_to_sharepoint.py
       - --generated-only
-      - --include-untracked
       - --receipt
       - /var/korenet/receipts/docs-sharepoint-migration.json
   uploadVerification:

@@ -128,9 +128,3 @@ runbook:
     perStep: [stepId, blueprintNodes, status, gaps]
     emitTo: stdout + korenet-infrastructure-errors (GAP events, LICK-signed)
     liveMutation: forbidden-in-shadow
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

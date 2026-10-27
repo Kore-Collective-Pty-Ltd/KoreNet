@@ -27,3 +27,4 @@ Duration: 0.35 seconds
 Errors:
 /home/ubuntu/repos/KoreNet/global_vault_inventory.py:39: DeprecationWarning: datetime.datetime.utcnow() is deprecated and scheduled for removal in a future version. Use timezone-aware objects to represent datetimes in UTC: datetime.datetime.now(datetime.UTC).
   self.inventory_timestamp = datetime.utcnow()
+

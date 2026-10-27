@@ -19,7 +19,6 @@ using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
 using Azure.Identity;
 using Azure.Security.KeyVault.Secrets;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -457,10 +456,11 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 // CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
 var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardManagementPortalDb")
     ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
-    ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
+    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_cardmgmt;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
 builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
-    options.UseKoreDb(cardMgmtConnectionString, builder.Configuration, sqlserver: sqlOptions =>
-        sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
+    options.UseNpgsql(cardMgmtConnectionString, npgsqlOptions =>
+        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();

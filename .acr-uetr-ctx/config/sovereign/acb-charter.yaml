@@ -1,0 +1,15 @@
+# African Central Bank (ACB) Charter — UAK Subordinate
+charterId: ACB-CHARTER-001
+entityName: African Central Bank
+entityType: CENTRAL_BANK
+lei: ACB0000000000001LEI
+founded: 2026-06-11
+parentEntity: United African Kingdom (UAK-CHARTER-001)
+governance: UAK Sovereign Authority
+moduleRef: ACB.Module
+apiPrefix: /acb/
+capabilities: [monetary_policy, currency_issuance, banking_regulation, reserve_management, lender_of_last_resort]
+protocols: [Omega777, Godmode, Eternal, Genesis, Life, Satoshi]
+deployment: {namespace: default, service: acb, status: DEPLOYED}
+certifiedAt: 2026-06-11T00:00:00Z
+immutable: true

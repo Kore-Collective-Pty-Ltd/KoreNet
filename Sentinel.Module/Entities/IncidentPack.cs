@@ -50,7 +50,7 @@ public class IncidentPack
 
     /// <summary>JSON content of the pack (schema-validated)</summary>
     [Required]
-    [Column("json_content", TypeName = "nvarchar(max)")]
+    [Column("json_content", TypeName = "jsonb")]
     public string JsonContent { get; set; } = "{}";
 
     /// <summary>PDF content of the pack (binary)</summary>
@@ -74,17 +74,17 @@ public class IncidentPack
 
     /// <summary>State timeline JSON</summary>
     [Required]
-    [Column("state_timeline_json", TypeName = "nvarchar(max)")]
+    [Column("state_timeline_json", TypeName = "jsonb")]
     public string StateTimelineJson { get; set; } = "[]";
 
     /// <summary>Expected vs observed evidence table JSON</summary>
     [Required]
-    [Column("evidence_table_json", TypeName = "nvarchar(max)")]
+    [Column("evidence_table_json", TypeName = "jsonb")]
     public string EvidenceTableJson { get; set; } = "[]";
 
     /// <summary>Missing evidence list JSON</summary>
     [Required]
-    [Column("missing_evidence_json", TypeName = "nvarchar(max)")]
+    [Column("missing_evidence_json", TypeName = "jsonb")]
     public string MissingEvidenceJson { get; set; } = "[]";
 
     /// <summary>Factual ask statement (no accusations, no jargon)</summary>
@@ -122,7 +122,7 @@ public class IncidentPack
     public Guid CorrelationId { get; set; }
 
     /// <summary>Additional metadata as JSON</summary>
-    [Column("metadata_json", TypeName = "nvarchar(max)")]
+    [Column("metadata_json", TypeName = "jsonb")]
     public string? MetadataJson { get; set; }
 
     /// <summary>Record creation timestamp</summary>

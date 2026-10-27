@@ -1,0 +1,206 @@
+runbookId: RB-INVESTEC-ZA-PAYMENT-TEST-001
+title: Investec ZA Beneficiary Payment Test (ZAR 25,000) to FNB
+version: 1
+risk: CRITICAL
+corridor: investec-domestic-zar
+tenant: investec@korenet.cloud
+senderBic: IVESZAJJ
+
+registration:
+  registered: true
+  registrationStatus: PENDING_VERIFICATION
+  implementationStatus: BLOCKED_AUTH_FAILING_AND_ENDPOINT_MISMATCH_RISK
+  executable: false
+  verificationOnly: false
+  directExecutionSupported: false
+  blockedReason: >-
+    Two independent blockers, both requiring the Investec account holder.
+    (1) AUTHENTICATION CURRENTLY FAILS. investec-client-id/-client-secret/-api-key are
+    present and distinct in koreconfigsa (verified 2026-08-16, not placeholders), and the
+    OAuth2 request now matches Investec's published contract exactly (Authorization: Basic
+    base64(client_id:client_secret) + x-api-key header, grant_type=client_credentials in
+    body only - see InvestecOpenBankingService.cs fix). A live read-only token request
+    against https://openapi.investec.com/identity/v2/oauth2/token returned HTTP 401 (empty
+    body) on 2026-08-16; the same credentials against the documented sandbox
+    (https://openapisandbox.investec.com) returned HTTP 500. Neither confirms a working
+    credential set. No payment can be attempted until a token request succeeds.
+    (2) ENDPOINT MISMATCH RISK. InvestecOpenBankingService.InitiatePaymentAsync currently
+    posts to /za/pb/v1/accounts/{accountId}/transfermultiple, which Investec's own docs
+    describe as moving money "between your own Investec accounts". This payment's
+    beneficiary (a different named individual, at a different bank) is a THIRD-PARTY
+    beneficiary payment, which Investec's docs route through a SEPARATE endpoint,
+    /za/pb/v1/accounts/{accountId}/paymultiple, addressed by a beneficiaryId that must
+    already exist on the sender's Investec profile (added via Investec Online). Sending
+    this payment through transfermultiple as currently coded would likely be rejected by
+    Investec, or worse, misrouted if the ids happen to collide. This must be resolved
+    (either confirm the beneficiary already exists and switch the call to paymultiple, or
+    obtain Investec's explicit guidance) before executable can be considered.
+
+gate:
+  confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-INVESTEC-ZA-PAYMENT-TEST-001"
+  signedApprovalEnvelopeRequired: true
+  approvalNonceRequired: true
+  pnrPreflightRequired: true
+  eligibleOnlyAfterArming: true
+  executionIntentRequired: true
+  killSwitchBlocks: true
+  disableEnv: RUNBOOK_DISABLE_INVESTEC_ZA_PAYMENT_TEST
+  disabledByDefault: true
+
+payment:
+  messageType: pacs.008.001.08
+  messageName: FIToFICustomerCreditTransfer
+  paymentMethod: TRF
+  serviceLevel: DOMESTIC_ZA
+  amount: "25000.00"
+  currency: ZAR
+  purpose: Rail proving transaction
+  chargeBearer: DEBT
+  requestedExecutionDate: SUPPLIED_AT_EXECUTION
+  debtor:
+    name: SUPPLIED_AT_EXECUTION
+    accountNumber: SUPPLIED_AT_EXECUTION
+    bic: IVESZAJJ
+    agent: Investec Bank Limited
+  creditor:
+    name: SUPPLIED_AT_EXECUTION
+    accountNumber: SUPPLIED_AT_EXECUTION
+    bic: FIRNZAJJ
+    agent: First National Bank (a division of FirstRand Bank Limited)
+  note: >-
+    A test payment is still a payment. ZAR 25,000 leaves the account exactly as any other
+    amount would, so this runbook carries the same gate as a production instruction.
+    Real debtor/creditor identifying details are never committed to source control; they
+    are supplied only at the moment of a human-gated execution.
+
+flow:
+  - step: 1
+    name: Obtain access token
+    direction: KORENET_TO_BANK
+    message: OAuth2 client_credentials
+    produces: Bearer access token, ~30 minute expiry per Investec's docs.
+    note: Currently FAILING (HTTP 401 production, HTTP 500 sandbox) - see blockedReason.
+  - step: 2
+    name: Confirm beneficiary exists
+    direction: KORENET_TO_BANK
+    message: GET beneficiaries
+    note: >-
+      Per Investec docs, a beneficiary payment requires the beneficiary already exist on
+      the sender's Investec profile (added via Investec Online). Not yet confirmed.
+  - step: 3
+    name: Initiate payment
+    direction: KORENET_TO_BANK
+    message: POST /za/pb/v1/accounts/{accountId}/paymultiple
+    produces: Bank-side payment reference / status only.
+    note: >-
+      Current code (InitiatePaymentAsync) calls transfermultiple, not paymultiple - see
+      blockedReason (2). Must be corrected before this step can be considered accurate.
+  - step: 4
+    name: Status confirmation
+    direction: BANK_TO_KORENET
+    message: Investec paymultiple response (PaymentReferenceNumber, Status)
+    note: Only Investec's own response evidences submission. Never synthesised.
+
+outputContract:
+  executionStatus: SUBMITTED_PENDING_BANK_STATUS
+  bankInstructionSent: true
+  paymentOrSettlementTriggered: true
+  movementExecuted: false
+  fundsCredited: false
+  note: >-
+    fundsCredited may only be set from a captured bank confirmation. Never from our own
+    submission result.
+
+adapter:
+  credentialResolver: N/A - Common.Fabric/Services/InvestecOpenBankingService.cs (no dedicated resolver class; Key Vault reads inline)
+  submitService: Common.Fabric/Services/InvestecOpenBankingService.cs (InitiatePaymentAsync - endpoint mismatch, see blockedReason)
+  messageType: pacs.008.001.08
+  channel: INVESTEC_OPEN_BANKING_API
+  baseUrl: https://openapi.investec.com (production) / https://openapisandbox.investec.com (sandbox)
+  transport:
+    protocol: HTTPS
+    admissionMode: OAUTH2_CLIENT_CREDENTIALS_PLUS_API_KEY
+  authentication:
+    mode: oauth2+api-key
+    grantType: client_credentials
+    authHeaderFormat: "Authorization: Basic base64(client_id:client_secret)"
+  note: >-
+    Auth request format fixed and verified against Investec's published Authorisation API
+    docs (developer.investec.com) on 2026-08-16. Live token request still fails - see
+    blockedReason (1). The payment submit path exists in code but targets the wrong
+    endpoint for a third-party beneficiary payment - see blockedReason (2).
+
+keyVaultAliases:
+  clientId: koreconfigsa/investec-client-id
+  clientSecret: koreconfigsa/investec-client-secret
+  apiKey: koreconfigsa/investec-api-key
+
+credentialReadiness:
+  checkedAtUtc: "2026-08-16"
+  railUsed: OPEN_BANKING
+  present:
+    - koreconfigsa/investec-client-id
+    - koreconfigsa/investec-client-secret
+    - koreconfigsa/investec-api-key
+  placeholderRejected: []
+  liveAuthResult:
+    production: "HTTP 401 (empty body) against https://openapi.investec.com/identity/v2/oauth2/token"
+    sandbox: "HTTP 500 against https://openapisandbox.investec.com/identity/v2/oauth2/token"
+  codeHardeningApplied: >-
+    2026-08-16: InvestecOpenBankingService.cs now (1) trims retrieved Key Vault secret
+    values before use (a trailing newline/space in client_secret/api_key silently breaks
+    the Basic auth / x-api-key headers while looking correct in any log or diff), and
+    (2) surfaces the OAuth token response body on failure instead of discarding it via
+    EnsureSuccessStatusCode() (audit event InvestecAuthenticationFailed now carries
+    Investec's actual error detail). Neither of these confirms or fixes the credential/
+    environment issue itself - both close off code-side possibilities so the NEXT live
+    attempt's error detail is actually diagnostic. Re-run a live token request after this
+    lands to capture Investec's real error body before further account-holder escalation.
+  requiredFromAccountHolder:
+    - Confirm the investec-client-id/-client-secret/-api-key trio in koreconfigsa are current and un-revoked in Investec Online (Manage > Investec Developer > Individual Connections)
+    - Confirm whether these credentials are intended for production or sandbox and reissue if mismatched
+    - Confirm BW Maiden (or the intended creditor) already exists as a saved beneficiary on the sending Investec profile
+    - Decide whether InitiatePaymentAsync should be repointed from transfermultiple to paymultiple for third-party beneficiary payments
+
+egressIdentity:
+  note: Investec's Open Banking API is public HTTPS (no documented IP allowlist requirement for OAuth); unlike Standard Bank/Capitec H2H, no AP-number/trusted-topology admission applies here.
+
+requiredParams:
+  - tenant
+  - uetr
+  - endToEndId
+  - messageId
+  - amount
+  - currency
+  - requestedExecutionDate
+  - debtorAccountId
+  - beneficiaryId
+  - pacs008Xml
+  - pacs008Sha256
+  - executionIntentObject
+
+validation:
+  - Amount must equal 25000.00 ZAR exactly; parsed as an exact decimal, never a float.
+  - A valid (HTTP 200 with access_token) OAuth response must be captured before any payment attempt is proposed for arming.
+  - beneficiaryId must be confirmed to already exist on the sender's Investec profile before use.
+
+idempotency:
+  header: X-Idempotency-Key
+  value: uetr
+  retries: 0
+  note: >-
+    A timeout or 5xx is UNKNOWN, not failed. Resolve by querying bank status, never by
+    resubmitting; a duplicated test payment is still a duplicated payment.
+
+prohibited:
+  - Synthesising a successful OAuth token or payment response when the bank did not return one.
+  - Committing real debtor/creditor names or account numbers to source control.
+  - Using transfermultiple for a third-party beneficiary payment without Investec's confirmation that it is the correct endpoint for this case.
+  - Marking funds credited from anything other than a captured bank confirmation.
+  - Setting executable:true before a live OAuth token request succeeds and the endpoint mismatch is resolved.
+
+authorityBoundary: >-
+  Tier-2 bank instruction. No agent may supply the confirmation phrase, create or sign the
+  approval envelope, arm PNR, clear the kill switch, resolve the credential/endpoint
+  blockers above, or enable this runbook. Authorised human operators only. The test amount
+  does not lower the gate.

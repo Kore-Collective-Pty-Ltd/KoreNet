@@ -4,8 +4,7 @@ using Common.Fabric.Logging;
 using KoreNet.Messaging.Abstractions;
 using KoreNet.Messaging.Models;
 using Microsoft.Extensions.Logging;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 using System.Net.Http.Json;
 
 namespace KoreOps.Module.Services;
@@ -22,7 +21,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
     private readonly IStructuredLogger _structuredLogger;
     private readonly IEventPublisher _eventPublisher;
     private readonly IHttpClientFactory _httpClientFactory;
-    private readonly DbDataSource _dataSource;
+    private readonly NpgsqlDataSource _dataSource;
     private readonly IHttpContextAccessor _httpContextAccessor;
     private readonly IKorePulseUetrSearchService? _korePulseUetrSearch;
     private readonly IKoreValuesUetrSearchService? _koreValuesUetrSearch;
@@ -38,7 +37,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         IStructuredLogger structuredLogger,
         IEventPublisher eventPublisher,
         IHttpClientFactory httpClientFactory,
-        DbDataSource dataSource,
+        NpgsqlDataSource dataSource,
         IHttpContextAccessor httpContextAccessor,
         IKorePulseUetrSearchService? korePulseUetrSearch = null,
         IKoreValuesUetrSearchService? koreValuesUetrSearch = null,
@@ -81,7 +80,7 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         };
         await _eventPublisher.PublishAsync(searchEvent, cancellationToken);
 
-        // Query transaction store via Fabric (Azure SQL)
+        // Query transaction store via Fabric (Azure PostgreSQL)
 
 
         string? koreId = null, coreStatus = null, koreStatus = null, currency = null;
@@ -93,13 +92,13 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT kore_id, core_status, kore_status, amount, currency,
-                                        beneficiary_name, beneficiary_account, CAST(NULL AS nvarchar(11)) AS sender_bic, beneficiary_bic
+            cmd.CommandText = @"SELECT kore_id, core_status, kore_status, amount, currency,
+                                        beneficiary_name, beneficiary_account, NULL::text AS sender_bic, beneficiary_bic
                                     FROM public.transactions
                                 WHERE uetr = @uetr
-                                    ORDER BY updated_at DESC , id
-                                LIMIT 1", sourceDb: "korenet_persistence");
-            cmd.AddParam("uetr", uetr);
+                                    ORDER BY updated_at DESC NULLS LAST, id
+                                LIMIT 1";
+            cmd.Parameters.AddWithValue("uetr", uetr);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -303,8 +302,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT uetr FROM public.transactions WHERE kore_id = @koreId ORDER BY updated_at DESC , id LIMIT 1", sourceDb: "korenet_persistence");
-            cmd.AddParam("koreId", koreId);
+            cmd.CommandText = @"SELECT uetr FROM public.transactions WHERE kore_id = @koreId ORDER BY updated_at DESC NULLS LAST, id LIMIT 1";
+            cmd.Parameters.AddWithValue("koreId", koreId);
             var uetr = await cmd.ExecuteScalarAsync(cancellationToken) as string;
             if (!string.IsNullOrEmpty(uetr))
                 return await SearchByUetrAsync(uetr, cancellationToken);
@@ -402,13 +401,13 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT
+            cmd.CommandText = @"SELECT
                 COUNT(*) FILTER (WHERE sync_status = 'SYNCED') as synced_count,
                 COUNT(*) FILTER (WHERE sync_status = 'PENDING') as pending_count,
                 COUNT(*) FILTER (WHERE sync_status = 'FAILED') as failed_count,
                 MAX(updated_at) as last_sync
-                FROM public.uetr_sync_ledger WHERE service_name = @svc", sourceDb: "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+                FROM public.uetr_sync_ledger WHERE service_name = @svc";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -435,9 +434,9 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT COUNT(*), COUNT(*) FILTER (WHERE current_state IS DISTINCT FROM 'SETTLED')
-                FROM public.uv_sync_ledger WHERE service_name = @svc", sourceDb: "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT COUNT(*), COUNT(*) FILTER (WHERE current_state IS DISTINCT FROM 'SETTLED')
+                FROM public.uv_sync_ledger WHERE service_name = @svc";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {
@@ -464,8 +463,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT rail_name, is_synced FROM public.rail_sync_ledger WHERE service_name = @svc", sourceDb: "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT rail_name, is_synced FROM public.rail_sync_ledger WHERE service_name = @svc";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
@@ -490,8 +489,8 @@ public class KoreOpsUetrSearchService : IKoreOpsUetrSearchService
         {
             await using var conn = await _dataSource.OpenConnectionAsync(cancellationToken);
             await using var cmd = conn.CreateCommand();
-            cmd.CommandText = KoreDb.Sql(@"SELECT drift_score, unreconciled_count FROM public.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1", sourceDb: "korenet_persistence");
-            cmd.AddParam("svc", serviceName);
+            cmd.CommandText = @"SELECT drift_score, unreconciled_count FROM public.ledger_sync_status WHERE service_name = @svc ORDER BY updated_at DESC LIMIT 1";
+            cmd.Parameters.AddWithValue("svc", serviceName);
             await using var reader = await cmd.ExecuteReaderAsync(cancellationToken);
             if (await reader.ReadAsync(cancellationToken))
             {

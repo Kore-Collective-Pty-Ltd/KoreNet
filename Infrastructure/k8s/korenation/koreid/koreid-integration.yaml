@@ -323,7 +323,7 @@ metadata:
   namespace: koreid
 type: Opaque
 stringData:
-  connection-string: "Server=tcp:korenet-sql-san-prod.database.windows.net,1433;Encrypt=True;TrustServerCertificate=False;Database=koreid;Username=koreid;Password=PLACEHOLDER_PASSWORD"
+  connection-string: "Host=korenetprog.postgres.database.azure.com;Database=koreid;Username=koreid;Password=PLACEHOLDER_PASSWORD"
 ---
 apiVersion: v1
 kind: Secret

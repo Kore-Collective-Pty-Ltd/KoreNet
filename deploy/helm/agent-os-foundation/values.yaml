@@ -14,29 +14,6 @@ korenetPrime:
     requests: { cpu: "100m", memory: "192Mi" }
     limits: { cpu: "500m", memory: "512Mi" }
 
-omegaprime:
-  image: korenetsacr.azurecr.io/omegaprime:0.1.0
-  imagePullPolicy: Always
-  replicas: 1
-  workerReplicas: 2
-  # Fail closed without durable MSSQL persistence — the independence guarantee.
-  requireMssql: "1"
-  sqlServer: korenet-sql-san-prod.database.windows.net
-  sqlDatabase: KoreNetProd
-  # Workload-Identity SA whose federated identity holds KoreNetProd grants.
-  serviceAccount: azuresql-host-sa
-  leaseSeconds: 120
-  pollSeconds: 5
-  # Event Fabric sink (optional; blank = stdout-only).
-  serviceBusFqdn: ""
-  eventTopic: omegaprime-events
-  resources:
-    requests: { cpu: "100m", memory: "192Mi" }
-    limits: { cpu: "500m", memory: "512Mi" }
-  workerResources:
-    requests: { cpu: "100m", memory: "192Mi" }
-    limits: { cpu: "500m", memory: "512Mi" }
-
 gadgetPortal:
   image: korenetsacr.azurecr.io/gadget-portal:77.7.7@sha256:1bc0b303e4fc5e587b64fd5ee1ceb28abefba19c231c9fbb921edb967e63ce8b
   imagePullPolicy: Always
