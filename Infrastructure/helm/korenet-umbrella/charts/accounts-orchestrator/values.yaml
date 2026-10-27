@@ -39,6 +39,10 @@ ingress:
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
+  - host: accounts.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: accounts-orchestrator.korenet.cloud
     paths:
     - path: /
@@ -46,6 +50,7 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    - accounts.korenet.cloud
     - accounts-orchestrator.korenet.cloud
   backend:
     service:

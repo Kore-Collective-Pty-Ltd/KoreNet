@@ -15,7 +15,6 @@ using Common.Fabric.Security;
 using Common.Fabric.Compliance;
 using Common.Fabric.Auth;
 using KoreGuard.Module.Services;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -48,16 +47,15 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = KoreDb.ResolveConnectionString(builder.Configuration, "FabricDb")
+var connectionString = builder.Configuration.GetConnectionString("FabricDb")
     ?? throw new InvalidOperationException(
-        "ConnectionStrings:FabricSqlDb / KORENET_SQL_CONNECTION_STRING must be set to Azure SQL Database (managed: *.database.windows.net).");
-if (KoreDb.IsSqlServer(KoreDb.Provider(builder.Configuration))
-    && Common.Fabric.Configuration.SqlManagedServicePolicy.ValidateOrNull(connectionString) is null)
+        "ConnectionStrings:FabricDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
+if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
     throw new InvalidOperationException(
-        "In-cluster/local database endpoints are forbidden; use Azure SQL Database (managed).");
+        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
 
 builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(connectionString, builder.Configuration));
+    options.UseNpgsql(connectionString));
 
 // JWT Authentication with centralized HMAC validation
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));
@@ -82,7 +80,7 @@ var redisCs = Common.Fabric.Configuration.RedisManagedServicePolicy.ValidateOrNu
 if (string.IsNullOrWhiteSpace(redisCs))
 {
     throw new InvalidOperationException(
-        "Redis:ConnectionString must point to Azure Cache for Redis (redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net). In-cluster Redis is forbidden.");
+        "Redis:ConnectionString must point to Azure Cache for Redis (korenet-redis.redis.cache.windows.net). In-cluster Redis is forbidden.");
 }
 builder.Services.AddStackExchangeRedisCache(options => { options.Configuration = redisCs; });
 

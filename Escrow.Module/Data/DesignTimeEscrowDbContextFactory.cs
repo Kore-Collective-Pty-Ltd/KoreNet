@@ -1,6 +1,5 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
-using KoreNet.Common.Persistence;
 
 namespace Escrow.Module.Data;
 
@@ -11,13 +10,12 @@ public class DesignTimeEscrowDbContextFactory : IDesignTimeDbContextFactory<Escr
     {
         var optionsBuilder = new DbContextOptionsBuilder<EscrowDbContext>();
         var connectionString = Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING")
-            ?? Environment.GetEnvironmentVariable("KORENET_SQL_SERVER_CONNECTION_STRING")
+            ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
             ?? throw new InvalidOperationException(
-                "Set ESCROW_DB_CONNECTION_STRING for EF migrations.");
-        optionsBuilder.UseKoreDb(connectionString, sqlserver: sqlOptions =>
+                "Set ESCROW_DB_CONNECTION_STRING or POSTGRES_CONNECTION_STRING for EF migrations.");
+        optionsBuilder.UseNpgsql(connectionString, npgsqlOptions =>
         {
-            sqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow");
+            npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow");
         });
         return new EscrowDbContext(optionsBuilder.Options);
     }

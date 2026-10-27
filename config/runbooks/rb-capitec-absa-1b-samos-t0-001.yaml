@@ -46,4 +46,4 @@ parameters:
     - correlationId
     - evidenceTag
 
-scriptPath: runbooks/RB-CAPITEC-ABSA-1B-SAMOS-T0-001.py
+scriptPath: Scripts/execute_capitec_absa_1b_samos_t0_runbook.py

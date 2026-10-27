@@ -233,14 +233,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/ledger-monitor
   condition: ledger-monitor.enabled
-- name: sars-efiling
-  version: 1.0.0
-  repository: file://./charts/sars-efiling
-  condition: sars-efiling.enabled
-- name: escrow-mirror-sync
-  version: 1.0.0
-  repository: file://./charts/escrow-mirror-sync
-  condition: escrow-mirror-sync.enabled
 - name: credit-reconciler
   version: 7.7.7
   repository: file://./charts/credit-reconciler
@@ -557,10 +549,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/banking
   condition: banking.enabled
-- name: banking-module
-  version: 7.7.7
-  repository: file://./charts/banking-module
-  condition: banking-module.enabled
 - name: koreswiftnet
   version: 7.7.7
   repository: file://./charts/koreswiftnet
@@ -777,10 +765,6 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/paylockx-monitor
   condition: paylockx-monitor.enabled
-- name: ethereum-node-api
-  version: 7.7.7
-  repository: file://./charts/ethereum-node-api
-  condition: ethereum-node-api.enabled
 - name: korepay
   version: 7.7.7
   repository: file://./charts/korepay
@@ -1340,6 +1324,7 @@ dependencies:
 - name: genesisblock07
   version: 7.7.7
   repository: file://./charts/genesisblock07
+  condition: genesisblock07.enabled
 - name: moneysupply
   version: 7.7.7
   repository: file://./charts/moneysupply
@@ -1508,31 +1493,3 @@ dependencies:
   version: 1.0.0
   repository: file://./charts/teams-approval-integration
   condition: teams-approval-integration.enabled
-- name: ksscp-functions
-  version: 7.7.7
-  repository: file://./charts/ksscp-functions
-  condition: ksscp-functions.enabled
-- name: ksscp-sidecar
-  version: 7.7.7
-  repository: file://./charts/ksscp-sidecar
-  condition: ksscp-sidecar.enabled
-- name: alchemy-node
-  version: 7.7.7
-  repository: file://./charts/alchemy-node
-  condition: alchemy-node.enabled
-- name: ethereum-beacon
-  version: 7.7.7
-  repository: file://./charts/ethereum-beacon
-  condition: ethereum-beacon.enabled
-- name: global-restriction-revocation
-  version: 7.7.7
-  repository: file://./charts/global-restriction-revocation
-  condition: global-restriction-revocation.enabled
-- name: native-chain-node
-  version: 7.7.7
-  repository: file://./charts/native-chain-node
-  condition: native-chain-node.enabled
-- name: whitepapers
-  version: 7.7.7
-  repository: file://./charts/whitepapers
-  condition: whitepapers.enabled

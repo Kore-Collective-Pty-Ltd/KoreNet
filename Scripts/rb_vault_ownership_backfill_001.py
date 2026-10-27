@@ -236,20 +236,14 @@ IMMUTABLE_CHECKSUM_SQL = f"""
 def connect(correlation_id: str):
     """Open a database connection from the Workload Identity supplied secret."""
     try:
-        import sys as _sqle_sys, pathlib as _sqle_plib
-        for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-            if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-                _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-        from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                              try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                              sql_errors as _sql_errors)  # noqa: E402
+        import psycopg
     except ImportError:
         fail(correlation_id, "psycopg is not installed; cannot open a write path")
-    dsn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    dsn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not dsn:
         fail(correlation_id,
-             "KORENET_SQL_CONNECTION_STRING is not set; refusing to write")
-    return _sql_connect(dsn, autocommit=False)
+             "KORENET_PG_CONNECTION_STRING is not set; refusing to write")
+    return psycopg.connect(dsn, autocommit=False)
 
 
 def assert_schema_ready(cursor, correlation_id: str) -> None:
@@ -263,7 +257,7 @@ def assert_schema_ready(cursor, correlation_id: str) -> None:
         fail(correlation_id,
              f"required migration {REQUIRED_MIGRATION} is not applied",
              missingColumns=missing)
-    cursor.execute("SELECT to_regclass(?)", (f'"{SNAPSHOT_TABLE}"',))
+    cursor.execute("SELECT to_regclass(%s)", (f'"{SNAPSHOT_TABLE}"',))
     if cursor.fetchone()[0] is None:
         fail(correlation_id,
              f"required migration {SNAPSHOT_MIGRATION} is not applied",
@@ -312,15 +306,15 @@ def apply_plan(cursor, plan: list[dict[str, Any]], correlation_id: str) -> int:
                 f"phase={entry['phase']} | {entry['basis']}")
         cursor.execute("""
             UPDATE "Vaults"
-               SET "OwnerId" = ?,
-                   "JointOwners" = ?,
-                   "Custodian" = ?,
-                   "SecondaryCustodians" = ?,
-                   "OwnershipTier" = ?,
-                   "OwnershipEvidenceRef" = ?,
-                   "AuditTrail" = concat_ws(E'\\n', "AuditTrail", ?),
-                   "LastModified" = SYSUTCDATETIME()
-             WHERE "Id" = ?
+               SET "OwnerId" = %s,
+                   "JointOwners" = %s,
+                   "Custodian" = %s,
+                   "SecondaryCustodians" = %s,
+                   "OwnershipTier" = %s,
+                   "OwnershipEvidenceRef" = %s,
+                   "AuditTrail" = concat_ws(E'\\n', "AuditTrail", %s),
+                   "LastModified" = now()
+             WHERE "Id" = %s
         """, (entry["OwnerId"], entry["JointOwners"], entry["Custodian"],
               entry["SecondaryCustodians"], entry["OwnershipTier"],
               entry["OwnershipEvidenceRef"], note, entry["vaultId"]))
@@ -344,7 +338,7 @@ def verify_after_write(cursor, plan: list[dict[str, Any]], correlation_id: str,
     vault_ids = [entry["vaultId"] for entry in plan]
     cursor.execute("""
         SELECT count(*) FROM "Vaults"
-        WHERE "Id" = ANY(?)
+        WHERE "Id" = ANY(%s)
           AND (coalesce("OwnerId", '') = '' OR coalesce("AuditTrail", '') = '')
     """, (vault_ids,))
     if int(cursor.fetchone()[0]) != 0:
@@ -355,7 +349,7 @@ def verify_after_write(cursor, plan: list[dict[str, Any]], correlation_id: str,
     if evidenced:
         cursor.execute("""
             SELECT count(*) FROM "Vaults"
-            WHERE "Id" = ANY(?) AND coalesce("OwnershipEvidenceRef", '') = ''
+            WHERE "Id" = ANY(%s) AND coalesce("OwnershipEvidenceRef", '') = ''
         """, (evidenced,))
         if int(cursor.fetchone()[0]) != 0:
             raise RuntimeError(
@@ -363,7 +357,7 @@ def verify_after_write(cursor, plan: list[dict[str, Any]], correlation_id: str,
 
     cursor.execute("""
         SELECT count(*) FROM "Vaults"
-        WHERE "Id" = ANY(?) AND "OwnerId" NOT IN (?, ?)
+        WHERE "Id" = ANY(%s) AND "OwnerId" NOT IN (%s, %s)
     """, (vault_ids, KORE_COLLECTIVE, FOUR_ONE_SEVEN))
     if int(cursor.fetchone()[0]) != 0:
         raise RuntimeError(
@@ -567,9 +561,9 @@ def main() -> int:
         fail(correlation_id,
              "confirmation phrase missing or does not match exactly", **summary)
 
-    if not _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip():
+    if not os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip():
         fail(correlation_id,
-             "KORENET_SQL_CONNECTION_STRING is not set; refusing to write",
+             "KORENET_PG_CONNECTION_STRING is not set; refusing to write",
              **summary)
 
     execute_backfill(plan, correlation_id, summary)

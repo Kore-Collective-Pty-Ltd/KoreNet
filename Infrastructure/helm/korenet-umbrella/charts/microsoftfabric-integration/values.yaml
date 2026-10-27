@@ -64,7 +64,7 @@ env:
     valueFrom:
       secretKeyRef:
         name: korenet-secrets
-        key: postgres-connection-string
+        key: LEDGER_DB_CONNECTION_STRING
   - name: IntegrationDependencies__Payments__wise__Endpoint
     value: http://wise.default.svc.cluster.local
   - name: IntegrationDependencies__Payments__okx__Endpoint

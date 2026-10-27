@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Execute Final Production Transfers
 TRC20 USDT, Bitcoin, and 10000 ERC20 transfers in production mode

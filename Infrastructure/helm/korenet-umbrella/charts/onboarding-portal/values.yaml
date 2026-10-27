@@ -16,6 +16,10 @@ ingress:
     nginx.ingress.kubernetes.io/proxy-body-size: 50m
     nginx.ingress.kubernetes.io/enable-http2: 'true'
   hosts:
+  - host: banks.korenet.cloud
+    paths:
+    - path: /
+      pathType: Prefix
   - host: partners-portal.korenet.cloud
     paths:
     - path: /
@@ -39,6 +43,7 @@ ingress:
   tls:
   - secretName: wildcardcloudcert-fullchain
     hosts:
+    - banks.korenet.cloud
     - partners-portal.korenet.cloud
     - assets-portal.korenet.cloud
     - entities-portal.korenet.cloud

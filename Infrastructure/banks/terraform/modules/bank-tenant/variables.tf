@@ -9,8 +9,8 @@ variable "bank" {
     region           = string
     primary_currency = string
     azure_region     = string
-    sql_schema_name  = string
-    sql_login_name   = string
+    pg_database_name = string
+    pg_role_name     = string
     kv_key_name      = string
     k8s_namespace    = string
     corridors        = list(string)

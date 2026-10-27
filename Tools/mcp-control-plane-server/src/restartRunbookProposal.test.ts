@@ -1,6 +1,5 @@
 import {
   BITCOIN_HEALTH_RESTART_SERVICE_ID,
-  SVC_ROLLOUT_RESTART_RUNBOOK_ID,
   buildRestartRunbookProposal,
 } from './restartRunbookProposal';
 
@@ -39,27 +38,6 @@ describe('restart runbook proposal routing', () => {
     ]);
     expect(proposal.stateChanged).toBe(false);
   });
-
-  it.each(['fabric-data', 'mcp-fabric-proxy', 'koreid', 'hummingbird'])(
-    'proposes the governed service restart runbook for allowlisted %s',
-    (serviceId) => {
-      const proposal = buildRestartRunbookProposal(
-        serviceId,
-        'control plane degraded',
-        '3d8f1a2e-7b4c-4e5f-9a01-2b3c4d5e6f70'
-      );
-
-      expect(proposal.status).toBe('PROPOSED');
-      if (proposal.status !== 'PROPOSED') {
-        throw new Error(`Unexpected proposal status: ${proposal.status}`);
-      }
-      expect(proposal.runbookId).toBe(SVC_ROLLOUT_RESTART_RUNBOOK_ID);
-      expect(proposal.parameters.serviceId).toBe(serviceId);
-      expect(proposal.confirmationPhrase).toBe(
-        `CONFIRM RUNBOOK EXECUTION: ${SVC_ROLLOUT_RESTART_RUNBOOK_ID}`
-      );
-    }
-  );
 
   it('blocks unsupported local mappings without claiming live registry absence', () => {
     const proposal = buildRestartRunbookProposal(

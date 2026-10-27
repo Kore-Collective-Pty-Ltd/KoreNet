@@ -50,11 +50,9 @@ namespace Common.Fabric.GBCC
         private GBCCFinalHandoverResult? _currentHandoverState;
         private readonly object _stateLock = new();
 
-        private static readonly string AuditDirectory =
-            Environment.GetEnvironmentVariable("GBCC_AUDIT_DIR")
-            ?? (Directory.Exists(Environment.GetEnvironmentVariable("HOME") ?? string.Empty)
-                ? Path.Combine(Environment.GetEnvironmentVariable("HOME")!, "repos", "KoreNet", "gbcc_audit")
-                : Path.Combine(Path.GetTempPath(), "gbcc_audit"));
+        private static readonly string AuditDirectory = Path.Combine(
+            Environment.GetEnvironmentVariable("HOME") ?? "/home/ubuntu",
+            "repos", "KoreNet", "gbcc_audit");
 
         public GBCCFinalHandoverService(
             ILogger<GBCCFinalHandoverService> logger,
@@ -187,16 +185,14 @@ namespace Common.Fabric.GBCC
                 ResponsibilityTransfer = new ResponsibilityTransfer
                 {
                     From = "SYSTEM_MANAGED_EXECUTION",
-                    To = "BENJII_PRIME_ORCHESTRATION"
+                    To = "TREASURY_OPS_AND_GLOBAL_OPS"
                 },
                 AuthorityScope = new List<string>
                 {
                     "settlement_visibility",
                     "bank_ops_engagement",
                     "downstream_execution",
-                    "exception_management",
-                    "agent_orchestration",
-                    "arming_gate_authority"
+                    "exception_management"
                 },
                 CreatedAt = DateTime.UtcNow,
                 CreatedBy = requestedBy
@@ -215,9 +211,9 @@ namespace Common.Fabric.GBCC
             var posture = new SentinelKRPTPosture
             {
                 PostureId = $"ID-{DateTime.UtcNow:yyyyMMddHHmmss}",
-                SentinelMode = SentinelMode.FULL_AUTONOMOUS,
-                KRPTTiersArmed = new List<string> { "A", "B", "C" },
-                KRPTTiersMonitorOnly = new List<string>(),
+                SentinelMode = SentinelMode.EXECUTE_WITH_HUMAN_ACK,
+                KRPTTiersArmed = new List<string> { "A" },
+                KRPTTiersMonitorOnly = new List<string> { "B", "C" },
                 AllowedActions = new List<string>
                 {
                     "bank_exception_escalation",
@@ -310,13 +306,12 @@ namespace Common.Fabric.GBCC
                 Subject = "GBCC Final Handover Completion Notice",
                 Message = "GBCC Tiers C, B, and A are formally handed over. " +
                     "Tier A is operational and authoritative. " +
-                    "Benjii Prime holds orchestration authority over all agents with arming gates enabled. " +
-                    "Sentinel armed in FULL_AUTONOMOUS mode with all KRPT tiers armed-auto. " +
-                    "Owner kill-switch remains armed but inactive and supreme.",
+                    "Treasury Ops now owns execution and downstream engagement. " +
+                    "Sentinel armed in EXECUTE_WITH_HUMAN_ACK mode.",
                 TiersHandedOver = new List<string> { "C", "B", "A" },
                 OperationalTier = "A",
-                OwnershipTransferredTo = "BENJII_PRIME",
-                SentinelPosture = SentinelMode.FULL_AUTONOMOUS,
+                OwnershipTransferredTo = "TREASURY_OPS",
+                SentinelPosture = SentinelMode.EXECUTE_WITH_HUMAN_ACK,
                 Recipients = new List<string>
                 {
                     "sentinel-ops@korenet.cloud",

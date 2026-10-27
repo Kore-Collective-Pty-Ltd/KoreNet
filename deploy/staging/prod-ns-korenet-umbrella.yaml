@@ -7568,7 +7568,7 @@ items:
     AUTO_SCALING: intelligent
     AUTOMATED_REPORTING: "true"
     AZURE_CACHE_FOR_REDIS_ENABLED: "true"
-    AZURE_SQL_ENABLED: "true"
+    AZURE_POSTGRESQL_ENABLED: "true"
     AZURE_SERVICE_BUS_ENABLED: "true"
     BARCLAYS_QUANTUM: enabled
     BINANCE_REGISTRY: enabled
@@ -9604,7 +9604,7 @@ items:
       nginx.ingress.kubernetes.io/auth-snippet: |
         proxy_set_header X-Zero-Trust-Probe "sovereign-gate";
         proxy_set_header X-Original-URI $request_uri;
-      nginx.ingress.kubernetes.io/auth-url: http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000/api/v1/health
+      nginx.ingress.kubernetes.io/auth-url: http://korenet-api.default.svc.cluster.local:8080/api/v1/fleet/zero-trust/validate
       nginx.ingress.kubernetes.io/backend-protocol: HTTP
       nginx.ingress.kubernetes.io/configuration-snippet: |
         set $corr_id $http_x_correlation_id;

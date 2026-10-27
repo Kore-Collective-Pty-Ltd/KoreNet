@@ -67,11 +67,8 @@ except ImportError:
     TEAMS_AVAILABLE = False
     logging.warning("requests not available, Teams notifications disabled")
 
-SQL_CONNECTION_STRING = (
-    os.getenv("KORENET_SQL_CONNECTION_STRING")
-    or os.getenv("SQL_CONNECTION_STRING")
-    or os.getenv("ConnectionStrings__KoreNetDb")
-    or os.getenv("DATABASE_CONNECTION_STRING")
+POSTGRES_CONNECTION_STRING = os.getenv("DATABASE_CONNECTION_STRING") or os.getenv(
+    "POSTGRES_CONNECTION_STRING"
 )
 SCRIPTS_DIR = os.getenv("SCRIPTS_DIR", "/app/korenet")
 TEAMS_WEBHOOK_URL = os.getenv("TEAMS_WEBHOOK_URL")
@@ -284,44 +281,13 @@ if PROMETHEUS_AVAILABLE:
 
 
 def parse_connection_string(conn_str: str) -> Dict[str, str]:
-    """Parse an ADO-style SQL Server connection string into components.
-
-    Normalizes ``Server=tcp:host,1433`` (or ``Data Source=``) into ``host`` /
-    ``port`` keys so downstream code stays field-oriented.
-    """
+    """Parse PostgreSQL connection string into components"""
     parts = {}
     for part in conn_str.split(";"):
         if "=" in part:
             key, value = part.split("=", 1)
             parts[key.strip().lower()] = value.strip()
-    server = parts.get("server") or parts.get("data source") or parts.get("addr") or ""
-    server = re.sub(r"^tcp:", "", server.strip(), flags=re.I)
-    if "," in server:
-        host, port = server.rsplit(",", 1)
-        parts["host"] = host.strip()
-        parts.setdefault("port", port.strip())
-    elif server:
-        parts["host"] = server
-    if "user id" in parts and "username" not in parts:
-        parts["username"] = parts["user id"]
-    if "uid" in parts and "username" not in parts:
-        parts["username"] = parts["uid"]
-    if "pwd" in parts and "password" not in parts:
-        parts["password"] = parts["pwd"]
     return parts
-
-
-def _sqlcmd_base(conn_parts: Dict[str, str]) -> list:
-    """Build the sqlcmd invocation prefix. Password travels via SQLCMDPASSWORD."""
-    host = conn_parts.get("host", "localhost")
-    port = conn_parts.get("port", "1433")
-    cmd = ["sqlcmd", "-S", f"{host},{port}", "-d",
-           conn_parts.get("database", "KoreNetProd"), "-b", "-C"]
-    if conn_parts.get("username"):
-        cmd += ["-U", conn_parts["username"]]
-    else:
-        cmd.append("-E")
-    return cmd
 
 
 class MigrationValidator:
@@ -392,11 +358,22 @@ class MigrationValidator:
         """Verify database schema integrity after migration"""
         try:
             env = os.environ.copy()
-            env["SQLCMDPASSWORD"] = self.conn_parts.get("password", "")
+            env["PGPASSWORD"] = self.conn_parts.get("password", "")
 
             result = subprocess.run(
-                _sqlcmd_base(self.conn_parts)
-                + ["-Q", "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES"],
+                [
+                    "psql",
+                    "-h",
+                    self.conn_parts.get("host", "localhost"),
+                    "-p",
+                    self.conn_parts.get("port", "5432"),
+                    "-U",
+                    self.conn_parts.get("username", "korenetuser"),
+                    "-d",
+                    self.conn_parts.get("database", "korenet"),
+                    "-c",
+                    "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'public'",
+                ],
                 env=env,
                 capture_output=True,
                 text=True,
@@ -672,7 +649,7 @@ class TeamsNotifier:
 def execute_sql_script(
     sql_file: str, conn_parts: Dict[str, str], dry_run: bool = False
 ) -> Dict[str, Any]:
-    """Execute SQL script using the sqlcmd command-line tool"""
+    """Execute SQL script using psql command-line tool"""
     result = {"Success": False, "Execution": "", "Errors": None}
 
     try:
@@ -682,10 +659,22 @@ def execute_sql_script(
             return result
 
         env = os.environ.copy()
-        env["SQLCMDPASSWORD"] = conn_parts.get("password", "")
+        env["PGPASSWORD"] = conn_parts.get("password", "")
 
         cmd_result = subprocess.run(
-            _sqlcmd_base(conn_parts) + ["-i", sql_file],
+            [
+                "psql",
+                "-h",
+                conn_parts.get("host", "localhost"),
+                "-p",
+                conn_parts.get("port", "5432"),
+                "-U",
+                conn_parts.get("username", "korenetuser"),
+                "-d",
+                conn_parts.get("database", "korenet"),
+                "-f",
+                sql_file,
+            ],
             env=env,
             capture_output=True,
             text=True,
@@ -707,15 +696,13 @@ def execute_sql_script(
 
 
 def _build_ef_conn(conn_parts: Dict[str, str]) -> str:
-    """Build an ADO-style SQL Server connection string from parsed parts."""
-    host = conn_parts.get("host", "localhost")
-    port = conn_parts.get("port", "1433")
+    """Build a Npgsql connection string from parsed parts."""
     return (
-        f"Server=tcp:{host},{port};"
-        f"Database={conn_parts.get('database', 'KoreNetProd')};"
-        f"User ID={conn_parts.get('username', '')};"
-        f"Password={conn_parts.get('password', '')};"
-        "Encrypt=yes;TrustServerCertificate=no"
+        f"Host={conn_parts.get('host', 'localhost')};"
+        f"Port={conn_parts.get('port', '5432')};"
+        f"Database={conn_parts.get('database', 'korenet')};"
+        f"Username={conn_parts.get('username', 'korenetuser')};"
+        f"Password={conn_parts.get('password', '')}"
     )
 
 
@@ -774,10 +761,8 @@ def execute_ef_migrations(
 
     conn = _build_ef_conn(conn_parts)
     env = os.environ.copy()
-    env["KORENET_SQL_CONNECTION_STRING"] = conn
-    env["SQL_CONNECTION_STRING"] = conn
-    env["ConnectionStrings__KoreNetDb"] = conn
-    env["ConnectionStrings__FabricSqlDb"] = conn
+    env["KORENET_POSTGRESQL_CONNECTION"] = conn
+    env["POSTGRES_CONNECTION_STRING"] = conn
     env["PATH"] = env.get("PATH", "") + os.pathsep + os.path.expanduser("~/.dotnet/tools")
 
     ef_err = _ensure_dotnet_ef(env)
@@ -939,10 +924,9 @@ def main():
         logger.error("%s", exc)
         sys.exit(1)
 
-    if not SQL_CONNECTION_STRING:
+    if not POSTGRES_CONNECTION_STRING:
         logger.error(
-            "KORENET_SQL_CONNECTION_STRING/SQL_CONNECTION_STRING/"
-            "ConnectionStrings__KoreNetDb/DATABASE_CONNECTION_STRING is not configured; "
+            "DATABASE_CONNECTION_STRING/POSTGRES_CONNECTION_STRING is not configured; "
             "migration execution is disabled and the runner will remain in degraded idle mode"
         )
         monitoring.mark_ready()
@@ -952,10 +936,10 @@ def main():
     message_bus = MessageBusIntegration()
     teams = TeamsNotifier(TEAMS_WEBHOOK_URL)
 
-    conn_parts = parse_connection_string(SQL_CONNECTION_STRING)
+    conn_parts = parse_connection_string(POSTGRES_CONNECTION_STRING)
 
     logger.info(
-        f"Database: {conn_parts.get('host', 'localhost')}:{conn_parts.get('port', '1433')}/{conn_parts.get('database', 'KoreNetProd')}"
+        f"Database: {conn_parts.get('host', 'localhost')}:{conn_parts.get('port', '5432')}/{conn_parts.get('database', 'korenet')}"
     )
     monitoring.mark_ready()
 

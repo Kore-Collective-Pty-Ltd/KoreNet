@@ -187,13 +187,13 @@ metrics:
     interval: 15s
     path: /metrics
 
-# Azure SQL connection (KoreNet-owned observer ledger)
+# Azure Database for PostgreSQL connection (KoreNet-owned observer ledger)
 database:
   host: ""
-  port: 1433
+  port: 5432
   name: ""
   username: ""
-  encrypt: "true"
+  sslMode: "verify-full"
 
 podDisruptionBudget:
   minAvailable: 1

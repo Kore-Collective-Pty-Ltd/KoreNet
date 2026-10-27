@@ -190,7 +190,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public int DetectionConfidence { get; set; } = 0;
 
         /// <summary>Additional metadata (JSON)</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

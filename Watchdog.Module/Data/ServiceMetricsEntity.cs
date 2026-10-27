@@ -107,7 +107,7 @@ public class SystemHealthSnapshotEntity
     [Column("unhealthy_services")]
     public int UnhealthyServices { get; set; }
 
-    [Column("snapshot_data", TypeName = "nvarchar(max)")]
+    [Column("snapshot_data", TypeName = "jsonb")]
     public string SnapshotDataJson { get; set; } = "{}";
 
     [Column("created_at")]

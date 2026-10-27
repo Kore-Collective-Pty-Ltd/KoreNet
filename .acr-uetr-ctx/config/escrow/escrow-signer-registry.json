@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "signers": [
+    {
+      "signerId": "bryan@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-bryan-maiden/d5fd069b9756482ba89f70a416a93bc7",
+      "spkiSha256": "3ab5784ea9349db8294fcd1d9323276883ddabbcae58ad3cead65de1c459187d",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAuYHpToWkG4Z59hmKa8oE\nlR50OnPkFgFvB4neRz/+WyefPUhAoJ1aX7+OcE3W9YKnfQSIoguc8PaL7OCOwMOx\nwhxdRvx5YsiAGqo7tpOWW4SiGtBv92c1rTFsh750v8dJiWP8+xsCCYTobjH6w3ud\nO8Vx7yQS/vjmH7xC571Dgo0ZKqnp8RnHBIb8Jc+tMaVusFG3vNH6dcGs6I6hdNqi\n8hVVN9QODP1zoCzp0KT2wEuj3NcXWPCiv+iV+xnerOT2f5CVKRk7pt2uUHvJGQuV\nUDmoVLaj70OxqShhLom9g6H/e2P1Jtere8cCOB3Syq548SAqtRukMrYCc9frTjkF\nayDSbr+RE1DwBfY7auXC9i/9bny9jABhSS90t55vBq9Q0butX5Y7nn8BM5oTTuU6\nTEGC2NEUEao1z0QxDLpd6oSdMmqGySDmRTbLkiHMd+tMlqv/qnq4etwUvFumE/lJ\n8mjQusVj30ba9QriyyazB4WkM4Ai6+CCfPtRbhv1Ttm5AgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "buddyf@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-buddy-ford/479b4caa2f564b45b25902718dc903e5",
+      "spkiSha256": "7b1a93bd96be4e080c9c1a1b398e6f18d86ac5c7c4c608469fac7a7116a0b73d",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAzRXKwT7OSSFzTuuemT8R\njwmGuNM8rjHkLKXA3rF9VesL0OCAanhGMi1uzESwGfvpuxj2TPCq+xa8Vh6oFE/X\nhAWe0C/6N3SHuE5LM8lnVaEl6AeYe6GmMExiL0WetoXGEHzZwdR1pRiagh2DmZio\nCySSUCJuf8tSvjwf2JetHXtra6f21+NjPq8dlf3UOm6RTGqZl2dltIKQuBCRr1kn\n4EUZIeVwCqjo7A10pyjcSI/VRVDuDugJb17WCJNh5IV0zsI7zvMLb0oRP665S1Vf\nNrQqZ1fK4K558EXAgHg0tDYBJK/6v0k53+NjmF043Sc5DGB/tvLYGEXxro1m7+ns\nJj5KPFhZ2L/HJIodZAgJ4aCdepGBYTetOyFUH38pKDskDEXil3x/OGOYkfRaQM3m\n3V0TVrFfsjtN77hGgau25Wx5xVGWxZ1zSYU4AXVeqOEZLHIo+v5EsObxgiPZQaPF\nUWhO9ve4PDi7mSA+E8UzyuPtNmnEDWpH4usv94IoKbNlAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "lara@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-lara-lavi/94f5f20930ca494292de0c4027f83960",
+      "spkiSha256": "c60959549896943733f9898f7b783d0be33dd0229eefe1390104876fea75f4c3",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAtFxfVNuh4BO6w7dxyDXf\nsTzwVeBlPD8O/gQ93SYk2jk2ViQLANe7ID19350464TncWNGtqa26E1/+Yv2/6au\n5wqPSZJGD+dHhsrlyjGrV8HmVMMuM3BkK9avKO7s0/7rhBRwDU8MaL4UOy0a7JfH\nHgRaz33hgZDNIxGVHSCCQghgjU+1bRp9LN3cvcb5zTmf2dkhR/Yxokr0exre1Gji\nBXI7qNe8FsZgmZUapC1AwVYQQQT6AajCXV9Cmj6PsY9rBcMw3iYyROotbBnTXlTo\njoGnGnYzb0sKx21oC0z3Lff8lN/3di/cMqoudjQcVKChW89cXsziahq/NkcWoXmq\n23Z18G+0gF8MdZF2DaBVMCFZ5fCmzo8Aw+20HtXSz3M+m7G+I5uOlOT5wySYb18N\nxeDUcWKYWaxAAQzvc/DBExATxt6uCwrilVYFaw4/ZAX95yW6JOfXiENMBCiJW2Bp\n9SU9xPEcPMeOrX91xMQd6Ch8c3Q9wcO4Bp+XezciEgnhAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "luke@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-luke-lee/b3095ee642a640c49fda2dbf7ccbd147",
+      "spkiSha256": "cecfc82ea1bec02614ac016946f275b9870c1e4a3fb3bfc017ee65df6a355120",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAv/2oD3a10Qn8tFVFyZ1I\n40M4YfQnnnd+aOmIU62K+BxQfjO9P3DO1oTn2odXMRErLewWUIGJs2YWE5rcWav2\nFOtv27sS7+jd9FN0Bf8RdQBlpQZHhrJw9UXgV4MPAbAiEOVYcGfFKDdY8io3utqV\nIsSPfrIidvvlKDkXeF6liLEnG/6czVLRHlzqR2jw09qWfsF2qbumICrvQc1DTsn0\nh3Dy9gU5v+usEJYWjIwIyBtoyJcvNevVF+CI+/QeFar/49hsa75CinpwplAKBHtF\nFmLlrXenF1HNvQECMDC7gJw9SzH5Uq5dfW1T65eqx7ydhjqohqWyl2qB/CZIhh5S\niJiNQ48p3q0e1vCq8vmwYGZAGz23rNjr/qXbHU+FZpFBrCmnvDguuYAcbwevZdQd\ncVymMyB16WuzTTxcrCvVhmo46qozvsoxLZ4uJLvSdF23Divl7TA1tY8BtxBjTPQW\n7Uoq+FIj3pj/Oz3NbYJtWScDQkLpYRNdj0xO75RyAjCBAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "guy@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-guy-vandal/6fac7effcd12439a93681bdcf6ba0992",
+      "spkiSha256": "d39e6fafb9540083f066073ef3625c40d8c4c183e95595efa0cbbe0439b2a4da",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEApSHm0LfJg4DvA5UmyP2j\nwEKP5VBXGFlvDNFfH3oEgbsKitcVoQZF1nOGVxKl8pXusWl9aGONisJQ2bDhEUZq\n3ps+JJHh6J3e2Kz1CsyfG83qgOlP5jh8b6KJ61vCjMKxpmVavKu70motbcUR3XPP\n2QMmojGIhywJvETKaRTeiCw2y5ijhl36AMIeqfM73IlL4+KsNH6ucVYn7faNQGNl\nMX+WAPLM+cWdwhREUFrhkJtouWx18xVzHBkR81gTNLpfiFt/jC0ZWOF4tpHnynD0\nNmqtDFO81i6+RLNPg1vGMCbj7PNLZC0GN9ylVSgEoT3MtieVp/WRyaPIULUIO/Ch\nLiXocrSLNN+PCQnWwKhdHXA5/TiB2EKs8Wg7yf8sYNxmIoS8wsZjxC7nZhnnNk0P\nxNKbhb63+LJrm0Q5+959CKim5m3Hwkn46t2eDplkvnSWZWqsfjlCqYwCvvPwdaRG\nBPfyy0Lt7Nl/HchMCnZlk1Dm6CPSLzeZecCNypG9thDpAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "millicent@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-millicent-bozeman/f45b49e195cc44f9949994cd9f679859",
+      "spkiSha256": "873a54c53eaa908361a36b02dd0f680c4511ec84cdcf717a8ef0e045b198bab5",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAuu+DPzz+6D+nSqV6Ny0f\nGxyh9Ra3yb0LNY90zO4Om6qtHQKUBJ2/DxZITqcUTRS+z1mXgo0cGyceBlFRFzfO\n5Ic4C0ndUgMWnmvCCOSLPTFHY3NE3ip1TVLtDvQ0LRIvSW8bu3v6JyS9UfcFZhar\nqzbVtayUj20aCIy0ar3TSywJmXQZ4OC9gQEa5tDGr+gfFbic2nMyL2520wuIidEp\nf50sTq54/vrbjUlwa7hXxONYd48wsHT8lHgEdKfpZbGir7EJKzAj1sYNTWtp0fpI\nXaIJO6UEZ6VImuZzY2JVGqxvmpqgbHFVWeUXDPUOEAwYpBUoBPiDHk7CwWJfup4Z\n/ZvKxVdYRiOR9Jyjx5FPxpLtkGrSGl5u7iqmnhAApcdSC6khPOGyPChAVSae4Le/\njFUJTQx4CJY9XIcCD/L9hAeEpUOwvNyvcmvRYsC3KRaur08P8uysE7dRcWoO3RiI\nrfkyYV+sGqOzTn203K+eAOkbxe1xFeEDSKvQyw1xeTRpAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "zaheer@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-zaheer-sheikh/615168c226094c9982ff594fe7f4aa0c",
+      "spkiSha256": "e436014dae38e526e29e4bc2c856cc5acb92f987686124fd42ecfa1102423708",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsTSxVc7G28eCLDGxJxI6\nzgZhtZmYC0AulCbo/zRqE0zBeQHNuJQMXhqkWstzyNyzpKzY2DutIpnn+sOf7Zho\nieKCJDbUXIy4G9qnHKrs3s/dhmyEcuHSu48bWdEKgo5sOcw6DSmVwO2v2BK/dh6t\nKRzSlH8l+lkCVorYH9z6N60IstlyDEolFYNBcJdN0ng0SoZzRKywC+B9GYOKX68d\nVxsS+9e0OgmZq9OFQrEABfLYoHoZDclCphkY8jTKNJDANLSyorNUbUeDd/qPPZJL\nFNHaRZ35EECPIjtY2htqk6HxyYlxf/8boVynIt1+suV+SzkcZK0OgZtxMAOmhHGG\nt/dedH23hrgLArtP9xoejqt15x3dy47h/S+eWKhLIWEyIIrYIxJJpyXehbhLuU/L\nktDC4nPHjGsSWb+q95DwOwuYDoM9BOa9jLyOrulX9BB8JMelclr+z9/j2+iKQL8+\nrYyedsdWOmQsMiK/pmpYwW4KvE/aC/q5M/aUZFaRpG/pAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "brett@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-brett-riley/5ba3be69e8c64dc3a0a21b7ef5330d0f",
+      "spkiSha256": "3fa0aa2be9ad3b0cb67cc431fbd2c12fa6fd745fa7e9fa6600b2a6a57fac3b84",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA2nT/+WtGoQZ2LWehYfTU\nZ8yV4wm8ycMFY7+IPXkpHlOLABgF9/nfBK6u4TgkYtgRSxqRcETy4c+JqalP5YG1\ntmv0dz80XWeqb7CknWgzeodusVIOoiQCfUn4csshdQa5XZcHm/+M3Ss/ikgRss1s\nkFCM+gOzGFLdNhA201NTbUZ64x4xGn/aHgwyqhNJRomZE4Ecdl0rMdM2jpdN1zDE\nkHtFjsexw7mzD8usNO/O/QvwMGSN11iQK4YV7KzgwhSEM1aMFZwBgJycb8i1asYM\nbJgbae0CndUgcY3HhZjDkIq9nmBDyNlSgAD5nURj6b6br7KrcZxUYa7shYBiJRzc\ntTw4V01tdqJVvsWSutZ02+trqIeryQdEFK0u5mPo1qSbRjwKqLphEeXNB1f5VM4N\nwHIqjusDA9FL0Y1z3TAyAZvEWn/WJ5Rco3gttYxhjSrJbF5VHQUg0BcS2gpSpl2h\n00n1Aojnekaxn58nmMfT1rbwAIPNzUGcu16jBv6IlGFpAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "francis@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-francis-van-heerden/e1312e88704848059fc90089345b1402",
+      "spkiSha256": "5ec16e4b3ff54a20d05016cb0e04edf5dd8faaa59bfd500087876af095755f96",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAqHPczrcJsUQVc2bLQKKy\nfqDe3rSE+B6vrJM6c1C6eTTeq7gmZts077k31vaWxRqQTYTFXRvvTRSrB8y3mBO4\neetjf74uP/ct3O1nFb9AJyIyGfcnau4axN3q4Fcj1gW/yIjw896ggxbUK5dhpV/j\ntr+QwHeuK+GA8zfbTSi5LJG3B9z5jJMVVgPDohUo355VztfgzQgujb+a+UgVGrsi\nEc9c23kOe4hHzt8RklLuV1k/NcDzwdaCR2ZvPbrbvuWSY8IsnJQkJTPHyMfl1Cz7\nlkCG+w8QiRy1ogMthK0K3pDw70XTZAevQOkcxc5lZ/I+LZvVrRl7AVABINmsiQIL\nkYv4YPJNsFZUBWPMDeFI4NSBMI5pMfVuEWjOtgoMow/0Z4JkvWAw1kkLG3B5dCeF\n02qwabU3PJ8unyAsNgXjliG4SpBW0BEYpdajT3jVfVERn0BExR6vbso1vVTjf61L\nsOm0RCYQ7I7kGyTdVsQ1DFLY1Lqo+jlHiGqez84Cktd1AgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "sarah@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-sarah-thompson/f0ab9b0fb7d14b4bac5c33766a735538",
+      "spkiSha256": "ccf4fce0b6d656a34430fa88b00a8b4f41b26f8fb53e5f461ea6a7298da31b92",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA3pGlOOwTqKY3s0FVAkpA\ndv+pFeWjFuNU57oNiuZ81rQ7aagYF1/3CWeDFxt/hjdYSONzHQhhGk6OC33IY/gG\nOpP8IHQVx/JU/FRucLI4GRU19ofp/cWCex7llkDjI+VeBVx1t+pw9sdswtS0p/3B\nml8OWffsU07d6jHWY7z1afHH9LqWKcAW7EPxeYavyV5TtY/ubhgudv9awnby83o0\nSp4/UzHivos8bV4eeUtr41fDPAZeVn5VRmxn1IK0F5E483rNmLlmfUVKT8Oc6Ber\nsl1W+gitW8Or3z466ft6cX+uaDx5HlKgpiSlNIO0q7gO34OO+1BLENnuP/vzbR55\n8GML0lBWeGGEuYQbKOs1VIv0t3X6UW5IbSMfB5de9lNRNjG+xEnBuP2umsIvfTlI\nMlS4W3EDu5tzFsImX+NLkqJIXgUS2LDa/73Gaj059dMFSMH/Gg9ZBjlhdTTGBCnx\nJNOXOTPidOimjNeiFC5w4In/B5Bo7P2ofWXg4NiHCdIxAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "kris@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-kris-barrett/2fde2dd485474d669788d02990b9a7d1",
+      "spkiSha256": "8155e87987e96ee749714e0e7ca87a369c0cad8dfa5c6de33682e9b04a49b462",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsRUCD6ruIAPDKJjS47Dq\nJApVuLmuZqvQKK1qnlLEGTBag8fIBDRGAzDw8i3uXwKNRhO0GJ9dA8EQIAwyMYsf\n8o5TXE+E01J/PUz/N93UFleR9N5859VdltVD/UZjoX7dWc+OucxBqrTr2B66/gp8\ns1rQ24+iJ6qt6BtMCvYYSr/JxznoAH3hIJQv7TbcXE+WryFWSV2wkzB/sjsMp5C/\nvZmxhDXX8I5iaIavM0CgBqhIQl1vhu1nlhIUV4f6+/KkGNwUgROlzG7ReFc0DmDn\nvzvlAUwBsXQgajCq9IDBscAZEIbxSsJM4Wyp26EkZ48IbkVfVOTp5FmxwVVWwOWJ\nAtNPjiDHzQlF03+AJthbLFVQmXWYRNgsVnn9h4Nc1U2R5uWRvEN9pZs/pIn9cFzJ\n709m43D1+adPnsycXEeO5y6nn+S94UznC+8SCcjhIRCZ44nhK/xHUpSm+g+TGjCy\nTz3suVR9AEQtpg2OSuaZXlT4fVz6PLwQpJ40tlK/xjOtAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "michael@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-michael-iuliucci/b17a4faa81f1420dadc72b9ad913d29c",
+      "spkiSha256": "e5a50c6d69f4022dddc452d88e85a22e95c6111eadae1ee4f8994ca460036393",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA16EvdZir1lfSs4/T9xvs\n/TFJKts/EPq0P0WYLoQaxapIzlW10znNSxib54zjFaCiPwmPgMLmnfC7Tdxp50pD\nKFJNI/YJD5dix6w4rudrhUzDyERRwOVwzD/ISA28/9VLKIXk4xhUGQ5jMAXIIv+7\nTJCSupp/gCabD203H6zy5KRxH92/dPDdV0x6ovUx0rzrtxNIIUB9NinbPy6xQ9i6\npUMOuqGxSGWQ/PDCuCrColwzzo7yd3gTWPLi8NAT1+fdEkSsMqdgN33YnDpj6tct\nqKLp5/cIdDdyOEOGU3Xy07kmYahRtWG8YReunu3OTI6cbdOypXqeZPUwdYctLsnF\nd9x1sZOG3pbelaKbuW5P/OGl4DTQmmYXudJW7fOZtVPDmoQq0CHorPwlcNbdp8XH\n/PR7sbdJBolXToj3RDHRfnIriFQ7LkRpxrF1MkIwMu+yqg7qQ2s/HiCq8D8aJwyQ\nxl/PLdzFwPreDLHwbnf7bxVMc5seWP6ou51RzjfXs04dAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "corne@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-corne-kotze/531a14a776204983a093b72267642c64",
+      "spkiSha256": "28f631c76189a1024617e8edc49e733d2e665e73a9de784f65dccf806cbe699f",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAsLxXfhuwH5UO3wR2jKeD\nF5w8pmI+bQ7u6CPY6VHkcfDhoS/UfFDLmJZa9pxIaJ1LjF9QOC0eXinOjHdSmYqj\n82yPKGKUaiALebfoo70NbrjccCEaUMAY0/9YyyHUQZ9ryKhKZQcvJM/vVUVfdO+m\nqk0RG8LiRpNuWJRW/9Cynv5MS3+ekLsiwEm/kj37rN7S+62prOiTqdNep3d922S4\npbfcjHJkIt3niGjeO34rp9oJrPjEH4mOLMLC1VGnO7/vHGOy4knAJWNtsAmN1YoM\nSaFk3y8kkU0qdqaxeGAH55SIw63tPeXn98COG6/F7qHnRfFeeh9G/taXR+9MbfLK\nqaOus6QL80N/QSSEzw9VdX0bIobe5T+x3EavxheSbsmCQPYPFNe6ISOFkDeU/sOf\nGYq4OgGaQwFR11buj3dyYhnuUDf+Mr0MWL6i65xNDCb8ANYr6zqtNwX1u7BOaIEM\nGUSjnB+4J1JvI2+5j4JWX9DcF7uAG5dxg5awzE2w1RMlAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "shaun@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-shaun-johannes/2832c2ff4dc74982999416539d2391b1",
+      "spkiSha256": "2f1d622cf574c4b5c5b808386241a6c47471755d7fd8ba04abaa4b1ec0d95525",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAveK1wQ7xBNBH/hUxxqLA\nW3p1CxbDKUUJHeUokvjt8a8c06g8AS0nW0Ctp5M5gUljMZGPGOhDDUx7f9CYTF3q\n+46bAE1i1jObecuyw3CFhedKCYEYbNhN05pyxSiXkVh+qAdGghlJyNb8ENdKkVMU\n8POa9jotx9rXNnWDKZH1GHW+gIJMQBICLq+9o9i4wXHWA0vGh+tmZWegIA8KZPCu\nQcqrLnZHi8bqzI69nIzuIpt3AlLj/JT8ZutKrSN45u7DCGsdKddgKgVPGUjgu/cA\nng2SAVnAlu1GVL+9SuXJqhLpgPEEkGAHzf03tMAM4A/ceom7xONu7Q5k6Jd+irsZ\n/LKWAQ5uSbIz4NzayFWsb1ELwQqjJQE0BnI6fOdW6OM/I2dWkedNLNaKeoCOAOC0\nE9vRNma+OrzztSD2OkeemP0eh0BqMEasBsdqDPjREb2Y32EmTcB/KtAxoQLFrcU5\nEMB8zNYU0MWttVuuX5iiJTMFF3aueRPvrL0LgZurZofJAgMBAAE=\n-----END PUBLIC KEY-----"
+    },
+    {
+      "signerId": "thabiso.mokoena@korenet.cloud",
+      "keyId": "https://koreconfigsa.vault.azure.net/keys/escrow-signing-thabiso-mokoena/ef897a281896493b81bdc02a0f50a094",
+      "spkiSha256": "38eed4999a8b6b08bea0560ae77a4c620137ab4e0a6421d7362bfd45e04dba63",
+      "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEA5xOeGbaJbjtrtsuk0Rhx\nzX0l+5tAh/AmuivyW0/2Et5nkFN9lnYXXG4reH3Wx4gijVXX1UEVswEkkM6oRfde\nNZGDa623qQ1SLaaRiBIux1IFBzXimr/jri2asYSOw6MpQTDeY+QGNifOqLMKl2p9\nNVzqL17I++LWLsx2bhV9AuQCjKWC7audc3hsHcgNmcV+wsrVtaQOkrBbHw0McJHP\nm7mtLp9/s4J7fYds+fgKX/RJKQSO7m6LcGM5X4/+uyc2L2qw0cdntuBaNzFBtsS5\nH/VJVTZPxOiWT76jsPj8OsBFWSCp5FNxVp6ItsRdKCyH0qNhQMI4VcVMqugk8NVy\nMxe+6rYpX6r7P/ekW62O8e2MT7L2pjQwWunY8TO6cXMj52GaRgOC23xmu9VvnHc6\nuhv0HijWv6tA2oQajo71UJn/DyI839KSliBef47B0kfnLqSKkhC2seVH64cu+Gng\n8gqGMs6CNMmmGt9sVtyqNOOGtu3+8ICHC2YxhQEDBtXpAgMBAAE=\n-----END PUBLIC KEY-----"
+    }
+  ]
+}

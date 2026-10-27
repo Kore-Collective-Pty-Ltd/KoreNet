@@ -4,20 +4,13 @@
 
 - Registers UV (RailSync) for UETRs missing from visibility (Pappas, Groth).
 - Re-applies GFO visibility-repair (LICK-signed).
-- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_SQL_CONNECTION_STRING is set.
+- Backfills PostgreSQL `transactions` + sync ledgers when KORENET_PG_CONNECTION_STRING is set.
 - Re-runs production probes (delegates to verify script).
 
 correlationId: SOV-GFO36-KORE-COLLECTIVE-20260521
 """
 from __future__ import annotations
 
-import pathlib as _sqle_plib
-import sys as _sqle_sys
-
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
-        break
 import json
 import os
 import subprocess
@@ -26,16 +19,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import sql_cmd as _sql_cmd
-from _sql_env import sql_connection_string as _sql_connstr
-from _sql_env import sql_errors as _sql_errors
-from _sql_env import try_sql_connection_string as _sql_connstr_opt
-
 REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO))
 sys.path.insert(0, str(REPO / "Scripts"))
 
+from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import API_V1, KoreNetClient  # noqa: E402
+from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
 from gfo36_transaction_parties import (  # noqa: E402
     party_fields,
     payment_reference_row,
@@ -43,16 +32,10 @@ from gfo36_transaction_parties import (  # noqa: E402
     transaction_column_values,
     transaction_data_payload,
 )
-from korenet_lick_client import load_dotenv, try_load_production_lick_key  # noqa: E402
 from verify_gfo36_four_payments_production import (  # noqa: E402
     CORRELATION_ID,
     PAYMENTS,
     _bootstrap_auth,
-)
-
-from execute_wf_ach_gfo_777_full_regions_mlg_iolta_t0 import (  # noqa: E402
-    API_V1,
-    KoreNetClient,
 )
 
 EVIDENCE = (
@@ -101,16 +84,16 @@ def _log(event: str, **fields: Any) -> None:
 
 
 def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
-    conn_str = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
+    conn_str = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
     if not conn_str:
-        return {"skipped": True, "reason": "KORENET_SQL_CONNECTION_STRING unset"}
+        return {"skipped": True, "reason": "KORENET_PG_CONNECTION_STRING unset"}
 
     from korenet_infrastructure.persistence.sync_ledger_schema import (  # noqa: WPS433
         SYNC_LEDGER_FULL_DDL,
         SYNC_LEDGER_UPGRADE,
         TRANSACTIONS_PARTY_REFERENCE_ALTER,
         TRANSACTIONS_UETR_SEARCH_ALTER,
-        pyodbc_connect,
+        psycopg2_connect,
         seed_service_uetr_sql,
         sync_ledger_database_name,
     )
@@ -119,7 +102,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
     cols = transaction_column_values(key, payment)
     service = SERVICE_BY_KEY.get(key, "gfo36-sovereign-stack")
     db = sync_ledger_database_name()
-    conn = pyodbc_connect(conn_str, database=db)
+    conn = psycopg2_connect(conn_str, database=db)
     conn.autocommit = True
     cur = conn.cursor()
     cur.execute(SYNC_LEDGER_FULL_DDL)
@@ -141,15 +124,15 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             correlation_id, payment_key, rail, label,
             sync_status, created_at, updated_at, data
         ) VALUES (
-            ?, ?, ?, ?, ?,
-            ?, ?, ?,
-            ?, ?,
-            ?, ?, ?,
-            ?, ?, ?, ?,
-            ?, ?, ?, ?,
-            ?, ?, ?, ?, ?,
-            ?, ?, ?, ?,
-            ?, ?, ?, ?
+            %s, %s, %s, %s, %s,
+            %s, %s, %s,
+            %s, %s,
+            %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s, %s,
+            %s, %s, %s, %s,
+            %s, %s, %s, %s
         )
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
@@ -230,7 +213,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             kore_id, uetr, sender_bic, sender_bank, sender_account,
             receiver_bic, receiver_bank, beneficiary_name, beneficiary_account,
             beneficiary_bic, beneficiary_bank, rail, amount, currency, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
         ON CONFLICT (kore_id) DO UPDATE SET
             uetr = EXCLUDED.uetr,
             sender_bic = EXCLUDED.sender_bic,
@@ -245,7 +228,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             rail = EXCLUDED.rail,
             amount = EXCLUDED.amount,
             currency = EXCLUDED.currency,
-            updated_at = SYSUTCDATETIME()
+            updated_at = NOW()
         """,
         (
             party_row["kore_id"],
@@ -270,7 +253,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             kore_id, transaction_reference, end_to_end_id, payment_reference,
             reference_line, remittance_info, runbook_id, purpose_code,
             gfo_protocol, settlement, correlation_id, payment_key, label, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, SYSUTCDATETIME())
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, NOW())
         ON CONFLICT (kore_id) DO UPDATE SET
             transaction_reference = EXCLUDED.transaction_reference,
             end_to_end_id = EXCLUDED.end_to_end_id,
@@ -284,7 +267,7 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
             correlation_id = EXCLUDED.correlation_id,
             payment_key = EXCLUDED.payment_key,
             label = EXCLUDED.label,
-            updated_at = SYSUTCDATETIME()
+            updated_at = NOW()
         """,
         (
             ref_row["kore_id"],
@@ -310,25 +293,20 @@ def _pg_upsert_transaction(payment: Dict[str, str]) -> Dict[str, Any]:
 
     # uv_sync_ledger has no unique on (service_name, uetr) \x9d use delete+insert
     cur.execute(
-        "DELETE FROM uv_sync_ledger WHERE service_name = ? AND uetr = ?",
+        "DELETE FROM uv_sync_ledger WHERE service_name = %s AND uetr = %s",
         (service, payment["uetr"]),
     )
     cur.execute(
         """
         INSERT INTO uv_sync_ledger (service_name, uetr, current_state, transition_count, updated_at)
-        VALUES (?, ?, 'SPENDABLE', 3, SYSUTCDATETIME())
+        VALUES (%s, %s, 'SPENDABLE', 3, NOW())
         """,
         (service, payment["uetr"]),
     )
 
     cur.close()
     conn.close()
-    return {
-        "skipped": False,
-        "database": db,
-        "service": service,
-        "uetr": payment["uetr"],
-    }
+    return {"skipped": False, "database": db, "service": service, "uetr": payment["uetr"]}
 
 
 def _uv_transition_step(
@@ -356,11 +334,7 @@ def _uv_transition_step(
 
 
 def _uv_chain_to_spendable(
-    client: KoreNetClient,
-    payment: Dict[str, str],
-    txn_id: str,
-    *,
-    already_spendable: bool,
+    client: KoreNetClient, payment: Dict[str, str], txn_id: str, *, already_spendable: bool
 ) -> Dict[str, Any]:
     if already_spendable:
         return {"skipped": True, "reason": "already_spendable"}
@@ -373,9 +347,7 @@ def _uv_chain_to_spendable(
     return {"steps": steps, "ok": bool(steps) and steps[-1].get("ok")}
 
 
-def _gfo_visibility_repair(
-    client: KoreNetClient, payment: Dict[str, str]
-) -> Dict[str, Any]:
+def _gfo_visibility_repair(client: KoreNetClient, payment: Dict[str, str]) -> Dict[str, Any]:
     url = f"{API_V1}/gfo/visibility-repair"
     payload = {
         "KoreId": payment["koreId"],
@@ -460,10 +432,7 @@ def main() -> int:
     verify_env.pop("KORENET_PROD_TOKEN", None)
     verify_env.pop("JWT_BEARER", None)
     verify = subprocess.run(
-        [
-            sys.executable,
-            str(REPO / "Scripts" / "verify_gfo36_four_payments_production.py"),
-        ],
+        [sys.executable, str(REPO / "Scripts" / "verify_gfo36_four_payments_production.py")],
         cwd=str(REPO),
         env=verify_env,
         capture_output=False,

@@ -14,11 +14,6 @@ sovereignTier:
     World Expert / Enterprise / Military / Primeval Grandmaster Omega Ultra /
     Apex Sovereign / Quantum Global Audit
   passportTier: PRIMEVAL_GRANDMASTER_OMEGA_ULTRA_APEX_SOVEREIGN_QUANTUM_GLOBAL_AUDIT
-  # Passport-tier label version — a separate namespace from the platform
-  # release version. Canonical source: services/shared/portal_sovereign_profile.py
-  # (PORTAL_VERSION_OMEGA); also carried as portal observability service_version
-  # and the 77.7.62-envelope ACR image-tag lineage. The platform release version
-  # is 7.7.7 (version_config.py, apex_elite_control_plane.VERSION).
   version: "77.7.62-ultra"
 
 orchestrationPhases:
@@ -40,12 +35,13 @@ apexEliteChannels:
 
 apexEliteControlPlanes:
   - bank_rails
-  - trading
-  - crypto
-  - kcm1
+  - trading_platform
+  - crypto_engine
+  - kcm1_bridge
   - fleet_mesh
   - ecosystem
-  - toggles
+  - control_toggles
+  - master_control_plane
   - payments
   - bonds
   - cards
@@ -75,15 +71,9 @@ apexEliteEndpoints:
   channels: /api/apex-elite/channels
   controlPlanes: /api/apex-elite/control-planes
   toggles: /api/apex-elite/toggles
-  toggleSet: /api/apex-elite/toggles/<key>
   bankRails: /api/apex-elite/bank-rails
-  corridorToggle: /api/apex-elite/bank-rails/corridors/<corridor>
-  connectorToggle: /api/apex-elite/bank-rails/connectors/<connector>
   trading: /api/apex-elite/trading
-  tradingToggle: /api/apex-elite/trading/toggle
   crypto: /api/apex-elite/crypto
-  cryptoAssetToggle: /api/apex-elite/crypto/assets/<asset>
-  cryptoBridgeToggle: /api/apex-elite/crypto/bridge/toggle
   kcm1: /api/apex-elite/kcm1
   fleet: /api/apex-elite/fleet
   ecosystem: /api/apex-elite/ecosystem
@@ -94,26 +84,15 @@ apexEliteEndpoints:
   eventbusPublish: /api/apex-elite/eventbus/publish
   fabricExecute: /api/apex-elite/fabric/execute
   payments: /api/apex-elite/payments
-  paymentTypes: /api/apex-elite/payments/types/<ptype>
   bonds: /api/apex-elite/bonds
-  bondTypes: /api/apex-elite/bonds/types/<btype>
   cards: /api/apex-elite/cards
-  cardTypes: /api/apex-elite/cards/types/<ctype>
   teamsCards: /api/apex-elite/teams-cards
-  teamsCardsRequest: /api/apex-elite/teams-cards/request
-  teamsCardsRespond: /api/apex-elite/teams-cards/respond
   autonomy: /api/apex-elite/autonomy
-  autonomyArm: /api/apex-elite/autonomy/arm/<system>
-  autonomyArmAll: /api/apex-elite/autonomy/arm-all
-  autonomyKillSwitch: /api/apex-elite/autonomy/kill-switch
   training: /api/apex-elite/training
-  trainingModule: /api/apex-elite/training/modules/<module>
   topology: /api/apex-elite/topology
-  topologyHydrateAll: /api/apex-elite/topology/hydrate-all
   tracking: /api/apex-elite/tracking
   operators: /api/apex-elite/operators
   orchestrators: /api/apex-elite/orchestrators
-  orchestratorsArmAll: /api/apex-elite/orchestrators/arm-all
   accounts: /api/apex-elite/accounts
   compliance: /api/apex-elite/compliance
   reconciliation: /api/apex-elite/reconciliation
@@ -335,7 +314,6 @@ portals:
     host: trading.korenet.cloud
     healthPath: /health
     integrationPath: /api/panels
-    apexElitePath: /api/apex-elite/master-dashboard
     auth: korenet_auth
     peers: [exchange, dex, treasury, settlements, vault, admin]
     sovereignProfile: true

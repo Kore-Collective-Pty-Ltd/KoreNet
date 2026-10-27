@@ -8,8 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 
 namespace BlockchainMonitor.Module.Services
 {
@@ -325,16 +324,16 @@ namespace BlockchainMonitor.Module.Services
                     return addresses;
                 }
                 
-                await using var connection = KoreDb.CreateResolved(_dbConnectionString);
+                await using var connection = new NpgsqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
                 
-                await using var command = connection.Command(KoreDb.Sql(@"
+                await using var command = new NpgsqlCommand(@"
                     SELECT address, user_id, currency, last_scanned_block
                     FROM monitored_blockchain_addresses
                     WHERE currency = @currency AND active = true
-                ", null, null));
+                ", connection);
                 
-                command.AddParam("currency", currency);
+                command.Parameters.AddWithValue("currency", currency);
                 
                 await using var reader = await command.ExecuteReaderAsync();
                 while (await reader.ReadAsync())

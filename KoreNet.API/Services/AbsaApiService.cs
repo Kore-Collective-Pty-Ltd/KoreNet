@@ -100,7 +100,7 @@ namespace KoreNet.API.Services
                 var responseContent = await response.Content.ReadAsStringAsync();
                 var result = JsonSerializer.Deserialize<JsonElement>(responseContent);
 
-
+                
                 await _auditTrail.LogAsync("absa_vault_to_account_success", new
                 {
                     vaultId = request.VaultId,
@@ -137,3 +137,4 @@ namespace KoreNet.API.Services
         }
     }
 }
+

@@ -115,10 +115,10 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(32)]
         public string Status { get; set; } = "pending";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string RequestPayload { get; set; } = "{}";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string ResponsePayload { get; set; } = "{}";
 
         [MaxLength(512)]
@@ -162,7 +162,7 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(256)]
         public string ExecutedBy { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string StepData { get; set; } = "{}";
 
         [MaxLength(512)]
@@ -200,7 +200,7 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(512)]
         public string Message { get; set; } = string.Empty;
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string MetricsData { get; set; } = "{}";
 
         [MaxLength(128)]
@@ -230,7 +230,7 @@ namespace Fabric.Data.Entities.BankOnboarding
         [MaxLength(32)]
         public string Result { get; set; } = "pending";
 
-        [Column(TypeName = "nvarchar(max)")]
+        [Column(TypeName = "jsonb")]
         public string CheckResults { get; set; } = "{}";
 
         public int TotalChecks { get; set; }

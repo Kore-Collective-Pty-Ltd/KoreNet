@@ -2,8 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using KoreNet.API.Models;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 
 namespace KoreNet.API.Services.StandardBank;
 
@@ -65,7 +64,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
         if (string.IsNullOrWhiteSpace(cs) || cs.StartsWith("${") || cs.StartsWith("#{"))
         {
             cs = Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb")
+                ?? Environment.GetEnvironmentVariable("AZURE_POSTGRESQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb");
         }
 
@@ -94,7 +93,7 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new NpgsqlConnection(_connectionString);
             await conn.OpenAsync(ct);
 
             var paymentId = await ResolvePaymentIdAsync(conn, uetr, ct);
@@ -140,15 +139,11 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
 
         try
         {
-            await using var conn = KoreDb.CreateResolved(_connectionString);
+            await using var conn = new NpgsqlConnection(_connectionString);
             await conn.OpenAsync(ct);
-            if (!await KoreDb.RelationExistsAsync(conn, "settlement", "payment", ct))
-            {
-                return Array.Empty<Guid>();
-            }
             const string sql = "SELECT uetr FROM settlement.payment WHERE kore_id = @koreId AND uetr IS NOT NULL";
-            await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-            cmd.AddParam("koreId", koreGuid);
+            await using var cmd = new NpgsqlCommand(sql, conn);
+            cmd.Parameters.AddWithValue("koreId", koreGuid);
             var uetrs = new List<Guid>();
             await using var reader = await cmd.ExecuteReaderAsync(ct);
             while (await reader.ReadAsync(ct))
@@ -171,23 +166,19 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
     }
 
     private static async Task<Guid?> ResolvePaymentIdAsync(
-        DbConnection conn,
+        NpgsqlConnection conn,
         Guid uetr,
         CancellationToken ct)
     {
-        if (!await KoreDb.RelationExistsAsync(conn, "settlement", "payment", ct))
-        {
-            return null;
-        }
         const string sql = "SELECT id FROM settlement.payment WHERE uetr = @uetr LIMIT 1";
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-        cmd.AddParam("uetr", uetr);
+        await using var cmd = new NpgsqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("uetr", uetr);
         var result = await cmd.ExecuteScalarAsync(ct);
         return result is Guid id ? id : null;
     }
 
     private static async Task<BankAckPersistOutcome> InsertAckAsync(
-        DbConnection conn,
+        NpgsqlConnection conn,
         Guid paymentId,
         StandardBankIso20022InboundAckRequest ack,
         CancellationToken ct)
@@ -210,29 +201,29 @@ public sealed class StandardBankBankAckPersister : IStandardBankBankAckPersister
                  raw_payload_hash, message_type, reason_code, reason_description,
                  metadata_json, created_at, created_by)
             SELECT @id, @paymentId, @bankRole, @bankName, @swift, @ackStatus, NULL, @ackAt,
-                   @hash, @messageType, @reasonCode, NULL, @metadata, @createdAt, @createdBy
+                   @hash, @messageType, @reasonCode, NULL, @metadata::jsonb, @createdAt, @createdBy
             WHERE NOT EXISTS (
                 SELECT 1 FROM settlement.bank_ack
                 WHERE payment_id = @paymentId
                   AND message_type = @messageType
-                  AND (raw_payload_hash = @hash OR (raw_payload_hash IS NULL AND @hash IS NULL)))
+                  AND raw_payload_hash IS NOT DISTINCT FROM @hash)
             """;
 
         var now = DateTime.UtcNow;
-        await using var cmd = conn.Command(KoreDb.Sql(sql, null, null));
-        cmd.AddParam("id", Guid.NewGuid());
-        cmd.AddParam("paymentId", paymentId);
-        cmd.AddParam("bankRole", "DEBTOR_AGENT");
-        cmd.AddParam("bankName", BankName);
-        cmd.AddParam("swift", BankSwift);
-        cmd.AddParam("ackStatus", Truncate(ackStatus, 30));
-        cmd.AddParam("ackAt", now);
-        cmd.AddParam("hash", (object?)payloadHash ?? DBNull.Value);
-        cmd.AddParam("messageType", Truncate(ack.MessageType, 50));
-        cmd.AddParam("reasonCode", (object?)Truncate(Trim(ack.StatusReason), 50) ?? DBNull.Value);
-        cmd.AddParam("metadata", metadata);
-        cmd.AddParam("createdAt", now);
-        cmd.AddParam("createdBy", CreatedBy);
+        await using var cmd = new NpgsqlCommand(sql, conn);
+        cmd.Parameters.AddWithValue("id", Guid.NewGuid());
+        cmd.Parameters.AddWithValue("paymentId", paymentId);
+        cmd.Parameters.AddWithValue("bankRole", "DEBTOR_AGENT");
+        cmd.Parameters.AddWithValue("bankName", BankName);
+        cmd.Parameters.AddWithValue("swift", BankSwift);
+        cmd.Parameters.AddWithValue("ackStatus", Truncate(ackStatus, 30));
+        cmd.Parameters.AddWithValue("ackAt", now);
+        cmd.Parameters.AddWithValue("hash", (object?)payloadHash ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("messageType", Truncate(ack.MessageType, 50));
+        cmd.Parameters.AddWithValue("reasonCode", (object?)Truncate(Trim(ack.StatusReason), 50) ?? DBNull.Value);
+        cmd.Parameters.AddWithValue("metadata", metadata);
+        cmd.Parameters.AddWithValue("createdAt", now);
+        cmd.Parameters.AddWithValue("createdBy", CreatedBy);
 
         var written = await cmd.ExecuteNonQueryAsync(ct);
         return written > 0 ? BankAckPersistOutcome.Persisted : BankAckPersistOutcome.Duplicate;

@@ -111,9 +111,9 @@ public sealed class CentralClusterHealthCheck : IHealthCheck
 
 public sealed class DatabaseHealthCheck : IHealthCheck
 {
-    private readonly ISqlConnectionFactory _connectionFactory;
+    private readonly IPostgresConnectionFactory _connectionFactory;
 
-    public DatabaseHealthCheck(ISqlConnectionFactory connectionFactory) =>
+    public DatabaseHealthCheck(IPostgresConnectionFactory connectionFactory) =>
         _connectionFactory = connectionFactory;
 
     public async Task<HealthCheckResult> CheckHealthAsync(
@@ -126,16 +126,16 @@ public sealed class DatabaseHealthCheck : IHealthCheck
             command.CommandText = "SELECT 1";
             await command.ExecuteScalarAsync(cancellationToken);
             return HealthCheckResult.Healthy(
-                "Azure SQL Entra authentication and connectivity verified");
+                "Azure PostgreSQL Entra authentication and connectivity verified");
         }
-        catch (DatabaseConfigurationException ex)
+        catch (PostgresConfigurationException ex)
         {
             return HealthCheckResult.Unhealthy(ex.Message);
         }
         catch (Exception ex)
         {
             return HealthCheckResult.Unhealthy(
-                "Azure SQL connectivity failed", ex);
+                "Azure PostgreSQL connectivity failed", ex);
         }
     }
 }

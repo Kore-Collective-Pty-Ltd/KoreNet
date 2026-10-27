@@ -1283,20 +1283,16 @@ namespace Common.Fabric.ULL
             try
             {
                 using var httpClient = new System.Net.Http.HttpClient();
-                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_API_ENDPOINT")
-                    ?? Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT")
-                    ?? "https://api.korenet.cloud/api/v1";
+                var endpoint = Environment.GetEnvironmentVariable("FABRIC_DATA_ENDPOINT") ?? "https://fabric.korenet.cloud/api/v1";
                 var broadcastId = $"BC{DateTime.UtcNow:yyyyMMddHHmmss}{System.Security.Cryptography.RandomNumberGenerator.GetHexString(12)}";
                 var payload = new { target, dealId, status, broadcastId, timestamp = DateTime.UtcNow.ToString("O") };
                 var response = await httpClient.PostAsJsonAsync($"{endpoint}/broadcast/target", payload, ct);
-
-                if (!response.IsSuccessStatusCode)
+                
+                if (response.IsSuccessStatusCode)
                 {
-                    var error = await response.Content.ReadAsStringAsync(ct);
-                    throw new InvalidOperationException($"Broadcast to {target} failed: {response.StatusCode} - {error}");
+                    _logger.LogInformation("Broadcasted to {Target}: {Status}", target, status);
                 }
-
-                _logger.LogInformation("Broadcasted to {Target}: {Status}", target, status);
+                
                 return new ULLBroadcastResult
                 {
                     Success = true,

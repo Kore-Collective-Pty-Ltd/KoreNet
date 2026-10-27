@@ -10,7 +10,6 @@ using Common.Fabric.ALIE.Proto.V1;
 using Common.Fabric.ALIE.Venues;
 using Common.Fabric.Audit;
 using Common.Fabric.Persistence;
-using KoreNet.Common.Persistence;
 using AlieErrorCodes = Common.Fabric.ALIE.Models.AlieErrorCodes;
 using AlieOperationKind = Common.Fabric.ALIE.Models.AlieOperationKind;
 
@@ -44,7 +43,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
     private readonly IAlieVenueRegistry _venues;
     private readonly IAlieEventService _events;
     private readonly IAlieTelemetryService _telemetry;
-    private readonly SqlJsonStateStore? _stateStore;
+    private readonly PostgresJsonStateStore? _stateStore;
 
     private readonly ConcurrentDictionary<string, Execution> _executions = new(StringComparer.Ordinal);
     private readonly ConcurrentDictionary<string, string> _byIdempotencyKey = new(StringComparer.Ordinal);
@@ -66,7 +65,7 @@ public sealed class AlieExecutionService : IAlieExecutionService
         _venues = venues ?? throw new ArgumentNullException(nameof(venues));
         _events = events ?? throw new ArgumentNullException(nameof(events));
         _telemetry = telemetry ?? throw new ArgumentNullException(nameof(telemetry));
-        _stateStore = SqlJsonStateStore.TryCreate(configuration);
+        _stateStore = PostgresJsonStateStore.TryCreate(configuration);
     }
 
     private async Task AuditAsync(string action, object data)
