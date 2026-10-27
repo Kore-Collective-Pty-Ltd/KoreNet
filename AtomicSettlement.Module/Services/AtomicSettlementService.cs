@@ -4,7 +4,6 @@ using Grpc.Net.Client;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text;
-using System.Text.Json;
 
 namespace AtomicSettlement.Module.Services;
 
@@ -33,12 +32,12 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     public async Task<SettlementResult> InitiateAtomicSwapAsync(AtomicSwapRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("AtomicSwap: {SrcChain}->{DstChain}: {SrcAmt} {SrcCur} <-> {DstAmt} {DstCur}", request.SourceChain, request.DestinationChain, request.SourceAmount, request.SourceCurrency, request.DestinationAmount, request.DestinationCurrency);
-        var swapId = GenerateKoreId("ASWP");
+        var swapId = GenerateKoreId("ASWP"); await AddLickAuthHeaders(_httpClient);
         var secretBytes = new byte[32]; using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(secretBytes);
         var secret = Convert.ToHexString(secretBytes).ToLowerInvariant();
         var secretHash = ComputeSha256Hash(secret);
         var payload = new { operation = "initiate_atomic_swap", swap_id = swapId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, initiator_address = request.InitiatorAddress, participant_address = request.ParticipantAddress, source_amount = request.SourceAmount, source_currency = request.SourceCurrency, destination_amount = request.DestinationAmount, destination_currency = request.DestinationCurrency, secret_hash = secretHash, timelock_hours = request.TimelockHours, lick_signature = request.LickSignature };
-        var response = await SendSignedAsync(HttpMethod.Post, $"{_koreChainEndpoint}/atomicswap/initiate", payload, ct);
+        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/initiate", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         // FAIL-CLOSED: never synthesize a transaction hash. If KoreChain did not return one, the
@@ -51,28 +50,30 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
                 "KoreChain response did not include a transaction_hash; cannot confirm on-chain atomic swap initiation.");
         }
         var persistPayload = new { entity_type = "atomic_swap", entity_id = swapId, data = new { swap_id = swapId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, initiator_address = request.InitiatorAddress, participant_address = request.ParticipantAddress, source_amount = request.SourceAmount, source_currency = request.SourceCurrency, destination_amount = request.DestinationAmount, destination_currency = request.DestinationCurrency, secret_hash = secretHash, status = "Initiated", timelock_hours = request.TimelockHours, tx_hash = txHash, created_at = DateTime.UtcNow.ToString("O"), expires_at = DateTime.UtcNow.AddHours(request.TimelockHours).ToString("O") } };
-        await SendSignedAsync(HttpMethod.Post, $"{_fabricApiEndpoint}/entities", persistPayload, ct);
+        await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
         await _auditTrail.LogAsync("AtomicSwap.Initiated", new { swapId, request.SourceChain, request.DestinationChain, secretHash, txHash });
         return new SettlementResult(true, swapId, "Initiated", secretHash, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SettlementResult> CompleteAtomicSwapAsync(string swapId, string secret, string lickSignature, CancellationToken ct = default)
     {
+        await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "complete_atomic_swap", swap_id = swapId, secret, lick_signature = lickSignature };
-        var response = await SendSignedAsync(HttpMethod.Post, $"{_koreChainEndpoint}/atomicswap/complete", payload, ct);
+        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/complete", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
-        await SendSignedAsync(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Completed" } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Completed" } }, ct);
         await _auditTrail.LogAsync("AtomicSwap.Completed", new { swapId });
         return new SettlementResult(true, swapId, "Completed", null, result?.GetValueOrDefault("transaction_hash")?.ToString(), DateTime.UtcNow, null);
     }
 
     public async Task<SettlementResult> RefundAtomicSwapAsync(string swapId, string lickSignature, CancellationToken ct = default)
     {
+        await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "refund_atomic_swap", swap_id = swapId, lick_signature = lickSignature };
-        var response = await SendSignedAsync(HttpMethod.Post, $"{_koreChainEndpoint}/atomicswap/refund", payload, ct);
+        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/atomicswap/refund", payload, ct);
         response.EnsureSuccessStatusCode();
-        await SendSignedAsync(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Refunded" } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", new { updates = new { status = "Refunded" } }, ct);
         await _auditTrail.LogAsync("AtomicSwap.Refunded", new { swapId });
         return new SettlementResult(true, swapId, "Refunded", null, null, DateTime.UtcNow, null);
     }
@@ -80,10 +81,10 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
     public async Task<SettlementResult> InitiateAtomicSettlementAsync(AtomicSettlementRequest request, CancellationToken ct = default)
     {
         _logger.LogInformation("AtomicSettlement: Multi-leg settlement {SrcChain}->{DstChain} with {LegCount} legs", request.SourceChain, request.DestinationChain, request.Legs.Count);
-        var settlementId = GenerateKoreId("ASTL");
+        var settlementId = GenerateKoreId("ASTL"); await AddLickAuthHeaders(_httpClient);
         var legsPayload = request.Legs.Select(l => new { from = l.FromAddress, to = l.ToAddress, amount = l.Amount, currency = l.Currency, chain = l.Chain }).ToList();
         var payload = new { operation = "initiate_atomic_settlement", settlement_id = settlementId, source_chain = request.SourceChain, destination_chain = request.DestinationChain, legs = legsPayload, lick_signature = request.LickSignature };
-        var response = await SendSignedAsync(HttpMethod.Post, $"{_koreChainEndpoint}/settlement/initiate", payload, ct);
+        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/initiate", payload, ct);
         response.EnsureSuccessStatusCode();
         var result = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         // FAIL-CLOSED: never synthesize a transaction hash. If KoreChain did not return one, the
@@ -110,24 +111,26 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
                 created_at = DateTime.UtcNow.ToString("O")
             }
         };
-        await SendSignedAsync(HttpMethod.Post, $"{_fabricApiEndpoint}/entities", persistPayload, ct);
+        await _httpClient.PostAsJsonAsync($"{_fabricApiEndpoint}/entities", persistPayload, ct);
         await _auditTrail.LogAsync("AtomicSettlement.Initiated", new { settlementId, request.SourceChain, request.DestinationChain, legCount = request.Legs.Count });
         return new SettlementResult(true, settlementId, "Initiated", null, txHash, DateTime.UtcNow, null);
     }
 
     public async Task<SettlementResult> FinalizeSettlementAsync(string settlementId, string lickSignature, CancellationToken ct = default)
     {
+        await AddLickAuthHeaders(_httpClient);
         var payload = new { operation = "finalize_settlement", settlement_id = settlementId, lick_signature = lickSignature };
-        var response = await SendSignedAsync(HttpMethod.Post, $"{_koreChainEndpoint}/settlement/finalize", payload, ct);
+        var response = await _httpClient.PostAsJsonAsync($"{_koreChainEndpoint}/settlement/finalize", payload, ct);
         response.EnsureSuccessStatusCode();
-        await SendSignedAsync(HttpMethod.Put, $"{_fabricApiEndpoint}/entities/atomic_settlement/{settlementId}", new { updates = new { status = "Finalized", finalized_at = DateTime.UtcNow.ToString("O") } }, ct);
+        await _httpClient.PutAsJsonAsync($"{_fabricApiEndpoint}/entities/atomic_settlement/{settlementId}", new { updates = new { status = "Finalized", finalized_at = DateTime.UtcNow.ToString("O") } }, ct);
         await _auditTrail.LogAsync("AtomicSettlement.Finalized", new { settlementId });
         return new SettlementResult(true, settlementId, "Finalized", null, null, DateTime.UtcNow, null);
     }
 
     public async Task<SwapInfo?> GetSwapAsync(string swapId, CancellationToken ct = default)
     {
-        var response = await SendSignedAsync(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", null, ct);
+        await AddLickAuthHeaders(_httpClient);
+        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/atomic_swap/{swapId}", ct);
         if (!response.IsSuccessStatusCode) return null;
         var d = await response.Content.ReadFromJsonAsync<Dictionary<string, object>>(cancellationToken: ct);
         if (d == null) return null;
@@ -136,7 +139,8 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     public async Task<List<SwapInfo>> GetActiveSwapsAsync(CancellationToken ct = default)
     {
-        var response = await SendSignedAsync(HttpMethod.Get, $"{_fabricApiEndpoint}/entities/atomic_swap?status=Initiated&limit=500", null, ct);
+        await AddLickAuthHeaders(_httpClient);
+        var response = await _httpClient.GetAsync($"{_fabricApiEndpoint}/entities/atomic_swap?status=Initiated&limit=500", ct);
         response.EnsureSuccessStatusCode();
         var results = await response.Content.ReadFromJsonAsync<List<Dictionary<string, object>>>(cancellationToken: ct) ?? new();
         return results.Select(d => new SwapInfo(d.GetValueOrDefault("swap_id")?.ToString() ?? "", d.GetValueOrDefault("source_chain")?.ToString() ?? "", d.GetValueOrDefault("destination_chain")?.ToString() ?? "", "", "", 0, "", 0, "", "Initiated", "", DateTime.UtcNow, DateTime.UtcNow.AddHours(24))).ToList();
@@ -188,25 +192,8 @@ public class AtomicSettlementService : IAtomicSettlementService, IDisposable
 
     private string GenerateKoreId(string prefix) => $"{prefix}-{DateTime.UtcNow:yyyyMMddHHmmssffff}-{GenerateSecureHex(8)}";
     private static string GenerateSecureHex(int len) { var b = new byte[len / 2 + 1]; using var rng = RandomNumberGenerator.Create(); rng.GetBytes(b); return Convert.ToHexString(b)[..len].ToLowerInvariant(); }
-    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); byte[] key; try { key = Convert.FromBase64String(s); } catch (FormatException) { key = Encoding.UTF8.GetBytes(s); } using var h = new HMACSHA256(key); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
+    private string ComputeLickSignature(string msg) { var s = _configuration["LICK:HmacSecret"] ?? Environment.GetEnvironmentVariable("KORE_LICK_HMAC_KEY") ?? throw new InvalidOperationException("LICK HMAC secret not configured. Set LICK:HmacSecret in configuration or KORE_LICK_HMAC_KEY environment variable."); using var h = new HMACSHA256(Encoding.UTF8.GetBytes(s)); return Convert.ToHexString(h.ComputeHash(Encoding.UTF8.GetBytes(msg))).ToLowerInvariant(); }
     private static string ComputeSha256Hash(string rawData) { var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(rawData)); return Convert.ToHexString(bytes).ToLowerInvariant(); }
-    // Canonical LICK scheme: HMAC-SHA256 over canonical(body) + "\n" + unix-seconds, key base64-decoded
-    // (UTF-8 fallback) — the same contract the API middleware validates via ILickKeyService.
-    private Task<HttpResponseMessage> SendSignedAsync(HttpMethod method, string url, object? payload, CancellationToken ct)
-    {
-        var body = payload is null ? null : JsonSerializer.Serialize(payload, JsonSerializerOptions.Web);
-        var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString();
-        var canonical = Common.Fabric.Security.LickHmac.Canonicalize(body ?? string.Empty);
-        var sig = ComputeLickSignature($"{canonical}\n{ts}");
-        var request = new HttpRequestMessage(method, url);
-        if (body is not null)
-        {
-            request.Content = new StringContent(body, Encoding.UTF8, "application/json");
-        }
-        request.Headers.TryAddWithoutValidation("x-lick-ts", ts);
-        request.Headers.TryAddWithoutValidation("x-lick-sig", sig);
-        request.Headers.TryAddWithoutValidation("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}");
-        return _httpClient.SendAsync(request, ct);
-    }
+    private Task AddLickAuthHeaders(HttpClient c) { var ts = DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString(); var sig = ComputeLickSignature($"\n{ts}"); c.DefaultRequestHeaders.Remove("x-lick-ts"); c.DefaultRequestHeaders.Remove("x-lick-sig"); c.DefaultRequestHeaders.Remove("x-sentinel-trace"); c.DefaultRequestHeaders.Add("x-lick-ts", ts); c.DefaultRequestHeaders.Add("x-lick-sig", sig); c.DefaultRequestHeaders.Add("x-sentinel-trace", $"ASWP-{DateTime.UtcNow:yyyyMMddHHmmssffff}"); return Task.CompletedTask; }
     public void Dispose() => _grpcChannel?.Dispose();
 }

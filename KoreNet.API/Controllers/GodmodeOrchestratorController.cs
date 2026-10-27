@@ -10,9 +10,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using global::Common.Fabric.Audit;
 using global::Common.Fabric.Security;
-using KoreNet.API.Services;
 using KoreNet.PreGenesisReadiness.Core.Interfaces;
-using FabricKipResyncOrchestrator = global::Common.Fabric.SettlementTruth.IKipResyncOrchestrator;
 
 namespace KoreNet.API.Controllers
 {
@@ -33,23 +31,17 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<GodmodeOrchestratorController> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IGovernanceStatusProvider _governanceStatus;
-        private readonly FabricKipResyncOrchestrator _kipResync;
-        private readonly IUllBroadcastOrchestrator _ullBroadcast;
 
         public GodmodeOrchestratorController(
             ILickSigner lickSigner,
             ILogger<GodmodeOrchestratorController> logger,
             IAuditTrail auditTrail,
-            IGovernanceStatusProvider governanceStatus,
-            FabricKipResyncOrchestrator kipResync,
-            IUllBroadcastOrchestrator ullBroadcast)
+            IGovernanceStatusProvider governanceStatus)
         {
             _lickSigner = lickSigner;
             _logger = logger;
             _auditTrail = auditTrail;
             _governanceStatus = governanceStatus;
-            _kipResync = kipResync;
-            _ullBroadcast = ullBroadcast;
         }
 
         #region LICK Authentication
@@ -432,37 +424,13 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/kip/resync
         /// </summary>
         [HttpPost("api/v1/kip/resync")]
-        public async Task<IActionResult> KipResync([FromBody] Dictionary<string, object> request, CancellationToken ct)
+        public async Task<IActionResult> KipResync([FromBody] Dictionary<string, object> request)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = GetString(request, "koreId") ?? "";
-            var uetr = GetString(request, "uetr") ?? GetString(request, "transactionRef") ?? "";
-            if (string.IsNullOrEmpty(koreId) || string.IsNullOrEmpty(uetr))
-                return BadRequest(new { success = false, error = "invalid_request", detail = "koreId and uetr are required" });
-
-            var result = await _kipResync.ResyncPaymentAsync(new global::Common.Fabric.SettlementTruth.KipResyncRequest
-            {
-                KoreId = koreId,
-                Uetr = uetr,
-                ResyncMode = GetString(request, "mode") ?? "FULL",
-                Amount = GetDecimal(request, "amount"),
-                Currency = GetString(request, "currency")
-            }, ct);
-
-            await SafeAuditAsync("KipResyncInvoked", new
-            {
-                operation = "kip.resync",
-                koreId,
-                uetr,
-                correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier,
-                success = result.Success,
-                timestamp = DateTime.UtcNow
-            });
-
-            return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
+            return await ProviderUnavailableAsync("kip.resync", request);
         }
 
         #endregion
@@ -486,37 +454,13 @@ namespace KoreNet.API.Controllers
         /// POST api/v1/ull/broadcast/settlement
         /// </summary>
         [HttpPost("api/v1/ull/broadcast/settlement")]
-        public async Task<IActionResult> UllBroadcastSettlement([FromBody] Dictionary<string, object> request, CancellationToken ct)
+        public async Task<IActionResult> UllBroadcastSettlement([FromBody] Dictionary<string, object> request)
         {
             var (isValid, _) = await ValidateLickAuthAsync();
             if (!isValid)
                 return Unauthorized(new { error = "lick_auth_required", message = "Valid LICK authentication headers (x-lick-sig, x-lick-ts) are required" });
 
-            var koreId = GetString(request, "koreId") ?? "";
-            if (string.IsNullOrEmpty(koreId))
-                return BadRequest(new { success = false, error = "invalid_request", detail = "koreId is required" });
-
-            var result = await _ullBroadcast.BroadcastAsync(new Models.UllBroadcastRequest
-            {
-                KoreId = koreId,
-                Uetr = GetString(request, "uetr"),
-                Pid = GetString(request, "pid") ?? GetString(request, "trn"),
-                TransactionData = request,
-                IncludeValidations = true,
-                IncludeCertificates = true
-            }, ct);
-
-            await SafeAuditAsync("UllBroadcastSettlementInvoked", new
-            {
-                operation = "ull.broadcast.settlement",
-                koreId,
-                correlationId = Request.Headers["X-Correlation-Id"].FirstOrDefault() ?? HttpContext.TraceIdentifier,
-                success = result.Success,
-                txHash = result.TxHash,
-                timestamp = DateTime.UtcNow
-            });
-
-            return result.Success ? Ok(result) : StatusCode(StatusCodes.Status502BadGateway, result);
+            return await ProviderUnavailableAsync("ull.broadcast.settlement", request);
         }
         /// <summary>
         /// Broadcast to the Universal Liquidity Ledger — perpetual variant.
@@ -639,23 +583,6 @@ namespace KoreNet.API.Controllers
             {
                 _logger.LogWarning(ex, "Audit trail logging failed for {Event} (non-fatal)", eventName);
             }
-        }
-
-        private static string? GetString(Dictionary<string, object> request, string key)
-        {
-            var match = request.FirstOrDefault(kv =>
-                string.Equals(kv.Key, key, StringComparison.OrdinalIgnoreCase));
-            if (match.Value is null)
-                return null;
-            if (match.Value is JsonElement el)
-                return el.ValueKind == JsonValueKind.String ? el.GetString() : el.ToString();
-            return match.Value?.ToString();
-        }
-
-        private static decimal? GetDecimal(Dictionary<string, object> request, string key)
-        {
-            var raw = GetString(request, key);
-            return decimal.TryParse(raw, out var value) ? value : null;
         }
 
         private async Task<IActionResult> ProviderUnavailableAsync(string operation, Dictionary<string, object> request)

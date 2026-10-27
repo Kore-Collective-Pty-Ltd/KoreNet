@@ -1,0 +1,36 @@
+[
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "FABRIC_GRPC_URL",
+      "value": "http://fabric-data.default.svc.cluster.local:8080"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "UniversalLedger__Endpoint",
+      "value": "http://korenet-akskoreneet-ull.korenet.svc:80"
+    }
+  },
+  {
+    "op": "add",
+    "path": "/spec/template/spec/containers/0/env/-",
+    "value": {
+      "name": "UniversalLedger__HealthPath",
+      "value": "/health/ready"
+    }
+  },
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/env/181/value",
+    "value": "http://korechain-api.korenet.svc:80/api/v1/korechain"
+  },
+  {
+    "op": "replace",
+    "path": "/spec/template/spec/containers/0/env/183/value",
+    "value": "http://korechain-api.korenet.svc:80"
+  }
+]

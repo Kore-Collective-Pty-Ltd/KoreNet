@@ -1,9 +1,9 @@
-"""RB-KORENET-OMEGAFINAL-MIGRATION-001: migrate the preserved KoreNetProd
-(Azure SQL) estate INTO the OmegaFinal ledger structures declared in
+"""RB-KORENET-OMEGAFINAL-MIGRATION-001: migrate the preserved Postgres
+estate INTO the OmegaFinal ledger structures declared in
 config/blockchain/omegafinal-ledger-target.v1.json.
 
-Runs read-only against KoreNetProd. The legacy estate is evidence-only and is
-never again the system of record.
+Runs read-only against Postgres. After this stage Postgres is demoted to
+evidence + read-replica only and is never again the system of record.
 
 Fail-closed:
 - executionIntentObject must match {runbookId, requestedAction,
@@ -11,7 +11,7 @@ Fail-closed:
 - preserveEvidenceFile + preserveEvidenceSha256 must be supplied and the
   file's canonical digest must equal the stage-1 (RB-KORENET-DATA-PRESERVE-001)
   evidence digest — migration may only run over a preserved snapshot
-- KORENET_SQL_CONNECTION_STRING required
+- KORENET_PG_CONNECTION_STRING required
 - execute=false emits a transform plan only; execute=true writes the
   hash-addressed OmegaFinal migration pack under KORENET_EVIDENCE_DIR
 
@@ -35,111 +35,67 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import sys as _sqle_sys
-import pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt)  # noqa: E402
-
 RUNBOOK_ID = "RB-KORENET-OMEGAFINAL-MIGRATION-001"
 REQUESTED_ACTION = "MIGRATE_TO_OMEGAFINAL_STRUCTURES"
 DISABLE_ENV = "KORENET_DISABLE_RB_KORENET_OMEGAFINAL_MIGRATION_001"
 TARGET_SPEC_PATH = "config/blockchain/omegafinal-ledger-target.v1.json"
 
 # structure name -> source tables, mirroring omegafinal-ledger-target.v1.json.
-# KoreNetProd (KORENET_SQL_CONNECTION_STRING):
+# korenet_fabric (KORENET_PG_CONNECTION_STRING):
 STRUCTURE_SOURCES = {
     "vault_pair": ["Vaults", "vault_records", "vault_hydration_events"],
     "double_entry_journal": ["ShadowLedgerEntries", "ledger_accounts"],
     "bank_confirmation": ["account_records", "institution_records"],
     "instrument_binding": [
-        "instrument_registry",
-        "bond_records",
-        "bond_issuances",
-        "kore_asset_full",
-        "kore_network_full",
-        "crypto_wallets",
+        "instrument_registry", "bond_records", "bond_issuances",
+        "kore_asset_full", "kore_network_full", "crypto_wallets",
     ],
     "authority_record": ["signatory_records", "treasury_profiles"],
     "corridor_route": ["corridor_records", "liquidity_routes"],
     "evidence_anchor": [
-        "genesis_runs",
-        "genesis_section_results",
-        "genesis_anchors",
-        "evidence_bundles",
-        "forensic_events",
+        "genesis_runs", "genesis_section_results", "genesis_anchors",
+        "evidence_bundles", "forensic_events",
     ],
 }
 
-# The CRM estate is consolidated into the ``crm`` schema of KoreNetProd. Every
-# mapped table migrates into the OmegaFinal structure; every remaining crm
-# table falls into operational_record (catch-all) so the whole CRM estate is
-# preserved in final structures.
+# korenet_crm (KORENET_CRM_PG_CONNECTION_STRING) - separate database, same
+# server. Every mapped table migrates into the OmegaFinal structure; every
+# remaining public table falls into operational_record (catch-all) so the
+# whole CRM estate is preserved in final structures.
 CRM_STRUCTURE_SOURCES = {
     "vault_pair": ["crm_vaults"],
     "bank_confirmation": [
-        "bank_accounts",
-        "crm_banking_accounts",
-        "crm_bank_entities",
-        "crm_institutions",
-        "crm_institution_branches",
-        "crm_nostro_accounts",
-        "crm_vostro_accounts",
+        "bank_accounts", "crm_banking_accounts", "crm_bank_entities",
+        "crm_institutions", "crm_institution_branches",
+        "crm_nostro_accounts", "crm_vostro_accounts",
     ],
     "instrument_binding": [
-        "crm_instruments",
-        "crm_wallets",
-        "crm_crypto_transactions",
-        "ncd_instrument_registry",
-        "ncd_instruments",
-        "ncd_global_isin_registry",
-        "crm_enterprise_sovereign_ncd",
+        "crm_instruments", "crm_wallets", "crm_crypto_transactions",
+        "ncd_instrument_registry", "ncd_instruments",
+        "ncd_global_isin_registry", "crm_enterprise_sovereign_ncd",
     ],
     "double_entry_journal": [
-        "crm_payments",
-        "crm_revenue_records",
-        "crm_overdrafts",
-        "crm_card_fund_settlements",
-        "crm_card_loads",
-        "crm_card_loads_archive_20260919",
-        "overdraft_facilities",
-        "overdraft_drawdowns",
-        "overdraft_extensions",
-        "overdraft_releases",
-        "overdraft_courtesy_deposits",
+        "crm_payments", "crm_revenue_records", "crm_overdrafts",
+        "crm_card_fund_settlements", "crm_card_loads",
+        "crm_card_loads_archive_20260919", "overdraft_facilities",
+        "overdraft_drawdowns", "overdraft_extensions",
+        "overdraft_releases", "overdraft_courtesy_deposits",
     ],
     "corridor_route": [
-        "crm_corridor_links",
-        "crm_rails",
-        "crm_liquidity_positions",
+        "crm_corridor_links", "crm_rails", "crm_liquidity_positions",
     ],
     "authority_record": ["crm_treasuries"],
     "evidence_anchor": [
-        "crm_audit_trail",
-        "crm_cases",
-        "crm_case_events",
-        "ncd_audit_log",
-        "overdraft_audit_log",
+        "crm_audit_trail", "crm_cases", "crm_case_events",
+        "ncd_audit_log", "overdraft_audit_log",
     ],
     "party_record": [
-        "crm_payroll_employees",
-        "crm_m365_users",
-        "crm_employee_benefits",
-        "crm_emergency_payroll_cases",
-        "crm_payroll_runs",
-        "crm_payroll_payments",
-        "crm_payroll_settings",
-        "crm_payroll_mt199_log",
-        "crm_contacts",
-        "crm_accounts",
-        "crm_entities",
-        "crm_beneficiaries",
-        "crm_beneficiary_links",
-        "crm_benefit_schemes",
-        "crm_relationships",
-        "crm_m365_sync_log",
+        "crm_payroll_employees", "crm_m365_users", "crm_employee_benefits",
+        "crm_emergency_payroll_cases", "crm_payroll_runs",
+        "crm_payroll_payments", "crm_payroll_settings",
+        "crm_payroll_mt199_log", "crm_contacts", "crm_accounts",
+        "crm_entities", "crm_beneficiaries", "crm_beneficiary_links",
+        "crm_benefit_schemes", "crm_relationships", "crm_m365_sync_log",
     ],
 }
 CRM_INTERNAL_TABLES = {
@@ -180,21 +136,42 @@ def fail(message: str) -> None:
 
 
 def canonical(obj) -> bytes:
-    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode("utf-8")
+    return json.dumps(obj, sort_keys=True, default=str, allow_nan=False).encode(
+        "utf-8"
+    )
 
 
-def connect_sql():
-    return _sql_connect(_sql_connstr("KORENET_SQL_CONNECTION_STRING"))
+def connect_postgres(raw: str):
+    try:
+        import psycopg2
+    except ImportError:
+        fail("psycopg2 is not installed")
+    if raw.startswith(("postgres://", "postgresql://")) or ";" not in raw:
+        return psycopg2.connect(raw)
+    values = {}
+    for item in raw.split(";"):
+        if "=" not in item:
+            continue
+        key, value = item.split("=", 1)
+        values[key.strip().lower().replace(" ", "")] = value.strip()
+    return psycopg2.connect(
+        host=values.get("host") or values.get("server"),
+        port=values.get("port", "5432"),
+        dbname=values.get("database"),
+        user=values.get("username") or values.get("userid") or values.get("user"),
+        password=values.get("password"),
+        sslmode="require",
+    )
 
 
 def resolve_table(cursor, name: str):
     cursor.execute(
         "SELECT table_schema FROM information_schema.tables "
-        "WHERE table_name = %s AND table_schema NOT IN ('sys', 'INFORMATION_SCHEMA') "
+        "WHERE table_name = %s AND table_schema NOT IN ('pg_catalog', 'information_schema') "
         "ORDER BY table_schema",
         (name,),
     )
-    return [f'[{row[0]}].[{name}]' for row in cursor.fetchall()]
+    return [f'"{row[0]}"."{name}"' for row in cursor.fetchall()]
 
 
 def row_has_bank_leg(row) -> bool:
@@ -204,33 +181,21 @@ def row_has_bank_leg(row) -> bool:
     )
 
 
-def cget(row: dict, *names):
-    """Case-insensitive dict get — source tables mix Id/id, Balance/balance."""
-    lowered = {str(k).lower(): v for k, v in row.items()}
-    for n in names:
-        v = lowered.get(n.lower())
-        if v not in (None, ""):
-            return v
-    return None
-
-
 def transform_vault_pair(rows_by_table: dict):
     pairs = []
     for table, rows in rows_by_table.items():
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            pairs.append(
-                {
-                    "vaultPairId": cget(row, "id", "vault_id", "vaultId"),
-                    "korenetVaultRef": table,
-                    "bankLegRef": cget(row, "bank_ref", "bankRef", "account_ref"),
-                    "currency": cget(row, "currency", "ccy"),
-                    "openingBalance": cget(row, "balance", "amount", "openingBalance"),
-                    "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
-                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                }
-            )
+            pairs.append({
+                "vaultPairId": row.get("id") or row.get("vault_id") or row.get("vaultId"),
+                "korenetVaultRef": table,
+                "bankLegRef": row.get("bank_ref") or row.get("bankRef") or row.get("account_ref"),
+                "currency": row.get("currency") or row.get("ccy"),
+                "openingBalance": row.get("balance") or row.get("amount"),
+                "status": "ACTIVE" if row_has_bank_leg(row) else "ORPHAN",
+                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+            })
     return pairs
 
 
@@ -240,28 +205,19 @@ def transform_double_entry(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            debit = (
-                row.get("debit") or row.get("debit_account") or row.get("dr_account")
-            )
-            credit = (
-                row.get("credit") or row.get("credit_account") or row.get("cr_account")
-            )
-            entries.append(
-                {
-                    "journalId": row.get("id")
-                    or row.get("entry_id")
-                    or row.get("journal_id"),
-                    "debitAccount": debit,
-                    "creditAccount": credit,
-                    "amount": row.get("amount"),
-                    "currency": row.get("currency") or row.get("ccy"),
-                    "correlationId": row.get("correlation_id")
-                    or row.get("correlationId"),
-                    "status": "POSTED" if debit and credit else "MIGRATED_UNPAIRED",
-                    "sourceTable": table,
-                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                }
-            )
+            debit = row.get("debit") or row.get("debit_account") or row.get("dr_account")
+            credit = row.get("credit") or row.get("credit_account") or row.get("cr_account")
+            entries.append({
+                "journalId": row.get("id") or row.get("entry_id") or row.get("journal_id"),
+                "debitAccount": debit,
+                "creditAccount": credit,
+                "amount": row.get("amount"),
+                "currency": row.get("currency") or row.get("ccy"),
+                "correlationId": row.get("correlation_id") or row.get("correlationId"),
+                "status": "POSTED" if debit and credit else "MIGRATED_UNPAIRED",
+                "sourceTable": table,
+                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+            })
     return entries
 
 
@@ -271,64 +227,49 @@ def transform_instrument_binding(rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            bindings.append(
-                {
-                    "instrumentId": row.get("id")
-                    or row.get("instrument_id")
-                    or row.get("registry_id"),
-                    "contractAddress": row.get("contract")
-                    or row.get("contract_address")
-                    or row.get("address"),
-                    "chainId": row.get("chain_id") or row.get("chainId"),
-                    "deployTxHash": row.get("tx_hash")
-                    or row.get("deploy_tx")
-                    or row.get("txhash"),
-                    "status": "PENDING_REPOINT_TO_7777",
-                    "sourceTable": table,
-                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                }
-            )
+            bindings.append({
+                "instrumentId": row.get("id") or row.get("instrument_id") or row.get("registry_id"),
+                "contractAddress": row.get("contract") or row.get("contract_address") or row.get("address"),
+                "chainId": row.get("chain_id") or row.get("chainId"),
+                "deployTxHash": row.get("tx_hash") or row.get("deploy_tx") or row.get("txhash"),
+                "status": "PENDING_REPOINT_TO_7777",
+                "sourceTable": table,
+                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+            })
     return bindings
 
 
 def transform_party_record(rows_by_table: dict):
     records = []
     for table, rows in rows_by_table.items():
-        table_name = table.rsplit(".", 1)[-1].strip('[]"')
+        table_name = table.rsplit(".", 1)[-1].strip('"')
         party_type = _PARTY_TYPE.get(table_name, "OPERATIONAL")
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            records.append(
-                {
-                    "partyId": (
-                        row.get("id")
-                        or row.get("employee_id")
-                        or row.get("case_id")
-                        or row.get("payment_ref")
-                        or row.get("m365_user_id")
-                        or row.get("contact_id")
-                    ),
-                    "partyType": party_type,
-                    "displayName": (
-                        row.get("full_name")
-                        or row.get("display_name")
-                        or row.get("name")
-                    ),
-                    "email": row.get("email"),
-                    "m365ObjectId": row.get("m365_object_id")
-                    or row.get("m365_user_id"),
-                    "koreId": row.get("kore_id"),
-                    "kycStatus": row.get("kyc_status"),
-                    "sanctionsStatus": row.get("sanctions_status"),
-                    "pepStatus": row.get("pep_status"),
-                    "riskRating": row.get("risk_rating"),
-                    "status": "MIGRATED",
-                    "sourceTable": table,
-                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                    "payload": row,
-                }
-            )
+            records.append({
+                "partyId": (
+                    row.get("id") or row.get("employee_id")
+                    or row.get("case_id") or row.get("payment_ref")
+                    or row.get("m365_user_id") or row.get("contact_id")
+                ),
+                "partyType": party_type,
+                "displayName": (
+                    row.get("full_name") or row.get("display_name")
+                    or row.get("name")
+                ),
+                "email": row.get("email"),
+                "m365ObjectId": row.get("m365_object_id") or row.get("m365_user_id"),
+                "koreId": row.get("kore_id"),
+                "kycStatus": row.get("kyc_status"),
+                "sanctionsStatus": row.get("sanctions_status"),
+                "pepStatus": row.get("pep_status"),
+                "riskRating": row.get("risk_rating"),
+                "status": "MIGRATED",
+                "sourceTable": table,
+                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                "payload": row,
+            })
     return records
 
 
@@ -346,15 +287,13 @@ def transform_generic(structure: str, rows_by_table: dict):
         for row in rows:
             if not isinstance(row, dict):
                 continue
-            out.append(
-                {
-                    f"{structure}Id": row.get("id"),
-                    "status": "MIGRATED",
-                    "sourceTable": table,
-                    "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
-                    "payload": row,
-                }
-            )
+            out.append({
+                f"{structure}Id": row.get("id"),
+                "status": "MIGRATED",
+                "sourceTable": table,
+                "sourceRowSha256": hashlib.sha256(canonical(row)).hexdigest(),
+                "payload": row,
+            })
     return out
 
 
@@ -391,8 +330,17 @@ def main() -> None:
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     spec_sha = hashlib.sha256(canonical(spec)).hexdigest()
 
-    if not _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING"):
-        fail("KORENET_SQL_CONNECTION_STRING is not configured")
+    raw_connection = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    if not raw_connection:
+        fail("KORENET_PG_CONNECTION_STRING is not configured")
+    crm_connection = os.environ.get(
+        "KORENET_CRM_PG_CONNECTION_STRING", ""
+    ).strip()
+    if not crm_connection:
+        fail(
+            "KORENET_CRM_PG_CONNECTION_STRING is not configured - "
+            "korenet_crm estate must migrate too"
+        )
 
     correlation_id = os.environ.get("KORENET_CORRELATION_ID", "")
     execute = parameters.get("execute") is True
@@ -401,22 +349,22 @@ def main() -> None:
     )
 
     source_rows: dict[str, dict[str, list]] = {}
-    with connect_sql() as connection:
+    with connect_postgres(raw_connection) as connection:
         connection.set_session(readonly=True)
-        with connection.dict_cursor() as cursor:
+        with connection.cursor() as cursor:
             for structure, tables in STRUCTURE_SOURCES.items():
                 source_rows[structure] = {}
                 for name in tables:
                     for qualified in resolve_table(cursor, name):
-                        cursor.execute(f"SELECT t.* FROM {qualified} t")
+                        cursor.execute(f"SELECT row_to_json(t) FROM {qualified} t")
                         source_rows[structure][qualified] = [
-                            dict(row) for row in cursor.fetchall()
+                            row[0] for row in cursor.fetchall()
                         ]
 
     crm_employee_snapshot = {}
-    with connect_sql() as connection:
+    with connect_postgres(crm_connection) as connection:
         connection.set_session(readonly=True)
-        with connection.dict_cursor() as cursor:
+        with connection.cursor() as cursor:
             mapped = set()
             for structure, tables in CRM_STRUCTURE_SOURCES.items():
                 source_rows.setdefault(structure, {})
@@ -424,44 +372,46 @@ def main() -> None:
                     mapped.add(name)
                     cursor.execute(
                         "SELECT 1 FROM information_schema.tables "
-                        "WHERE table_schema = 'crm' AND table_name = %s",
+                        "WHERE table_schema = 'public' AND table_name = %s",
                         (name,),
                     )
                     if not cursor.fetchone():
                         continue
-                    qualified = f'crm."{name}"'
-                    cursor.execute(f'SELECT t.* FROM [crm].[{name}] t')
+                    qualified = f'korenet_crm.public."{name}"'
+                    cursor.execute(
+                        f'SELECT row_to_json(t) FROM public."{name}" t'
+                    )
                     source_rows[structure][qualified] = [
-                        dict(row) for row in cursor.fetchall()
+                        row[0] for row in cursor.fetchall()
                     ]
-            # operational_record catch-all: every remaining crm table.
-            excluded = list(mapped) + list(CRM_INTERNAL_TABLES)
-            placeholders = ",".join("?" for _ in excluded)
+            # operational_record catch-all: every remaining public table.
             cursor.execute(
                 "SELECT table_name FROM information_schema.tables "
-                "WHERE table_schema = 'crm' "
-                f"AND table_name NOT IN ({placeholders}) ORDER BY table_name",
-                excluded,
+                "WHERE table_schema = 'public' "
+                "AND table_name <> ALL(%s) "
+                "AND table_name <> ALL(%s) ORDER BY table_name",
+                (list(mapped), list(CRM_INTERNAL_TABLES)),
             )
             source_rows.setdefault("operational_record", {})
-            for row in cursor.fetchall():
-                name = row[0]
-                qualified = f'crm."{name}"'
-                cursor.execute(f'SELECT t.* FROM [crm].[{name}] t')
+            for (name,) in cursor.fetchall():
+                qualified = f'korenet_crm.public."{name}"'
+                cursor.execute(
+                    f'SELECT row_to_json(t) FROM public."{name}" t'
+                )
                 source_rows["operational_record"][qualified] = [
-                    dict(r) for r in cursor.fetchall()
+                    row[0] for row in cursor.fetchall()
                 ]
             # employee-schema fingerprint, echoed into the pack so a stale
             # field set is visible to downstream verification
             cursor.execute(
                 "SELECT column_name FROM information_schema.columns "
-                "WHERE table_schema = 'crm' AND table_name = %s "
+                "WHERE table_schema = 'public' AND table_name = %s "
                 "ORDER BY ordinal_position",
                 (CRM_EMPLOYEE_TABLE,),
             )
             cols = [r[0] for r in cursor.fetchall()]
             emp = source_rows.get("party_record", {}).get(
-                f'crm."{CRM_EMPLOYEE_TABLE}"', []
+                f'korenet_crm.public."{CRM_EMPLOYEE_TABLE}"', []
             )
             crm_employee_snapshot = {
                 "rowCount": len(emp),
@@ -474,7 +424,9 @@ def main() -> None:
     for structure, by_table in source_rows.items():
         transform = TRANSFORMS.get(structure)
         records = (
-            transform(by_table) if transform else transform_generic(structure, by_table)
+            transform(by_table)
+            if transform
+            else transform_generic(structure, by_table)
         )
         structures[structure] = records
         counts[structure] = len(records)
@@ -506,7 +458,7 @@ def main() -> None:
                 "leg is confirmed — per omegafinal-ledger-target.v1.json"
             ),
         },
-        "sourcePostState": "EVIDENCE_ONLY",
+        "postgresPostState": "EVIDENCE_AND_READ_REPLICA_ONLY",
         "crmEmployeeSnapshot": crm_employee_snapshot,
         "structures": structures,
     }

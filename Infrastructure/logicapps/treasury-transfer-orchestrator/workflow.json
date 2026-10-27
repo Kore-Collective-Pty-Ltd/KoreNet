@@ -20,27 +20,6 @@
     "serviceBusTopicName": {
       "type": "string",
       "defaultValue": "treasury-transfer-results"
-    },
-    "webhookSignEndpoint": {
-      "type": "String",
-      "defaultValue": "https://korenet-canonical-func.azurewebsites.net/api/canonical/webhook-sign",
-      "metadata": {
-        "description": "Shared webhook signing oracle endpoint"
-      }
-    },
-    "webhookSignFunctionKey": {
-      "type": "String",
-      "defaultValue": "",
-      "metadata": {
-        "description": "Function key for the signing oracle (wired via app setting)"
-      }
-    },
-    "webhookSignSecretName": {
-      "type": "String",
-      "defaultValue": "GENESIS_WEBHOOK_SECRET",
-      "metadata": {
-        "description": "Environment variable name on the signing function holding the HMAC secret"
-      }
     }
   },
   "triggers": {
@@ -72,12 +51,7 @@
             },
             "railPreference": {
               "type": "string",
-              "enum": [
-                "AUTO",
-                "INTRABANK",
-                "DOMESTIC",
-                "SWIFT"
-              ]
+              "enum": ["AUTO", "INTRABANK", "DOMESTIC", "SWIFT"]
             },
             "amount": {
               "type": "number"
@@ -91,33 +65,15 @@
             "beneficiary": {
               "type": "object",
               "properties": {
-                "name": {
-                  "type": "string"
-                },
-                "bankName": {
-                  "type": "string"
-                },
-                "accountType": {
-                  "type": "string"
-                },
-                "accountNumberOrIban": {
-                  "type": "string"
-                },
-                "branchCodeOrSortCodeOrRouting": {
-                  "type": "string"
-                },
-                "branchName": {
-                  "type": "string"
-                },
-                "bankBicSwift": {
-                  "type": "string"
-                },
-                "beneficiaryCountry": {
-                  "type": "string"
-                },
-                "beneficiaryAddress": {
-                  "type": "string"
-                }
+                "name": { "type": "string" },
+                "bankName": { "type": "string" },
+                "accountType": { "type": "string" },
+                "accountNumberOrIban": { "type": "string" },
+                "branchCodeOrSortCodeOrRouting": { "type": "string" },
+                "branchName": { "type": "string" },
+                "bankBicSwift": { "type": "string" },
+                "beneficiaryCountry": { "type": "string" },
+                "beneficiaryAddress": { "type": "string" }
               }
             },
             "referenceLine": {
@@ -126,58 +82,31 @@
             "suspensiveConditions": {
               "type": "object",
               "properties": {
-                "requireAccountConfirmation": {
-                  "type": "boolean"
-                },
-                "requireNameMatch": {
-                  "type": "boolean"
-                },
-                "allowPartial": {
-                  "type": "boolean"
-                },
-                "maxRetries": {
-                  "type": "integer"
-                }
+                "requireAccountConfirmation": { "type": "boolean" },
+                "requireNameMatch": { "type": "boolean" },
+                "allowPartial": { "type": "boolean" },
+                "maxRetries": { "type": "integer" }
               }
             },
             "approvals": {
               "type": "object",
               "properties": {
-                "requiredApprovers": {
-                  "type": "integer"
-                },
-                "approverIds": {
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
+                "requiredApprovers": { "type": "integer" },
+                "approverIds": { "type": "array", "items": { "type": "string" } }
               }
             },
             "complianceTags": {
               "type": "object",
               "properties": {
-                "purposeOfPayment": {
-                  "type": "string"
-                },
-                "invoiceOrCaseId": {
-                  "type": "string"
-                },
-                "kycReference": {
-                  "type": "string"
-                },
-                "amlScreeningRequired": {
-                  "type": "boolean"
-                }
+                "purposeOfPayment": { "type": "string" },
+                "invoiceOrCaseId": { "type": "string" },
+                "kycReference": { "type": "string" },
+                "amlScreeningRequired": { "type": "boolean" }
               }
             },
             "executionProfile": {
               "type": "string",
-              "enum": [
-                "STANDARD",
-                "OMEGA_ULTRA",
-                "CELESTIAL_QUANTUM"
-              ]
+              "enum": ["STANDARD", "OMEGA_ULTRA", "CELESTIAL_QUANTUM"]
             },
             "correlationId": {
               "type": "string"
@@ -225,15 +154,12 @@
         "method": "POST",
         "uri": "@{parameters('korenetApiBaseUrl')}/api/treasury/transfer/validate",
         "headers": {
-          "Content-Type": "application/json",
-          "X-Webhook-Signature": "@{body('Sign_Request_Validate_Transfer')?['detail']?['signature']}"
+          "Content-Type": "application/json"
         },
-        "body": "@{string(outputs('Compose_Body_Validate_Transfer'))}"
+        "body": "@triggerBody()"
       },
       "runAfter": {
-        "Sign_Request_Validate_Transfer": [
-          "Succeeded"
-        ]
+        "Initialize_Variables": ["Succeeded"]
       }
     },
     "Check_Validation_Result": {
@@ -241,10 +167,7 @@
       "expression": {
         "and": [
           {
-            "equals": [
-              "@body('Validate_Transfer')?['isValid']",
-              true
-            ]
+            "equals": ["@body('Validate_Transfer')?['isValid']", true]
           }
         ]
       },
@@ -255,16 +178,11 @@
             "method": "POST",
             "uri": "@{parameters('korenetApiBaseUrl')}/api/treasury/transfer/execute",
             "headers": {
-              "Content-Type": "application/json",
-              "X-Webhook-Signature": "@{body('Sign_Request_Execute_Transfer')?['detail']?['signature']}"
+              "Content-Type": "application/json"
             },
-            "body": "@{string(outputs('Compose_Body_Execute_Transfer'))}"
+            "body": "@triggerBody()"
           },
-          "runAfter": {
-            "Sign_Request_Execute_Transfer": [
-              "Succeeded"
-            ]
-          }
+          "runAfter": {}
         },
         "Set_TransferId": {
           "type": "SetVariable",
@@ -273,9 +191,7 @@
             "value": "@body('Execute_Transfer')?['transferId']"
           },
           "runAfter": {
-            "Execute_Transfer": [
-              "Succeeded"
-            ]
+            "Execute_Transfer": ["Succeeded"]
           }
         },
         "Poll_Status_Loop": {
@@ -290,16 +206,9 @@
               "type": "Http",
               "inputs": {
                 "method": "GET",
-                "uri": "@{parameters('korenetApiBaseUrl')}/api/treasury/transfer/@{variables('transferId')}/status",
-                "headers": {
-                  "X-Webhook-Signature": "@{body('Sign_Request_Get_Transfer_Status')?['detail']?['signature']}"
-                }
+                "uri": "@{parameters('korenetApiBaseUrl')}/api/treasury/transfer/@{variables('transferId')}/status"
               },
-              "runAfter": {
-                "Sign_Request_Get_Transfer_Status": [
-                  "Succeeded"
-                ]
-              }
+              "runAfter": {}
             },
             "Check_Status": {
               "type": "Switch",
@@ -322,9 +231,7 @@
                         "value": "COMPLETED"
                       },
                       "runAfter": {
-                        "Set_Completed_True": [
-                          "Succeeded"
-                        ]
+                        "Set_Completed_True": ["Succeeded"]
                       }
                     }
                   }
@@ -346,9 +253,7 @@
                         "value": "FAILED"
                       },
                       "runAfter": {
-                        "Set_Completed_Failed": [
-                          "Succeeded"
-                        ]
+                        "Set_Completed_Failed": ["Succeeded"]
                       }
                     }
                   }
@@ -370,9 +275,7 @@
                         "value": "CANCELLED"
                       },
                       "runAfter": {
-                        "Set_Completed_Cancelled": [
-                          "Succeeded"
-                        ]
+                        "Set_Completed_Cancelled": ["Succeeded"]
                       }
                     }
                   }
@@ -394,9 +297,7 @@
                         "value": "MANUAL_INTERVENTION_REQUIRED"
                       },
                       "runAfter": {
-                        "Set_Completed_Manual": [
-                          "Succeeded"
-                        ]
+                        "Set_Completed_Manual": ["Succeeded"]
                       }
                     }
                   }
@@ -420,40 +321,18 @@
                       }
                     },
                     "runAfter": {
-                      "Increment_Polling_Count": [
-                        "Succeeded"
-                      ]
+                      "Increment_Polling_Count": ["Succeeded"]
                     }
                   }
                 }
               },
               "runAfter": {
-                "Get_Transfer_Status": [
-                  "Succeeded"
-                ]
+                "Get_Transfer_Status": ["Succeeded"]
               }
-            },
-            "Sign_Request_Get_Transfer_Status": {
-              "type": "Http",
-              "inputs": {
-                "method": "POST",
-                "uri": "@parameters('webhookSignEndpoint')",
-                "headers": {
-                  "Content-Type": "application/json",
-                  "x-functions-key": "@parameters('webhookSignFunctionKey')"
-                },
-                "body": {
-                  "secretKey": "@parameters('webhookSignSecretName')",
-                  "payload": ""
-                }
-              },
-              "runAfter": {}
             }
           },
           "runAfter": {
-            "Set_TransferId": [
-              "Succeeded"
-            ]
+            "Set_TransferId": ["Succeeded"]
           }
         },
         "Build_Summary": {
@@ -471,9 +350,7 @@
             "workflowRunId": "@workflow().run.name"
           },
           "runAfter": {
-            "Poll_Status_Loop": [
-              "Succeeded"
-            ]
+            "Poll_Status_Loop": ["Succeeded"]
           }
         },
         "Send_To_Service_Bus": {
@@ -492,34 +369,7 @@
             }
           },
           "runAfter": {
-            "Build_Summary": [
-              "Succeeded"
-            ]
-          }
-        },
-        "Compose_Body_Execute_Transfer": {
-          "type": "Compose",
-          "inputs": "@triggerBody()",
-          "runAfter": {}
-        },
-        "Sign_Request_Execute_Transfer": {
-          "type": "Http",
-          "inputs": {
-            "method": "POST",
-            "uri": "@parameters('webhookSignEndpoint')",
-            "headers": {
-              "Content-Type": "application/json",
-              "x-functions-key": "@parameters('webhookSignFunctionKey')"
-            },
-            "body": {
-              "secretKey": "@parameters('webhookSignSecretName')",
-              "payload": "@{string(outputs('Compose_Body_Execute_Transfer'))}"
-            }
-          },
-          "runAfter": {
-            "Compose_Body_Execute_Transfer": [
-              "Succeeded"
-            ]
+            "Build_Summary": ["Succeeded"]
           }
         }
       },
@@ -543,9 +393,7 @@
         }
       },
       "runAfter": {
-        "Validate_Transfer": [
-          "Succeeded"
-        ]
+        "Validate_Transfer": ["Succeeded"]
       }
     },
     "Success_Response": {
@@ -564,38 +412,7 @@
         }
       },
       "runAfter": {
-        "Check_Validation_Result": [
-          "Succeeded"
-        ]
-      }
-    },
-    "Compose_Body_Validate_Transfer": {
-      "type": "Compose",
-      "inputs": "@triggerBody()",
-      "runAfter": {
-        "Initialize_Variables": [
-          "Succeeded"
-        ]
-      }
-    },
-    "Sign_Request_Validate_Transfer": {
-      "type": "Http",
-      "inputs": {
-        "method": "POST",
-        "uri": "@parameters('webhookSignEndpoint')",
-        "headers": {
-          "Content-Type": "application/json",
-          "x-functions-key": "@parameters('webhookSignFunctionKey')"
-        },
-        "body": {
-          "secretKey": "@parameters('webhookSignSecretName')",
-          "payload": "@{string(outputs('Compose_Body_Validate_Transfer'))}"
-        }
-      },
-      "runAfter": {
-        "Compose_Body_Validate_Transfer": [
-          "Succeeded"
-        ]
+        "Check_Validation_Result": ["Succeeded"]
       }
     }
   },

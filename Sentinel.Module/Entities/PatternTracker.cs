@@ -112,7 +112,7 @@ public class PatternTracker
     public double? FlagThreshold { get; set; }
 
     /// <summary>Sample transaction IDs for this pattern (JSON array)</summary>
-    [Column("sample_transaction_ids_json", TypeName = "nvarchar(max)")]
+    [Column("sample_transaction_ids_json", TypeName = "jsonb")]
     public string? SampleTransactionIdsJson { get; set; }
 
     /// <summary>Trend direction (-1 = decreasing, 0 = stable, 1 = increasing)</summary>
@@ -124,11 +124,11 @@ public class PatternTracker
     public double? TrendPercentage7d { get; set; }
 
     /// <summary>Additional statistics as JSON</summary>
-    [Column("statistics_json", TypeName = "nvarchar(max)")]
+    [Column("statistics_json", TypeName = "jsonb")]
     public string? StatisticsJson { get; set; }
 
     /// <summary>Additional metadata as JSON</summary>
-    [Column("metadata_json", TypeName = "nvarchar(max)")]
+    [Column("metadata_json", TypeName = "jsonb")]
     public string? MetadataJson { get; set; }
 
     /// <summary>Record creation timestamp</summary>

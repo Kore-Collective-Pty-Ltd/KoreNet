@@ -1,7 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
-using System.Data.Common;
-using KoreNet.Common.Persistence;
+using Npgsql;
 
 namespace KoreOracle.Module.Services;
 
@@ -14,24 +13,21 @@ public interface IOracleProvenanceStore
     Task<OracleIntegrityVerification> VerifyAsync(string dataId, string expectedHash, CancellationToken cancellationToken);
 }
 
-public sealed class SqlOracleProvenanceStore(IConfiguration configuration) : IOracleProvenanceStore
+public sealed class PostgresOracleProvenanceStore(IConfiguration configuration) : IOracleProvenanceStore
 {
     public async Task<OracleProvenance> GetAsync(string dataId, CancellationToken cancellationToken)
     {
         if (string.IsNullOrWhiteSpace(dataId)) throw new ArgumentException("dataId is required", nameof(dataId));
         var connectionString = configuration.GetConnectionString("GenesisDb")
-            ?? configuration.GetConnectionString("FabricSqlDb")
-            ?? configuration.GetConnectionString("FabricSqlDb")
-            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
-            ?? configuration["AZURE_SQL_CONNECTION_STRING"]
-            ?? configuration["KORENET_SQL_CONNECTION_STRING"]
-            ?? configuration["KORENET_SQL_CONNECTION_STRING"];
+            ?? configuration.GetConnectionString("PostgresConnection")
+            ?? configuration["KORENET_PG_CONNECTION_STRING"]
+            ?? configuration["POSTGRES_CONNECTION_STRING"];
         if (string.IsNullOrWhiteSpace(connectionString)) throw new OracleProviderException("Genesis provenance database is not configured");
 
-        await using var connection = KoreDb.CreateResolved(connectionString);
+        await using var connection = new NpgsqlConnection(connectionString);
         await connection.OpenAsync(cancellationToken);
         await using var command = connection.CreateCommand();
-        command.CommandText = KoreDb.Sql("SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100", null, null);
+        command.CommandText = "SELECT epoch_id, state, anchored_at_utc, anchor_json FROM genesis_anchors ORDER BY anchored_at_utc DESC LIMIT 100";
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
         while (await reader.ReadAsync(cancellationToken))
         {
@@ -59,7 +55,7 @@ public sealed class SqlOracleProvenanceStore(IConfiguration configuration) : IOr
             if (!TryProperty(node, "hash", "Hash", out var hash) || string.IsNullOrWhiteSpace(hash.GetString())) throw new OracleProviderException($"Anchored provenance record for {dataId} has no hash");
             var digest = hash.GetString()!.ToLowerInvariant();
             if (!TryParseSha256(digest, out _)) throw new OracleProviderException($"Anchored provenance record for {dataId} has an invalid hash");
-            return new(dataId, digest, epochId, state, DateTime.SpecifyKind(anchoredAtUtc, DateTimeKind.Utc), ["sql:genesis_anchors", $"genesis:{epochId}"], new Dictionary<string, object> { ["epochId"] = epochId, ["state"] = state, ["anchoredAtUtc"] = anchoredAtUtc });
+            return new(dataId, digest, epochId, state, DateTime.SpecifyKind(anchoredAtUtc, DateTimeKind.Utc), ["postgres:genesis_anchors", $"genesis:{epochId}"], new Dictionary<string, object> { ["epochId"] = epochId, ["state"] = state, ["anchoredAtUtc"] = anchoredAtUtc });
         }
         return null;
     }

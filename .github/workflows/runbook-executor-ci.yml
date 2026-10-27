@@ -16,11 +16,6 @@ on:
       - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml'
       - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-ENABLE-001.yaml'
       - 'Tools/runbook-executor/**'
-      - 'Scripts/rb_selfhosted_image_build_001.py'
-      - 'config/runbooks/RB-SELFHOSTED-IMAGE-BUILD-001.yaml'
-      - '.github/workflows/selfhosted-image-build.yml'
-      - 'tests/scripts/test_rb_selfhosted_image_build_001.py'
-      - 'tests/test_selfhosted_image_build_workflow.py'
       - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
@@ -68,11 +63,6 @@ on:
       - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-001.yaml'
       - 'config/runbooks/RB-BENJII-SIGNING-CERTIFICATE-ENABLE-001.yaml'
       - 'Tools/runbook-executor/**'
-      - 'Scripts/rb_selfhosted_image_build_001.py'
-      - 'config/runbooks/RB-SELFHOSTED-IMAGE-BUILD-001.yaml'
-      - '.github/workflows/selfhosted-image-build.yml'
-      - 'tests/scripts/test_rb_selfhosted_image_build_001.py'
-      - 'tests/test_selfhosted_image_build_workflow.py'
       - 'config/runbooks/RB-EXECUTOR-PNR-DNS-REPAIR-001.yaml'
       - 'config/runbooks/RB-KOREBANK-PAYROLL-RELEASE-ROLLOUT-001.yaml'
       - 'Scripts/rb_split_brain_converge_001.py'
@@ -120,7 +110,7 @@ concurrency:
 jobs:
   redis-verifier-tests:
     name: Redis Verifier Tests
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -131,7 +121,7 @@ jobs:
         run: dotnet test Tools/runbook-executor/runtime/RedisVerifier.Tests/RedisVerifier.Tests.csproj --configuration Release --nologo
 
   verify:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: Tools/runbook-executor
@@ -211,10 +201,6 @@ jobs:
       - name: Every executable runbook has a handler in the repo and in the image
         working-directory: ${{ github.workspace }}
         run: python Scripts/check_runbook_handlers_present.py
-
-      - name: Test governed single-image build registration and workflow
-        working-directory: ${{ github.workspace }}
-        run: python -m pytest tests/scripts/test_rb_selfhosted_image_build_001.py tests/test_selfhosted_image_build_workflow.py --noconftest -o addopts='' -q
 
       - name: Test split-brain convergence and payroll recovery
         working-directory: ${{ github.workspace }}

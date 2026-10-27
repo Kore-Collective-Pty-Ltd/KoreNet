@@ -529,3 +529,4 @@ public sealed class SentinelPersonaService : ISentinelPersonaService
         el.TryGetProperty("uploadedAt", out var ua) ? ua.GetDateTime() : DateTime.UtcNow,
         el.TryGetProperty("verifiedAt", out var va) ? va.GetDateTime() : (DateTime?)null);
 }
+

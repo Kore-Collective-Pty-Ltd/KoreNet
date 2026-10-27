@@ -38,7 +38,7 @@ public class EscalationEventLog
     /// <summary>
     /// Payload sent to the escalation channel as JSON.
     /// </summary>
-    [Column("payload", TypeName = "nvarchar(max)")]
+    [Column("payload", TypeName = "jsonb")]
     public string? Payload { get; set; }
 
     /// <summary>

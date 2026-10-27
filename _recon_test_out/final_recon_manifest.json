@@ -1,0 +1,57 @@
+{
+  "schema": "payroll.final-recon-pack.v1",
+  "generatedAt": "2026-06-26 08:46:40 UTC",
+  "payrollId": "PAY-20260626",
+  "period": "June 2026",
+  "runbookId": "RB-PAYROLL-250-PACK-LIVE-DISBURSEMENT-V1",
+  "auditRef": "AUD-TEST-001",
+  "employeeCount": 2,
+  "perEmployee": [
+    {
+      "employeeId": "EMP-001",
+      "fullName": "Thandi Nkosi",
+      "pdf": "_recon_test_out\\employee_final_recon\\Thandi_Nkosi_EMP-001_final_recon.pdf",
+      "overallStatus": "FULLY_RECONCILED"
+    },
+    {
+      "employeeId": "EMP-002",
+      "fullName": "David Mwangi",
+      "pdf": "_recon_test_out\\employee_final_recon\\David_Mwangi_EMP-002_final_recon.pdf",
+      "overallStatus": "FULLY_RECONCILED"
+    }
+  ],
+  "masterSummaryPdf": "_recon_test_out\\master_payroll_reconciliation_summary.pdf",
+  "summary": {
+    "schema": "payroll.master-recon-summary.v1",
+    "generatedAt": "2026-06-26 08:46:40 UTC",
+    "payrollId": "PAY-20260626",
+    "period": "June 2026",
+    "runbookId": "RB-PAYROLL-250-PACK-LIVE-DISBURSEMENT-V1",
+    "employeeCount": 2,
+    "fullyReconciled": 2,
+    "exceptions": 0,
+    "netDisbursementByCurrency": {
+      "ZAR": 48250.0,
+      "USD": 3200.0
+    },
+    "payeTaxByCurrency": {
+      "ZAR": 15000.0,
+      "USD": 800.0
+    },
+    "uifLabourByCurrency": {
+      "ZAR": 354.24,
+      "USD": 0.0
+    },
+    "sdlLevyByCurrency": {
+      "ZAR": 650.0,
+      "USD": 0.0
+    },
+    "destinationCountryTaxByCountry": {
+      "ZA": 15177.12,
+      "KE": 800.0
+    },
+    "kmirrorUsed": false,
+    "m1PolicyMode": "M1_LEDGER"
+  },
+  "reportlabAvailable": true
+}

@@ -46,10 +46,14 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
         _ledger = ledger;
         _events = events;
         _log = log;
-        _submitEndpoint   = RequireHttpsEndpoint(cfg, "PASA_SUBMIT_ENDPOINT");
-        _nodeDeskEndpoint = RequireHttpsEndpoint(cfg, "PASA_NODEDESK_ENDPOINT");
-        _nodeDeskTimeoutSec = RequirePositiveInt(cfg, "PASA_NODEDESK_TIMEOUT_SEC", 90);
-        _nodeDeskPollMs     = RequirePositiveInt(cfg, "PASA_NODEDESK_POLL_MS", 2000);
+        _submitEndpoint = cfg["PASA_SUBMIT_ENDPOINT"]
+                       ?? Environment.GetEnvironmentVariable("PASA_SUBMIT_ENDPOINT")
+                       ?? "https://pasa.co.za/universal/pacs008";
+        _nodeDeskEndpoint = cfg["PASA_NODEDESK_ENDPOINT"]
+                       ?? Environment.GetEnvironmentVariable("PASA_NODEDESK_ENDPOINT")
+                       ?? "https://pasa.co.za/universal/nodedesk";
+        _nodeDeskTimeoutSec = int.TryParse(cfg["PASA_NODEDESK_TIMEOUT_SEC"], out var t) ? t : 90;
+        _nodeDeskPollMs     = int.TryParse(cfg["PASA_NODEDESK_POLL_MS"],     out var p) ? p : 2000;
         _clientId = cfg["PASA_CLIENT_ID"]
                  ?? Environment.GetEnvironmentVariable("PASA_CLIENT_ID");
     }
@@ -186,26 +190,6 @@ public sealed class PasaSettlementClient : IPasaSettlementClient
             await Task.Delay(_nodeDeskPollMs, ct);
         }
         return false;
-    }
-
-    // No built-in endpoint: the PASA/PayInc participant endpoint must come from approved configuration.
-    private static string RequireHttpsEndpoint(IConfiguration cfg, string key)
-    {
-        var value = cfg[key] ?? Environment.GetEnvironmentVariable(key);
-        if (string.IsNullOrWhiteSpace(value))
-            throw new InvalidOperationException($"{key} is not configured; PASA settlement is disabled (fail-closed).");
-        if (!Uri.TryCreate(value.Trim(), UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
-            throw new InvalidOperationException($"{key} must be an absolute HTTPS URI; PASA settlement is disabled (fail-closed).");
-        return uri.AbsoluteUri;
-    }
-
-    private static int RequirePositiveInt(IConfiguration cfg, string key, int defaultValue)
-    {
-        var value = cfg[key];
-        if (string.IsNullOrWhiteSpace(value)) return defaultValue;
-        if (!int.TryParse(value, out var parsed) || parsed <= 0)
-            throw new InvalidOperationException($"{key} must be a positive integer (fail-closed).");
-        return parsed;
     }
 
     private static void Validate(PasaSettlementRequest r)

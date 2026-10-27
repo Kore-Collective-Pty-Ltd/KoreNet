@@ -135,23 +135,23 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public string? ExecutiveSummary { get; set; }
 
         /// <summary>Transaction timeline (JSON)</summary>
-        [Column("transaction_timeline_json", TypeName = "nvarchar(max)")]
+        [Column("transaction_timeline_json", TypeName = "jsonb")]
         public string? TransactionTimelineJson { get; set; }
 
         /// <summary>Ledger suppression evidence (JSON)</summary>
-        [Column("suppression_evidence_json", TypeName = "nvarchar(max)")]
+        [Column("suppression_evidence_json", TypeName = "jsonb")]
         public string? SuppressionEvidenceJson { get; set; }
 
         /// <summary>Bank obligation mapping (JSON)</summary>
-        [Column("bank_obligation_json", TypeName = "nvarchar(max)")]
+        [Column("bank_obligation_json", TypeName = "jsonb")]
         public string? BankObligationJson { get; set; }
 
         /// <summary>Legal and regulatory annex (JSON)</summary>
-        [Column("legal_annex_json", TypeName = "nvarchar(max)")]
+        [Column("legal_annex_json", TypeName = "jsonb")]
         public string? LegalAnnexJson { get; set; }
 
         /// <summary>Supporting documents list (JSON array)</summary>
-        [Column("supporting_documents_json", TypeName = "nvarchar(max)")]
+        [Column("supporting_documents_json", TypeName = "jsonb")]
         public string? SupportingDocumentsJson { get; set; }
 
         /// <summary>PDF document blob reference</summary>
@@ -326,7 +326,7 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public string ConfidentialityLevel { get; set; } = "CONFIDENTIAL";
 
         /// <summary>Additional metadata (JSON)</summary>
-        [Column("metadata_json", TypeName = "nvarchar(max)")]
+        [Column("metadata_json", TypeName = "jsonb")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Record creation timestamp</summary>

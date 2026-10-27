@@ -3,7 +3,6 @@ using EternalGateway.Module.Data;
 using EternalGateway.Module.Middleware;
 using EternalGateway.Module.Services;
 using Microsoft.EntityFrameworkCore;
-using KoreNet.Common.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -19,7 +18,7 @@ builder.Services.AddDbContext<EternalGatewayDbContext>(options =>
         ?? throw new InvalidOperationException(
             "[ETERNAL GATEWAY] EternalGatewayDb connection string is required. " +
             "Set ConnectionStrings:EternalGatewayDb or ETERNAL_GATEWAY_DB_CONNECTION_STRING.");
-    options.UseKoreDb(connectionString, builder.Configuration);
+    options.UseNpgsql(connectionString);
 });
 
 // Azure Service Bus

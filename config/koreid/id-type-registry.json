@@ -80,3 +80,4 @@
     "identity-ct-05": "koreid_service._IDENTITY_ID_TYPE='05' issues sovereign identities as CT 05, but canonical 05=Krpt (identity kinds are 07/08/09). Reassigning is a migration decision."
   }
 }
+

@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-ACA1-20260118_181656-A455BED7",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "ACA1",
+    "name": "ABACUS CAPITAL AND INVESTMENT CORPORATION",
+    "swift": "ACICPHM1",
+    "region": "ASIA_EAST",
+    "currency": "USD"
+  },
+  "internal_responsibility_domain": "ABACUS CAPITAL AND INVESTMENT CORPORATION Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "ABACUS CAPITAL AND INVESTMENT CORPORATION Treasury",
+    "compliance": "ABACUS CAPITAL AND INVESTMENT CORPORATION Compliance",
+    "operations": "ABACUS CAPITAL AND INVESTMENT CORPORATION Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 12,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 12,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 24,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 36,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 48,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 60,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 72,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "PBOC",
+    "CBIRC",
+    "MAS",
+    "HKMA"
+  ],
+  "lick_signature": "LICK-2C943D73FCD24B373672DE354774AF53",
+  "confirmation_hash": "595f9be8fb2bb86778437d5d277a4d1c3835f27df83644aec319dc70e3142018"
+}

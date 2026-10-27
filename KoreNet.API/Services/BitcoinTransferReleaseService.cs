@@ -1,5 +1,3 @@
-using System.Data.Common;
-using KoreNet.Common.Persistence;
 ﻿using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
@@ -11,6 +9,7 @@ using KoreNet.API.Services;
 using Newtonsoft.Json;
 using System.Text;
 using System.Net.Http;
+using Npgsql;
 
 namespace KoreNet.API.Services
 {
@@ -678,22 +677,23 @@ namespace KoreNet.API.Services
         {
             var connectionString = _configuration.GetConnectionString("FabricDb") 
                 ?? _configuration["ConnectionStrings:FabricDb"]
-                ?? KoreDb.ResolveConnectionString(null, "FabricSqlDb");
+                ?? _configuration["POSTGRES_CONNECTION_STRING"]
+                ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING");
 
             if (string.IsNullOrEmpty(connectionString))
             {
-                _logger.LogError("Azure SQL connection string not configured for vault balance check");
+                _logger.LogError("PostgreSQL connection string not configured for vault balance check");
                 return null;
             }
 
             try
             {
-                using var connection = KoreDb.CreateResolved(connectionString);
+                using var connection = new Npgsql.NpgsqlConnection(connectionString);
                 await connection.OpenAsync();
 
                 var query = "SELECT \"Balance\" FROM \"Vaults\" WHERE \"Id\" = @vaultId";
-                using var command = connection.Command(KoreDb.Sql(query));
-                command.AddParam("@vaultId", vaultId);
+                using var command = new Npgsql.NpgsqlCommand(query, connection);
+                command.Parameters.AddWithValue("@vaultId", vaultId);
 
                 var result = await command.ExecuteScalarAsync();
                 

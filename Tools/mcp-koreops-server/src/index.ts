@@ -164,10 +164,7 @@ app.get(['/health', '/healthz', '/health/live'], (_req, res) => res.status(200).
 app.get(['/readyz', '/health/ready'], async (req, res) => {
   const correlationId = req.header('x-correlation-id') || uuidv4();
   try {
-    const ready = await checkBackendReadiness(async () => {
-      try { return await httpGet('/health/ready', correlationId); }
-      catch { return await httpGet('/healthz', correlationId); }
-    });
+    const ready = await checkBackendReadiness(() => httpGet('/health/ready', correlationId));
     res.status(ready ? 200 : 503).json({ status: ready ? 'ready' : 'not-ready', service: SERVICE_NAME, correlationId });
   } catch (err: unknown) {
     log(correlationId, 'HIGH', 'Backend readiness failed');

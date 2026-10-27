@@ -1,0 +1,47 @@
+{
+  "algorithms": [
+    "RS256"
+  ],
+  "auditTrail": [
+    {
+      "action": "created",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T09:47:33.318Z",
+      "fingerprint": "sha256:8d44927a09cc9aa90a44cd6eb905cd339daee3b7f8ca57926b6783d562369251"
+    },
+    {
+      "action": "enabled",
+      "actor": "BryanMaiden",
+      "at": "2026-10-27T11:06:42.968Z",
+      "fingerprint": "sha256:8d44927a09cc9aa90a44cd6eb905cd339daee3b7f8ca57926b6783d562369251"
+    }
+  ],
+  "authorityId": "bank-cschus33",
+  "classification": {
+    "environment": "production",
+    "scope": "us",
+    "sensitivity": "high",
+    "tier": "service"
+  },
+  "createdAt": "2026-10-27T09:47:33.318Z",
+  "createdBy": "BryanMaiden",
+  "description": "CSCHUS33 Charles Schwab trust anchor. ENABLED per owner directive 2026-10-27 with KoreNet-held interim key \u2014 KoreNet-side signing for this lane, NOT bank-issued trust; replace with bank key on receipt. Onboarding: RB-ONBOARD-CSCHUS33-001",
+  "enabled": true,
+  "fingerprint": "sha256:8d44927a09cc9aa90a44cd6eb905cd339daee3b7f8ca57926b6783d562369251",
+  "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAxB6OUDDsqNW1Bp0jXOfb\nNlJRexh8t3HaDJWc7bZ+dovVCUVkIY4OA9ID6rdaprBK+rX6n95HqdYb9yE+Lvll\nw5jccuI/D10PX6mTHvlm1lhk4EGHwD8gETDEWQPx5Zymho88Nfluc5VeEJD6D2HA\nQ+GmsbBBO4lK0jH6SsQnmScf0qJZG5mHNd1q7NzQU8Ya/Ke6PgvtSxrrpA2a6KLK\n02V2cuL3vCNoyV5n40+f6Bpz5aveEES6RU5C7HL8KLJ6wrDQCTn104F28eEWyBrH\nlQH/U4YbQpRpqXLXyFRykFhnjANTPW+yeMgtDflacFnOH3v2vRhRvT089oih4pZ6\n0fNiRT/9aIlbVhmLakY03FV1SS5UMCYO+GNNhk5+trn3F2gGf7RPtbkBYPQORLmM\n8XEm6aYBnbw9VmkX3pGvv39tsSljtlURU6j2/pUjf3+qbDitoZ1ADAGdJhCmAO8j\nOSEM6XjrildTtEA2bGOVktK1Agiw6peuJ+47kdO/YYCrjY0TvyXWafpO78TzMtvp\noquOouwpCIDXVdttUYw1hd6EOv06NV/3eZFVk373KE6F+FUP1U4aIQ/WCUnnvVLT\nelu3WQ7JR7Oqiy3bDdm71Ozi/VPls2D6b6yPOS4yrsZnUWISjI+G4pggvgzRKKj0\n1619l5WJRRenvDBEl4/DAkcCAwEAAQ==\n-----END PUBLIC KEY-----\n",
+  "roles": [
+    "bank-rail-trust-anchor"
+  ],
+  "schemaVersion": 1,
+  "sourceChannels": [
+    "rails-provisioning",
+    "bank-issued-pending"
+  ],
+  "tags": [
+    "cschus33",
+    "charles-schwab",
+    "us",
+    "shadow"
+  ],
+  "updatedAt": "2026-10-27T11:06:42.968Z"
+}

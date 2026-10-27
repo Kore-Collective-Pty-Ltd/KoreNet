@@ -1,0 +1,64 @@
+{
+  "document_id": "ESC-RL-20260118_181656-2E19A433",
+  "document_type": "HUMAN_ACCOUNTABILITY_ESCALATION_LAYER",
+  "version": "11.0.0",
+  "execution_id": "OVERLAY-EXEC-20260118_181656-ACDDA3C2",
+  "timestamp": "2026-01-18T18:16:56.783891+00:00",
+  "bank": {
+    "code": "RL",
+    "name": "1776 RIVERBANK LTD",
+    "swift": "RIVEGB21",
+    "region": "EUROPE_WEST",
+    "currency": "GBP"
+  },
+  "internal_responsibility_domain": "1776 RIVERBANK LTD Treasury Operations / Core Banking",
+  "desk_responsibilities": {
+    "treasury": "1776 RIVERBANK LTD Treasury",
+    "compliance": "1776 RIVERBANK LTD Compliance",
+    "operations": "1776 RIVERBANK LTD Operations"
+  },
+  "sla_breach": {
+    "sla_hours": 24,
+    "status": "BREACH_IF_EXCEEDED"
+  },
+  "escalation_ladder": [
+    {
+      "tier": 1,
+      "trigger_hours": 24,
+      "action": "INTERNAL_OPS_ESCALATION"
+    },
+    {
+      "tier": 2,
+      "trigger_hours": 48,
+      "action": "TREASURY_CREDIT_ESCALATION"
+    },
+    {
+      "tier": 3,
+      "trigger_hours": 72,
+      "action": "COMPLIANCE_ESCALATION"
+    },
+    {
+      "tier": 4,
+      "trigger_hours": 96,
+      "action": "REGULATOR_NOTIFICATION_READINESS"
+    },
+    {
+      "tier": 5,
+      "trigger_hours": 120,
+      "action": "EXTERNAL_COUNSEL_NOTICE_READINESS"
+    },
+    {
+      "tier": 6,
+      "trigger_hours": 144,
+      "action": "EXECUTIVE_ESCALATION"
+    }
+  ],
+  "regulators": [
+    "ECB",
+    "FCA",
+    "BaFin",
+    "DNB"
+  ],
+  "lick_signature": "LICK-45AEB0C24A59A3DA611AA5EF7CE440E7",
+  "confirmation_hash": "59db1d82461aa5a8326914550f7d9edd7a260cf914954f4c39d87ab180cf1220"
+}
