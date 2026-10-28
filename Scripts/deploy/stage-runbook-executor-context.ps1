@@ -51,6 +51,7 @@ Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
+Copy-RepoPath "config/omegafinal/data-authority.v1.yaml"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
