@@ -1,17 +1,11 @@
-# Ingress to point gadget.korenet.cloud at the new Mission Control SPA.
-#
-# NOTE: gadget.korenet.cloud currently routes to the existing `inspectorgadget`
-# service. Applying this ingress switches the host to `gadget-portal`. Review and
-# apply deliberately (or delete the old `inspectorgadget` ingress first) to avoid
-# two ingresses claiming the same host — do NOT apply blindly in production.
+# Reconcile the existing host owner only through the approved cutover runbook.
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: gadget-portal
+  name: inspectorgadget
   namespace: default
   annotations:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
-    cert-manager.io/cluster-issuer: letsencrypt-prod
   labels:
     app: gadget-portal
 spec:
@@ -19,7 +13,7 @@ spec:
   tls:
     - hosts:
         - gadget.korenet.cloud
-      secretName: gadget-korenet-cloud-tls
+      secretName: wildcardcloudcert-fullchain
   rules:
     - host: gadget.korenet.cloud
       http:
