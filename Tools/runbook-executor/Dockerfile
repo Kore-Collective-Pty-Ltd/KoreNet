@@ -122,6 +122,19 @@ COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/sc
 # layer limit. Each file is copied exactly once in this stage.
 FROM scratch AS runtime-payload-5
 WORKDIR /payload
+COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
+COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml
+COPY Scripts/rb_chat_gateway_rollout_001.py Scripts/rb_investec_pb_diagnostic_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml
+COPY config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml ./config/runbooks/
+COPY config/releases/investec-pb-diagnostic.v1.json ./config/releases/
+COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
+COPY config/blockchain/genesis-monetary-layers.v2.json ./config/blockchain/genesis-monetary-layers.v2.json
+COPY Scripts/rb_api_redis_read_rbac_apply_001.py ./Scripts/rb_api_redis_read_rbac_apply_001.py
 COPY Scripts/ ./Scripts/
 COPY Scripts/rb_gadget_audit_read_prerequisites_001.py Scripts/generate_approval_envelope.py ./Scripts/
 COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/
