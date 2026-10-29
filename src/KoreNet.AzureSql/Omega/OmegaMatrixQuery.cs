@@ -25,7 +25,9 @@ public static class OmegaMatrixQuery
         int GatesPassing,
         int OpenCriticalDrift,
         int OpenWorkItems,
-        DateTimeOffset? LastEvaluatedAt);
+        DateTimeOffset? LastEvaluatedAt,
+        string? LatestAuditVerdict,
+        int OpenAuditBlockers);
 
     public static async Task<IReadOnlyList<Row>> BuildAsync(
         KoreNetSqlDbContext db, string scope, CancellationToken ct)
@@ -52,6 +54,24 @@ public static class OmegaMatrixQuery
             .Select(g => new { Pk = g.Key, Count = g.Count() })
             .ToListAsync(ct);
 
+        var latestVerdicts = await db.MqsgaAttestations
+            .Where(a => pks.Contains(a.CapabilityPk))
+            .GroupBy(a => a.CapabilityPk)
+            .Select(g => new
+            {
+                Pk = g.Key,
+                Verdict = g.OrderByDescending(a => a.IssuedAt).First().Verdict,
+            })
+            .ToListAsync(ct);
+
+        var auditBlockers = await db.MqsgaFindings
+            .Where(f => pks.Contains(f.CapabilityPk)
+                        && f.Status == Entities.Mqsga.MqsgaFindingStatus.Open
+                        && f.Severity == Entities.Mqsga.MqsgaFindingSeverity.Blocker)
+            .GroupBy(f => f.CapabilityPk)
+            .Select(g => new { Pk = g.Key, Count = g.Count() })
+            .ToListAsync(ct);
+
         return capabilities.Select(c => new Row(
             c.CapabilityId,
             c.Name,
@@ -62,6 +82,8 @@ public static class OmegaMatrixQuery
             c.GatesPassing,
             criticalDrift.FirstOrDefault(d => d.Pk == c.CapabilityPk)?.Count ?? 0,
             openWork.FirstOrDefault(w => w.Pk == c.CapabilityPk)?.Count ?? 0,
-            c.LastEvaluatedAt)).ToList();
+            c.LastEvaluatedAt,
+            latestVerdicts.FirstOrDefault(v => v.Pk == c.CapabilityPk)?.Verdict,
+            auditBlockers.FirstOrDefault(f => f.Pk == c.CapabilityPk)?.Count ?? 0)).ToList();
     }
 }

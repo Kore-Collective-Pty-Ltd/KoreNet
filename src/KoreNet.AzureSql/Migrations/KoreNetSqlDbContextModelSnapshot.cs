@@ -875,6 +875,362 @@ namespace KoreNet.AzureSql.Migrations
                         });
                 });
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaAttestation", b =>
+                {
+                    b.Property<long>("AttestationPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("attestation_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("AttestationPk"));
+
+                    b.Property<string>("Algorithm")
+                        .IsRequired()
+                        .HasMaxLength(8)
+                        .HasColumnType("nvarchar(8)")
+                        .HasColumnName("algorithm")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("AnchorReference")
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("anchor_reference");
+
+                    b.Property<string>("Auditor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("auditor")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<long>("CapabilityPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("capability_pk");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<long>("EngagementPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("engagement_pk");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("ImplementedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("implemented_by")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("IssuedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("issued_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Package")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("package");
+
+                    b.Property<string>("PackageSha256")
+                        .IsRequired()
+                        .HasColumnType("char(64)")
+                        .HasColumnName("package_sha256")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Signature")
+                        .IsRequired()
+                        .HasMaxLength(4096)
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("signature");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("verdict")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("AttestationPk");
+
+                    b.HasIndex("EngagementPk");
+
+                    b.HasIndex("CapabilityPk", "IssuedAt")
+                        .IsDescending(false, true)
+                        .HasDatabaseName("IX_mqsga_attestations_capability");
+
+                    b.ToTable("mqsga_attestations", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_mqsga_attestations_algorithm", "[algorithm] IN ('RS256','ES256','HS256')");
+
+                            t.HasCheckConstraint("CK_mqsga_attestations_independence", "[auditor] <> [implemented_by]");
+
+                            t.HasCheckConstraint("CK_mqsga_attestations_sha256_length", "LEN([package_sha256]) = 64");
+
+                            t.HasCheckConstraint("CK_mqsga_attestations_verdict", "[verdict] IN ('ASSURED','QUALIFIED','DISCLAIMED','ADVERSE')");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", b =>
+                {
+                    b.Property<long>("EngagementPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("engagement_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("EngagementPk"));
+
+                    b.Property<string>("Auditor")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("auditor")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<long>("CapabilityPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("capability_pk");
+
+                    b.Property<DateTimeOffset?>("ConcludedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("concluded_at");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<string>("EngagementId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("engagement_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("ImplementedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("implemented_by")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("opened_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("scope");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("status")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("EngagementPk");
+
+                    b.HasIndex("EngagementId")
+                        .IsUnique()
+                        .HasDatabaseName("UX_mqsga_engagements_id");
+
+                    b.HasIndex("CapabilityPk", "Status")
+                        .HasDatabaseName("IX_mqsga_engagements_capability");
+
+                    b.ToTable("mqsga_engagements", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_mqsga_engagements_independence", "[auditor] <> [implemented_by]");
+
+                            t.HasCheckConstraint("CK_mqsga_engagements_status", "[status] IN ('OPEN','IN_REVIEW','CONCLUDED','SUSPENDED')");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaEvidenceReview", b =>
+                {
+                    b.Property<long>("ReviewPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("review_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("ReviewPk"));
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<long>("EngagementPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("engagement_pk");
+
+                    b.Property<long>("EvidencePk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("evidence_pk");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("outcome")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<DateTimeOffset>("ReviewedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("reviewed_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("Reviewer")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("reviewer");
+
+                    b.Property<string>("ReviewerSha256")
+                        .HasColumnType("char(64)")
+                        .HasColumnName("reviewer_sha256")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.HasKey("ReviewPk");
+
+                    b.HasIndex("EvidencePk");
+
+                    b.HasIndex("EngagementPk", "EvidencePk")
+                        .IsUnique()
+                        .HasDatabaseName("UX_mqsga_reviews_evidence");
+
+                    b.ToTable("mqsga_evidence_reviews", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_mqsga_reviews_outcome", "[outcome] IN ('VERIFIED','REJECTED','INSUFFICIENT')");
+
+                            t.HasCheckConstraint("CK_mqsga_reviews_reviewer_present", "LEN(LTRIM([reviewer])) > 0");
+
+                            t.HasCheckConstraint("CK_mqsga_reviews_sha256_length", "[reviewer_sha256] IS NULL OR LEN([reviewer_sha256]) = 64");
+                        });
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaFinding", b =>
+                {
+                    b.Property<long>("FindingPk")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("finding_pk");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("FindingPk"));
+
+                    b.Property<long>("CapabilityPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("capability_pk");
+
+                    b.Property<string>("CorrelationId")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasColumnName("correlation_id")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Detail")
+                        .HasColumnType("nvarchar(max)")
+                        .HasColumnName("detail");
+
+                    b.Property<long>("EngagementPk")
+                        .HasColumnType("bigint")
+                        .HasColumnName("engagement_pk");
+
+                    b.Property<DateTimeOffset>("RaisedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("raised_at")
+                        .HasDefaultValueSql("SYSDATETIMEOFFSET()");
+
+                    b.Property<string>("RaisedBy")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)")
+                        .HasColumnName("raised_by");
+
+                    b.Property<string>("Resolution")
+                        .HasMaxLength(1024)
+                        .HasColumnType("nvarchar(1024)")
+                        .HasColumnName("resolution");
+
+                    b.Property<DateTimeOffset?>("ResolvedAt")
+                        .HasColumnType("datetimeoffset")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Severity")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("severity")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("status")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("SubjectRef")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("nvarchar(16)")
+                        .HasColumnName("subject_ref")
+                        .UseCollation("SQL_Latin1_General_CP1_CS_AS");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(512)
+                        .HasColumnType("nvarchar(512)")
+                        .HasColumnName("title");
+
+                    b.HasKey("FindingPk");
+
+                    b.HasIndex("EngagementPk");
+
+                    b.HasIndex("CapabilityPk", "Status")
+                        .HasDatabaseName("IX_mqsga_findings_open");
+
+                    b.ToTable("mqsga_findings", "certification", t =>
+                        {
+                            t.HasCheckConstraint("CK_mqsga_findings_resolution_paired", "CASE WHEN [resolved_at] IS NULL THEN 1 ELSE 0 END = CASE WHEN [resolution] IS NULL THEN 0 ELSE 1 END");
+
+                            t.HasCheckConstraint("CK_mqsga_findings_severity", "[severity] IN ('BLOCKER','HIGH','MEDIUM','LOW','OBSERVATION')");
+
+                            t.HasCheckConstraint("CK_mqsga_findings_status", "[status] IN ('OPEN','ACKNOWLEDGED','REMEDIATED','WAIVED')");
+                        });
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Omega.OmegaCapability", b =>
                 {
                     b.Property<long>("CapabilityPk")
@@ -2687,6 +3043,74 @@ namespace KoreNet.AzureSql.Migrations
                     b.Navigation("Entry");
                 });
 
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaAttestation", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Omega.OmegaCapability", "Capability")
+                        .WithMany()
+                        .HasForeignKey("CapabilityPk")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", "Engagement")
+                        .WithMany("Attestations")
+                        .HasForeignKey("EngagementPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Capability");
+
+                    b.Navigation("Engagement");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Omega.OmegaCapability", "Capability")
+                        .WithMany()
+                        .HasForeignKey("CapabilityPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Capability");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaEvidenceReview", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", "Engagement")
+                        .WithMany("Reviews")
+                        .HasForeignKey("EngagementPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("KoreNet.AzureSql.Entities.Omega.OmegaEvidenceItem", "Evidence")
+                        .WithMany()
+                        .HasForeignKey("EvidencePk")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Engagement");
+
+                    b.Navigation("Evidence");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaFinding", b =>
+                {
+                    b.HasOne("KoreNet.AzureSql.Entities.Omega.OmegaCapability", "Capability")
+                        .WithMany()
+                        .HasForeignKey("CapabilityPk")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", "Engagement")
+                        .WithMany("Findings")
+                        .HasForeignKey("EngagementPk")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Capability");
+
+                    b.Navigation("Engagement");
+                });
+
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Omega.OmegaCertificationRecord", b =>
                 {
                     b.HasOne("KoreNet.AzureSql.Entities.Omega.OmegaCapability", "Capability")
@@ -2821,6 +3245,15 @@ namespace KoreNet.AzureSql.Migrations
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Ledger.LedgerAccount", b =>
                 {
                     b.Navigation("Lines");
+                });
+
+            modelBuilder.Entity("KoreNet.AzureSql.Entities.Mqsga.MqsgaEngagement", b =>
+                {
+                    b.Navigation("Attestations");
+
+                    b.Navigation("Findings");
+
+                    b.Navigation("Reviews");
                 });
 
             modelBuilder.Entity("KoreNet.AzureSql.Entities.Omega.OmegaCapability", b =>
