@@ -42,7 +42,7 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// The twelve certifiable Omega capability services (Ω06, Ω07, Ω09–Ω18).
+    /// The fourteen certifiable Omega capability services (Ω06, Ω07, Ω09–Ω20).
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -64,6 +64,8 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaEquilibriumService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaSynthesisService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaAutogenesisService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFullService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaFinalService>();
         return services;
     }
 }
