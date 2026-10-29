@@ -145,6 +145,8 @@ public sealed class OmegaCertificationGrpcService
                 OpenCriticalDrift = row.OpenCriticalDrift,
                 OpenWorkItems = row.OpenWorkItems,
                 LastEvaluatedAt = Text(row.LastEvaluatedAt),
+                LatestAuditVerdict = row.LatestAuditVerdict ?? string.Empty,
+                OpenAuditBlockers = row.OpenAuditBlockers,
             });
 
             if (row.CurrentStatus == Om.OmegaStatus.CertifiedProduction)
@@ -234,6 +236,16 @@ public sealed class OmegaCertificationGrpcService
             throw Invalid($"dimension must be one of {string.Join(",", Om.OmegaDimension.All)}");
         }
 
+        if (dimension == Om.OmegaDimension.IndependentAudit)
+        {
+            // C16 (Independent Audit, directive §4/§11) is written only by the
+            // MQSGA conclusion path. Recording it here would let the assessed
+            // party grade its own audit — the separation MQSGA exists for.
+            throw Invalid(
+                "C16 is reserved for MQSGA. Record it by concluding an engagement " +
+                "through MqsgaAuditService.ConcludeMqsgaEngagement — never directly.");
+        }
+
         var outcome = Required(request.Outcome, "outcome");
         if (!Om.OmegaOutcome.All.Contains(outcome))
         {
@@ -296,13 +308,42 @@ public sealed class OmegaCertificationGrpcService
         var result = await new OmegaEvaluationRunner(_db).EvaluateAsync(
             cap, actor, CorrelationId(request, context), now,
             context.CancellationToken, nextEvaluationIn: RecertificationPeriod());
-        var previous = result.PreviousStatus;
 
+        return BuildEvaluationResponse(cap, result, now);
+    }
+
+    public override async Task<OmegaEvaluationResponse> SubmitOmegaProbe(
+        SubmitOmegaProbeRequest request, ServerCallContext context)
+    {
+        var cap = await FindCapabilityAsync(request.CapabilityId, context);
+        var digest = RequireSha256(request.EvidenceDigest, "evidence_digest");
+        var issuedAt = RequireInstant(request.IssuedAt, "issued_at");
+        var producer = Required(request.Producer, "producer");
+        var now = DateTimeOffset.UtcNow;
+
+        var result = await new OmegaProbeIngestion(_db).IngestAsync(cap,
+            new OmegaProbeIngestion.ProbeInput(
+                request.Operational,
+                request.DataPoints.ToDictionary(kv => kv.Key, kv => kv.Value),
+                request.Findings.ToList(),
+                digest, producer, issuedAt,
+                CorrelationId(request, context)),
+            now, context.CancellationToken,
+            nextEvaluationIn: RecertificationPeriod());
+
+        return BuildEvaluationResponse(cap, result, now);
+    }
+
+    private static OmegaEvaluationResponse BuildEvaluationResponse(
+        Om.OmegaCapability cap,
+        OmegaEvaluationRunner.OmegaEvaluationOutcome result,
+        DateTimeOffset now)
+    {
         var response = new OmegaEvaluationResponse
         {
             CapabilityId = cap.CapabilityId,
             DerivedStatus = result.DerivedStatus,
-            PreviousStatus = previous,
+            PreviousStatus = result.PreviousStatus,
             Reason = result.Reason,
             EvidenceRootSha256 = result.EvidenceRootSha256 ?? string.Empty,
             QualityScore = Text(result.QualityScore),
