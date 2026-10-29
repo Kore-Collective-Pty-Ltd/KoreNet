@@ -1,6 +1,7 @@
 using Azure.Identity;
 using Azure.Messaging.ServiceBus;
 using KoreNet.Governance.Contracts;
+using KoreNet.OmegaEngine.Capabilities;
 using KoreNet.OmegaEngine.Layers;
 using KoreNet.OmegaEngine.Services;
 using Microsoft.Extensions.DependencyInjection;
@@ -37,6 +38,32 @@ public static class OmegaEngineServiceCollectionExtensions
         // Continuous omega monitoring background service
         services.AddHostedService<OmegaMonitoringService>();
 
+        return services;
+    }
+
+    /// <summary>
+    /// The twelve certifiable Omega capability services (Ω06, Ω07, Ω09–Ω18).
+    /// Each probes itself deterministically; capabilities wired to the live
+    /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
+    /// from the registered set.
+    /// </summary>
+    public static IServiceCollection AddOmegaCapabilities(this IServiceCollection services)
+    {
+        services.AddSingleton<IOmegaCapabilityService, OmegaUnificationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaConvergenceService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaContinuumService>();
+        // The registry-consuming aggregates take IServiceProvider and resolve
+        // the enumerable lazily inside ProbeAsync — registering them directly
+        // would make the enumerable circular.
+        services.AddSingleton<IOmegaCapabilityService>(sp => new OmegaNexusService(sp));
+        services.AddSingleton<IOmegaCapabilityService>(sp => new OmegaSingularityService(sp));
+        services.AddSingleton<IOmegaCapabilityService>(sp => new OmegaResonanceService(sp));
+        services.AddSingleton<IOmegaCapabilityService>(sp => new OmegaOmniscienceService(sp));
+        services.AddSingleton<IOmegaCapabilityService, OmegaSymmetryService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEternityService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaEquilibriumService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaSynthesisService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaAutogenesisService>();
         return services;
     }
 }
