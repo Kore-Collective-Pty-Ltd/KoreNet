@@ -42,7 +42,7 @@ public static class OmegaEngineServiceCollectionExtensions
     }
 
     /// <summary>
-    /// The fourteen certifiable Omega capability services (Ω06, Ω07, Ω09–Ω20).
+    /// All twenty certifiable Omega capability services (Ω01–Ω20).
     /// Each probes itself deterministically; capabilities wired to the live
     /// registry (Nexus, Singularity, Resonance, Omniscience) resolve their view
     /// from the registered set.
@@ -51,7 +51,11 @@ public static class OmegaEngineServiceCollectionExtensions
     {
         services.AddSingleton<IOmegaCapabilityService, OmegaTranscendentalService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaUltraService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaCelestialService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaPrimeService>();
+        services.AddSingleton<IOmegaCapabilityService, Omega777Service>();
         services.AddSingleton<IOmegaCapabilityService, OmegaUnificationService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaGenesisService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaConvergenceService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaContinuumService>();
         // The registry-consuming aggregates take IServiceProvider and resolve
@@ -68,6 +72,17 @@ public static class OmegaEngineServiceCollectionExtensions
         services.AddSingleton<IOmegaCapabilityService, OmegaAutogenesisService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaFullService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaFinalService>();
+        return services;
+    }
+
+    /// <summary>
+    /// The Omega subsystem services that support the capabilities — stateless
+    /// engines only. Stateful stores (ICascadeStore) and per-scope graphs are
+    /// wired by the host with real persistence, never defaulted here.
+    /// </summary>
+    public static IServiceCollection AddOmegaSubsystems(this IServiceCollection services)
+    {
+        services.AddSingleton<Harmonic.HarmonicSealService>();
         return services;
     }
 }
