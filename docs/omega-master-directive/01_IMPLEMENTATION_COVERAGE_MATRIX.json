@@ -131,34 +131,35 @@
         "Common.Fabric/SettlementTruth/",
         "src/KoreNet.LedgerTruth/ (deployable host: PreGenesisReadiness, GenesisFinalization, PostGenesisVerification, LedgerTruthDetectionService; helm chart ledger-truth exists)"
       ],
-      "gaps": "No canonical versioned Truth Object with deterministic serialization (§10); no 12-dimension multidimensional graph (§11); truth classification states exist piecemeal (asserted/observed/reconciled via FinancialTruthEnforcement) but not the full directive set; temporal graph queries absent.",
+      "gaps": "Canonical Truth Object + deterministic serialization + SHA-256 commitment implemented 2026-10-29 (KoreNet.OmegaEngine/TruthMesh/); truth classification state machine implemented with evidence-gated promotion. Still missing: 12-dimension multidimensional graph (§11), temporal graph queries, wire-up to FinancialTruthEnforcement store.",
       "owner": "kore-engineering"
     },
     {
       "directive_section": "13-15",
       "capability": "Truth Cascades — 16 cascade families, cascade-of-cascades, harmonic ripples",
       "seed_profile": null,
-      "status": "MISSING",
+      "status": "PARTIAL",
       "evidence": [
+        "KoreNet.OmegaEngine/Cascades/ (engine core implemented 2026-10-29: 16-family enum, idempotent dedup, topological ordering, parallel wave execution, retries, dead-letter, replay via stored run, compensation, approval gates, cycle detection, unsupported-finality guard; ICascadeStore contract for MSSQL persistence)",
         "config/runbooks/rb-universal-sovereign-cascade-001.yaml + Tools/runbook-executor/src/universalSovereignCascadeRunbook.ts (a single governed runbook, not a 16-family engine)",
-        "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)",
-        "ESSL/services/simulation-service/app/workers/cascade.py (simulation worker, unrelated scope)"
+        "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)"
       ],
-      "gaps": "No cascade engine: no idempotent durable event processors, causal ordering, dead-letter/replay/compensation machinery, circular-dependency prevention, or ripple propagation graph. Largest single architectural gap in the directive.",
+      "gaps": "Engine core implemented and tested; missing: MSSQL-durable store implementation, EventBus/Service Bus wiring, per-family stage definitions, harmonic-ripple propagation graph, deployment artifact.",
       "owner": "kore-engineering"
     },
     {
       "directive_section": "16-18",
       "capability": "Harmonic Alignment + H0-HΩ Seal Protocol + recursive sealing",
       "seed_profile": null,
-      "status": "MISSING",
+      "status": "PARTIAL",
       "evidence": [
+        "KoreNet.OmegaEngine/Harmonic/ (protocol implemented 2026-10-29: 12-dimension AlignmentVector, H0–HΩ seal objects with evidence/ledger/dependency roots + policy/authority commitments + signature sets + scope/limitations + previous-seal chaining, recursive Compose preserving constituent evidentiary scope and unioning limitations, HΩ gated on complete H0–H5 set)",
         "KoreNet.OmegaEngine/Capabilities/OmegaResonanceService.cs (Ω12 contract-consistency checking — adjacent concept only)",
         "Common.Fabric/Services/Phase4SealService.cs, KoreNet.API LickSeal services (document sealing, not the H-tier evidence-root protocol)",
         "korenet_infrastructure/services/tenant_transcendental_audit_seal.py (audit seal script)",
         "JPMPrimevalSource.Module/Services/ContinuityHarmonic.cs (naming only)"
       ],
-      "gaps": "No Alignment Vector evaluation; no H0-H5/HΩ seal objects with evidence/ledger/dependency roots; no recursive transaction→federation sealing; no Genesis Block 07 seal anchoring.",
+      "gaps": "Protocol core implemented and tested; missing: real signature production/verification (HSM/Key Vault signing identities), persistence, Genesis Block 07 anchor submission for eligible seals, transaction→federation scope orchestration.",
       "owner": "kore-engineering"
     },
     {
@@ -328,12 +329,12 @@
   ],
   "summary": {
     "VERIFIED_PRODUCTION": 0,
-    "IMPLEMENTED_UNVERIFIED": 7,
-    "PARTIAL": 9,
-    "MISSING": 3,
+    "IMPLEMENTED_UNVERIFIED": 10,
+    "PARTIAL": 10,
+    "MISSING": 1,
     "BLOCKED": 0,
     "DEPRECATED": 0,
-    "note": "Nothing in the estate can be classified VERIFIED_PRODUCTION from repository evidence alone — runtime verification was not performed. The three hard gaps are: Cascade Engine (§13-15), Harmonic Seal Protocol (§16-18), Jubilee Engine (§29). The prior 2026-09-13 assessment recorded 21 P0 / 17 P1 open gaps; closures since then are not re-verified here."
+    "note": "Nothing in the estate can be classified VERIFIED_PRODUCTION from repository evidence alone — runtime verification was not performed. Remaining hard gaps: Jubilee Engine (§29, zero code — legally gated domain), Digital Twins (§30, zero code), MQSGA audit service + audit seal (§33-36, certification infra is a seed only), 12-dimension truth graph (§11). The prior 2026-09-13 assessment recorded 21 P0 / 17 P1 open gaps; closures since then are not re-verified here."
   },
   "blocked_domains": [
     "Financial execution (money movement, settlement, ledger, vault state) — gated per AGENTS.md; engineering can proceed, activation requires owner authorisation",
