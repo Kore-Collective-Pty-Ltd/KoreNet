@@ -49,6 +49,8 @@ public static class OmegaEngineServiceCollectionExtensions
     /// </summary>
     public static IServiceCollection AddOmegaCapabilities(this IServiceCollection services)
     {
+        services.AddSingleton<IOmegaCapabilityService, OmegaTranscendentalService>();
+        services.AddSingleton<IOmegaCapabilityService, OmegaUltraService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaUnificationService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaConvergenceService>();
         services.AddSingleton<IOmegaCapabilityService, OmegaContinuumService>();
