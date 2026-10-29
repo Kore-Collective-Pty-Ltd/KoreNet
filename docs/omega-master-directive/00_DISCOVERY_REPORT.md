@@ -43,11 +43,14 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 - **Harmonic Seal Protocol** (`KoreNet.OmegaEngine/Harmonic/`): 12-dim AlignmentVector, H0–HΩ seal objects with evidence/ledger/dependency roots, recursive Compose preserving evidentiary scope and propagating limitations, HΩ gated on complete H0–H5 set. Missing: real signatures (HSM/Key Vault), persistence, Genesis Block 07 anchoring.
 - **Truth Object** (`KoreNet.OmegaEngine/TruthMesh/`): versioned canonical object, deterministic serialization, SHA-256 commitment, evidence-gated truth-classification promotion. Missing: §11 12-dimension graph, temporal queries, FinancialTruthEnforcement wiring.
 
+**Also implemented this session:**
+- **Truth graph** (`KoreNet.OmegaEngine/TruthMesh/TruthGraph.cs`): 12-dimension indexing, transitive dependency traversal with cycle detection, divergent-fact conflict detection, point-in-time reconstruction.
+- **Cascade MSSQL store** (`SqlCascadeStore` + `migrations-sql/omega-cascade-store.sql`, schema `omega_cascade`): durable events/runs/audit/dead_letters behind `ICascadeStore`.
+- **MQSGA audit engine** (`KoreNet.OmegaEngine/Mqsga/`): 10 audit kinds, 16-gate evaluation, audit-complete vs controls-verified distinction, structural auditor-independence enforcement, content-bound harmonic audit seal.
+
 **Still MISSING (zero code):**
 1. **Jubilee Engine (§29)** — gated domain (legal authority required); scaffolding is buildable.
 2. **Digital Twins (§30)** — zero code references.
-3. **MQSGA audit service (§33–36)** — the 16-gate certification model exists and reports honestly, but there is no independent audit engine, no harmonic audit seal, and no independence enforcement (separate signing identity/permissions).
-4. **Truth graph (§11)** — the Truth Object now exists; the multidimensional graph over it does not.
 
 ## 4. Notable in-flight state
 
@@ -68,15 +71,15 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 
 ## 6. Recommended next workstreams (feasible now, ungated)
 
-Done this session: Harmonic Seal core, Truth Object, Cascade Engine core, OmegaFull, OmegaFinal.
+Done this session: Harmonic Seal core, Truth Object + TruthGraph, Cascade Engine core + MSSQL store, OmegaFull, OmegaFinal, MQSGA audit engine.
 
 Ranked by directive foundational value:
 
-1. **MSSQL persistence for the cascade engine** — `ICascadeStore` implementation on Azure SQL + migrations, so cascades are durable rather than in-memory.
-2. **MQSGA audit engine (§33–36)** — extend the existing 16-gate certification model into a service with audit-seal digests (reusing `HarmonicSealService`) and independence checks.
-3. **12-dimension truth graph (§11)** — graph model over `TruthObject` with dependency traversal and conflict analysis.
-4. **Seal signing + Genesis anchoring** — Key Vault/HSM signature production for harmonic seals and anchor submission for eligible commitments.
-5. **Per-family cascade definitions** — wire Evidence, Ledger, Reconciliation and Settlement families onto the engine with real stage handlers from `FinancialTruthEnforcement`.
-6. **Jubilee scaffolding (§29)** — workflow model with legal-authority gates; execution remains gated.
+1. **Per-family cascade definitions** — wire Evidence, Ledger, Reconciliation and Settlement families onto the engine with real stage handlers from `FinancialTruthEnforcement`.
+2. **Seal signing + Genesis anchoring** — Key Vault/HSM signature production for harmonic seals and anchor submission for eligible commitments.
+3. **Hosted services** — expose OmegaEngine subsystems (cascades, seals, MQSGA, graph) behind API hosts + helm charts so other modules can consume them.
+4. **Jubilee scaffolding (§29)** — workflow model with legal-authority gates; execution remains gated.
+5. **Digital twins (§30)** — read-only scenario models over ledger/liquidity state.
+6. **Migration application** — apply omega-cascade-store.sql to the dev database and run a live cascade end-to-end.
 
 Nothing above requires financial-execution authority; all produce code, tests, and evidence.
