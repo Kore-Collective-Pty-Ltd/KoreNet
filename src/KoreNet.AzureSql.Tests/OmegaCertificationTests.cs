@@ -329,11 +329,18 @@ public class OmegaCertificationTests
     {
         var (db, svc) = Service();
         var runner = new OmegaEvaluationRunner(db);
-        (await runner.EnsureSeededAsync("test-seed", CancellationToken.None)).Should().Be(20);
+        (await runner.EnsureSeededAsync("test-seed", CancellationToken.None))
+            .Should().Be(21, "twenty Omega profiles plus the discovered ABIF connector");
         await db.SaveChangesAsync();
 
         var matrix = await svc.GetOmegaMatrix(new OmegaMatrixRequest(), TestServerCallContext.Create());
-        matrix.TotalCount.Should().Be(20);
+        matrix.TotalCount.Should().Be(20,
+            "the OMEGA matrix counts only the twenty Omega capabilities — " +
+            "ABIF connectors live under their own scope");
+        var abif = await svc.GetOmegaMatrix(
+            new OmegaMatrixRequest { Scope = OmegaScope.Abif }, TestServerCallContext.Create());
+        abif.TotalCount.Should().Be(1);
+        abif.Rows.Single().CapabilityId.Should().Be("ABIF-FNB");
         matrix.CertifiedCount.Should().Be(0,
             "the global count cannot show 20/20 unless all 20 qualify");
         matrix.Rows.Should().OnlyContain(r =>
@@ -640,6 +647,151 @@ public class OmegaCertificationTests
         (await act.Should().ThrowAsync<RpcException>())
             .Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
     }
+
+    // ---------- ABIF connector certification (directive §14) ----------
+
+    [Fact]
+    public void Abif_profiles_seed_only_discovered_connectors()
+    {
+        var profiles = OmegaSeedProfiles.BuildAbif();
+        profiles.Should().OnlyContain(p => p.Scope == OmegaScope.Abif,
+            "ABIF connectors must not inflate the OMEGA 20/20 count");
+        profiles.Select(p => p.CapabilityId).Should().Contain("ABIF-FNB");
+        profiles.Should().OnlyContain(p => p.CurrentStatus == OmegaStatus.Discovered);
+    }
+
+    [Fact]
+    public async Task Abif_evidence_without_a_declared_scope_is_rejected()
+    {
+        var (_, svc) = Service();
+        await svc.RegisterOmegaCapability(AbifRegistration(), TestServerCallContext.Create());
+
+        var act = () => svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            EvidenceType = OmegaEvidenceType.IntegrationTest,
+            Provenance = "EXTERNAL_PROVIDER",
+            Sha256 = Sha256Of(3),
+            Uri = "ci://adapter/1",
+            Scope = "staging",
+            Producer = "ci",
+            RetentionPolicy = "RELEASE_SCOPED",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+        }, TestServerCallContext.Create());
+
+        (await act.Should().ThrowAsync<RpcException>())
+            .Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
+    }
+
+    [Fact]
+    public async Task Sandbox_evidence_cannot_verify_a_live_abif_connector()
+    {
+        var (_, svc) = Service();
+        await svc.RegisterOmegaCapability(AbifRegistration(), TestServerCallContext.Create());
+
+        // Sandbox adapter success is real evidence — just never production.
+        await svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            EvidenceType = OmegaEvidenceType.IntegrationTest,
+            Provenance = "EXTERNAL_PROVIDER",
+            Sha256 = Sha256Of(4),
+            Uri = "sandbox://fnb/adapter-run",
+            Scope = "SANDBOX",
+            Producer = "fnb-adapter",
+            RetentionPolicy = "RELEASE_SCOPED",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+        }, TestServerCallContext.Create());
+
+        var act = () => svc.RecordOmegaAssessment(new RecordOmegaAssessmentRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            Dimension = OmegaDimension.RuntimeVerification,
+            Outcome = OmegaOutcome.Pass,
+            EvidenceRootSha256 = OmegaEvidenceRoot.Compute([Sha256Of(4)]),
+            EvaluatedBy = "ci",
+        }, TestServerCallContext.Create());
+
+        (await act.Should().ThrowAsync<RpcException>())
+            .Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
+    }
+
+    [Fact]
+    public async Task Production_scoped_external_evidence_can_verify_abif_runtime()
+    {
+        var (_, svc) = Service();
+        await svc.RegisterOmegaCapability(AbifRegistration(), TestServerCallContext.Create());
+
+        await svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            EvidenceType = OmegaEvidenceType.RuntimeHealth,
+            Provenance = "EXTERNAL_BANK",
+            Sha256 = Sha256Of(5),
+            Uri = "prod://fnb/connectivity-check",
+            Scope = "PRODUCTION",
+            Producer = "fnb-connectivity-probe",
+            RetentionPolicy = "RETAIN_7Y",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+        }, TestServerCallContext.Create());
+
+        var res = await svc.RecordOmegaAssessment(new RecordOmegaAssessmentRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            Dimension = OmegaDimension.RuntimeVerification,
+            Outcome = OmegaOutcome.Pass,
+            EvidenceRootSha256 = OmegaEvidenceRoot.Compute([Sha256Of(5)]),
+            EvaluatedBy = "ops",
+        }, TestServerCallContext.Create());
+
+        res.Success.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Internally_generated_production_evidence_does_not_verify_abif_runtime()
+    {
+        var (_, svc) = Service();
+        await svc.RegisterOmegaCapability(AbifRegistration(), TestServerCallContext.Create());
+
+        // Even PRODUCTION-scoped, internally generated evidence cannot prove a
+        // live external bank connection — the §14 rule, directly.
+        await svc.SubmitOmegaEvidence(new SubmitOmegaEvidenceRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            EvidenceType = OmegaEvidenceType.RuntimeHealth,
+            Provenance = "INTERNAL_GENERATED",
+            Sha256 = Sha256Of(6),
+            Uri = "omega://self-check",
+            Scope = "PRODUCTION",
+            Producer = "self-check",
+            RetentionPolicy = "RETAIN_7Y",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+        }, TestServerCallContext.Create());
+
+        var act = () => svc.RecordOmegaAssessment(new RecordOmegaAssessmentRequest
+        {
+            CapabilityId = "ABIF-TEST",
+            Dimension = OmegaDimension.RuntimeVerification,
+            Outcome = OmegaOutcome.Pass,
+            EvidenceRootSha256 = OmegaEvidenceRoot.Compute([Sha256Of(6)]),
+            EvaluatedBy = "ops",
+        }, TestServerCallContext.Create());
+
+        (await act.Should().ThrowAsync<RpcException>())
+            .Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
+    }
+
+    private static RegisterOmegaCapabilityRequest AbifRegistration() => new()
+    {
+        CapabilityId = "ABIF-TEST",
+        Name = "Test Connector",
+        Scope = OmegaScope.Abif,
+        CertificationScope = "connector",
+        Version = "1.0.0",
+        ImplementationOwner = "kore-payments",
+        ImplementedBy = "kore-payments",
+        SourceRepositories = "[\"src/KoreNet.Banking.FNB\"]",
+    };
 
     private static RegisterOmegaCapabilityRequest Registration() => new()
     {
