@@ -149,6 +149,25 @@ public static class OmegaSeedProfiles
             [], [], OmegaStatus.Discovered),
     ];
 
+    /// <summary>
+    /// ABIF connector profiles (directive §14) — seeded under the ABIF scope
+    /// so the 20/20 Omega count never conflates them. Only connectors with
+    /// real source artefacts are discovered; a manifest or a name alone does
+    /// not qualify.
+    /// </summary>
+    private static readonly Profile[] AbifProfiles =
+    [
+        new("ABIF-FNB", "FNB Open Banking Connector",
+            "FNB Corporate Banking API — discovery, adapter conformance, " +
+            "sandbox connectivity and production authorisation",
+            "kore-payments",
+            ["src/KoreNet.Banking.FNB/FNBIntegrationClient.cs",
+             "src/KoreNet.Banking.FNB/KoreNet.Banking.FNB.csproj"],
+            ["korenet-certification-registry"],
+            ["azure-keyvault.mtls", "fnb-sandbox-endpoint", "fnb-production-endpoint"],
+            OmegaStatus.Discovered),
+    ];
+
     /// <summary>The 20 seeded capability profiles.</summary>
     public static IReadOnlyList<OmegaCapability> Build()
     {
@@ -157,6 +176,34 @@ public static class OmegaSeedProfiles
             CapabilityId = p.Id,
             Name = p.Name,
             Scope = OmegaScope.Omega,
+            CertificationScope = p.Scope,
+            Version = "0.0.0-unverified",
+            ImplementationOwner = p.Owner,
+            ImplementedBy = p.Owner,
+            SourceRepositories = JsonSerializer.Serialize(p.SourceRepositories),
+            ServiceDependencies = JsonSerializer.Serialize(p.ServiceDependencies),
+            InfrastructureDependencies = JsonSerializer.Serialize(p.InfrastructureDependencies),
+            ApiContracts = "[]",
+            EventContracts = "[]",
+            DatabaseDependencies = "[]",
+            SecurityRequirements = "[]",
+            OperationalRequirements = "[]",
+            RequiredTestSuites = "[]",
+            RequiredAuditControls = "[]",
+            CurrentStatus = p.InitialStatus,
+            CreatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = DateTimeOffset.UtcNow,
+        }).ToList();
+    }
+
+    /// <summary>The seeded ABIF connector profiles (directive §14).</summary>
+    public static IReadOnlyList<OmegaCapability> BuildAbif()
+    {
+        return AbifProfiles.Select(p => new OmegaCapability
+        {
+            CapabilityId = p.Id,
+            Name = p.Name,
+            Scope = OmegaScope.Abif,
             CertificationScope = p.Scope,
             Version = "0.0.0-unverified",
             ImplementationOwner = p.Owner,
