@@ -25,9 +25,10 @@ public class OmegaCapabilityTests
     {
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         caps.Select(c => c.Descriptor.CapabilityId).Should().BeEquivalentTo(
-            ["OMEGA-01", "OMEGA-03", "OMEGA-06", "OMEGA-07", "OMEGA-09", "OMEGA-10",
-             "OMEGA-11", "OMEGA-12", "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16",
-             "OMEGA-17", "OMEGA-18", "OMEGA-19", "OMEGA-20"]);
+            ["OMEGA-01", "OMEGA-02", "OMEGA-03", "OMEGA-04", "OMEGA-05", "OMEGA-06",
+             "OMEGA-07", "OMEGA-08", "OMEGA-09", "OMEGA-10", "OMEGA-11", "OMEGA-12",
+             "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16", "OMEGA-17", "OMEGA-18",
+             "OMEGA-19", "OMEGA-20"]);
     }
 
     [Fact]
@@ -233,6 +234,83 @@ public class OmegaCapabilityTests
         verdict.WorkflowComplete.Should().Be(OmegaFinalService.DimensionState.Satisfied);
         verdict.SettlementFinal.Should().Be(OmegaFinalService.DimensionState.NotApplicable,
             "a technical workflow is complete while no settlement dimension applies");
+    }
+
+    [Fact]
+    public void Transcendental_rejects_circular_assurance_and_detects_drift()
+    {
+        var svc = new OmegaTranscendentalService();
+        var assessment = svc.Assess(
+            new Dictionary<string, string> { ["a"] = "v2" },
+            [new OmegaTranscendentalService.ComponentRecord("a", "cap", "i", "v1")]);
+        assessment.Gaps.Should().Contain(g => g.Kind == "DRIFTED");
+
+        svc.VerifyAssuranceChain(new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["x"] = ["y"], ["y"] = ["x"],
+        }).Should().NotBeEmpty("mutual support is circular reasoning");
+    }
+
+    [Fact]
+    public void Celestial_denies_unfederated_and_scopeless_requests()
+    {
+        var svc = new OmegaCelestialService();
+        var denied = svc.Evaluate(
+            new OmegaCelestialService.FederationRequest("stranger", "ZA", "settle", "US", null, false),
+            new Dictionary<string, OmegaCelestialService.JurisdictionPolicy>
+            {
+                ["ZA"] = new("ZA", ["reconcile"], ["ZA"], false),
+            },
+            new HashSet<string> { "fnb" });
+        denied.Decision.Should().Be(OmegaCelestialService.Decision.Deny);
+        denied.Reasons.Count.Should().BeGreaterThanOrEqualTo(3);
+    }
+
+    [Fact]
+    public void Ultra_never_reports_unmeasured_improvement_and_rejects_cyclic_schedules()
+    {
+        var svc = new OmegaUltraService();
+        svc.Assess([new OmegaUltraService.Metric("m", 10, null, true)])
+            .Verdicts["m"].Should().Be(OmegaUltraService.MetricVerdict.Unmeasured);
+
+        svc.Schedule(new Dictionary<string, IReadOnlyList<string>>
+        {
+            ["a"] = ["b"], ["b"] = ["a"],
+        }).Should().BeNull();
+    }
+
+    [Fact]
+    public void Prime_denies_unapproved_remediation_and_never_authorises_funds()
+    {
+        var svc = new OmegaPrimeService();
+        svc.Authorize(new OmegaPrimeService.ModeRequest(
+                OmegaPrimeService.Mode.Remediate, "restart_pod", "ops", ["orchestrate"], null, null))
+            .Authorized.Should().BeFalse();
+
+        svc.Authorize(new OmegaPrimeService.ModeRequest(
+                OmegaPrimeService.Mode.Orchestrate, "move_funds", "ops", ["orchestrate"], "APPR-1", null))
+            .Authorized.Should().BeFalse("OmegaPrime can never authorise fund movement");
+    }
+
+    [Fact]
+    public void Omega777_blocks_anchor_without_settlement_final_truth()
+    {
+        var plan = new Omega777Service().Plan(new Omega777Service.OrchestrationContext(
+            "e", "observed", false, false, false));
+        plan.First(s => s.Stage == "ANCHOR").Eligible.Should().BeFalse();
+        plan.First(s => s.Stage == "OBSERVE").Eligible.Should().BeTrue();
+    }
+
+    [Fact]
+    public void Genesis_requires_full_preconditions_and_authority_for_activation()
+    {
+        var svc = new OmegaGenesisService();
+        var report = svc.Assess(
+            [new OmegaGenesisService.Precondition("p1", true, null)],
+            [], [new OmegaGenesisService.ActivationComponent("a", [])]);
+        report.Ready.Should().BeTrue();
+        svc.MayActivate(report, null).Should().BeFalse("readiness is necessary, never sufficient");
+        svc.MayActivate(report, "APPR-1").Should().BeTrue();
     }
 
     [Fact]
