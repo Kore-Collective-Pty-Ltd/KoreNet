@@ -131,7 +131,7 @@
         "Common.Fabric/SettlementTruth/",
         "src/KoreNet.LedgerTruth/ (deployable host: PreGenesisReadiness, GenesisFinalization, PostGenesisVerification, LedgerTruthDetectionService; helm chart ledger-truth exists)"
       ],
-      "gaps": "Canonical Truth Object + deterministic serialization + SHA-256 commitment implemented 2026-10-29 (KoreNet.OmegaEngine/TruthMesh/); truth classification state machine implemented with evidence-gated promotion. Still missing: 12-dimension multidimensional graph (§11), temporal graph queries, wire-up to FinancialTruthEnforcement store.",
+      "gaps": "Canonical Truth Object + deterministic serialization + SHA-256 commitment + 12-dimension TruthGraph (indexing, transitive dependency traversal with cycle detection, divergent-fact conflict detection, point-in-time reconstruction) implemented 2026-10-29 (KoreNet.OmegaEngine/TruthMesh/). Still missing: persistence, temporal graph query surface over a live store, wire-up to FinancialTruthEnforcement.",
       "owner": "kore-engineering"
     },
     {
@@ -144,7 +144,7 @@
         "config/runbooks/rb-universal-sovereign-cascade-001.yaml + Tools/runbook-executor/src/universalSovereignCascadeRunbook.ts (a single governed runbook, not a 16-family engine)",
         "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)"
       ],
-      "gaps": "Engine core implemented and tested; missing: MSSQL-durable store implementation, EventBus/Service Bus wiring, per-family stage definitions, harmonic-ripple propagation graph, deployment artifact.",
+      "gaps": "Engine core + MSSQL store implemented (SqlCascadeStore via injected DbConnection; migrations-sql/omega-cascade-store.sql — schema omega_cascade, idempotent DDL). Missing: EventBus/Service Bus wiring, per-family stage definitions and handlers, harmonic-ripple propagation graph, migration applied to a real database, deployment artifact.",
       "owner": "kore-engineering"
     },
     {
@@ -277,7 +277,7 @@
         "KoreAudit.Module/, InspectorGadget.Module (audit/compliance workflows)",
         "KoreNet.OmegaEngine/Capabilities/OmegaAutogenesis.cs references mqsga remediation target"
       ],
-      "gaps": "No dedicated MQSGA audit service; no audit-seal cryptographic commitment (§35); no independence enforcement — separate signing identity/permissions (§36) not implemented; certification gate exists but has never been run against a release.",
+      "gaps": "Audit engine implemented 2026-10-29 (KoreNet.OmegaEngine/Mqsga/): §34 audit kinds, 16-gate evaluation normalized to the full set, audit-complete vs controls-verified kept distinct, §36 independence enforced structurally (self-audit refused), §35 harmonic audit seal bound to report content. Still missing: hosted service/API, real auditor identities + signing, persistent audit store, integration with certification pipeline.",
       "owner": "kore-engineering"
     },
     {
