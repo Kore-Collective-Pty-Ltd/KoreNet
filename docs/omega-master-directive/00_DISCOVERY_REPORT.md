@@ -36,14 +36,18 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 | OmegaFinal | OMEGA-20 | **IMPLEMENTED_UNVERIFIED** | `OmegaFinalService` capability implemented this session + pre-existing omegafinal tools/workflows |
 | MQSGA | — | **PARTIAL** | Certification infra (16-gate, Azure SQL) is the seed; no dedicated independent audit service or audit seal |
 
-## 3. The hard gaps (MISSING — no code at all)
+## 3. The hard gaps
 
-1. **Cascade Engine (§13–15)** — the directive's 16 cascade families, cascade-of-cascades, and harmonic ripples have zero implementation. The only artifact is a single governed runbook (`rb-universal-sovereign-cascade-001`) and a completion-receipt type in the runbook-executor. This is the largest single architectural gap.
-2. **Harmonic Seal Protocol (§16–18)** — no Alignment Vector, no H0–HΩ seal objects with evidence/ledger/dependency roots, no recursive sealing. Existing "seal" code (LickSeal, Phase4SealService, omega777_sovereign_seal) seals documents, not harmonic state.
-3. **Jubilee Engine (§29)** — zero code references. Gated domain (legal authority required); scaffolding is buildable.
-4. **Truth Mesh proper (§10–11)** — the canonical versioned Truth Object and the 12-dimension graph do not exist. `FinancialTruthEnforcement` is the substrate to build on, not the mesh itself.
-5. **Digital Twins (§30)** — zero code references.
-6. **MQSGA audit service (§33–36)** — the 16-gate certification model exists and reports honestly, but there is no independent audit engine, no harmonic audit seal, and no independence enforcement (separate signing identity/permissions).
+**Implemented this session (were MISSING):**
+- **Cascade Engine core** (`KoreNet.OmegaEngine/Cascades/`): 16-family enum, idempotent dedup, topological ordering, parallel wave execution, retries, dead-letter, replay, compensation, approval gates, family-trigger cycle detection, unsupported-finality guard. Missing: MSSQL store impl, EventBus wiring, per-family stage definitions, deployment.
+- **Harmonic Seal Protocol** (`KoreNet.OmegaEngine/Harmonic/`): 12-dim AlignmentVector, H0–HΩ seal objects with evidence/ledger/dependency roots, recursive Compose preserving evidentiary scope and propagating limitations, HΩ gated on complete H0–H5 set. Missing: real signatures (HSM/Key Vault), persistence, Genesis Block 07 anchoring.
+- **Truth Object** (`KoreNet.OmegaEngine/TruthMesh/`): versioned canonical object, deterministic serialization, SHA-256 commitment, evidence-gated truth-classification promotion. Missing: §11 12-dimension graph, temporal queries, FinancialTruthEnforcement wiring.
+
+**Still MISSING (zero code):**
+1. **Jubilee Engine (§29)** — gated domain (legal authority required); scaffolding is buildable.
+2. **Digital Twins (§30)** — zero code references.
+3. **MQSGA audit service (§33–36)** — the 16-gate certification model exists and reports honestly, but there is no independent audit engine, no harmonic audit seal, and no independence enforcement (separate signing identity/permissions).
+4. **Truth graph (§11)** — the Truth Object now exists; the multidimensional graph over it does not.
 
 ## 4. Notable in-flight state
 
@@ -64,12 +68,15 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 
 ## 6. Recommended next workstreams (feasible now, ungated)
 
+Done this session: Harmonic Seal core, Truth Object, Cascade Engine core, OmegaFull, OmegaFinal.
+
 Ranked by directive foundational value:
 
-1. **Harmonic Seal Protocol (§16–18)** — self-contained cryptographic-commitment code (evidence/ledger/dependency roots, H0–HΩ objects, recursive chaining). Pure engineering, testable, zero external dependency. Unblocks §38 closed loop.
-2. **Truth Object (§10)** — versioned canonical object + deterministic serialization + commitment. Foundation the cascades and seals reference.
-3. **Cascade Engine core (§13)** — idempotent durable event processor with replay/compensation/dead-letter, starting with the families that have substrate (Evidence, Ledger, Reconciliation, Settlement).
-4. **MQSGA audit engine (§33–36)** — extend the existing 16-gate certification model into a service with audit-seal digests and independence checks.
-5. **OmegaFull/OmegaFinal wiring** — connect this session's capabilities to the live requirement register and PaymentFinality/Sentinel.LedgerFinality evidence feeds.
+1. **MSSQL persistence for the cascade engine** — `ICascadeStore` implementation on Azure SQL + migrations, so cascades are durable rather than in-memory.
+2. **MQSGA audit engine (§33–36)** — extend the existing 16-gate certification model into a service with audit-seal digests (reusing `HarmonicSealService`) and independence checks.
+3. **12-dimension truth graph (§11)** — graph model over `TruthObject` with dependency traversal and conflict analysis.
+4. **Seal signing + Genesis anchoring** — Key Vault/HSM signature production for harmonic seals and anchor submission for eligible commitments.
+5. **Per-family cascade definitions** — wire Evidence, Ledger, Reconciliation and Settlement families onto the engine with real stage handlers from `FinancialTruthEnforcement`.
+6. **Jubilee scaffolding (§29)** — workflow model with legal-authority gates; execution remains gated.
 
 Nothing above requires financial-execution authority; all produce code, tests, and evidence.
