@@ -7,7 +7,7 @@ using Xunit;
 namespace KoreNet.OmegaEngine.Tests;
 
 /// <summary>
-/// The twelve capability services must actually compute: each probe is a
+/// The capability services must actually compute: each probe is a
 /// deterministic self-verification, and the domain methods are exercised on
 /// adversarial inputs, not just happy paths.
 /// </summary>
@@ -21,12 +21,13 @@ public class OmegaCapabilityTests
     }
 
     [Fact]
-    public void All_twelve_previously_missing_capabilities_are_registered()
+    public void All_capability_services_are_registered()
     {
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         caps.Select(c => c.Descriptor.CapabilityId).Should().BeEquivalentTo(
             ["OMEGA-06", "OMEGA-07", "OMEGA-09", "OMEGA-10", "OMEGA-11", "OMEGA-12",
-             "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16", "OMEGA-17", "OMEGA-18"]);
+             "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16", "OMEGA-17", "OMEGA-18",
+             "OMEGA-19", "OMEGA-20"]);
     }
 
     [Fact]
@@ -167,6 +168,71 @@ public class OmegaCapabilityTests
             new("B", "MeshNode", "network connectivity", ["mesh"], new Dictionary<string, string>()),
         ]);
         svc.Query(index, "ledger").Should().StartWith("A");
+    }
+
+    [Fact]
+    public void OmegaFull_never_completes_on_health_alone_and_tracks_dependencies()
+    {
+        var report = new OmegaFullService().Evaluate(
+        [
+            new OmegaFullService.OmegaRequirement(
+                "healthy-only", ["implementation"], ["health", "compile"], [], [], []),
+            new OmegaFullService.OmegaRequirement(
+                "evidenced", ["implementation", "test"], ["implementation", "test"], [], [], []),
+            new OmegaFullService.OmegaRequirement(
+                "dependent", ["implementation"], ["implementation"], ["healthy-only"], [], []),
+        ]);
+
+        report.Verdicts.Should().Contain(v =>
+            v.RequirementId == "healthy-only" && v.Verdict == OmegaFullService.Verdict.NotImplemented);
+        report.Verdicts.Should().Contain(v =>
+            v.RequirementId == "evidenced" && v.Verdict == OmegaFullService.Verdict.VerifiedComplete);
+        report.Verdicts.Should().Contain(v =>
+            v.RequirementId == "dependent" && v.Verdict == OmegaFullService.Verdict.Partial);
+        report.FullyComplete.Should().BeFalse();
+    }
+
+    [Fact]
+    public void OmegaFull_reports_blocked_and_failed_separately()
+    {
+        var report = new OmegaFullService().Evaluate(
+        [
+            new OmegaFullService.OmegaRequirement(
+                "blocked", ["implementation"], ["implementation"], [], ["legal-authority"], []),
+            new OmegaFullService.OmegaRequirement(
+                "failing", ["implementation"], ["implementation"], [], [], ["recon-mismatch"]),
+        ]);
+
+        report.Verdicts.Should().Contain(v => v.Verdict == OmegaFullService.Verdict.Blocked);
+        report.Verdicts.Should().Contain(v => v.Verdict == OmegaFullService.Verdict.Failed);
+    }
+
+    [Fact]
+    public void OmegaFinal_rejects_settlement_finality_without_external_evidence()
+    {
+        var verdict = new OmegaFinalService().Verify(new OmegaFinalService.FinalityClaim(
+            "w1", "settlement",
+            ["steps_completed", "outputs_verified", "originating_debit_confirmed"],
+            ClaimsSettlementFinality: true, ClaimsAvailability: false));
+
+        verdict.ClaimSupported.Should().BeFalse();
+        verdict.SettlementFinal.Should().Be(OmegaFinalService.DimensionState.Unsatisfied);
+        verdict.MissingEvidence.Should().Contain("settlement_system_finality");
+        verdict.MissingEvidence.Should().Contain("beneficiary_credit_confirmed");
+    }
+
+    [Fact]
+    public void OmegaFinal_keeps_workflow_completion_distinct_from_settlement_finality()
+    {
+        var verdict = new OmegaFinalService().Verify(new OmegaFinalService.FinalityClaim(
+            "w2", "technical_workflow",
+            ["steps_completed", "outputs_verified"],
+            ClaimsSettlementFinality: false, ClaimsAvailability: false));
+
+        verdict.ClaimSupported.Should().BeTrue();
+        verdict.WorkflowComplete.Should().Be(OmegaFinalService.DimensionState.Satisfied);
+        verdict.SettlementFinal.Should().Be(OmegaFinalService.DimensionState.NotApplicable,
+            "a technical workflow is complete while no settlement dimension applies");
     }
 
     [Fact]
