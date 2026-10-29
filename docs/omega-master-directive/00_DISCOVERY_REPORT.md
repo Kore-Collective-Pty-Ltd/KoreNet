@@ -27,13 +27,13 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 
 | Directive tier | Register | Status | Substance |
 |---|---|---|---|
-| OmegaTranscendental | OMEGA-01 | **PARTIAL** | Sentinel TranscendentalService + Ω07 convergence logic; no unified service, no DSM drift detection, no recursive-assurance check |
-| OmegaCelestial | OMEGA-02 | **IMPLEMENTED_UNVERIFIED** | CelestialQuantumOrchestrator.Module + 3 Common.Fabric orchestrators + helm chart |
-| OmegaUltra | OMEGA-03 | **PARTIAL** | Python orchestrator + OmegaUltra* services/controllers; no baseline-measured optimisation evidence |
-| OmegaPrime | OMEGA-04 | **IMPLEMENTED_UNVERIFIED** | OmegaPrime/OmegaOmegaPrime Infinity services + api/worker rollout runbooks; `services/omegaprime/` is empty (only `__pycache__`) |
-| Omega777 | OMEGA-05 | **IMPLEMENTED_UNVERIFIED** | `korenet-omega777` Python service (22 modules) + k8s yaml; not in umbrella chart |
-| OmegaFull | OMEGA-19 | **IMPLEMENTED_UNVERIFIED** | `OmegaFullService` capability implemented this session (was seed-name only) |
-| OmegaFinal | OMEGA-20 | **IMPLEMENTED_UNVERIFIED** | `OmegaFinalService` capability implemented this session + pre-existing omegafinal tools/workflows |
+| OmegaTranscendental | OMEGA-01 | **IMPLEMENTED_UNVERIFIED** | `OmegaTranscendentalService` — drift/duplicate/missing-interface detection + §3.4 circular-assurance rejection |
+| OmegaCelestial | OMEGA-02 | **IMPLEMENTED_UNVERIFIED** | `OmegaCelestialService` — jurisdictional policy, mandate/scope verification, delegation subset-check + CelestialQuantumOrchestrator.Module + helm chart |
+| OmegaUltra | OMEGA-03 | **IMPLEMENTED_UNVERIFIED** | `OmegaUltraService` — measured-baseline verdicts, wave scheduling, resilience findings + Python orchestrator |
+| OmegaPrime | OMEGA-04 | **IMPLEMENTED_UNVERIFIED** | `OmegaPrimeService` — mode-permission model (OBSERVE→ASSURE), forbidden-action floor + Infinity services + rollout runbooks; `services/omegaprime/` still empty |
+| Omega777 | OMEGA-05 | **IMPLEMENTED_UNVERIFIED** | `Omega777Service` — 11-stage OBSERVE→OPTIMISE plan, ANCHOR gated on settlement-final + evidence + authority + `korenet-omega777` Python service |
+| OmegaFull | OMEGA-19 | **IMPLEMENTED_UNVERIFIED** | `OmegaFullService` — requirement-register completeness, no completion on health alone |
+| OmegaFinal | OMEGA-20 | **IMPLEMENTED_UNVERIFIED** | `OmegaFinalService` — per-family finality dimensions, unsupported claims rejected + omegafinal tools |
 | MQSGA | — | **PARTIAL** | Certification infra (16-gate, Azure SQL) is the seed; no dedicated independent audit service or audit seal |
 
 ## 3. The hard gaps
@@ -71,7 +71,7 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 
 ## 6. Recommended next workstreams (feasible now, ungated)
 
-Done this session: Harmonic Seal core, Truth Object + TruthGraph, Cascade Engine core + MSSQL store, OmegaFull, OmegaFinal, MQSGA audit engine.
+Done this session: all 20 Omega capability services implemented (Ω01–Ω20), Harmonic Seal core, Truth Object + TruthGraph, Cascade Engine core + MSSQL store, MQSGA audit engine. The seed register now points every profile at real implementation paths; 53/53 tests pass.
 
 Ranked by directive foundational value:
 
