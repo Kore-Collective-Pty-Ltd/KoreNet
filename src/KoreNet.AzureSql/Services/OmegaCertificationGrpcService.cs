@@ -201,6 +201,16 @@ public sealed class OmegaCertificationGrpcService
 
         var issuedAt = RequireInstant(request.IssuedAt, "issued_at");
 
+        if (cap.Scope == Om.OmegaScope.Abif)
+        {
+            // ABIF evidence must declare where it was observed. Free-form
+            // scopes would let sandbox work masquerade as production (§14).
+            if (request.Scope is not ("SANDBOX" or "PRODUCTION"))
+            {
+                throw Invalid("ABIF evidence scope must be SANDBOX or PRODUCTION");
+            }
+        }
+
         _db.OmegaEvidenceItems.Add(new Om.OmegaEvidenceItem
         {
             CapabilityPk = cap.CapabilityPk,
@@ -268,6 +278,29 @@ public sealed class OmegaCertificationGrpcService
         var evaluatedBy = !string.IsNullOrWhiteSpace(request.EvaluatedBy)
             ? request.EvaluatedBy
             : ResolveCaller(context);
+
+        if (cap.Scope == Om.OmegaScope.Abif && outcome == Om.OmegaOutcome.Pass
+            && dimension is Om.OmegaDimension.ProductionDeployment
+                or Om.OmegaDimension.RuntimeVerification)
+        {
+            // Directive §14, verbatim intent: a bank connector must not be
+            // certified as live merely because an internal adapter or a
+            // sandbox test succeeds. A PASS on the production dimensions
+            // needs valid PRODUCTION-scoped evidence that did not originate
+            // inside this system.
+            var productionEvidence = await _db.OmegaEvidenceItems.AnyAsync(
+                e => e.CapabilityPk == cap.CapabilityPk && e.Valid
+                     && e.Scope == "PRODUCTION"
+                     && e.Provenance != Ev.EvidenceProvenance.InternalGenerated,
+                context.CancellationToken);
+            if (!productionEvidence)
+            {
+                throw Invalid(
+                    $"ABIF {dimension} PASS requires valid PRODUCTION-scoped evidence " +
+                    "with non-internal provenance — sandbox or internally generated " +
+                    "evidence cannot verify a live connector");
+            }
+        }
 
         var now = DateTimeOffset.UtcNow;
         var row = await _db.OmegaDimensionAssessments
