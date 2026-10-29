@@ -4,6 +4,7 @@ using KoreNet.AzureSql.Configuration;
 using KoreNet.AzureSql.Host;
 using KoreNet.AzureSql.Omega;
 using KoreNet.AzureSql.Services;
+using KoreNet.OmegaEngine.Extensions;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
@@ -60,6 +61,29 @@ else
     builder.Services.AddSingleton<IOmegaSealSigner>(new UnavailableOmegaSealSigner());
 }
 
+// MQSGA attestation signer — a distinct key identity from the certification
+// seal signer so the party issuing certification can never also sign the audit
+// that verifies it (directive §11).
+var mqsgaSignerId = Environment.GetEnvironmentVariable("MQSGA_SIGNER_ID");
+var mqsgaKeyB64 = Environment.GetEnvironmentVariable("MQSGA_SEAL_KEY_B64");
+if (!string.IsNullOrWhiteSpace(mqsgaSignerId) && !string.IsNullOrWhiteSpace(mqsgaKeyB64))
+{
+    builder.Services.AddSingleton<KoreNet.AzureSql.Mqsga.IMqsgaSigner>(
+        new KoreNet.AzureSql.Mqsga.HmacMqsgaSigner(
+            Convert.FromBase64String(mqsgaKeyB64), mqsgaSignerId));
+}
+else
+{
+    builder.Services.AddSingleton<KoreNet.AzureSql.Mqsga.IMqsgaSigner>(
+        new KoreNet.AzureSql.Mqsga.UnavailableMqsgaSigner());
+}
+
+// The twenty certifiable Omega capability services. Registering them gives
+// the continuous worker a probe source — their self-verification results are
+// ingested as evidence each sweep. OMEGA_CAPABILITY_PROBING=false leaves the
+// services registered but keeps probes out of the certification store.
+builder.Services.AddOmegaCapabilities();
+
 // Continuous certification (directive §8): expiry and due-date re-evaluation
 // run inside the host, not inside a session. OMEGA_CONTINUOUS_EVALUATION=false
 // disables for environments that run evaluation out-of-band.
@@ -99,6 +123,7 @@ if (!string.Equals(
 
 app.MapGrpcService<KoreNetDataGrpcService>();
 app.MapGrpcService<OmegaCertificationGrpcService>();
+app.MapGrpcService<MqsgaAuditGrpcService>();
 
 if (app.Environment.IsDevelopment())
 {
