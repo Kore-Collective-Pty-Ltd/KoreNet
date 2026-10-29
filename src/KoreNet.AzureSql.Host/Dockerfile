@@ -10,9 +10,17 @@ FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY ["src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj", "src/KoreNet.AzureSql.Host/"]
 COPY ["src/KoreNet.AzureSql/KoreNet.AzureSql.csproj", "src/KoreNet.AzureSql/"]
+COPY ["KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj", "KoreNet.OmegaEngine/"]
+COPY ["KoreNet.Governance/KoreNet.Governance.csproj", "KoreNet.Governance/"]
+COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
+COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
 RUN dotnet restore "src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj"
 COPY ["src/KoreNet.AzureSql/", "src/KoreNet.AzureSql/"]
 COPY ["src/KoreNet.AzureSql.Host/", "src/KoreNet.AzureSql.Host/"]
+COPY ["KoreNet.OmegaEngine/", "KoreNet.OmegaEngine/"]
+COPY ["KoreNet.Governance/", "KoreNet.Governance/"]
+COPY ["KoreNet.Common/", "KoreNet.Common/"]
+COPY ["KoreNet.Shared/", "KoreNet.Shared/"]
 COPY ["global.json", "./"]
 RUN dotnet build "src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj" -c Release -o /app/build
 
