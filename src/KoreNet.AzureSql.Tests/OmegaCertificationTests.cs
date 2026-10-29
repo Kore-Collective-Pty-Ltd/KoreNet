@@ -436,7 +436,8 @@ public class OmegaCertificationTests
         }, TestServerCallContext.Create());
 
         var root = OmegaEvidenceRoot.Compute([digest])!;
-        foreach (var d in OmegaDimension.All)
+        var registered = await db.OmegaCapabilities.SingleAsync();
+        foreach (var d in OmegaDimension.All.Where(d => d != OmegaDimension.IndependentAudit))
         {
             await svc.RecordOmegaAssessment(new RecordOmegaAssessmentRequest
             {
@@ -447,6 +448,21 @@ public class OmegaCertificationTests
                 EvaluatedBy = "ci",
             }, TestServerCallContext.Create());
         }
+
+        // C16 is writable only by the MQSGA conclusion path — the boundary
+        // correctly refuses it on RecordOmegaAssessment. This models what
+        // ConcludeMqsgaEngagement persists after an assured audit.
+        db.OmegaDimensionAssessments.Add(new OmegaDimensionAssessment
+        {
+            CapabilityPk = registered.CapabilityPk,
+            Dimension = OmegaDimension.IndependentAudit,
+            Outcome = OmegaOutcome.Pass,
+            EvidenceRootSha256 = root,
+            EvaluatedBy = "mqsga-authority",
+            EvaluatedAt = DateTimeOffset.UtcNow,
+            CorrelationId = "mqsga-engagement",
+        });
+        await db.SaveChangesAsync();
 
         var eval = await svc.EvaluateOmegaCapability(new EvaluateOmegaRequest
         {
@@ -541,6 +557,88 @@ public class OmegaCertificationTests
         res.Success.Should().BeTrue();
         (await db.OmegaCapabilities.SingleAsync())
             .CurrentStatus.Should().Be(OmegaStatus.CertificationSuspended);
+    }
+
+    // ---------- probe ingestion (the capability self-verification bridge) ----------
+
+    [Fact]
+    public async Task A_passing_probe_records_committed_evidence_and_advances_the_capability()
+    {
+        var (db, svc) = Service();
+        await svc.RegisterOmegaCapability(Registration(), TestServerCallContext.Create());
+
+        var digest = Sha256Of(7);
+        var eval = await svc.SubmitOmegaProbe(new SubmitOmegaProbeRequest
+        {
+            CapabilityId = "OMEGA-99",
+            Operational = true,
+            EvidenceDigest = digest,
+            Producer = "omega-engine:OMEGA-99",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+            DataPoints = { ["probe_case"] = "admit" },
+        }, TestServerCallContext.Create());
+
+        // The probe's digest becomes one committed evidence item, provenance
+        // honestly marked INTERNAL_GENERATED with self-probe scope.
+        var evidence = await db.OmegaEvidenceItems.SingleAsync();
+        evidence.EvidenceType.Should().Be(OmegaEvidenceType.TestResult);
+        evidence.Provenance.Should().Be("INTERNAL_GENERATED");
+        evidence.Sha256.Should().Be(digest);
+        evidence.Uri.Should().Be("omega-engine://probe/OMEGA-99");
+        evidence.Scope.Should().Be("self-probe");
+
+        // C01 and C09 stand on the probe digest.
+        var assessments = await db.OmegaDimensionAssessments.ToListAsync();
+        assessments.Should().HaveCount(2);
+        assessments.Should().OnlyContain(a =>
+            a.Outcome == OmegaOutcome.Pass && a.EvidenceRootSha256 == digest);
+
+        // Two dimensions of sixteen pass: partially implemented, and nothing
+        // more — probe evidence cannot move a capability to production.
+        eval.DimensionsPassing.Should().Be(2);
+        eval.DerivedStatus.Should().Be(OmegaStatus.PartiallyImplemented);
+        eval.DerivedStatus.Should().NotBe(OmegaStatus.CertifiedProduction);
+    }
+
+    [Fact]
+    public async Task A_failing_probe_marks_the_capability_for_remediation()
+    {
+        var (db, svc) = Service();
+        await svc.RegisterOmegaCapability(Registration(), TestServerCallContext.Create());
+
+        var eval = await svc.SubmitOmegaProbe(new SubmitOmegaProbeRequest
+        {
+            CapabilityId = "OMEGA-99",
+            Operational = false,
+            EvidenceDigest = Sha256Of(9),
+            Producer = "omega-engine:OMEGA-99",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+            Findings = { "invariant violated: delegation overreach admitted" },
+        }, TestServerCallContext.Create());
+
+        eval.DerivedStatus.Should().Be(OmegaStatus.RemediationRequired);
+        var assessments = await db.OmegaDimensionAssessments.ToListAsync();
+        assessments.Should().OnlyContain(a => a.Outcome == OmegaOutcome.Fail);
+        (await db.OmegaRemediationWorkItems.CountAsync())
+            .Should().BeGreaterThan(0, "a failed probe produces remediation work");
+    }
+
+    [Fact]
+    public async Task A_probe_without_a_committed_digest_is_rejected()
+    {
+        var (_, svc) = Service();
+        await svc.RegisterOmegaCapability(Registration(), TestServerCallContext.Create());
+
+        var act = () => svc.SubmitOmegaProbe(new SubmitOmegaProbeRequest
+        {
+            CapabilityId = "OMEGA-99",
+            Operational = true,
+            Producer = "omega-engine:OMEGA-99",
+            IssuedAt = DateTimeOffset.UtcNow.ToString("O"),
+        }, TestServerCallContext.Create());
+
+        (await act.Should().ThrowAsync<RpcException>())
+            .Which.StatusCode.Should().Be(StatusCode.InvalidArgument);
     }
 
     private static RegisterOmegaCapabilityRequest Registration() => new()

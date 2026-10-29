@@ -1,7 +1,9 @@
 using KoreNet.AzureSql;
 using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Omega;
+using KoreNet.OmegaEngine.Capabilities;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.AzureSql.Host;
 
@@ -30,6 +32,7 @@ public sealed class OmegaCertificationWorker : BackgroundService
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<OmegaCertificationWorker> _logger;
     private readonly TimeSpan _interval;
+    private readonly bool _probing;
 
     public OmegaCertificationWorker(
         IServiceScopeFactory scopeFactory,
@@ -41,6 +44,9 @@ public sealed class OmegaCertificationWorker : BackgroundService
         _interval = config.GetValue("Omega:EvaluationIntervalMinutes", 15) is > 0 and var m
             ? TimeSpan.FromMinutes(m)
             : DefaultInterval;
+        _probing = !string.Equals(
+            Environment.GetEnvironmentVariable("OMEGA_CAPABILITY_PROBING"),
+            "false", StringComparison.OrdinalIgnoreCase);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -130,6 +136,75 @@ public sealed class OmegaCertificationWorker : BackgroundService
             await runner.EmitAuditAsync("OMEGA_EVIDENCE_EXPIRED", "omega_capability",
                 cap.CapabilityId, $"EVIDENCE_EXPIRED:{item.EvidencePk}",
                 "omega-certification-worker", item.CorrelationId, ct);
+        }
+
+        // ---- 1b. expired MQSGA attestations -------------------------------------
+        // A certification standing on an expired audit no longer has independent
+        // assurance: raise an audit-control-failure drift so the next evaluation
+        // suspends it (directive §8, §11).
+        var expiredAttestations = await db.MqsgaAttestations
+            .Where(a => a.ExpiresAt != null && a.ExpiresAt <= now
+                        && a.Capability.CurrentStatus == OmegaStatus.CertifiedProduction)
+            .ToListAsync(ct);
+        foreach (var att in expiredAttestations)
+        {
+            var alreadyOpen = await db.OmegaDriftSignals.AnyAsync(
+                d => d.CapabilityPk == att.CapabilityPk
+                     && d.SignalType == OmegaDriftType.AuditControlFailure
+                     && d.Source == $"mqsga:{att.AttestationPk}"
+                     && d.ResolvedAt == null, ct);
+            if (alreadyOpen)
+            {
+                continue;
+            }
+            db.OmegaDriftSignals.Add(new OmegaDriftSignal
+            {
+                CapabilityPk = att.CapabilityPk,
+                SignalType = OmegaDriftType.AuditControlFailure,
+                Severity = "CRITICAL",
+                Source = $"mqsga:{att.AttestationPk}",
+                DetectedAt = now,
+                CorrelationId = Guid.NewGuid().ToString("N"),
+                Detail = $"MQSGA attestation {att.AttestationPk} ({att.Verdict}) expired {att.ExpiresAt:O}",
+            });
+        }
+
+        // ---- 1c. capability self-verification probes ---------------------------
+        // Each registered capability probes itself and the committed digest is
+        // ingested as TEST_RESULT evidence + C01/C09 assessments, then the
+        // engine re-derives the capability's status. This is what moves a
+        // DISCOVERED profile onto real evidence — a probe that starts failing
+        // is the same signal path a regression would take.
+        if (_probing)
+        {
+            var probeServices = scope.ServiceProvider
+                .GetServices<IOmegaCapabilityService>().ToList();
+            if (probeServices.Count > 0)
+            {
+                var ingestion = new OmegaProbeIngestion(db);
+                var byId = await db.OmegaCapabilities
+                    .ToDictionaryAsync(c => c.CapabilityId, ct);
+
+                foreach (var probe in await OmegaProbeRunner.RunAllAsync(probeServices, ct))
+                {
+                    if (!byId.TryGetValue(probe.CapabilityId, out var probeCap))
+                    {
+                        // A probed capability with no registry profile is a
+                        // registry gap, not a probe failure — log it, don't drop.
+                        _logger.LogWarning(
+                            "probe for {CapabilityId} has no certification profile",
+                            probe.CapabilityId);
+                        continue;
+                    }
+
+                    await ingestion.IngestAsync(probeCap,
+                        new OmegaProbeIngestion.ProbeInput(
+                            probe.Operational, probe.DataPoints, probe.Findings,
+                            probe.EvidenceDigest, $"omega-engine:{probe.CapabilityId}",
+                            now, Guid.NewGuid().ToString("N")),
+                        now, ct, nextEvaluationIn: ReassessmentHorizon);
+                }
+            }
         }
 
         // ---- 2. evaluate capabilities that are due ------------------------------
