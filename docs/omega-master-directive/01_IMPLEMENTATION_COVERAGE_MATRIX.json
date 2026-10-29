@@ -142,11 +142,12 @@
       "seed_profile": null,
       "status": "PARTIAL",
       "evidence": [
-        "KoreNet.OmegaEngine/Cascades/ (engine core implemented 2026-10-29: 16-family enum, idempotent dedup, topological ordering, parallel wave execution, retries, dead-letter, replay via stored run, compensation, approval gates, cycle detection, unsupported-finality guard; ICascadeStore contract for MSSQL persistence)",
+        "KoreNet.OmegaEngine/Cascades/ (engine core + all 16 family stage definitions + acyclic trigger graph + CascadeDefinitionRegistry + SqlCascadeStore; Jubilee family implements the §29 workflow with a human approval gate on APPROVE)",
+        "KoreNet.OmegaEngine.Host/ (API host: capability probes, seal create/verify, cascade event submit + run/audit readback, MQSGA audit endpoint; builds clean)",
         "config/runbooks/rb-universal-sovereign-cascade-001.yaml + Tools/runbook-executor/src/universalSovereignCascadeRunbook.ts (a single governed runbook, not a 16-family engine)",
         "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)"
       ],
-      "gaps": "Engine core + MSSQL store implemented (SqlCascadeStore via injected DbConnection; migrations-sql/omega-cascade-store.sql — schema omega_cascade, idempotent DDL). Missing: EventBus/Service Bus wiring, per-family stage definitions and handlers, harmonic-ripple propagation graph, migration applied to a real database, deployment artifact.",
+      "gaps": "Definitions + engine + MSSQL store + host endpoints done. Missing: domain stage handlers (AuditOnlyStageHandler is a plumbing default, not financial execution), EventBus/Service Bus wiring, harmonic-ripple propagation graph, migration applied to a real database, helm/deployment artifact.",
       "owner": "kore-engineering"
     },
     {
@@ -161,7 +162,7 @@
         "korenet_infrastructure/services/tenant_transcendental_audit_seal.py (audit seal script)",
         "JPMPrimevalSource.Module/Services/ContinuityHarmonic.cs (naming only)"
       ],
-      "gaps": "Protocol core implemented and tested; missing: real signature production/verification (HSM/Key Vault signing identities), persistence, Genesis Block 07 anchor submission for eligible seals, transaction→federation scope orchestration.",
+      "gaps": "Protocol + signing contract implemented (ISealSigner, HmacSha256SealSigner — constant-time verify, ≥256-bit keys; host injects key material). Missing: asymmetric/HSM signer, seal persistence, Genesis Block 07 anchor submission, transaction→federation orchestration.",
       "owner": "kore-engineering"
     },
     {
@@ -261,11 +262,11 @@
       "seed_profile": null,
       "status": "PARTIAL",
       "evidence": [
-        "No 'digital twin' code exists (verified)",
+        "KoreNet.OmegaEngine/Twins/DigitalTwin.cs (implemented 2026-10-29: read-only snapshot twins, scenario projection, worst-case stress reports; structurally non-authoritative — every projection stamped IsAuthoritative=false and the twin holds a defensive copy, never aliases source)",
         "Common.Fabric/Genesis/Reconcile/GenesisReconcileAuditService.cs + GenesisReconcileWorker.cs (audit/point-in-time evidence substrate)",
         "Reconciliation/corridor/liquidity AI agents (.github/agents/) + MASS intelligence correlation"
       ],
-      "gaps": "Digital twins entirely missing (§30); point-in-time reconstruction not exposed as a service (§31); AI recon assistance exists as agents but root-cause/evidence-discovery loop unverified (§32).",
+      "gaps": "Digital twins implemented at engine level; still missing: hosted twin endpoints, twin definitions per domain (ledger/institution/vault/corridor), scenario library. Point-in-time reconstruction exists via TruthGraph.ReconstructAt (§31).",
       "owner": "kore-engineering"
     },
     {
