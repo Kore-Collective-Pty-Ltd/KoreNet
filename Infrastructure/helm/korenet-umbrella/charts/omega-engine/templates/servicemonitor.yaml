@@ -1,0 +1,14 @@
+{{- if .Values.metrics.enabled }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ include "omega-engine.fullname" . }}
+  labels: {{ include "omega-engine.labels" . | nindent 4 }}
+spec:
+  selector:
+    matchLabels: {{ include "omega-engine.selectorLabels" . | nindent 6 }}
+  endpoints:
+    - port: metrics
+      path: {{ .Values.metrics.path }}
+      interval: 30s
+{{- end }}

@@ -147,7 +147,7 @@
         "config/runbooks/rb-universal-sovereign-cascade-001.yaml + Tools/runbook-executor/src/universalSovereignCascadeRunbook.ts (a single governed runbook, not a 16-family engine)",
         "Tools/runbook-executor/src/cascadeCompletionReceipt.ts (receipt verification only)"
       ],
-      "gaps": "Definitions + engine + MSSQL store + host endpoints done. Missing: domain stage handlers (AuditOnlyStageHandler is a plumbing default, not financial execution), EventBus/Service Bus wiring, harmonic-ripple propagation graph, migration applied to a real database, helm/deployment artifact.",
+      "gaps": "Definitions + engine + MSSQL store + host endpoints + DomainCascadeHandler (real stage logic for Evidence/Settlement/Harmonic/Jubilee stages, evidence-gated; unimplemented stages fail closed, never fabricate) + omega-engine helm chart done. Missing: remaining family handlers, EventBus wiring, ripple graph, migration applied to a real database.",
       "owner": "kore-engineering"
     },
     {
@@ -162,7 +162,7 @@
         "korenet_infrastructure/services/tenant_transcendental_audit_seal.py (audit seal script)",
         "JPMPrimevalSource.Module/Services/ContinuityHarmonic.cs (naming only)"
       ],
-      "gaps": "Protocol + signing contract implemented (ISealSigner, HmacSha256SealSigner — constant-time verify, ≥256-bit keys; host injects key material). Missing: asymmetric/HSM signer, seal persistence, Genesis Block 07 anchor submission, transaction→federation orchestration.",
+      "gaps": "Protocol + signing + SqlSealStore persistence done (omega_seal.seals table in migrations-sql/omega-cascade-store.sql). Missing: asymmetric/HSM signer, Genesis Block 07 anchor submission, transaction→federation orchestration.",
       "owner": "kore-engineering"
     },
     {
