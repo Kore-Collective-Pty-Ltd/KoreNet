@@ -64,11 +64,6 @@
           "System.Memory.Data": "6.0.0"
         }
       },
-      "Dapper": {
-        "type": "Transitive",
-        "resolved": "2.1.89",
-        "contentHash": "1VjFE664wnxvuhlgP8kS4PeFFF4jqD3VkbIHW6Zlc52zuibgcz5ICnIHcQXlTp6pURpPNGLV0ZpNe5x9KePJnA=="
-      },
       "Google.Protobuf": {
         "type": "Transitive",
         "resolved": "3.28.3",
@@ -511,12 +506,10 @@
         "dependencies": {
           "Azure.Identity": "[1.*, )",
           "Azure.Messaging.ServiceBus": "[7.18.2, )",
-          "Dapper": "[2.*, )",
           "KoreNet.Governance": "[7.7.7, )",
           "Microsoft.Extensions.DependencyInjection.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Hosting.Abstractions": "[10.0.3, )",
           "Microsoft.Extensions.Logging.Abstractions": "[10.0.3, )",
-          "Npgsql": "[10.0.0, )",
           "OpenTelemetry.Api": "[1.15.3, )"
         }
       },
