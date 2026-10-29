@@ -324,4 +324,39 @@ public class OmegaCapabilityTests
         proposals.Select(p => p.Action).Should().Contain(
             OmegaAutogenesisService.ActionClass.ImplementComponent);
     }
+
+    // ---------- the probe runner feeding the certification registry ----------
+
+    private sealed class ThrowingCapability : IOmegaCapabilityService
+    {
+        public OmegaCapabilityDescriptor Descriptor { get; } = new(
+            "OMEGA-00", "Throwing", "test double", [], new Dictionary<string, string>());
+        public Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default) =>
+            throw new InvalidOperationException("self-verification unavailable");
+    }
+
+    [Fact]
+    public async Task The_runner_collects_all_twenty_probes_in_capability_order()
+    {
+        var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
+        var probes = await OmegaProbeRunner.RunAllAsync(caps);
+
+        probes.Should().HaveCount(20);
+        probes.Select(p => p.CapabilityId).Should().BeInAscendingOrder();
+        probes.Should().OnlyContain(p => p.EvidenceDigest.Length == 64,
+            "every probe must commit to a sha256 digest the registry can store");
+    }
+
+    [Fact]
+    public async Task A_throwing_probe_is_reported_failed_never_silent()
+    {
+        var probes = await OmegaProbeRunner.RunAllAsync([new ThrowingCapability()]);
+
+        var probe = probes.Should().ContainSingle().Which;
+        probe.Operational.Should().BeFalse(
+            "a capability that cannot self-verify must not appear healthy");
+        probe.Findings.Should().ContainSingle(f => f.Contains("InvalidOperationException"));
+        probe.EvidenceDigest.Should().HaveLength(64,
+            "even a thrown probe commits to a digest — the finding is the evidence");
+    }
 }
