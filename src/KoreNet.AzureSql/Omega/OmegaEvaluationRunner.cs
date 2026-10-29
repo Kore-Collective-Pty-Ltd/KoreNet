@@ -49,7 +49,8 @@ public sealed class OmegaEvaluationRunner
             .ToListAsync(ct);
 
         var added = 0;
-        foreach (var profile in OmegaSeedProfiles.Build())
+        foreach (var profile in OmegaSeedProfiles.Build()
+                     .Concat(OmegaSeedProfiles.BuildAbif()))
         {
             if (existing.Contains(profile.CapabilityId, StringComparer.Ordinal))
             {
