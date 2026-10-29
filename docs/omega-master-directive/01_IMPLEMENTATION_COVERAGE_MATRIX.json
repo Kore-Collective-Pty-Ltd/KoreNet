@@ -23,12 +23,13 @@
       "seed_profile": "OMEGA-01",
       "status": "PARTIAL",
       "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaTranscendental.cs (implemented 2026-10-29: drift/duplicate/missing-interface detection, §3.4 circular-assurance rejection)",
         "Sentinel.Module/Services/TranscendentalService.cs",
         "Sentinel.Module/Services/ITranscendentalService.cs",
         "KoreNet.OmegaEngine/Capabilities/OmegaConvergenceService.cs (Ω07 convergence logic: desired-vs-actual digest reconciliation)",
         "src/KoreNet.AzureSql/Omega/OmegaSeedProfiles.cs (seeded to Scripts/execute_omniversal_final_state_5x_parallel80.py only)"
       ],
-      "gaps": "No unified OmegaTranscendental service; no Desired-State-Manifest-driven drift detection wired to the Convergence capability; no convergence governance workflow; no recursive-assurance check (§3.4).",
+      "gaps": "Capability implemented (drift, duplicates, missing interfaces, assurance-chain verification). Still missing: Desired-State-Manifest feed, live component register wiring, convergence governance workflow.",
       "owner": "kore-engineering"
     },
     {
@@ -37,13 +38,14 @@
       "seed_profile": "OMEGA-02",
       "status": "IMPLEMENTED_UNVERIFIED",
       "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaCelestial.cs (implemented 2026-10-29: jurisdictional policy enforcement, mandate/scope verification, delegation subset-check, connectivity-evidence requirement)",
         "CelestialQuantumOrchestrator.Module/",
         "Common.Fabric/Services/CelestialLayerService.cs",
         "Common.Fabric/Services/OmegaCelestialOrchestrator.cs",
         "Common.Fabric/Services/OmegaCelestialSovereignQuantumOrchestrator.cs",
         "Infrastructure/helm/korenet-umbrella/charts/celestial-quantum-orchestrator/"
       ],
-      "gaps": "Jurisdictional policy enforcement (§4.2), cross-domain trust via KoreID mandates (§4.3), and federated reconciliation (§4.4) not verified as functioning; deployable artifact exists, runtime verification not performed.",
+      "gaps": "Policy/mandate evaluation implemented. Still missing: KoreID-signed mandate verification (signature refs carried as strings), live jurisdictional policy store, federated reconciliation execution, runtime verification.",
       "owner": "kore-engineering"
     },
     {
@@ -61,7 +63,7 @@
         "KoreNet.API/Controllers/OmegaUltraController.cs",
         "Ananzi chaos-engineering agent (.github/agents/ananzi.agent.md)"
       ],
-      "gaps": "No measured performance baseline/optimisation evidence (§5.5); intelligent workload scheduling (§5.2) not found; resilience engineering exists piecemeal (circuit breakers, gates) but no chaos-test evidence in certification.",
+      "gaps": "Capability implemented 2026-10-29 (measured-baseline verdicts, topological wave scheduling, resilience-control findings — KoreNet.OmegaEngine/Capabilities/OmegaUltra.cs). Still missing: live metrics feed, real workload scheduler integration, chaos-test evidence.",
       "owner": "kore-engineering"
     },
     {
@@ -78,7 +80,7 @@
         "config/runbooks/rb-omegaprime-worker-rollout-001.yaml",
         "Benjii Prime master orchestrator (AGENTS.md authority model)"
       ],
-      "gaps": "OBSERVE/ANALYSE/REMEDIATE/ORCHESTRATE/ASSURE mode-permission model not verified as enforced in code; services/omegaprime/ contains only __pycache__ (empty).",
+      "gaps": "Mode-permission model implemented 2026-10-29 (KoreNet.OmegaEngine/Capabilities/OmegaPrime.cs — OBSERVE/ANALYSE ambient, REMEDIATE/ORCHESTRATE need approval ref + orchestrate permission, ASSURE needs independent assurer; forbidden actions incl. move_funds refused unconditionally). Still missing: enforcement wired into live orchestration paths; services/omegaprime/ is still only __pycache__.",
       "owner": "kore-engineering"
     },
     {
@@ -94,7 +96,7 @@
         "config/fleet/omega777-godmode-eternal-stack.yaml",
         "OMEGA777_INTEGRATION_PLAN.md"
       ],
-      "gaps": "Not wired into umbrella Helm chart; coordination with Truth Mesh/Cascades/Harmonic Seal impossible — those layers do not exist; Treasury/Jubilee orchestration absent.",
+      "gaps": "Orchestration planner implemented 2026-10-29 (KoreNet.OmegaEngine/Capabilities/Omega777.cs — the 11-stage OBSERVE→OPTIMISE plan with per-step eligibility and ANCHOR gated on settlement-final truth + evidence + anchor authority). Still missing: Python omega777 service integration, umbrella chart entry, execution wiring.",
       "owner": "kore-engineering"
     },
     {
@@ -231,6 +233,7 @@
       "seed_profile": "OMEGA-08",
       "status": "IMPLEMENTED_UNVERIFIED",
       "evidence": [
+        "KoreNet.OmegaEngine/Capabilities/OmegaGenesis.cs (implemented 2026-10-29: precondition assessment, topological activation order, blockers, MayActivate requires Ready + approval ref)",
         "GenesisBlock07.Module/",
         "KoreNation.Genesis/, KoreNation.Genesis.Module/, KoreNation.Genesis.Tests/",
         "src/KoreNet.Genesis/",
@@ -245,11 +248,11 @@
       "directive_section": "29",
       "capability": "Global Jubilee and Restitution engine",
       "seed_profile": null,
-      "status": "MISSING",
+      "status": "PARTIAL",
       "evidence": [
-        "Zero code references to 'jubilee' in tracked sources (verified via git ls-files + content search)"
+        "KoreNet.OmegaEngine/Engines/JubileeEngine.cs (landed 2026-10-29 via parallel workstream: legal-authority-gated eligibility sets — fails closed without a legal-authority reference, every output RequiresLegalApproval)"
       ],
-      "gaps": "Entire §29 unimplemented: no debt-verification/restructuring/forgiveness workflows, no creditor-approval gates, no GETBACK/RRR/Jubilee separation. Domain is gated (legal authority required for obligation changes) — engineering scaffolding is buildable, execution is not.",
+      "gaps": "Eligibility assessment exists; still missing: DISCOVER→VERIFY→RECONCILE→ELIGIBILITY→APPROVE→EXECUTE→UPDATE→VERIFY→SEAL workflow (§29), creditor-approval records, GETBACK/RRR/Jubilee separation, restitution tracking. Execution remains legally gated.",
       "owner": "kore-engineering"
     },
     {
@@ -330,11 +333,11 @@
   "summary": {
     "VERIFIED_PRODUCTION": 0,
     "IMPLEMENTED_UNVERIFIED": 10,
-    "PARTIAL": 10,
-    "MISSING": 1,
+    "PARTIAL": 11,
+    "MISSING": 0,
     "BLOCKED": 0,
     "DEPRECATED": 0,
-    "note": "Nothing in the estate can be classified VERIFIED_PRODUCTION from repository evidence alone — runtime verification was not performed. Remaining hard gaps: Jubilee Engine (§29, zero code — legally gated domain), Digital Twins (§30, zero code), MQSGA audit service + audit seal (§33-36, certification infra is a seed only), 12-dimension truth graph (§11). The prior 2026-09-13 assessment recorded 21 P0 / 17 P1 open gaps; closures since then are not re-verified here."
+    "note": "Nothing in the estate can be classified VERIFIED_PRODUCTION from repository evidence alone — runtime verification was not performed. Every directive capability now has some implementation except Digital Twins (§30, still zero code). Jubilee eligibility logic landed via a parallel workstream (legally gated). Deepest remaining gaps are wiring, not absence: persistence to live stores, real signatures, hosted surfaces, and runtime verification. The prior 2026-09-13 assessment recorded 21 P0 / 17 P1 open gaps; closures since then are not re-verified here."
   },
   "blocked_domains": [
     "Financial execution (money movement, settlement, ledger, vault state) — gated per AGENTS.md; engineering can proceed, activation requires owner authorisation",
