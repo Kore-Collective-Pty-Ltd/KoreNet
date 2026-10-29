@@ -25,9 +25,9 @@ public class OmegaCapabilityTests
     {
         var caps = Registry().GetServices<IOmegaCapabilityService>().ToList();
         caps.Select(c => c.Descriptor.CapabilityId).Should().BeEquivalentTo(
-            ["OMEGA-06", "OMEGA-07", "OMEGA-09", "OMEGA-10", "OMEGA-11", "OMEGA-12",
-             "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16", "OMEGA-17", "OMEGA-18",
-             "OMEGA-19", "OMEGA-20"]);
+            ["OMEGA-01", "OMEGA-03", "OMEGA-06", "OMEGA-07", "OMEGA-09", "OMEGA-10",
+             "OMEGA-11", "OMEGA-12", "OMEGA-13", "OMEGA-14", "OMEGA-15", "OMEGA-16",
+             "OMEGA-17", "OMEGA-18", "OMEGA-19", "OMEGA-20"]);
     }
 
     [Fact]
