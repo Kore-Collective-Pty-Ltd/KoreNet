@@ -1,6 +1,7 @@
 using KoreNet.AzureSql.Entities.Certification;
 using KoreNet.AzureSql.Entities.Evidence;
 using KoreNet.AzureSql.Entities.Krpt;
+using KoreNet.AzureSql.Entities.Mqsga;
 using KoreNet.AzureSql.Entities.Ledger;
 using KoreNet.AzureSql.Entities.Omega;
 using KoreNet.AzureSql.Entities.Payments;
@@ -55,6 +56,11 @@ public class KoreNetSqlDbContext : DbContext
     public DbSet<OmegaRemediationWorkItem> OmegaRemediationWorkItems => Set<OmegaRemediationWorkItem>();
     public DbSet<OmegaDriftSignal> OmegaDriftSignals => Set<OmegaDriftSignal>();
     public DbSet<OmegaScorecardWeight> OmegaScorecardWeights => Set<OmegaScorecardWeight>();
+
+    public DbSet<MqsgaEngagement> MqsgaEngagements => Set<MqsgaEngagement>();
+    public DbSet<MqsgaEvidenceReview> MqsgaEvidenceReviews => Set<MqsgaEvidenceReview>();
+    public DbSet<MqsgaFinding> MqsgaFindings => Set<MqsgaFinding>();
+    public DbSet<MqsgaAttestation> MqsgaAttestations => Set<MqsgaAttestation>();
 
     public KoreNetSqlDbContext(DbContextOptions<KoreNetSqlDbContext> options)
         : base(options)
@@ -240,6 +246,171 @@ public class KoreNetSqlDbContext : DbContext
         ConfigureEvidence(b);
         ConfigureKrptAndCompliance(b);
         ConfigureOmega(b);
+        ConfigureMqsga(b);
+    }
+
+    private static void ConfigureMqsga(ModelBuilder b)
+    {
+        b.Entity<MqsgaEngagement>(e =>
+        {
+            e.ToTable("mqsga_engagements", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_mqsga_engagements_status",
+                    $"[status] IN ({MqsgaEngagementStatus.SqlInList()})");
+                // Separation of duty (directive §11): an engagement whose auditor
+                // is the implementer is self-audit and cannot be written.
+                t.HasCheckConstraint("CK_mqsga_engagements_independence",
+                    "[auditor] <> [implemented_by]");
+            });
+
+            e.HasKey(x => x.EngagementPk);
+            e.Property(x => x.EngagementPk).HasColumnName("engagement_pk").UseIdentityColumn();
+            e.Property(x => x.EngagementId).HasColumnName("engagement_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.CapabilityPk).HasColumnName("capability_pk").IsRequired();
+            e.Property(x => x.Auditor).HasColumnName("auditor")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ImplementedBy).HasColumnName("implemented_by")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Scope).HasColumnName("scope").HasMaxLength(64).IsRequired();
+            e.Property(x => x.Status).HasColumnName("status")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.OpenedAt).HasColumnName("opened_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ConcludedAt).HasColumnName("concluded_at");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasOne(x => x.Capability).WithMany()
+                .HasForeignKey(x => x.CapabilityPk).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.EngagementId).IsUnique().HasDatabaseName("UX_mqsga_engagements_id");
+            e.HasIndex(x => new { x.CapabilityPk, x.Status }).HasDatabaseName("IX_mqsga_engagements_capability");
+        });
+
+        b.Entity<MqsgaEvidenceReview>(e =>
+        {
+            e.ToTable("mqsga_evidence_reviews", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_mqsga_reviews_outcome",
+                    $"[outcome] IN ({MqsgaReviewOutcome.SqlInList()})");
+                t.HasCheckConstraint("CK_mqsga_reviews_reviewer_present",
+                    "LEN(LTRIM([reviewer])) > 0");
+                t.HasCheckConstraint("CK_mqsga_reviews_sha256_length",
+                    "[reviewer_sha256] IS NULL OR LEN([reviewer_sha256]) = 64");
+            });
+
+            e.HasKey(x => x.ReviewPk);
+            e.Property(x => x.ReviewPk).HasColumnName("review_pk").UseIdentityColumn();
+            e.Property(x => x.EngagementPk).HasColumnName("engagement_pk").IsRequired();
+            e.Property(x => x.EvidencePk).HasColumnName("evidence_pk").IsRequired();
+            e.Property(x => x.Outcome).HasColumnName("outcome")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ReviewerSha256).HasColumnName("reviewer_sha256")
+                .HasColumnType("char(64)").UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Reviewer).HasColumnName("reviewer").HasMaxLength(256).IsRequired();
+            e.Property(x => x.ReviewedAt).HasColumnName("reviewed_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasOne(x => x.Engagement).WithMany(x => x.Reviews)
+                .HasForeignKey(x => x.EngagementPk).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Evidence).WithMany()
+                .HasForeignKey(x => x.EvidencePk).OnDelete(DeleteBehavior.Restrict);
+            // One current review per evidence item per engagement.
+            e.HasIndex(x => new { x.EngagementPk, x.EvidencePk })
+                .IsUnique().HasDatabaseName("UX_mqsga_reviews_evidence");
+        });
+
+        b.Entity<MqsgaFinding>(e =>
+        {
+            e.ToTable("mqsga_findings", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_mqsga_findings_severity",
+                    $"[severity] IN ({MqsgaFindingSeverity.SqlInList()})");
+                t.HasCheckConstraint("CK_mqsga_findings_status",
+                    $"[status] IN ({MqsgaFindingStatus.SqlInList()})");
+                t.HasCheckConstraint("CK_mqsga_findings_resolution_paired",
+                    "CASE WHEN [resolved_at] IS NULL THEN 1 ELSE 0 END = "
+                    + "CASE WHEN [resolution] IS NULL THEN 0 ELSE 1 END");
+            });
+
+            e.HasKey(x => x.FindingPk);
+            e.Property(x => x.FindingPk).HasColumnName("finding_pk").UseIdentityColumn();
+            e.Property(x => x.EngagementPk).HasColumnName("engagement_pk").IsRequired();
+            e.Property(x => x.CapabilityPk).HasColumnName("capability_pk").IsRequired();
+            e.Property(x => x.SubjectRef).HasColumnName("subject_ref")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Severity).HasColumnName("severity")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Status).HasColumnName("status")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Title).HasColumnName("title").HasMaxLength(512).IsRequired();
+            e.Property(x => x.Detail).HasColumnName("detail");
+            e.Property(x => x.RaisedBy).HasColumnName("raised_by").HasMaxLength(256).IsRequired();
+            e.Property(x => x.RaisedAt).HasColumnName("raised_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ResolvedAt).HasColumnName("resolved_at");
+            e.Property(x => x.Resolution).HasColumnName("resolution").HasMaxLength(1024);
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+
+            e.HasOne(x => x.Engagement).WithMany(x => x.Findings)
+                .HasForeignKey(x => x.EngagementPk).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Capability).WithMany()
+                .HasForeignKey(x => x.CapabilityPk).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.CapabilityPk, x.Status }).HasDatabaseName("IX_mqsga_findings_open");
+        });
+
+        b.Entity<MqsgaAttestation>(e =>
+        {
+            e.ToTable("mqsga_attestations", "certification", t =>
+            {
+                t.HasCheckConstraint("CK_mqsga_attestations_verdict",
+                    $"[verdict] IN ({MqsgaVerdict.SqlInList()})");
+                t.HasCheckConstraint("CK_mqsga_attestations_algorithm",
+                    "[algorithm] IN ('RS256','ES256','HS256')");
+                t.HasCheckConstraint("CK_mqsga_attestations_sha256_length",
+                    "LEN([package_sha256]) = 64");
+                // Independence (directive §11): the auditor and the implementer
+                // are different identities, enforced so it cannot be written around.
+                t.HasCheckConstraint("CK_mqsga_attestations_independence",
+                    "[auditor] <> [implemented_by]");
+            });
+
+            e.HasKey(x => x.AttestationPk);
+            e.Property(x => x.AttestationPk).HasColumnName("attestation_pk").UseIdentityColumn();
+            e.Property(x => x.EngagementPk).HasColumnName("engagement_pk").IsRequired();
+            e.Property(x => x.CapabilityPk).HasColumnName("capability_pk").IsRequired();
+            e.Property(x => x.Verdict).HasColumnName("verdict")
+                .HasMaxLength(16).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Auditor).HasColumnName("auditor")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.ImplementedBy).HasColumnName("implemented_by")
+                .HasMaxLength(256).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Package).HasColumnName("package").IsRequired();
+            e.Property(x => x.PackageSha256).HasColumnName("package_sha256")
+                .HasColumnType("char(64)").IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Signature).HasColumnName("signature").HasMaxLength(4096).IsRequired();
+            e.Property(x => x.Algorithm).HasColumnName("algorithm")
+                .HasMaxLength(8).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.AnchorReference).HasColumnName("anchor_reference").HasMaxLength(256);
+            e.Property(x => x.IssuedAt).HasColumnName("issued_at")
+                .IsRequired().HasDefaultValueSql("SYSDATETIMEOFFSET()");
+            e.Property(x => x.ExpiresAt).HasColumnName("expires_at");
+            e.Property(x => x.CorrelationId).HasColumnName("correlation_id")
+                .HasMaxLength(64).IsRequired().UseCollation(KoreNetCollations.CaseSensitive);
+            e.Property(x => x.Detail).HasColumnName("detail");
+
+            e.HasOne(x => x.Engagement).WithMany(x => x.Attestations)
+                .HasForeignKey(x => x.EngagementPk).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(x => x.Capability).WithMany()
+                .HasForeignKey(x => x.CapabilityPk).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.CapabilityPk, x.IssuedAt })
+                .HasDatabaseName("IX_mqsga_attestations_capability").IsDescending(false, true);
+        });
     }
 
     private static void ConfigureOmega(ModelBuilder b)
