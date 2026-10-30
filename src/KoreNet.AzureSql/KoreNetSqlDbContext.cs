@@ -1015,6 +1015,11 @@ public class KoreNetSqlDbContext : DbContext
         {
             e.ToTable("audit_events", "evidence", t =>
             {
+                // The prod table carries append-only chain triggers (verified
+                // 2026-10-30: TR_audit_events_append_only, TR_audit_events_chain_intact).
+                // Declaring them stops EF emitting OUTPUT INTO, which triggers reject.
+                t.HasTrigger("TR_audit_events_append_only");
+                t.HasTrigger("TR_audit_events_chain_intact");
                 t.HasCheckConstraint("CK_audit_events_hash_length", "LEN([entry_hash]) = 64");
                 t.HasCheckConstraint(
                     "CK_audit_events_previous_hash_length",
