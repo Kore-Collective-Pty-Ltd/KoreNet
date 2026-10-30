@@ -14,6 +14,14 @@ COPY ["KoreNet.OmegaEngine/KoreNet.OmegaEngine.csproj", "KoreNet.OmegaEngine/"]
 COPY ["KoreNet.Governance/KoreNet.Governance.csproj", "KoreNet.Governance/"]
 COPY ["KoreNet.Common/KoreNet.Common.csproj", "KoreNet.Common/"]
 COPY ["KoreNet.Shared/KoreNet.Shared.csproj", "KoreNet.Shared/"]
+COPY ["Common.Fabric/Common.Fabric.csproj", "Common.Fabric/"]
+COPY ["Fabric.Data/Fabric.Data.csproj", "Fabric.Data/"]
+COPY ["RailSync.Contracts/RailSync.Contracts.csproj", "RailSync.Contracts/"]
+# Repo-root build config — without it the projects lose ImplicitUsings,
+# C#14 LangVersion and central package policy and fail to compile.
+COPY ["Directory.Build.props", "./"]
+COPY ["Directory.Build.targets", "./"]
+COPY ["Directory.Packages.props", "./"]
 RUN dotnet restore "src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj"
 COPY ["src/KoreNet.AzureSql/", "src/KoreNet.AzureSql/"]
 COPY ["src/KoreNet.AzureSql.Host/", "src/KoreNet.AzureSql.Host/"]
@@ -21,6 +29,9 @@ COPY ["KoreNet.OmegaEngine/", "KoreNet.OmegaEngine/"]
 COPY ["KoreNet.Governance/", "KoreNet.Governance/"]
 COPY ["KoreNet.Common/", "KoreNet.Common/"]
 COPY ["KoreNet.Shared/", "KoreNet.Shared/"]
+COPY ["Common.Fabric/", "Common.Fabric/"]
+COPY ["Fabric.Data/", "Fabric.Data/"]
+COPY ["RailSync.Contracts/", "RailSync.Contracts/"]
 COPY ["global.json", "./"]
 RUN dotnet build "src/KoreNet.AzureSql.Host/KoreNet.AzureSql.Host.csproj" -c Release -o /app/build
 
