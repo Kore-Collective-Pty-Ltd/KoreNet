@@ -21,5 +21,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\KoreNet.Governance\KoreNet.Governance.csproj" />
+    <ProjectReference Include="..\Common.Fabric\Common.Fabric.csproj" />
   </ItemGroup>
 </Project>
