@@ -18,10 +18,24 @@ builder.Services.AddOmegaSubsystems();
 // development default — a SqlCascadeStore is wired here once the host has a
 // DbConnection (Key Vault / Workload Identity; never inline credentials).
 builder.Services.AddSingleton<ICascadeStore, InMemoryCascadeStore>();
-builder.Services.AddSingleton<ICascadeStageHandler, AuditOnlyStageHandler>();
+// Domain handler is the default: unimplemented stages fail closed rather
+// than fabricate success. AuditOnlyStageHandler remains for plumbing tests.
+builder.Services.AddSingleton<ICascadeStageHandler, DomainCascadeHandler>();
 builder.Services.AddSingleton(new CascadeDefinitionRegistry(CascadeDefinitions.All()));
 builder.Services.AddSingleton<CascadeEngine>();
 builder.Services.AddSingleton<MqsgaAuditEngine>();
+
+// Closed loop (cascade -> seal -> anchor). The anchor submitter is wired
+// only when an anchor gateway endpoint is configured — without one the loop
+// endpoint reports UNANCHORED, never a synthesised receipt.
+var anchorEndpoint = builder.Configuration["Omega:AnchorEndpoint"];
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter>(sp =>
+    string.IsNullOrWhiteSpace(anchorEndpoint)
+        ? new KoreNet.OmegaEngine.Orchestration.NullChainAnchorSubmitter()
+        : new KoreNet.OmegaEngine.Orchestration.HttpChainAnchorSubmitter(
+            sp.GetRequiredService<IHttpClientFactory>().CreateClient(), anchorEndpoint));
+builder.Services.AddSingleton<KoreNet.OmegaEngine.Orchestration.ClosedLoopOrchestrator>();
 
 var app = builder.Build();
 
@@ -86,6 +100,26 @@ app.MapGet("/omega/cascades/runs/{eventId}", async (string eventId, ICascadeStor
 
 app.MapGet("/omega/cascades/audit/{eventId}", async (string eventId, ICascadeStore store) =>
     Results.Ok(await store.AuditTrailAsync(eventId)));
+
+// ---- Closed loop: cascade -> seal -> anchor ---------------------------------
+app.MapPost("/omega/loop/{family}",
+    async (string family, CascadeEvent evt, CascadeDefinitionRegistry registry,
+           KoreNet.OmegaEngine.Orchestration.ClosedLoopOrchestrator loop, CancellationToken ct) =>
+    {
+        if (!Enum.TryParse<CascadeFamily>(family, ignoreCase: true, out var fam))
+            return Results.BadRequest(new { error = $"unknown family {family}" });
+        if (!registry.All.Any(d => d.Family == fam))
+            return Results.BadRequest(new { error = $"no cascade definition for {family}" });
+        try
+        {
+            var report = await loop.RunAsync(fam, evt with { Family = fam }, ct);
+            return Results.Ok(report);
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.BadRequest(new { error = ex.Message });
+        }
+    });
 
 // ---- MQSGA audits -----------------------------------------------------------
 app.MapPost("/omega/mqsga/audits", (AuditRequest req, MqsgaAuditEngine engine) =>
