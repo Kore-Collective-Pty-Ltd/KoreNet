@@ -71,7 +71,7 @@ The directive's tier names partially overlap the 20-profile register. Verified s
 
 ## 6. Recommended next workstreams (feasible now, ungated)
 
-Done this session: all 20 Omega capability services implemented (Ω01–Ω20), Harmonic Seal core, Truth Object + TruthGraph, Cascade Engine core + MSSQL store, MQSGA audit engine. The seed register now points every profile at real implementation paths; 53/53 tests pass.
+Done this session: all 20 Omega capability services (Ω01–Ω20), Harmonic Seal protocol + HMAC signer + SqlSealStore, Truth Object + TruthGraph, Cascade Engine core + 16-family definitions + DomainCascadeHandler + SqlCascadeStore + Service Bus listener, MQSGA audit engine, digital twins, ClosedLoopOrchestrator (cascade→seal→anchor via IChainAnchorSubmitter), HTTP/null anchor submitters, KoreNet.OmegaEngine.Host API surface + Dockerfile + omega-engine helm chart. 72/72 tests pass.
 
 Ranked by directive foundational value:
 
