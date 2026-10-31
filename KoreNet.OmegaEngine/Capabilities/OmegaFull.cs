@@ -18,7 +18,7 @@ public sealed class OmegaFullService : IOmegaCapabilityService
         ["capability-registry", "certification-store"], new Dictionary<string, string>
         {
             ["requirements.v1"] = "requirement-register",
-            ["verdicts.v1"] = "completeness-verdict",
+            ["completeness-verdict.v1"] = "completeness-verdict",
         });
 
     /// <summary>§45 classification set — deliberately the same vocabulary the audit reports.</summary>
