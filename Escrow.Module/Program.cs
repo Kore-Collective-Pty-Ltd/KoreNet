@@ -2,7 +2,7 @@ using Common.Fabric.Messaging;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
-using Escrow.Module.Data;
+using Fabric.Data;
 using Escrow.Module.Services;
 using Common.Fabric;
 using Common.Fabric.Audit;
@@ -55,23 +55,17 @@ builder.Services.AddSingleton<ILickSigner, LickSigner>();
 
 builder.Services.AddSingleton<IAuditTrail, Common.Fabric.Audit.AuditTrail>();
 
-// NpgsqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
+// SqlAuditPersistence throws without ConnectionStrings:FabricDb, so register it only
 // when configured; AuditTrail falls back to logging when no persistence is present.
 if (!string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("FabricDb")))
 {
     builder.Services.AddSingleton<Common.Fabric.Audit.IAuditPersistence,
-                                  Common.Fabric.Audit.NpgsqlAuditPersistence>();
+                                  Common.Fabric.Audit.SqlAuditPersistence>();
 }
 builder.Services.AddSingleton<IStructuredLogger, Common.Fabric.Logging.StructuredLogger>();
 
-// Escrow persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
-var escrowConnectionString = builder.Configuration.GetConnectionString("EscrowDb")
-    ?? Environment.GetEnvironmentVariable("ESCROW_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_escrow;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
-builder.Services.AddDbContext<EscrowDbContext>(options =>
-    options.UseNpgsql(escrowConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "escrow")));
+// Escrow persistence — all data access via the Fabric data layer (SQL Server).
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddScoped<IEscrowService, EscrowService>();
 
@@ -166,8 +160,8 @@ var app = builder.Build();
 // Ensure the escrow schema exists on startup (mirrors the GSSC module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<EscrowDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
 // Swagger enabled in all environments for API documentation
@@ -185,8 +179,8 @@ app.MapGrpcService<EscrowGrpcService>();
 // Liveness: process is up.
 app.MapGet("/health", () => Results.Ok(new { status = "healthy", module = "Escrow", version = "7.7.7" }));
 app.MapGet("/health/live", () => Results.Ok(new { status = "live", module = "Escrow", version = "7.7.7" }));
-// Readiness: truthful — only ready when the durable PostgreSQL store is reachable.
-app.MapGet("/health/ready", async (EscrowDbContext db) =>
+// Readiness: truthful — only ready when the durable SQL Server store is reachable.
+app.MapGet("/health/ready", async (Fabric.Data.Data.FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk

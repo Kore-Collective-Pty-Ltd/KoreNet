@@ -8,12 +8,13 @@ namespace Fabric.Data.Data
     {
         public FabricDbContext CreateDbContext(string[] args)
         {
-            // Always use Azure PostgreSQL
-            var cs = Environment.GetEnvironmentVariable("KORENET_POSTGRESQL_CONNECTION")
-                     ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-                     ?? throw new InvalidOperationException("PRODUCTION ENFORCEMENT: Set KORENET_POSTGRESQL_CONNECTION or POSTGRES_CONNECTION_STRING for EF migrations.");
+            // Always use Azure SQL / SQL Server
+            var cs = Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION")
+                     ?? Environment.GetEnvironmentVariable("SQL_CONNECTION_STRING")
+                     ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
+                     ?? "Server=localhost;Database=fabric_design;User Id=sa;Password=design-time-only;Encrypt=False;TrustServerCertificate=True";
             var opts = new DbContextOptionsBuilder<FabricDbContext>()
-                .UseNpgsql(cs)
+                .UseSqlServer(cs)
                 .Options;
             return new FabricDbContext(opts);
         }

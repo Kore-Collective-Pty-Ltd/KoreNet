@@ -1,4 +1,4 @@
-using GSSC.Module.Data;
+using Fabric.Data;
 using GSSC.Module.Hubs;
 using GSSC.Module.Services;
 using GSSC.Module.Workers;
@@ -33,16 +33,8 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.AddSignalR()
     .AddMessagePackProtocol();
 
-var connectionString = builder.Configuration.GetConnectionString("GSSCDb")
-    ?? Environment.GetEnvironmentVariable("GSSC_DB_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_gssc;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
-
-builder.Services.AddDbContext<GSSCDbContext>(options =>
-    options.UseNpgsql(connectionString, npgsqlOptions =>
-    {
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "gssc");
-        npgsqlOptions.EnableRetryOnFailure(3);
-    }));
+// GSSC persistence — all data access via the Fabric data layer (SQL Server).
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddScoped<ISimulationContext, ProductionSimulationContext>();
 builder.Services.AddScoped<ISignalIngestionService, SignalIngestionService>();
@@ -82,8 +74,8 @@ var app = builder.Build();
 try
 {
     using var scope = app.Services.CreateScope();
-    var db = scope.ServiceProvider.GetRequiredService<GSSCDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 catch (Exception ex)
 {

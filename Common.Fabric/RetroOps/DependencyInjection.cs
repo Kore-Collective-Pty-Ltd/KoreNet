@@ -157,7 +157,7 @@ namespace Common.Fabric.RetroOps
             var twoPersonRuleEnabled = retroOpsConfig.GetValue<bool>("TwoPersonRule:Enabled", false);
             services.AddSingleton<IOpsRunRepository>(sp =>
             {
-                var repository = new PostgresOpsRunRepository(sqlConnectionString!);
+                var repository = new SqlOpsRunRepository(sqlConnectionString!);
                 repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
                 return repository;
             });
@@ -215,7 +215,7 @@ namespace Common.Fabric.RetroOps
 
             services.AddSingleton<ITransactionRepository>(sp =>
             {
-                var repository = new PostgresTransactionRepository(sqlConnectionString!);
+                var repository = new SqlTransactionRepository(sqlConnectionString!);
                 repository.EnsureTablesExistAsync().GetAwaiter().GetResult();
                 return repository;
             });

@@ -69,7 +69,7 @@ public sealed class FabricLedgerEntryEntity
     [Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("metadata_json", TypeName = "jsonb")]
+    [Column("metadata_json", TypeName = "nvarchar(max)")]
     public string MetadataJson { get; set; } = "{}";
 
     [Column("created_at")]
@@ -137,7 +137,7 @@ public sealed class FabricLedgerTransactionEntity
     [Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("metadata_json", TypeName = "jsonb")]
+    [Column("metadata_json", TypeName = "nvarchar(max)")]
     public string MetadataJson { get; set; } = "{}";
 
     [Column("created_at")]
@@ -192,7 +192,7 @@ public sealed class FabricLedgerAuditEntryEntity
     [Required, MaxLength(20), Column("execution_mode")]
     public string ExecutionMode { get; set; } = "SHADOW";
 
-    [Column("context_json", TypeName = "jsonb")]
+    [Column("context_json", TypeName = "nvarchar(max)")]
     public string ContextJson { get; set; } = "{}";
 
     [Column("created_at")]
@@ -229,7 +229,7 @@ public sealed class FabricLedgerReconciliationEntity
     [Column("unmatched_entries")]
     public int UnmatchedEntries { get; set; }
 
-    [Column("discrepancies_json", TypeName = "jsonb")]
+    [Column("discrepancies_json", TypeName = "nvarchar(max)")]
     public string DiscrepanciesJson { get; set; } = "[]";
 
     [Required, MaxLength(50), Column("status")]

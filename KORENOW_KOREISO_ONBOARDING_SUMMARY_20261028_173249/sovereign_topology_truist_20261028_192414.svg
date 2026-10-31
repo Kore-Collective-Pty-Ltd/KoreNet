@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 556" width="1400">
+<defs><linearGradient id="n" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d2a5c"/><stop offset="100%" stop-color="#123a7a"/></linearGradient>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#eccb6c"/><stop offset="100%" stop-color="#c9a227"/></linearGradient></defs>
+<rect width="1400" height="556" fill="#fbfaf6"/>
+<rect x="22" y="22" width="1356" height="512" fill="none" stroke="#c9a227" stroke-width="3"/>
+<rect x="38" y="38" width="1324" height="480" fill="none" stroke="#0d2a5c" stroke-width="1"/>
+<rect x="60" y="60" width="1280" height="110" fill="url(#n)"/>
+<text x="700" y="105" text-anchor="middle" fill="#eccb6c" font-family="Georgia" font-size="38" font-weight="bold">TRUIST</text>
+<text x="700" y="140" text-anchor="middle" fill="#dbe6f7" font-family="Georgia" font-size="19" font-style="italic">Truist Bank · SNTRUS3A · KoreNow · KoreISO</text>
+<rect x="60" y="188" width="1280" height="52" fill="url(#g)"/>
+<text x="700" y="222" text-anchor="middle" fill="#0d2a5c" font-family="Georgia" font-size="20" font-weight="bold">SOVEREIGN TOPOLOGY — POST-GENESIS · PRODUCTION ENABLED</text>
+<text x="80" y="290" fill="#8B6F1E" font-size="17" font-family="Georgia" font-weight="bold">VALID INSTRUMENTS · ACCOUNT NUMBERS · BALANCES</text>
+<text x="80" y="330" fill="#22334f" font-size="19" font-family="Georgia">Corridor treasury</text><text x="880" y="330" fill="#1a3a6b" font-size="18" font-family="Courier New" font-weight="bold">SNTR53352709</text><text x="1160" y="330" fill="#666" font-size="17" font-family="Courier New">USD</text><text x="1240" y="330" fill="#0d2a5c" font-size="18" font-family="Georgia" text-anchor="end">0</text><line x1="70" y1="342" x2="1320" y2="342" stroke="#e4dcbc" stroke-width="1"/>
+<text x="80" y="406" fill="#8B6F1E" font-size="17" font-family="Georgia" font-weight="bold">RAIL NODES</text>
+<text x="80" y="438" fill="#22334f" font-size="17" font-family="Courier New">korenet.bank-rail.truist</text>
+<text x="80" y="470" fill="#22334f" font-size="17" font-family="Georgia">Rails: SWIFT · FEDWIRE · ACH   ·   Total audited: <tspan font-weight="bold" fill="#0d2a5c">USD 0 (newly provisioned)</tspan></text>
+<rect x="60" y="496" width="1280" height="40" fill="url(#n)"/>
+<text x="700" y="522" text-anchor="middle" fill="#eccb6c" font-family="Georgia" font-size="16" font-weight="bold">K O R E N A T I O N · S O V E R E I G N   A U T H O R I T Y · 2026-10-28</text>
+</svg>
