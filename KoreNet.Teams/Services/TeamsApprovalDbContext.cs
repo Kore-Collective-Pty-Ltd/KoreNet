@@ -10,6 +10,10 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
     public DbSet<TeamsAuditLogEntity> Audit => Set<TeamsAuditLogEntity>();
     public DbSet<TeamsCaseEntity> Cases => Set<TeamsCaseEntity>();
     public DbSet<TeamsApprovalOutboxEntry> Outbox => Set<TeamsApprovalOutboxEntry>();
+    public DbSet<TeamsM365ApprovalRequestEntity> M365Requests => Set<TeamsM365ApprovalRequestEntity>();
+    public DbSet<TeamsM365ApprovalStageEntity> M365Stages => Set<TeamsM365ApprovalStageEntity>();
+    public DbSet<TeamsM365ApprovalDecisionEntity> M365Decisions => Set<TeamsM365ApprovalDecisionEntity>();
+    public DbSet<TeamsM365ApprovalAuditEntity> M365Audit => Set<TeamsM365ApprovalAuditEntity>();
 
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
@@ -56,6 +60,24 @@ public sealed class TeamsApprovalDbContext(DbContextOptions<TeamsApprovalDbConte
         outbox.Property(entry => entry.TeamsDelivered).HasColumnName("teams_delivered");
         outbox.Property(entry => entry.Attempts).HasColumnName("attempts");
         outbox.Property(entry => entry.LastError).HasColumnName("last_error").HasMaxLength(256);
+
+        var m365Requests = modelBuilder.Entity<TeamsM365ApprovalRequestEntity>();
+        m365Requests.HasIndex(request => request.Reference).IsUnique();
+        m365Requests.HasIndex(request => request.DedupKey).IsUnique();
+        m365Requests.Ignore(request => request.RowVersion);
+        m365Requests.Property(request => request.SpecJson).HasColumnType("jsonb");
+        var m365Stages = modelBuilder.Entity<TeamsM365ApprovalStageEntity>();
+        m365Stages.Property(stage => stage.ApproversJson).HasColumnType("jsonb");
+        m365Stages.Property(stage => stage.ConditionJson).HasColumnType("jsonb");
+        m365Stages.HasOne(stage => stage.Request).WithMany()
+            .HasForeignKey(stage => stage.RequestId);
+        var m365Decisions = modelBuilder.Entity<TeamsM365ApprovalDecisionEntity>();
+        m365Decisions.HasOne(decision => decision.Stage).WithMany()
+            .HasForeignKey(decision => decision.StageId);
+        var m365Audit = modelBuilder.Entity<TeamsM365ApprovalAuditEntity>();
+        m365Audit.Property(entry => entry.PayloadJson).HasColumnType("jsonb");
+        m365Audit.HasOne(entry => entry.Request).WithMany()
+            .HasForeignKey(entry => entry.RequestId);
     }
 }
 
