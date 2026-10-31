@@ -20,10 +20,15 @@ public class ClosedLoopTests
         }
     }
 
+    private sealed class StubServiceProvider : IServiceProvider
+    {
+        public object? GetService(Type serviceType) => null;
+    }
+
     private static ClosedLoopOrchestrator Loop(ICascadeStore store, FakeAnchor anchor) =>
         new(new CascadeEngine(store, new DomainCascadeHandler(new HarmonicSealService())),
             new CascadeDefinitionRegistry(CascadeDefinitions.All()),
-            new HarmonicSealService(), anchor);
+            new HarmonicSealService(), anchor, new StubServiceProvider());
 
     private static CascadeEvent SettlementEvent(string id) => new(
         id, null, "c1", CascadeFamily.Settlement, "payload://p",
