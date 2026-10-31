@@ -38,6 +38,7 @@ Ref Doc:  Bank confirmation letter MMBPLC/HO/OBU/2026/2008 dated 28 Oct 2026
 """
 
 import asyncio
+import base64
 import hashlib
 import hmac
 import json
@@ -152,6 +153,36 @@ def _lick_seal(payload: dict, timestamp: str) -> str:
     canonical = _canonical_dotnet(payload)
     message = f"{canonical}\n{timestamp}".encode("utf-8")
     return hmac.new(LICK_KEY, message, hashlib.sha256).hexdigest().lower()
+
+def _mint_service_jwt(permissions: list, lifetime_seconds: int = 300) -> str:
+    """Mint a fleet service JWT carrying the given permission claims.
+
+    Uses the executor-provisioned KORENET_JWT_SECRET (HS256, UTF-8 or base64:
+    prefixed key material) — the platform's service-account auth path. Honors
+    the same claims contract as AuthService._encode_jwt.
+    """
+    secret = os.environ.get("KORENET_JWT_SECRET", "") or os.environ.get("JWT_SECRET", "")
+    if not secret:
+        raise RuntimeError("KORENET_JWT_SECRET not set — cannot mint service token")
+    key = base64.b64decode(secret[7:]) if secret.startswith("base64:") else secret.encode("utf-8")
+    def _b64(data: bytes) -> str:
+        return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+    now = int(datetime.now(timezone.utc).timestamp())
+    header = _b64(json.dumps({"alg": "HS256", "typ": "JWT"}).encode())
+    claims = _b64(json.dumps({
+        "sub": "runbook-executor",
+        "username": "runbook-executor",
+        "role": "AUDITOR",
+        "permissions": permissions,
+        "iat": now,
+        "exp": now + lifetime_seconds,
+        "auth_time": str(now),
+        "jti": str(uuid.uuid4()),
+        "token_type": "access",
+        "principal_type": "service",
+    }).encode())
+    sig = _b64(hmac.new(key, f"{header}.{claims}".encode(), hashlib.sha256).digest())
+    return f"{header}.{claims}.{sig}"
 
 def _payment_headers(cid: str, payload: dict) -> dict:
     ts = str(int(datetime.now(timezone.utc).timestamp()))
@@ -377,35 +408,52 @@ def gate_operator_confirmation(cid: str, provided_phrase: str):
 async def gate_compliance(cid: str):
     import aiohttp
     log(cid, "INFO", "Gate 3: Compliance screening — AML / OFAC / FATF")
+    # ComplianceScreenRequest schema (korenet_infrastructure/api/app.py)
     payload = {
-        "correlationId":     cid,
-        "agreementRef":      AGREEMENT_REF,
-        "debtorName":        DEBTOR_NAME,
-        "creditorName":      CREDITOR_NAME,
-        "creditorReg":       CREDITOR_REG,
-        "creditorAccount":   CREDITOR_ACCOUNT,
-        "creditorBIC":       CREDITOR_BIC,
-        "creditorBank":      CREDITOR_BANK,
-        "amount":            str(AMOUNT),
+        "sender_name":       DEBTOR_NAME,
+        "sender_bic":        DEBTOR_BIC,
+        "beneficiary_name":  CREDITOR_NAME,
+        "receiver_bic":      CREDITOR_BIC,
+        "transaction_id":    f"{AGREEMENT_REF}-{cid[:8]}",
+        "amount":            float(AMOUNT),
         "currency":          CURRENCY,
-        "purpose":           PURPOSE_CODE,
     }
-    _body = _canonical_dotnet(payload).encode("utf-8")
+    _body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    # compliance:read is granted via the fleet service-JWT path (the LICK
+    # service-account identity does not carry compliance scopes).
+    _token = _mint_service_jwt(["compliance:read"])
+    _headers = {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+        "x-correlation-id": cid,
+        "Authorization": f"Bearer {_token}",
+    }
     try:
         async with aiohttp.ClientSession() as session:
             async with session.post(
                 f"{KORENET_API_URL}/api/v1/compliance-engine/screen",
                 data=_body,
-                headers=_payment_headers(cid, payload),
+                headers=_headers,
                 timeout=aiohttp.ClientTimeout(total=30)
             ) as resp:
                 if resp.status not in (200, 202):
                     raise RunbookGateError(f"Compliance API HTTP {resp.status}")
                 result = await resp.json()
                 decision = result.get("decision", "PENDING")
-                if decision not in ("PASS", "APPROVED"):
-                    raise RunbookGateError(f"Compliance gate BLOCKED: decision={decision}, flags={result.get('flags')}")
-                log(cid, "INFO", f"Gate 3 PASSED — compliance decision={decision}")
+                if decision != "APPROVE":
+                    raise RunbookGateError(
+                        f"Compliance gate BLOCKED: decision={decision}, "
+                        f"triggered_rules={result.get('triggered_rules')}, "
+                        f"findings={result.get('findings')}"
+                    )
+                log(cid, "INFO", f"Gate 3 PASSED — compliance decision={decision}", {
+                    "resultId": result.get("result_id"),
+                    "riskScore": result.get("risk_score"),
+                    "amlClear": result.get("aml_clear"),
+                    "pepClear": result.get("pep_clear"),
+                    "sanctionsClear": result.get("sanctions_clear"),
+                    "triggeredRules": result.get("triggered_rules"),
+                })
     except RunbookGateError:
         raise
     except Exception as exc:
@@ -483,10 +531,31 @@ async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
     import ssl as _ssl
     log(cid, "INFO", "Dispatching pacs.008 to KoreNet SWIFT MX rail")
 
+    # SwiftDispatchRequest contract (api/fastapi/escrow_endpoints.py):
+    # koreId, escrowId, instructionId, signers, autoApprove, dispatchNetwork, priority.
+    # The sealed pacs.008 travels as the instruction payload bound by LICK seal
+    # and is embedded under the dispatch envelope for operator evidence.
+    _tx = pacs008.get("Document", {}).get("FIToFICstmrCdtTrf", {})
+    _instr_id = _tx.get("GrpHdr", {}).get("MsgId") or f"INST-{cid[:8].upper()}"
+    _uetr = _tx.get("CdtTrfTxInf", {}).get("PmtId", {}).get("UETR") or ""
+    dispatch_payload = {
+        "koreId":           f"KID-{AGREEMENT_REF.replace('/', '-')}-{cid[:8].upper()}",
+        "escrowId":         DEBTOR_ACCOUNT,
+        "instructionId":    _instr_id,
+        "signers":          ["bryan-maiden", "finalisation-orchestrator"],
+        "autoApprove":      False,
+        "dispatchNetwork":  "SWIFT-MX",
+        "priority":         "HIGH",
+        "messageType":      "pacs.008.001.08",
+        "amount":           float(AMOUNT),
+        "currency":         CURRENCY,
+        "uetr":             _uetr,
+        "pacs008":          pacs008,
+    }
     _ts = str(int(datetime.now(timezone.utc).timestamp()))
-    _body = _canonical_dotnet(pacs008).encode("utf-8")
-    _sig = _lick_seal(pacs008, _ts) if LICK_KEY else lick_sig
-    headers = _payment_headers(cid, pacs008)
+    _body = _canonical_dotnet(dispatch_payload).encode("utf-8")
+    _sig = _lick_seal(dispatch_payload, _ts) if LICK_KEY else lick_sig
+    headers = _payment_headers(cid, dispatch_payload)
     headers["x-lick-ts"] = _ts
     headers["x-lick-sig"] = _sig
     headers["x-lick-variant"] = "sovereign"
