@@ -450,6 +450,41 @@ describe('dispatchGenesisMasterSequenceRunbook', () => {
     expect(result.stderrTail).toContain('token supply exceeds reserve capacity');
   });
 
+  test('preserves reviewed outside-controller holdings and circulating baseline declarations', async () => {
+    const circulation = BigInt(FIVE_Q) - 1n;
+    const document = {
+      ...monetaryDoc,
+      layers: monetaryDoc.layers.map(layer => layer.layer === 'M0'
+        ? { ...layer, supply: { ...layer.supply, expectedBaseUnits: (BigInt(FIVE_Q) * 2n).toString() } }
+        : layer.layer === 'M1' ? { ...layer, supply: {
+          ...layer.supply, expectedCirculatingBaseUnits: circulation.toString(),
+          counterBypassedHoldings: [{ amountBaseUnits: '10' }, { amountBaseUnits: '20' }],
+        } } : layer),
+    };
+    for (const extra of [0n, 1n]) {
+      const setup = setupMonetary(document, {
+        m0: BigInt(FIVE_Q) * 2n, m1: circulation, tokenSupply: circulation + 30n + extra,
+      });
+      const result = await dispatchGenesisMasterSequenceRunbook(
+        CORR, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID, setup.params, setup.ports);
+      expect(result.status).toBe('COMPLETED');
+      expect(JSON.parse(result.stdoutTail).sequenceStatus).toBe(extra === 0n ? 'SEQUENCE_COMPLETE' : 'BLOCKED');
+    }
+  });
+
+  test('rejects malformed outside-controller amount declarations', async () => {
+    const document = {
+      ...monetaryDoc,
+      layers: monetaryDoc.layers.map(layer => layer.layer === 'M1'
+        ? { ...layer, supply: { ...layer.supply, counterBypassedHoldings: [{ amountBaseUnits: '-1' }] } }
+        : layer),
+    };
+    const setup = setupMonetary(document);
+    const result = await dispatchGenesisMasterSequenceRunbook(
+      CORR, GENESIS_MASTER_SEQUENCE_RUNBOOK_ID, setup.params, setup.ports);
+    expect(result.status).toBe('FAILED');
+  });
+
   test('supports explicit v2 M0 fields and historical M2 baseline with current issuance', async () => {
     const document = {
       ...monetaryDoc,
