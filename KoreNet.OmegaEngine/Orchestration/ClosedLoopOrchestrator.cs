@@ -1,6 +1,7 @@
 using Common.Fabric.FinancialTruthEnforcement.Interfaces;
 using KoreNet.OmegaEngine.Cascades;
 using KoreNet.OmegaEngine.Harmonic;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace KoreNet.OmegaEngine.Orchestration;
 
@@ -17,16 +18,20 @@ public sealed class ClosedLoopOrchestrator
     private readonly HarmonicSealService _seals;
     private readonly IChainAnchorSubmitter _anchor;
 
+    private readonly IServiceProvider _services;
+
     public ClosedLoopOrchestrator(
         CascadeEngine cascades,
         CascadeDefinitionRegistry definitions,
         HarmonicSealService seals,
-        IChainAnchorSubmitter anchor)
+        IChainAnchorSubmitter anchor,
+        IServiceProvider services)
     {
         _cascades = cascades;
         _definitions = definitions;
         _seals = seals;
         _anchor = anchor;
+        _services = services;
     }
 
     public sealed record LoopReport(
@@ -61,6 +66,10 @@ public sealed class ClosedLoopOrchestrator
                 .Select(s => $"{s.StageId}:{s.State}").ToList(),
             previousSealId: null,
             timestamp: DateTimeOffset.UtcNow);
+
+        var sealStore = _services.GetService<KoreNet.OmegaEngine.Harmonic.SqlSealStore>();
+        if (sealStore is not null)
+            await sealStore.SaveAsync(seal);
 
         // 3. Anchor — a null receipt means the anchor did not land; report it.
         var anchor = await _anchor.SubmitAnchorAsync(seal.Commitment, evt.EventId, ct);
