@@ -34,12 +34,6 @@ benjii-allocation:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - &id001
     name: KORE_DB_PROVIDER
     value: sqlserver
@@ -91,12 +85,6 @@ benjii-commandcenter:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -138,12 +126,6 @@ binance:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -185,12 +167,6 @@ bridge-deployment:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -232,12 +208,6 @@ chain-deployment:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -796,12 +766,6 @@ credit-settlement:
       secretKeyRef:
         key: KORENET_SQL_CONNECTION_STRING
         name: korenet-sql-connection
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -1087,12 +1051,6 @@ flashloan-service:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -1135,12 +1093,6 @@ governance:
       secretKeyRef:
         key: UNIVERSAL_LICK_HMAC_KEY
         name: korenet-secrets
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -1722,12 +1674,6 @@ korechain-orchestration:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -1891,12 +1837,6 @@ korecrm:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - name: POSTGRES_CONNECTION_STRING
     valueFrom:
       secretKeyRef:
@@ -2275,12 +2215,6 @@ kraken:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -2322,12 +2256,6 @@ nft:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -2404,12 +2332,6 @@ okx:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -2926,12 +2848,6 @@ smart-contract-deployment:
       secretKeyRef:
         key: REDIS_CONNECTION_STRING
         name: koreconfigsa
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -2973,12 +2889,6 @@ sovereign-escrow:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -3020,12 +2930,6 @@ supersonic:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -3067,12 +2971,6 @@ token-launch:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003
@@ -3385,12 +3283,6 @@ usa:
     value: https://fabric.korenet.cloud/api/v1
   - name: KORECHAIN_API_ENDPOINT
     value: https://api.korenet.cloud/api/v1/korechain
-  - name: POSTGRES_PASSWORD
-    valueFrom:
-      secretKeyRef:
-        key: postgres-password
-        name: korenet-secrets
-        optional: true
   - *id001
   - *id002
   - *id003

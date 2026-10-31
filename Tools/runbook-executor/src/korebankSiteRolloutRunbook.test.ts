@@ -91,4 +91,24 @@ describe('KoreBank site rollout adapter', () => {
     expect(dockerfile).toContain('COPY config/pipeline-project-domain-map.yaml');
     expect(dockerfile).toContain('COPY config/fleet/service-inventory.option3.yaml');
   });
+
+  test.each([
+    { rolloutScope: 'fleet' },
+    { execute: 'true' },
+    { rolloutScope: 'both-sites-images' },
+    {
+      rolloutScope: 'both-sites-images',
+      executionIntentObject: { ...validParameters.executionIntentObject, rolloutScope: 'both-sites-images' },
+    },
+  ])('rejects invalid or unbound rollout selection without spawning', (overrides) => {
+    const result = dispatchKoreBankSiteRolloutRunbook(
+      'corr',
+      `CONFIRM RUNBOOK EXECUTION: ${KOREBANK_SITE_ROLLOUT_RUNBOOK_ID}`,
+      KOREBANK_SITE_ROLLOUT_RUNBOOK_ID,
+      { ...validParameters, ...overrides },
+    );
+    expect(result.status).toBe('FAILED');
+    expect(result.exitCode).toBe(2);
+    expect(result.stdoutTail).toBe('');
+  });
 });
