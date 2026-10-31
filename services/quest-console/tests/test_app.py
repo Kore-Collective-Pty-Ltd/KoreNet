@@ -112,3 +112,67 @@ def test_spec_unavailable_fails_closed(bus, tmp_path):
         bus.drain(TOPICS["infrastructure_errors"])[-1].event_type
         == "quest.spec.load_failed"
     )
+
+
+def test_evidence_endpoint_empty_register(client, bus):
+    r = client.get("/api/evidence", headers={"X-Correlation-Id": "cor-ev"})
+    body = r.get_json()
+    assert r.status_code == 200 and body["ok"] and body["records"] == []
+    assert body["requiredApprovals"] == 2
+    assert "INTERNAL_LEDGER_ENTRY" not in sum(body["acceptedDocTypes"].values(), [])
+    assert bus.drain(TOPICS["infrastructure_status"])[-1].correlation_id == "cor-ev"
+
+
+def _preview(client, **over):
+    payload = {
+        "claimKey": "insurance.policy",
+        "docType": "POLICY_SCHEDULE",
+        "issuer": "Placing Broker Ltd",
+        "documentSha256": "a" * 64,
+        "documentRef": "dataroom://p",
+        "issuedOn": "2026-01-01",
+        "submittedBy": "alice",
+    }
+    payload.update(over)
+    return client.post("/api/evidence/preview", json=payload)
+
+
+def test_evidence_preview_does_not_persist(client, bus):
+    r = _preview(client)
+    body = r.get_json()
+    assert r.status_code == 200 and body["status"] == "PREVIEW_NOT_SAVED"
+    assert body["record"]["id"].startswith("EV-") and body["existing"] is None
+    assert client.get("/api/evidence").get_json()["records"] == []
+    assert client.get("/api/validation").get_json()["unverifiedCount"] == 11
+
+
+@pytest.mark.parametrize(
+    "over, code",
+    [
+        ({"claimKey": "deployment.NOBODY"}, "UNKNOWN_CLAIM"),
+        ({"issuer": "KoreVault"}, "INVALID_EVIDENCE"),
+        ({"docType": "INTERNAL_LEDGER_ENTRY"}, "INVALID_EVIDENCE"),
+        ({"documentSha256": ""}, "INVALID_EVIDENCE"),
+    ],
+)
+def test_evidence_preview_rejects(client, bus, over, code):
+    r = _preview(client, **over)
+    assert r.status_code == 422 and r.get_json()["error"] == code
+    assert (
+        bus.drain(TOPICS["infrastructure_errors"])[-1].event_type
+        == "quest.request.rejected"
+    )
+
+
+def test_evidence_register_unavailable_fails_closed(bus, tmp_path):
+    c = quest_app.create_app(
+        evidence_path=tmp_path / "missing.yaml", event_bus=bus
+    ).test_client()
+    assert c.get("/api/validation").status_code == 503
+    r = c.get("/api/evidence")
+    assert r.status_code == 503
+    assert r.get_json()["error"] == "EVIDENCE_REGISTER_UNAVAILABLE"
+    assert (
+        bus.drain(TOPICS["infrastructure_errors"])[-1].event_type
+        == "quest.evidence.load_failed"
+    )
