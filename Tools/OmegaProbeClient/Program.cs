@@ -1,3 +1,4 @@
+using Grpc.Core;
 using Grpc.Net.Client;
 using KoreNet.AzureSql.Grpc;
 using KoreNet.OmegaEngine.Capabilities;
@@ -53,6 +54,12 @@ Console.WriteLine($"ran {probes.Count} probe(s); submitting to {endpoint}");
 using var channel = GrpcChannel.ForAddress(endpoint);
 var client = new OmegaCertificationService.OmegaCertificationServiceClient(channel);
 
+// Optional bearer for ingress-fronted endpoints (X-Omega-Cert-Token).
+var token = Environment.GetEnvironmentVariable("OMEGA_GRPC_TOKEN");
+var headers = string.IsNullOrWhiteSpace(token)
+    ? null
+    : new Metadata { { "x-omega-cert-token", token } };
+
 var failures = 0;
 foreach (var probe in probes)
 {
@@ -73,7 +80,7 @@ foreach (var probe in probes)
 
     try
     {
-        var response = await client.SubmitOmegaProbeAsync(request);
+        var response = await client.SubmitOmegaProbeAsync(request, headers);
         Console.WriteLine(
             $"{probe.CapabilityId}: operational={probe.Operational} " +
             $"status={response.DerivedStatus} dims={response.DimensionsPassing}/16 " +
