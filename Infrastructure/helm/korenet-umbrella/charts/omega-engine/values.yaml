@@ -184,6 +184,10 @@ workers:
     enabled: true
     intervalMinutes: 5
 env:
+  - name: Omega__SqlServer
+    value: korenet-sql-san-prod.database.windows.net
+  - name: Omega__SqlDatabase
+    value: KoreNetProd
   - name: LICK__HmacKey
     valueFrom:
       secretKeyRef:
