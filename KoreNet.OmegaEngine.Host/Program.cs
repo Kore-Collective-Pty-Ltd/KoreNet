@@ -17,7 +17,32 @@ builder.Services.AddOmegaSubsystems();
 // Cascade durability: the host owns the store choice. InMemory is the
 // development default — a SqlCascadeStore is wired here once the host has a
 // DbConnection (Key Vault / Workload Identity; never inline credentials).
-builder.Services.AddSingleton<ICascadeStore, InMemoryCascadeStore>();
+var omegaSqlServer = builder.Configuration["Omega:SqlServer"];
+var omegaSqlDb = builder.Configuration["Omega:SqlDatabase"];
+if (!string.IsNullOrWhiteSpace(omegaSqlServer) && !string.IsNullOrWhiteSpace(omegaSqlDb))
+{
+    // Workload Identity auth: the pod's service account federates to the
+    // managed identity; DefaultAzureCredential resolves the token in-cluster.
+    var credential = new Azure.Identity.DefaultAzureCredential();
+    var scope = new Azure.Core.TokenRequestContext(new[] { "https://database.windows.net/.default" });
+    builder.Services.AddSingleton<System.Data.Common.DbConnection>(_ =>
+    {
+        var conn = new Microsoft.Data.SqlClient.SqlConnection(
+            $"Server={omegaSqlServer};Database={omegaSqlDb};Encrypt=True;TrustServerCertificate=False;");
+        conn.AccessTokenCallback = async (p, ct) =>
+        {
+            var tok = await credential.GetTokenAsync(scope, ct);
+            return new Microsoft.Data.SqlClient.SqlAuthenticationToken(tok.Token, tok.ExpiresOn);
+        };
+        return conn;
+    });
+    builder.Services.AddSingleton<ICascadeStore>(sp => new SqlCascadeStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
+    builder.Services.AddSingleton<SqlSealStore>(sp => new SqlSealStore(sp.GetRequiredService<System.Data.Common.DbConnection>()));
+}
+else
+{
+    builder.Services.AddSingleton<ICascadeStore, InMemoryCascadeStore>();
+}
 // Domain handler is the default: unimplemented stages fail closed rather
 // than fabricate success. AuditOnlyStageHandler remains for plumbing tests.
 builder.Services.AddSingleton<ICascadeStageHandler, DomainCascadeHandler>();
