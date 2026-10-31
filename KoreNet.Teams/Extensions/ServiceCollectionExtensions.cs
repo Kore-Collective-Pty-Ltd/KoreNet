@@ -57,6 +57,7 @@ public static class ServiceCollectionExtensions
         // Register stateful services (scoped for request-based state)
         services.AddScoped<ICaseService, CaseService>();
         services.AddScoped<IApprovalService, ApprovalService>();
+        services.AddScoped<IM365ApprovalService, M365ApprovalService>();
         services.AddScoped<IAuditWriter, AuditWriter>();
         services.AddScoped<IEscalationPackService, EscalationPackService>();
 
@@ -104,9 +105,12 @@ public static class ServiceCollectionExtensions
     {
         var connection = ApprovalConnectionString(configuration);
         if (string.IsNullOrWhiteSpace(connection) || connection.StartsWith("${") || connection.StartsWith("#{"))
-            throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb PostgreSQL connection");
+            throw new InvalidOperationException("Teams approval persistence requires a configured FabricDb connection");
         TeamsApprovalDatabaseTarget.Validate(connection, configuration["Teams:ApprovalPersistence:ExpectedDatabase"]);
-        options.UseNpgsql(connection);
+        if (TeamsApprovalDatabaseTarget.IsSqlServerFormat(connection))
+            options.UseSqlServer(connection);
+        else
+            options.UseNpgsql(connection);
     }
 
     /// <summary>
@@ -155,6 +159,7 @@ public static class ServiceCollectionExtensions
         // Register stateful services (scoped for request-based state)
         services.AddScoped<ICaseService, CaseService>();
         services.AddScoped<IApprovalService, ApprovalService>();
+        services.AddScoped<IM365ApprovalService, M365ApprovalService>();
         services.AddScoped<IAuditWriter, AuditWriter>();
         services.AddScoped<IEscalationPackService, EscalationPackService>();
 

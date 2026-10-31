@@ -19,7 +19,7 @@ public sealed class TeamsApprovalInvokeHandler(IConfiguration configuration, IHt
         var data = action?["data"] as JObject;
         var verb = Text(action?["verb"]);
         if (Text(action?["type"]) != "Action.Execute"
-            || verb is not ("approve" or "reject") || Text(data?["action"]) != verb
+            || verb is not ("approve" or "reject" or "request-changes") || Text(data?["action"]) != verb
             || !Guid.TryParse(Text(data?["approvalId"]), out var approvalId)) return null;
         if (!Guid.TryParse(Text(data?["correlationId"]), out var correlationId) || correlationId == Guid.Empty)
             return Error(400, "Approval correlation is required");
