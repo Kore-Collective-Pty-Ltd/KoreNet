@@ -1,0 +1,127 @@
+using System.Text.Json;
+using Grpc.Net.Client;
+using KoreNet.AzureSql.Grpc;
+
+// Submits production evidence artefacts, dimension assessments, and
+// re-evaluations to the Omega certification registry, driven by a JSON spec:
+//
+//   {
+//     "evidence":    [ { "capabilityId","evidenceType","dimension","provenance",
+//                        "sha256","uri","scope","producer","retentionPolicy",
+//                        "issuedAt","detail" } ],
+//     "assessments": [ { "capabilityId","dimension","outcome",
+//                        "evidenceRootSha256","evaluatedBy","detail" } ],
+//     "evaluate":    [ "OMEGA-01", ... ]
+//   }
+//
+// Environment:
+//   OMEGA_CERTIFICATION_GRPC_ENDPOINT — required; fails closed without it.
+//   OMEGA_EVIDENCE_SPEC               — spec path (default: spec.json beside exe).
+//
+// Exit codes: 0 submitted; 2 configuration missing/invalid; 3 any RPC failed.
+
+var endpoint = Environment.GetEnvironmentVariable("OMEGA_CERTIFICATION_GRPC_ENDPOINT");
+if (string.IsNullOrWhiteSpace(endpoint))
+{
+    Console.Error.WriteLine("OMEGA_CERTIFICATION_GRPC_ENDPOINT is required");
+    return 2;
+}
+
+var specPath = Environment.GetEnvironmentVariable("OMEGA_EVIDENCE_SPEC")
+    ?? Path.Combine(AppContext.BaseDirectory, "spec.json");
+if (!File.Exists(specPath))
+{
+    Console.Error.WriteLine($"spec not found: {specPath}");
+    return 2;
+}
+
+using var doc = JsonDocument.Parse(await File.ReadAllTextAsync(specPath));
+var root = doc.RootElement;
+
+using var channel = GrpcChannel.ForAddress(endpoint);
+var client = new OmegaCertificationService.OmegaCertificationServiceClient(channel);
+var failures = 0;
+string Str(JsonElement e, string k) => e.TryGetProperty(k, out var v) ? v.GetString() ?? "" : "";
+
+if (root.TryGetProperty("evidence", out var evidence))
+{
+    foreach (var ev in evidence.EnumerateArray())
+    {
+        var req = new SubmitOmegaEvidenceRequest
+        {
+            CapabilityId = Str(ev, "capabilityId"),
+            EvidenceType = Str(ev, "evidenceType"),
+            Dimension = Str(ev, "dimension"),
+            Provenance = Str(ev, "provenance"),
+            Sha256 = Str(ev, "sha256"),
+            Uri = Str(ev, "uri"),
+            Scope = Str(ev, "scope"),
+            Producer = Str(ev, "producer"),
+            RetentionPolicy = Str(ev, "retentionPolicy"),
+            IssuedAt = Str(ev, "issuedAt"),
+            Detail = Str(ev, "detail"),
+            CorrelationId = $"ev-{Guid.NewGuid():N}",
+        };
+        try
+        {
+            await client.SubmitOmegaEvidenceAsync(req);
+            Console.WriteLine($"evidence {req.CapabilityId}/{req.Dimension}: ok");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"evidence {req.CapabilityId}/{req.Dimension}: {ex.Message}");
+        }
+    }
+}
+
+if (root.TryGetProperty("assessments", out var assessments))
+{
+    foreach (var a in assessments.EnumerateArray())
+    {
+        var req = new RecordOmegaAssessmentRequest
+        {
+            CapabilityId = Str(a, "capabilityId"),
+            Dimension = Str(a, "dimension"),
+            Outcome = Str(a, "outcome"),
+            EvidenceRootSha256 = Str(a, "evidenceRootSha256"),
+            EvaluatedBy = Str(a, "evaluatedBy"),
+            Detail = Str(a, "detail"),
+            CorrelationId = $"as-{Guid.NewGuid():N}",
+        };
+        try
+        {
+            await client.RecordOmegaAssessmentAsync(req);
+            Console.WriteLine($"assess {req.CapabilityId}/{req.Dimension} {req.Outcome}: ok");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"assess {req.CapabilityId}/{req.Dimension}: {ex.Message}");
+        }
+    }
+}
+
+if (root.TryGetProperty("evaluate", out var eval))
+{
+    foreach (var id in eval.EnumerateArray())
+    {
+        try
+        {
+            var r = await client.EvaluateOmegaCapabilityAsync(new EvaluateOmegaRequest
+            {
+                CapabilityId = id.GetString() ?? "",
+                EvaluatedBy = "omega-evidence-client",
+                CorrelationId = $"eval-{Guid.NewGuid():N}",
+            });
+            Console.WriteLine($"eval {id.GetString()}: {r.DerivedStatus} dims={r.DimensionsPassing}/16 gates={r.GatesPassing}/8");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"eval {id.GetString()}: {ex.Message}");
+        }
+    }
+}
+
+return failures > 0 ? 3 : 0;
