@@ -263,9 +263,7 @@ def test_workflow_has_independent_oidc_replay_refusal_and_no_self_grant_path():
         "admin: 'false'",
         "GITHUB_RUN_ATTEMPT",
         "len(matches) != 1",
-        "get('type') != 'Bot'",
-        "korenet-mcp-github[bot]",
-        "'3909795'",
+        "require_executor_publisher(event, os.environ['GITHUB_ACTOR_ID'])",
         "len(nonce_matches) != 1",
         "--workflow-apply",
         "PNR_PREFLIGHT_DISABLED: 'false'",
@@ -275,6 +273,8 @@ def test_workflow_has_independent_oidc_replay_refusal_and_no_self_grant_path():
         assert required in workflow
     assert "kubectl apply" not in workflow
     assert "keyvault secret" not in workflow.lower()
+    assert "/apps/korenet-mcp-github" not in workflow
+    assert "PRE_EXECUTION_VALIDATION" in workflow
 
 
 def test_apply_refuses_execution_outside_reviewed_workflow(monkeypatch):
