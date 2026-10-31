@@ -55,12 +55,13 @@ public sealed class OmegaTranscendentalService : IOmegaCapabilityService
     {
         var regressions = new List<string>();
         var seen = new HashSet<string>(StringComparer.Ordinal);
+        var lost = new HashSet<string>(StringComparer.Ordinal);
 
         foreach (var g in generations)
         {
             var current = g.Capabilities.ToHashSet(StringComparer.Ordinal);
-            foreach (var lost in seen.Where(c => !current.Contains(c)))
-                regressions.Add($"{g.Name}: dropped capability '{lost}'");
+            foreach (var dropped in seen.Where(c => !current.Contains(c) && lost.Add(c)))
+                regressions.Add($"{g.Name}: dropped capability '{dropped}'");
             seen.UnionWith(current);
         }
 
@@ -129,7 +130,10 @@ public sealed class OmegaTranscendentalService : IOmegaCapabilityService
         foreach (var (conclusion, evidence) in support)
         {
             if (evidence.Contains(conclusion, StringComparer.Ordinal))
+            {
                 violations.Add($"{conclusion} cites itself as evidence");
+                continue; // one root defect, one violation — don't double-report
+            }
 
             // detect two-hop+ cycles: conclusion's evidence must not transitively
             // depend back on the conclusion
