@@ -1,0 +1,92 @@
+# Fixed-target merge proposal, not a standalone Deployment or an approved release.
+# Apply only through a confirmed, approved rollout after identity/key access passes.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mcp-sovereign-signing
+  namespace: korenet-copilot
+spec:
+  revisionHistoryLimit: 5
+  minReadySeconds: 10
+  progressDeadlineSeconds: 600
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    spec:
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: mcp-sovereign-signing
+          image: korenetsacr.azurecr.io/mcp/sovereign-signing@sha256:a2e9cf84166798d8a4d10226aafc4201ab9f5cf7b9c723e356be25390abf0251
+          env:
+            - name: SIGNING_APPROVAL_ENABLED
+              value: "true"
+            - name: SIGNING_APPROVAL_TENANT_ID
+              value: c44685be-fd01-4433-a3b6-c46d3e11b82c
+            - name: SIGNING_APPROVAL_AUDIENCE
+              value: api://korenet-production
+            - name: SIGNING_APPROVAL_REQUIRED_SCOPE
+              value: user_impersonation
+            - name: SIGNING_APPROVAL_SOURCE_CHANNEL
+              value: sovereign-quorum-approvals
+            - name: SIGNING_APPROVAL_AUTHORITY_REGISTRY_FILE
+              value: /var/run/signing-authorities/registry.json
+            - name: KORENET_AUTHORITY_REGISTRY_SHA256
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-approval-convergence
+                  key: AUTHORITY_REGISTRY_SHA256
+                  optional: false
+            - name: KORENET_APPROVAL_BINDINGS_SHA256
+              valueFrom:
+                configMapKeyRef:
+                  name: mcp-approval-convergence
+                  key: APPROVAL_BINDINGS_SHA256
+                  optional: false
+            - name: SIGNING_APPROVAL_BINDINGS_FILE
+              value: /var/run/signing-approval-policy/bindings.json
+            - name: SIGN_EVENT_TOPIC
+              value: korenet-audit-events
+            - name: SIGNING_APPROVAL_TEAMS_WEBHOOK_URL
+              valueFrom:
+                secretKeyRef:
+                  name: runbook-executor-teams
+                  key: TEAMS_WEBHOOK_URL
+                  optional: false
+          volumeMounts:
+            - name: signing-authority-registry
+              mountPath: /var/run/signing-authorities
+              readOnly: true
+            - name: signing-approval-policy
+              mountPath: /var/run/signing-approval-policy
+              readOnly: true
+          startupProbe:
+            httpGet: { path: /healthz, port: health }
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 24
+          livenessProbe:
+            httpGet: { path: /healthz, port: health }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet: { path: /readyz, port: health }
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+      volumes:
+        - name: signing-authority-registry
+          secret:
+            secretName: korenet-trusted-authorities
+            optional: false
+            items:
+              - key: registry-json
+                path: registry.json
+        - name: signing-approval-policy
+          configMap:
+            name: mcp-sovereign-signing-approval-policy
+            optional: false
