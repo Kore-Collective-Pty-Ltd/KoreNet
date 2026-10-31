@@ -124,4 +124,96 @@ if (root.TryGetProperty("evaluate", out var eval))
     }
 }
 
+if (root.TryGetProperty("mqsga", out var mqsga))
+{
+    var audit = new MqsgaAuditService.MqsgaAuditServiceClient(channel);
+    var auditor = Str(mqsga, "auditor");
+    var scope = Str(mqsga, "scope");
+    var reviewerSha = Str(mqsga, "reviewerSha256");
+
+    foreach (var capEl in mqsga.GetProperty("capabilities").EnumerateArray())
+    {
+        var capId = Str(capEl, "capabilityId");
+        string engagementId;
+        try
+        {
+            var eng = await audit.OpenMqsgaEngagementAsync(new OpenMqsgaEngagementRequest
+            {
+                CapabilityId = capId,
+                Auditor = auditor,
+                Scope = scope,
+                CorrelationId = $"mq-{Guid.NewGuid():N}",
+            });
+            engagementId = eng.EngagementId;
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"mqsga {capId} open: {ex.Message}");
+            continue;
+        }
+
+        foreach (var pkEl in capEl.GetProperty("evidencePks").EnumerateArray())
+        {
+            try
+            {
+                await audit.SubmitMqsgaReviewAsync(new SubmitMqsgaReviewRequest
+                {
+                    EngagementId = engagementId,
+                    EvidencePk = pkEl.GetInt64(),
+                    Outcome = "VERIFIED",
+                    ReviewerSha256 = reviewerSha,
+                    CorrelationId = $"mr-{Guid.NewGuid():N}",
+                });
+            }
+            catch (Exception ex)
+            {
+                failures++;
+                Console.Error.WriteLine($"mqsga {capId} review {pkEl.GetInt64()}: {ex.Message}");
+            }
+        }
+
+        try
+        {
+            var att = await audit.ConcludeMqsgaEngagementAsync(new ConcludeMqsgaEngagementRequest
+            {
+                EngagementId = engagementId,
+                CorrelationId = $"mc-{Guid.NewGuid():N}",
+            });
+            Console.WriteLine($"mqsga {capId}: {att.Verdict} c16={att.C16Recorded} sig={att.Signature?[..16]}");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"mqsga {capId} conclude: {ex.Message}");
+        }
+    }
+}
+
+if (root.TryGetProperty("decisions", out var decisions))
+{
+    foreach (var d in decisions.EnumerateArray())
+    {
+        var req = new RecordOmegaDecisionRequest
+        {
+            CapabilityId = Str(d, "capabilityId"),
+            Decision = Str(d, "decision"),
+            DecidedBy = Str(d, "decidedBy"),
+            Detail = Str(d, "detail"),
+            ReassessmentDue = Str(d, "reassessmentDue"),
+            CorrelationId = $"dc-{Guid.NewGuid():N}",
+        };
+        try
+        {
+            var r = await client.RecordOmegaDecisionAsync(req);
+            Console.WriteLine($"decision {req.CapabilityId} {req.Decision}: ok={r.Success} seal={r.SealPk} {r.Message}");
+        }
+        catch (Exception ex)
+        {
+            failures++;
+            Console.Error.WriteLine($"decision {req.CapabilityId}: {ex.Message}");
+        }
+    }
+}
+
 return failures > 0 ? 3 : 0;
