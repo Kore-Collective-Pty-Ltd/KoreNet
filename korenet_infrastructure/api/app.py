@@ -2664,6 +2664,9 @@ def create_app(
         vault_pairing_router,
     )
     from korenet_infrastructure.api.kcm1_go_live_router import kcm1_go_live_router
+    from korenet_infrastructure.api.unified_production_router import (
+        unified_production_router,
+    )
     from korenet_infrastructure.api.orchestrator_router import orchestrator_router
     from korenet_infrastructure.api.sovereign_stack_router import sovereign_stack_router
     from korenet_infrastructure.api.vector_zulu_proxy_router import (
@@ -2675,6 +2678,13 @@ def create_app(
         dependencies=[Depends(auth_mw.require_auth)],
     )
     app.include_router(kcm1_go_live_router)
+    from korenet_infrastructure.api.m365_approvals_router import (
+        m365_approvals_router,
+    )
+
+    app.include_router(m365_approvals_router)
+    # Unified production configuration — observe-only evaluations, no gate.
+    app.include_router(unified_production_router)
     app.include_router(bank_connector_router)
     app.include_router(swift_compat_router)
     app.include_router(accounts_compat_router)
@@ -72598,15 +72608,58 @@ async def fleet_graph_message(payload: Dict[str, Any] = Body(default_factory=dic
 async def fleet_graph_adaptive_card(
     payload: Dict[str, Any] = Body(default_factory=dict),
 ):
-    """Declare Graph-backed Adaptive Card posting for rich two-way agent responses."""
+    """Post an Adaptive Card to Teams via the Teams integration service.
+
+    Delivers a real card through Microsoft Graph (Teams.Integration.Module)
+    instead of echoing a fabricated id — fail closed when delivery is not
+    configured.
+    """
     card = payload.get("card")
     if not isinstance(card, dict):
         raise HTTPException(status_code=400, detail="card object is required")
+    correlation_id = str(payload.get("correlationId") or uuid.uuid4())
+    from korenet_infrastructure.services.m365_approval_client import (
+        M365ApprovalClientError,
+        M365ApprovalNotConfiguredError,
+        deliver_card,
+    )
+
+    try:
+        result = deliver_card(
+            card,
+            payload.get("teamId"),
+            payload.get("channelId"),
+            str(payload.get("fallbackText") or "KoreNet notification"),
+            correlation_id,
+        )
+    except M365ApprovalNotConfiguredError as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    except M365ApprovalClientError as exc:
+        _service_bus_publish(
+            "korenet-infrastructure-errors",
+            {
+                "id": f"err-{uuid.uuid4().hex}",
+                "type": "agent.error",
+                "ts": datetime.now(timezone.utc).isoformat(),
+                "correlationId": correlation_id,
+                "agentId": payload.get("agentId", "agent-fleet"),
+                "schemaVersion": 1,
+                "topic": "korenet-infrastructure-errors",
+                "errorCode": "TEAMS_CARD_DELIVERY_FAILED",
+                "component": "graph-adaptive-cards",
+                "message": f"Teams card delivery failed ({type(exc).__name__})",
+                "severity": "error",
+            },
+        )
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail) from exc
     return {
-        "card": card,
-        "id": f"card-{uuid.uuid4().hex}",
+        "delivered": bool(result.get("delivered")),
+        "messageId": result.get("messageId"),
+        "webUrl": result.get("webUrl"),
+        "teamId": result.get("teamId"),
+        "channelId": result.get("channelId"),
+        "correlationId": correlation_id,
         "createdDateTime": datetime.now(timezone.utc).isoformat(),
-        "graphRuntime": _permission_runtime_status()["graph"],
     }
 
 

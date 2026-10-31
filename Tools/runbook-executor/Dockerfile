@@ -323,13 +323,20 @@ ARG TERRAFORM_SHA256=093b6ae9a2228af5029c41606bc96eb583553528aad1bfe7e0b4d62fc91
 
 RUN apt-get -o Acquire::Retries=5 update \
   && apt-get -o Acquire::Retries=5 upgrade -y \
-  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl git python3 python3-pip python3-requests tar unzip wget \
+  && apt-get -o Acquire::Retries=5 install -y --no-install-recommends ca-certificates curl git gnupg python3 python3-pip python3-requests tar unixodbc unzip wget \
   && ln -s /usr/bin/python3 /usr/local/bin/python \
+  && rm -rf /var/lib/apt/lists/*
+# Microsoft ODBC Driver 18 for SQL Server — required by SQL-bound runbooks
+# (e.g. RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001 phase_record / phase_credit).
+RUN curl -fsSL https://packages.microsoft.com/keys/microsoft.asc | gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg \
+  && echo "deb [signed-by=/usr/share/keyrings/microsoft-prod.gpg] https://packages.microsoft.com/debian/12/prod bookworm main" > /etc/apt/sources.list.d/microsoft-prod.list \
+  && apt-get -o Acquire::Retries=5 update \
+  && ACCEPT_EULA=Y apt-get -o Acquire::Retries=5 install -y --no-install-recommends msodbcsql18 \
   && rm -rf /var/lib/apt/lists/*
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 aiohttp
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml psycopg2-binary eth-account==0.13.7 aiohttp pyodbc
 
 RUN addgroup --system mcpgroup && adduser --system --ingroup mcpgroup mcpuser
 

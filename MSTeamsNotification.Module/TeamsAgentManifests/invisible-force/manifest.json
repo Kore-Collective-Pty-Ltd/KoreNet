@@ -77,7 +77,6 @@
     "korenet.cloud",
     "*.korenet.cloud",
     "login.microsoftonline.com",
-    "token.botframework.com",
     "graph.microsoft.com",
     "management.azure.com",
     "portal.azure.com",
@@ -87,7 +86,8 @@
     "api.githubcopilot.com",
     "copilotstudio.microsoft.com",
     "*.windows.net",
-    "eventhubs.azure.net"
+    "eventhubs.azure.net",
+    "token.botframework.com"
   ],
   "copilotAgents": {
     "declarativeAgents": [
