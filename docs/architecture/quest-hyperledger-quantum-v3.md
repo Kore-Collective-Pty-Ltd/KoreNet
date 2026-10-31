@@ -46,6 +46,33 @@ These are external facts. KoreNet cannot assert any of them by itself. Each one 
 
 The validator enforces this. `system.status` in {`PILOT`, `GLOBAL_PRODUCTION_ACTIVE`}, or `deployment.phase: GLOBAL_SCALE`, fails validation while any claim is unverified. `VERIFIED` without an `evidence_ref` also fails.
 
+### Evidence intake
+
+`evidence_ref` must be the ID of an **APPROVED** record in `config/quest/evidence-register.yaml`, recorded for the same claim. A free-text reference is not enough. If the register can't be loaded, the console returns 503, and with no register no claim can be VERIFIED.
+
+| Rule | Enforced by |
+|---|---|
+| The document type must be accepted for the claim kind. Liquidity: auditor attestation, custodian or bank statement, on-chain proof of reserves. Insurance: policy schedule, broker slip, certificate. Deployments: signed agreement, onboarding confirmation, issued-credentials letter. Internal ledger entries are never accepted. | `quest_evidence.record_problems` |
+| The issuer must be an independent third party. Kore, Livinci and Benjii entities are rejected. | `SELF_ISSUER_PATTERN` |
+| Only the document's SHA-256 is stored, never the document. The record ID is derived from claim + hash, so it can't be re-pointed. | `record_id` |
+| Two `APPROVED` reviews are required, from distinct reviewers, neither of them the submitter. Each review needs a note. Any `REJECTED` review rejects the record. A record past `expires_on` is `EXPIRED`. | `record_state`, `review` |
+
+The workflow:
+
+```bash
+# 1. Submitter hashes the original and adds a PENDING_REVIEW record (idempotent)
+python services/quest-console/quest_evidence.py submit --claim insurance.policy \
+  --doc-type POLICY_SCHEDULE --issuer "Placing Broker Ltd" --file policy.pdf \
+  --document-ref "dataroom://quest/policy.pdf" --issued-on 2026-01-01 --submitted-by alice
+# 2. Two other reviewers check the original (--file re-hashes it and refuses a mismatch)
+python services/quest-console/quest_evidence.py review --id EV-... --reviewer bob \
+  --decision APPROVED --note "limits match slip" --file policy.pdf
+# 3. Set the claim's verification to {status: VERIFIED, evidence_ref: EV-...} and open a PR
+python services/quest-console/quest_evidence.py status
+```
+
+Reviewer names are plain strings in a git file, so the PR review on the register change is the real identity control. Every CLI action emits `quest.evidence.*` events, and failures go to the errors topic.
+
 ## 4. Architecture review
 
 **Feasibility and sequencing**
@@ -84,6 +111,8 @@ A read-only Flask service over the spec. Every request carries an `X-Correlation
 | `GET /api/liquidity-map` | Pools, claimed depth with its verification state, and rail connection states |
 | `GET /api/insurance` | Coverage lines with the policy's verification state |
 | `POST /api/convert` | An indicative conversion, labelled `INDICATIVE - NOT AN EXECUTABLE QUOTE`. It uses `fx_reference_rates` (empty by default) or a caller-supplied `manualRate`. |
+| `GET /api/evidence` | Register records with their state (`PENDING_REVIEW`, `APPROVED`, `REJECTED`, `EXPIRED`, `INVALID`) and the accepted document types |
+| `POST /api/evidence/preview` | Validates a proposed record and returns it plus the CLI command, as `PREVIEW_NOT_SAVED`. The UI hashes the file in the browser; nothing is uploaded or written. |
 | `POST /api/settlement-slip` | A `DRAFT_NOT_SUBMITTED` instruction with a disclaimer. No bank branding and no UETR. The operator releases it in their own bank channel. |
 
 Run it locally:
@@ -98,7 +127,7 @@ No k8s manifest ships with this change. Deploying it is a separate, gated decisi
 
 ## 6. What moves this past PROPOSED
 
-1. Evidence references for every claim in section 3.
+1. An APPROVED evidence-register record for every claim in section 3.
 2. Licensing opinions for the first launch jurisdiction.
 3. A named rate source for the converter.
 4. Smart-contract design and an external audit before any value is pooled.

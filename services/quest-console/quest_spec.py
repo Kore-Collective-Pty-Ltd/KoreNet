@@ -11,7 +11,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional
+from typing import Any, Dict, Iterable, List, Mapping, Optional
 
 import yaml
 
@@ -50,10 +50,11 @@ class Claim:
     description: str
     status: str
     evidence_ref: Optional[str]
+    evidence_state: str = "NONE"
 
     @property
     def verified(self) -> bool:
-        return self.status == "VERIFIED" and bool(self.evidence_ref)
+        return self.status == "VERIFIED" and self.evidence_state == "APPROVED"
 
 
 @dataclass
@@ -79,6 +80,7 @@ class ValidationReport:
                     "description": c.description,
                     "status": c.status,
                     "evidenceRef": c.evidence_ref,
+                    "evidenceState": c.evidence_state,
                     "verified": c.verified,
                 }
                 for c in self.claims
@@ -98,7 +100,13 @@ def load_spec(path: Optional[os.PathLike] = None) -> Dict[str, Any]:
     return data
 
 
-def _verification(key: str, description: str, block: Any, errors: List[str]) -> Claim:
+def _verification(
+    key: str,
+    description: str,
+    block: Any,
+    errors: List[str],
+    evidence: Mapping[str, Mapping[str, Any]],
+) -> Claim:
     if not isinstance(block, Mapping):
         errors.append(f"{key}: missing verification block")
         return Claim(key, description, "UNVERIFIED", None)
@@ -109,9 +117,25 @@ def _verification(key: str, description: str, block: Any, errors: List[str]) -> 
             f"{key}: verification.status must be one of {sorted(VERIFICATION_STATUSES)}"
         )
         status = "UNVERIFIED"
-    if status == "VERIFIED" and not (isinstance(ref, str) and ref.strip()):
-        errors.append(f"{key}: VERIFIED requires a non-empty evidence_ref")
-    return Claim(key, description, status, ref if isinstance(ref, str) else None)
+    ref = ref.strip() if isinstance(ref, str) and ref.strip() else None
+    rec = evidence.get(ref) if ref else None
+    if ref is None:
+        state = "NONE"
+    elif rec is None:
+        state = "NOT_IN_REGISTER"
+    elif rec.get("claimKey") != key:
+        state = "WRONG_CLAIM"
+    else:
+        state = str(rec.get("state"))
+    if status == "VERIFIED":
+        if ref is None:
+            errors.append(f"{key}: VERIFIED requires a non-empty evidence_ref")
+        elif state != "APPROVED":
+            errors.append(
+                f"{key}: VERIFIED requires evidence_ref {ref} to be an APPROVED "
+                f"evidence-register record for this claim (got {state})"
+            )
+    return Claim(key, description, status, ref, state)
 
 
 def _coverage_limit(name: str, item: Any, errors: List[str]) -> int:
@@ -125,9 +149,14 @@ def _coverage_limit(name: str, item: Any, errors: List[str]) -> int:
     return limit
 
 
-def validate_spec(spec: Mapping[str, Any]) -> ValidationReport:
+def validate_spec(
+    spec: Mapping[str, Any], evidence: Optional[Iterable[Mapping[str, Any]]] = None
+) -> ValidationReport:
+    """Validate the spec. ``evidence`` is ``RegisterReport.records`` from
+    quest_evidence; when omitted no claim can be VERIFIED (fail-closed)."""
     report = ValidationReport()
     errors = report.errors
+    by_id = {str(r.get("id")): r for r in evidence or [] if isinstance(r, Mapping)}
 
     for section in REQUIRED_SECTIONS:
         if not isinstance(spec.get(section), Mapping):
@@ -149,6 +178,7 @@ def validate_spec(spec: Mapping[str, Any]) -> ValidationReport:
                 f"Pool depth {depth.get('claimed')}",
                 depth.get("verification"),
                 errors,
+                by_id,
             )
         )
     else:
@@ -173,6 +203,7 @@ def validate_spec(spec: Mapping[str, Any]) -> ValidationReport:
             f"{ins.get('provider')} policy {ins.get('policy')}",
             ins.get("verification"),
             errors,
+            by_id,
         )
     )
     for name, item in (ins.get("coverage") or {}).items():
@@ -195,6 +226,7 @@ def validate_spec(spec: Mapping[str, Any]) -> ValidationReport:
                 f"{cp.get('kind')} deployment with {cp['name']}",
                 cp.get("verification"),
                 errors,
+                by_id,
             )
         )
 
