@@ -101,6 +101,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       OMEGA_CERTIFICATION_GRPC_ENDPOINT: ${{ vars.OMEGA_CERTIFICATION_GRPC_ENDPOINT }}
+      OMEGA_GRPC_TOKEN: ${{ secrets.OMEGA_GRPC_TOKEN }}
       OMEGA_PROBE_PRODUCER: github-actions:${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4

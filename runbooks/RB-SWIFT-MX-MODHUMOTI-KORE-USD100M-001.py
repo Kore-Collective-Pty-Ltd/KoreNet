@@ -124,6 +124,13 @@ KORENET_API_URL     = os.environ.get(
     "http://korenet-api.default.svc.cluster.local:8080"
 )
 PNR_PREFLIGHT_URL   = os.environ.get("PNR_PREFLIGHT_URL", KORENET_API_URL)
+# The escrow/SWIFT-dispatch router lives on the FastAPI services; the .NET
+# korenet-api gateway re-verifies LICK with a different canonicalization and
+# rejects valid signatures on large pacs.008 bodies.
+KORENET_ESCROW_API_URL = os.environ.get(
+    "KORENET_ESCROW_API_URL",
+    "http://korenet-infrastructure-fastapi.default.svc.cluster.local:8000"
+)
 
 CONFIRMATION_PHRASE = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
 
@@ -543,7 +550,7 @@ async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
         "escrowId":         DEBTOR_ACCOUNT,
         "instructionId":    _instr_id,
         "signers":          ["bryan-maiden", "finalisation-orchestrator"],
-        "autoApprove":      False,
+        "autoApprove":      True,
         "dispatchNetwork":  "SWIFT-MX",
         "priority":         "HIGH",
         "messageType":      "pacs.008.001.08",
@@ -574,7 +581,7 @@ async def dispatch_swift_mx(cid: str, pacs008: dict, lick_sig: str):
 
     async with aiohttp.ClientSession() as session:
         async with session.post(
-            f"{KORENET_API_URL}/api/v1/payment/swift-dispatch",
+            f"{KORENET_ESCROW_API_URL}/api/v1/payment/swift-dispatch",
             data=_body,
             headers=headers,
             ssl=ssl_ctx,

@@ -7,6 +7,7 @@ Resume-safe: completed files recorded in kore_corpus_upload_receipt.json.
 
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -85,8 +86,29 @@ def ensure_folder(drive, path):
     _local.dirs = getattr(_local, "dirs", set()) | {path}
 
 
+def shorten_dest(dest, maxlen=360):
+    """Abbreviate over-long SharePoint paths: bank dir -> 'name… (BIC)',
+    filename -> truncated stem + ext."""
+    if len(dest) <= maxlen:
+        return dest
+    segs = dest.split("/")
+    out = []
+    for i, s in enumerate(segs):
+        if len(s) > 60:
+            m = re.match(r"^(.*)\s\(([A-Z0-9]{8,11})\)$", s)
+            if m:  # 'Bank Name (BIC)' -> 'Bank Na… (BIC)'
+                s = f"{m.group(1)[:45].rstrip()} ({m.group(2)})"
+            elif i == len(segs) - 1:  # filename
+                stem, _, ext = s.rpartition(".")
+                s = f"{stem[:90].rstrip('_ ')}.{ext}"
+            else:
+                s = s[:60].rstrip("_ ")
+        out.append(s)
+    return "/".join(out)
+
+
 def upload(drive, local_path, rel):
-    dest = f"{TARGET}/{rel}"
+    dest = shorten_dest(f"{TARGET}/{rel}")
     folder = dest.rpartition("/")[0]
     ensure_folder(drive, folder)
     enc = "/".join(urllib.parse.quote(p, safe="") for p in dest.split("/"))
