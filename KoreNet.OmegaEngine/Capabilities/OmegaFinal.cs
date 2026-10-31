@@ -20,7 +20,7 @@ public sealed class OmegaFinalService : IOmegaCapabilityService
         ["capability-registry", "payment-finality", "ledger-finality"], new Dictionary<string, string>
         {
             ["claims.v1"] = "finality-claim",
-            ["verdicts.v1"] = "finality-verdict",
+            ["finality-verdict.v1"] = "finality-verdict",
         });
 
     public enum DimensionState { Satisfied, Unsatisfied, NotApplicable }
