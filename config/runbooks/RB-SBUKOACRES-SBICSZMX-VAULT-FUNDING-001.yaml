@@ -51,13 +51,26 @@ scope:
   # RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001). A vault balance is internal
   # attribution, not funds — statement evidence of the debtor account is still
   # required before dispatch (FUNDS_EVIDENCED_BY_STATEMENT).
-  sourceVaultId: OMEGA777-NOSTRO-IVESZAJJ-ZAR
-  sourcePairingId: PAIR-OMG777-INVNOSTRO-58486
-  sourceTreasuryAccountId: SOV-IVESZAJJ-50023258486
-  sourceNostroAccount: "50023258486"
-  sourceBankBic: FIRNZAJJ
+  # 2026-10-28 owner directive: source is the Standard Bank ZAR treasury
+  # account (SBZAZAJJ). Funding structure: Genesis USD allocation -> FX
+  # conversion to ZAR at the SBSA treasury desk -> intra-group book transfer
+  # SBZA->SBIC; SZL credited at par under CMA.
+  sourceVaultId: STD-TREASURY-ZAR
+  sourcePairingId: PAIR-STD-TREASURY-ZAR
+  sourceTreasuryAccountId: STD-TREASURY-ZAR
+  sourceNostroAccount: STD-TREASURY-ZAR
+  sourceBankBic: SBZAZAJJ
+  sourceKoreId: KORE-STD-TREASURY-ZAR-001
+  fxConversion:
+    required: true
+    stage1: "USD->ZAR at SBSA treasury desk (against Genesis allocation)"
+    stage2: "ZAR->SZL at par via LOCAL_BOOK_TRANSFER (CMA parity)"
   sourceStatementEvidence: null       # REQUIRED — settlement.inward_statements row or bank statement ref
-  targetVaultId: SBUKOACRES_SBICSZMX_VAULT
+  # Owner directive 2026-10-28: use the EXISTING Eswatini treasury vault
+  # (KORE-VLT-4242141C-8008, Standard Bank Eswatini Treasury, SZL) as the
+  # paired vault — no new canonical vault row required; RB-BANK-VAULT-CREATE-001
+  # no longer needed for this account.
+  targetVaultId: KORE-VLT-4242141C-8008
   beneficiaryId: BEN-SBICSZMX-9110006589602
   beneficiaryName: "SBUKOACRES PTY LTD"
   beneficiaryBic: SBICSZMX
@@ -78,8 +91,13 @@ parties:
     bic: SBICSZMX
     branchCode: "663164"
     country: SZ
-    vaultId: SBUKOACRES_SBICSZMX_VAULT
+    vaultId: KORE-VLT-4242141C-8008
     configRef: config/accounts/_bank_accounts_standard-bank-eswatini.yaml
+    # SATISFIED 2026-10-27 — bank-issued account confirmation letter received:
+    # Standard Bank Eswatini (Enterprise Banking, Manzini; Sibongile Ndlovu)
+    # confirms active account 9110006589602 @ SBICSZMX/663164.
+    beneficiaryVerificationRef: deliverables/sbukoacres-evidence/SBUKOACRES_SBICSZMX_account_confirmation_20261027.pdf
+    beneficiaryVerificationSha256: c219fe04acd1c0ab09acdc305efb2cb8d1c05b8d5a60d400b9a166c62ee0142c
 
 # The owner asked for 500m and separately for a 5 x 10m ledger decomposition.
 # Both are expressed the same way here: N legs, each a real payment, each with

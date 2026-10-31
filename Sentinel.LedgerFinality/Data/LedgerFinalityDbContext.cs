@@ -359,7 +359,15 @@ public class LedgerFinalityDbContext : DbContext
             entity.Property(e => e.LickSignature).HasMaxLength(500);
             entity.Property(e => e.RecordHash).HasMaxLength(128).IsRequired();
             entity.Property(e => e.ResolutionDescription).HasMaxLength(2000);
-            
+            // SlaOverage is nvarchar in the DB but TimeSpan? in the model — EF would
+            // otherwise send a `time` parameter which overflows beyond 24h (real
+            // SLA breaches run to days). Persist as a round-trippable string.
+            entity.Property(e => e.SlaOverage)
+                .HasConversion(
+                    v => v.HasValue ? v.Value.ToString() : null,
+                    v => v != null ? TimeSpan.Parse(v) : (TimeSpan?)null)
+                .HasColumnType("nvarchar(max)");
+
             entity.HasOne(e => e.Transaction)
                 .WithMany(t => t.ViolationEvents)
                 .HasForeignKey(e => e.TransactionId)
