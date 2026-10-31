@@ -32,7 +32,7 @@ namespace Common.Fabric.GBCC
         private readonly ILogger<GBCCHandoverService> _logger;
         private readonly IAuditTrail _auditTrail;
         private readonly IConfiguration _configuration;
-        private readonly PostgresJsonStateStore? _stateStore;
+        private readonly SqlJsonStateStore? _stateStore;
 
         private GBCCSystemControlConfig _systemControlConfig = new();
         private readonly List<SentinelRuleBinding> _activeSentinelRules = new();
@@ -59,7 +59,7 @@ namespace Common.Fabric.GBCC
             _logger = logger;
             _auditTrail = auditTrail;
             _configuration = configuration;
-            _stateStore = PostgresJsonStateStore.TryCreate(configuration);
+            _stateStore = SqlJsonStateStore.TryCreate(configuration);
             InitializeDefaultWhitelistedDomains();
         }
 

@@ -77,7 +77,7 @@ def tenant():
     [
         ("execute", "true"),
         ("amount", "10000000000"),
-        ("bankSlug", "tygenpay"),
+        ("bankSlug", "tyganpay"),
         ("password", "not-real"),
         ("operatorEmail", "someone@example.invalid"),
         ("environment", "sandbox"),

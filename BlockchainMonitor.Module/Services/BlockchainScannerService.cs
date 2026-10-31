@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 
 namespace BlockchainMonitor.Module.Services
 {
@@ -33,7 +33,9 @@ namespace BlockchainMonitor.Module.Services
             _auditTrail = auditTrail;
             _httpClient = httpClient;
             
-            _dbConnectionString = _configuration.GetConnectionString("FabricDb") 
+            _dbConnectionString = _configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
             
             _blockchainProviders = new Dictionary<string, string>
@@ -324,13 +326,13 @@ namespace BlockchainMonitor.Module.Services
                     return addresses;
                 }
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = new NpgsqlCommand(@"
+
+                await using var command = new SqlCommand(@"
                     SELECT address, user_id, currency, last_scanned_block
                     FROM monitored_blockchain_addresses
-                    WHERE currency = @currency AND active = true
+                    WHERE currency = @currency AND active = 1
                 ", connection);
                 
                 command.Parameters.AddWithValue("currency", currency);

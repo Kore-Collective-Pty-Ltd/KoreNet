@@ -29,6 +29,7 @@ namespace KoreNet.API.Controllers
         private readonly ILogger<OnboardingController> _logger;
         private readonly IEmailNotificationService _emailService;
         private readonly IRoleAssignmentService _roleAssignmentService;
+        private readonly global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService _unifiedAccountService;
 
         public OnboardingController(
             IIdentityHandler identityHandler,
@@ -40,7 +41,8 @@ namespace KoreNet.API.Controllers
             IEmailNotificationService emailService,
             IRoleAssignmentService roleAssignmentService,
             global::Common.Fabric.Services.IUniversalLickService lickService,
-            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService)
+            global::Common.Fabric.Services.IUniversalVisibilityService visibilityService,
+            global::Common.Fabric.Services.UnifiedAccount.IUnifiedAccountBalanceService unifiedAccountService)
         {
             _lickService = lickService;
             _visibilityService = visibilityService;
@@ -52,6 +54,7 @@ namespace KoreNet.API.Controllers
             _logger = logger;
             _emailService = emailService;
             _roleAssignmentService = roleAssignmentService;
+            _unifiedAccountService = unifiedAccountService;
         }
         /// <summary>
         /// Register User.
@@ -579,12 +582,15 @@ namespace KoreNet.API.Controllers
                 var dobEncrypted = await _encryption.EncryptAsync(request.DateOfBirth.ToString("yyyy-MM-dd"));
 
                 var accountLinks = new List<AccountLinkSummary>();
-                var bankAccountDetails = new Dictionary<string, (string Bank, string AccountNumber, string Currency)>
+                var bankAccountDetails = new Dictionary<string, (string Bank, string AccountNumber, string Currency, string Swift, string Jurisdiction)>
                 {
-                    ["HSBC"] = ("HSBC UK Bank plc", "64704371", "USD"),
-                    ["BARCLAYS"] = ("Barclays Plc London", "42622661", "GBP"),
-                    ["JPMORGAN"] = ("JP Morgan Private Bank", "820251115", "USD"),
-                    ["INVESTEC"] = ("Investec Bank Limited", "50023258486", "ZAR")
+                    ["HSBC"] = ("HSBC UK Bank plc", "64704371", "USD", "HBUKGB4B", "GB"),
+                    ["BARCLAYS"] = ("Barclays Plc London", "42622661", "GBP", "BARCGB22", "GB"),
+                    ["JPMORGAN"] = ("JP Morgan Private Bank", "820251115", "USD", "CHASUS33", "US"),
+                    ["INVESTEC"] = ("Investec Bank Limited", "50023258486", "ZAR", "IVESZAJJ", "ZA"),
+                    ["CAPITEC-BIZ-TREASURY-001"] = ("Capitec Business Bank", "1053597150", "ZAR", "CABLZAJJ", "ZA"),
+                    ["CAPITEC-BIZ-OPS-001"] = ("Capitec Business Bank", "1051983370", "ZAR", "CABLZAJJ", "ZA"),
+                    ["CAPITEC-BIZ-OPS-002"] = ("Capitec Business Bank", "1052846291", "ZAR", "CABLZAJJ", "ZA")
                 };
 
                 foreach (var bankKey in request.BankAccountIds)
@@ -610,6 +616,24 @@ namespace KoreNet.API.Controllers
                             role = "AccountOwner",
                             timestamp = DateTime.UtcNow
                         });
+
+                        var linkResult = await _unifiedAccountService.LinkBankAccountAsync(new global::Common.Fabric.Services.UnifiedAccount.LinkBankAccountRequest
+                        {
+                            VaultId       = "KORE-VAULT-" + bankKey.ToUpper(),
+                            KoreId        = request.Email,
+                            Role          = global::Common.Fabric.Services.UnifiedAccount.AccountRole.Nostro,
+                            AccountName   = $"{request.FullName} {details.Bank} {details.Currency}",
+                            BankName      = details.Bank,
+                            SwiftCode     = details.Swift,
+                            AccountNumber = details.AccountNumber,
+                            Currency      = details.Currency,
+                            Jurisdiction  = details.Jurisdiction,
+                            RequestedBy   = request.Email
+                        });
+                        if (!linkResult.Success)
+                        {
+                            _logger.LogWarning("Linked account not persisted for {BankKey}: {Error}", bankKey, linkResult.Error);
+                        }
                     }
                 }
 

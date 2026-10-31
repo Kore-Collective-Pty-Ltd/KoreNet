@@ -1,5 +1,6 @@
 using Block07.Module.Models;
 using Block07.Module.Services;
+using Fabric.Data.Data.Models;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Block07.Module.Controllers;

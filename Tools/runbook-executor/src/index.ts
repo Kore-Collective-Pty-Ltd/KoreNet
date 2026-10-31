@@ -130,7 +130,7 @@ import { executeGenesisBurn, GENESIS_BURN_RUNBOOK_ID, type GenesisBurnResult } f
 import { provisionBenjiiSigningCertificate, BENJII_SIGNING_CERTIFICATE_RUNBOOK_ID, type BenjiiCertificateResult } from './benjiiSigningCertificateRunbook';
 import { dispatchCertificateEnablement, BENJII_CERTIFICATE_ENABLE_RUNBOOK_ID } from './benjiiCertificateEnablementRunbook';
 import { dispatchFleetConvergenceEnablement, FLEET_CONVERGENCE_ENABLE_RUNBOOK_ID } from './fleetConvergenceEnablementRunbook';
-import { createExecutorPersistence, type ExecutorPersistence } from './executorPersistence';
+import { createExecutorPersistence, executorStoreProvider, type ExecutorPersistence, type ExecutorStore } from './executorPersistence';
 import {
   executeFnbKoreCollectiveR25m,
   FNB_KORE_COLLECTIVE_R25M_RUNBOOK_ID,
@@ -552,7 +552,13 @@ const KOREID_REGISTRY_MIGRATE_RUNBOOK_ID = 'RB-KOREID-REGISTRY-MIGRATE-001';
 const KOREID_WORKFORCE_ISSUE_RUNBOOK_ID = 'RB-KOREID-WORKFORCE-ISSUE-001';
 const INOTRAH_TRUSTED_BENEFICIARY_ONBOARD_RUNBOOK_ID =
   'RB-INOTRAH-TRUSTED-BENEFICIARY-ONBOARD-001';
+const MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID =
+  'RB-MODHUMOTI-OBU-KORE-FC-ONBOARD-001';
+const SWIFT_MX_MODHUMOTI_KORE_USD100M_RUNBOOK_ID =
+  'RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001';
 const FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID = 'RB-FORCE-SETTLEMENT-M365-DEPLOY-001';
+const SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID =
+  'RB-SBUKOACRES-SBICSZMX-VAULT-FUNDING-001';
 const PORTAL_AAD_CALLBACKS_RUNBOOK_ID = 'RB-PORTAL-AAD-CALLBACKS-001';
 const CRYPTO_BROWSER_ROLLOUT_RUNBOOK_ID = 'RB-CRYPTO-BROWSER-ROLLOUT-001';
 const KORETRADEX_OPERATIONAL_ROLLOUT_RUNBOOK_ID = 'RB-KORETRADEX-OPERATIONAL-ROLLOUT-001';
@@ -567,7 +573,7 @@ const ABNAMRO_ACCOUNT_INFORMATION_ROLLOUT_RUNBOOK_ID =
 const STANDARDBANK_CREDENTIAL_IDENTITY_PROVISION_RUNBOOK_ID =
   'RB-STANDARDBANK-CREDENTIAL-IDENTITY-PROVISION-001';
 const PROLOGIS_TENANT_PROVISION_RUNBOOK_ID = 'RB-PROLOGIS-TENANT-PROVISION-001';
-const TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID = 'RB-TYGENPAY-TENANT-ONBOARD-001';
+const TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID = 'RB-TYGANPAY-TENANT-ONBOARD-001';
 const MATILDA_TENANT_PROVISION_RUNBOOK_ID = 'RB-MATILDA-TENANT-PROVISION-001';
 const MATILDA_WELCOME_PUBLISH_RUNBOOK_ID = 'RB-MATILDA-WELCOME-PUBLISH-001';
 // Onboarding backfill/seed row purge (bank + entity applications). DATA
@@ -2228,9 +2234,9 @@ type RunbookRegistration = {
   implementationStatus?: 'READY' | 'PENDING';
 };
 
-let sharedExecutorPersistence: ExecutorPersistence | undefined;
+let sharedExecutorPersistence: ExecutorStore | undefined;
 
-function executorPersistence(): ExecutorPersistence {
+function executorPersistence(): ExecutorStore {
   sharedExecutorPersistence ??= createExecutorPersistence(process.env, () => {
     const correlationId = uuidv4();
     log(correlationId, 'CRITICAL', 'Executor PostgreSQL pool connection failed');
@@ -2248,8 +2254,11 @@ let executorSchemaApplied: Promise<unknown> | undefined;
 
 function ensureExecutorSchema(): Promise<unknown> {
   executorSchemaApplied ??= (async () => {
+    const schemaFile = executorStoreProvider(process.env) === 'sqlserver'
+      ? 'executor-persistence.sqlserver.sql'
+      : 'executor-persistence.sql';
     const schema = await fs.promises.readFile(
-      path.join(REPO_ROOT, 'runtime', 'executor-persistence.sql'), 'utf8');
+      path.join(REPO_ROOT, 'runtime', schemaFile), 'utf8');
     const outcome = await executorPersistence().migrate(schema);
     log(uuidv4(), 'HIGH', 'Executor persistence schema verified', outcome as Record<string, unknown>);
     return outcome;
@@ -3701,10 +3710,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'DRY-RUN by default. Verifies the persisted Matilda tenant and publishes only the digest-pinned ZIP to an existing private matilda-onboarding container in MATILDA_WELCOME_STORAGE_ACCOUNT using Workload Identity. Conditional upload, exact read-back, no overwrite, grants or public URLs.',
   },
   {
-    runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
-    title: 'TygenPay Tenant and Rails Onboarding',
+    runbookId: TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID,
+    title: 'TyganPay Tenant and Rails Onboarding',
     registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TYGENPAY_TENANT_ONBOARD', false),
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_TYGANPAY_TENANT_ONBOARD', false),
     eligibleOnlyAfterArming: true,
     executionIntentRequired: true,
     executable: true,
@@ -3718,10 +3727,10 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     setsCustomerVisible: true,
     directExecutionSupported: true,
     risk: 'HIGH',
-    specPath: 'config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml',
+    specPath: 'config/runbooks/RB-TYGANPAY-TENANT-ONBOARD-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'DRY-RUN by default. Provisions only TENANT-TYGENPAY, binds a dedicated Workload Identity, enforces mTLS plus Entra RS256 JWT, applies the fixed digest-bound gateway manifest, and verifies 2/2 readiness. It cannot create accounts, assign limits, move money, settle, or mutate a ledger.',
+    note: 'DRY-RUN by default. Provisions only TENANT-TYGANPAY, binds a dedicated Workload Identity, enforces mTLS plus Entra RS256 JWT, applies the fixed digest-bound gateway manifest, and verifies 2/2 readiness. It cannot create accounts, assign limits, move money, settle, or mutate a ledger.',
   },
   {
     runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
@@ -7419,6 +7428,37 @@ function createMcpServer(): McpServer {
               note: 'Idempotent trusted-beneficiary reference-data upsert through the Fabric gateway. Exact CIS+BCL hashes and account identity are hard-gated. No balance mutation or payment execution.',
             },
             {
+              runbookId: MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID,
+              title: 'Modhumoti Bank PLC OBU Kore Collective FC Account Onboarding — vault + pairing + link + trusted beneficiary',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'Scripts/rb_modhumoti_obu_kore_fc_onboard_001.py',
+              requiredParams: [
+                'beneficiaryId', 'accountNumber', 'legalName', 'registrationNumber',
+                'bankName', 'swiftCode', 'currency', 'jurisdiction', 'role',
+                'vaultId', 'vaultName', 'ownerId', 'koreId', 'pairingId', 'linkId',
+                'bankConfirmationSha256',
+              ],
+              optionalParams: ['execute', 'cisSha256', 'branchCode'],
+              movesMoney: false,
+              setsCustomerVisible: false,
+              risk: 'HIGH',
+              note: 'Create-only onboarding of Modhumoti OBU FC account 101-11200000003 for Kore Collective (Pty) Ltd, bound to bank letter MMBPLC/HO/OBU/2026/2008 sha256. Zero-balance vault, multiSig 3 with no signers, all movement features off. PK conflicts refuse the write; no balance or payment mutation.',
+            },
+            {
+              runbookId: SWIFT_MX_MODHUMOTI_KORE_USD100M_RUNBOOK_ID,
+              title: 'SWIFT MX103 USD 100M — Modhumoti Bank acquisition consideration to Kore Collective FC account',
+              executable: true,
+              executionPath: 'python-script',
+              scriptPath: 'runbooks/RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py',
+              requiredParams: ['executionIntentObject'],
+              optionalParams: ['execute'],
+              movesMoney: true,
+              setsCustomerVisible: true,
+              risk: 'CRITICAL',
+              note: 'Submits one pacs.008.001.08 MX103 of USD 100,000,000.00 from Barclays escrow (BUKBGB22) to Kore Collective FC account 101-11200000003 at Modhumoti Bank PLC OBU (MODHBDDH) as bank acquisition consideration. DRY-RUN/artifact unless execute=true. Dual approval, exact confirmation, PNR and kill-switch gates apply; no automatic retry on unknown bank outcome.',
+            },
+            {
               runbookId: FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID,
               title: 'Force Settlement M365 Authentication Deployment',
               executable: true,
@@ -7704,12 +7744,12 @@ function createMcpServer(): McpServer {
               note: 'Reviewed digest-pinned pack only; pre-existing private container, operator-bound storage account, conditional upload and complete read-back. No SAS or recipient grants.',
             },
             {
-              runbookId: TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID,
-              title: 'TygenPay Tenant and Rails Onboarding',
+              runbookId: TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID,
+              title: 'TyganPay Tenant and Rails Onboarding',
               executable: true,
               executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_tygenpay_tenant_onboard_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-TYGENPAY-TENANT-ONBOARD-001',
+              scriptPath: 'Scripts/rb_tyganpay_tenant_onboard_001.py',
+              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-TYGANPAY-TENANT-ONBOARD-001',
               requiredParams: [
                 'applicationId', 'institutionName', 'bankSlug', 'operatorEmail',
                 'workloadIdentityClientId', 'manifestSha256', 'executionIntentObject',
@@ -7722,7 +7762,7 @@ function createMcpServer(): McpServer {
               approvalEnvelopeRequired: true,
               autoRollbackOnFailure: true,
               risk: 'HIGH',
-              note: 'DRY-RUN by default. Uses Workload Identity for an Entra RS256 access token, applies only the digest-bound TygenPay mTLS gateway manifest, and verifies exact immutable image, service account, and 2/2 readiness.',
+              note: 'DRY-RUN by default. Uses Workload Identity for an Entra RS256 access token, applies only the digest-bound TyganPay mTLS gateway manifest, and verifies exact immutable image, service account, and 2/2 readiness.',
             },
             {
               runbookId: KCM_HOST_SWAP_RUNBOOK_ID,
@@ -8927,7 +8967,7 @@ function createMcpServer(): McpServer {
   },
   async ({ runbookId, parameters, confirmationPhrase, correlationId, severity, approvalEnvelope }: { runbookId: string; parameters: Record<string, unknown>; confirmationPhrase: string; correlationId?: string; severity: 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL'; approvalEnvelope: ApprovalEnvelope }) => {
     const corrId = correlationId ?? approvalEnvelope.correlationId;
-    let executionStore: ExecutorPersistence | undefined;
+    let executionStore: ExecutorStore | undefined;
     let executionTenant = '';
     let executionClaimed = false;
     let executionRecorded = false;
@@ -9704,6 +9744,84 @@ function createMcpServer(): McpServer {
             `(exit ${dispatched.exitCode}). Review Fabric gateway response.`
         );
       }
+    } else if (runbookId === MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_modhumoti_obu_kore_fc_onboard_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${MODHUMOTI_OBU_KORE_FC_ONBOARD_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review Fabric gateway response.`
+        );
+      }
+    } else if (runbookId === SWIFT_MX_MODHUMOTI_KORE_USD100M_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('runbooks', 'RB-SWIFT-MX-MODHUMOTI-KORE-USD100M-001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(SWIFT_MX_MODHUMOTI_KORE_USD100M_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${SWIFT_MX_MODHUMOTI_KORE_USD100M_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review SWIFT MX rail submission evidence.`
+        );
+      }
+    } else if (runbookId === SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID) {
+      const dispatched = dispatchSimplePythonRunbook(
+        path.join('Scripts', 'rb_sbukoacres_sbicszmx_vault_funding_001.py'),
+        corrId,
+        confirmationPhrase,
+        runbookId,
+        parameters
+      );
+      result = {
+        status: dispatched.status,
+        message: buildRunbookExecutionMessage(SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID, dispatched),
+        runbookId,
+        correlationId: corrId,
+        executedAt: new Date().toISOString(),
+        script: dispatched,
+      };
+      if (dispatched.status !== 'COMPLETED') {
+        await publishAuditEvent(corrId, severity, 'korenet-settlement-errors', {
+          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity,
+          status: dispatched.status, script: dispatched,
+        });
+        throw new Error(
+          `[RUNBOOK] ${SBUKOACRES_SBICSZMX_VAULT_FUNDING_RUNBOOK_ID} failed ` +
+            `(exit ${dispatched.exitCode}). Review evidence/precondition gates.`
+        );
+      }
     } else if (runbookId === FORCE_SETTLEMENT_M365_DEPLOY_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
         path.join('Scripts', 'rb_force_settlement_m365_deploy_001.py'),
@@ -10177,9 +10295,9 @@ function createMcpServer(): McpServer {
         });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}); inspect persisted tenant/blob state before retrying. No automatic deletion or financial rollback.`);
       }
-    } else if (runbookId === TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID) {
+    } else if (runbookId === TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID) {
       const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_tygenpay_tenant_onboard_001.py'),
+        path.join('Scripts', 'rb_tyganpay_tenant_onboard_001.py'),
         corrId,
         confirmationPhrase,
         runbookId,
@@ -10187,7 +10305,7 @@ function createMcpServer(): McpServer {
       );
       result = {
         status: dispatched.status,
-        message: buildRunbookExecutionMessage(TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID, dispatched),
+        message: buildRunbookExecutionMessage(TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID, dispatched),
         runbookId,
         correlationId: corrId,
         executedAt: new Date().toISOString(),
@@ -10199,7 +10317,7 @@ function createMcpServer(): McpServer {
           status: dispatched.status, script: dispatched,
         });
         throw new Error(
-          `[RUNBOOK] ${TYGENPAY_TENANT_ONBOARD_RUNBOOK_ID} failed ` +
+          `[RUNBOOK] ${TYGANPAY_TENANT_ONBOARD_RUNBOOK_ID} failed ` +
             `(exit ${dispatched.exitCode}). Review Workload Identity, Key Vault mTLS objects, tenant API, Kubernetes rollout, and rollback evidence.`
         );
       }
@@ -13104,9 +13222,11 @@ app.get('/readyz', async (_req, res) => {
     z.string().uuid().parse(process.env['EXECUTOR_TENANT_ID']);
     await ensureExecutorSchema();
     await executorPersistence().assertReady();
-  } catch {
+  } catch (error: unknown) {
     const correlationId = uuidv4();
-    log(correlationId, 'HIGH', 'Executor PostgreSQL readiness check failed');
+    log(correlationId, 'HIGH', 'Executor PostgreSQL readiness check failed', {
+      error: errorMessage(error),
+    });
     await publishAuditEvent(correlationId, 'HIGH', 'korenet-infrastructure-errors', {
       event: 'EXECUTOR_PERSISTENCE_NOT_READY',
       message: 'Executor database configuration, connection or schema is unavailable.',

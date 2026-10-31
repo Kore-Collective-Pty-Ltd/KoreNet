@@ -7,6 +7,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Logging;
+using Fabric.Data;
 using Fabric.Data.Data;
 using CardTokenVault.Module.Services;
 
@@ -29,13 +30,10 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
-// Database Context - FabricDbContext for card tokenization persistence - Always use Azure PostgreSQL
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+// Database Context - FabricDbContext for card tokenization persistence — all data access via the
+// Fabric data layer (SQL Server; conn resolves via ConnectionStrings:FabricDb /
+// FABRIC_DB_CONNECTION_STRING / AZURE_SQL_CONNECTION_STRING).
+builder.Services.AddFabricData(builder.Configuration);
 
 // Card Token Vault Service
 builder.Services.AddScoped<ICardTokenVaultService, CardTokenVaultService>();
