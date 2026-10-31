@@ -1,3 +1,5 @@
+using Fabric.Data.Data.Models;
+
 namespace ALIE.Module.Models;
 
 public sealed class LiquidityReport
@@ -16,16 +18,7 @@ public sealed class LiquidityReport
     public string Narrative { get; init; } = string.Empty;
 }
 
-public enum ReportType
-{
-    DailyLiquidity,
-    StabilityReport,
-    TreasuryEfficiency,
-    RailPerformance,
-    SystemicRisk,
-    ComplianceReport,
-    AdHoc
-}
+// ReportType moved to Fabric.Data.Data.Models alongside the persistence entities.
 
 public sealed class DashboardSnapshot
 {
