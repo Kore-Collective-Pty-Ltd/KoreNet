@@ -1,17 +1,23 @@
-Region,Resource,CurrentLimit,CurrentUsage,RequestedLimit,Justification
-eastus2,standardDSv3Family,60,60,100,General/system pools at 100% — W2-consolidated clusters need headroom for system + surge nodes
-eastus2,StandardDdsv7Family,100,88,160,Co-packed validator pools (uvval) on Ddsv7 — 275 pods at 88% family usage
-japaneast,standardDSv3Family,20,20,40,General pools at 100% — system-pool headroom for consolidated cluster
-japaneast,StandardDlsv6Family,100,96,150,uvval consolidation targets on D16ls_v6 — 96% family usage after pool consolidation
-japaneast,StandardEdsv6Family,100,96,150,uvval2 E16s_v6 second consolidation target — 96% family usage
-australiaeast,standardDSv3Family,25,24,50,General pools at 96% — system-pool headroom
-australiaeast,StandardDsv6Family,100,96,150,corepool1-4 consolidation targets — 96% family usage
-westus2,cores,570,570,700,Regional total at 100% — mesh cluster + validators cannot scale
-westus2,StandardDsv6Family,100,100,160,Validator pool family at 100%
-canadacentral,cores,90,76,150,84% regional cap — 29 residual Pending mesh pods post-rightsize
-northcentralus,cores,150,138,250,92% regional cap — Pending mesh/validator pods
-northcentralus,standardDSv3Family,50,48,80,96% — general pool node capacity
-westus3,cores,70,58,150,83% regional cap — residual Pending pods
-westus3,standardDSv3Family,10,10,40,100% — system pool cannot scale
-eastus,cores,930,872,1200,94% regional cap — 11 families at 100% (Av2/Dv2/F/Dadv6/Dalv6/Dav6/DDSv4/Ddsv6/Dlsv6/Dsv6/Esv6)
-brazilsouth,cores,30,18,60,System-pool floor — DSv3 family at 100%
+Region,Resource,RequestedLimit,Status,Notes
+eastus2,StandardDdsv7Family,160,Succeeded,Co-packed validator pools — was 88/100
+eastus2,StandardDsv7Family,160,Succeeded,Replaces DSv3 ask (DSv3 deprecated; Dsv6 unavailable for this sub)
+japaneast,StandardDsv6Family,140,Succeeded,General/system pools — was 90/100
+japaneast,StandardDlsv6Family,150,Succeeded,uvval D16ls_v6 consolidation target — was 96/100
+japaneast,StandardEdsv6Family,150,Succeeded,uvval2 E16s_v6 consolidation target — was 96/100
+australiaeast,StandardDsv6Family,150,Succeeded,corepool1-4 consolidation — was 96/100
+australiaeast,StandardDdsv6Family,140,Succeeded,Second consolidation family — was 88/100
+westus2,StandardDsv6Family,160,Succeeded,Was 100/100
+westus2,cores,700,InProgress,Manual review — region was 570/570 (100%)
+westus3,StandardDsv6Family,40,Succeeded,System-pool headroom — DSv3 was 10/10
+westus3,cores,150,Succeeded,Was 58/70 — residual Pending pods
+northcentralus,StandardDsv6Family,40,Succeeded,General pool family
+northcentralus,cores,250,Succeeded,Was 138/150 — Pending mesh pods
+canadacentral,StandardDsv6Family,40,Succeeded,General pool family
+canadacentral,cores,150,Succeeded,Was 76/90 — 29 residual Pending pods
+eastus,StandardDsv6Family,60,Succeeded,Was 10/10 (100%)
+eastus,cores,1200,Succeeded,Was 872/930 (94%) — 11 families at cap
+brazilsouth,StandardDsv6Family,40,Succeeded,System-pool floor
+brazilsouth,cores,60,Succeeded,Was 18/30
+# Submitted 2026-10-25 via Microsoft.Quota API. 18 of 19 auto-approved.
+# standardDSv3Family is a deprecated quota type (rejected by API) — all
+# legacy DSv3 asks replaced with modern v6/v7 equivalents.
