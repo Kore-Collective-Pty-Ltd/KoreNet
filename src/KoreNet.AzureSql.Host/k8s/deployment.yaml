@@ -56,7 +56,7 @@ spec:
       containers:
         - name: host
           # Digest-pinned: a moving tag is not a deployable identity.
-          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:5614765a24d7abdf336a32e14a8aa81d7f3b2b0dc6472353b7ac3c75b2cbc905
+          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630
           imagePullPolicy: IfNotPresent
           ports:
             - name: health
