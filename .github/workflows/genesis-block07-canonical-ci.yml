@@ -54,7 +54,7 @@ concurrency:
 jobs:
   executor-genesis:
     name: Executor Genesis verification and rollout contracts
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
       run:

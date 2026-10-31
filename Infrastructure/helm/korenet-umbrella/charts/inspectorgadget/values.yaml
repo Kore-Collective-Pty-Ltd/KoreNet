@@ -33,7 +33,6 @@ ingress:
     nginx.ingress.kubernetes.io/ssl-redirect: 'true'
     nginx.ingress.kubernetes.io/enable-http2: 'true'
     nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
-    nginx.ingress.kubernetes.io/app-root: /swagger/index.html
 resources:
   limits:
     cpu: 1000m
