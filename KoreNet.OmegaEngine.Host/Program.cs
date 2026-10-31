@@ -45,12 +45,19 @@ else
 }
 // Service Bus ingress: hosted only when a real namespace + topic +
 // subscription are configured — no listener, no fake consumption.
+// Workload Identity is the primary auth — the SAS connection string exists
+// only as a fallback for environments without a managed identity.
+var sbNamespace = builder.Configuration["ServiceBus:Namespace"];
 var sbConn = builder.Configuration.GetConnectionString("ServiceBus");
 var sbTopic = builder.Configuration["ServiceBus:TopicName"];
 var sbSub = builder.Configuration["ServiceBus:SubscriptionName"];
-if (!string.IsNullOrWhiteSpace(sbConn) && !string.IsNullOrWhiteSpace(sbTopic) && !string.IsNullOrWhiteSpace(sbSub))
+if ((!string.IsNullOrWhiteSpace(sbNamespace) || !string.IsNullOrWhiteSpace(sbConn))
+    && !string.IsNullOrWhiteSpace(sbTopic) && !string.IsNullOrWhiteSpace(sbSub))
 {
-    builder.Services.AddSingleton(new Azure.Messaging.ServiceBus.ServiceBusClient(sbConn));
+    builder.Services.AddSingleton(sp => !string.IsNullOrWhiteSpace(sbNamespace)
+        ? new Azure.Messaging.ServiceBus.ServiceBusClient(
+            sbNamespace, new Azure.Identity.DefaultAzureCredential())
+        : new Azure.Messaging.ServiceBus.ServiceBusClient(sbConn!));
     builder.Services.AddHostedService(sp => new KoreNet.OmegaEngine.Cascades.ServiceBusCascadeListener(
         sp.GetRequiredService<Azure.Messaging.ServiceBus.ServiceBusClient>(),
         sbTopic, sbSub,
