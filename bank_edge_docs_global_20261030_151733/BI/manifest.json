@@ -1,0 +1,34 @@
+{
+  "country": "BI",
+  "total_in_index": 16,
+  "generated": 5,
+  "banks": {
+    "CBBBBIB1": {
+      "bank_name": "Bank Of The Republic Of Burundi",
+      "swift": "CBBBBIB1",
+      "accounts": 3
+    },
+    "BUCIBIBI": {
+      "bank_name": "Banque Burundaise Pour Le Commerce Et L'Investissement",
+      "swift": "BUCIBIBI",
+      "accounts": 3
+    },
+    "BCBUBIBI": {
+      "bank_name": "Banque Commerciale Du Burundi",
+      "swift": "BCBUBIBI",
+      "accounts": 3
+    },
+    "CMEBBIBI": {
+      "bank_name": "Banque Communautaire Et Agricole Du Burundi, Sa",
+      "swift": "CMEBBIBI",
+      "accounts": 3
+    },
+    "BCRBBIBI": {
+      "bank_name": "Banque De Credit De Bujumbura",
+      "swift": "BCRBBIBI",
+      "accounts": 3
+    }
+  },
+  "zip": "BI_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

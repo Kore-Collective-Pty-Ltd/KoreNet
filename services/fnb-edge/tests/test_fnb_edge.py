@@ -67,8 +67,11 @@ def test_certificate_alone_satisfies_transport():
     assert _config(transport_cert_pfx_base64="TUlJ").transport_configured is True
 
 
-def test_trusted_topology_requires_both_flag_and_ap_number():
-    assert _config(trusted_topology=True).transport_configured is False
+def test_trusted_topology_flag_alone_configures_transport():
+    # FNB's allowlist binds the egress origin (egress IP), confirmed by the bank
+    # 2026-10-08 — the flag alone is the gate. The AP number only adds the
+    # X-KoreNet-AP-Number header when present; it is not required.
+    assert _config(trusted_topology=True).transport_configured is True
     assert _config(ap_number="AS65000").transport_configured is False
     assert (
         _config(trusted_topology=True, ap_number="AS65000").transport_configured is True

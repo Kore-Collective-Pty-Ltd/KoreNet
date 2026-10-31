@@ -1,0 +1,84 @@
+{
+  "country": "BW",
+  "total_in_index": 23,
+  "generated": 15,
+  "banks": {
+    "FIRNBWGX": {
+      "bank_name": "First National Bank Of Botswana Limited",
+      "swift": "FIRNBWGX",
+      "accounts": 3
+    },
+    "BARCBWGX": {
+      "bank_name": "Absa Bank Botswana Limited",
+      "swift": "BARCBWGX",
+      "accounts": 3
+    },
+    "FMBZBWGA": {
+      "bank_name": "Access Bank Botswana Limited",
+      "swift": "FMBZBWGA",
+      "accounts": 3
+    },
+    "BGLIBWGX": {
+      "bank_name": "Bank Gaborone Limited Commercial, New Cbd",
+      "swift": "BGLIBWGX",
+      "accounts": 3
+    },
+    "BARBBWGX": {
+      "bank_name": "Bank Of Baroda (Botswana) Limited",
+      "swift": "BARBBWGX",
+      "accounts": 3
+    },
+    "BBOTBWGX": {
+      "bank_name": "Bank Of Botswana",
+      "swift": "BBOTBWGX",
+      "accounts": 3
+    },
+    "BBOTBWGA": {
+      "bank_name": "Bank Of Botswana",
+      "swift": "BBOTBWGA",
+      "accounts": 3
+    },
+    "BBKNBWGX": {
+      "bank_name": "Bbs Bank Limited",
+      "swift": "BBKNBWGX",
+      "accounts": 3
+    },
+    "BIFMBWGA": {
+      "bank_name": "Botswana Insurance Fund Management Limited",
+      "swift": "BIFMBWGA",
+      "accounts": 3
+    },
+    "XBOTBWGX": {
+      "bank_name": "Botswana Stock Exchange Limited",
+      "swift": "XBOTBWGX",
+      "accounts": 3
+    },
+    "XBOTBWG1": {
+      "bank_name": "Botswana Stock Exchange Limited",
+      "swift": "XBOTBWG1",
+      "accounts": 3
+    },
+    "BATSBW21": {
+      "bank_name": "British American Tobacco Botswana (Pty) Limited",
+      "swift": "BATSBW21",
+      "accounts": 3
+    },
+    "DDCOBWGA": {
+      "bank_name": "Debswana Diamond Company (Pty) Ltd",
+      "swift": "DDCOBWGA",
+      "accounts": 3
+    },
+    "FRCGBWGA": {
+      "bank_name": "First Capital Bank Limited",
+      "swift": "FRCGBWGA",
+      "accounts": 3
+    },
+    "FXAFBWG1": {
+      "bank_name": "Fx Africa (Botswana) Pty Ltd",
+      "swift": "FXAFBWG1",
+      "accounts": 3
+    }
+  },
+  "zip": "BW_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 135
+}

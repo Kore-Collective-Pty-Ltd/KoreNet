@@ -2758,7 +2758,7 @@ aiIntegration:
       trafficPrediction: true
   hummingbird:
     enabled: true
-    endpoint: "http://hummingbird.korenet.svc:80"
+    endpoint: "http://hummingbird.korenet.svc:5020"
     processing:
       - stream_analytics
       - event_correlation

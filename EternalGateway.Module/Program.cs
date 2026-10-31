@@ -1,7 +1,7 @@
 using Azure.Messaging.ServiceBus;
-using EternalGateway.Module.Data;
 using EternalGateway.Module.Middleware;
 using EternalGateway.Module.Services;
+using Fabric.Data;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,17 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Database
-builder.Services.AddDbContext<EternalGatewayDbContext>(options =>
-{
-    var connectionString =
-        builder.Configuration.GetConnectionString("EternalGatewayDb")
-        ?? Environment.GetEnvironmentVariable("ETERNAL_GATEWAY_DB_CONNECTION_STRING")
-        ?? throw new InvalidOperationException(
-            "[ETERNAL GATEWAY] EternalGatewayDb connection string is required. " +
-            "Set ConnectionStrings:EternalGatewayDb or ETERNAL_GATEWAY_DB_CONNECTION_STRING.");
-    options.UseNpgsql(connectionString);
-});
+// Persistence — all data access via the Fabric data layer (SQL Server).
+// Connection resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING.
+builder.Services.AddFabricData(builder.Configuration);
 
 // Azure Service Bus
 var sbConnection = builder.Configuration["ServiceBus:ConnectionString"]
@@ -34,13 +27,13 @@ builder.Services.AddSingleton(_ => sbClient.CreateSender("korenet-treaty-events"
 builder.Services.AddScoped<ITreatyRegistryService, TreatyRegistryService>();
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<EternalGatewayDbContext>("eternal-gateway-db");
+    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("eternal-gateway-db");
 
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<EternalGatewayDbContext>();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
     var migrateLogger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("EternalGateway.Migrate");
     try
     {

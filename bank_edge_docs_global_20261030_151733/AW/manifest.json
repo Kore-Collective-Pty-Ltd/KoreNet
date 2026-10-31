@@ -1,0 +1,34 @@
+{
+  "country": "AW",
+  "total_in_index": 8,
+  "generated": 5,
+  "banks": {
+    "CBARAWAW": {
+      "bank_name": "Centrale Bank Van Aruba",
+      "swift": "CBARAWAW",
+      "accounts": 3
+    },
+    "ARUBAWAX": {
+      "bank_name": "Aruba Bank N.V.",
+      "swift": "ARUBAWAX",
+      "accounts": 3
+    },
+    "ANIBAWA1": {
+      "bank_name": "Aruban Investment Bank Nv",
+      "swift": "ANIBAWA1",
+      "accounts": 3
+    },
+    "BDCCAWAW": {
+      "bank_name": "Banco Di Caribe (Aruba) N.V",
+      "swift": "BDCCAWAW",
+      "accounts": 3
+    },
+    "CMBAAWAX": {
+      "bank_name": "Caribbean Mercantile Bank N.V.",
+      "swift": "CMBAAWAX",
+      "accounts": 3
+    }
+  },
+  "zip": "AW_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 45
+}

@@ -4,7 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Common.Fabric.Audit;
-using Npgsql;
+using Microsoft.Data.SqlClient;
 using Grpc.Net.Client;
 using Grpc.Core;
 
@@ -27,7 +27,9 @@ namespace BlockchainMonitor.Module.Services
             _configuration = configuration;
             _auditTrail = auditTrail;
             
-            _dbConnectionString = _configuration.GetConnectionString("FabricDb") 
+            _dbConnectionString = _configuration.GetConnectionString("FabricDb")
+                ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
+                ?? Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING")
                 ?? Environment.GetEnvironmentVariable("DATABASE_CONNECTION_STRING");
             
             _fabricGrpcEndpoint = _configuration["Fabric:GrpcEndpoint"]
@@ -149,13 +151,13 @@ namespace BlockchainMonitor.Module.Services
                     return false;
                 }
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = new NpgsqlCommand(@"
-                    SELECT COUNT(*) 
-                    FROM credits 
-                    WHERE transaction_ref = @txHash 
+
+                await using var command = new SqlCommand(@"
+                    SELECT COUNT(*)
+                    FROM credits
+                    WHERE transaction_ref = @txHash
                     AND status IN ('completed', 'processing')
                 ", connection);
                 
@@ -217,16 +219,15 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return null;
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync(cancellationToken);
-                
-                await using var command = new NpgsqlCommand(@"
-                    SELECT vault_id 
-                    FROM vaults 
-                    WHERE user_id = @userId 
-                    AND currency = @currency 
-                    AND active = true
-                    LIMIT 1
+
+                await using var command = new SqlCommand(@"
+                    SELECT TOP 1 vault_id
+                    FROM vaults
+                    WHERE user_id = @userId
+                    AND currency = @currency
+                    AND active = 1
                 ", connection);
                 
                 command.Parameters.AddWithValue("userId", userId);
@@ -273,34 +274,34 @@ namespace BlockchainMonitor.Module.Services
                 // Generate credit ID using KoreID service pattern
                 var creditId = $"CRD-{DateTime.UtcNow:yyyyMMddHHmmss}-{transaction.TxHash[..8].ToUpperInvariant()}";
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = new NpgsqlCommand(@"
+
+                await using var command = new SqlCommand(@"
                     INSERT INTO credits (
-                        credit_id, 
-                        user_id, 
-                        vault_id, 
-                        amount, 
-                        currency, 
-                        status, 
-                        transaction_ref, 
+                        credit_id,
+                        user_id,
+                        vault_id,
+                        amount,
+                        currency,
+                        status,
+                        transaction_ref,
                         network,
                         block_number,
                         confirmations,
                         processed_at
                     ) VALUES (
-                        @creditId, 
-                        @userId, 
-                        @vaultId, 
-                        @amount, 
-                        @currency, 
-                        @status, 
-                        @transactionRef, 
+                        @creditId,
+                        @userId,
+                        @vaultId,
+                        @amount,
+                        @currency,
+                        @status,
+                        @transactionRef,
                         @network,
                         @blockNumber,
                         @confirmations,
-                        NOW()
+                        SYSUTCDATETIME()
                     )
                 ", connection);
                 
@@ -358,13 +359,13 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return;
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = new NpgsqlCommand(@"
-                    UPDATE credits 
-                    SET status = 'completed', 
-                        completed_at = NOW()
+
+                await using var command = new SqlCommand(@"
+                    UPDATE credits
+                    SET status = 'completed',
+                        completed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
                 ", connection);
                 
@@ -386,14 +387,14 @@ namespace BlockchainMonitor.Module.Services
                 if (string.IsNullOrEmpty(_dbConnectionString))
                     return;
                 
-                await using var connection = new NpgsqlConnection(_dbConnectionString);
+                await using var connection = new SqlConnection(_dbConnectionString);
                 await connection.OpenAsync();
-                
-                await using var command = new NpgsqlCommand(@"
-                    UPDATE credits 
-                    SET status = 'failed', 
+
+                await using var command = new SqlCommand(@"
+                    UPDATE credits
+                    SET status = 'failed',
                         error_reason = @errorReason,
-                        failed_at = NOW()
+                        failed_at = SYSUTCDATETIME()
                     WHERE credit_id = @creditId
                 ", connection);
                 
@@ -409,13 +410,13 @@ namespace BlockchainMonitor.Module.Services
             }
         }
 
-        private async Task RecordCreditAuditAsync(NpgsqlConnection connection, string transactionRef, string status, string details)
+        private async Task RecordCreditAuditAsync(SqlConnection connection, string transactionRef, string status, string details)
         {
             try
             {
-                await using var command = new NpgsqlCommand(@"
+                await using var command = new SqlCommand(@"
                     INSERT INTO credit_audit (transaction_ref, status, details, recorded_at)
-                    VALUES (@transactionRef, @status, @details, NOW())
+                    VALUES (@transactionRef, @status, @details, SYSUTCDATETIME())
                 ", connection);
                 
                 command.Parameters.AddWithValue("transactionRef", transactionRef);

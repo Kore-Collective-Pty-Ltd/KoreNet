@@ -214,11 +214,11 @@ namespace Fabric.Data.Entities.LedgerAssertion
         public string? ForensicPackReference { get; set; }
 
         /// <summary>Raw message payload (JSON)</summary>
-        [Column("raw_message_json", TypeName = "jsonb")]
+        [Column("raw_message_json", TypeName = "nvarchar(max)")]
         public string? RawMessageJson { get; set; }
 
         /// <summary>Additional metadata (JSON)</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Timestamp when event was received</summary>

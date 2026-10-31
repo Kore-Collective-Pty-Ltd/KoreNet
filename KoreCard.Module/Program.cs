@@ -8,6 +8,7 @@ using Microsoft.IdentityModel.Tokens;
 using Serilog;
 using KoreCard.Module.Services;
 using KoreCard.Module.Webhooks;
+using Fabric.Data;
 using Fabric.Data.Data;
 using Common.Fabric.Services;
 using Common.Fabric.Audit;
@@ -47,15 +48,8 @@ builder.Services.AddSwaggerGen(c =>
     }
 });
 
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? throw new InvalidOperationException(
-        "ConnectionStrings:FabricDb must be set to Azure Database for PostgreSQL (managed: *.postgres.database.azure.com).");
-if (!connectionString.Contains(".postgres.database.azure.com", StringComparison.OrdinalIgnoreCase))
-    throw new InvalidOperationException(
-        "In-cluster/local Postgres is forbidden; use Azure Database for PostgreSQL (managed).");
-
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+// KoreCard persistence — all data access via the Fabric data layer (SQL Server).
+builder.Services.AddFabricData(builder.Configuration);
 
 // JWT Authentication with centralized HMAC validation
 builder.Services.Configure<JwtValidationOptions>(builder.Configuration.GetSection("JwtValidation"));

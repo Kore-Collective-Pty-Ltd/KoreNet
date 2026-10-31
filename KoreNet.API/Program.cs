@@ -1151,7 +1151,7 @@ builder.Services.AddSingleton<KoreNet.Genesis.IGenesisAnchorRepository>(sp =>
         ?? Environment.GetEnvironmentVariable("GENESIS_DB_CONNECTION_STRING")
         ?? throw new InvalidOperationException(
             "[PRODUCTION ENFORCEMENT] GenesisDb connection string is required. No InMemory fallback allowed.");
-    return new KoreNet.Genesis.PostgresGenesisAnchorRepository(genesisDbCs);
+    return new KoreNet.Genesis.SqlGenesisAnchorRepository(genesisDbCs);
 });
 
 // IGovernanceStatusProvider — concrete implementation querying REAL Sentinel/GBCC/KORS/Genesis state
