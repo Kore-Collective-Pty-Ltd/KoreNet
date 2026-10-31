@@ -55,8 +55,15 @@ builder.Services.AddSingleton<MqsgaAuditEngine>();
 // endpoint reports UNANCHORED, never a synthesised receipt.
 var anchorEndpoint = builder.Configuration["Omega:AnchorEndpoint"];
 builder.Services.AddHttpClient();
+var korechainRpc = builder.Configuration["Omega:KoreChainRpc"];
+var anchorContract = builder.Configuration["Omega:AnchorContract"];
+var anchorSignerKey = builder.Configuration["Omega:AnchorSignerKey"];
+var anchorChainId = long.TryParse(builder.Configuration["Omega:AnchorChainId"], out var cid) ? cid : 7777L;
 builder.Services.AddSingleton<Common.Fabric.FinancialTruthEnforcement.Interfaces.IChainAnchorSubmitter>(sp =>
-    string.IsNullOrWhiteSpace(anchorEndpoint)
+    !string.IsNullOrWhiteSpace(korechainRpc) && !string.IsNullOrWhiteSpace(anchorContract) && !string.IsNullOrWhiteSpace(anchorSignerKey)
+        ? new KoreNet.OmegaEngine.Orchestration.KoreChainRpcAnchorSubmitter(
+            korechainRpc, anchorSignerKey, anchorContract, anchorChainId, "korechain-7777")
+        : string.IsNullOrWhiteSpace(anchorEndpoint)
         ? new KoreNet.OmegaEngine.Orchestration.NullChainAnchorSubmitter()
         : new KoreNet.OmegaEngine.Orchestration.HttpChainAnchorSubmitter(
             sp.GetRequiredService<IHttpClientFactory>().CreateClient(), anchorEndpoint));
