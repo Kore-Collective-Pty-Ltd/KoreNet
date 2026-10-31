@@ -255,8 +255,6 @@ import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunboo
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
 import { BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID, dispatchBlockscoutDuplicateReleaseRunbook } from './blockscoutDuplicateReleaseRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
-import { PCF_PRESERVATION_STORAGE_ID, pcfPreservationStorageRegistration,
-  dispatchPcfPreservationStorage, pcfPreservationKube } from './pcfPreservationStorageRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
   WILDCARD_TLS_REFRESH_RUNBOOK_ID,
@@ -7227,10 +7225,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Disabled by default. Metadata-only unless execute=true; first install of default/emirates-islamic-integration only. No shared API replacement, secret reads, grants, public ingress or bank activation. Unknown outcomes require reconciliation.',
   },
   {
-    ...pcfPreservationStorageRegistration,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true),
-  },
-  {
     runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
     title: 'Build Immutable SA Bank Observer, MCP, and mTLS Gateway Images',
     registered: true,
@@ -10653,10 +10647,6 @@ function createMcpServer(): McpServer {
               executionIntentRequired: true,
               risk: 'HIGH',
               note: 'Disabled by default. Native, first-install-only deployment; preserves both shared API workloads. Registry presence is not bank authentication or execution approval.',
-            },
-            {
-              ...pcfPreservationStorageRegistration,
-              disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true),
             },
             {
               runbookId: SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID,
@@ -15177,55 +15167,6 @@ function createMcpServer(): McpServer {
         message: input.execute ? 'Isolated EIB first install verified' : 'EIB metadata verified; no deployment executed',
         reconciliation: dispatched, dryRun: !input.execute, bankAuthenticationVerified: false,
       };
-    } else if (runbookId === PCF_PRESERVATION_STORAGE_ID) {
-      const dispatched = await dispatchPcfPreservationStorage(parameters, corrId, confirmationPhrase, {
-        env: process.env, kube: pcfPreservationKube,
-        beforeCommit: async () => {
-          const assertApproved = () => {
-            if (!executionStore || !executionClaimed || executionRecorded)
-              throw new Error('PCF storage durable execution tracking unavailable');
-            if (parseBooleanEnv('RUNBOOK_DISABLE_PCF_PRESERVATION_STORAGE', true)
-              || !evaluateChangeFreeze(runbookId).allowed) throw new Error('PCF storage disabled or frozen');
-            const authorities = loadTrustedAuthoritiesFromEnv();
-            for (const envelope of checkerApprovalEnvelope ? [approvalEnvelope, checkerApprovalEnvelope] : [approvalEnvelope]) {
-              const authority = authorities.find(entry => entry.authorityId === envelope.authorityId);
-              if (!(Date.parse(envelope.expiresAt) > Date.now()) || !authority?.enabled
-                || !authority.roles.includes(envelope.authorityRole)
-                || !authority.sourceChannels.includes(envelope.sourceChannel)
-                || !authority.algorithms.includes(envelope.algorithm))
-                throw new Error('PCF storage approval no longer valid');
-            }
-          };
-          assertApproved();
-          const decision = await checkPnrPreflight({ ...loadPreflightConfigFromEnv(), pnrPreflightDisabled: false });
-          if (!decision.allowed) throw new Error('PCF storage PNR preflight refused');
-          assertApproved();
-        },
-        report: async (event: Record<string, unknown>) => {
-          log(corrId, 'HIGH', 'PCF storage provisioning', event);
-          await Promise.all([
-            publishAuditEvent(corrId, 'HIGH', 'korenet-infrastructure-errors', event),
-            postTeamsAlert(TEAMS_WEBHOOK_URL, { correlationId: corrId, severity: 'HIGH',
-              topic: 'korenet-infrastructure-errors', event: z.string().parse(event.eventType),
-              runbookId, status: z.string().parse(event.outcome) }),
-          ]);
-        },
-      });
-      const outcome = JSON.parse(dispatched.stdoutTail);
-      if (dispatched.status !== 'COMPLETED') {
-        const unknown = outcome.outcome === 'UNKNOWN_RECONCILIATION_REQUIRED';
-        if (!executionStore || !executionClaimed) throw new Error('PCF storage execution persistence unavailable');
-        await executionStore.finish(executionTenant, corrId, unknown ? 'UNKNOWN' : 'FAILED', {
-          runbookId, correlationId: corrId, reconciliation: dispatched, retryAllowed: false,
-        });
-        executionRecorded = true;
-        return { isError: true, content: [{ type: 'text', text: JSON.stringify({
-          status: unknown ? 'UNKNOWN' : 'FAILED', runbookId, correlationId: corrId,
-          reconciliation: dispatched, retryAllowed: false,
-        }) }] };
-      }
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
     } else if (runbookId === SA_BANK_EDGE_IMAGES_BUILD_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(
         path.join('Scripts', 'rb_sa_bank_edge_images_build_001.py'), corrId,
