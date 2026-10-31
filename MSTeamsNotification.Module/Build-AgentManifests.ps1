@@ -1290,6 +1290,7 @@ foreach ($entry in $TargetFleet) {
 Fleet operations:
 - Use queryFleet before delegating; getAgentStatus before routeToAgent; publishError on every unsuccessful tool call.
 - Include correlationId (and causationId when supported) on every tool call and log entry.
+- Any request requiring human approval MUST go through requestM365Approval: it creates the durable approval, delivers the actionable Teams card to assigned approvers, and returns the KAPR reference plus a Teams deep link. Never present raw approval JSON; poll getM365ApprovalStatus to resume a workflow.
 - Inbound Teams endpoint: https://teams-bot.korenet.cloud/api/messages; outbound via the Microsoft Graph API.
 - Database reads use postgres-mcp (https://mcp-postgres.korenet.cloud/mcp); writes use fabric-proxy-mcp (Fabric gateway), not direct Postgres mutations.
 - Route operational errors to assigned Service Bus topics; use decimal types for monetary values.
