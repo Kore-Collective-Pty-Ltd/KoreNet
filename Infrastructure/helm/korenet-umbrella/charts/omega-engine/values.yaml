@@ -217,7 +217,7 @@ env:
   - name: ServiceBus__Namespace
     value: korenet-servicebus.servicebus.windows.net
   - name: ServiceBus__TopicName
-    value: ledger-finality-events
+    value: omega777-mesh-events
   - name: ServiceBus__SubscriptionName
     value: omega-engine
   - name: Lick__SecretKey

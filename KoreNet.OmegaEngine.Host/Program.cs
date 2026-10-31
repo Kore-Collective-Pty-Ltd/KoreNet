@@ -43,6 +43,22 @@ else
 {
     builder.Services.AddSingleton<ICascadeStore, InMemoryCascadeStore>();
 }
+// Service Bus ingress: hosted only when a real namespace + topic +
+// subscription are configured — no listener, no fake consumption.
+var sbConn = builder.Configuration.GetConnectionString("ServiceBus");
+var sbTopic = builder.Configuration["ServiceBus:TopicName"];
+var sbSub = builder.Configuration["ServiceBus:SubscriptionName"];
+if (!string.IsNullOrWhiteSpace(sbConn) && !string.IsNullOrWhiteSpace(sbTopic) && !string.IsNullOrWhiteSpace(sbSub))
+{
+    builder.Services.AddSingleton(new Azure.Messaging.ServiceBus.ServiceBusClient(sbConn));
+    builder.Services.AddHostedService(sp => new KoreNet.OmegaEngine.Cascades.ServiceBusCascadeListener(
+        sp.GetRequiredService<Azure.Messaging.ServiceBus.ServiceBusClient>(),
+        sbTopic, sbSub,
+        sp.GetRequiredService<CascadeEngine>(),
+        sp.GetRequiredService<CascadeDefinitionRegistry>(),
+        sp.GetRequiredService<Microsoft.Extensions.Logging.ILogger<KoreNet.OmegaEngine.Cascades.ServiceBusCascadeListener>>()));
+}
+
 // Domain handler is the default: unimplemented stages fail closed rather
 // than fabricate success. AuditOnlyStageHandler remains for plumbing tests.
 builder.Services.AddSingleton<ICascadeStageHandler, DomainCascadeHandler>();
