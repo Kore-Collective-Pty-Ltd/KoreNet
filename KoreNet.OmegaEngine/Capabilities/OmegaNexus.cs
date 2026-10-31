@@ -14,12 +14,12 @@ public sealed class OmegaNexusService : IOmegaAggregateCapability
     private readonly IEnumerable<IOmegaCapabilityService>? _capabilities;
     private readonly IServiceProvider? _provider;
 
-    /// <summary>DI constructor — resolves the registry lazily so aggregates do
+    /// <summary>DI constructor ï¿½ resolves the registry lazily so aggregates do
     /// not form a circular dependency inside the enumerable.</summary>
     [ActivatorUtilitiesConstructor]
     public OmegaNexusService(IServiceProvider provider) => _provider = provider;
 
-    /// <summary>Direct constructor — tests and pre-built registries.</summary>
+    /// <summary>Direct constructor ï¿½ tests and pre-built registries.</summary>
     public OmegaNexusService(IEnumerable<IOmegaCapabilityService> capabilities) => _capabilities = capabilities;
 
     private IEnumerable<IOmegaCapabilityService> Registry =>
@@ -131,7 +131,8 @@ public sealed class OmegaNexusService : IOmegaAggregateCapability
         var nodes = Registry.Select(c => c.Descriptor).ToList();
         var report = Build(nodes);
         var internalUnresolved = report.UnresolvedDependencies
-            .Count(u => u.Contains("OMEGA-", StringComparison.Ordinal));
+            .Count(u => u.Split("->", 2).Last().Trim()
+                .Contains("OMEGA-", StringComparison.Ordinal));
 
         var operational = report.Nodes == nodes.Count && internalUnresolved == 0 && report.Cycles.Count == 0;
         var findings = new List<string>();
