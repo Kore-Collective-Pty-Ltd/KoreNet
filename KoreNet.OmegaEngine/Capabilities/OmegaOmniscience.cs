@@ -15,12 +15,12 @@ public sealed class OmegaOmniscienceService : IOmegaAggregateCapability
     private readonly IEnumerable<IOmegaCapabilityService>? _capabilities;
     private readonly IServiceProvider? _provider;
 
-    /// <summary>DI constructor — resolves the registry lazily so aggregates do
+    /// <summary>DI constructor ï¿½ resolves the registry lazily so aggregates do
     /// not form a circular dependency inside the enumerable.</summary>
     [ActivatorUtilitiesConstructor]
     public OmegaOmniscienceService(IServiceProvider provider) => _provider = provider;
 
-    /// <summary>Direct constructor — tests and pre-built registries.</summary>
+    /// <summary>Direct constructor ï¿½ tests and pre-built registries.</summary>
     public OmegaOmniscienceService(IEnumerable<IOmegaCapabilityService> capabilities) => _capabilities = capabilities;
 
     private IEnumerable<IOmegaCapabilityService> Registry =>
@@ -57,7 +57,13 @@ public sealed class OmegaOmniscienceService : IOmegaAggregateCapability
 
     public async Task<OmegaCapabilityProbe> ProbeAsync(CancellationToken ct = default)
     {
-        var registered = Registry.Select(c => c.Descriptor).ToList();
+        // Aggregates other than self are excluded from the coverage set:
+        // probing them from inside an aggregate risks infinite recursion, and
+        // their own probes are what make them observable.
+        var registered = Registry
+            .Where(c => c is not IOmegaAggregateCapability || ReferenceEquals(c, this))
+            .Select(c => c.Descriptor)
+            .ToList();
         var probes = new List<OmegaCapabilityProbe?>();
         foreach (var cap in Registry.Where(c => c is not IOmegaAggregateCapability))
         {
