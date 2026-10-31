@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Provision the fixed TygenPay tenant and its mTLS rails gateway."""
+"""Provision the fixed TyganPay tenant and its mTLS rails gateway."""
 
 from __future__ import annotations
 
@@ -16,15 +16,15 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-RUNBOOK_ID = "RB-TYGENPAY-TENANT-ONBOARD-001"
+RUNBOOK_ID = "RB-TYGANPAY-TENANT-ONBOARD-001"
 CONFIRMATION = f"CONFIRM RUNBOOK EXECUTION: {RUNBOOK_ID}"
-APPLICATION_ID = "TENANT-TYGENPAY"
-INSTITUTION_NAME = "TygenPay"
-BANK_SLUG = "tygenpay"
-PRIMARY_DOMAIN = "tygenpay.korenet.cloud"
-ADMIN_DOMAIN = "tygenpay-admin.korenet.cloud"
+APPLICATION_ID = "TENANT-TYGANPAY"
+INSTITUTION_NAME = "TyganPay"
+BANK_SLUG = "tyganpay"
+PRIMARY_DOMAIN = "tyganpay.korenet.cloud"
+ADMIN_DOMAIN = "tyganpay-admin.korenet.cloud"
 TOKEN_SCOPE = "api://korenet-production/.default"
-MANIFEST_PATH = Path("deploy/k8s/tygenpay-tenant.yaml")
+MANIFEST_PATH = Path("deploy/k8s/tyganpay-tenant.yaml")
 GATEWAY_IMAGE = (
     "nginx@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10"
 )
@@ -36,7 +36,7 @@ EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 class RunbookError(RuntimeError):
-    """Fail-closed TygenPay onboarding error."""
+    """Fail-closed TyganPay onboarding error."""
 
 
 def emit(severity: str, message: str, **data: Any) -> None:
@@ -46,7 +46,7 @@ def emit(severity: str, message: str, **data: Any) -> None:
             {
                 "eventType": "tenant.onboarding",
                 "timestampUtc": datetime.now(timezone.utc).isoformat(),
-                "source": "tygenpay-tenant-onboard-runbook",
+                "source": "tyganpay-tenant-onboard-runbook",
                 "correlationId": correlation_id,
                 "causationId": correlation_id,
                 "runbookId": RUNBOOK_ID,
@@ -76,7 +76,7 @@ def manifest_bytes() -> bytes:
     try:
         return MANIFEST_PATH.read_bytes()
     except OSError as error:
-        raise RunbookError("TygenPay deployment manifest is unavailable") from error
+        raise RunbookError("TyganPay deployment manifest is unavailable") from error
 
 
 def manifest_digest() -> str:
@@ -91,7 +91,7 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[str, str, str]:
     }
     for name, expected in fixed_values.items():
         if parameters.get(name) != expected:
-            raise RunbookError(f"{name} is outside the fixed TygenPay allow-list")
+            raise RunbookError(f"{name} is outside the fixed TyganPay allow-list")
 
     operator_email = parameters.get("operatorEmail")
     if not isinstance(operator_email, str) or not EMAIL_PATTERN.fullmatch(operator_email):
@@ -112,7 +112,7 @@ def validate_parameters(parameters: dict[str, Any]) -> tuple[str, str, str]:
     expected_digest = parameters.get("manifestSha256")
     actual_digest = manifest_digest()
     if expected_digest != actual_digest:
-        raise RunbookError("manifestSha256 does not match the packaged TygenPay manifest")
+        raise RunbookError("manifestSha256 does not match the packaged TyganPay manifest")
 
     api_base_url = parameters.get(
         "apiBaseUrl", "http://korenet-api.default.svc.cluster.local:8080/api"
@@ -189,16 +189,16 @@ def verify_tenant(tenant: dict[str, Any], operator_email: str) -> None:
     mismatches = [name for name, value in expected.items() if tenant.get(name) != value]
     if mismatches:
         raise RunbookError(
-            "Persisted TygenPay tenant verification failed for: " + ", ".join(mismatches)
+            "Persisted TyganPay tenant verification failed for: " + ", ".join(mismatches)
         )
 
 
 def render_manifest(client_id: str) -> str:
     rendered = manifest_bytes().decode("utf-8").replace(
-        "__TYGENPAY_WORKLOAD_IDENTITY_CLIENT_ID__", client_id
+        "__TYGANPAY_WORKLOAD_IDENTITY_CLIENT_ID__", client_id
     )
-    if "__TYGENPAY_" in rendered:
-        raise RunbookError("TygenPay manifest contains unresolved placeholders")
+    if "__TYGANPAY_" in rendered:
+        raise RunbookError("TyganPay manifest contains unresolved placeholders")
     return rendered
 
 
@@ -221,23 +221,23 @@ def kubectl(
 def verify_gateway() -> None:
     deployment = json.loads(
         kubectl(
-            ["-n", "default", "get", "deployment", "tygenpay-gateway", "-o", "json"]
+            ["-n", "default", "get", "deployment", "tyganpay-gateway", "-o", "json"]
         ).stdout
     )
     containers = deployment["spec"]["template"]["spec"]["containers"]
     if len(containers) != 1 or containers[0].get("image") != GATEWAY_IMAGE:
-        raise RunbookError("TygenPay gateway image verification failed")
-    if deployment["spec"]["template"]["spec"].get("serviceAccountName") != "tygenpay-gateway":
-        raise RunbookError("TygenPay gateway service account verification failed")
+        raise RunbookError("TyganPay gateway image verification failed")
+    if deployment["spec"]["template"]["spec"].get("serviceAccountName") != "tyganpay-gateway":
+        raise RunbookError("TyganPay gateway service account verification failed")
     if deployment.get("status", {}).get("readyReplicas") != 2:
-        raise RunbookError("TygenPay gateway is not 2/2 ready")
+        raise RunbookError("TyganPay gateway is not 2/2 ready")
 
 
 def rollback_manifest(rendered: str, deployment_existed: bool) -> None:
     try:
         if deployment_existed:
             kubectl(
-                ["-n", "default", "rollout", "undo", "deployment/tygenpay-gateway"],
+                ["-n", "default", "rollout", "undo", "deployment/tyganpay-gateway"],
                 check=False,
             )
         else:
@@ -257,7 +257,7 @@ def main() -> int:
     if parameters.get("execute") is not True:
         emit(
             "LOW",
-            "TygenPay tenant onboarding dry-run completed",
+            "TyganPay tenant onboarding dry-run completed",
             mode="DRY_RUN",
             applicationId=APPLICATION_ID,
             institutionName=INSTITUTION_NAME,
@@ -301,7 +301,7 @@ def main() -> int:
     rendered = render_manifest(client_id)
     deployment_existed = (
         kubectl(
-            ["-n", "default", "get", "deployment", "tygenpay-gateway"],
+            ["-n", "default", "get", "deployment", "tyganpay-gateway"],
             check=False,
         ).returncode
         == 0
@@ -314,7 +314,7 @@ def main() -> int:
                 "default",
                 "rollout",
                 "status",
-                "deployment/tygenpay-gateway",
+                "deployment/tyganpay-gateway",
                 "--timeout=180s",
             ]
         )
@@ -325,7 +325,7 @@ def main() -> int:
 
     emit(
         "LOW",
-        "TygenPay tenant and rails gateway provisioned and verified",
+        "TyganPay tenant and rails gateway provisioned and verified",
         mode="EXECUTE",
         tenantId=tenant_id,
         changed=provisioned.get("status") == "provisioning",
@@ -343,5 +343,5 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except RunbookError as error:
-        emit("CRITICAL", "TygenPay tenant onboarding refused", error=str(error))
+        emit("CRITICAL", "TyganPay tenant onboarding refused", error=str(error))
         raise SystemExit(2) from error

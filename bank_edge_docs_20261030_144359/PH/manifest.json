@@ -1,0 +1,93 @@
+{
+  "country": "PH",
+  "topology_hub": "CITIUS33_USD_CORRIDOR",
+  "central_hub_bic": "PHCBPHMM",
+  "banks": {
+    "METROBANK_MANILA": {
+      "bank_name": "Metropolitan Bank & Trust Company",
+      "swift_code": "MBTCPHMM",
+      "accounts": 3,
+      "vaults": 1,
+      "edge_config": "philippines_metrobank.yaml"
+    },
+    "BSP": {
+      "bank_name": "Bangko Sentral ng Pilipinas",
+      "swift_code": "PHCBPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_bangko_sentral.yaml"
+    },
+    "BDO": {
+      "bank_name": "BDO Unibank, Inc.",
+      "swift_code": "BNORPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_bdo.yaml"
+    },
+    "BPI": {
+      "bank_name": "Bank of the Philippine Islands",
+      "swift_code": "BPIIPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_bpi.yaml"
+    },
+    "LANDBANK": {
+      "bank_name": "Land Bank of the Philippines",
+      "swift_code": "TLBPPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_landbank.yaml"
+    },
+    "UNIONBANK": {
+      "bank_name": "UnionBank of the Philippines",
+      "swift_code": "UBPHPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_unionbank.yaml"
+    },
+    "SECURITY_BANK": {
+      "bank_name": "Security Bank Corporation",
+      "swift_code": "SETCPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_security_bank.yaml"
+    },
+    "RCBC": {
+      "bank_name": "Rizal Commercial Banking Corporation",
+      "swift_code": "RCBCPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_rcbc.yaml"
+    },
+    "PNB": {
+      "bank_name": "Philippine National Bank",
+      "swift_code": "PNBMPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_pnb.yaml"
+    },
+    "CHINABANK": {
+      "bank_name": "China Banking Corporation",
+      "swift_code": "CHBKPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_chinabank.yaml"
+    },
+    "EASTWEST": {
+      "bank_name": "East West Banking Corporation",
+      "swift_code": "EWBCPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_eastwest.yaml"
+    },
+    "DBP": {
+      "bank_name": "Development Bank of the Philippines",
+      "swift_code": "DBPHPHMM",
+      "accounts": 3,
+      "vaults": 2,
+      "edge_config": "philippines_dbp.yaml"
+    }
+  },
+  "zip": "PH_Bank_Edge_Docs_20261030_144359.zip",
+  "total_documents": 130
+}

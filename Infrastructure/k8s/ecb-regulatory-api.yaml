@@ -83,6 +83,26 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: postgres-connection-string
+            - name: ConnectionStrings__DefaultConnection
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: sql-connection-string
+            - name: ConnectionStrings__FabricSqlDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__FabricSqlDb
+            - name: ConnectionStrings__GenesisDb
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-secrets
+                  key: ConnectionStrings__GenesisDb
+            - name: KORENET_SQL_CONNECTION_STRING
+              valueFrom:
+                secretKeyRef:
+                  name: korenet-sql-connection
+                  key: KORENET_SQL_CONNECTION_STRING
             - name: REDIS_CONNECTION_STRING
               valueFrom:
                 secretKeyRef:

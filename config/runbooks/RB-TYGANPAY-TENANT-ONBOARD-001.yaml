@@ -1,9 +1,9 @@
-runbookId: RB-TYGENPAY-TENANT-ONBOARD-001
+runbookId: RB-TYGANPAY-TENANT-ONBOARD-001
 version: "1.0.0"
 status: ACTIVE
-title: TygenPay Tenant and Rails Onboarding
+title: TyganPay Tenant and Rails Onboarding
 risk: HIGH
-confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TYGENPAY-TENANT-ONBOARD-001"
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-TYGANPAY-TENANT-ONBOARD-001"
 
 contract:
   movesMoney: false
@@ -17,13 +17,13 @@ contract:
   autoRollbackOnFailure: true
 
 target:
-  applicationId: TENANT-TYGENPAY
-  institutionName: TygenPay
-  bankSlug: tygenpay
-  primaryDomain: tygenpay.korenet.cloud
-  adminDomain: tygenpay-admin.korenet.cloud
+  applicationId: TENANT-TYGANPAY
+  institutionName: TyganPay
+  bankSlug: tyganpay
+  primaryDomain: tyganpay.korenet.cloud
+  adminDomain: tyganpay-admin.korenet.cloud
   namespace: default
-  deployment: tygenpay-gateway
+  deployment: tyganpay-gateway
 
 requiredParameters:
   - applicationId
@@ -46,9 +46,9 @@ authentication:
   tokenLogging: forbidden
   mtlsMaterialSource: koreconfigsa
   mtlsObjects:
-    - tygenpay-mtls-client-cert
-    - tygenpay-mtls-client-key
-    - tygenpay-mtls-client-ca
+    - tyganpay-mtls-client-cert
+    - tyganpay-mtls-client-key
+    - tyganpay-mtls-client-ca
 
 rails:
   - banking
@@ -75,8 +75,8 @@ verification:
 
 implementation:
   executionPath: python-script
-  scriptPath: Scripts/rb_tygenpay_tenant_onboard_001.py
-  manifestPath: deploy/k8s/tygenpay-tenant.yaml
+  scriptPath: Scripts/rb_tyganpay_tenant_onboard_001.py
+  manifestPath: deploy/k8s/tyganpay-tenant.yaml
 
 outOfScope:
   - legalEntityAssertion

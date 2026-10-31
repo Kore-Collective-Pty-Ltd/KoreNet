@@ -60,7 +60,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public Guid CorrelationId { get; set; }
 
         /// <summary>Evidence references (ack IDs, settlement IDs, etc.) as JSON array</summary>
-        [Column("evidence_refs", TypeName = "jsonb")]
+        [Column("evidence_refs", TypeName = "nvarchar(max)")]
         public string? EvidenceRefs { get; set; }
 
         /// <summary>Additional context/reason for the transition</summary>
@@ -83,7 +83,7 @@ namespace Fabric.Data.Entities.PostSettlement
         public Guid? LickSignatureId { get; set; }
 
         /// <summary>Additional metadata as JSON</summary>
-        [Column("metadata_json", TypeName = "jsonb")]
+        [Column("metadata_json", TypeName = "nvarchar(max)")]
         public string? MetadataJson { get; set; }
 
         /// <summary>Navigation property to Payment</summary>

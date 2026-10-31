@@ -8,30 +8,30 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).parents[1]
-SCRIPT = ROOT / "Scripts" / "rb_tygenpay_tenant_onboard_001.py"
-SPEC = importlib.util.spec_from_file_location("tygenpay_tenant_runbook", SCRIPT)
+SCRIPT = ROOT / "Scripts" / "rb_tyganpay_tenant_onboard_001.py"
+SPEC = importlib.util.spec_from_file_location("tyganpay_tenant_runbook", SCRIPT)
 assert SPEC and SPEC.loader
 MODULE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(MODULE)
-MODULE.MANIFEST_PATH = ROOT / "deploy" / "k8s" / "tygenpay-tenant.yaml"
+MODULE.MANIFEST_PATH = ROOT / "deploy" / "k8s" / "tyganpay-tenant.yaml"
 
 
 def valid_parameters() -> dict:
     return {
-        "applicationId": "TENANT-TYGENPAY",
-        "institutionName": "TygenPay",
-        "bankSlug": "tygenpay",
-        "operatorEmail": "operator@tygenpay.example",
+        "applicationId": "TENANT-TYGANPAY",
+        "institutionName": "TyganPay",
+        "bankSlug": "tyganpay",
+        "operatorEmail": "operator@tyganpay.example",
         "workloadIdentityClientId": "00000000-0000-4000-8000-000000000001",
         "manifestSha256": MODULE.manifest_digest(),
-        "executionIntentObject": {"purpose": "provision TygenPay tenant"},
+        "executionIntentObject": {"purpose": "provision TyganPay tenant"},
     }
 
 
 def configure(monkeypatch, parameters: dict) -> None:
     monkeypatch.setenv("KORENET_RUNBOOK_ID", MODULE.RUNBOOK_ID)
     monkeypatch.setenv("KORENET_CONFIRMATION_PHRASE", MODULE.CONFIRMATION)
-    monkeypatch.setenv("KORENET_CORRELATION_ID", "TEST-TYGENPAY")
+    monkeypatch.setenv("KORENET_CORRELATION_ID", "TEST-TYGANPAY")
     monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", json.dumps(parameters))
 
 
@@ -89,11 +89,11 @@ def test_render_manifest_resolves_only_dedicated_identity():
     client_id = valid_parameters()["workloadIdentityClientId"]
     rendered = MODULE.render_manifest(client_id)
 
-    assert "__TYGENPAY_" not in rendered
+    assert "__TYGANPAY_" not in rendered
     assert client_id in rendered
-    assert "tygenpay-mtls-client-cert" in rendered
-    assert "tygenpay-mtls-client-key" in rendered
-    assert "tygenpay-mtls-client-ca" in rendered
+    assert "tyganpay-mtls-client-cert" in rendered
+    assert "tyganpay-mtls-client-key" in rendered
+    assert "tyganpay-mtls-client-ca" in rendered
 
 
 def test_workload_identity_rejects_non_rs256_token(monkeypatch):
@@ -114,16 +114,16 @@ def test_workload_identity_rejects_non_rs256_token(monkeypatch):
 
 def test_verify_tenant_rejects_persisted_domain_mismatch():
     tenant = {
-        "applicationId": "TENANT-TYGENPAY",
-        "institutionName": "TygenPay",
-        "bankSlug": "tygenpay",
-        "operatorEmail": "operator@tygenpay.example",
+        "applicationId": "TENANT-TYGANPAY",
+        "institutionName": "TyganPay",
+        "bankSlug": "tyganpay",
+        "operatorEmail": "operator@tyganpay.example",
         "primaryDomain": "wrong.korenet.cloud",
-        "adminDomain": "tygenpay-admin.korenet.cloud",
+        "adminDomain": "tyganpay-admin.korenet.cloud",
     }
 
     with pytest.raises(MODULE.RunbookError, match="primaryDomain"):
-        MODULE.verify_tenant(tenant, "operator@tygenpay.example")
+        MODULE.verify_tenant(tenant, "operator@tyganpay.example")
 
 
 def test_live_mode_never_emits_token(monkeypatch, capsys):
@@ -136,16 +136,16 @@ def test_live_mode_never_emits_token(monkeypatch, capsys):
         if method == "POST":
             return {
                 "success": True,
-                "tenantId": "TNT-TYGENPAY",
+                "tenantId": "TNT-TYGANPAY",
                 "status": "provisioning",
             }
         return {
-            "applicationId": "TENANT-TYGENPAY",
-            "institutionName": "TygenPay",
-            "bankSlug": "tygenpay",
-            "operatorEmail": "operator@tygenpay.example",
-            "primaryDomain": "tygenpay.korenet.cloud",
-            "adminDomain": "tygenpay-admin.korenet.cloud",
+            "applicationId": "TENANT-TYGANPAY",
+            "institutionName": "TyganPay",
+            "bankSlug": "tyganpay",
+            "operatorEmail": "operator@tyganpay.example",
+            "primaryDomain": "tyganpay.korenet.cloud",
+            "adminDomain": "tyganpay-admin.korenet.cloud",
         }
 
     monkeypatch.setattr(MODULE, "api_json", fake_api)
@@ -167,7 +167,7 @@ def test_live_mode_never_emits_token(monkeypatch, capsys):
                             "spec": {
                                 "template": {
                                     "spec": {
-                                        "serviceAccountName": "tygenpay-gateway",
+                                        "serviceAccountName": "tyganpay-gateway",
                                         "containers": [{"image": MODULE.GATEWAY_IMAGE}],
                                     }
                                 }

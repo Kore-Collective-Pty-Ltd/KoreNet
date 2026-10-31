@@ -127,6 +127,87 @@ def readyz() -> JSONResponse:
     )
 
 
+@app.post("/auth/oauth2/token")
+async def oauth_token_passthrough(
+    request: Request,
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Response:
+    """Carry a caller's OAuth client-credentials request to FNB.
+
+    KoreNet.API's FnbApiService performs its own client-credentials exchange
+    against ``{EdgeBaseUrl}/auth/oauth2/token`` when UseSovereignStack is on;
+    this route keeps that exchange on the edge's controlled egress (transport
+    credential + allowlisted origin) instead of refusing it. The body is
+    forwarded verbatim and the response returned verbatim — the edge still
+    fabricates nothing.
+    """
+    correlation_id = _corr(x_correlation_id)
+    body = await request.body()
+
+    try:
+        status, headers, content = _get_client().forward_token_request(
+            body,
+            content_type=request.headers.get("content-type"),
+        )
+    except FnbTransportError as exc:
+        _log(
+            correlation_id,
+            "CRITICAL",
+            "FNB edge refused token passthrough: transport not provisioned",
+            unmetRequirements=_config.unmet_requirements(),
+        )
+        eventbus.publish_error(
+            correlation_id,
+            "FNB_EDGE_TRANSPORT_NOT_PROVISIONED",
+            str(exc),
+            severity="CRITICAL",
+            context={"path": "auth/oauth2/token", "service": SERVICE},
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "error": "FNB_EDGE_TRANSPORT_NOT_PROVISIONED",
+                "message": str(exc),
+                "unmetRequirements": _config.unmet_requirements(),
+                "correlationId": correlation_id,
+                "forwarded": False,
+            },
+        )
+    except FnbUpstreamError as exc:
+        _log(
+            correlation_id,
+            "HIGH",
+            "FNB edge token upstream failure",
+            upstreamStatus=exc.status,
+        )
+        eventbus.publish_error(
+            correlation_id,
+            "FNB_EDGE_UPSTREAM_FAILURE",
+            str(exc),
+            severity="HIGH",
+            context={"path": "auth/oauth2/token", "upstreamStatus": exc.status, "service": SERVICE},
+        )
+        return JSONResponse(
+            status_code=502,
+            content={
+                "error": "FNB_EDGE_UPSTREAM_FAILURE",
+                "message": str(exc),
+                "upstreamStatus": exc.status,
+                "correlationId": correlation_id,
+                "forwarded": True,
+            },
+        )
+
+    _log(
+        correlation_id,
+        "INFO",
+        "FNB edge token passthrough",
+        upstreamStatus=status,
+    )
+    headers.setdefault("X-Correlation-Id", correlation_id)
+    return Response(content=content, status_code=status, headers=headers)
+
+
 @app.api_route(
     "/api/v1/fnb/{path:path}",
     methods=["GET", "POST", "PUT", "PATCH", "DELETE"],

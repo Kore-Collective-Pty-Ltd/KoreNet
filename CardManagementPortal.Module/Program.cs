@@ -13,7 +13,8 @@ using Common.Fabric.Auth;
 
 using Common.Fabric.Security;
 using Common.Fabric.Audit;
-using CardManagementPortal.Module.Data;
+using Fabric.Data;
+using Fabric.Data.Data;
 using CardManagementPortal.Module.Services;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Cryptography;
@@ -453,14 +454,9 @@ builder.Services.AddHttpClient("KoreISO20022API", client =>
 });
 
 
-// CardManagementPortal persistence (PostgreSQL via EF Core) — durable replacement for the former in-memory stores.
-var cardMgmtConnectionString = builder.Configuration.GetConnectionString("CardManagementPortalDb")
-    ?? Environment.GetEnvironmentVariable("CARDMGMT_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? $"Host={Environment.GetEnvironmentVariable("POSTGRES_HOST") ?? "korenetprog.postgres.database.azure.com"};Database=korenet_cardmgmt;Username={Environment.GetEnvironmentVariable("POSTGRES_USER") ?? "bryanadmin"};Password={Environment.GetEnvironmentVariable("POSTGRES_PASSWORD") ?? ""};SSL Mode=Require;Trust Server Certificate=true";
-builder.Services.AddDbContext<CardManagementPortalDbContext>(options =>
-    options.UseNpgsql(cardMgmtConnectionString, npgsqlOptions =>
-        npgsqlOptions.MigrationsHistoryTable("__EFMigrationsHistory", "cardmgmt")));
+// CardManagementPortal persistence — all data access via the Fabric data layer (SQL Server).
+// Durable replacement for the former in-memory stores.
+builder.Services.AddFabricData(builder.Configuration);
 builder.Services.AddScoped<ICardManagementPortalService, CardManagementPortalService>();
 builder.Services.AddSingleton<IKcmProjectInventoryCatalog, KcmProjectInventoryCatalog>();
 builder.Services.AddSingleton<IOmegaFinalHealthService, OmegaFinalHealthService>();
@@ -491,8 +487,8 @@ var app = builder.Build();
 // Ensure the cardmgmt schema exists on startup (mirrors the GSSC/Escrow module pattern).
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<CardManagementPortalDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
 // Swagger enabled in all environments for API documentation
@@ -563,7 +559,7 @@ app.MapGet("/health", () => Results.Ok(new {
     version = "7.7.7",
     state = "omega-celestial-sovereign"
 }));
-app.MapGet("/health/ready", async (CardManagementPortalDbContext db) =>
+app.MapGet("/health/ready", async (FabricDbContext db) =>
 {
     var dbOk = await db.Database.CanConnectAsync();
     return dbOk

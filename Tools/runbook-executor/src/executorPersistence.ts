@@ -184,7 +184,110 @@ export function executorPoolConfig(env: NodeJS.ProcessEnv): PoolConfig {
   };
 }
 
-export function createExecutorPersistence(env: NodeJS.ProcessEnv, onIdleError: () => void): ExecutorPersistence {
+export type ExecutorStore = ExecutorPersistence | import('./executorSqlServerPersistence').ExecutorSqlServerPersistence;
+
+export type ExecutorStoreProvider = 'postgres' | 'sqlserver';
+
+export function executorStoreProvider(env: NodeJS.ProcessEnv): ExecutorStoreProvider {
+  const connectionString = (env['EXECUTOR_PG_CONNECTION_STRING'] ?? env['KORENET_PG_CONNECTION_STRING'] ?? '').trim();
+  if (/^postgres(ql)?:\/\//i.test(connectionString)) return 'postgres';
+  if (/(^|;)\s*(Server|Data Source)\s*=/i.test(connectionString)) return 'sqlserver';
+  throw new Error('Executor database connection must be a postgres:// URI or an ADO.NET sqlserver connection string');
+}
+
+function parseAdoConnectionString(connectionString: string): Record<string, string> {
+  const parts: Record<string, string> = {};
+  for (const segment of connectionString.split(';')) {
+    const trimmed = segment.trim();
+    if (!trimmed) continue;
+    const eq = trimmed.indexOf('=');
+    if (eq <= 0) continue;
+    parts[trimmed.slice(0, eq).trim().toLowerCase()] = trimmed.slice(eq + 1).trim();
+  }
+  return parts;
+}
+
+async function createSqlServerPersistence(env: NodeJS.ProcessEnv, onIdleError: () => void): Promise<import('./executorSqlServerPersistence').ExecutorSqlServerPersistence> {
+  const connectionString = env['EXECUTOR_PG_CONNECTION_STRING'] ?? env['KORENET_PG_CONNECTION_STRING'] ?? '';
+  const parts = parseAdoConnectionString(connectionString);
+  const serverPart = parts['server'] ?? parts['data source'] ?? '';
+  const serverMatch = /^tcp:([^,]+)(?:,(\d+))?$/i.exec(serverPart) ?? /^([^,]+)(?:,(\d+))?$/.exec(serverPart);
+  const database = parts['database'] ?? parts['initial catalog'] ?? '';
+  const user = parts['user id'] ?? parts['uid'] ?? '';
+  const password = parts['password'] ?? parts['pwd'] ?? '';
+  const authentication = (parts['authentication'] ?? '').trim().toLowerCase();
+  if (!serverMatch?.[1] || !database) {
+    throw new Error('Executor sqlserver connection must name server and database');
+  }
+  const expectedDatabase = env['EXECUTOR_PG_DATABASE'] ?? database;
+  if (database !== expectedDatabase) {
+    throw new Error('Executor connection must name the expected database');
+  }
+  const { default: sql } = await import('mssql');
+  const { ExecutorSqlServerPersistence } = await import('./executorSqlServerPersistence');
+  const baseConfig = {
+    server: serverMatch[1],
+    port: serverMatch[2] ? Number(serverMatch[2]) : 1433,
+    database: expectedDatabase,
+    options: { encrypt: true, trustServerCertificate: false, enableArithAbort: true },
+    pool: { max: 4, min: 0, idleTimeoutMillis: 30000 },
+    connectionTimeout: 5000,
+    requestTimeout: 10000,
+  };
+  let poolConfig: import('mssql').config;
+  if (authentication === 'active directory service principal') {
+    if (!user || !password) throw new Error('Executor sqlserver service principal auth requires user id and password');
+    poolConfig = {
+      ...baseConfig,
+      authentication: {
+        type: 'azure-active-directory-service-principal-secret',
+        options: {
+          clientId: user,
+          clientSecret: password,
+          tenantId: parts['tenant id'] ?? env['EXECUTOR_TENANT_ID'] ?? '',
+        },
+      },
+    };
+  } else if (authentication === 'active directory managed identity' || authentication === 'active directory msi'
+    || authentication === 'active directory default' || authentication === 'active directory workload identity') {
+    poolConfig = {
+      ...baseConfig,
+      authentication: {
+        type: 'azure-active-directory-default',
+        options: user ? { clientId: user } : {},
+      },
+    };
+  } else {
+    if (!user || !password) {
+      throw new Error('Executor sqlserver connection must name server, database and credentials');
+    }
+    poolConfig = { ...baseConfig, user, password };
+  }
+  const pool = new sql.ConnectionPool(poolConfig);
+  pool.on('error', onIdleError);
+  await pool.connect();
+  return new ExecutorSqlServerPersistence(pool, expectedDatabase);
+}
+
+let sqlServerPersistencePromise: Promise<import('./executorSqlServerPersistence').ExecutorSqlServerPersistence> | undefined;
+
+export function createExecutorPersistence(env: NodeJS.ProcessEnv, onIdleError: () => void): ExecutorStore {
+  if (executorStoreProvider(env) === 'sqlserver') {
+    sqlServerPersistencePromise ??= createSqlServerPersistence(env, onIdleError);
+    return new Proxy({} as import('./executorSqlServerPersistence').ExecutorSqlServerPersistence, {
+      get(_target, prop) {
+        if (prop === 'database') {
+          const parts = parseAdoConnectionString(env['EXECUTOR_PG_CONNECTION_STRING'] ?? env['KORENET_PG_CONNECTION_STRING'] ?? '');
+          return parts['database'] ?? parts['initial catalog'];
+        }
+        return async (...args: unknown[]) => {
+          const store = await sqlServerPersistencePromise;
+          const member = (store as unknown as Record<string | symbol, unknown>)[prop];
+          return typeof member === 'function' ? (member as (...a: unknown[]) => unknown).apply(store, args) : member;
+        };
+      },
+    });
+  }
   const config = executorPoolConfig(env);
   const pool = new Pool(config);
   pool.on('error', onIdleError);

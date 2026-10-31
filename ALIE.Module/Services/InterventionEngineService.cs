@@ -1,9 +1,10 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using ALIE.Module.Data;
 using ALIE.Module.Models;
 using Common.Fabric.Audit;
+using Fabric.Data.Data;
+using Fabric.Data.Data.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace ALIE.Module.Services;
@@ -13,7 +14,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
     private readonly ILogger<InterventionEngineService> _logger;
     private readonly IAuditTrail _auditTrail;
     private readonly IDecisionSafetyService _safetyService;
-    private readonly IDbContextFactory<AlieDbContext> _dbFactory;
+    private readonly IDbContextFactory<FabricDbContext> _dbFactory;
 
     private static readonly Dictionary<AlertCategory, DecisionType> InterventionMatrix = new()
     {
@@ -33,7 +34,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         ILogger<InterventionEngineService> logger,
         IAuditTrail auditTrail,
         IDecisionSafetyService safetyService,
-        IDbContextFactory<AlieDbContext> dbFactory)
+        IDbContextFactory<FabricDbContext> dbFactory)
     {
         _logger = logger;
         _auditTrail = auditTrail;
@@ -67,7 +68,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         };
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        db.Decisions.Add(ToEntity(decision));
+        db.AlieDecisions.Add(ToEntity(decision));
         await db.SaveChangesAsync(ct);
 
         await _auditTrail.LogAsync("ALIE.InterventionProposed", new
@@ -91,7 +92,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
     public async Task<LiquidityAction> ExecuteInterventionAsync(string decisionId, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var decisionEntity = await db.Decisions.FirstOrDefaultAsync(d => d.DecisionId == decisionId, ct)
+        var decisionEntity = await db.AlieDecisions.FirstOrDefaultAsync(d => d.DecisionId == decisionId, ct)
             ?? throw new InvalidOperationException($"Decision {decisionId} not found");
         var decision = DecisionFromEntity(decisionEntity);
 
@@ -118,7 +119,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         };
 
         action = action with { Status = ActionStatus.Completed };
-        db.Actions.Add(ToEntity(action));
+        db.AlieActions.Add(ToEntity(action));
 
         UpdateDecisionEntity(decisionEntity, decision with { Status = DecisionStatus.Executed });
         await db.SaveChangesAsync(ct);
@@ -143,7 +144,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
     public async Task<LiquidityAction> RollbackActionAsync(string actionId, string reason, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var actionEntity = await db.Actions.FirstOrDefaultAsync(a => a.ActionId == actionId, ct)
+        var actionEntity = await db.AlieActions.FirstOrDefaultAsync(a => a.ActionId == actionId, ct)
             ?? throw new InvalidOperationException($"Action {actionId} not found");
         var action = ActionFromEntity(actionEntity);
 
@@ -183,7 +184,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
     public async Task<IReadOnlyList<LiquidityDecision>> GetPendingDecisionsAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var rows = await db.Decisions.AsNoTracking()
+        var rows = await db.AlieDecisions.AsNoTracking()
             .Where(d => d.Status == DecisionStatus.Proposed
                      || d.Status == DecisionStatus.PolicyPending
                      || d.Status == DecisionStatus.RiskPending)
@@ -195,7 +196,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
     public async Task<IReadOnlyList<LiquidityAction>> GetActiveActionsAsync(CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var rows = await db.Actions.AsNoTracking()
+        var rows = await db.AlieActions.AsNoTracking()
             .Where(a => a.Status == ActionStatus.Executing || a.Status == ActionStatus.Completed)
             .OrderByDescending(a => a.ExecutedAt)
             .ToListAsync(ct);
@@ -206,7 +207,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         string assetId, int limit = 50, CancellationToken ct = default)
     {
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var rows = await db.Actions.AsNoTracking()
+        var rows = await db.AlieActions.AsNoTracking()
             .Where(a => a.AssetId == assetId)
             .OrderByDescending(a => a.ExecutedAt)
             .Take(limit)
@@ -220,18 +221,18 @@ public sealed class InterventionEngineService : IInterventionEngineService
         AssetId = decision.AssetId,
         Status = decision.Status,
         CreatedAt = decision.CreatedAt,
-        Document = JsonSerializer.Serialize(decision, AlieDbContext.DocumentJson)
+        Document = JsonSerializer.Serialize(decision, AlieJson.DocumentJson)
     };
 
     private static void UpdateDecisionEntity(LiquidityDecisionEntity entity, LiquidityDecision decision)
     {
         entity.AssetId = decision.AssetId;
         entity.Status = decision.Status;
-        entity.Document = JsonSerializer.Serialize(decision, AlieDbContext.DocumentJson);
+        entity.Document = JsonSerializer.Serialize(decision, AlieJson.DocumentJson);
     }
 
     private static LiquidityDecision DecisionFromEntity(LiquidityDecisionEntity entity)
-        => JsonSerializer.Deserialize<LiquidityDecision>(entity.Document, AlieDbContext.DocumentJson)
+        => JsonSerializer.Deserialize<LiquidityDecision>(entity.Document, AlieJson.DocumentJson)
            ?? new LiquidityDecision { DecisionId = entity.DecisionId, AssetId = entity.AssetId };
 
     private static LiquidityActionEntity ToEntity(LiquidityAction action) => new()
@@ -241,7 +242,7 @@ public sealed class InterventionEngineService : IInterventionEngineService
         AssetId = action.AssetId,
         Status = action.Status,
         ExecutedAt = action.ExecutedAt,
-        Document = JsonSerializer.Serialize(action, AlieDbContext.DocumentJson)
+        Document = JsonSerializer.Serialize(action, AlieJson.DocumentJson)
     };
 
     private static void UpdateActionEntity(LiquidityActionEntity entity, LiquidityAction action)
@@ -249,11 +250,11 @@ public sealed class InterventionEngineService : IInterventionEngineService
         entity.DecisionId = action.DecisionId;
         entity.AssetId = action.AssetId;
         entity.Status = action.Status;
-        entity.Document = JsonSerializer.Serialize(action, AlieDbContext.DocumentJson);
+        entity.Document = JsonSerializer.Serialize(action, AlieJson.DocumentJson);
     }
 
     private static LiquidityAction ActionFromEntity(LiquidityActionEntity entity)
-        => JsonSerializer.Deserialize<LiquidityAction>(entity.Document, AlieDbContext.DocumentJson)
+        => JsonSerializer.Deserialize<LiquidityAction>(entity.Document, AlieJson.DocumentJson)
            ?? new LiquidityAction { ActionId = entity.ActionId, AssetId = entity.AssetId };
 
     private static InterventionAction MapDecisionToAction(DecisionType decisionType) => decisionType switch
