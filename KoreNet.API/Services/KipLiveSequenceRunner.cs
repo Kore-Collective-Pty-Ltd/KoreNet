@@ -12,6 +12,38 @@ using Microsoft.Extensions.Logging;
 
 namespace KoreNet.API.Services;
 
+/// <summary>
+/// Verifies that a vault has a bank-accepted pairing record. The KIP HANDSHAKE
+/// phase must not pass on a non-empty vaultId alone — a real pairing record
+/// (internal provisioning) carrying recorded bank acceptance is the minimum
+/// honest gate before the sequence may claim the corridor handshake succeeded.
+/// </summary>
+public interface IKipPairingVerifier
+{
+    Task<(bool verified, string detail)> VerifyVaultPairingAsync(string vaultId, string bic, CancellationToken ct);
+}
+
+public sealed class KipPairingVerifier : IKipPairingVerifier
+{
+    private readonly global::Fabric.Data.Repositories.IBankAccountPairingRepository _pairings;
+
+    public KipPairingVerifier(global::Fabric.Data.Repositories.IBankAccountPairingRepository pairings)
+        => _pairings = pairings;
+
+    public async Task<(bool verified, string detail)> VerifyVaultPairingAsync(
+        string vaultId, string bic, CancellationToken ct)
+    {
+        var pairing = await _pairings.GetByVaultIdAsync(vaultId);
+        if (pairing is null)
+            return (false, $"no bank-account pairing record for vault {vaultId}");
+        if (!pairing.IsActive)
+            return (false, $"pairing {pairing.Id} exists but is inactive");
+        if (!pairing.BankAccepted)
+            return (false, $"pairing {pairing.Id} is internally provisioned but has no bank-acceptance evidence — the bank leg has not been confirmed");
+        return (true, $"pairing {pairing.Id} bank-accepted at {pairing.BankAcceptedAt:O}");
+    }
+}
+
 public sealed class KipLiveSequenceRunner
 {
     public static readonly string[] LivePhaseOrder =
@@ -28,16 +60,21 @@ public sealed class KipLiveSequenceRunner
         ILogger logger,
         KipLivePhaseRequest request,
         bool overrideActive,
+        IKipPairingVerifier? pairingVerifier = null,
+        bool allowSkipEnv = false,
         CancellationToken ct = default)
     {
         var ctx = CreateContext(request, overrideActive);
         var phases = new List<Dictionary<string, object?>>();
         string? halted = null;
+        var anyPhaseFailed = false;
 
         foreach (var phase in LivePhaseOrder)
         {
-            var (ok, body) = await RunPhaseCoreAsync(phase, ctx, auditTrail, logger, ct);
+            var (ok, body) = await RunPhaseCoreAsync(phase, ctx, auditTrail, logger, pairingVerifier, allowSkipEnv, ct);
             phases.Add(body);
+            if (body.ContainsKey("overrideSoftPass"))
+                anyPhaseFailed = true;
             if (!ok)
             {
                 halted = phase;
@@ -79,7 +116,10 @@ public sealed class KipLiveSequenceRunner
             timestamp = DateTime.UtcNow,
         });
 
-        return new KipLiveSequenceResult(true, ctx.KipSessionId, ctx.CorrelationId, ctx.Swift, ctx.VaultId, phases, null, false);
+        return new KipLiveSequenceResult(
+            true, ctx.KipSessionId, ctx.CorrelationId, ctx.Swift, ctx.VaultId,
+            phases, null,
+            OverrideSoftPass: overrideActive && anyPhaseFailed);
     }
 
     public static async Task<(IActionResult result, Dictionary<string, object?> body)> RunPhaseAsync(
@@ -88,10 +128,12 @@ public sealed class KipLiveSequenceRunner
         bool overrideActive,
         IAuditTrail auditTrail,
         ILogger logger,
+        IKipPairingVerifier? pairingVerifier = null,
+        bool allowSkipEnv = false,
         CancellationToken ct = default)
     {
         var ctx = CreateContext(request, overrideActive);
-        var (ok, body) = await RunPhaseCoreAsync(phase, ctx, auditTrail, logger, ct);
+        var (ok, body) = await RunPhaseCoreAsync(phase, ctx, auditTrail, logger, pairingVerifier, allowSkipEnv, ct);
         await auditTrail.LogAsync($"KipLive.{phase}", body);
         if (!ok && ctx.FailGate && !ctx.OverrideActive)
             return (new ObjectResult(body) { StatusCode = 502 }, body);
@@ -109,6 +151,8 @@ public sealed class KipLiveSequenceRunner
         KipLiveContext ctx,
         IAuditTrail auditTrail,
         ILogger logger,
+        IKipPairingVerifier? pairingVerifier,
+        bool allowSkipEnv,
         CancellationToken ct)
     {
         var payload = BuildPhasePayload(phase, ctx);
@@ -118,10 +162,13 @@ public sealed class KipLiveSequenceRunner
         {
             case "HANDSHAKE":
             {
-                var (handshakeOk, detail) = await EvaluateHandshakeAsync(ctx, auditTrail, logger, ct);
+                var (handshakeOk, detail) = await EvaluateHandshakeAsync(ctx, auditTrail, logger, pairingVerifier, allowSkipEnv, ct);
                 var status = handshakeOk ? "SYNCED" : "FAILED";
                 var ok = handshakeOk || ctx.OverrideActive;
                 var body = PhaseBody(ctx, phase, ok, handshakeOk ? status : (ctx.OverrideActive ? "SYNCED" : status), detail, stepHash, payload);
+                // Under override the pairing verification was bypassed entirely —
+                // always flag it so "success" can never be read as verified trust.
+                if (ctx.OverrideActive) body["overrideSoftPass"] = true;
                 return (ok || !ctx.FailGate, body);
             }
             case "CAPABILITY_PROBE":
@@ -141,6 +188,7 @@ public sealed class KipLiveSequenceRunner
                     ? $"Account state: ZAR {ctx.LedgerBalanceZar:F2}"
                     : "Missing account attestation";
                 var body = PhaseBody(ctx, phase, ok, ok ? "SYNCED" : "FAILED", detail, stepHash, payload);
+                if (!attested && ctx.OverrideActive) body["overrideSoftPass"] = true;
                 body["ledgerBalanceZar"] = ctx.LedgerBalanceZar;
                 body["accountAttestationPresent"] = attested;
                 return (ok || !ctx.FailGate, body);
@@ -153,6 +201,7 @@ public sealed class KipLiveSequenceRunner
                 var ok = !drift || ctx.OverrideActive;
                 var status = drift && !ctx.OverrideActive ? "DRIFT" : "SYNCED";
                 var body = PhaseBody(ctx, phase, ok, status, drift ? $"Ledger drift: {Math.Abs(ledger - kore):F2} ZAR" : "Ledger aligned", stepHash, payload);
+                if (drift && ctx.OverrideActive) body["overrideSoftPass"] = true;
                 body["ledgerBalanceZar"] = ledger;
                 body["koreledgerBalanceZar"] = kore;
                 body["driftZar"] = Math.Abs(ledger - kore);
@@ -177,33 +226,54 @@ public sealed class KipLiveSequenceRunner
         KipLiveContext ctx,
         IAuditTrail auditTrail,
         ILogger logger,
+        IKipPairingVerifier? pairingVerifier,
+        bool allowSkipEnv,
         CancellationToken ct)
     {
         if (ctx.OverrideActive)
             return (true, "Handshake OK (sovereign override)");
 
-        if (string.Equals(Environment.GetEnvironmentVariable("KIP_SKIP_LIVE_HANDSHAKE"), "true", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(Environment.GetEnvironmentVariable("KIP_SKIP_LIVE_HANDSHAKE"), "1", StringComparison.OrdinalIgnoreCase))
-            return (true, "Handshake OK (KIP_SKIP_LIVE_HANDSHAKE)");
+        // The skip env var is honoured only when the host explicitly opts in via
+        // KipLive:AllowSkipHandshakeEnv — a bare env var must never soft-pass the
+        // handshake in production.
+        if (allowSkipEnv
+            && (string.Equals(Environment.GetEnvironmentVariable("KIP_SKIP_LIVE_HANDSHAKE"), "true", StringComparison.OrdinalIgnoreCase)
+                || string.Equals(Environment.GetEnvironmentVariable("KIP_SKIP_LIVE_HANDSHAKE"), "1", StringComparison.OrdinalIgnoreCase)))
+            return (true, "Handshake OK (KIP_SKIP_LIVE_HANDSHAKE, env-gated)");
 
         try
         {
+            // The audit record is EVIDENCE OF THE VERIFICATION, not the
+            // verification itself: it now records the pairing lookup result.
+            var verified = false;
+            string detail;
+            if (string.IsNullOrWhiteSpace(ctx.VaultId))
+            {
+                detail = "vaultId required — a corridor must be named explicitly";
+            }
+            else if (pairingVerifier is null)
+            {
+                detail = "no pairing verifier configured — cannot assert vault pairing";
+            }
+            else
+            {
+                (verified, detail) = await pairingVerifier.VerifyVaultPairingAsync(ctx.VaultId, ctx.Swift, ct);
+            }
+
             await auditTrail.LogAsync("KipSovereign.vault-pairing-verify", new
             {
                 step = "vault-pairing-verify",
                 kipSessionId = ctx.KipSessionId,
                 koreId = ctx.VaultId,
                 uetr = ctx.Uetr,
+                verified,
+                detail,
             });
-            if (string.IsNullOrWhiteSpace(ctx.VaultId))
-            {
-                var vaultState = Environment.GetEnvironmentVariable("STANDBANK_VAULT_STATE") ?? "PENDING_BANK_PROVISION";
-                if (ctx.Swift == KipLiveSequenceController.StandardBankBic && vaultState == "PENDING_BANK_PROVISION")
-                    return (false, "Vault PENDING_BANK_PROVISION - complete human bank channel onboarding before live handshake");
-                return (false, "No KIP handshake success");
-            }
 
-            return (true, "Standard Bank edge handshake via KIP vault-pairing-verify");
+            if (!verified)
+                return (false, $"Vault pairing not verified: {detail}");
+
+            return (true, $"Vault pairing verified: {detail}");
         }
         catch (Exception ex)
         {
