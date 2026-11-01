@@ -1,0 +1,111 @@
+{{- if .Values.quantumV13Router.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "korenet.fullname" . }}-quantum-v13-router
+  labels:
+    {{- include "korenet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: quantum-v13-router
+    korenet.io/version: "7.7.7"
+    korenet.cloud/module-tag: "7.7.7"
+    korenet.cloud/simulation: "true"
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.quantumV13Router.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels:
+      {{- include "korenet.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: quantum-v13-router
+  template:
+    metadata:
+      annotations:
+        korenet.io/version: "7.7.7"
+        korenet.cloud/simulation: "true"
+      labels:
+        {{- include "korenet.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: quantum-v13-router
+        korenet.io/version: "7.7.7"
+        korenet.cloud/module-tag: "7.7.7"
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      serviceAccountName: {{ include "korenet.serviceAccountName" . }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: quantum-v13-router
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.quantumV13Router.image.repository }}:{{ .Values.quantumV13Router.image.tag | default .Chart.AppVersion }}"
+          imagePullPolicy: {{ .Values.quantumV13Router.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: KORENET_VERSION
+              value: "7.7.7"
+            - name: MODULE_TAG
+              value: "7.7.7"
+            - name: QUANTUM_V13_SIMULATION
+              value: "true"
+            - name: QUANTUMV13_AUTH_ENFORCE
+              value: {{ .Values.quantumV13Router.config.authEnforce | quote }}
+            - name: QUANTUM_V13_EVENT_TOPIC
+              value: {{ .Values.quantumV13Router.config.eventTopic | quote }}
+            - name: QUANTUM_V13_ERROR_TOPIC
+              value: {{ .Values.quantumV13Router.config.errorTopic | quote }}
+            - name: QUANTUM_V13_DENYLIST
+              value: {{ .Values.quantumV13Router.config.denyList | quote }}
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.quantumV13Router.secretName | default "korenet-secrets" }}
+                  key: SERVICE_BUS_FQDN
+                  optional: true
+            - name: KORENET_JWT_PUBLIC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.quantumV13Router.secretName | default "korenet-secrets" }}
+                  key: KORENET_JWT_PUBLIC_KEY
+                  optional: true
+            - name: KORE_LICK_HMAC_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.quantumV13Router.secretName | default "korenet-secrets" }}
+                  key: KORE_LICK_HMAC_KEY
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /health/ready
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.quantumV13Router.resources | nindent 12 }}
+      {{- with .Values.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+{{- end }}
