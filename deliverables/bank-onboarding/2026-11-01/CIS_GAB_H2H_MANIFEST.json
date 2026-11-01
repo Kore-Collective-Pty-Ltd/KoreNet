@@ -2,7 +2,7 @@
   "generated": "2026-11-01",
   "reference": "CIS-KORECOL-GAB-H2H-20261101",
   "document": "KORE_COLLECTIVE_CIS_GAB_H2H.pdf",
-  "sha256": "84463d8ed1ea463d3e984d9d79f7a7d96f692cb7a27ce590c8506ebdf09ea5e3",
+  "sha256": "6fd240b8e1ea2282f881e2454e7ca3388474ef172828fdfa03c4c61d754e0f11",
   "entity": {
     "legal_name": "Kore Collective (Pty) Ltd",
     "registration": "2020/118214/07",
@@ -12,12 +12,11 @@
     "financial_year_end": "February",
     "country": "South Africa",
     "registrar": "Companies and Intellectual Property Commission (CIPC)",
-    "registered_address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+    "registered_address": "169 Trichardt Road, Parkrand, Gauteng, 1685",
     "contact": "bryan@korecollective.co.za"
   },
   "directors": [
-    "Bryan Wayne Maiden",
-    "Francis Hendrika van Heerden"
+    "Bryan Wayne Maiden"
   ],
   "counterparty": {
     "institution": "ACEUDO trading as Global Africa Bank (GAB)",
