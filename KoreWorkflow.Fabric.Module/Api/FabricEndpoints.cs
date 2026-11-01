@@ -26,10 +26,14 @@ public static class FabricEndpoints
 
         api.MapGet("/summary", async (HttpContext http, FabricDbContext db, FabricReadiness readiness, CancellationToken ct) =>
         {
+            var (ready, dependencies) = await readiness.CheckAsync(db, ct);
+            if (!ready)
+            {
+                return Results.Json(new { status = "not-ready", dependencies }, statusCode: StatusCodes.Status503ServiceUnavailable);
+            }
             var tenant = FabricActor.From(http.User).TenantId;
             var byStatus = await db.Runs.AsNoTracking().Where(r => r.TenantId == tenant)
                 .GroupBy(r => r.Status).Select(g => new { status = g.Key, count = g.Count() }).ToListAsync(ct);
-            var (_, dependencies) = await readiness.CheckAsync(db, ct);
             return Results.Ok(new
             {
                 dependencies,
