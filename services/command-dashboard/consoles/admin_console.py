@@ -328,8 +328,7 @@ def register(
                 {
                     "enabled": False,
                     "actionKey": None,
-                    "reason": f"No RBAC change action is registered in Workflow Fabric (built-ins: "
-                    f"ops.service.probe, ops.notice.publish, governance.attestation.record). "
+                    "reason": f"No RBAC change action is registered in Workflow Fabric. "
                     f"Adding one is an AI-governance change that needs owner approval; once it exists, "
                     f"set {RBAC_ACTION_ENV} to its key.",
                 },
@@ -429,7 +428,7 @@ def register(
 _BODY = r"""
 <style>
 .ac-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:14px}
-.ac-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px}
+.ac-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:8px;padding:12px;min-width:0;overflow-wrap:anywhere}
 .ac-sec{margin:22px 0 8px;font-weight:600}
 .ac-t{width:100%;border-collapse:collapse;font-size:13px}
 .ac-t th,.ac-t td{border-bottom:1px solid rgba(255,255,255,.08);padding:6px;text-align:left;vertical-align:top}
