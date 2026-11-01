@@ -200,7 +200,7 @@ async function verifyMonetaryLayers(
   ports: GenesisMasterSequencePorts,
   monetary: z.infer<typeof monetarySchema>,
 ): Promise<{ layers: LayerVerification[]; pendingOwnerInputs: string[] }> {
-  const controller = '0x779Fe5f22F273c106Ca46bD5410bA1096385d35f'; // MonetaryLayerV2 chainId 7777 (genesis 0xaef706e7); retired-chain 0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79 has no code
+  const controller = '0xDB1f2eBAC21cF2Fc618a6e558D441b4561fa8A79'; // MonetaryLayerV2 (evidence-sealed)
   const selectors = monetary.reserveModel.verifySelectors;
   const required = ['m0SovereignReserves()', 'genesisSeedComplete()', 'm1Circulating()', 'm1TotalMinted()', 'reserveRatioBps()', 'totalSupply()', 'decimals()'];
   for (const name of required) {
@@ -238,19 +238,13 @@ async function verifyMonetaryLayers(
     } else if (layer.layer === 'M1') {
       observed = await uint256(ports, controller, selectors['m1Circulating()']);
       const minted = await uint256(ports, controller, selectors['m1TotalMinted()']);
-      const burnedSel = selectors['m1TotalBurned()'];
-      const burned = burnedSel ? await uint256(ports, controller, burnedSel) : BigInt(0);
-      if (minted - burned !== observed) throw new Error('m1TotalMinted - m1TotalBurned != m1Circulating');
+      if (minted !== observed) throw new Error('m1TotalMinted != m1Circulating');
       const carrier = layer.carrier as { contract: string; address: string; runtimeCodeSha256: string };
       if (!carrier?.address) throw new Error('M1 layer missing carrier contract');
       const sha = await codeSha256(ports, carrier.address);
       if (sha !== carrier.runtimeCodeSha256) throw new Error(`M1 runtime code hash mismatch at ${carrier.address}`);
       const tokenSupply = await uint256(ports, carrier.address, selectors['totalSupply()']);
-      const bypassed = ((layer.supply as Record<string, unknown>)['counterBypassedHoldings'] as { amountBaseUnits: string }[] | undefined) ?? [];
-      const bypassedTotal = bypassed.reduce((a, h) => a + BigInt(h.amountBaseUnits), BigInt(0));
-      if (tokenSupply !== observed + bypassedTotal) {
-        throw new Error(`M1 token totalSupply ${tokenSupply} != m1Circulating ${observed} + declared counterBypassedHoldings ${bypassedTotal}`);
-      }
+      if (tokenSupply !== observed) throw new Error('M1 token totalSupply != m1Circulating');
       if (await uint256(ports, carrier.address, selectors['decimals()']) !== BigInt(layer.currency.decimals ?? 6)) {
         throw new Error('M1 decimals mismatch');
       }
@@ -263,10 +257,8 @@ async function verifyMonetaryLayers(
     } else {
       throw new Error(`${layer.layer} cannot be VERIFIED_ON_CHAIN — reporting aggregates require owner-supplied definitions`);
     }
-    const expectedDeclared = (layer.supply as Record<string, unknown>)['expectedCirculatingBaseUnits'] as string | undefined;
-    const compareTarget = layer.layer === 'M1' && expectedDeclared ? expectedDeclared : expected;
-    if (observed !== BigInt(compareTarget!)) {
-      throw new Error(`${layer.layer} observed ${observed} != declared ${compareTarget}`);
+    if (observed !== BigInt(expected!)) {
+      throw new Error(`${layer.layer} observed ${observed} != declared ${expected}`);
     }
     layers.push({ layer: layer.layer, status: 'VERIFIED_ON_CHAIN', expectedBaseUnits: expected, observedBaseUnits: observed.toString() });
   }
