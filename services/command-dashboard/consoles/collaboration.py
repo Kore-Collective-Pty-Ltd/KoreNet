@@ -9,8 +9,10 @@ Teams delivery uses the Microsoft Graph app registration contract of the existin
 banking-portal Graph client (``services/banking-portal/graph_client.py``):
 ``AZURE_TENANT_ID`` / ``AZURE_CLIENT_ID`` / ``AZURE_CLIENT_SECRET`` plus
 ``TEAMS_TEAM_ID`` and ``TEAMS_<CHANNEL>_CHANNEL_ID`` from the ``teams-secrets``
-secret. Here Graph is only read (channel metadata), never chat history. A direct
-channel post stays disabled until a governed Teams-post action exists in the fabric.
+secret. Here Graph is only read (channel metadata), never chat history. Direct
+channel posts are governed runs of the fabric ``ops.teams.channel.post`` action
+(one independent approval; the fabric posts to the channel's configured webhook).
+The button is enabled only when the fabric reports that action registered and enabled.
 """
 
 from __future__ import annotations
@@ -36,13 +38,12 @@ CHANNELS = {
     "bank-escalations": "TEAMS_BANK_ESCALATIONS_CHANNEL_ID",
 }
 NOTICE_ACTION = "ops.notice.publish"
-DIRECT_POST_DISABLED_REASON = (
-    "No Workflow Fabric governed action posts to a Teams channel via Graph. "
-    "ops.notice.publish publishes to the korenet-workflow-events topic, which "
-    "config/fleet/communication-fabric.v777.yaml channelTopicMap does not map to a "
-    "Teams channel. Activation: register a governed Teams channel-post action in "
-    "KoreWorkflow.Fabric.Module."
-)
+TEAMS_POST_ACTION = "ops.teams.channel.post"
+DIRECT_POST = {
+    "action": TEAMS_POST_ACTION,
+    "activation": "Workflow Fabric Fabric:Teams:Channels:<channel> webhook "
+    "(Key Vault kwf-teams-<channel>-webhook); action must be registered and enabled",
+}
 
 _CORRELATION = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 _GRAPH = "https://graph.microsoft.com/v1.0"
@@ -135,7 +136,7 @@ def register_collaboration(
         base = {
             "correlationId": correlation,
             "noticeAction": NOTICE_ACTION,
-            "directPost": {"enabled": False, "reason": DIRECT_POST_DISABLED_REASON},
+            "directPost": DIRECT_POST,
         }
         missing = missing_dependencies(env)
         if missing:
@@ -212,13 +213,13 @@ _BODY = r"""
   <label>Message *</label><textarea id="co-body" maxlength="4000" rows="5"></textarea>
   <label>Reason (recorded in audit)</label><input id="co-reason" maxlength="900">
   <button class="co-btn" id="co-submit">Submit as governed notice (ops.notice.publish)</button>
-  <button class="co-btn" id="co-direct" disabled>Post directly to Teams</button>
+  <button class="co-btn" id="co-direct" disabled>Post to Teams channel (ops.teams.channel.post)</button>
   <div class="co-small" id="co-direct-reason"></div>
   <div id="co-submit-msg"></div>
 </div>
 
 <div class="co-sec">Recent notices (Workflow Fabric runs)</div>
-<table class="co-t"><thead><tr><th>Run</th><th>Status</th><th>Initiator</th><th>Reason</th><th>Correlation</th><th>Created</th></tr></thead><tbody id="co-runs"></tbody></table>
+<table class="co-t"><thead><tr><th>Run</th><th>Action</th><th>Status</th><th>Initiator</th><th>Reason</th><th>Correlation</th><th>Created</th></tr></thead><tbody id="co-runs"></tbody></table>
 
 <div class="co-sec">Audit records</div>
 <table class="co-t"><thead><tr><th>#</th><th>Event</th><th>Actor</th><th>Correlation</th><th>When</th><th>Hash</th></tr></thead><tbody id="co-audit"></tbody></table>
@@ -227,6 +228,7 @@ _BODY = r"""
 (function(){
 const FABRIC='/api/workflow-fabric/';
 const ACTION='ops.notice.publish';
+const POST_ACTION='ops.teams.channel.post';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>crypto.randomUUID();
 async function call(url,opts={}){
@@ -244,7 +246,17 @@ function renderChannels(j){
   document.getElementById('co-channel').innerHTML=Object.keys(chs).map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');
   document.getElementById('co-channels').innerHTML=Object.entries(chs).map(([k,v])=>{const ok=v.state==='ready';
     return '<div class="co-card"><b>'+esc(k)+'</b>'+(v.displayName?' · '+esc(v.displayName):'')+'<div class="co-small '+(ok?'co-ok':'co-err')+'">'+esc(v.state)+(v.http?' (HTTP '+esc(v.http)+')':'')+'</div><div class="co-small"><code>'+esc(v.env)+'</code></div></div>';}).join('');
-  if(j&&j.directPost){document.getElementById('co-direct-reason').textContent='Direct post disabled: '+j.directPost.reason;}
+  if(j&&j.directPost){directActivation=j.directPost.activation;}
+}
+let directActivation='';
+async function loadDirectPost(){
+  const btn=document.getElementById('co-direct'),why=document.getElementById('co-direct-reason');
+  try{
+    const a=(await call(FABRIC+'actions')).find(x=>x.key===POST_ACTION);
+    const ok=!!(a&&a.registered&&a.enabled);
+    btn.disabled=!ok;
+    why.textContent=ok?'Posts after one independent approval. Activation: '+directActivation:'Disabled: '+POST_ACTION+(a?(a.registered?' is disabled in the action registry':' is not registered in this fabric build'):' is not available in Workflow Fabric')+'.';
+  }catch(e){btn.disabled=true;why.textContent='Disabled: Workflow Fabric unavailable ('+e.message+').';}
 }
 async function loadChannels(){
   const msg=document.getElementById('co-graph-msg');
@@ -252,22 +264,24 @@ async function loadChannels(){
   catch(e){renderChannels(e.body);msg.innerHTML='<span class="co-err">'+esc(e.message)+'</span>';}
 }
 async function loadRuns(){
-  const rs=(await call(FABRIC+'runs?take=200')).filter(r=>r.actionKey===ACTION);
-  document.getElementById('co-runs').innerHTML=rs.length?rs.map(r=>'<tr><td><code>'+esc(r.id.slice(0,8))+'</code></td><td>'+esc(r.status)+'</td><td>'+esc(r.initiatedBy)+'</td><td class="co-small">'+esc(r.reason)+'</td><td><code>'+esc(r.correlationId)+'</code></td><td>'+esc(r.createdAt)+'</td></tr>').join(''):'<tr><td colspan="6">No notices yet.</td></tr>';
+  const rs=(await call(FABRIC+'runs?take=200')).filter(r=>r.actionKey===ACTION||r.actionKey===POST_ACTION);
+  document.getElementById('co-runs').innerHTML=rs.length?rs.map(r=>'<tr><td><code>'+esc(r.id.slice(0,8))+'</code></td><td>'+esc(r.actionKey)+'</td><td>'+esc(r.status)+'</td><td>'+esc(r.initiatedBy)+'</td><td class="co-small">'+esc(r.reason)+'</td><td><code>'+esc(r.correlationId)+'</code></td><td>'+esc(r.createdAt)+'</td></tr>').join(''):'<tr><td colspan="7">No notices yet.</td></tr>';
 }
 async function loadAudit(){
-  const es=(await call(FABRIC+'audit?take=500')).filter(e=>e.eventType.startsWith('ops.notice.'));
+  const es=(await call(FABRIC+'audit?take=500')).filter(e=>e.eventType.startsWith('ops.notice.')||e.eventType.startsWith('ops.teams.'));
   document.getElementById('co-audit').innerHTML=es.length?es.map(e=>'<tr><td>'+esc(e.sequence)+'</td><td>'+esc(e.eventType)+'</td><td>'+esc(e.actor)+'</td><td><code>'+esc(e.correlationId)+'</code></td><td>'+esc(e.occurredAt)+'</td><td><code>'+esc(e.hash.slice(0,16))+'</code></td></tr>').join(''):'<tr><td colspan="6">No notice audit records.</td></tr>';
 }
 async function refresh(){try{await Promise.all([loadRuns(),loadAudit()]);}catch(e){banner('Workflow Fabric: '+e.message,false);}}
 let pending=null;
-document.getElementById('co-submit').addEventListener('click',async()=>{
+async function submit(action){
   const out=document.getElementById('co-submit-msg');
   const title=document.getElementById('co-title').value.trim(),body=document.getElementById('co-body').value.trim();
   if(!title||!body){out.innerHTML='<span class="co-err">Title and message are required.</span>';return;}
   const channel=document.getElementById('co-channel').value;
   const reason=('teams-channel:'+channel+' '+document.getElementById('co-reason').value).trim();
-  const req={actionKey:ACTION,parameters:{title:title,body:body,severity:document.getElementById('co-severity').value},reason:reason};
+  const parameters={title:title,body:body,severity:document.getElementById('co-severity').value};
+  if(action===POST_ACTION){parameters.channel=channel;}
+  const req={actionKey:action,parameters:parameters,reason:reason};
   const sig=JSON.stringify(req);
   if(!pending||pending.sig!==sig){pending={sig:sig,idem:uid(),corr:uid()};}
   try{
@@ -275,8 +289,10 @@ document.getElementById('co-submit').addEventListener('click',async()=>{
     out.innerHTML='<span class="co-ok">Run '+esc(r.id)+' · '+esc(r.status)+' · correlation <code>'+esc(pending.corr)+'</code> · awaiting independent approval in Workflow Fabric</span>';
     pending=null;await refresh();
   }catch(e){out.innerHTML='<span class="co-err">'+esc(e.message)+' · correlation <code>'+esc(pending.corr)+'</code></span>';}
-});
-loadChannels();refresh();setInterval(refresh,15000);
+}
+document.getElementById('co-submit').addEventListener('click',()=>submit(ACTION));
+document.getElementById('co-direct').addEventListener('click',()=>submit(POST_ACTION));
+loadChannels().then(loadDirectPost);refresh();setInterval(refresh,15000);
 })();
 </script>
 """

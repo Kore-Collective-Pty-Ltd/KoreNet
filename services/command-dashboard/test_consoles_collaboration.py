@@ -65,6 +65,8 @@ def test_nav_and_page_use_governed_fabric_proxy():
     assert "ops.notice.publish" in html
     assert "Idempotency-Key" in html
     assert 'id="co-direct" disabled' in html
+    assert "ops.teams.channel.post" in html
+    assert "FABRIC+'actions'" in html
 
 
 def test_channels_requires_session():
@@ -85,7 +87,7 @@ def test_channels_reports_missing_graph_credentials_as_activation_required():
     assert r.status_code == 503
     assert j["error"] == "activation_required"
     assert j["missing"] == ["AZURE_TENANT_ID", "AZURE_CLIENT_ID", "AZURE_CLIENT_SECRET"]
-    assert j["directPost"]["enabled"] is False
+    assert j["directPost"]["action"] == "ops.teams.channel.post"
     assert r.headers["X-Correlation-Id"] == "corr-1234567"
     assert http.calls == []
 
