@@ -19,9 +19,12 @@ ENV = {
 
 
 class _Resp:
-    def __init__(self, status=200, body=b'{"status":"ok"}'):
+    def __init__(
+        self, status=200, body=b'{"status":"ok"}', content_type="application/json"
+    ):
         self.status_code = status
         self.content = body
+        self.headers = {"Content-Type": content_type}
 
 
 class _Http:
@@ -124,6 +127,14 @@ def test_signed_get_with_actor_and_correlation():
         "X-Kore-Actor",
     ):
         assert h[k]
+
+
+def test_non_json_upstream_body_keeps_its_content_type():
+    c = _client(_Http(_Resp(body=b"Healthy", content_type="text/plain")))
+    _login(c)
+    r = c.get("/api/genesis-block07-desk/genesisblock07/health/live")
+    assert r.status_code == 200 and r.get_data() == b"Healthy"
+    assert r.mimetype == "text/plain"
 
 
 def test_upstream_unreachable():
