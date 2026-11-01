@@ -170,13 +170,9 @@ using (var scope = app.Services.CreateScope())
     await db.Database.EnsureCreatedAsync();
 }
 
-// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
-if (!app.Environment.IsProduction()
-    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+// Swagger enabled in all environments for API documentation
+app.UseSwagger();
+app.UseSwaggerUI();
 
 app.UseMiddleware<Common.Fabric.Security.ZeroTrustMiddleware>();
 

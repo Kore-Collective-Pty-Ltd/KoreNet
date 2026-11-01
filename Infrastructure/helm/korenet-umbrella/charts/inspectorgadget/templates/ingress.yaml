@@ -2,7 +2,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: inspectorgadget
+  name: inspectorgadget-http
   labels:
     app: inspectorgadget
     version: {{ .Chart.AppVersion }}
@@ -10,6 +10,7 @@ metadata:
     nginx.ingress.kubernetes.io/ssl-redirect: "true"
     nginx.ingress.kubernetes.io/enable-http2: "true"
     nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/app-root: /swagger/index.html
     nginx.ingress.kubernetes.io/configuration-snippet: |
       more_set_headers "Strict-Transport-Security: max-age=63072000; includeSubDomains; preload";
       more_set_headers "X-Frame-Options: SAMEORIGIN";
@@ -37,9 +38,9 @@ spec:
             pathType: Prefix
             backend:
               service:
-                name: gadget-portal
+                name: inspectorgadget
                 port:
-                  number: 80
+                  number: 8080
     {{- end }}
 ---
 apiVersion: networking.k8s.io/v1
