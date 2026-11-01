@@ -208,8 +208,7 @@ dataAndExecution:
 fleet:
   discovery:
     service: queryFleet
-    # Discovery inventory only; this does not change quorum or authority.
-    expectedAgents: 56
+    expectedAgents: 53
     requirements:
       - verify_agent_visibility
       - verify_persona_assignment

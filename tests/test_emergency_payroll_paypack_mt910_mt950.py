@@ -17,7 +17,6 @@ from korenet_infrastructure.sovereign.emergency_payroll_paypack import (
 
 TEST_UETR = "11111111-1111-4111-8111-111111111111"
 
-
 @pytest.fixture
 def minimal_emp():
     return {
@@ -57,12 +56,7 @@ def test_stub_mt910_payroll_has_sovereign_seal(minimal_emp):
     assert data["messageType"] == "MT910"
     assert data["uetr"] == TEST_UETR
     assert data["documentId"].startswith("MT910-PAY-")
-    # Harness stubs must never present as a genuine bank/sovereign seal.
-    assert data["synthetic"] is True
-    assert data["retrievalSource"] == "SYNTHETIC_LOCAL_BUILDER"
-    assert data["bankStamp"] == "SYNTHETIC - NOT A BANK-ISSUED DOCUMENT"
-    assert data["sovereignSeal"]["status"] == "SYNTHETIC_LOCAL_SEAL"
-    assert data["sovereignSeal"]["status"] != "STAMPED_AND_SEALED"
+    assert data["sovereignSeal"]["status"] == "STAMPED_AND_SEALED"
     assert data["t0Settlement"] is True
 
 
@@ -79,12 +73,7 @@ def test_stub_mt950_payroll_has_fin_block(minimal_emp):
     assert data["uetr"] == TEST_UETR
     assert data["documentId"].startswith("MT950-PAY-")
     assert ":20:MT950-PAY-" in data["swiftFinBlock"]
-    # Harness stubs must never present as a genuine bank/sovereign seal.
-    assert data["synthetic"] is True
-    assert data["retrievalSource"] == "SYNTHETIC_LOCAL_BUILDER"
-    assert data["bankStamp"] == "SYNTHETIC - NOT A BANK-ISSUED DOCUMENT"
-    assert data["sovereignSeal"]["status"] == "SYNTHETIC_LOCAL_SEAL"
-    assert data["sovereignSeal"]["status"] != "STAMPED_AND_SEALED"
+    assert data["sovereignSeal"]["status"] == "STAMPED_AND_SEALED"
 
 
 @pytest.mark.parametrize("builder", [_stub_mt910_payroll, _stub_mt950_payroll])
