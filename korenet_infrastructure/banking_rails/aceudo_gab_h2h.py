@@ -11,14 +11,15 @@ Counterparty connection sheet (section 6/7 of the GAB H2H pack):
   requests. Each sender is provisioned individually from its signing public
   key and key ID.
 
-What GAB has NOT yet supplied, and what this client therefore treats as
-provisional (see ``docs/bank-onboarding/aceudo-gab-h2h.md``):
+Wire contract: GAB's deployed verifier accepts GFS1 only (RFC 9421 / RFC 9530
+headers are not parsed). Every request carries
+``Authorization: GFS <counterpartyId>.<issued-credential>``,
+``X-GFS-Timestamp`` (Unix seconds, +/-300 s), a fresh ``X-GFS-Nonce`` and
+``X-GFS-Signature`` = Base64(Ed25519 over the seven-line GFS1 signing base, see
+:func:`gfs1_signing_base`). GAB selects the public key by counterparty ID.
 
-- the request-signing profile. This client signs with RFC 9421 HTTP Message
-  Signatures over an RFC 9530 ``Content-Digest`` using Ed25519;
-- the credential header form (``Authorization: Bearer`` by default);
-- the GFS instruction / settlement-evidence JSON schemas;
-- the status vocabularies returned by the status endpoints.
+Still provisional (see ``docs/bank-onboarding/aceudo-gab-h2h.md``): the GFS
+instruction / settlement-evidence JSON schemas and the status vocabularies.
 
 Settlement truth model: an accepted instruction is not a receipt of funds.
 :meth:`AceudoGabH2HClient.assess_beneficiary_credit` only reports
@@ -81,11 +82,16 @@ GAB_RUNBOOK_CONFIRMATION_PHRASES = {
     GAB_TEST_RUNBOOK_ID: f"CONFIRM RUNBOOK EXECUTION: {GAB_TEST_RUNBOOK_ID}",
 }
 
-SIGNATURE_LABEL = "sig1"
+PATH_CONNECTIVITY_CHECK = "/api/v1/fiat/instructions/connectivity-check"
+
 SIGNATURE_ALG = "ed25519"
-SENDER_HEADER = "X-GFS-Sender-Id"
+GFS1_VERSION = "GFS1"
+GFS_AUTH_SCHEME = "GFS"
+TIMESTAMP_HEADER = "X-GFS-Timestamp"
+NONCE_HEADER = "X-GFS-Nonce"
+SIGNATURE_HEADER = "X-GFS-Signature"
 REQUEST_ID_HEADER = "X-Request-Id"
-CORRELATION_HEADER = "X-Correlation-Id"
+CORRELATION_HEADER = "X-Correlation-ID"
 IDEMPOTENCY_HEADER = "Idempotency-Key"
 
 ERROR_TOPIC = "korenet-payment-errors"
@@ -94,6 +100,9 @@ AUDIT_TOPIC = "korenet-banking"
 _INSTRUCTION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{2,63}$")
 _CURRENCY_RE = re.compile(r"^[A-Z]{3}$")
 _KEY_ID_RE = re.compile(r"^[A-Za-z0-9._:-]{3,128}$")
+_COUNTERPARTY_ID_RE = re.compile(r"^[A-Za-z0-9_-]{1,64}$")
+_CREDENTIAL_RE = re.compile(r"^[A-Za-z0-9_-]{43}$")
+_NONCE_RE = re.compile(r"^[A-Za-z0-9_-]{16,128}$")
 _MAX_RESPONSE_BYTES = 1_048_576
 _CLOUDFLARE_TUNNEL_ERRORS = ("error code: 1033", "error code: 1016", "error code: 530")
 
@@ -112,6 +121,9 @@ class GabH2HError(RuntimeError):
 
     code = "GAB_H2H_ERROR"
     retryable = False
+    status_code: Optional[int] = None
+    gab_error_code = ""
+    gab_correlation_id = ""
 
 
 class GabConfigurationError(GabH2HError):
@@ -257,7 +269,6 @@ class AceudoGabH2HConfig:
     key_id: str
     signing_key_pem: str = field(repr=False)
     api_credential: str = field(repr=False)
-    credential_scheme: str = "Bearer"
     enabled: bool = False
     connect_timeout_s: float = 10.0
     read_timeout_s: float = 30.0
@@ -283,7 +294,6 @@ class AceudoGabH2HConfig:
             key_id=_env("ACEUDO_GAB_H2H_KEY_ID"),
             signing_key_pem=os.environ.get("ACEUDO_GAB_H2H_SIGNING_KEY_PEM", ""),
             api_credential=_env("ACEUDO_GAB_H2H_API_CREDENTIAL"),
-            credential_scheme=_env("ACEUDO_GAB_H2H_CREDENTIAL_SCHEME") or "Bearer",
             enabled=_truthy(_env("ACEUDO_GAB_H2H_ENABLED")),
             connect_timeout_s=_float("ACEUDO_GAB_H2H_CONNECT_TIMEOUT_S", "10"),
             read_timeout_s=_float("ACEUDO_GAB_H2H_READ_TIMEOUT_S", "30"),
@@ -326,9 +336,22 @@ class AceudoGabH2HConfig:
             raise GabConfigurationError(
                 "GAB H2H sender not provisioned; missing: " + ", ".join(missing)
             )
+        if not _COUNTERPARTY_ID_RE.match(self.sender_id):
+            raise GabConfigurationError(
+                "ACEUDO_GAB_H2H_SENDER_ID must be 1-64 of A-Z a-z 0-9 _ -"
+            )
+        if not _CREDENTIAL_RE.match(self.api_credential):
+            raise GabConfigurationError(
+                "ACEUDO_GAB_H2H_API_CREDENTIAL is not a GAB-issued GFS credential"
+            )
         if not _KEY_ID_RE.match(self.key_id):
             raise GabConfigurationError("ACEUDO_GAB_H2H_KEY_ID has invalid characters")
-        load_private_key(self.signing_key_pem)
+        key = load_private_key(self.signing_key_pem)
+        expected_suffix = derive_key_id(key.public_key()).rsplit("-", 1)[1]
+        if not self.key_id.endswith("-" + expected_suffix):
+            raise GabConfigurationError(
+                "signing key does not match the key ID registered with GAB"
+            )
 
     def redacted(self) -> Dict[str, Any]:
         return {
@@ -337,110 +360,110 @@ class AceudoGabH2HConfig:
             "keyId": self.key_id,
             "signingKeyPresent": bool(self.signing_key_pem.strip()),
             "apiCredentialPresent": bool(self.api_credential),
-            "credentialScheme": self.credential_scheme,
+            "authScheme": GFS_AUTH_SCHEME,
+            "signingProtocol": GFS1_VERSION,
             "transmissionEnabled": self.enabled,
             "missing": self.missing_fields(),
         }
 
 
 # --------------------------------------------------------------------------
-# Request signing (RFC 9421 + RFC 9530)
+# Request signing (GFS1)
 # --------------------------------------------------------------------------
 
 
-def content_digest(body: bytes) -> str:
-    return "sha-256=:" + base64.b64encode(hashlib.sha256(body).digest()).decode() + ":"
-
-
-def _signature_params(
-    components: List[str], created: int, key_id: str, nonce: str
-) -> str:
-    inner = " ".join(f'"{c}"' for c in components)
-    return f'({inner});created={created};keyid="{key_id}";alg="{SIGNATURE_ALG}";nonce="{nonce}"'
-
-
-def signature_base(
+def gfs1_signing_base(
     method: str,
-    target_uri: str,
-    headers: Mapping[str, str],
-    components: List[str],
-    params: str,
+    path: str,
+    timestamp: str,
+    nonce: str,
+    idempotency_key: str,
+    body: bytes,
 ) -> bytes:
-    lowered = {k.lower(): v for k, v in headers.items()}
-    lines = []
-    for component in components:
-        if component == "@method":
-            value = method.upper()
-        elif component == "@target-uri":
-            value = target_uri
-        else:
-            if component not in lowered:
-                raise GabValidationError(f"covered header {component} is absent")
-            value = lowered[component].strip()
-        lines.append(f'"{component}": {value}')
-    lines.append(f'"@signature-params": {params}')
+    """Seven LF-joined lines, no trailing LF; line 6 is the Idempotency-Key."""
+    if not re.fullmatch(r"\d{10}", timestamp):
+        raise GabValidationError("GFS1 timestamp must be 10-digit Unix seconds")
+    if not _NONCE_RE.match(nonce):
+        raise GabValidationError("GFS1 nonce must be 16-128 of A-Z a-z 0-9 _ -")
+    if not path.startswith("/") or "?" in path or "#" in path:
+        raise GabValidationError("GFS1 signs the exact request path only")
+    lines = [
+        GFS1_VERSION,
+        method.upper(),
+        path,
+        timestamp,
+        nonce,
+        idempotency_key or "",
+        hashlib.sha256(body).hexdigest(),
+    ]
     return "\n".join(lines).encode("utf-8")
 
 
-def sign_request(
+def sign_gfs1(
     method: str,
-    target_uri: str,
-    headers: Dict[str, str],
+    path: str,
     body: Optional[bytes],
     private_key: Ed25519PrivateKey,
-    key_id: str,
-    created: Optional[int] = None,
+    counterparty_id: str,
+    credential: str,
+    idempotency_key: Optional[str] = None,
+    timestamp: Optional[int] = None,
     nonce: Optional[str] = None,
 ) -> Dict[str, str]:
-    """Return ``headers`` plus Content-Digest, Signature-Input and Signature."""
-    signed = dict(headers)
-    components = ["@method", "@target-uri"]
-    if body is not None:
-        signed["Content-Digest"] = content_digest(body)
-        components.append("content-digest")
-    for name in (SENDER_HEADER, REQUEST_ID_HEADER, IDEMPOTENCY_HEADER):
-        if name in signed:
-            components.append(name.lower())
-    params = _signature_params(
-        components,
-        int(time.time()) if created is None else created,
-        key_id,
-        nonce or secrets.token_urlsafe(18),
+    """GFS1 auth headers for one request. A fresh nonce is drawn per call."""
+    ts = str(int(time.time()) if timestamp is None else timestamp)
+    nonce = nonce or secrets.token_urlsafe(24)
+    base = gfs1_signing_base(
+        method, path, ts, nonce, idempotency_key or "", body or b""
     )
-    base = signature_base(method, target_uri, signed, components, params)
-    signature = base64.b64encode(private_key.sign(base)).decode()
-    signed["Signature-Input"] = f"{SIGNATURE_LABEL}={params}"
-    signed["Signature"] = f"{SIGNATURE_LABEL}=:{signature}:"
-    return signed
+    headers = {
+        "Authorization": f"{GFS_AUTH_SCHEME} {counterparty_id}.{credential}",
+        TIMESTAMP_HEADER: ts,
+        NONCE_HEADER: nonce,
+        SIGNATURE_HEADER: base64.b64encode(private_key.sign(base)).decode(),
+    }
+    if idempotency_key:
+        headers[IDEMPOTENCY_HEADER] = idempotency_key
+    return headers
 
 
-def verify_signature(
+def verify_gfs1(
     method: str,
-    target_uri: str,
+    path: str,
     headers: Mapping[str, str],
     body: Optional[bytes],
     public_key: Ed25519PublicKey,
 ) -> bool:
-    """Verify a request produced by :func:`sign_request`. Used for self-test."""
-    lowered = {k.lower(): v for k, v in headers.items()}
-    if body is not None and lowered.get("content-digest") != content_digest(body):
-        return False
-    sig_input = lowered.get("signature-input", "")
-    sig = lowered.get("signature", "")
-    prefix = f"{SIGNATURE_LABEL}="
-    if not sig_input.startswith(prefix) or not sig.startswith(prefix + ":"):
-        return False
-    params = sig_input[len(prefix) :]
-    match = re.match(r"^\(([^)]*)\)", params)
-    if not match:
-        return False
-    components = re.findall(r'"([^"]+)"', match.group(1))
+    """Verify a request produced by :func:`sign_gfs1`. Used for self-test."""
     try:
-        base = signature_base(method, target_uri, headers, components, params)
-        public_key.verify(base64.b64decode(sig[len(prefix) + 1 : -1]), base)
+        base = gfs1_signing_base(
+            method,
+            path,
+            headers[TIMESTAMP_HEADER],
+            headers[NONCE_HEADER],
+            headers.get(IDEMPOTENCY_HEADER, ""),
+            body or b"",
+        )
+        public_key.verify(base64.b64decode(headers[SIGNATURE_HEADER]), base)
     except Exception:
         return False
     return True
+
+
+def _gab_error_code(body: Any) -> str:
+    if isinstance(body, Mapping):
+        error = body.get("error")
+        if isinstance(error, Mapping) and isinstance(error.get("code"), str):
+            return error["code"]
+    return ""
+
+
+def _gab_body_correlation_id(body: Any) -> str:
+    if isinstance(body, Mapping):
+        error = body.get("error")
+        if isinstance(error, Mapping) and isinstance(error.get("correlationId"), str):
+            return error["correlationId"]
+    return ""
 
 
 # --------------------------------------------------------------------------
@@ -622,6 +645,7 @@ class GabResponse:
     request_id: str
     correlation_id: str
     gab_request_id: str = ""
+    gab_correlation_id: str = ""
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -630,6 +654,7 @@ class GabResponse:
             "requestId": self.request_id,
             "correlationId": self.correlation_id,
             "gabRequestId": self.gab_request_id,
+            "gabCorrelationId": self.gab_correlation_id,
         }
 
 
@@ -672,15 +697,24 @@ class AceudoGabH2HClient:
     def _url(self, path: str) -> str:
         return self._config.base_url.rstrip("/") + path
 
-    def _headers(self, correlation_id: str, request_id: str) -> Dict[str, str]:
-        return {
-            "Accept": "application/json",
-            "User-Agent": "KoreNet-GAB-H2H/1.0",
-            "Authorization": f"{self._config.credential_scheme} {self._config.api_credential}",
-            SENDER_HEADER: self._config.sender_id,
-            REQUEST_ID_HEADER: request_id,
-            CORRELATION_HEADER: correlation_id,
-        }
+    def _headers(
+        self, method: str, path: str, body: Optional[bytes], idempotency_key: str
+    ) -> Dict[str, str]:
+        headers = {"Accept": "application/json", "User-Agent": "KoreNet-GAB-H2H/1.0"}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
+        headers.update(
+            sign_gfs1(
+                method,
+                path,
+                body,
+                load_private_key(self._config.signing_key_pem),
+                self._config.sender_id,
+                self._config.api_credential,
+                idempotency_key=idempotency_key,
+            )
+        )
+        return headers
 
     @staticmethod
     def _decode(response: requests.Response) -> Any:
@@ -701,14 +735,18 @@ class AceudoGabH2HClient:
             return GabGatewayUnavailable(
                 f"Cloudflare tunnel to {GAB_H2H_HOST} is down (HTTP {status})"
             )
+        gab_code = _gab_error_code(body)
+        suffix = f" [{gab_code}]" if gab_code else ""
         if status in (401, 403):
             return GabAuthenticationRejected(
-                f"GAB rejected sender credentials or signature (HTTP {status})"
+                f"GAB rejected sender credentials or signature (HTTP {status}){suffix}"
             )
         if status == 404:
-            return GabNotFound("GAB has no record for this identifier")
+            return GabNotFound(f"GAB has no record for this identifier{suffix}")
         if status == 409:
-            return GabIdempotencyConflict("GAB reports an idempotency conflict")
+            return GabIdempotencyConflict(
+                f"GAB reports an idempotency or nonce replay conflict{suffix}"
+            )
         if status in (408, 429) or status >= 500:
             error = GabGatewayUnavailable(f"GAB gateway returned HTTP {status}")
             return error
@@ -736,19 +774,7 @@ class AceudoGabH2HClient:
         last_error: Optional[GabH2HError] = None
         for attempt in range(1, attempts + 1):
             request_id = str(uuid.uuid4())
-            headers = self._headers(correlation_id, request_id)
-            if body is not None:
-                headers["Content-Type"] = "application/json"
-            if idempotency_key:
-                headers[IDEMPOTENCY_HEADER] = idempotency_key
-            headers = sign_request(
-                method,
-                url,
-                headers,
-                body,
-                load_private_key(self._config.signing_key_pem),
-                self._config.key_id,
-            )
+            headers = self._headers(method, path, body, idempotency_key or "")
             _emit_audit(
                 _event(
                     "GabH2HRequestSent",
@@ -792,6 +818,7 @@ class AceudoGabH2HClient:
                 gab_request_id = response.headers.get(
                     REQUEST_ID_HEADER, ""
                 ) or response.headers.get("CF-Ray", "")
+                gab_correlation_id = response.headers.get(CORRELATION_HEADER, "")
                 if error is None:
                     _emit_audit(
                         _event(
@@ -803,6 +830,7 @@ class AceudoGabH2HClient:
                                 "statusCode": response.status_code,
                                 "gabStatus": _status_word(decoded),
                                 "gabRequestId": gab_request_id,
+                                "gabCorrelationId": gab_correlation_id,
                             },
                         )
                     )
@@ -812,6 +840,7 @@ class AceudoGabH2HClient:
                         request_id,
                         correlation_id,
                         gab_request_id,
+                        gab_correlation_id,
                     )
                 if (
                     is_write
@@ -822,6 +851,9 @@ class AceudoGabH2HClient:
                         f"{operation} returned HTTP {response.status_code}; outcome "
                         "unknown, query status before any retry"
                     )
+                error.status_code = response.status_code
+                error.gab_error_code = _gab_error_code(decoded)
+                error.gab_correlation_id = gab_correlation_id
                 last_error = error
             if not last_error.retryable or attempt == attempts:
                 break
@@ -836,6 +868,8 @@ class AceudoGabH2HClient:
                 {
                     **audit_detail,
                     "error": {"code": last_error.code, "message": str(last_error)},
+                    "gabErrorCode": getattr(last_error, "gab_error_code", ""),
+                    "gabCorrelationId": getattr(last_error, "gab_correlation_id", ""),
                 },
                 severity="HIGH",
             )
@@ -1106,6 +1140,78 @@ class AceudoGabH2HClient:
 
     # -- diagnostics ------------------------------------------------------
 
+    def connectivity_check(self) -> Dict[str, Any]:
+        """GAB's nonfinancial signed GET of a deliberately missing reference.
+
+        Expected: HTTP 404 ``GFS_NOT_FOUND`` with an ``X-Correlation-ID``. That
+        is only a candidate pass: GAB confirms authentication by matching the
+        correlation ID and timestamp against its authentication audit. Sent
+        once, never retried (every attempt needs a fresh nonce anyway).
+        """
+        self._config.validate()
+        correlation_id = str(uuid.uuid4())
+        headers = self._headers("GET", PATH_CONNECTIVITY_CHECK, None, "")
+        report: Dict[str, Any] = {
+            "path": PATH_CONNECTIVITY_CHECK,
+            "counterpartyId": self._config.sender_id,
+            "signingProtocol": GFS1_VERSION,
+            "sentTimestamp": int(headers[TIMESTAMP_HEADER]),
+            "sentAtUtc": datetime.fromtimestamp(
+                int(headers[TIMESTAMP_HEADER]), timezone.utc
+            ).isoformat(),
+            "correlationId": correlation_id,
+        }
+        try:
+            response = self._session.request(
+                "GET",
+                self._url(PATH_CONNECTIVITY_CHECK),
+                headers=headers,
+                data=None,
+                timeout=(self._config.connect_timeout_s, self._config.read_timeout_s),
+                allow_redirects=False,
+                verify=True,
+            )
+        except requests.exceptions.RequestException as exc:
+            report.update(
+                verdict="UNREACHABLE", error=f"{type(exc).__name__}: {str(exc)[:300]}"
+            )
+        else:
+            decoded = self._decode(response)
+            code = _gab_error_code(decoded)
+            header_cid = response.headers.get(CORRELATION_HEADER, "")
+            body_cid = _gab_body_correlation_id(decoded)
+            report.update(
+                statusCode=response.status_code,
+                gabErrorCode=code,
+                gabCorrelationId=header_cid or body_cid,
+                responseDate=response.headers.get("Date", ""),
+                cfRay=response.headers.get("CF-Ray", ""),
+            )
+            auditable = bool(header_cid or body_cid) and (
+                not (header_cid and body_cid) or header_cid == body_cid
+            )
+            if response.status_code == 404 and code == "GFS_NOT_FOUND" and auditable:
+                verdict = "SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH"
+            elif isinstance(self._classify(response, decoded), GabGatewayUnavailable):
+                verdict = "GATEWAY_UNAVAILABLE"
+            elif response.status_code in (401, 403):
+                verdict = "AUTHENTICATION_REJECTED"
+            elif response.status_code == 409:
+                verdict = "NONCE_REPLAY_REJECTED"
+            else:
+                verdict = "UNEXPECTED_RESPONSE"
+            report["verdict"] = verdict
+        ok = report["verdict"] == "SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH"
+        event = _event(
+            "GabH2HConnectivityCheckCompleted",
+            correlation_id,
+            correlation_id,
+            report,
+            severity="INFO" if ok else "HIGH",
+        )
+        (_emit_audit if ok else _emit_error)(event)
+        return report
+
     def probe(self, timeout_s: float = 15.0) -> Dict[str, Any]:
         """Unauthenticated reachability check: landing page + 401 on status."""
         correlation_id = str(uuid.uuid4())
@@ -1174,6 +1280,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("probe", help="unauthenticated TLS/reachability check")
     sub.add_parser("config", help="show redacted configuration")
+    sub.add_parser(
+        "auth-check", help="GAB nonfinancial signed GET (expects 404 GFS_NOT_FOUND)"
+    )
     for name in ("instruction", "settlement", "transaction", "reconciliation"):
         p = sub.add_parser(name, help=f"GET {name} status")
         p.add_argument("instruction_id")
@@ -1184,6 +1293,14 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(json.dumps(config.redacted(), indent=2))
         return 0 if not config.missing_fields() else 2
     client = AceudoGabH2HClient(config)
+    if args.command == "auth-check":
+        try:
+            report = client.connectivity_check()
+        except GabH2HError as exc:
+            print(json.dumps({"error": exc.code, "message": str(exc)}, indent=2))
+            return 2
+        print(json.dumps(report, indent=2))
+        return 0 if report["verdict"].startswith("SIGNED_REQUEST_ACCEPTED") else 1
     if args.command == "probe":
         report = client.probe()
         print(json.dumps(report, indent=2))
