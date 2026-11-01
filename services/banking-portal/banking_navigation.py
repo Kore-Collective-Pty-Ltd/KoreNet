@@ -63,7 +63,6 @@ DESTINATIONS = (
     Destination("Support", "Support", "/support", "support_page"),
     Destination("Profile", "Profile", "/profile", "profile_page"),
     Destination("FX", "FX", "/fx", "fx_desk"),
-    Destination("Nostro", "Investec nostro", "/nostro", "nostro_page"),
     Destination("Integrations", "Integrations", "/pipeline-project", "pipeline_project"),
     Destination("System", "System", "/platform-readiness", "platform_readiness"),
     Destination("System", "Continuity", "/continuity", "continuity_page"),
@@ -90,7 +89,6 @@ ENDPOINT_MODULES.update({
     "api_v1_kyc_status": "Profile",
     "api_v2_accounts": "Accounts",
     "api_v2_transactions": "Accounts",
-    "api_v2_nostro_transactions": "Nostro",
     "api_v2_payment_options": "Payments",
     "api_v2_profile": "Profile",
 })
@@ -213,7 +211,6 @@ def integration_contract(modules: frozenset[str]) -> dict:
         "apiRoutes": {
             module: paths for module, paths in {
                 "Accounts": ["/api/v2/accounts", "/api/v2/accounts/transactions"],
-                "Nostro": ["/api/v2/treasury/nostro/transactions"],
                 "Payments": ["/api/v2/payments/options"],
                 "Profile": ["/api/v2/profile"],
             }.items() if module in modules

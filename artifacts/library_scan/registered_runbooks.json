@@ -4361,84 +4361,6 @@
       "note": "DRY-RUN by default. Separates trading.korenet.cloud (Tier One) from koretradex.korenet.cloud, requires an immutable image and two reviewed artifact hashes, verifies identity/readiness, and restores every prior resource on failure. It deploys UI/proposal routing only and cannot mint, burn, bridge, trade, or settle assets. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
     },
     {
-      "runbookId": "RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001",
-      "title": "Blockchainmonitor Immutable Image Build Only",
-      "registered": true,
-      "disabledForExecution": false,
-      "eligibleOnlyAfterArming": true,
-      "executionIntentRequired": true,
-      "executable": true,
-      "executionPath": "python-script",
-      "requiredParams": [
-        "sourceSha",
-        "executionIntentObject"
-      ],
-      "optionalParams": [
-        "execute",
-        "timeoutSeconds"
-      ],
-      "movesMoney": false,
-      "setsCustomerVisible": false,
-      "directExecutionSupported": true,
-      "risk": "HIGH",
-      "specPath": "config/runbooks/RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001.yaml",
-      "registrationStatus": "ACTIVE",
-      "implementationStatus": "READY",
-      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
-    },
-    {
-      "runbookId": "RB-ESCROW-IMAGE-BUILD-001",
-      "title": "Escrow Immutable Image Build Only",
-      "registered": true,
-      "disabledForExecution": false,
-      "eligibleOnlyAfterArming": true,
-      "executionIntentRequired": true,
-      "executable": true,
-      "executionPath": "python-script",
-      "requiredParams": [
-        "sourceSha",
-        "executionIntentObject"
-      ],
-      "optionalParams": [
-        "execute",
-        "timeoutSeconds"
-      ],
-      "movesMoney": false,
-      "setsCustomerVisible": false,
-      "directExecutionSupported": true,
-      "risk": "HIGH",
-      "specPath": "config/runbooks/RB-ESCROW-IMAGE-BUILD-001.yaml",
-      "registrationStatus": "ACTIVE",
-      "implementationStatus": "READY",
-      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
-    },
-    {
-      "runbookId": "RB-FX-IMAGE-BUILD-001",
-      "title": "Fx Immutable Image Build Only",
-      "registered": true,
-      "disabledForExecution": false,
-      "eligibleOnlyAfterArming": true,
-      "executionIntentRequired": true,
-      "executable": true,
-      "executionPath": "python-script",
-      "requiredParams": [
-        "sourceSha",
-        "executionIntentObject"
-      ],
-      "optionalParams": [
-        "execute",
-        "timeoutSeconds"
-      ],
-      "movesMoney": false,
-      "setsCustomerVisible": false,
-      "directExecutionSupported": true,
-      "risk": "HIGH",
-      "specPath": "config/runbooks/RB-FX-IMAGE-BUILD-001.yaml",
-      "registrationStatus": "ACTIVE",
-      "implementationStatus": "READY",
-      "note": "DRY-RUN by default. Dispatches the OIDC build-only workflow for the exact current main SHA, requires locked restore/build plus vulnerability gating, and verifies a correlation-bound immutable digest receipt. It cannot deploy resources. Generic script dispatch wired via SCRIPT_RUNBOOK_SCRIPTS; handler in image."
-    },
-    {
       "runbookId": "RB-KOREPULSE-IMAGE-BUILD-001",
       "title": "KorePulse Immutable Image Build Only",
       "registered": true,
@@ -10496,7 +10418,37 @@
       "registrationStatus": "REGISTERED",
       "implementationStatus": "READY",
       "note": "Registered 2026-10-24. Staged: 1-preflight (read-only), 2-remove-dormant-ingress, 3-repoint-canonical-host. Stage 4 helm adoption refuses with REQUIRES_HUMAN. dryRunByDefault; mutating stages require approvedExecution + passed preflight."
+    },
+    {
+      "runbookId": "RB-WATCHDOG-ROUTE-REPAIR-001",
+      "title": "Watchdog Route Repair - koreid + fabric-data health endpoints",
+      "registered": true,
+      "disabledForExecution": false,
+      "eligibleOnlyAfterArming": true,
+      "executionIntentRequired": true,
+      "executable": true,
+      "verificationOnly": false,
+      "executionPath": "Scripts/rb_watchdog_route_repair_001.py",
+      "requiredParams": [
+        "action",
+        "reason"
+      ],
+      "optionalParams": [
+        "correlationId",
+        "approvedExecution",
+        "dryRun"
+      ],
+      "movesMoney": false,
+      "setsCustomerVisible": true,
+      "pnrPreflightRequired": true,
+      "approvalEnvelopeRequired": true,
+      "directExecutionSupported": false,
+      "risk": "HIGH",
+      "specPath": "config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml",
+      "registrationStatus": "REGISTERED",
+      "implementationStatus": "READY",
+      "note": "Registered 2026-10-25. fabric-data: remove drifted app= svc selector key (zero endpoints) + add HTTP /health ingress (existing route is gRPC-only). koreid: relocate /health route to default/koreid-genesis-health -> koreid:80. Captures rollback manifests; verifies endpoints + in-cluster probe."
     }
   ],
-  "count": 417
+  "count": 418
 }
