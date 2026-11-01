@@ -607,8 +607,6 @@ env:
     value: 'true'
   - name: SENTINEL_PERSONAS_ENABLED
     value: 'true'
-  - name: Sentinel__ConfigBasePath
-    value: '/config'
   - name: SNIFFSNIFF_ENABLED
     value: 'true'
   - name: HUMMINGBIRD_ENABLED
@@ -648,23 +646,7 @@ env:
   - name: VISIBILITY_API_ENDPOINT
     value: https://api.korenet.cloud/visibility-metrics
   - name: COMPLIANCE_API_ENDPOINT
-    value: http://localhost:8080/api/v1/compliance
-  - name: FABRIC_DATA_ENDPOINT
-    value: http://localhost:8080/api/v1/fabric
-  - name: BANKING_API_ENDPOINT
-    value: http://localhost:8080/api/v1/ullbank
-  - name: CBDC_API_ENDPOINT
-    value: http://localhost:8080/api/v1/cbdc
-  - name: RestrictionImport__SarbEndpoint
-    value: http://localhost:8080
-  - name: RestrictionImport__OfacEndpoint
-    value: http://localhost:8080
-  - name: RestrictionImport__EcbEndpoint
-    value: http://localhost:8080
-  - name: RestrictionImport__FedEndpoint
-    value: http://localhost:8080
-  - name: RestrictionImport__BankEndpoint
-    value: http://localhost:8080
+    value: https://api.korenet.cloud/api/v1/compliance
   - name: FNB_ISO20022_LIVE
     value: 'true'
   - name: FnbApi__Iso20022Live
@@ -993,7 +975,7 @@ networkPolicy:
     - protocol: TCP
       port: 5001
     - protocol: TCP
-      port: 1433  # Azure SQL Database (managed)
+      port: 5432  # Azure Database for PostgreSQL (managed)
     - protocol: TCP
       port: 6380  # Azure Cache for Redis (managed)
     - protocol: TCP
