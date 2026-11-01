@@ -540,7 +540,8 @@ def test_omegafinal_recovery_images_are_digest_pinned() -> None:
     expected = {
         "kcm1-launch": "sha256:ba13189ed31c818e561d85daf6dc68d64a1e7935908bee15cff361544574f292",
         "sentinel-omniview": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",
-        "banking": "sha256:11ef59c966c8e120025dd88abe2b6d969fd417605e8f0504bb68c5598210b1df",
+        # Repinned by #8015: the earlier 11ef59c9 digest does not exist in ACR.
+        "banking": "sha256:896a09a8358c82c9404be1d8045ef85c56d590c3e917f108bdec2656ab252703",
     }
     for chart, digest in expected.items():
         values = yaml.safe_load(

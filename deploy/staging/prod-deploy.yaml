@@ -27906,7 +27906,7 @@ items:
           - name: ZeroTrust__DisabledUntil
             value: 2026-06-03 03:37:50Z
           - name: SENTINEL_LICK_MASTER_SECRET
-            value: KoreNet-HMAC-Master-Key-2024-Production-Universal
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: SENTINEL_TRACER_ENDPOINT
             value: http://sentinelcli:80
           - name: KORE_LICK_HMAC_KEY
@@ -27923,7 +27923,7 @@ items:
           - name: ZeroTrust__mTLS__TrustedCertificates__1__subject
             value: CN=superadmin.korenet.cloud,O=KoreNet,OU=SuperAdmin
           - name: KORENET_JWT_SECRET
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: SuperAdmin__Email
             value: bryan@korenet.cloud
           - name: SuperAdmin__Password
@@ -28034,7 +28034,10 @@ items:
                 key: ConnectionStrings__Default
                 name: korenet-api-db-connstrings
           - name: Authentication__Banking__InternalToken
-            value: NotMyCircu$_NotMyMonkey$
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: KORE_LICK_HMAC_KEY
           - name: BankingModule__BaseUrl
             value: http://banking-module.default.svc.cluster.local
           - name: BANKING_MODULE_URL
@@ -40012,7 +40015,7 @@ items:
           - name: ZeroTrust__DisabledUntil
             value: "2026-05-12T00:00:00Z"
           - name: SENTINEL_LICK_MASTER_SECRET
-            value: KoreNet-HMAC-Master-Key-2024-Production-Universal
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: SENTINEL_TRACER_ENDPOINT
             value: http://sentinelcli:80
           - name: KORE_LICK_HMAC_KEY
@@ -40029,7 +40032,7 @@ items:
           - name: ZeroTrust__mTLS__TrustedCertificates__1__subject
             value: CN=superadmin.korenet.cloud,O=KoreNet,OU=SuperAdmin
           - name: KORENET_JWT_SECRET
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: SuperAdmin__Email
             value: bryan@korenet.cloud
           - name: SuperAdmin__Password
@@ -40140,7 +40143,10 @@ items:
                 key: ConnectionStrings__Default
                 name: korenet-spot-commodity-exchange-db-connstrings
           - name: Authentication__Banking__InternalToken
-            value: NotMyCircu$_NotMyMonkey$
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: KORE_LICK_HMAC_KEY
           - name: BankingModule__BaseUrl
             value: http://banking-module.default.svc.cluster.local
           - name: BANKING_MODULE_URL
@@ -49831,38 +49837,11 @@ items:
       spec:
         containers:
         - env:
-          - name: PGHOST
+          - name: RECON_DB_URI
             valueFrom:
               secretKeyRef:
-                key: host
-                name: nostro-pg-creds
-          - name: PGPORT
-            valueFrom:
-              secretKeyRef:
-                key: port
-                name: nostro-pg-creds
-          - name: PGDATABASE
-            valueFrom:
-              secretKeyRef:
-                key: database
-                name: nostro-pg-creds
-          - name: PGUSER
-            valueFrom:
-              secretKeyRef:
-                key: username
-                name: nostro-pg-creds
-          - name: PGPASSWORD
-            valueFrom:
-              secretKeyRef:
-                key: password
-                name: nostro-pg-creds
-          - name: PGSSLMODE
-            value: require
-          - name: DATABASE_URL
-            valueFrom:
-              secretKeyRef:
-                key: url
-                name: nostro-pg-creds
+                key: recon-db-uri
+                name: nostro-secrets
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
           envFrom:
@@ -56539,8 +56518,13 @@ items:
           - name: ConnectionStrings__SentinelDb
             valueFrom:
               secretKeyRef:
-                key: KORENET_SQL_CONNECTION_STRING
-                name: sentinel-db-secret
+                key: ConnectionStrings__SentinelDb
+                name: korenet-secrets
+          - name: KORENET_SQL_CONNECTION_STRING
+            valueFrom:
+              secretKeyRef:
+                key: ConnectionStrings__SentinelDb
+                name: korenet-secrets
           - name: AZURE_TENANT_ID
             value: c44685be-fd01-4433-a3b6-c46d3e11b82c
           - name: AZURE_CLIENT_ID
@@ -56558,7 +56542,7 @@ items:
             value: "true"
           - name: AUTH_SUPERADMIN_EMAILS
             value: bryan@korenet.cloud,millicent@korenet.cloud,buddy@korenet.cloud,guy@korenet.cloud,zaheer@korenet.cloud,sarah@korenet.cloud,brett@korenet.cloud,thabiso@korenet.cloud,corne@korenet.cloud,shaun@korenet.cloud
-          image: korenetsacr.azurecr.io/sentinel-module:77.7.7@sha256:e55af1b0189a6b1472038f157e7b4eb9d1689f1e8227a681a6ff232477fa554c
+          image: korenetsacr.azurecr.io/sentinel-module:77.7.8-sqlcutover@sha256:bee3c1d66be424932f3f5a994fad2a2f66c9bac18dfdfbab7ab23fc909054172
           imagePullPolicy: Always
           livenessProbe:
             failureThreshold: 3
