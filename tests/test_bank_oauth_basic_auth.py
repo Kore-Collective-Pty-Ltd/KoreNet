@@ -1,8 +1,9 @@
 """OAuth token requests must use HTTP Basic auth (RFC 6749 client_secret_basic).
 
 Investec's Open API explicitly requires ``Authorization: Basic
-base64(client_id:client_secret)`` plus ``x-api-key``; credentials sent in the
-form body are rejected. ABSA's Marketplace gateway follows the same default.
+base64(client_id:client_secret)``; credentials sent in the form body are
+rejected. Its token endpoint rejects ``x-api-key``, so the connector omits it
+there (``include_api_key=False``). ABSA's Marketplace gateway follows the same default.
 Regression guard: _authenticate must pass creds via basic_auth, never in the
 form body.
 """
@@ -10,9 +11,7 @@ form body.
 import pytest
 
 from korenet_infrastructure.banking_rails.absa_connector import ABSAConnector
-from korenet_infrastructure.banking_rails.investec_connector import (
-    InvestecConnector,
-)
+from korenet_infrastructure.banking_rails.investec_connector import InvestecConnector
 
 
 @pytest.mark.parametrize(
@@ -28,7 +27,7 @@ def test_authenticate_uses_basic_auth_not_form_body(cls, prefix, monkeypatch):
 
     captured = {}
 
-    def fake_post_form(url, form_data, timeout=10, basic_auth=None):
+    def fake_post_form(url, form_data, timeout=10, basic_auth=None, **kwargs):
         captured["url"] = url
         captured["form_data"] = dict(form_data)
         captured["basic_auth"] = basic_auth

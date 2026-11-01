@@ -8,6 +8,7 @@ using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using Common.Fabric.Audit;
+using KoreNet.API.Utilities;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
@@ -18,7 +19,13 @@ namespace KoreNet.API.Services
         Task<string> GetAccessTokenAsync(CancellationToken ct = default);
         Task<SpectraCoinOrderResult> CreateOrderAsync(string payCurrency, decimal payAmount, string receiveCurrency, string callbackUrl, string description, CancellationToken ct = default);
         Task<SpectraCoinOrderStatus> GetOrderStatusAsync(string merchantApiId, string orderId, CancellationToken ct = default);
-        Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId, string currencyCode, string networkCode, string toAddress, decimal amount, CancellationToken ct = default);
+        /// <summary>
+        /// Withdraw crypto from a SpectraCoin account to an on-chain address. Sent only after the
+        /// maker-checker gate has matched and consumed <paramref name="approvalRequestId"/>
+        /// against this exact account, asset, network, amount and destination; a refusal throws
+        /// <see cref="CryptoWithdrawalApprovalRefusedException"/> without contacting SpectraCoin.
+        /// </summary>
+        Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId, string currencyCode, string networkCode, string toAddress, decimal amount, string? approvalRequestId, string transactionId, CancellationToken ct = default);
         Task<SpectraCoinAccount[]> GetAccountsAsync(CancellationToken ct = default);
         Task<SpectraCoinExchangeRate> GetExchangeRateAsync(string fromCurrency, string toCurrency, CancellationToken ct = default);
     }
@@ -38,6 +45,7 @@ namespace KoreNet.API.Services
         private readonly HttpClient _httpClient;
         private readonly ILogger<SpectraCoinService> _logger;
         private readonly IAuditTrail _auditTrail;
+        private readonly ICryptoWithdrawalApprovalGate _approvalGate;
         private readonly string _baseUrl;
         private readonly string? _clientId;
         private readonly string? _clientSecret;
@@ -54,11 +62,12 @@ namespace KoreNet.API.Services
         private const int TokenRefreshBufferSeconds = 60;
 
         public SpectraCoinService(HttpClient httpClient, ILogger<SpectraCoinService> logger,
-            IAuditTrail auditTrail, IConfiguration configuration)
+            IAuditTrail auditTrail, IConfiguration configuration, ICryptoWithdrawalApprovalGate approvalGate)
         {
             _httpClient = httpClient;
             _logger = logger;
             _auditTrail = auditTrail;
+            _approvalGate = approvalGate ?? throw new ArgumentNullException(nameof(approvalGate));
             _baseUrl = (configuration["Blockchain:Spectrocoin:BaseUrl"]
                 ?? Environment.GetEnvironmentVariable("SPECTROCOIN_BASE_URL")
                 ?? "https://spectrocoin.com/api/public").TrimEnd('/');
@@ -231,20 +240,45 @@ namespace KoreNet.API.Services
         /// <summary>Withdraw crypto from SpectraCoin account to an on-chain address.</summary>
         public async Task<SpectraCoinWithdrawalResult> WithdrawCryptoAsync(string accountId,
             string currencyCode, string networkCode, string toAddress, decimal amount,
-            CancellationToken ct = default)
+            string? approvalRequestId, string transactionId, CancellationToken ct = default)
         {
-            _logger.LogInformation("SpectraCoin: withdrawal {Amount} {Currency}/{Network} → {Address}",
-                amount, currencyCode, networkCode, toAddress);
+            ArgumentException.ThrowIfNullOrWhiteSpace(currencyCode);
+            ArgumentException.ThrowIfNullOrWhiteSpace(networkCode);
+            ArgumentException.ThrowIfNullOrWhiteSpace(toAddress);
+            ArgumentException.ThrowIfNullOrWhiteSpace(transactionId);
+            if (amount <= 0)
+                throw new ArgumentOutOfRangeException(nameof(amount), amount, "A withdrawal amount must be positive.");
 
-            var token = await GetAccessTokenAsync(ct);
             var acctId = accountId ?? _accountId
                 ?? throw new InvalidOperationException("SpectraCoin AccountId not configured.");
+
+            // Configuration faults are raised before the gate so they never consume an approval.
+            if (string.IsNullOrEmpty(_cachedToken) && (string.IsNullOrEmpty(_clientId) || string.IsNullOrEmpty(_clientSecret)))
+                throw new InvalidOperationException(
+                    "SpectraCoin ClientId/ClientSecret not configured. Set Blockchain:Spectrocoin:ClientId and Blockchain:Spectrocoin:ClientSecret.");
+
+            // What the checker approved is exactly what is sent: the same normalised asset and
+            // network codes, account, amount and unmodified destination.
+            var asset = CryptoWithdrawalApprovalGate.NormalizeAsset(currencyCode);
+            var network = CryptoWithdrawalApprovalGate.NormalizeNetwork(networkCode);
+
+            var approval = await _approvalGate.AuthorizeAndConsumeAsync(new CryptoWithdrawalApprovalClaim(
+                approvalRequestId, acctId, asset, amount, toAddress, transactionId,
+                network, CryptoWithdrawalApprovalGate.SpectraCoinVenue), ct);
+            if (!approval.Authorized)
+                throw new CryptoWithdrawalApprovalRefusedException(approval);
+
+            _logger.LogInformation(
+                "SpectraCoin: withdrawal {TransactionId} {Amount} {Currency}/{Network} → {Address} authorised by approval {ApprovalRequestId}",
+                transactionId, amount, asset, network, LogSanitizer.MaskAddress(toAddress), approval.ApprovalRequestId);
+
+            var token = await GetAccessTokenAsync(ct);
 
             var payload = JsonSerializer.Serialize(new
             {
                 accountId = acctId,
-                currencyCode = currencyCode.ToUpperInvariant(),
-                networkCode = networkCode.ToUpperInvariant(),
+                currencyCode = asset,
+                networkCode = network,
                 receivers = new[] { new { address = toAddress, amount } }
             });
 
@@ -256,7 +290,8 @@ namespace KoreNet.API.Services
             var body = await resp.Content.ReadAsStringAsync(ct);
 
             await _auditTrail.LogAsync("SpectraCoin.WithdrawCrypto",
-                new { accountId = acctId, currencyCode, networkCode, toAddress, amount,
+                new { transactionId, approvalRequestId = approval.ApprovalRequestId, accountId = acctId,
+                      currencyCode = asset, networkCode = network, toAddress, amount,
                       statusCode = (int)resp.StatusCode });
 
             if (!resp.IsSuccessStatusCode)
@@ -273,8 +308,8 @@ namespace KoreNet.API.Services
             return new SpectraCoinWithdrawalResult
             {
                 WithdrawalId = txId,
-                Currency = currencyCode.ToUpperInvariant(),
-                Network = networkCode.ToUpperInvariant(),
+                Currency = asset,
+                Network = network,
                 ToAddress = toAddress,
                 Amount = amount,
                 Status = json.TryGetProperty("status", out var st) ? st.GetString() ?? "PENDING" : "PENDING",
