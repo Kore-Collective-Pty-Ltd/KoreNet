@@ -177,6 +177,9 @@ _BODY = r"""
 <div id="wf-banner"></div>
 <div class="wf-grid" id="wf-summary"></div>
 
+<div class="wf-sec">Activation dependencies</div>
+<div class="wf-grid" id="wf-deps"></div>
+
 <div class="wf-sec">Start a governed action</div>
 <div class="wf-card wf-form">
   <select id="wf-action"></select>
@@ -229,6 +232,7 @@ async function loadSummary(){
   const cards=[['Open gates',s.openGates],['Dead letters',s.openDeadLetters],['Undispatched events',s.undispatchedEvents]]
     .concat(Object.entries(s.runs||{}).map(([k,v])=>[k,v]));
   document.getElementById('wf-summary').innerHTML=cards.map(([k,v])=>'<div class="wf-card">'+esc(k)+'<b>'+esc(v)+'</b></div>').join('');
+  document.getElementById('wf-deps').innerHTML=Object.entries(s.dependencies||{}).map(([k,v])=>{const ok=v==='ready'||v==='configured';return '<div class="wf-card">'+esc(k)+'<div class="'+(ok?'wf-ok':'wf-err')+'">'+esc(v)+'</div></div>';}).join('');
 }
 function renderParams(){
   const a=actions.find(x=>x.key===document.getElementById('wf-action').value);
@@ -253,8 +257,11 @@ async function loadDlq(){
   const ds=await call('dead-letters');
   document.getElementById('wf-dlq').innerHTML=ds.length?ds.map(d=>'<tr><td><code>'+esc(d.runId)+'</code></td><td>'+esc(d.actionKey)+'</td><td class="wf-err">'+esc(d.error)+'</td><td>'+esc(d.attempts)+'</td><td>'+esc(d.createdAt)+'</td><td><button class="wf-btn" data-retry="'+esc(d.id)+'">Retry</button><button class="wf-btn danger" data-discard="'+esc(d.id)+'">Discard</button></td></tr>').join(''):'<tr><td colspan="6">No open dead letters.</td></tr>';
 }
+let lastStartedRun=null;
 async function loadRuns(){
   const rs=await call('runs?take=50');
+  const started=lastStartedRun&&rs.find(r=>r.id===lastStartedRun);
+  if(started){document.getElementById('wf-start-msg').innerHTML='<span class="wf-ok">Run '+esc(started.id)+' · '+esc(started.status)+'</span>';}
   document.getElementById('wf-runs').innerHTML=rs.length?rs.map(r=>'<tr><td><a href="#" data-run="'+esc(r.id)+'"><code>'+esc(r.id.slice(0,8))+'</code></a></td><td>'+esc(r.actionKey)+'</td><td>'+esc(r.status)+(r.lastError?'<br><small class="wf-err">'+esc(r.lastError)+'</small>':'')+'</td><td>'+esc(r.initiatedBy)+'</td><td>'+esc(r.attemptCount)+'</td><td>'+esc(r.updatedAt)+'</td><td>'+
     (['Pending','AwaitingApproval','AwaitingSignature','DeadLettered'].includes(r.status)?'<button class="wf-btn danger" data-cancel="'+esc(r.id)+'">Cancel</button>':'')+'</td></tr>').join(''):'<tr><td colspan="7">No runs yet.</td></tr>';
 }
@@ -306,6 +313,7 @@ document.getElementById('wf-start').addEventListener('click',()=>guarded(async()
   pendingIdem=pendingIdem||uid();
   const r=await call('runs',{body:{actionKey:document.getElementById('wf-action').value,parameters:params,reason:document.getElementById('wf-reason').value||null},idem:pendingIdem});
   pendingIdem=null;
+  lastStartedRun=r.id;
   document.getElementById('wf-start-msg').innerHTML='<span class="wf-ok">Run '+esc(r.id)+' · '+esc(r.status)+'</span>';
   await refresh();
 }));
