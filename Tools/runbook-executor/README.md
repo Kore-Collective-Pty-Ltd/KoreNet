@@ -18,6 +18,16 @@ rollback snapshots, signatures, nonce protection, PNR and kill-switch checks
 remain mandatory. This source allowlist change does not deploy a candidate or
 establish missing provenance.
 
+OCI indexes and Docker manifest lists require exactly one Linux AMD64 child.
+The index digest and selected manifest digest/size are verified before runtime
+inspection; ambiguous, nested or tampered declarations fail closed.
+
+Monetary evaluation pins read-only state to the declared chain identity and a
+rechecked head. M2's historical zero-supply baseline remains distinct from its
+later supply observations. Reviewed `counterBypassedHoldings` and
+`expectedCirculatingBaseUnits` declarations are validated without changing
+balances; undeclared differences remain reconciliation blockers.
+
 ## Investec diagnostic image rollout
 
 `RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001` is source-registered in both catalogs and
