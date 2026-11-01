@@ -108,7 +108,10 @@ def test_quest_sovereign_sync_live(quest_live, monkeypatch):
     result = quest_live.handle_quest_sovereign_sync("ZA", {"quest_id": "QUEST-TEST"})
     assert result["phase"] == "SOVEREIGN_SYNC"
     assert result["nation"] == "ZA"
-    assert result["synced"] is True
+    # #7998 reports the sync as recorded rather than claiming it happened.
+    assert result["sync_recorded"] is True
+    assert "synced" not in result
+    assert result["banks_onboarded"] == 0
     onboarding.list_records.assert_called_once_with(country_code="ZA")
     quest_live.pnr_preflight.assert_called_once()
     quest_live._PHASE_STORE.upsert.assert_called_once()
