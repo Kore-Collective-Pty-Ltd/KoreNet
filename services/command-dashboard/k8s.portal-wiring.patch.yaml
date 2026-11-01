@@ -2,6 +2,12 @@
 # env entries merge by name, so env already on the live Deployment is kept.
 # Desks without a LICK key keep reporting activation_required.
 spec:
+  # 10 replicas with slow cold starts: surge 3 at a time and allow 30 min.
+  progressDeadlineSeconds: 1800
+  strategy:
+    rollingUpdate:
+      maxSurge: 3
+      maxUnavailable: 0
   template:
     spec:
       containers:
