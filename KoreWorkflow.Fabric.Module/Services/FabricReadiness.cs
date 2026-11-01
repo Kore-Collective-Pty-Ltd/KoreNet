@@ -15,6 +15,8 @@ public sealed class FabricReadiness(IConfiguration config, FabricEventOptions ev
             ["eventBus"] = events.Configured ? "configured" : "activation-required: Fabric:Events:ServiceBusNamespace",
             ["jwt"] = string.IsNullOrWhiteSpace(config["Fabric:Auth:Jwt:Authority"]) ? "activation-required: Fabric:Auth:Jwt:Authority" : "configured",
             ["lick"] = string.IsNullOrWhiteSpace(config["Fabric:Auth:LickHmacKey"]) ? "activation-required: Fabric:Auth:LickHmacKey" : "configured",
+            ["teams"] = config.GetSection("Fabric:Teams:Channels").GetChildren().Any(c => !string.IsNullOrWhiteSpace(c.Value))
+                ? "configured" : "activation-required: Fabric:Teams:Channels:<alias>",
         };
         return (dbOk, dependencies);
     }

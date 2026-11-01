@@ -36,6 +36,9 @@ builder.Services.AddScoped<RunService>();
 builder.Services.AddSingleton<IFabricAction, ServiceProbeAction>();
 builder.Services.AddSingleton<IFabricAction, OperationalNoticeAction>();
 builder.Services.AddSingleton<IFabricAction, GovernanceAttestationAction>();
+builder.Services.AddSingleton(config.GetSection("Fabric:Teams").Get<TeamsOptions>() ?? new TeamsOptions());
+builder.Services.AddHttpClient("fabric-teams", c => c.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddSingleton<IFabricAction, TeamsChannelPostAction>();
 builder.Services.AddSingleton<FabricActionRegistry>();
 builder.Services.AddHostedService<OutboxDispatcher>();
 

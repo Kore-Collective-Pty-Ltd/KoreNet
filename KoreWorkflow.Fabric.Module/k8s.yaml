@@ -4,6 +4,7 @@
 # Workload Identity; nothing sensitive is stored in this manifest.
 #   kwf-sql-connection  -> ConnectionStrings__WorkflowFabric (Azure SQL, AAD auth preferred)
 #   kwf-lick-hmac-key   -> Fabric__Auth__LickHmacKey (shared with command-dashboard)
+#   kwf-teams-ops-webhook -> Fabric__Teams__Channels__ops (optional Teams channel webhook)
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -115,6 +116,15 @@ spec:
                 secretKeyRef:
                   name: korewf-fabric-secrets
                   key: lickHmacKey
+            # Optional: Teams channel webhook for ops.teams.channel.post (alias "ops"). To activate, create
+            # Key Vault secret kwf-teams-ops-webhook and add it to the SecretProviderClass objects and
+            # secretObjects (key teamsOpsWebhook). It is not listed there now because CSI fails the mount on a missing object.
+            - name: Fabric__Teams__Channels__ops
+              valueFrom:
+                secretKeyRef:
+                  name: korewf-fabric-secrets
+                  key: teamsOpsWebhook
+                  optional: true
             - name: Fabric__Auth__Jwt__Authority
               value: "https://auth.korenet.cloud"
             - name: Fabric__Auth__Jwt__Audience
