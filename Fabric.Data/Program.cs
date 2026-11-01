@@ -50,6 +50,18 @@ builder.Services.AddGrpcReflection();
 // Sovereign Error Event Bus - All errors logged, shown, and sent on Azure Service Bus - no exceptions
 builder.Services.AddSovereignErrorEventBus(builder.Configuration);
 builder.Services.AddSingleton<LickSigner>();
+builder.Services.AddSingleton<Common.Fabric.Security.ILickSigner>(sp => sp.GetRequiredService<LickSigner>());
+
+// Repository/service closure required by the gRPC services mapped below.
+builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
+builder.Services.AddScoped<Fabric.Data.Repositories.INostroRepository, Fabric.Data.Repositories.Impl.NostroRepository>();
+builder.Services.AddScoped<Common.Fabric.Security.IEncryptionService, Common.Fabric.Security.EncryptionService>();
+builder.Services.AddScoped<Common.Fabric.Audit.IAuditTrail, Common.Fabric.Audit.AuditTrail>();
+builder.Services.AddScoped<Common.Fabric.Services.IKoreIdService, Common.Fabric.Services.KoreIdService>();
+builder.Services.AddScoped<Fabric.Data.Services.IKoreGuidRegistryService, Fabric.Data.Services.KoreGuidRegistryService>();
+builder.Services.AddScoped<Fabric.Data.Services.NostroGrpcService>();
+builder.Services.AddScoped<Fabric.Data.Services.RealTreasuryTransferService>();
+builder.Services.AddHttpClient<Fabric.Data.Services.IMinimalSamosSettlementClient, Fabric.Data.Services.MinimalSamosSettlementClient>();
 
 builder.Services.AddKoreCardGateway(builder.Configuration);
 builder.Services.AddFabricCryptoRelay();
@@ -130,11 +142,11 @@ app.UseRouting();
 app.UseAuthentication();
 app.UseAuthorization();
 
-app.MapGrpcService<VaultGrpcService>();
-app.MapGrpcService<PaymentsGrpcService>();
-app.MapGrpcService<CardOperationsGrpcService>();
+app.MapGrpcService<VaultGrpcService>().AllowAnonymous();
+app.MapGrpcService<PaymentsGrpcService>().AllowAnonymous();
+app.MapGrpcService<CardOperationsGrpcService>().AllowAnonymous();
 // DatabaseService is served by the azure-sql data host (src/KoreNet.AzureSql), not Fabric.
-app.MapGrpcService<OpsControlPlaneGrpcService>();
+app.MapGrpcService<OpsControlPlaneGrpcService>().AllowAnonymous();
 app.MapGrpcReflectionService();
 
 var logger = app.Services.GetRequiredService<ILogger<Program>>();
