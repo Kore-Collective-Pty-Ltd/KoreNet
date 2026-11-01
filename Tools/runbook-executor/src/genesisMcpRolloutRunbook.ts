@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { genesisEdgeFetch, isRoutableGenesisPodIp, verifyGenesisProtocol, verifyGenesisReadiness, type GenesisPodEndpoint } from './genesisMcpRolloutProbe';
-import { genesisImageSchema, verifyGenesisBuildEvidence, type GenesisBuildEvidence } from './genesisMcpBuildEvidence';
+import { verifyGenesisBuildEvidence, type GenesisBuildEvidence } from './genesisMcpBuildEvidence';
 
 export const MCP_GENESIS_ROLLOUT_RUNBOOK_ID = 'RB-MCP-GENESIS-ROLLOUT-001';
 export const GENESIS_TARGET = Object.freeze({
@@ -16,9 +16,10 @@ export const GENESIS_TARGET = Object.freeze({
 });
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
+const image = z.string().regex(/^korenetsacr\.azurecr\.io\/mcp\/genesis@sha256:[a-f0-9]{64}$/);
 const parametersSchema = z.object({
-  image: genesisImageSchema,
-  rollbackImage: genesisImageSchema,
+  image,
+  rollbackImage: image,
   sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
   expectedSnapshotSha256: hash,
   buildEvidenceSha256: hash,
@@ -168,7 +169,7 @@ function evidence(ports: GenesisRolloutPorts, digest: string): unknown {
 }
 
 const buildSchema = z.object({
-  image: genesisImageSchema, sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
+  image, sourceCommit: z.string().regex(/^[a-f0-9]{40}$/),
   sourceTree: z.string().regex(/^[a-f0-9]{40}$/),
   runtimeSha256: hash,
   workflowRunId: z.string().regex(/^[0-9]+$/),

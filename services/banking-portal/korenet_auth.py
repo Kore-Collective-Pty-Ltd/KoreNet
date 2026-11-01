@@ -670,7 +670,6 @@ def register_auth(
             "email": email,
             "auth_method": method,
             "roles": roles,
-            "tenant": claims.get("tid"),
         }
 
     # ── Auth blueprint ────────────────────────────────────────────────────────
