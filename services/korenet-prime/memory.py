@@ -347,18 +347,6 @@ class MemoryFabric:
         import os as _os
 
         _log = _logging.getLogger("korenet-prime")
-        self._mode = _os.getenv("KORENET_MEMORY_BACKEND_MODE", "auto").strip()
-        if self._mode not in ("auto", "sqlserver"):
-            raise ValueError("Unsupported configured memory backend mode")
-        if self._mode == "sqlserver":
-            if _os.getenv("REDIS_URL", "").strip():
-                raise ValueError("SQL-only memory mode cannot also configure REDIS_URL")
-            if not db.is_configured():
-                raise ValueError("SQL-only memory mode requires its approved connection reference")
-            db.get_pool()
-            self._pg = _SqlBackend()
-            self._require_durable = True
-            return
 
         self._require_durable = _os.getenv(
             "KORENET_MEMORY_REQUIRE_DURABLE", ""
@@ -408,8 +396,6 @@ class MemoryFabric:
 
     # -- backend selection ---------------------------------------------------
     def _backend(self, scope: str):
-        if self._mode == "sqlserver":
-            return self._pg
         if scope == "session" and self._redis is not None:
             return self._redis
         # The canonical audited durable path (Knowledge Memory Fabric MCP)
