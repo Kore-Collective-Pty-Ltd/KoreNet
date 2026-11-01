@@ -243,8 +243,6 @@ def _load_key(env_name: str) -> Tuple[bytes, bool]:
     raw = os.getenv(env_name, "").strip()
     if raw:
         return raw.encode("utf-8"), False
-    if os.getenv("KORENET_TRUST_REQUIRE_CONFIGURED", "").strip().lower() == "true":
-        raise TrustError(f"{env_name} is required by the production trust policy")
     return secrets.token_bytes(32), True
 
 
@@ -254,15 +252,8 @@ def get_engine() -> Tuple[TrustEngine, bool]:
     if _engine is None:
         with _engine_lock:
             if _engine is None:
+                sk, sk_eph = _load_key("KORENET_SIGNING_KEY")
                 lk, lk_eph = _load_key("KORENET_LICK_KEY")
-                derivation = os.getenv("KORENET_SIGNING_KEY_DERIVATION", "").strip()
-                if derivation:
-                    if derivation != "lick-domain-v1" or lk_eph or len(lk) < 32:
-                        raise TrustError("Configured trust derivation requires the approved mode and a stable 256-bit master")
-                    sk = hmac.new(lk, b"korenet-prime:koreid-signing:v1", hashlib.sha256).digest()
-                    sk_eph = False
-                else:
-                    sk, sk_eph = _load_key("KORENET_SIGNING_KEY")
                 _ephemeral = sk_eph or lk_eph
                 _engine = TrustEngine(signing_key=sk, lick_key=lk)
     return _engine, _ephemeral

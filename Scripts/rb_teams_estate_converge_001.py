@@ -60,8 +60,10 @@ HOST = "msteams.korenet.cloud"
 CANDIDATE_HOST = "msteams-notification.korenet.cloud"
 MESSAGES_PATH = "/api/messages"
 
-DORMANT_INGRESS = ("korenet", "korenet-akskoreneet-korenet-msteams")
-CANONICAL_INGRESS = ("default", "korenet-korenet-msteams")
+# Live state drifted since the spec was authored: both originally named
+# ingresses are gone. The sole claimant for msteams.korenet.cloud is now
+# default/korenet-comms-teams-bot -> korenet-korenet-msteams:8080.
+CANONICAL_INGRESS = ("default", "korenet-comms-teams-bot")
 CANONICAL_DEPLOYMENT = ("default", "msteams-notification")
 CANONICAL_BACKEND = ("msteams-notification", 8080)
 
@@ -250,33 +252,37 @@ def capture_ingress(namespace: str, name: str, evidence_root: Path) -> Optional[
 
 
 def stage_remove_dormant(evidence: Dict[str, Any], evidence_root: Path) -> bool:
-    ns, name = DORMANT_INGRESS
-    exists = (
-        kubectl(["get", "ingress", name, "-n", ns, "-o", "name"], check=False).returncode
-        == 0
-    )
-    if not exists:
-        log(f"{ns}/{name} already absent — nothing to delete")
-        evidence["stage2"] = {"deleted": False, "note": "already absent"}
+    """Delete every claimant for HOST that is not CANONICAL_INGRESS."""
+    claimants = ingress_claimants(HOST)
+    non_canonical = [
+        (c["namespace"], c["name"])
+        for c in claimants
+        if (c["namespace"], c["name"]) != CANONICAL_INGRESS
+    ]
+    if not non_canonical:
+        log("no non-canonical claimants — nothing to delete")
+        evidence["stage2"] = {"deleted": [], "note": "no dormant claimants"}
         return True
-    captured = capture_ingress(ns, name, evidence_root)
-    if not captured:
-        raise SystemExit(
-            f"FAIL-CLOSED: could not capture {ns}/{name} for rollback — refusing delete"
-        )
-    kubectl(["delete", "ingress", name, "-n", ns])
-    evidence["stage2"] = {"deleted": True, "rollbackManifest": str(captured)}
-    log(f"deleted {ns}/{name}; rollback manifest captured", path=str(captured))
+    deleted = []
+    for ns, name in non_canonical:
+        captured = capture_ingress(ns, name, evidence_root)
+        if not captured:
+            raise SystemExit(
+                f"FAIL-CLOSED: could not capture {ns}/{name} for rollback — refusing delete"
+            )
+        kubectl(["delete", "ingress", name, "-n", ns])
+        deleted.append(f"{ns}/{name}")
+        log(f"deleted {ns}/{name}; rollback manifest captured", path=str(captured))
+    evidence["stage2"] = {"deleted": deleted}
     return True
 
 
 def stage_repoint(evidence: Dict[str, Any], evidence_root: Path) -> bool:
     ns, name = CANONICAL_INGRESS
-    exists = (
-        kubectl(["get", "ingress", name, "-n", ns, "-o", "name"], check=False).returncode
-        == 0
+    cp_get = kubectl(
+        ["get", "ingress", name, "-n", ns, "-o", "json"], check=False
     )
-    if not exists:
+    if cp_get.returncode != 0:
         raise SystemExit(f"FAIL-CLOSED: canonical ingress {ns}/{name} not found")
     captured = capture_ingress(ns, name, evidence_root)
     if not captured:
@@ -284,29 +290,21 @@ def stage_repoint(evidence: Dict[str, Any], evidence_root: Path) -> bool:
             f"FAIL-CLOSED: could not capture {ns}/{name} for rollback — refusing patch"
         )
     svc, port = CANONICAL_BACKEND
-    patch = {
-        "spec": {
-            "rules": [
-                {
-                    "host": HOST,
-                    "http": {
-                        "paths": [
-                            {
-                                "path": "/",
-                                "pathType": "Prefix",
-                                "backend": {
-                                    "service": {
-                                        "name": svc,
-                                        "port": {"number": port},
-                                    }
-                                },
-                            }
-                        ]
-                    },
-                }
-            ]
-        }
-    }
+    rules = json.loads(cp_get.stdout).get("spec", {}).get("rules", [])
+    host_rules = [r for r in rules if r.get("host") == HOST]
+    if not host_rules:
+        raise SystemExit(
+            f"FAIL-CLOSED: {ns}/{name} no longer claims {HOST} — refusing patch"
+        )
+    patched_paths = []
+    for rule in rules:
+        if rule.get("host") != HOST:
+            continue
+        for p in rule.get("http", {}).get("paths", []):
+            p.setdefault("backend", {}).setdefault("service", {})["name"] = svc
+            p["backend"]["service"]["port"] = {"number": port}
+            patched_paths.append(p.get("path"))
+    patch = {"spec": {"rules": rules}}
     cp = kubectl(
         [
             "patch", "ingress", name, "-n", ns,
@@ -321,9 +319,15 @@ def stage_repoint(evidence: Dict[str, Any], evidence_root: Path) -> bool:
     evidence["stage3"] = {
         "patched": True,
         "newBackend": f"{svc}:{port}",
+        "patchedPaths": patched_paths,
+        "siblingRulesPreserved": [r.get("host") for r in rules if r.get("host") != HOST],
         "rollbackManifest": str(captured),
     }
-    log(f"repointed {ns}/{name} -> {svc}:{port}", rollback=str(captured))
+    log(
+        f"repointed {ns}/{name} host={HOST} -> {svc}:{port}",
+        paths=patched_paths,
+        rollback=str(captured),
+    )
     return True
 
 
@@ -396,8 +400,8 @@ def main() -> int:
         log(
             "DRY-RUN: would execute",
             stage=stage,
-            dormant=f"{DORMANT_INGRESS[0]}/{DORMANT_INGRESS[1]}",
             canonical=f"{CANONICAL_INGRESS[0]}/{CANONICAL_INGRESS[1]}",
+            backend=f"{CANONICAL_BACKEND[0]}:{CANONICAL_BACKEND[1]}",
         )
         evidence["status"] = "DRY_RUN"
         write_evidence(repo_root, evidence)
