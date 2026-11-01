@@ -1,0 +1,232 @@
+"""Contract tests for bank-agent-node — a money-path observation conduit.
+
+The node's doctrine is "a conduit, never a simulator": bank-observed events
+are canonicalised and forwarded to the inward-confirmation-ingestor under an
+HMAC-signed BANK_API statement. These tests pin that contract:
+
+* forwarding fails closed when ICI_WEBHOOK_SECRET is absent
+* the signature is a sha256 HMAC over the exact serialized body
+* an ingestor rejection is surfaced (502 + rejection counter), never swallowed
+* a ledger event addressed to a different bank slug is refused (409)
+* statement documents keep the bank's literal amount/reference
+"""
+
+import asyncio
+import hmac as _hmac
+import hashlib
+import json
+import os
+import sys
+import types
+from pathlib import Path
+
+import pytest
+
+# Stub heavy runtime deps so the module logic is exercised in isolation.
+_httpx = types.ModuleType("httpx")
+
+
+def _unpatched_post(*a, **k):  # pragma: no cover - guard rail
+    raise AssertionError("httpx.post must be monkeypatched in tests")
+
+
+_httpx.post = _unpatched_post
+sys.modules.setdefault("httpx", _httpx)
+
+_uvicorn = types.ModuleType("uvicorn")
+_uvicorn.run = lambda *a, **k: None
+sys.modules.setdefault("uvicorn", _uvicorn)
+
+_fastapi = types.ModuleType("fastapi")
+
+
+class _FastAPI:
+    def __init__(self, *a, **k):
+        pass
+
+    def get(self, *a, **k):
+        return lambda fn: fn
+
+    def post(self, *a, **k):
+        return lambda fn: fn
+
+    def on_event(self, *a, **k):
+        return lambda fn: fn
+
+
+def _Header(default=None, **_k):
+    return default
+
+
+class _Request:
+    def __init__(self, body: bytes, headers=None):
+        self._body = body
+        self.headers = headers or {}
+
+    async def body(self):
+        return self._body
+
+
+_fastapi.FastAPI = _FastAPI
+_fastapi.Header = _Header
+_fastapi.Request = _Request
+sys.modules.setdefault("fastapi", _fastapi)
+
+_responses = types.ModuleType("fastapi.responses")
+
+
+class _JSONResponse:
+    def __init__(self, status_code=200, content=None):
+        self.status_code = status_code
+        self.content = content if content is not None else {}
+
+
+_responses.JSONResponse = _JSONResponse
+sys.modules.setdefault("fastapi.responses", _responses)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from bank_agent import app as app_module  # noqa: E402
+from bank_agent import config, forward  # noqa: E402
+
+SECRET = "test-hmac-secret"
+
+
+@pytest.fixture(autouse=True)
+def _clean_env(monkeypatch):
+    for key in (
+        "ICI_WEBHOOK_SECRET",
+        "KORENET_BANK_KEY",
+        "KORENET_BANK_SLUG",
+        "EDGE_INSTRUCTION_BUS_URL",
+        "ICI_WEBHOOK_URL",
+    ):
+        monkeypatch.delenv(key, raising=False)
+    app_module._config = None
+    app_module._state.events_received = 0
+    app_module._state.events_forwarded = 0
+    app_module._state.events_rejected = 0
+    app_module._state.last_error = None
+    yield
+
+
+def test_post_statement_fails_closed_without_secret(monkeypatch):
+    with pytest.raises(RuntimeError, match="ICI_WEBHOOK_SECRET"):
+        forward.post_statement("http://ici", {}, "FNB", "agent-fnb")
+
+
+def test_sign_is_sha256_hmac():
+    body = b'{"a":1}'
+    expected = "sha256=" + _hmac.new(
+        SECRET.encode(), body, hashlib.sha256
+    ).hexdigest()
+    assert forward.sign(SECRET, body) == expected
+
+
+def test_post_statement_signs_exact_body(monkeypatch):
+    monkeypatch.setenv("ICI_WEBHOOK_SECRET", SECRET)
+    captured = {}
+
+    def fake_post(url, content=None, headers=None, timeout=None):
+        captured["url"] = url
+        captured["content"] = content
+        captured["headers"] = headers
+        return types.SimpleNamespace(status_code=200, text="{}")
+
+    monkeypatch.setattr(forward.httpx, "post", fake_post)
+    event = {"canonical": {"amount": "10.00", "currency": "ZAR",
+                           "account": "62XXXX", "reference": "UETR-1"}}
+    result = forward.post_statement("http://ici", event, "FNB", "agent-fnb")
+
+    assert result["httpStatus"] == 200
+    assert captured["url"] == "http://ici" + forward.STATEMENT_ROUTE
+    assert captured["headers"]["X-Kore-Signature"] == forward.sign(
+        SECRET, captured["content"]
+    )
+    doc = json.loads(captured["content"])
+    assert doc["bankName"] == "FNB"
+    assert doc["entries"][0]["amount"] == "10.00"
+    assert doc["entries"][0]["creditDebit"] == "CRDT"
+
+
+def test_statement_doc_uses_ledger_entry_fallbacks():
+    event = {
+        "entry": {
+            "accountId": "ACC-9",
+            "endToEndId": "E2E-77",
+            "amount": "5.50",
+            "currency": "USD",
+            "direction": "DEBIT",
+        }
+    }
+    doc = forward.build_statement_doc("ABSA", "agent-absa", event)
+    entry = doc["entries"][0]
+    assert doc["account"] == "ACC-9"
+    assert entry["accountServicerReference"] == "E2E-77"
+    assert entry["creditDebit"] == "DBIT"
+    assert entry["amount"] == "5.50"
+
+
+def _run(coro):
+    return asyncio.new_event_loop().run_until_complete(coro)
+
+
+def test_receive_event_rejects_non_json():
+    cfg = config.NodeConfig(
+        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
+        node_id="agent-fnb", ingestor_url="http://ici",
+        webhook_secret_present=True, sb_connection_present=False,
+        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+    )
+    app_module._config = cfg
+    resp = _run(app_module.receive_event(_Request(b"not-json"), None))
+    assert resp.status_code == 422
+
+
+def test_receive_event_surfaces_ingestor_rejection(monkeypatch):
+    cfg = config.NodeConfig(
+        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
+        node_id="agent-fnb", ingestor_url="http://ici",
+        webhook_secret_present=True, sb_connection_present=False,
+        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+    )
+    app_module._config = cfg
+
+    def fake_post_statement(*a, **k):
+        return {"httpStatus": 409, "correlationId": "c",
+                "ingestorResponse": "duplicate"}
+
+    monkeypatch.setattr(app_module, "post_statement", fake_post_statement)
+    resp = _run(app_module.receive_event(_Request(b'{"x":1}'), None))
+    assert resp.status_code == 502
+    assert resp.content["forwarded"] is False
+    assert app_module._state.events_rejected == 1
+    assert "409" in app_module._state.last_error
+
+
+def test_ledger_event_refuses_foreign_bank_slug():
+    cfg = config.NodeConfig(
+        bank_key="FNB", bank_slug="fnb", bank_bic="", bank_name="",
+        node_id="agent-fnb", ingestor_url="http://ici",
+        webhook_secret_present=True, sb_connection_present=False,
+        sb_topic="t", sb_subscription="s", universal_settlement_url="",
+    )
+    app_module._config = cfg
+    resp = _run(
+        app_module.ingest_ledger_event(
+            _Request(b'{"amount":"1"}'), bank_slug="absa", x_correlation_id=None
+        )
+    )
+    assert resp.status_code == 409
+    assert resp.content["accepted"] is False
+    assert app_module._state.events_rejected == 1
+
+
+def test_readyz_degraded_lists_unmet_requirements(monkeypatch):
+    monkeypatch.delenv("KORENET_BANK_KEY", raising=False)
+    app_module._config = None
+    resp = app_module.readyz()
+    assert resp.status_code == 200
+    assert resp.content["degraded"] is True
+    assert "KORENET_BANK_KEY" in resp.content["unmetRequirements"]
+    assert "ICI_WEBHOOK_SECRET" in resp.content["unmetRequirements"]
