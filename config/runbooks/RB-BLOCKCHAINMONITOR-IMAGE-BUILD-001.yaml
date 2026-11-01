@@ -1,0 +1,51 @@
+runbookId: RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001
+version: "1.0.0"
+status: ACTIVE
+title: BlockchainMonitor Immutable Image Build
+risk: HIGH
+confirmationPhrase: "CONFIRM RUNBOOK EXECUTION: RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001"
+
+contract:
+  movesMoney: false
+  deploysResources: false
+  buildsImages: true
+  sourceMustEqualMainHead: true
+  immutableDigestOutputRequired: true
+  pnrPreflightRequired: true
+  approvalEnvelopeRequired: true
+  confirmationPhraseRequired: true
+  executionIntentRequired: true
+  dryRunByDefault: true
+
+requiredParameters:
+  - sourceSha
+  - executionIntentObject
+
+optionalParameters:
+  - execute
+  - timeoutSeconds
+
+outputs:
+  - blockchainmonitorImageDigest
+  - workflowRunId
+  - workflowRunUrl
+
+verification:
+  - sourceSha is the exact current main commit
+  - locked BlockchainMonitor restore and Release build pass before image build
+  - HIGH and CRITICAL fixed vulnerabilities block the receipt
+  - ACR returns an immutable sha256 digest
+  - receipt is correlated to the approved request
+  - receipt declares deploymentPerformed=false
+
+forbiddenCapabilities:
+  - Kubernetes mutation
+  - deployment rollout
+  - Argo Application mutation
+  - payment or ledger mutation
+  - financial execution
+
+implementation:
+  executionPath: python-script
+  scriptPath: Scripts/rb_blockchainmonitor_image_build_001.py
+  workflowPath: .github/workflows/blockchainmonitor-image-build.yml
