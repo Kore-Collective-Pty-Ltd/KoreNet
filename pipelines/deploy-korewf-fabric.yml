@@ -100,7 +100,12 @@ stages:
                       [ -n "${TAG}" ] || TAG="$(echo "$(Build.SourceVersion)" | cut -c1-12)"
                       IMAGE="$(registryName).azurecr.io/$(imageRepo):${TAG}"
                       az aks get-credentials -g "$(resourceGroup)" -n "${{ parameters.clusterTarget }}" --overwrite-existing
-                      if command -v kubelogin >/dev/null 2>&1; then kubelogin convert-kubeconfig -l azurecli; fi
+                      # akskoreneet is AAD-enabled; hosted agents ship without kubelogin.
+                      if ! command -v kubelogin >/dev/null 2>&1; then
+                        curl -sL "https://github.com/Azure/kubelogin/releases/download/v0.0.30/kubelogin-linux-amd64.zip" -o /tmp/kubelogin.zip
+                        unzip -q /tmp/kubelogin.zip -d /tmp && sudo mv /tmp/bin/linux_amd64/kubelogin /usr/local/bin/
+                      fi
+                      kubelogin convert-kubeconfig -l azurecli
                       WORKLOAD_IDENTITY_CLIENT_ID="$(WORKLOAD_IDENTITY_CLIENT_ID)" \
                         envsubst '${WORKLOAD_IDENTITY_CLIENT_ID}' < KoreWorkflow.Fabric.Module/k8s.yaml | kubectl apply -f -
                       kubectl set image deployment/korewf-fabric "korewf-fabric=${IMAGE}" -n default
