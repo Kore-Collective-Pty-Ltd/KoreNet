@@ -10,13 +10,16 @@
 - **Financial Year End:** February
 
 ## Registered Address
-169 Trichardt Road, Parkrand, Gauteng, 1685 (COR21.1, effective 11/07/2026; previously 70 Kruger Street, President Park AH, Midrand)
+70 Kruger Street, President Park AH, Midrand, Gauteng, 1685
 
 ## Directors
 
-Sole director per CIPC COR21.1 (13 Jul 2026) and Disclosure Certificate (14 Apr 2026).
-
 ### Bryan Wayne Maiden
+- **Title:** Director
+- **Citizenship:** South Africa
+- **Appointment Date:** 09/03/2020
+
+### Francis Hendrika van Heerden
 - **Title:** Director
 - **Citizenship:** South Africa
 - **Appointment Date:** 09/03/2020
