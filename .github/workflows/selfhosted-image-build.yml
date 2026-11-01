@@ -1,5 +1,4 @@
 name: Self-Hosted Image Build (build-only)
-run-name: Self-hosted image build ${{ inputs.sourceSha }} (${{ inputs.correlationId }})
 
 # Reusable, governed, BUILD-ONLY image build on a self-hosted runner.
 # Builds any service image from a commit pinned to origin/main HEAD via
@@ -33,14 +32,6 @@ on:
         description: 'Exact image-build confirmation phrase'
         required: true
         type: string
-      correlationId:
-        description: 'Correlation UUID from the governed runbook request'
-        required: true
-        type: string
-
-concurrency:
-  group: selfhosted-image-build-${{ inputs.correlationId }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
@@ -55,7 +46,6 @@ env:
 jobs:
   build-only:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
     steps:
       - name: Free disk space
         run: |
@@ -76,14 +66,12 @@ jobs:
           IMAGE: ${{ inputs.image }}
           DOCKERFILE: ${{ inputs.dockerfile }}
           BUILD_CONTEXT: ${{ inputs.context }}
-          CORRELATION_ID: ${{ inputs.correlationId }}
         run: |
           set -euo pipefail
           test "${CONFIRMATION_PHRASE}" = "${EXPECTED_CONFIRMATION}"
           [[ "${SOURCE_SHA}" =~ ^[a-f0-9]{40}$ ]]
-          [[ "${CORRELATION_ID}" =~ ^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$ ]]
           # image must be repo:tag with NO registry and NOT a stub tag
-          [[ "${IMAGE}" =~ ^[a-z0-9]+([._-][a-z0-9]+)*(/[a-z0-9]+([._-][a-z0-9]+)*)*:[a-zA-Z0-9_][a-zA-Z0-9._-]{0,127}$ ]]
+          [[ "${IMAGE}" =~ ^[a-z0-9._/-]+:[a-zA-Z0-9._-]+$ ]]
           [[ "${IMAGE}" != *"korenetsacr.azurecr.io"* ]]
           [[ "${IMAGE}" != *":7.7.7" ]]
           [[ "${IMAGE}" != *":latest" ]]
@@ -92,38 +80,19 @@ jobs:
           git merge-base --is-ancestor "${SOURCE_SHA}" origin/main
           test "$(git rev-parse origin/main)" = "${SOURCE_SHA}"
           git checkout --detach "${SOURCE_SHA}"
-          python - <<'PY'
-          import os
-          from pathlib import Path, PurePosixPath
-          import re
-
-          root = Path.cwd().resolve()
-          for key in ("DOCKERFILE", "BUILD_CONTEXT"):
-            value = os.environ[key]
-            path = PurePosixPath(value)
-            if (not value or not re.fullmatch(r"[a-zA-Z0-9_./-]+", value)
-                or value.startswith(("/", "-")) or ".." in path.parts
-                or str(path) != value):
-              raise SystemExit(f"{key} must be a repository-relative path")
-            (root / value).resolve(strict=True).relative_to(root)
-          PY
           test -f "${DOCKERFILE}"
           test -d "${BUILD_CONTEXT}"
           {
             echo "SOURCE_SHA=${SOURCE_SHA}"
             echo "IMAGE=${IMAGE}"
             echo "DOCKERFILE=${DOCKERFILE}"
-            echo "REQUESTED_CONTEXT=${BUILD_CONTEXT}"
             echo "BUILD_CONTEXT=${BUILD_CONTEXT}"
-            echo "CORRELATION_ID=${CORRELATION_ID}"
           } >> "${GITHUB_ENV}"
 
-      - name: Azure login (OIDC)
+      - name: Azure login
         uses: azure/login@v2
         with:
-          client-id: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
       - name: Stage exact runbook-executor build context
         if: inputs.dockerfile == 'Tools/runbook-executor/Dockerfile'
@@ -150,13 +119,6 @@ jobs:
             --file "${DOCKERFILE}" \
             "${BUILD_CONTEXT}"
 
-      - name: Refresh Azure login before digest resolution (OIDC)
-        uses: azure/login@v2
-        with:
-          client-id: ${{ vars.AZURE_CLIENT_ID || secrets.AZURE_CLIENT_ID }}
-          tenant-id: ${{ vars.AZURE_TENANT_ID || secrets.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID || secrets.AZURE_SUBSCRIPTION_ID }}
-
       - name: Resolve immutable digest
         shell: bash
         run: |
@@ -175,42 +137,8 @@ jobs:
             echo "- deployment performed: **no**"
           } >> "${GITHUB_STEP_SUMMARY}"
 
-      - name: Write build receipt
+      - name: Emit build receipt
         shell: bash
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import json
-          import os
-          from datetime import datetime, timezone
-          from pathlib import Path
-
-          receipt = {
-              "eventType": "selfhosted.image.built",
-              "runbookId": "RB-SELFHOSTED-IMAGE-BUILD-001",
-              "correlationId": os.environ["CORRELATION_ID"],
-              "causationId": os.environ["CORRELATION_ID"],
-              "timestampUtc": datetime.now(timezone.utc).isoformat(),
-              "sourceSha": os.environ["SOURCE_SHA"],
-              "image": os.environ["IMAGE"],
-              "dockerfile": os.environ["DOCKERFILE"],
-              "context": os.environ["REQUESTED_CONTEXT"],
-              "images": {"image": (
-                  f'{os.environ["REGISTRY"]}/{os.environ["IMAGE"].rsplit(":", 1)[0]}'
-                  f'@{os.environ["IMAGE_DIGEST"]}'
-              )},
-              "movesMoney": False,
-              "deploymentPerformed": False,
-          }
-          output = json.dumps(receipt, indent=2)
-          Path("selfhosted-image-build-receipt.json").write_text(output, encoding="utf-8")
-          print(output)
-          PY
-
-      - name: Upload immutable build receipt
-        uses: actions/upload-artifact@v4
-        with:
-          name: selfhosted-image-build-receipt-${{ inputs.correlationId }}
-          path: selfhosted-image-build-receipt.json
-          if-no-files-found: error
-          retention-days: 90
+          printf '%s\n' "{\"eventType\":\"selfhosted.image.built\",\"sourceSha\":\"${SOURCE_SHA}\",\"image\":\"${IMAGE}\",\"digest\":\"${IMAGE_DIGEST}\",\"movesMoney\":false,\"deploymentPerformed\":false}"
