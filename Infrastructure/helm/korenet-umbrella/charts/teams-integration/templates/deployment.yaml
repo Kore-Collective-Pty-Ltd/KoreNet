@@ -44,9 +44,6 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
-            {{- $envNames := list -}}
-            {{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
-            {{- range .Values.extraEnv }}{{ $envNames = append $envNames .name }}{{- end }}
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).
@@ -97,13 +94,11 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: SERVICEBUS_CONNECTION_STRING
-            {{- if not (has "Azure__Storage__ConnectionString" $envNames) }}
             - name: Azure__Storage__ConnectionString
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: Azure__Storage__ConnectionString
-            {{- end }}
             - name: JWT__SecretKey
               valueFrom:
                 secretKeyRef:
