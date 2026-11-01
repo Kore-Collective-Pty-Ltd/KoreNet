@@ -81,10 +81,7 @@ spec:
             - name: DEPLOYMENT_MODE
               value: PRODUCTION
             - name: KORENET_JWT_SECRET
-              valueFrom:
-                secretKeyRef:
-                  key: jwt-secret-key
-                  name: korenet-secrets
+              value: korenet-JWT-Secret-Key-2024-Production-Grade
             # Service Bus - provided via multiple keys for compatibility
             - name: SERVICEBUS_CONNECTION_STRING
               valueFrom:

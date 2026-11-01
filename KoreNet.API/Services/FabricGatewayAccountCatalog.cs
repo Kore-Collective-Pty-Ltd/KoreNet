@@ -26,9 +26,6 @@ public sealed record LinkedBankAccountRecord(
 /// </summary>
 public sealed class FabricGatewayAccountCatalog
 {
-    // The consolidated estate migrated public.* in korenet_fabric to fabric.* in KoreNetProd.
-    private const string SourceDb = "korenet_fabric";
-
     private readonly IConfiguration _configuration;
     private readonly ILogger<FabricGatewayAccountCatalog> _logger;
     private readonly object _linkedSync = new();
@@ -80,7 +77,7 @@ public sealed class FabricGatewayAccountCatalog
                   AND nullif(trim(vault_id), '') IS NOT NULL
                   AND nullif(trim(kore_id), '') IS NOT NULL
                   AND nullif(trim(account_number), '') IS NOT NULL
-                """, null, SourceDb);
+                """, null, null);
             var rows = new List<LinkedBankAccountRecord>();
             using var reader = cmd.ExecuteReader();
             while (reader.Read())
