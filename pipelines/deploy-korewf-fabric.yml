@@ -2,7 +2,7 @@
 #
 # ADO pipeline name: korewf-fabric-deploy
 # Source of truth: GitHub Kore-Collective-Pty-Ltd/KoreNet (this file on main).
-# Service connection: korenet-azure-connection   Environment: korenet-production
+# Service connection: azure   Environment: korenet-production
 #
 # Activation prerequisites (the pod stays not-ready / the console reports
 # activation_required until these exist):
@@ -48,6 +48,11 @@ stages:
     jobs:
       - job: UnitTests
         steps:
+          # The full repo does not fit on a hosted agent's disk; root-level files
+          # (global.json, Directory.*.props, NuGet.config) come with cone-mode sparse checkout.
+          - checkout: self
+            fetchDepth: 1
+            sparseCheckoutDirectories: KoreWorkflow.Fabric.Module KoreWorkflow.Fabric.Module.Tests
           - task: UseDotNet@2
             inputs:
               version: '10.0.x'
@@ -66,6 +71,7 @@ stages:
               steps:
                 - checkout: self
                   fetchDepth: 1
+                  sparseCheckoutDirectories: KoreWorkflow.Fabric.Module
 
                 - task: AzureCLI@2
                   displayName: ACR build korewf-fabric
