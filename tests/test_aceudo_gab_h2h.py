@@ -28,7 +28,10 @@ from korenet_infrastructure.banking_rails.aceudo_gab_h2h import (
     GabValidationError,
     GfsInstruction,
     SettlementEvidence,
-    verify_signature,
+    derive_key_id,
+    gfs1_signing_base,
+    sign_gfs1,
+    verify_gfs1,
 )
 
 PRIVATE_KEY = Ed25519PrivateKey.generate()
@@ -37,6 +40,10 @@ PRIVATE_PEM = PRIVATE_KEY.private_bytes(
     serialization.PrivateFormat.PKCS8,
     serialization.NoEncryption(),
 ).decode()
+KEY_ID = derive_key_id(PRIVATE_KEY.public_key())
+CREDENTIAL = "A" * 21 + "_test-credential-" + "z" * 5
+SENDER = "KORE-COLLECTIVE-PTY-LTD"
+EMPTY_SHA256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 
 @pytest.fixture(autouse=True)
@@ -82,10 +89,10 @@ class FakeSession:
 def _config(**overrides):
     base = dict(
         base_url="https://h2h.aceudo.co.za",
-        sender_id="KORENET-SENDER-01",
-        key_id="korenet-gab-0011223344556677",
+        sender_id=SENDER,
+        key_id=KEY_ID,
         signing_key_pem=PRIVATE_PEM,
-        api_credential="test-credential",
+        api_credential=CREDENTIAL,
         enabled=True,
         max_read_attempts=3,
     )
@@ -163,31 +170,90 @@ def test_unprovisioned_sender_fails_closed_before_network():
 
 def test_redacted_config_has_no_secrets():
     redacted = json.dumps(_config().redacted())
-    assert "test-credential" not in redacted
+    assert CREDENTIAL not in redacted
     assert "PRIVATE KEY" not in redacted
+
+
+@pytest.mark.parametrize(
+    "overrides, match",
+    [
+        ({"api_credential": "too-short"}, "GFS credential"),
+        ({"sender_id": "KORE COLLECTIVE"}, "SENDER_ID"),
+        ({"key_id": "korenet-gab-0011223344556677"}, "does not match"),
+    ],
+)
+def test_bad_sender_material_fails_closed_before_network(overrides, match):
+    client, session = _client([], **overrides)
+    with pytest.raises(GabConfigurationError, match=match):
+        client.get_instruction_status("KNT-GAB-TEST-0001")
+    assert session.calls == []
 
 
 # -- signing ---------------------------------------------------------------
 
 
-def test_read_request_is_signed_and_verifiable():
-    client, session = _client([FakeResponse(200, {"status": "ACCEPTED"})])
+def test_gfs1_signing_base_matches_gab_contract():
+    base = gfs1_signing_base(
+        "GET",
+        "/api/v1/fiat/instructions/connectivity-check",
+        "1730000000",
+        "synthetic_nonce_12345678",
+        "",
+        b"",
+    )
+    assert base.decode() == "\n".join(
+        [
+            "GFS1",
+            "GET",
+            "/api/v1/fiat/instructions/connectivity-check",
+            "1730000000",
+            "synthetic_nonce_12345678",
+            "",
+            EMPTY_SHA256,
+        ]
+    )
+    assert not base.endswith(b"\n")
+
+
+@pytest.mark.parametrize(
+    "timestamp, nonce, path",
+    [
+        ("173000000", "synthetic_nonce_12345678", "/api"),
+        ("1730000000", "short", "/api"),
+        ("1730000000", "has space nonce 1234", "/api"),
+        ("1730000000", "synthetic_nonce_12345678", "/api?x=1"),
+    ],
+)
+def test_gfs1_signing_base_rejects_malformed_inputs(timestamp, nonce, path):
+    with pytest.raises(GabValidationError):
+        gfs1_signing_base("GET", path, timestamp, nonce, "", b"")
+
+
+def test_read_request_is_gfs1_signed_and_verifiable():
+    client, session = _client(
+        [
+            FakeResponse(
+                200, {"status": "ACCEPTED"}, headers={"X-Correlation-ID": "GFC-1"}
+            )
+        ]
+    )
     response = client.get_instruction_status(
         "KNT-GAB-TEST-0001", correlation_id="corr-1"
     )
     call = session.calls[0]
-    assert (
-        call["url"]
-        == "https://h2h.aceudo.co.za/api/v1/fiat/instructions/KNT-GAB-TEST-0001"
-    )
+    path = "/api/v1/fiat/instructions/KNT-GAB-TEST-0001"
+    assert call["url"] == "https://h2h.aceudo.co.za" + path
     assert call["verify"] is True and call["allow_redirects"] is False
     headers = call["headers"]
-    assert headers["Authorization"] == "Bearer test-credential"
-    assert headers["X-GFS-Sender-Id"] == "KORENET-SENDER-01"
-    assert 'keyid="korenet-gab-0011223344556677"' in headers["Signature-Input"]
-    assert verify_signature("GET", call["url"], headers, None, PRIVATE_KEY.public_key())
+    assert headers["Authorization"] == f"GFS {SENDER}.{CREDENTIAL}"
+    assert len(headers["X-GFS-Timestamp"]) == 10
+    assert "Idempotency-Key" not in headers
+    assert "Signature-Input" not in headers and "Content-Digest" not in headers
+    assert verify_gfs1("GET", path, headers, None, PRIVATE_KEY.public_key())
+    assert not verify_gfs1("GET", path + "X", headers, None, PRIVATE_KEY.public_key())
     assert response.body == {"status": "ACCEPTED"}
     assert response.correlation_id == "corr-1"
+    assert response.gab_correlation_id == "GFC-1"
 
 
 def test_tampered_body_fails_verification():
@@ -195,10 +261,21 @@ def test_tampered_body_fails_verification():
     instruction = _instruction()
     client.submit_instruction(instruction, _authorization(client, instruction))
     call = session.calls[0]
+    headers = call["headers"]
     pub = PRIVATE_KEY.public_key()
-    assert verify_signature("POST", call["url"], call["headers"], call["data"], pub)
+    path = "/api/v1/fiat/instructions"
+    assert headers["Idempotency-Key"]
+    assert verify_gfs1("POST", path, headers, call["data"], pub)
     tampered = call["data"].replace(b'"1.00"', b'"1000000.00"')
-    assert not verify_signature("POST", call["url"], call["headers"], tampered, pub)
+    assert not verify_gfs1("POST", path, headers, tampered, pub)
+    no_idem = {k: v for k, v in headers.items() if k != "Idempotency-Key"}
+    assert not verify_gfs1("POST", path, no_idem, call["data"], pub)
+
+
+def test_each_signature_uses_a_fresh_nonce():
+    a = sign_gfs1("GET", "/x", None, PRIVATE_KEY, SENDER, CREDENTIAL)
+    b = sign_gfs1("GET", "/x", None, PRIVATE_KEY, SENDER, CREDENTIAL)
+    assert a["X-GFS-Nonce"] != b["X-GFS-Nonce"]
 
 
 def test_every_endpoint_path_matches_spec():
@@ -226,9 +303,20 @@ def test_instruction_id_cannot_traverse_paths():
 
 
 def test_401_maps_to_auth_rejected_and_routes_error(_capture_events):
-    client, _ = _client([FakeResponse(401, {"error": "unauthorized"})])
-    with pytest.raises(GabAuthenticationRejected):
+    client, _ = _client(
+        [
+            FakeResponse(
+                401,
+                {"error": {"code": "GFS_AUTHENTICATION_FAILED", "message": "x"}},
+                headers={"X-Correlation-ID": "GFC-9"},
+            )
+        ]
+    )
+    with pytest.raises(
+        GabAuthenticationRejected, match="GFS_AUTHENTICATION_FAILED"
+    ) as e:
         client.get_reconciliation("ID-1")
+    assert e.value.gab_correlation_id == "GFC-9"
     assert any(
         t == "korenet-payment-errors" and p["eventType"] == "GabH2HCallFailed"
         for t, p in _capture_events
@@ -252,8 +340,8 @@ def test_read_recovers_after_transient_failure():
     assert client.get_transaction_status("ID-1").body == {"status": "OK"}
     assert len(session.calls) == 2
     assert (
-        session.calls[0]["headers"]["X-Request-Id"]
-        != session.calls[1]["headers"]["X-Request-Id"]
+        session.calls[0]["headers"]["X-GFS-Nonce"]
+        != session.calls[1]["headers"]["X-GFS-Nonce"]
     )
 
 
@@ -452,6 +540,44 @@ def test_probe_reports_auth_enforced():
     report = client.probe()
     assert report["verdict"] == "REACHABLE_AUTH_ENFORCED"
     assert "Authorization" not in (session.calls[1]["headers"] or {})
+
+
+def test_connectivity_check_404_gfs_not_found_is_candidate_pass(_capture_events):
+    client, session = _client(
+        [
+            FakeResponse(
+                404,
+                {"error": {"code": "GFS_NOT_FOUND", "correlationId": "GFC-42"}},
+                headers={"X-Correlation-ID": "GFC-42", "Date": "Sun, 01 Nov 2026"},
+            )
+        ]
+    )
+    report = client.connectivity_check()
+    assert report["verdict"] == "SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH"
+    assert report["gabCorrelationId"] == "GFC-42"
+    assert report["statusCode"] == 404 and report["gabErrorCode"] == "GFS_NOT_FOUND"
+    call = session.calls[0]
+    assert call["url"].endswith("/api/v1/fiat/instructions/connectivity-check")
+    assert call["data"] is None
+    assert CREDENTIAL not in json.dumps(_capture_events)
+
+
+@pytest.mark.parametrize(
+    "response, verdict",
+    [
+        (FakeResponse(404, text="Not Found"), "UNEXPECTED_RESPONSE"),
+        (
+            FakeResponse(401, {"error": {"code": "GFS_AUTHENTICATION_FAILED"}}),
+            "AUTHENTICATION_REJECTED",
+        ),
+        (FakeResponse(409, {"error": {"code": "GFS_REPLAY"}}), "NONCE_REPLAY_REJECTED"),
+        (FakeResponse(530, text="error code: 1033"), "GATEWAY_UNAVAILABLE"),
+    ],
+)
+def test_connectivity_check_other_outcomes_are_not_a_pass(response, verdict):
+    client, session = _client([response])
+    assert client.connectivity_check()["verdict"] == verdict
+    assert len(session.calls) == 1
 
 
 def test_keygen_writes_public_material_and_0600_private(tmp_path):
