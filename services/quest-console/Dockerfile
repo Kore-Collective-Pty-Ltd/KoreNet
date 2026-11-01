@@ -9,7 +9,8 @@ COPY services/shared/benjii_eventbus.py services/shared/benjii_runtime_domain.py
 COPY config/quest/ /app/config/quest/
 COPY services/quest-console/ /app/quest-console/
 
-ENV QUEST_SPEC_PATH=/app/config/quest/quest-hyperledger-quantum.v3.yaml
+ENV QUEST_SPEC_PATH=/app/config/quest/quest-hyperledger-quantum.v3.yaml \
+    QUEST_EVIDENCE_PATH=/app/config/quest/evidence-register.yaml
 WORKDIR /app/quest-console
 
 RUN useradd -m -u 1000 appuser
