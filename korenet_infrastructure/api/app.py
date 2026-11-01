@@ -2188,8 +2188,9 @@ def _service_bus_publish(topic: str, payload: Dict[str, Any]) -> Tuple[bool, str
             _publish as eventbus_publish,
         )
 
-        eventbus_publish(topic, payload)
-        return True, "azure-service-bus-eventbus"
+        if eventbus_publish(topic, payload) is True:
+            return True, "azure-service-bus-eventbus"
+        return False, "eventbus_publish_failed:unconfirmed"
     except Exception as exc:
         return False, f"eventbus_publish_failed:{type(exc).__name__}:{exc}"
 
@@ -72549,11 +72550,19 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
         topic = "korenet-settlement-errors"
     elif error_code.startswith(("BRIDGE_", "MINT_", "VAULT_")):
         topic = "korenet-vault-errors"
+    timestamp = datetime.now(timezone.utc).isoformat()
+    message_id = f"err-{uuid.uuid4().hex}"
     event = {
-        "id": f"err-{uuid.uuid4().hex}",
+        "id": message_id,
+        "event_id": message_id,
         "type": "agent.error",
-        "ts": datetime.now(timezone.utc).isoformat(),
+        "eventType": payload.get("eventType") or "agent.error",
+        "ts": timestamp,
+        "timestampUtc": payload.get("timestampUtc") or timestamp,
         "correlationId": payload.get("correlationId") or str(uuid.uuid4()),
+        "causationId": payload.get("causationId"),
+        "tenantId": payload.get("tenantId"),
+        "source": payload.get("source") or component,
         "agentId": payload.get("agentId", "agent-fleet"),
         "schemaVersion": 1,
         "topic": topic,
@@ -72575,7 +72584,7 @@ async def fleet_publish_error(payload: Dict[str, Any] = Body(default_factory=dic
     return {
         "messageId": event["id"],
         "topic": topic,
-        "sequenceNumber": 0,
+        "sequenceNumber": None,
         "errorCode": error_code,
         "component": component,
         "publisher": publisher,
