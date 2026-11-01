@@ -425,12 +425,10 @@ def _enrich_from_yaml(registry: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         import yaml  # type: ignore
     except Exception:
         return registry
-    candidate = (
-        Path(__file__).resolve().parents[2]
-        / "config"
-        / "fleet"
-        / "service-inventory.option3.yaml"
-    )
+    parents = Path(__file__).resolve().parents
+    if len(parents) < 3:
+        return registry
+    candidate = parents[2] / "config" / "fleet" / "service-inventory.option3.yaml"
     if not candidate.exists():
         return registry
     try:
