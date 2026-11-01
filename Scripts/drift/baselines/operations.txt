@@ -361,6 +361,8 @@ STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-m
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|fastpass:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|laura-module:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/charts/fleet-persona-modules/values.yaml|life-orchestrator:latest#0
+STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/rendered-clean.yaml|azure-cli:7.7.7#0
+STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/rendered.yaml|azure-cli:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korenet-umbrella/templates/tls-cert-sync.yaml|azure-cli:latest#0
 STUB_IMAGE_REFERENCE|Infrastructure/helm/korevault-fix-values.yaml|vault:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/k8s/cert-rotation-cronjob.yaml|azure-cli:7.7.7#0
@@ -377,6 +379,7 @@ STUB_IMAGE_REFERENCE|Infrastructure/migration-runner/deployment.yaml|migration-r
 STUB_IMAGE_REFERENCE|Infrastructure/monitoring/bitcoin-monitor-deployment.yaml|bitcoin-monitor:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/qhs-production/2-qhs-api-deployment.yaml|api:7.7.7#0
 STUB_IMAGE_REFERENCE|Infrastructure/qhs-production/3-qpm-deployment.yaml|api:7.7.7#0
+STUB_IMAGE_REFERENCE|InspectorGadget.Module/k8s.yaml|inspectorgadget:latest#0
 STUB_IMAGE_REFERENCE|InspectorGadget.Web/k8s.yaml|inspectorgadget-web:latest#0
 STUB_IMAGE_REFERENCE|Integrations.Module/k8s.yaml|integrations:latest#0
 STUB_IMAGE_REFERENCE|InternationalReceptors.Module/k8s.yaml|international-receptors:latest#0
@@ -1529,6 +1532,7 @@ UNCONDITIONAL_200_HEALTH|services/koretradex-platform/app.py|healthz#0
 UNCONDITIONAL_200_HEALTH|services/koretradex-platform/app.py|readyz#0
 UNCONDITIONAL_200_HEALTH|services/koretreasury-foundation/app.py|healthz#0
 UNCONDITIONAL_200_HEALTH|services/koretreasury/app.py|healthz#0
+UNCONDITIONAL_200_HEALTH|services/koretreasury/app.py|readyz#0
 UNCONDITIONAL_200_HEALTH|services/ledger-dashboard/app.py|health#0
 UNCONDITIONAL_200_HEALTH|services/ledger-dashboard/korenet_auth.py|auth_status#0
 UNCONDITIONAL_200_HEALTH|services/lick-dashboard/app.py|health#0

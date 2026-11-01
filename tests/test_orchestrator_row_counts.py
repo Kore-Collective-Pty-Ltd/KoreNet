@@ -34,14 +34,8 @@ def test_no_fetchval_paired_with_returning() -> None:
     )
 
 
-def test_counts_come_from_execute_rowcount() -> None:
-    """The two repaired cycles must derive their counts from the UPDATE rowcount.
-
-    conn.fetch() rolls back outside a transaction, so these writes moved to
-    conn.execute(), whose status string ("UPDATE n") carries the row count.
-    """
+def test_counts_come_from_len_of_fetch() -> None:
+    """The two repaired cycles must derive their counts from fetch() results."""
     source = ORCHESTRATOR.read_text(encoding="utf-8")
-    assert "merged_rc = await conn.execute(" in source
-    assert 'result.items_processed = int(merged_rc.rsplit(" ", 1)[-1])' in source
-    assert "repaired_rc = await conn.execute(" in source
-    assert 'repaired = int(repaired_rc.rsplit(" ", 1)[-1])' in source
+    assert "result.items_processed = len(merged_rows)" in source
+    assert "repaired = len(repaired_rows)" in source

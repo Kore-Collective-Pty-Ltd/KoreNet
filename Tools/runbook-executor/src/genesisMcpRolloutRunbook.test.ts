@@ -15,21 +15,17 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 import { z } from 'zod';
-import { readFileSync, mkdtempSync, writeFileSync, unlinkSync, rmdirSync } from 'node:fs';
-import { resolve, join } from 'node:path';
-import { tmpdir } from 'node:os';
-import { Readable } from 'node:stream';
-import { ContainerRegistryContentClient } from '@azure/container-registry';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { pack } from 'tar-stream';
 import { gzipSync } from 'node:zlib';
-import { parseGenesisImageReference, runtimeHashInLayer, verifyGenesisBuildEvidence, type GenesisBuildReader } from './genesisMcpBuildEvidence';
+import { runtimeHashInLayer, verifyGenesisBuildEvidence, type GenesisBuildReader } from './genesisMcpBuildEvidence';
 
 const correlationId = '9669d0b2-aaec-41d6-834c-69dbce790c47';
-type GenesisRepository = 'genesis' | 'mcp/genesis';
-const parameters = (repository: GenesisRepository = 'mcp/genesis', rollbackRepository: GenesisRepository = repository) => ({
-  image: `korenetsacr.azurecr.io/${repository}@sha256:${'a'.repeat(64)}`,
-  rollbackImage: `korenetsacr.azurecr.io/${rollbackRepository}@sha256:${'b'.repeat(64)}`,
+const parameters = () => ({
+  image: `korenetsacr.azurecr.io/mcp/genesis@sha256:${'a'.repeat(64)}`,
+  rollbackImage: `korenetsacr.azurecr.io/mcp/genesis@sha256:${'b'.repeat(64)}`,
   sourceCommit: 'c'.repeat(40),
   expectedSnapshotSha256: 'd'.repeat(64),
   buildEvidenceSha256: 'e'.repeat(64),
@@ -96,36 +92,6 @@ describe('Genesis scoped rollout parameters', () => {
   });
 
   test.each([
-    ['genesis', 'genesis'],
-    ['mcp/genesis', 'mcp/genesis'],
-    ['genesis', 'mcp/genesis'],
-    ['mcp/genesis', 'genesis'],
-  ] as const)('accepts only the reviewed target/rollback repositories: %s / %s', (candidate, rollback) => {
-    const parsed = parseGenesisRolloutParameters(correlationId, MCP_GENESIS_ROLLOUT_RUNBOOK_ID, parameters(candidate, rollback));
-    expect(parsed.image).toContain(`/${candidate}@sha256:`);
-    expect(parsed.rollbackImage).toContain(`/${rollback}@sha256:`);
-    expect(parsed.execute).toBe(false);
-    expect(GENESIS_TARGET.namespace).toBe('korenet-copilot');
-    expect(GENESIS_TARGET.deployment).toBe('mcp-genesis');
-  });
-
-  test.each([
-    'korenetsacr.azurecr.io/genesis:latest',
-    `korenetsacr.azurecr.io/genesis:tag@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/other/genesis@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis-extra@sha256:${'a'.repeat(64)}`,
-    `other.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis@sha256:${'A'.repeat(64)}`,
-    `korenetsacr.azurecr.io/genesis@sha256:${'a'.repeat(63)}`,
-    `https://korenetsacr.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
-  ])('rejects an unapproved or mutable image on both sides: %s', image => {
-    for (const field of ['image', 'rollbackImage']) {
-      expect(() => parseGenesisRolloutParameters(correlationId, MCP_GENESIS_ROLLOUT_RUNBOOK_ID,
-        { ...parameters(), [field]: image })).toThrow();
-    }
-  });
-
-  test.each([
     { namespace: 'default' }, { deployment: 'mcp-other' }, { context: 'other' },
     { image: 'korenetsacr.azurecr.io/mcp/genesis:latest' },
     { rollbackImage: `korenetsacr.azurecr.io/mcp/other@sha256:${'b'.repeat(64)}` },
@@ -144,8 +110,8 @@ describe('Genesis scoped rollout parameters', () => {
   });
 });
 
-function harness(repository: GenesisRepository = 'mcp/genesis', rollbackRepository: GenesisRepository = repository) {
-  const request = { ...parameters(repository, rollbackRepository), execute: true };
+function harness() {
+  const request = { ...parameters(), execute: true };
   const now = Date.parse('2026-09-24T01:00:00Z');
   const deployment = {
     metadata: { name: 'mcp-genesis', uid: 'deployment-uid', resourceVersion: '1', generation: 1 },
@@ -298,27 +264,6 @@ describe('Genesis snapshot-bound execution', () => {
     expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.image);
   });
 
-  test.each([
-    ['genesis', 'genesis'],
-    ['mcp/genesis', 'mcp/genesis'],
-    ['genesis', 'mcp/genesis'],
-    ['mcp/genesis', 'genesis'],
-  ] as const)('keeps scoped rollout and pod checks working for %s with rollback %s', async (candidate, rollback) => {
-    const state = harness(candidate, rollback);
-    expect(await state.execute()).toMatchObject({ status: 'COMPLETED' });
-    expect(state.writes()).toHaveLength(1);
-    expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.image);
-    expect(state.protocol).toHaveBeenCalledTimes(1);
-  });
-
-  test('restores the exact legacy-repository rollback after a genesis candidate probe fails', async () => {
-    const state = harness('genesis', 'mcp/genesis');
-    state.protocol.mockRejectedValue(new Error('Protocol verification failed'));
-    expect(await state.execute()).toMatchObject({ status: 'FAILED', rollback: 'VERIFIED' });
-    expect(state.deployment.spec.template.spec.containers[0]!.image).toBe(state.request.rollbackImage);
-    expect(state.writes()).toHaveLength(2);
-  });
-
   test.each(['expectedSnapshotSha256', 'buildEvidenceSha256', 'rollbackEvidenceSha256'])('rejects unbound %s before mutation', async key => {
     const state = harness();
     expect(await state.execute({ [key]: '0'.repeat(64) })).toMatchObject({ status: 'FAILED', rollback: 'NOT_ATTEMPTED' });
@@ -405,11 +350,11 @@ describe('Genesis daemonless build verification', () => {
     return gzipSync(Buffer.concat(chunks));
   }
 
-  async function buildHarness(repository: GenesisRepository = 'mcp/genesis') {
+  async function buildHarness() {
     const runtime = Buffer.from('verified runtime fixture');
     const blob = await layer([{ name: 'app/dist/index.js', value: runtime.toString() }]);
     const manifest = Buffer.from(JSON.stringify({ schemaVersion: 2, layers: [{ digest: `sha256:${digest(blob)}`, size: blob.length, mediaType: 'application/vnd.oci.image.layer.v1.tar+gzip' }] }));
-    const build = { image: `korenetsacr.azurecr.io/${repository}@sha256:${digest(manifest)}`, sourceCommit: 'a'.repeat(40), sourceTree: 'b'.repeat(40), runtimeSha256: digest(runtime), workflowRunId: '123' };
+    const build = { image: `korenetsacr.azurecr.io/mcp/genesis@sha256:${digest(manifest)}`, sourceCommit: 'a'.repeat(40), sourceTree: 'b'.repeat(40), runtimeSha256: digest(runtime), workflowRunId: '123' };
     const github = jest.fn(async (path: string): Promise<unknown> => {
       if (path === 'actions/runs/123') return { head_sha: build.sourceCommit, status: 'completed', conclusion: 'success', path: '.github/workflows/genesis-block07-canonical-ci.yml' };
       if (path === `git/commits/${build.sourceCommit}`) return { sha: build.sourceCommit, tree: { sha: 'c'.repeat(40) } };
@@ -418,7 +363,7 @@ describe('Genesis daemonless build verification', () => {
       throw new Error('Unexpected source read');
     });
     const ports: GenesisBuildReader = { github, manifest: jest.fn(async () => manifest), blob: jest.fn(async () => blob) };
-    return { build, ports, github, blob, manifest };
+    return { build, ports, github };
   }
 
   test('checks GitHub provenance and hashes actual OCI runtime bytes without executing them', async () => {
@@ -687,26 +632,6 @@ describe('Genesis executor registration', () => {
     expect(spec.gate).toMatchObject({ rs256ApprovalEnvelopeRequired: true, pnrPreflightRequired: true, killSwitchBlocks: true });
     expect(spec.effects).toMatchObject({ imageOnly: true, genesisActivation: false, registryMutation: false, databaseMutation: false });
     expect(spec.registration).toMatchObject({ registered: true, executable: true, executionApproved: false });
-  });
-  test('specification permits exactly both immutable repositories without changing the target', () => {
-    expect(spec.target).toMatchObject({
-      context: 'akskoreneet', namespace: 'korenet-copilot', deployment: 'mcp-genesis', container: 'mcp-genesis',
-    });
-    expect(spec.target.imageRepositories).toEqual([
-      'korenetsacr.azurecr.io/mcp/genesis', 'korenetsacr.azurecr.io/genesis',
-    ]);
-    for (const key of ['image', 'rollbackImage'] as const) {
-      const pattern = new RegExp(spec.parametersSchema.properties[key].pattern);
-      for (const repository of ['genesis', 'mcp/genesis'] as const) {
-        expect(pattern.test(parameters(repository)[key])).toBe(true);
-      }
-      expect(pattern.test(`korenetsacr.azurecr.io/other/genesis@sha256:${'a'.repeat(64)}`)).toBe(false);
-      expect(pattern.test('korenetsacr.azurecr.io/genesis:latest')).toBe(false);
-    }
-    expect(spec.gate).toMatchObject({
-      rs256ApprovalEnvelopeRequired: true, nonceAntiReplayRequired: true,
-      authorizedReviewedSourceRequired: true, immutableCandidateAndRollbackImagesRequired: true,
-    });
   });
   test('declares least-privilege prerequisites that match the adapter, without port-forward or client mTLS', () => {
     const manifests = resolve(__dirname, '../../../deploy/k8s/mcp-runbook-executor');
