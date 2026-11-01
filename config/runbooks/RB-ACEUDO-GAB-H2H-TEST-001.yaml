@@ -62,7 +62,10 @@ channel:
 prerequisites:
   - GAB has provisioned the KoreNet sender (public key + key ID registered)
   - Sender credential received over the agreed secure channel and stored in Key Vault
-  - GAB confirmed the signing profile and GFS v1 payload schema
+  - GAB matched a GFS1 auth-check (404 GFS_NOT_FOUND) against its authentication audit
+  - GAB confirmed the GFS v1 payload schema
+  - "GAB access policy for sender KORE-COLLECTIVE-PTY-LTD: USD only, minimum USD 1,000,000.00"
+  - "Pilot agreement in writing: exact amount, beneficiary/reference, receiving institution/account/rail, fees, independent finality source"
   - Test currency, amount, beneficiary and reference agreed in writing
   - "Probe verdict REACHABLE_AUTH_ENFORCED on the day of the test"
 
@@ -77,6 +80,9 @@ steps:
   - id: probe
     action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h probe
     expect: REACHABLE_AUTH_ENFORCED
+  - id: auth-check
+    action: python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h auth-check
+    expect: SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH, then GAB audit match
   - id: build
     action: AceudoGabH2HClient.build_instruction_payload
     expect: payload fingerprint recorded in the approval envelope
