@@ -559,6 +559,11 @@ td{padding:8px 10px;font-size:12px;border-bottom:1px solid #0d1f3c}
 
 @app.route("/")
 def dashboard():
+    if (
+        request.accept_mimetypes.best_match(["text/html", "application/json"])
+        == "application/json"
+    ):
+        return commandos_landing()
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     return render_template_string(
         COMMAND_TEMPLATE,
@@ -571,7 +576,7 @@ def dashboard():
     )
 
 
-def _sidebar(active=""):
+def _nav_sections():
     links = [
         (
             "Command",
@@ -629,6 +634,56 @@ def _sidebar(active=""):
             group = []
             links.insert(len(links) - 1, (section, group))
         group.append((label, href))
+    return links
+
+
+# (desk, URL env, LICK key env); only presence is reported, never values.
+COMMANDOS_UPSTREAMS = [
+    ("Workflow Fabric", "WORKFLOW_FABRIC_URL", "WORKFLOW_FABRIC_LICK_KEY"),
+    ("KoreNext", "KORENEXT_URL", "KORENEXT_DESK_LICK_KEY"),
+    ("Genesis Block07", "GENESIS_BLOCK07_URL", "GENESIS_BLOCK07_DESK_LICK_KEY"),
+    ("Omega777", "OMEGA777_URL", "OMEGA777_DESK_LICK_KEY"),
+    ("KoreApprovals", "KOREAPPROVALS_URL", "KOREAPPROVALS_LICK_KEY"),
+    ("KoreNet.API", "KORENET_API_URL", None),
+]
+
+
+@app.route("/api/commandos")
+def commandos_landing():
+    upstreams = []
+    for name, url_env, key_env in COMMANDOS_UPSTREAMS:
+        missing = [
+            env
+            for env in (url_env, key_env)
+            if env and not os.environ.get(env, "").strip()
+        ]
+        upstreams.append(
+            {
+                "name": name,
+                "status": "activation-required" if missing else "configured",
+                "missing": missing,
+            }
+        )
+    return jsonify(
+        {
+            "portal": "KoreNet Commandos",
+            "service": "command-dashboard",
+            "generatedAt": datetime.now(timezone.utc).isoformat(),
+            "health": {"live": "/health", "ready": "/health/ready"},
+            "sections": [
+                {
+                    "name": section,
+                    "desks": [{"label": label, "path": href} for label, href in items],
+                }
+                for section, items in _nav_sections()
+            ],
+            "upstreams": upstreams,
+        }
+    )
+
+
+def _sidebar(active=""):
+    links = _nav_sections()
     html = ""
     for section, items in links:
         html += f'<div class="section">{section}</div>'
