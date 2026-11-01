@@ -156,6 +156,15 @@ def test_proxy_replaces_malformed_correlation_id():
     assert r.headers["X-Correlation-Id"] == sent
 
 
+def test_proxy_maps_readyz_to_service_probe():
+    http = _Http()
+    client = _app(http).test_client()
+    _login(client)
+    client.get("/api/workflow-fabric/readyz")
+    assert http.calls[0]["url"].endswith("/readyz")
+    assert "/api/v1/workflow/" not in http.calls[0]["url"]
+
+
 def test_proxy_fails_closed_when_fabric_unreachable():
     import requests
 
