@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Data.Common;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -197,6 +198,35 @@ public static partial class KoreDb
     }
 
     /// <summary>
+    /// Schema-shape probe cache for information_schema existence checks. Probes ran
+    /// per-call and generated ~350k/day of catalog queries; schema does not change
+    /// at runtime, so positives are cached for process lifetime and negatives for
+    /// <see cref="NegativeSchemaCacheTtl"/> so late migrations still register.
+    /// </summary>
+    private static readonly ConcurrentDictionary<string, (bool Exists, DateTimeOffset CachedUtc)> s_schemaCache
+        = new(StringComparer.OrdinalIgnoreCase);
+
+    private static readonly TimeSpan NegativeSchemaCacheTtl = TimeSpan.FromMinutes(5);
+
+    /// <summary>Clears the schema-probe cache (call after in-process migrations).</summary>
+    public static void InvalidateSchemaCache() => s_schemaCache.Clear();
+
+    public static bool TryGetCachedSchemaCheck(string key, out bool exists)
+    {
+        exists = false;
+        if (!s_schemaCache.TryGetValue(key, out var e)) return false;
+        if (e.Exists || DateTimeOffset.UtcNow - e.CachedUtc < NegativeSchemaCacheTtl)
+        {
+            exists = e.Exists;
+            return true;
+        }
+        return false;
+    }
+
+    public static void CacheSchemaCheck(string key, bool exists)
+        => s_schemaCache[key] = (exists, DateTimeOffset.UtcNow);
+
+    /// <summary>
     /// Provider-neutral relation-existence check against information_schema.
     /// Used by compatibility providers to fail closed quietly when a table was
     /// never created/migrated, rather than surfacing a per-query exception.
@@ -205,6 +235,12 @@ public static partial class KoreDb
         DbConnection conn, string? schema, string table, CancellationToken ct = default,
         DbTransaction? tx = null)
     {
+        var cacheKey = $"{conn.Database}|rel|{schema ?? "*"}|{table}";
+        if (tx is null && TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.tables " +
             "WHERE table_name = @t AND (@s IS NULL OR table_schema = @s) " +
@@ -212,7 +248,12 @@ public static partial class KoreDb
         cmd.AddParam("@t", table);
         cmd.AddParam("@s", (object?)schema ?? DBNull.Value);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        var exists = result is not null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        if (tx is null)
+        {
+            CacheSchemaCheck(cacheKey, exists);
+        }
+        return exists;
     }
 
     /// <summary>Resolved <see cref="DbDataSource"/> for the active provider.</summary>
