@@ -33,6 +33,7 @@ from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 import embeddings
+import db
 from anomaly import AnomalyDetector, AnomalyError
 from commandcentre import CommandCentre, CommandCentreError
 from correlation import CorrelationAnalyzer, CorrelationError
@@ -45,7 +46,7 @@ from enterprise_search import (
 )
 from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fleet_seed import seed_fleet
 from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
@@ -87,7 +88,7 @@ def _emit(event_type: str, correlation_id: str, payload: Dict[str, Any],
     """Authoritative event emission via the Event Fabric (never raises for
     cloud-sink errors; fails closed only on an invalid envelope)."""
     try:
-        _publisher.emit(event_type, correlation_id, payload, severity)
+        _publisher.emit(event_type, correlation_id, payload, severity, causation_id=correlation_id)
     except EventValidationError as exc:  # malformed envelope is a programming error
         _log.error(
             json.dumps(
@@ -108,7 +109,12 @@ def _cid(supplied: Optional[str]) -> str:
 
 
 # ---------------------------------------------------------------- backends
-_memory = MemoryFabric()
+try:
+    _memory = MemoryFabric()
+except (RuntimeError, ValueError, ImportError, OSError) as error:
+    _emit("korenet_prime.memory.startup_rejected", "startup",
+          {"reasonType": type(error).__name__, "topic": "korenet-infrastructure-errors"}, severity="HIGH")
+    raise
 _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
@@ -125,7 +131,12 @@ _enterprise_search = EnterpriseSearch(
         GraphSearchSource(_graph),
     ]
 )
-_trust, _trust_ephemeral = get_engine()
+try:
+    _trust, _trust_ephemeral = get_engine()
+except TrustError as error:
+    _emit("korenet_prime.trust.startup_rejected", "startup",
+          {"reasonType": type(error).__name__, "topic": "korenet-vault-errors"}, severity="HIGH")
+    raise
 if _trust_ephemeral:
     _emit(
         "korenet_prime.trust.ephemeral_keys",
@@ -304,6 +315,53 @@ class CorrelationRequest(BaseModel):
 
 # ---------------------------------------------------------------- app
 app = FastAPI(title="KoreNet Prime — Agent OS", version=VERSION)
+_audit_heartbeat: Optional[asyncio.Task] = None
+
+
+@app.on_event("startup")
+async def start_audit_readiness():
+    global _audit_heartbeat
+    if os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").lower() != "true":
+        return
+
+    async def heartbeat():
+        while True:
+            await asyncio.to_thread(
+                _emit, "korenet_prime.readiness.heartbeat", str(uuid.uuid4()),
+                {"eventType": "korenet_prime.readiness.heartbeat"},
+            )
+            await asyncio.sleep(60)
+    _audit_heartbeat = asyncio.create_task(heartbeat())
+
+
+@app.on_event("shutdown")
+async def stop_audit_readiness():
+    if _audit_heartbeat is not None:
+        _audit_heartbeat.cancel()
+        try:
+            await _audit_heartbeat
+        except asyncio.CancelledError:
+            pass
+
+
+@app.get("/readyz")
+def production_readiness():
+    checks = {
+        "memoryDurable": all(value != "InMemoryBackend" for value in _memory.backends().values()),
+        "memoryNotDegraded": not _memory.degraded(),
+        "registryDurable": _registry.backend() != "InMemoryBackend",
+        "trustConfigured": not _trust_ephemeral,
+        "serviceBusDeliveryConfirmed": _publisher.delivery_confirmed("servicebus"),
+    }
+    try:
+        checks["databaseReachable"] = db.readiness()
+    except Exception as error:
+        checks["databaseReachable"] = False
+        _emit("korenet_prime.readiness.database_failed", str(uuid.uuid4()),
+              {"reasonType": type(error).__name__, "topic": "korenet-infrastructure-errors"}, severity="HIGH")
+    ready = all(checks.values())
+    return JSONResponse(status_code=200 if ready else 503,
+                        content={"service": SERVICE, "ready": ready, "checks": checks})
 
 
 @app.get("/health")

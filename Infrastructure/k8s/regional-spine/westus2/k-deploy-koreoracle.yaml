@@ -86,7 +86,10 @@ spec:
         - name: AuditTrail__LogLevel
           value: INFO
         - name: JwtValidation__SecretKey
-          value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+          valueFrom:
+            secretKeyRef:
+              name: korenet-secrets
+              key: jwt-secret-key
         - name: JwtValidation__Issuer
           value: korenet.cloud
         - name: JwtValidation__Audience

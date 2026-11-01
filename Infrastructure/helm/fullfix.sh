@@ -409,7 +409,7 @@ create_missing_secrets() {
             --from-literal=KORENET_SQL_CONNECTION_STRING="${DATABASE_CONNECTION_STRING:-$kv_sql}" \
             --from-literal=JWT_SECRET_KEY="${JWT_SECRET_KEY:-$kv_jwt}" \
             --from-literal=jwt-secret="${JWT_SECRET_KEY:-$kv_jwt}" \
-            --from-literal=ENCRYPTION_KEY="${ENCRYPTION_KEY:-S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=}" \
+            --from-literal=ENCRYPTION_KEY="${ENCRYPTION_KEY:?ENCRYPTION_KEY must be set (prior default literal retired 2026-10-24)}" \
             --from-literal=PAYLOCKX_API_KEY="${PAYLOCKX_API_KEY:-$kv_paylockx}" \
             --from-literal=ConnectionStrings__ServiceBus="${kv_servicebus}" \
             --from-literal=servicebus-connection-string="${kv_servicebus}" \

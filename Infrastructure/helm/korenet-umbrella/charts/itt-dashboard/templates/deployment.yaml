@@ -36,6 +36,9 @@ spec:
             mountPath: /config/sentinel
             readOnly: true
         env:
+          {{- if and .Values.env (kindIs "slice" .Values.env) }}
+          {{- toYaml .Values.env | nindent 10 }}
+          {{- end }}
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
