@@ -60,7 +60,8 @@ SENDER_KEY = {
     "keyId": "korenet-gab-b470063f9d6c6d17",
     "algorithm": "Ed25519",
     "signatureProfile": "RFC 9421 HTTP Message Signatures; RFC 9530 Content-Digest (sha-256)",
-    "spkiFingerprintSha256": "b470063f9d6c6d178a5f4c5c18098da1c26df507c4e3ea6640248aa07035fb71",
+    "rawEd25519Sha256": "b470063f9d6c6d178a5f4c5c18098da1c26df507c4e3ea6640248aa07035fb71",
+    "spkiDerSha256": "ef0c54292b961f86e167be8b97da5c5e29c7c2d9546b4fbb81299b1b577b4dac",
     "jwkX": "vHVaFDM34Y_yA1_Usk37_wkWflm19GH5QC3FM55acgM",
     "publicKeyPem": (
         "-----BEGIN PUBLIC KEY-----\n"
@@ -183,7 +184,11 @@ def build_pdf() -> Path:
             ["Key ID", SENDER_KEY["keyId"]],
             ["Algorithm", SENDER_KEY["algorithm"]],
             ["Signature profile (proposed)", SENDER_KEY["signatureProfile"]],
-            ["Public key SHA-256", SENDER_KEY["spkiFingerprintSha256"]],
+            [
+                "SHA-256 of raw 32-byte public key (key ID source)",
+                SENDER_KEY["rawEd25519Sha256"],
+            ],
+            ["SHA-256 of SPKI DER (PEM below)", SENDER_KEY["spkiDerSha256"]],
             ["JWK (OKP / Ed25519) x", SENDER_KEY["jwkX"]],
             ["Generated (UTC)", SENDER_KEY["generatedAtUtc"]],
             [
