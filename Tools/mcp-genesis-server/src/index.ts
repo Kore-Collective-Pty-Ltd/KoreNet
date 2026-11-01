@@ -29,7 +29,6 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import express from 'express';
 import type { Request, Response } from 'express';
 import sql from 'mssql';
-import { readGenesisRoot } from './rootState';
 
 import { v4 as uuidv4 } from 'uuid';
 import { z } from 'zod';
@@ -469,12 +468,15 @@ function createMcpServer(): McpServer {
   // -- genesis_getRoot: the genesis anchor + chain head (READ-ONLY, #92) -----
   tool(
     'genesis_getRoot',
-    'Return the evidence-anchor hash-chain root, head, total anchors and actual SQL database/schema identity. These heights are NOT EVM chain blocks or monetary-genesis completeness. READ-ONLY.',
+    'Return the genesis root anchor (block 0) and the current chain head (height + hash). READ-ONLY.',
     { correlationId: z.string().uuid().optional() },
     async ({ correlationId }: { correlationId?: string }) => {
       const corrId = correlationId ?? uuidv4();
       return gTool('genesis_getRoot', corrId, async () => {
-        return readGenesisRoot(runReadOnly, S, corrId);
+        const root = await runReadOnly(`SELECT * FROM ${ANCHORS} WHERE block_height = 0`, []);
+        const head = await runReadOnly(`SELECT block_height, content_hash, created_at FROM ${ANCHORS} ORDER BY block_height DESC OFFSET 0 ROWS FETCH NEXT 1 ROWS ONLY`, []);
+        const total = await runReadOnly(`SELECT COUNT_BIG(*) AS c FROM ${ANCHORS}`, []);
+        return { correlationId: corrId, root: root.rows[0] ?? null, head: head.rows[0] ?? null, totalAnchors: total.rows[0]?.['c'] ?? '0' };
       });
     }
   );
