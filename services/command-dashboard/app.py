@@ -23,15 +23,16 @@ if _shared not in _sys.path:
     _sys.path.insert(0, _shared)
 from ai_chat_popout import register as register_ai_chat_popout  # noqa: E402
 from fabricated_write_guard import unimplemented_write  # noqa: E402
+from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 from korenet_auth import register_auth  # noqa: E402
-from korenet_no_stubs import reject_synthetic  # noqa: E402
 
 app = Flask(__name__)
 
 # UX enhancement layer (fail-safe; injected by patch_portals_ux)
 try:
     from ux_enhancements import register_ux  # noqa: E402
+
     register_ux(app, service_name="Command Dashboard")
 except Exception:
     pass
@@ -45,6 +46,7 @@ def _fail_closed_synthetic_ops():
     if request.path.startswith("/api/v1/ops/"):
         return reject_synthetic(request.path)
     return None
+
 
 # ─────────── Authentication ─────────────────────────────────────────────
 register_auth(app, service_name="KoreOps Dashboard · ops.korenet.cloud")
@@ -73,7 +75,7 @@ BLOCKCHAIN_MODE = os.getenv("BLOCKCHAIN_MODE", "PRODUCTION")
 OMEGA_ULTRA_MODE = os.getenv("OMEGA_ULTRA_MODE", "enabled")
 OMEGA_ULTRA_VARIANT = os.getenv("OMEGA_ULTRA_VARIANT", "omega_ultra_prime_infinity")
 OMEGA_ULTRA_SOVEREIGN_ENABLED = (
-  os.getenv("OMEGA_ULTRA_SOVEREIGN_ENABLED", "true").lower() == "true"
+    os.getenv("OMEGA_ULTRA_SOVEREIGN_ENABLED", "true").lower() == "true"
 )
 
 SERVICES = [
@@ -583,6 +585,7 @@ def _sidebar(active=""):
             "Orchestration",
             [
                 ("Pipeline", "/orchestration"),
+                ("Workflow Fabric", "/workflow-fabric"),
                 ("Escrow", "/escrow"),
                 ("Reconciliation", "/reconciliation"),
                 ("Corridors", "/corridors"),
@@ -1843,7 +1846,7 @@ def health():
             "status": "healthy",
             "service": "command-dashboard",
             "version": "7.7.9",
-      "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign-omega-ultra",
+            "tier": "world-expert-primeval-grandmaster-quantum-audit-global-apex-sovereign-omega-ultra",
             "lick_variants": [
                 "standard",
                 "uv",
@@ -1851,13 +1854,13 @@ def health():
                 "primeval-grandmaster",
                 "celestial-sovereign-quantum",
                 "genesis",
-        "omega_ultra_prime_infinity",
+                "omega_ultra_prime_infinity",
             ],
-      "omega_ultra": {
-        "mode": OMEGA_ULTRA_MODE,
-        "variant": OMEGA_ULTRA_VARIANT,
-        "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
-      },
+            "omega_ultra": {
+                "mode": OMEGA_ULTRA_MODE,
+                "variant": OMEGA_ULTRA_VARIANT,
+                "sovereign": OMEGA_ULTRA_SOVEREIGN_ENABLED,
+            },
             "orchestration": "active",
             "cross_integration": 28,
             "pages": [
@@ -1979,6 +1982,11 @@ def internal_error(e):
         ),
         500,
     )
+
+
+from workflow_fabric import register_workflow_fabric  # noqa: E402
+
+register_workflow_fabric(app, page=_page)
 
 
 if __name__ == "__main__":
