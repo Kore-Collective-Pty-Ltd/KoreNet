@@ -8,7 +8,7 @@ The operator console is `/workflow-fabric` in `services/command-dashboard`.
 ## Scope and safety
 
 - Only non-financial actions are registered: `ops.service.probe`, `ops.notice.publish`,
-  `governance.attestation.record`. The registry refuses any action with `HasFinancialEffect = true`
+  `governance.attestation.record`, plus the designer's `workflow.definition.publish`. The registry refuses any action with `HasFinancialEffect = true`
   at startup, so fund movement, settlement, ledger/vault state and bank instructions cannot be wired in.
 - `ops.service.probe` only calls hosts in `Fabric:Probe:AllowedHosts` (exact host or `.suffix`).
 - `ops.teams.channel.post` (one approval) posts to the webhook configured for the channel alias in `Fabric:Teams:Channels:<alias>`. Only https hosts ending in `.webhook.office.com`, `.logic.azure.com` or `.api.powerplatform.com` are accepted; 5xx/429 retry, other failures dead-letter.
@@ -36,6 +36,28 @@ only by `POST /gates/{id}/decision`, so they survive restarts (covered by
 Role mapping (portal/Entra role to fabric role): `admin`/`superadmin` give all fabric roles;
 `portal_admin`/`ops` give `workflow.operator`; `approver` and `signer` map to themselves. Unknown roles
 grant nothing.
+
+## Workflow designer
+
+`/api/v1/workflow/designer` backs the `/workflow-designer` portal console
+(`services/command-dashboard/consoles/workflow_designer.py`).
+
+- `GET /templates` lists every registered, non-financial, composable action as a template, with a
+  starting definition built from the action's own gate requirements.
+- A definition is `{"steps":[gate..., action]}`: one or more `approval`/`signing` gates (`quorum` 1-5, roles
+  always taken from the action descriptor), then exactly one registered action with optional parameter presets.
+  Each gate kind the action requires must appear with at least its descriptor quorum, so a definition can add
+  governance but never remove it. `POST /validate` returns errors, the normalised definition and its digest.
+- `POST /definitions` and `POST /definitions/{id}/versions` (`workflow.operator`) save immutable `Draft`
+  versions in `kwf.Definitions` / `kwf.DefinitionVersions` (migration `WorkflowDesigner`). New versions need
+  `expectedLatestVersion` (409 on conflict). Drafts have no runtime effect; saves are audited.
+- Publishing is only possible through a governed run of `workflow.definition.publish`
+  (`definitionId`, `version`, `definitionDigest`; one approval by someone other than the initiator).
+  The action re-validates the version against the live registry, checks the approved digest, marks it
+  `Published` and supersedes the previous published version. `workflow.definition.publish` itself cannot be
+  composed into a definition.
+- Published definitions are a governed, versioned template library; governed runs still execute through
+  `kwf.governed-action` with the registered action's own gates.
 
 ## Authentication
 
@@ -70,7 +92,7 @@ EF migrations for schema `kwf` run on startup. To add one:
 dotnet test KoreWorkflow.Fabric.Module.Tests                      # unit tests only
 KWF_TEST_SQL='Server=127.0.0.1,1433;User Id=sa;Password=...;TrustServerCertificate=True' \
   dotnet test KoreWorkflow.Fabric.Module.Tests                    # + MSSQL integration (throwaway kwf_it_* DB)
-cd services/command-dashboard && python -m pytest -q test_workflow_fabric.py
+cd services/command-dashboard && python -m pytest -q test_workflow_fabric.py test_consoles_workflow_designer.py
 ```
 
 CI: `.github/workflows/workflow-fabric-ci.yml` runs both against a SQL Server 2022 service container and

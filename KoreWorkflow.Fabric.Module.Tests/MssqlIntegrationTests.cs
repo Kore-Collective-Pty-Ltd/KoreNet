@@ -27,7 +27,7 @@ public sealed class SqlFactAttribute : FactAttribute
 public sealed class MssqlCollection;
 
 [Collection("mssql")]
-public sealed class MssqlIntegrationTests : IAsyncLifetime
+public sealed partial class MssqlIntegrationTests : IAsyncLifetime
 {
     private const string LickKey = "integration-test-lick-key";
     private readonly string _connectionString;
