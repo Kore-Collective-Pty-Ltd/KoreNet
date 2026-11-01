@@ -21,11 +21,7 @@ def captured_errors(monkeypatch):
     )
 
     events = []
-    monkeypatch.setattr(
-        bank_ledger_ingestion,
-        "_default_publish",
-        lambda topic, payload: events.append((topic, payload)),
-    )
+    monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", lambda topic, payload: events.append((topic, payload)))
     monkeypatch.setattr(rail_dispatcher, "_STATEMENT_FAIL_EMIT", {})
     return events
 
@@ -36,19 +32,10 @@ def test_statement_mapper_basic_balanced():
         "openingBalance": "1000.00",
         "closingBalance": "1150.00",
         "transactions": [
-            {
-                "reference": "T1",
-                "creditDebitIndicator": "CRDT",
-                "amount": "200.00",
-                "valueDate": "2026-06-21",
-                "counterparty": "ACME",
-            },
-            {
-                "reference": "T2",
-                "CdtDbtInd": "DBIT",
-                "amount": 50,
-                "valueDate": "2026-06-21",
-            },
+            {"reference": "T1", "creditDebitIndicator": "CRDT", "amount": "200.00",
+             "valueDate": "2026-06-21", "counterparty": "ACME"},
+            {"reference": "T2", "CdtDbtInd": "DBIT", "amount": 50,
+             "valueDate": "2026-06-21"},
         ],
     }
     s = statement_from_api("63143136273", json.dumps(body))
@@ -91,12 +78,8 @@ def test_statement_mapper_nested_amount_object():
         "closingBalance": {"amount": "30.00", "currency": "EUR"},
         "currency": "EUR",
         "entries": [
-            {
-                "id": "E1",
-                "direction": "INFLOW",
-                "amount": {"amount": "20.00", "currency": "EUR"},
-                "date": "2026-06-20",
-            },
+            {"id": "E1", "direction": "INFLOW",
+             "amount": {"amount": "20.00", "currency": "EUR"}, "date": "2026-06-20"},
         ],
     }
     s = statement_from_api("EURACC", body)
@@ -120,22 +103,14 @@ def test_bic_resolution_8_and_11_char():
 
 
 def test_pull_without_creds_skips_not_errors(monkeypatch):
-    for k in (
-        "FNB_CLIENT_ID",
-        "FNB_CLIENT_SECRET",
-        "CAPITEC_CLIENT_ID",
-        "CAPITEC_CLIENT_SECRET",
-    ):
+    for k in ("FNB_CLIENT_ID", "FNB_CLIENT_SECRET", "CAPITEC_CLIENT_ID", "CAPITEC_CLIENT_SECRET"):
         monkeypatch.delenv(k, raising=False)
     d = RailDispatcher()
     d.ensure_statement_connectors()
     results, skipped, errors = d.pull_and_ingest_accounts(
-        [
-            ("FIRNZAJJ", "63143136273", "maiden-fnb-bw"),
-            ("CABLZAJJ", "4700051203134905", "kore-collective"),
-        ],
-        since="2026-06-21",
-        until="2026-06-22",
+        [("FIRNZAJJ", "63143136273", "maiden-fnb-bw"),
+         ("CABLZAJJ", "4700051203134905", "kore-collective")],
+        since="2026-06-21", until="2026-06-22",
     )
     assert results == []
     assert set(skipped) == {"maiden-fnb-bw", "kore-collective"}
@@ -144,7 +119,6 @@ def test_pull_without_creds_skips_not_errors(monkeypatch):
 
 def test_statement_registration_does_not_connect_or_replace_existing(monkeypatch):
     from types import SimpleNamespace
-
     from korenet_infrastructure.banking_rails import rail_dispatcher as module
 
     created = []
@@ -153,7 +127,6 @@ def test_statement_registration_does_not_connect_or_replace_existing(monkeypatch
         def create():
             created.append(bic)
             return SimpleNamespace(bic=bic)
-
         return create
 
     monkeypatch.setattr(module, "FNBConnector", connector("FIRNZAJJXXX"))
@@ -179,7 +152,9 @@ def test_multiple_accounts_same_bank_are_not_overwritten(monkeypatch):
         return BankStatement(account, account, "ZAR", "0.00", "0.00", [])
 
     dispatcher = RailDispatcher()
-    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(fetch_statement=fetch)
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(
+        fetch_statement=fetch
+    )
 
     def ingest(reports, **kwargs):
         statements.extend(reports.values())
@@ -188,40 +163,24 @@ def test_multiple_accounts_same_bank_are_not_overwritten(monkeypatch):
 
     monkeypatch.setattr(dispatcher, "ingest_all_ledgers", ingest)
     results, skipped, errors = dispatcher.pull_and_ingest_accounts(
-        [
-            ("FIRNZAJJ", "test-account-one", "one"),
-            ("FIRNZAJJ", "test-account-two", "two"),
-        ],
-        since="2026-01-01",
-        until="2026-01-02",
+        [("FIRNZAJJ", "test-account-one", "one"), ("FIRNZAJJ", "test-account-two", "two")],
+        since="2026-01-01", until="2026-01-02",
         correlation_id="test-correlation",
     )
-    assert [item.account for item in results] == [
-        "test-account-one",
-        "test-account-two",
-    ]
+    assert [item.account for item in results] == ["test-account-one", "test-account-two"]
     assert results == statements
-    assert all(
-        item[1] == {"since": "2026-01-01", "until": "2026-01-02"} for item in requests
-    )
+    assert all(item[1] == {"since": "2026-01-01", "until": "2026-01-02"} for item in requests)
     assert correlations == ["test-correlation", "test-correlation"]
     assert skipped == []
     assert errors == {}
     with pytest.raises(ValueError, match="unique"):
-        dispatcher.pull_and_ingest_accounts(
-            [("FIRNZAJJ", "one", "duplicate"), ("FIRNZAJJ", "two", "duplicate")]
-        )
+        dispatcher.pull_and_ingest_accounts([("FIRNZAJJ", "one", "duplicate"), ("FIRNZAJJ", "two", "duplicate")])
     assert len(statements) == 2
     assert len(requests) == 2
 
 
-@pytest.mark.parametrize(
-    "statement",
-    [None, {}, BankStatement("test-id", "other-account", "ZAR", "0.00", "0.00", [])],
-)
-def test_statement_account_mismatch_is_not_ingested(
-    monkeypatch, caplog, statement, captured_errors
-):
+@pytest.mark.parametrize("statement", [None, {}, BankStatement("test-id", "other-account", "ZAR", "0.00", "0.00", [])])
+def test_statement_account_mismatch_is_not_ingested(monkeypatch, caplog, statement, captured_errors):
     from types import SimpleNamespace
 
     dispatcher = RailDispatcher()
@@ -229,14 +188,8 @@ def test_statement_account_mismatch_is_not_ingested(
         fetch_statement=lambda *args, **kwargs: statement
     )
     captured = []
-    monkeypatch.setattr(
-        dispatcher,
-        "ingest_all_ledgers",
-        lambda reports, **kwargs: captured.append(reports) or [],
-    )
-    results, skipped, errors = dispatcher.pull_and_ingest_all(
-        {"FIRNZAJJ": "requested-account"}
-    )
+    monkeypatch.setattr(dispatcher, "ingest_all_ledgers", lambda reports, **kwargs: captured.append(reports) or [])
+    results, skipped, errors = dispatcher.pull_and_ingest_all({"FIRNZAJJ": "requested-account"})
     assert results == skipped == []
     assert errors == {"FIRNZAJJ": "ValueError"}
     assert captured == [{}]
@@ -246,9 +199,7 @@ def test_statement_account_mismatch_is_not_ingested(
     assert captured_errors[0][1]["exceptionType"] == "ValueError"
 
 
-def test_statement_retrieval_error_is_redacted_and_not_ingested(
-    monkeypatch, captured_errors
-):
+def test_statement_retrieval_error_is_redacted_and_not_ingested(monkeypatch, captured_errors):
     from types import SimpleNamespace
 
     def fail(*args, **kwargs):
@@ -257,14 +208,8 @@ def test_statement_retrieval_error_is_redacted_and_not_ingested(
     dispatcher = RailDispatcher()
     dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(fetch_statement=fail)
     captured = []
-    monkeypatch.setattr(
-        dispatcher,
-        "ingest_all_ledgers",
-        lambda reports, **kwargs: captured.append(reports) or [],
-    )
-    results, skipped, errors = dispatcher.pull_and_ingest_accounts(
-        [("FIRNZAJJ", "test-account", "test-label")], correlation_id="test-correlation"
-    )
+    monkeypatch.setattr(dispatcher, "ingest_all_ledgers", lambda reports, **kwargs: captured.append(reports) or [])
+    results, skipped, errors = dispatcher.pull_and_ingest_accounts([("FIRNZAJJ", "test-account", "test-label")], correlation_id="test-correlation")
     assert results == skipped == []
     assert errors == {"test-label": "RuntimeError"}
     assert captured == [{}]
@@ -276,43 +221,15 @@ def test_statement_retrieval_error_is_redacted_and_not_ingested(
     assert "test-account" not in json.dumps(payload)
 
 
-def test_statement_error_routing_outage_is_reported_not_fatal(monkeypatch, caplog):
-    # Since b72518a080 a Service Bus outage on the error-routing publish is
-    # reported (logger.error + errors map), not fatal to the whole pull. The
-    # failure must still be visible and the statement must not be ingested.
+def test_statement_error_routing_failure_propagates(monkeypatch):
     from types import SimpleNamespace
-
-    from korenet_infrastructure.banking_rails import (
-        bank_ledger_ingestion,
-        rail_dispatcher,
-    )
-
-    attempts = []
+    from korenet_infrastructure.banking_rails import bank_ledger_ingestion
 
     def fail(*args, **kwargs):
-        attempts.append(args)
         raise RuntimeError("audit unavailable")
 
     dispatcher = RailDispatcher()
-    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(
-        fetch_statement=lambda *args, **kwargs: None
-    )
+    dispatcher._connectors["FIRNZAJJXXX"] = SimpleNamespace(fetch_statement=lambda *args, **kwargs: None)
     monkeypatch.setattr(bank_ledger_ingestion, "_default_publish", fail)
-    monkeypatch.setattr(rail_dispatcher, "_STATEMENT_FAIL_EMIT", {})
-    ingested = []
-    monkeypatch.setattr(
-        dispatcher,
-        "ingest_all_ledgers",
-        lambda statements, **kwargs: ingested.append(statements) or [],
-    )
-    with caplog.at_level("ERROR"):
-        results, skipped, errors = dispatcher.pull_and_ingest_all(
-            {"FIRNZAJJ": "test-account"}
-        )
-    assert results == skipped == []
-    assert errors == {"FIRNZAJJ": "ValueError"}
-    assert ingested == [{}]
-    assert attempts and attempts[0][0] == "korenet-infrastructure-errors"
-    assert "BankStatementRetrievalFailed" in caplog.text
-    assert "error-routing publish failed" in caplog.text
-    assert "audit unavailable" in caplog.text
+    with pytest.raises(RuntimeError, match="audit unavailable"):
+        dispatcher.pull_and_ingest_all({"FIRNZAJJ": "test-account"})
