@@ -64,6 +64,7 @@ stages:
     jobs:
       - deployment: RolloutCommandDashboard
         environment: korenet-production
+        timeoutInMinutes: 90
         strategy:
           runOnce:
             deploy:
@@ -109,10 +110,10 @@ stages:
                       kubectl patch deployment/command-dashboard -n default --type strategic \
                         --patch-file services/command-dashboard/k8s.portal-wiring.patch.yaml
                       kubectl set image deployment/command-dashboard "command-dashboard=${IMAGE}" -n default
-                      if ! kubectl rollout status deployment/command-dashboard -n default --timeout=600s; then
+                      if ! kubectl rollout status deployment/command-dashboard -n default --timeout=1800s; then
                         echo "##vso[task.logissue type=error]Rollout failed; rolling back to revision ${PREVIOUS}"
                         kubectl rollout undo deployment/command-dashboard -n default --to-revision="${PREVIOUS}"
-                        kubectl rollout status deployment/command-dashboard -n default --timeout=600s
+                        kubectl rollout status deployment/command-dashboard -n default --timeout=1800s
                         exit 1
                       fi
 
