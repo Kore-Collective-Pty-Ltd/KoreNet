@@ -27,7 +27,7 @@ _ALLOWED = re.compile(
     r"^(me|summary|actions|actions/[a-z0-9.\-]+/enabled|runs|runs/[0-9a-f\-]{36}"
     r"|runs/[0-9a-f\-]{36}/cancel|gates|gates/[0-9a-f\-]{36}/decision|dead-letters"
     r"|dead-letters/[0-9a-f\-]{36}/(retry|discard)|signer-keys|signer-keys/[0-9a-f]{32}/(activate|revoke)"
-    r"|audit|audit/verify)$"
+    r"|audit|audit/verify|readyz)$"
 )
 _CORRELATION = re.compile(r"^[A-Za-z0-9._:-]{8,128}$")
 
@@ -117,7 +117,9 @@ def register_workflow_fabric(
             correlation = str(uuid.uuid4())
         body = request.get_data() if request.method == "POST" else b""
         query = request.query_string.decode()
-        path = f"/api/v1/workflow/{sub}" + (f"?{query}" if query else "")
+        # readyz is the service's anonymous probe; it still reports dependencies when MSSQL (and so LICK nonce storage) is down.
+        prefix = "" if sub == "readyz" else "/api/v1/workflow"
+        path = f"{prefix}/{sub}" + (f"?{query}" if query else "")
         ts = str(int(time.time()))
         nonce = secrets.token_hex(16)
         actor = actor_assertion(user)
@@ -228,12 +230,20 @@ async function call(path,opts={}){
 }
 function banner(msg,ok){document.getElementById('wf-banner').innerHTML=msg?'<div class="wf-card '+(ok?'wf-ok':'wf-err')+'">'+esc(msg)+'</div>':'';}
 async function guarded(fn){try{await fn();}catch(e){banner(e.message,false);}}
+function renderDeps(deps){
+  document.getElementById('wf-deps').innerHTML=Object.entries(deps||{}).map(([k,v])=>{const ok=v==='ready'||v==='configured';return '<div class="wf-card">'+esc(k)+'<div class="wf-dep '+(ok?'wf-ok':'wf-err')+'">'+esc(v)+'</div></div>';}).join('');
+}
 async function loadSummary(){
-  const s=await call('summary');
+  let s;
+  try{s=await call('summary');}
+  catch(e){
+    try{const r=await fetch(API+'readyz',{headers:{'X-Correlation-Id':uid()},credentials:'same-origin'});const j=await r.json();renderDeps(j.dependencies);}catch(_){}
+    throw e;
+  }
   const cards=[['Open gates',s.openGates],['Dead letters',s.openDeadLetters],['Undispatched events',s.undispatchedEvents]]
     .concat(Object.entries(s.runs||{}).map(([k,v])=>[k,v]));
   document.getElementById('wf-summary').innerHTML=cards.map(([k,v])=>'<div class="wf-card">'+esc(k)+'<b>'+esc(v)+'</b></div>').join('');
-  document.getElementById('wf-deps').innerHTML=Object.entries(s.dependencies||{}).map(([k,v])=>{const ok=v==='ready'||v==='configured';return '<div class="wf-card">'+esc(k)+'<div class="wf-dep '+(ok?'wf-ok':'wf-err')+'">'+esc(v)+'</div></div>';}).join('');
+  renderDeps(s.dependencies);
 }
 function renderParams(){
   const a=actions.find(x=>x.key===document.getElementById('wf-action').value);
@@ -261,8 +271,12 @@ async function loadDlq(){
 let lastStartedRun=null;
 async function loadRuns(){
   const rs=await call('runs?take=50');
-  const started=lastStartedRun&&rs.find(r=>r.id===lastStartedRun);
-  if(started){document.getElementById('wf-start-msg').innerHTML='<span class="wf-ok">Run '+esc(started.id)+' · '+esc(started.status)+'</span>';}
+  if(lastStartedRun){
+    const msg=document.getElementById('wf-start-msg');
+    let started=rs.find(r=>r.id===lastStartedRun);
+    if(!started){try{started=(await call('runs/'+lastStartedRun)).run;}catch(e){msg.innerHTML='<span class="wf-err">Run '+esc(lastStartedRun)+' · '+esc(e.message)+'</span>';}}
+    if(started){msg.innerHTML='<span class="wf-ok">Run '+esc(started.id)+' · '+esc(started.status)+'</span>';}
+  }
   document.getElementById('wf-runs').innerHTML=rs.length?rs.map(r=>'<tr><td><a href="#" data-run="'+esc(r.id)+'"><code>'+esc(r.id.slice(0,8))+'</code></a></td><td>'+esc(r.actionKey)+'</td><td>'+esc(r.status)+(r.lastError?'<br><small class="wf-err">'+esc(r.lastError)+'</small>':'')+'</td><td>'+esc(r.initiatedBy)+'</td><td>'+esc(r.attemptCount)+'</td><td>'+esc(r.updatedAt)+'</td><td>'+
     (['Pending','AwaitingApproval','AwaitingSignature','DeadLettered'].includes(r.status)?'<button class="wf-btn danger" data-cancel="'+esc(r.id)+'">Cancel</button>':'')+'</td></tr>').join(''):'<tr><td colspan="7">No runs yet.</td></tr>';
 }
