@@ -6,6 +6,7 @@ using KoreWorkflow.Fabric.Actions;
 using KoreWorkflow.Fabric.Actions.BuiltIn;
 using KoreWorkflow.Fabric.Api;
 using KoreWorkflow.Fabric.Data;
+using KoreWorkflow.Fabric.Designer;
 using KoreWorkflow.Fabric.Security;
 using KoreWorkflow.Fabric.Services;
 using KoreWorkflow.Fabric.Workflows;
@@ -39,6 +40,7 @@ builder.Services.AddSingleton<IFabricAction, GovernanceAttestationAction>();
 builder.Services.AddSingleton(config.GetSection("Fabric:Teams").Get<TeamsOptions>() ?? new TeamsOptions());
 builder.Services.AddHttpClient("fabric-teams", c => c.Timeout = TimeSpan.FromSeconds(15));
 builder.Services.AddSingleton<IFabricAction, TeamsChannelPostAction>();
+builder.Services.AddSingleton<IFabricAction, PublishDefinitionAction>();
 builder.Services.AddSingleton<FabricActionRegistry>();
 builder.Services.AddHostedService<OutboxDispatcher>();
 
@@ -83,6 +85,7 @@ app.MapGet("/readyz", async (FabricDbContext db, FabricReadiness readiness, Canc
     return ready ? Results.Ok(new { status = "ready", dependencies }) : Results.Json(new { status = "not-ready", dependencies }, statusCode: 503);
 }).AllowAnonymous();
 app.MapFabricApi();
+app.MapDesignerApi();
 
 await RegistrySync.InitialiseAsync(app.Services, app.Lifetime.ApplicationStopping);
 await app.RunAsync();
