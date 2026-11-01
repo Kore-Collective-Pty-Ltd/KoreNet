@@ -767,6 +767,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
+builder.Services.AddScoped<KoreNet.API.Services.IKipPairingVerifier, KoreNet.API.Services.KipPairingVerifier>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
@@ -1669,7 +1670,14 @@ if (!string.IsNullOrWhiteSpace(redisCs))
 }
 else
 {
+    // In-memory fallback: all heartbeat state is lost on pod restart and
+    // diverges across replicas. Log loudly at startup so the degraded mode is
+    // visible in telemetry instead of silently losing fleet liveness state.
     builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFleetHeartbeatStore, KoreNet.API.Services.Fleet.FleetHeartbeatStore>();
+    var bootstrapLogger = LoggerFactory.Create(b => b.AddConsole()).CreateLogger("KoreNet.API.Startup");
+    bootstrapLogger.LogWarning(
+        "Fleet heartbeat store: no Redis connection configured — using in-memory store. " +
+        "Heartbeat state will be lost on restart and diverge across replicas.");
 }
 builder.Services.AddSingleton<KoreNet.API.Services.Fleet.IFabricFleetRouteStore, KoreNet.API.Services.Fleet.FabricFleetRouteStore>();
 builder.Services.AddSingleton<KoreNet.API.Services.Gateway.IFabricTransactionStoreQueryService, KoreNet.API.Services.Gateway.FabricTransactionStoreQueryService>();
@@ -1929,6 +1937,11 @@ builder.Services.AddAuthorization(options =>
         });
     });
 });
+
+// Expand session-token `roles` claims (comma-joined, e.g. M365 login) into the
+// `permission` claims that TransfersWrite/KoreVaultWrite/etc. policies require.
+builder.Services.AddTransient<Microsoft.AspNetCore.Authentication.IClaimsTransformation,
+    KoreNet.API.Auth.RolesToPermissionsClaimsTransformation>();
 
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<Fabric.Data.Repositories.IVaultRepository, Fabric.Data.Repositories.Impl.VaultRepository>();
@@ -2505,14 +2518,14 @@ builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLiquidityService, Ko
 builder.Services.AddSingleton<global::Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IUniversalLiquidityLedgerService, global::Common.Fabric.ULL.UniversalLiquidityLedgerService>();
-builder.Services.AddScoped<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceEngine, global::Common.Fabric.Compliance.RegulatoryComplianceEngine>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IBaselCalculationService, global::Common.Fabric.Compliance.BaselCalculationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IFatfValidationService, global::Common.Fabric.Compliance.FatfValidationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningService, global::Common.Fabric.Compliance.OfacScreeningService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
-builder.Services.AddScoped<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
-builder.Services.AddScoped<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 
@@ -3097,12 +3110,22 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 
 builder.Services.AddRateLimiter(options =>
 {
-    options.AddFixedWindowLimiter("ApiPolicy", limiterOptions =>
+    // Partition per client IP. AddFixedWindowLimiter() creates ONE shared
+    // 100/min bucket across all callers, so a single feed-poller can starve
+    // every other client with 429s. Per-IP partitioning keeps the nominal
+    // limit while isolating chatty callers.
+    options.AddPolicy("ApiPolicy", context =>
     {
-        limiterOptions.PermitLimit = 100;
-        limiterOptions.Window = TimeSpan.FromMinutes(1);
-        limiterOptions.QueueProcessingOrder = QueueProcessingOrder.OldestFirst;
-        limiterOptions.QueueLimit = 10;
+        var key = context.Request.Headers["X-Forwarded-For"].FirstOrDefault()?.Split(',').FirstOrDefault()?.Trim()
+                  ?? context.Connection.RemoteIpAddress?.ToString()
+                  ?? "unknown";
+        return RateLimitPartition.GetFixedWindowLimiter(key, _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 100,
+            Window = TimeSpan.FromMinutes(1),
+            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+            QueueLimit = 10,
+        });
     });
 });
 
@@ -3303,27 +3326,33 @@ app.Use(async (context, next) =>
     await next();
 });
 
-app.UseSwagger(c =>
+// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
+var swaggerEnabled = !app.Environment.IsProduction()
+    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase);
+if (swaggerEnabled)
 {
-    c.RouteTemplate = "swagger/{documentName}/swagger.json";
-});
+    app.UseSwagger(c =>
+    {
+        c.RouteTemplate = "swagger/{documentName}/swagger.json";
+    });
 
-app.UseSwaggerUI(c =>
-{
-    c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet API v1");
-    c.SwaggerEndpoint("/swagger/openbanking/swagger.json", "KoreNet Open Banking API v1");
-    c.RoutePrefix = "swagger";
-    c.DocumentTitle = "KoreNet Enterprise API Documentation";
-    c.DefaultModelsExpandDepth(-1);
-    c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
-    c.EnableDeepLinking();
-    c.DisplayRequestDuration();
-    c.EnableFilter();
-    c.EnableTryItOutByDefault();
-    c.ShowExtensions();
-    c.ShowCommonExtensions();
-    c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
-});
+    app.UseSwaggerUI(c =>
+    {
+        c.SwaggerEndpoint("/swagger/v1/swagger.json", "KoreNet API v1");
+        c.SwaggerEndpoint("/swagger/openbanking/swagger.json", "KoreNet Open Banking API v1");
+        c.RoutePrefix = "swagger";
+        c.DocumentTitle = "KoreNet Enterprise API Documentation";
+        c.DefaultModelsExpandDepth(-1);
+        c.DocExpansion(Swashbuckle.AspNetCore.SwaggerUI.DocExpansion.None);
+        c.EnableDeepLinking();
+        c.DisplayRequestDuration();
+        c.EnableFilter();
+        c.EnableTryItOutByDefault();
+        c.ShowExtensions();
+        c.ShowCommonExtensions();
+        c.DefaultModelRendering(Swashbuckle.AspNetCore.SwaggerUI.ModelRendering.Example);
+    });
+}
 
 // Legacy clients call /api/bankbridge/* — rewrite to canonical /api/v1/BankBridge/*
 app.Use(async (context, next) =>
@@ -3988,13 +4017,8 @@ app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
 }).AllowAnonymous();
-// Probe-compatibility alias: deployments and charts have used both /health and
-// /healthz for startup/readiness; map the alias so a probe convention change
-// cannot black-hole a healthy pod again (startup probe 404 churn, Oct 2026).
-app.MapHealthChecks("/healthz", new HealthCheckOptions
-{
-    Predicate = _ => false
-}).AllowAnonymous();
+// Probe-compatibility alias is registered once above — a second identical
+// mapping produces AmbiguousMatchException on every probe (Oct 2026).
 
 // Zero-trust nginx auth_request gate.
 // ZeroTrustMiddleware validates this request exactly like any other (HMAC, Bearer, mTLS, CIDR).
