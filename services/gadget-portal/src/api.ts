@@ -4,6 +4,7 @@ import type {
   Overview,
   Posture,
 } from "./types";
+import { sessionHeaders } from "./session";
 
 // Same-origin by default (nginx proxies /api + /health to korenet-prime);
 // override with VITE_API_BASE for split deployments.
@@ -13,35 +14,43 @@ export class ApiError extends Error {
   constructor(
     message: string,
     readonly status: number,
+    readonly correlationId: string = crypto.randomUUID(),
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-async function getJson<T>(path: string): Promise<T> {
+export async function getJson<T>(path: string): Promise<T> {
+  const correlationId = crypto.randomUUID();
   const res = await fetch(`${API_BASE}${path}`, {
-    headers: { accept: "application/json" },
+    headers: { accept: "application/json", "x-correlation-id": correlationId, ...sessionHeaders() },
+    signal: AbortSignal.timeout(15_000),
+    cache: "no-store",
   });
   if (!res.ok) {
-    throw new ApiError(`GET ${path} failed`, res.status);
+    throw new ApiError(`GET ${path} failed`, res.status, correlationId);
   }
   return (await res.json()) as T;
 }
 
 async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const correlationId = crypto.randomUUID();
   const res = await fetch(`${API_BASE}${path}`, {
     method: "POST",
-    headers: { "content-type": "application/json", accept: "application/json" },
+    headers: { "content-type": "application/json", accept: "application/json", "x-correlation-id": correlationId, ...sessionHeaders() },
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
-    throw new ApiError(`POST ${path} failed`, res.status);
+    throw new ApiError(`POST ${path} failed`, res.status, correlationId);
   }
   return (await res.json()) as T;
 }
 
 export const api = {
+  login: (username: string, password: string) => postJson<unknown>("/session/login", { username, password }),
+  logout: () => postJson<unknown>("/session/logout", {}),
   health: () => getJson<Health>("/health"),
   overview: () => getJson<Overview>("/api/v1/gadget/overview"),
   graphSearch: (query: string, limit = 10) =>
@@ -58,12 +67,13 @@ export function subscribeOverview(
   onError?: () => void,
 ): () => void {
   const base = API_BASE;
+  if (sessionHeaders().authorization) return () => undefined;
   const es = new EventSource(`${base}/api/v1/gadget/stream`);
   es.onmessage = (ev) => {
     try {
       onData(JSON.parse(ev.data) as Overview);
     } catch {
-      /* ignore malformed frame */
+      onError?.();
     }
   };
   es.onerror = () => {
