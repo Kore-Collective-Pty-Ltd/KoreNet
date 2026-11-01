@@ -219,6 +219,18 @@ def readyz() -> JSONResponse:
             "degraded": bool(gaps),
             "unmetRequirements": gaps,
             "serviceBusConnected": _state.sb_connected,
+            # Audit health dimensions — this node type is an internal conduit
+            # (no bank credentials by design), so counterpartAuth is explicitly
+            # not-applicable rather than implied.
+            "healthDimensions": {
+                "process": "up",
+                "internalRegistration": "not-applicable (no registry write)",
+                "counterpartAuthConfigured": "not-applicable (conduit, no bank credentials)",
+                "sessionReadiness": "not-applicable",
+                "inboundChannel": "connected" if _state.sb_connected else "not-connected",
+                "syncFreshness": "not-applicable",
+                "externalConnectivity": "not-applicable",
+            },
         },
     )
 
@@ -517,6 +529,10 @@ async def receive_e2e(
 
 _SB_BACKOFF_MIN_S = 2
 _SB_BACKOFF_MAX_S = 300
+# Matches the subscription maxDeliveryCount convention used by the ledger
+# sync worker: after this many deliveries the message is dead-lettered rather
+# than abandoned into an infinite redelivery loop.
+_SB_MAX_DELIVERY_ATTEMPTS = 5
 
 
 async def _sb_loop(cfg: NodeConfig) -> None:
@@ -570,17 +586,46 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                                 cfg.ingestor_url, event,
                                 cfg.bank_key, cfg.node_id,
                             )
+                            _state.events_received += 1
                             if result["httpStatus"] in (200, 201):
                                 await asyncio.to_thread(
                                     _emit_rtn_evidence, cfg, event,
                                     str(uuid.uuid4()),
                                 )
-                            _state.events_received += 1
-                            _state.events_forwarded += 1
-                            _state.last_event_at = datetime.now(
-                                timezone.utc
-                            ).isoformat()
-                            await receiver.complete_message(msg)
+                                _state.events_forwarded += 1
+                                _state.last_event_at = datetime.now(
+                                    timezone.utc
+                                ).isoformat()
+                                await receiver.complete_message(msg)
+                            elif (
+                                getattr(msg, "delivery_count", 1)
+                                >= _SB_MAX_DELIVERY_ATTEMPTS
+                            ):
+                                # Terminal rejection: the ingestor keeps
+                                # refusing — dead-letter instead of cycling.
+                                _state.events_rejected += 1
+                                _state.last_error = (
+                                    f"ingestor {result['httpStatus']}; "
+                                    "delivery budget exhausted, dead-lettered"
+                                )
+                                await receiver.dead_letter_message(
+                                    msg,
+                                    reason="IngestorRejected",
+                                    error_description=(
+                                        "inward-confirmation-ingestor "
+                                        f"returned {result['httpStatus']}"
+                                    ),
+                                )
+                            else:
+                                # Counterpart refused or errored: abandon so
+                                # the message is redelivered. Never count a
+                                # non-accepted event as forwarded.
+                                _state.events_rejected += 1
+                                _state.last_error = (
+                                    f"ingestor {result['httpStatus']}: "
+                                    + str(result.get("ingestorResponse"))[:120]
+                                )
+                                await receiver.abandon_message(msg)
                         except Exception as exc:
                             _state.events_rejected += 1
                             _state.last_error = (
