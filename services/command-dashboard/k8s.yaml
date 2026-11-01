@@ -76,17 +76,6 @@ spec:
             secretKeyRef:
               name: korenet-portal-auth
               key: KORENET_JWT_SECRET
-        # Workflow Fabric console proxy. The LICK key is the same Key Vault secret
-        # (kwf-lick-hmac-key) the fabric verifies; the page reports
-        # activation_required until it is synced.
-        - name: WORKFLOW_FABRIC_URL
-          value: "http://korewf-fabric.default.svc.cluster.local:8080"
-        - name: WORKFLOW_FABRIC_LICK_KEY
-          valueFrom:
-            secretKeyRef:
-              name: korewf-fabric-secrets
-              key: lickHmacKey
-              optional: true
         envFrom:
         - secretRef:
             name: korenet-secrets
