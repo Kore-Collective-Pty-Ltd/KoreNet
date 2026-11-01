@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -16,6 +17,28 @@ namespace KoreNet.API.Controllers
         private readonly IFleetRegistry _fleetRegistry;
         private readonly IFleetHeartbeatStore _heartbeatStore;
 
+        /// <summary>
+        /// Sources that emit heartbeats on an agent's behalf rather than the
+        /// agent self-reporting. The dominant one is the msteams-notification
+        /// roster sweep: one service iterates the static BotAgents roster and
+        /// posts a heartbeat per entry — which proves the sweeper is alive, not
+        /// the agent. Such records are activity, never liveness.
+        /// </summary>
+        private static readonly HashSet<string> SweptHeartbeatSources =
+            new(StringComparer.OrdinalIgnoreCase)
+            { "msteams-notification", "roster-sweep", "fleet-seed", "seed" };
+
+        private static string LivenessClass(string? source)
+        {
+            if (source is null) return "none";
+            if (source.StartsWith("roster-sweep:", StringComparison.OrdinalIgnoreCase)
+                || SweptHeartbeatSources.Contains(source))
+                return "roster-swept";   // emitted on the agent's behalf — NOT liveness
+            if (source.StartsWith("unverified:", StringComparison.OrdinalIgnoreCase))
+                return "unverified";     // anonymous claim — unprovenanced activity
+            return "agent-reported";     // the agent reported itself
+        }
+
         public FleetHeartbeatController(IFleetRegistry fleetRegistry, IFleetHeartbeatStore heartbeatStore)
         {
             _fleetRegistry = fleetRegistry;
@@ -26,6 +49,17 @@ namespace KoreNet.API.Controllers
         {
             var agent = _fleetRegistry.Agents.FirstOrDefault(a => a.AgentId == agentId);
             var source = Request.Headers["X-Heartbeat-Source"].FirstOrDefault() ?? "external";
+            // A caller declaring itself a proxy/sweep is honoured literally —
+            // the record can never classify as liveness regardless of the
+            // claimed source string.
+            var synthetic = Request.Headers["X-Heartbeat-Synthetic"].FirstOrDefault();
+            if (!string.IsNullOrWhiteSpace(synthetic))
+                source = $"roster-sweep:{synthetic}:{source}";
+            else if (User.Identity?.IsAuthenticated != true
+                && !SweptHeartbeatSources.Contains(source))
+                // Anonymous callers may not claim agent identity: whatever they
+                // supply is unverified activity, not self-reported liveness.
+                source = $"unverified:{source}";
             var errorCount = 0;
             if (int.TryParse(Request.Headers["X-Agent-Error-Count"].FirstOrDefault(), out var parsedErrors))
                 errorCount = parsedErrors;
@@ -77,6 +111,7 @@ namespace KoreNet.API.Controllers
                     errorCount      = hasHb ? hb!.ErrorCount : 0,
                     currentLoad     = hasHb ? hb!.CurrentLoad : 0f,
                     source          = hasHb ? hb!.Source : null,
+                    livenessClass   = LivenessClass(hasHb ? hb!.Source : null),
                 };
             }).ToList();
 
@@ -86,6 +121,8 @@ namespace KoreNet.API.Controllers
                 agents     = entries,
                 totalCount = entries.Count,
                 seenCount  = entries.Count(e => e.lastHeartbeat is not null),
+                agentReportedCount = entries.Count(e => e.livenessClass == "agent-reported"),
+                rosterSweptCount   = entries.Count(e => e.livenessClass == "roster-swept"),
                 timestamp  = DateTime.UtcNow
             });
         }
