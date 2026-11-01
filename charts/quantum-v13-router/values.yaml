@@ -1,0 +1,75 @@
+global:
+  imageRegistry: korenetsacr.azurecr.io
+  imagePullSecrets: []
+
+quantumV13Router:
+  enabled: true
+  replicaCount: 1
+  secretName: korenet-secrets
+  image:
+    repository: korenet/quantum-v13-router
+    tag: "13.0.1"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 8080
+
+  config:
+    authEnforce: true
+    eventTopic: "quantum-v13-events"
+    errorTopic: "korenet-infrastructure-errors"
+    denyList: ""
+
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+dashboard:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/quantum-v13-dashboard
+    tag: "13.0.3"
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 100m
+      memory: 128Mi
+    requests:
+      cpu: 25m
+      memory: 32Mi
+
+mcpServer:
+  enabled: true
+  replicaCount: 1
+  image:
+    repository: korenet/mcp-quantum-v13-server
+    tag: "1.0.0"
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 250m
+      memory: 256Mi
+    requests:
+      cpu: 50m
+      memory: 64Mi
+
+ingress:
+  enabled: true
+  className: nginx
+  host: quantum-v13.korenet.cloud
+  tlsSecretName: wildcardcloudcert-fullchain
+
+autoscaling:
+  enabled: false
+
+podSecurityContext: {}
+securityContext: {}
+nodeSelector: {}
+affinity: {}
+tolerations: []
