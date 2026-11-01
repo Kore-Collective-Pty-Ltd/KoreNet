@@ -580,6 +580,42 @@ def test_connectivity_check_other_outcomes_are_not_a_pass(response, verdict):
     assert len(session.calls) == 1
 
 
+@pytest.mark.parametrize(
+    "headers, body_cid",
+    [({}, None), ({"X-Correlation-ID": "GFC-1"}, "GFC-2")],
+)
+def test_connectivity_check_needs_one_consistent_gab_correlation_id(headers, body_cid):
+    error = {"code": "GFS_NOT_FOUND"}
+    if body_cid:
+        error["correlationId"] = body_cid
+    client, _ = _client([FakeResponse(404, {"error": error}, headers=headers)])
+    assert client.connectivity_check()["verdict"] == "UNEXPECTED_RESPONSE"
+
+
+def test_connectivity_check_uses_body_correlation_id_when_header_missing():
+    client, _ = _client(
+        [
+            FakeResponse(
+                404, {"error": {"code": "GFS_NOT_FOUND", "correlationId": "GFC-7"}}
+            )
+        ]
+    )
+    report = client.connectivity_check()
+    assert report["verdict"] == "SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH"
+    assert report["gabCorrelationId"] == "GFC-7"
+
+
+def test_key_id_with_nondefault_prefix_is_accepted():
+    key_id = derive_key_id(PRIVATE_KEY.public_key(), prefix="pilot-gab")
+    _config(key_id=key_id).validate()
+
+
+def test_key_id_for_another_key_is_rejected():
+    other = derive_key_id(Ed25519PrivateKey.generate().public_key())
+    with pytest.raises(gab.GabConfigurationError, match="does not match"):
+        _config(key_id=other).validate()
+
+
 def test_keygen_writes_public_material_and_0600_private(tmp_path):
     import importlib.util
     import os

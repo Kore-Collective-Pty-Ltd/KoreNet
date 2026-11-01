@@ -347,7 +347,8 @@ class AceudoGabH2HConfig:
         if not _KEY_ID_RE.match(self.key_id):
             raise GabConfigurationError("ACEUDO_GAB_H2H_KEY_ID has invalid characters")
         key = load_private_key(self.signing_key_pem)
-        if derive_key_id(key.public_key()) != self.key_id:
+        expected_suffix = derive_key_id(key.public_key()).rsplit("-", 1)[1]
+        if not self.key_id.endswith("-" + expected_suffix):
             raise GabConfigurationError(
                 "signing key does not match the key ID registered with GAB"
             )
@@ -454,6 +455,14 @@ def _gab_error_code(body: Any) -> str:
         error = body.get("error")
         if isinstance(error, Mapping) and isinstance(error.get("code"), str):
             return error["code"]
+    return ""
+
+
+def _gab_body_correlation_id(body: Any) -> str:
+    if isinstance(body, Mapping):
+        error = body.get("error")
+        if isinstance(error, Mapping) and isinstance(error.get("correlationId"), str):
+            return error["correlationId"]
     return ""
 
 
@@ -1169,14 +1178,19 @@ class AceudoGabH2HClient:
         else:
             decoded = self._decode(response)
             code = _gab_error_code(decoded)
+            header_cid = response.headers.get(CORRELATION_HEADER, "")
+            body_cid = _gab_body_correlation_id(decoded)
             report.update(
                 statusCode=response.status_code,
                 gabErrorCode=code,
-                gabCorrelationId=response.headers.get(CORRELATION_HEADER, ""),
+                gabCorrelationId=header_cid or body_cid,
                 responseDate=response.headers.get("Date", ""),
                 cfRay=response.headers.get("CF-Ray", ""),
             )
-            if response.status_code == 404 and code == "GFS_NOT_FOUND":
+            auditable = bool(header_cid or body_cid) and (
+                not (header_cid and body_cid) or header_cid == body_cid
+            )
+            if response.status_code == 404 and code == "GFS_NOT_FOUND" and auditable:
                 verdict = "SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH"
             elif isinstance(self._classify(response, decoded), GabGatewayUnavailable):
                 verdict = "GATEWAY_UNAVAILABLE"
