@@ -34,13 +34,6 @@ env:
   KYC_IMAGE: omega30-kyc-intelligence
   MCP_IMAGE: mcp-kyc-intelligence-server
 
-# Supersede stale queued runs: a newer push/PR run replaces an older *pending*
-# run of this workflow on the same ref. Started runs are never cancelled, and
-# dispatch/schedule runs get a unique group so requested runs are never dropped.
-concurrency:
-  group: ${{ github.workflow_ref }}-${{ github.event_name }}-${{ (github.event_name == 'push' || github.event_name == 'pull_request') && 'supersede' || github.run_id }}
-  cancel-in-progress: false
-
 jobs:
   test-python:
     runs-on: ubuntu-latest

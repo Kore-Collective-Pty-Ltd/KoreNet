@@ -15,7 +15,7 @@ BUILD_CONFIG = (
     "Directory.Build.props",
     "Directory.Build.targets",
     "Directory.Packages.props",
-    "NuGet.config",
+    "NuGet.Config",
     "global.json",
     ".editorconfig",
 )

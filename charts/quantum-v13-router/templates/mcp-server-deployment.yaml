@@ -1,0 +1,70 @@
+{{- if .Values.mcpServer.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "korenet.fullname" . }}-mcp-quantum-v13
+  labels:
+    {{- include "korenet.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mcp-quantum-v13
+spec:
+  replicas: {{ .Values.mcpServer.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "korenet.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: mcp-quantum-v13
+  template:
+    metadata:
+      labels:
+        {{- include "korenet.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: mcp-quantum-v13
+    spec:
+      {{- with .Values.global.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: mcp-quantum-v13
+          image: "{{ .Values.global.imageRegistry }}/{{ .Values.mcpServer.image.repository }}:{{ .Values.mcpServer.image.tag }}"
+          imagePullPolicy: {{ .Values.mcpServer.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: 8080
+              protocol: TCP
+          env:
+            - name: HEALTH_PORT
+              value: "8080"
+            - name: MCP_HTTP_ENABLED
+              value: "true"
+            - name: QUANTUM_V13_API_URL
+              value: "http://{{ include "korenet.fullname" . }}-quantum-v13-router:8080"
+            - name: API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.quantumV13Router.secretName | default "korenet-secrets" }}
+                  key: jwt-bearer
+                  optional: true
+            - name: SERVICE_BUS_NAMESPACE_FQDN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Values.quantumV13Router.secretName | default "korenet-secrets" }}
+                  key: SERVICE_BUS_FQDN
+                  optional: true
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.mcpServer.resources | nindent 12 }}
+{{- end }}

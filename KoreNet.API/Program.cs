@@ -435,8 +435,6 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IAIInsightsService, gl
 builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
-builder.Services.AddSingleton<KoreNet.API.Auth.FabricServiceTokenProvider>();
-builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalApprovalGate, KoreNet.API.Services.CryptoWithdrawalApprovalGate>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
 
@@ -769,6 +767,7 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
+builder.Services.AddScoped<KoreNet.API.Services.IKipPairingVerifier, KoreNet.API.Services.KipPairingVerifier>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();
@@ -2519,14 +2518,14 @@ builder.Services.AddSingleton<global::Common.Fabric.ULL.IULLLiquidityService, Ko
 builder.Services.AddSingleton<global::Common.Fabric.ULL.ICrossAssetAggregationService, KoreNet.API.Services.CrossAssetAggregationService>();
 builder.Services.AddSingleton<global::Common.Fabric.ULL.IGyroRebalancer, KoreNet.API.Services.GyroRebalancer>();
 builder.Services.AddScoped<global::Common.Fabric.ULL.IUniversalLiquidityLedgerService, global::Common.Fabric.ULL.UniversalLiquidityLedgerService>();
-builder.Services.AddScoped<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Banking.IGlobalBankingIntegrationService, global::Common.Fabric.Banking.GlobalBankingIntegrationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IRegulatoryComplianceEngine, global::Common.Fabric.Compliance.RegulatoryComplianceEngine>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IBaselCalculationService, global::Common.Fabric.Compliance.BaselCalculationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IFatfValidationService, global::Common.Fabric.Compliance.FatfValidationService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IOfacScreeningService, global::Common.Fabric.Compliance.OfacScreeningService>();
 builder.Services.AddScoped<global::Common.Fabric.Compliance.IUccFilingVerificationService, KoreNet.API.Services.Compliance.UccFilingVerificationService>();
-builder.Services.AddScoped<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
-builder.Services.AddScoped<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
+builder.Services.AddSingleton<global::Common.Fabric.Validators.IAzureGlobalValidatorNetwork, global::Common.Fabric.Validators.AzureGlobalValidatorNetwork>();
+builder.Services.AddSingleton<global::Common.Fabric.CBDC.ICBDCIntegrationService, global::Common.Fabric.CBDC.CBDCIntegrationService>();
 // NOTE: ULLRepository excluded from Fabric.Data.dll (uses Common.Fabric.KoreChain → circular dep)
 // builder.Services.AddScoped<Fabric.Data.Repositories.IULLRepository, Fabric.Data.Repositories.ULLRepository>();
 

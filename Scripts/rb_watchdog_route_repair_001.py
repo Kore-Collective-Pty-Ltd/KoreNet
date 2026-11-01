@@ -216,13 +216,35 @@ def http_probe(url: str) -> Dict[str, Any]:
 
 
 def endpoints_ready(ns: str, svc: str) -> int:
+    """Count ready backend addresses for svc. `get endpoints` is RBAC-denied
+    for this executor SA in namespace `default`, so fall back to counting
+    selector-matched Ready pods there."""
     ep = get_json("endpoints", ns, svc)
-    if not ep:
+    if ep is not None:
+        count = 0
+        for subset in ep.get("subsets", []) or []:
+            count += len(subset.get("addresses", []) or [])
+        return count
+    svc_obj = get_json("service", ns, svc)
+    selector = (svc_obj or {}).get("spec", {}).get("selector") or {}
+    if not selector:
         return 0
-    count = 0
-    for subset in ep.get("subsets", []) or []:
-        count += len(subset.get("addresses", []) or [])
-    return count
+    label_arg = ",".join(f"{k}={v}" for k, v in selector.items())
+    cp = kubectl(["get", "pods", "-n", ns, "-l", label_arg, "-o", "json"], check=False)
+    if cp.returncode != 0:
+        return 0
+    try:
+        pods = json.loads(cp.stdout).get("items", [])
+    except Exception:
+        return 0
+    ready = 0
+    for pod in pods:
+        if pod.get("status", {}).get("phase") != "Running":
+            continue
+        statuses = pod.get("status", {}).get("containerStatuses", []) or []
+        if statuses and all(s.get("ready") for s in statuses):
+            ready += 1
+    return ready
 
 
 def build_health_ingress_manifest(
