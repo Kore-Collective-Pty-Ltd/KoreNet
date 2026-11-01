@@ -171,6 +171,7 @@ _BODY = r"""
 .wf-btn{padding:4px 10px;border-radius:4px;border:1px solid #4a90d9;background:transparent;color:inherit;cursor:pointer;margin-right:4px}
 .wf-btn.danger{border-color:#d9534f}
 .wf-err{color:#ff8080}.wf-ok{color:#7fd98a}
+.wf-dep{overflow-wrap:anywhere;font-size:12px}
 #wf-detail pre{white-space:pre-wrap;font-size:11px;max-height:320px;overflow:auto}
 .wf-form input,.wf-form select,.wf-form textarea{width:100%;margin:3px 0 8px;padding:6px;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(255,255,255,.15);border-radius:4px}
 </style>
@@ -232,7 +233,7 @@ async function loadSummary(){
   const cards=[['Open gates',s.openGates],['Dead letters',s.openDeadLetters],['Undispatched events',s.undispatchedEvents]]
     .concat(Object.entries(s.runs||{}).map(([k,v])=>[k,v]));
   document.getElementById('wf-summary').innerHTML=cards.map(([k,v])=>'<div class="wf-card">'+esc(k)+'<b>'+esc(v)+'</b></div>').join('');
-  document.getElementById('wf-deps').innerHTML=Object.entries(s.dependencies||{}).map(([k,v])=>{const ok=v==='ready'||v==='configured';return '<div class="wf-card">'+esc(k)+'<div class="'+(ok?'wf-ok':'wf-err')+'">'+esc(v)+'</div></div>';}).join('');
+  document.getElementById('wf-deps').innerHTML=Object.entries(s.dependencies||{}).map(([k,v])=>{const ok=v==='ready'||v==='configured';return '<div class="wf-card">'+esc(k)+'<div class="wf-dep '+(ok?'wf-ok':'wf-err')+'">'+esc(v)+'</div></div>';}).join('');
 }
 function renderParams(){
   const a=actions.find(x=>x.key===document.getElementById('wf-action').value);
