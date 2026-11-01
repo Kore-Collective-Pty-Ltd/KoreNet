@@ -4,7 +4,6 @@ using System.Text;
 using System.Text.Json;
 using Fabric.Data.Entities;
 using Fabric.Data.Services;
-using KoreNet.Common.Security;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -16,9 +15,6 @@ namespace Fabric.Data.Endpoints;
 
 public static class FabricCryptoRelayEndpoints
 {
-    /// <summary>Authorization policy guarding the value-moving relay routes.</summary>
-    public const string SendPolicy = "FabricCryptoRelaySend";
-
     public static IServiceCollection AddFabricCryptoRelay(this IServiceCollection services)
     {
         services.AddHttpClient("FabricCryptoRelay", client =>
@@ -26,11 +22,6 @@ public static class FabricCryptoRelayEndpoints
             client.Timeout = TimeSpan.FromMinutes(2);
         });
         services.AddScoped<IFabricCryptoRelayWithdrawalStore, EfFabricCryptoRelayWithdrawalStore>();
-        // Only service tokens minted for the relay may broadcast; an ordinary user token
-        // that satisfies the host's authenticated-user fallback policy is refused (403).
-        services.AddAuthorization(options => options.AddPolicy(SendPolicy, policy => policy
-            .RequireAuthenticatedUser()
-            .RequireRole(FabricServiceRoles.CryptoRelaySender)));
         return services;
     }
 
@@ -38,10 +29,10 @@ public static class FabricCryptoRelayEndpoints
     {
         // Cast to Delegate so the returned IResult is written to the response; the RequestDelegate
         // overload discards it and every call would return an empty 200.
-        app.MapPost("/api/bitcoin/send", (Delegate)SendBitcoinAsync).RequireAuthorization(SendPolicy);
-        app.MapPost("/api/ethereum/send", (Delegate)SendEthereumAsync).RequireAuthorization(SendPolicy);
-        app.MapPost("/api/stablecoin/usdt/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDT"))).RequireAuthorization(SendPolicy);
-        app.MapPost("/api/stablecoin/usdc/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDC"))).RequireAuthorization(SendPolicy);
+        app.MapPost("/api/bitcoin/send", (Delegate)SendBitcoinAsync);
+        app.MapPost("/api/ethereum/send", (Delegate)SendEthereumAsync);
+        app.MapPost("/api/stablecoin/usdt/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDT")));
+        app.MapPost("/api/stablecoin/usdc/send", (Delegate)((HttpContext ctx) => SendStablecoinAsync(ctx, "USDC")));
         app.MapGet("/api/blockchain/withdrawal-status/{txId}", GetWithdrawalStatusAsync);
         app.MapGet("/api/blockchain/readiness", (Delegate)GetRelayReadinessAsync);
         return app;

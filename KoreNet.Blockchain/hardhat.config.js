@@ -1,6 +1,6 @@
 require("@nomicfoundation/hardhat-toolbox");
 require("@openzeppelin/hardhat-upgrades");
-require("./scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
+require("./Scripts/lib/load-private-pairs-env").loadPrivatePairsEnv();
 
 // Resolve deployer private key for a given chain. We allow a chain-specific
 // env var (e.g. ETHEREUM_DEPLOYER_KEY) or fall back to the shared
@@ -175,9 +175,7 @@ module.exports = {
     enabled: true
   },
   etherscan: {
-    // hardhat-verify only uses the Etherscan V2 (multichain) API when apiKey is a
-    // single string; the per-network map below still targets the retired V1 API.
-    apiKey: process.env.ETHERSCAN_V2_API_KEY || {
+    apiKey: {
       mainnet:       process.env.ETHERSCAN_API_KEY || "",
       polygon:       process.env.POLYGONSCAN_API_KEY || "",
       bsc:           process.env.BSCSCAN_API_KEY || "",

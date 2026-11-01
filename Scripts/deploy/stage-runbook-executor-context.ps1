@@ -50,27 +50,9 @@ Copy-RepoPath "runbooks" -Recurse
 Copy-RepoPath "config/runbooks" -Recurse
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
-Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
-Copy-RepoPath "config/omegafinal/data-authority.v1.yaml"
 Copy-RepoPath "korenet_infrastructure/persistence/sql_database.py"
 Copy-RepoPath "Scripts/rb_inspectorgadget_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml"
-Copy-RepoPath "Scripts/rb_gadget_portal_rollout_001.py"
-Copy-RepoPath "Scripts/rb_gadget_audit_backends_repair_001.py"
-Copy-RepoPath "Scripts/rb_gadget_audit_read_prerequisites_001.py"
-Copy-RepoPath "Scripts/generate_approval_envelope.py"
-Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
-Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml"
-Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml"
-Copy-RepoPath "services/korenet-prime/production-config.proposal.yaml"
-Copy-RepoPath "services/korenet-prime/keyvault.proposal.yaml"
-Copy-RepoPath "services/omegaprime/eventbus.proposal.yaml"
-Copy-RepoPath "Scripts/rb_chat_gateway_rollout_001.py"
-Copy-RepoPath "Scripts/rb_investec_pb_diagnostic_rollout_001.py"
-Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml"
-Copy-RepoPath "config/releases/investec-pb-diagnostic.v1.json"
-Copy-RepoPath "config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml"
-Copy-RepoPath "config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_mcp_redis_rollout_001.py"
 Copy-RepoPath "config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml"
 Copy-RepoPath "Scripts/rb_ingress_nginx_atomic_rollout_001.py"
@@ -166,7 +148,6 @@ Copy-RepoPath "config/runbooks/RB-KOREPULSE-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-OMEGAFINAL-PRODUCT-FABRIC-DEPLOY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml"
-Copy-RepoPath "config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-RTGS-PRIVATE-EGRESS-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml"
@@ -284,8 +265,6 @@ $scriptFiles = @(
     "Scripts/rb_search_discovery_catalog_rollout_001.py",
     "Scripts/rb_tier_one_trading_rollout_001.py",
     "Scripts/rb_api_redis_read_rbac_apply_001.py",
-    "Scripts/rb_gadget_audit_read_prerequisites_001.py",
-    "Scripts/generate_approval_envelope.py",
     "Scripts/rb_bob_mcp_agent_catalog_deploy_001.py",
     "Scripts/rb_fnb_r1_binding_rbac_apply_001.py",
     "Scripts/rb_pipeline_rollout_001.py"
@@ -381,6 +360,7 @@ Copy-RepoPath "Scripts/verify_genesis_block07.py"
 Copy-RepoPath "config/blockchain/csrb-allocation-register.v1.json"
 Copy-RepoPath "config/blockchain/omegafinal-ledger-target.v1.json"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
+Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
 Copy-RepoPath "config/fleet/image-digests-77.7.7.json"
 Copy-RepoPath "config/runbooks/RB-CSRB-DISBURSEMENT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FLEET-IMAGE-CONVERGENCE-777-001.yaml"
@@ -483,9 +463,6 @@ Copy-RepoPath "config/releases/treasury-regional-pod-template.v1.json"
 # tests/test_stage_runbook_executor_ps1_parity.py.
 Copy-RepoPath "Tools/runbook-executor/public/thorium" -Recurse
 Copy-RepoPath "config/runbooks/RB-API-REDIS-READ-RBAC-APPLY-001.yaml"
-Copy-RepoPath "config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml"
-Copy-RepoPath "config/runbooks/RB-ZERO-REPLICA-PIN-SCALE-001.yaml"
-Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-ACTIVATION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-R1-BINDING-RBAC-APPLY-001.yaml"
 Copy-RepoPath "config/runbooks/RB-FNB-THORIUM-EFT-001.yaml"
