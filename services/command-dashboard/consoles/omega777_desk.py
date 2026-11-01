@@ -153,7 +153,9 @@ def register(
                 502,
             )
         resp = Response(
-            upstream.content, status=upstream.status_code, mimetype="application/json"
+            upstream.content,
+            status=upstream.status_code,
+            content_type=upstream.headers.get("Content-Type") or "application/json",
         )
         resp.headers["X-Correlation-Id"] = correlation
         return resp
@@ -190,7 +192,7 @@ const PANELS=[['Health', 'omega777', 'health'], ['NAV', 'omega777', 'api/v1/nav'
 let sources={};
 async function call(src,path){
   const r=await fetch(API+src+'/'+path,{headers:{'X-Correlation-Id':crypto.randomUUID()},credentials:'same-origin'});
-  let j=null;try{j=await r.json();}catch(e){}
+  const t=await r.text();let j=t;try{j=JSON.parse(t);}catch(e){}
   return {ok:r.ok,status:r.status,body:j,cid:r.headers.get('X-Correlation-Id')};
 }
 function render(res,label){

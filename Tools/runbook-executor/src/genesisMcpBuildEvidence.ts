@@ -117,10 +117,45 @@ export async function verifyGenesisBuildEvidence(build: GenesisBuildEvidence, su
   if (treeSha !== build.sourceTree) throw new Error('Genesis source tree mismatch');
   const digest = digestSchema.parse(build.image.split('@')[1]);
   const raw = await source.manifest(digest);
+  if (raw.length > 1024 * 1024) throw new Error('Genesis manifest exceeds limit');
   if (`sha256:${sha256(raw)}` !== digest) throw new Error('Genesis manifest digest mismatch');
-  const manifest = z.object({ schemaVersion: z.literal(2), layers: z.array(z.object({
+  let document: unknown = JSON.parse(raw.toString('utf8'));
+  if (document && typeof document === 'object' && 'manifests' in document) {
+    const index = z.object({
+      schemaVersion: z.literal(2),
+      mediaType: z.enum(['application/vnd.oci.image.index.v1+json',
+        'application/vnd.docker.distribution.manifest.list.v2+json']),
+      manifests: z.array(z.object({
+        digest: digestSchema,
+        size: z.number().int().positive().max(1024 * 1024),
+        mediaType: z.enum(['application/vnd.oci.image.manifest.v1+json',
+          'application/vnd.docker.distribution.manifest.v2+json']),
+        platform: z.object({
+          os: z.string(), architecture: z.string(), variant: z.string().optional(),
+        }).optional(),
+      })).min(1).max(16),
+    }).parse(document);
+    const matches = index.manifests.filter(item => item.platform?.os === 'linux'
+      && item.platform.architecture === 'amd64' && !item.platform.variant);
+    if (matches.length !== 1) throw new Error('Genesis image must have exactly one linux/amd64 manifest');
+    const selected = matches[0];
+    const platformBytes = await source.manifest(selected.digest);
+    if (platformBytes.length !== selected.size
+        || `sha256:${sha256(platformBytes)}` !== selected.digest) {
+      throw new Error('Genesis platform manifest digest or size mismatch');
+    }
+    document = JSON.parse(platformBytes.toString('utf8')) as unknown;
+    if (document && typeof document === 'object' && 'manifests' in document) {
+      throw new Error('Nested Genesis image indexes are not supported');
+    }
+  }
+  const manifest = z.object({
+    schemaVersion: z.literal(2),
+    mediaType: z.enum(['application/vnd.oci.image.manifest.v1+json',
+      'application/vnd.docker.distribution.manifest.v2+json']).optional(),
+    layers: z.array(z.object({
     digest: digestSchema, size: z.number().int().nonnegative().max(LIMIT), mediaType: z.string(),
-  })).min(1).max(64) }).parse(JSON.parse(raw.toString('utf8')));
+  })).min(1).max(64) }).parse(document);
   let downloaded = 0;
   for (const layer of [...manifest.layers].reverse()) {
     downloaded += layer.size;
