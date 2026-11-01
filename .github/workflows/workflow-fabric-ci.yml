@@ -19,7 +19,7 @@ env:
 
 jobs:
   fabric:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     timeout-minutes: 25
     services:
       sqlserver:
@@ -59,7 +59,7 @@ jobs:
             || { echo "MSSQL integration tests were skipped"; exit 1; }
 
   portal:
-    runs-on: [self-hosted, linux, x64]
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
