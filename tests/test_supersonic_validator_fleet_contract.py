@@ -5,6 +5,8 @@ import yaml
 
 ROOT = Path(__file__).parents[1]
 CONTRACT = ROOT / "config" / "blockchain" / "supersonic-validator-fleet.v1.yaml"
+# Drafted evidence never satisfies a gate; only independent attestation could.
+BLOCKED_GATE_STATUSES = {"MISSING", "NOT_SATISFIED", "PARTIAL"}
 
 
 def contract_spec():
@@ -57,7 +59,13 @@ def test_rollout_waves_and_every_mandatory_gate_are_explicitly_blocked():
         "slashingDatabase",
         "observability",
     }
-    assert all(gate["status"] == "MISSING" for gate in spec["mandatoryGates"].values())
+    assert spec["activation"] == "BLOCKED"
+    for gate in spec["mandatoryGates"].values():
+        assert gate["status"] in BLOCKED_GATE_STATUSES
+        if gate["status"] != "MISSING":
+            evidence = gate["evidence"]
+            assert evidence.startswith("Infrastructure/blockchain/tier1-gates/")
+            assert (ROOT / evidence).is_file()
 
 
 def test_contract_does_not_claim_adapters_are_chain_native():
