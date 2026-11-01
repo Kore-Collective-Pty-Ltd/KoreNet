@@ -92,7 +92,7 @@ def main(argv=None) -> int:
         "endpoint": f"https://{GAB_H2H_HOST}",
         "keyId": key_id,
         "algorithm": SIGNATURE_ALG,
-        "signatureProfile": "RFC 9421 HTTP Message Signatures, RFC 9530 Content-Digest sha-256",
+        "signatureProfile": "GFS1 (Ed25519 over the GFS1 signing base)",
         "publicKeySha256": hashlib.sha256(raw_public).hexdigest(),
         "publicKeyJwk": {
             "kty": "OKP",
