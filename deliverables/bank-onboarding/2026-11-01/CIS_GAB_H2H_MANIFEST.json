@@ -2,7 +2,7 @@
   "generated": "2026-11-01",
   "reference": "CIS-KORECOL-GAB-H2H-20261101",
   "document": "KORE_COLLECTIVE_CIS_GAB_H2H.pdf",
-  "sha256": "9ce6207d53a7826281b2e81db970d7ec245f2fa1b37ba2b51d523eb31d59d92a",
+  "sha256": "84463d8ed1ea463d3e984d9d79f7a7d96f692cb7a27ce590c8506ebdf09ea5e3",
   "entity": {
     "legal_name": "Kore Collective (Pty) Ltd",
     "registration": "2020/118214/07",
@@ -29,7 +29,8 @@
     "keyId": "korenet-gab-b470063f9d6c6d17",
     "algorithm": "Ed25519",
     "signatureProfile": "RFC 9421 HTTP Message Signatures; RFC 9530 Content-Digest (sha-256)",
-    "spkiFingerprintSha256": "b470063f9d6c6d178a5f4c5c18098da1c26df507c4e3ea6640248aa07035fb71",
+    "rawEd25519Sha256": "b470063f9d6c6d178a5f4c5c18098da1c26df507c4e3ea6640248aa07035fb71",
+    "spkiDerSha256": "ef0c54292b961f86e167be8b97da5c5e29c7c2d9546b4fbb81299b1b577b4dac",
     "jwkX": "vHVaFDM34Y_yA1_Usk37_wkWflm19GH5QC3FM55acgM",
     "publicKeyPem": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvHVaFDM34Y/yA1/Usk37/wkWflm19GH5QC3FM55acgM=\n-----END PUBLIC KEY-----",
     "generatedAtUtc": "2026-11-01T09:17:25Z"
