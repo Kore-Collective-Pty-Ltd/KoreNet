@@ -48,7 +48,7 @@ stages:
         steps:
           - checkout: self
             fetchDepth: 1
-            sparseCheckoutDirectories: services/command-dashboard
+            sparseCheckoutDirectories: services/command-dashboard .github/agents config docs/compliance
           - task: UsePythonVersion@0
             inputs:
               versionSpec: '3.11'
