@@ -11,6 +11,7 @@ The operator console is `/workflow-fabric` in `services/command-dashboard`.
   `governance.attestation.record`. The registry refuses any action with `HasFinancialEffect = true`
   at startup, so fund movement, settlement, ledger/vault state and bank instructions cannot be wired in.
 - `ops.service.probe` only calls hosts in `Fabric:Probe:AllowedHosts` (exact host or `.suffix`).
+- `ops.teams.channel.post` (one approval) posts to the webhook configured for the channel alias in `Fabric:Teams:Channels:<alias>`. Only https hosts ending in `.webhook.office.com`, `.logic.azure.com` or `.api.powerplatform.com` are accepted; 5xx/429 retry, other failures dead-letter.
 - All state (runs, gates, decisions, attempts, dead letters, audit, outbox) lives in MSSQL schema `kwf`;
   Elsa's runtime and management tables live in the same database. Nothing is held in browser state.
 
@@ -54,6 +55,7 @@ grant nothing.
 | `Fabric__Auth__Jwt__Authority` / `__Audience` | manifest | for service callers |
 | `Fabric__Events__ServiceBusNamespace` | manifest (Workload Identity) | for event dispatch |
 | `Fabric__Probe__AllowedHosts__N` | appsettings | defaults `.korenet.cloud`, `.svc.cluster.local` |
+| `Fabric__Teams__Channels__<alias>` | Key Vault `kwf-teams-<alias>-webhook` (optional) | for `ops.teams.channel.post` |
 
 `GET /readyz` reports each dependency as `ready`/`configured` or `activation-required: <setting>`.
 While Service Bus is not configured, outbox rows stay in `kwf.Outbox` undispatched and are sent once it is.
