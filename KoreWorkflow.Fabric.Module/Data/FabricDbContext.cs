@@ -17,6 +17,8 @@ public sealed class FabricDbContext(DbContextOptions<FabricDbContext> options) :
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
     public DbSet<AuditEntry> Audit => Set<AuditEntry>();
     public DbSet<UsedNonce> Nonces => Set<UsedNonce>();
+    public DbSet<WorkflowDefinition> Definitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowDefinitionVersion> DefinitionVersions => Set<WorkflowDefinitionVersion>();
 
     protected override void OnModelCreating(ModelBuilder b)
     {
@@ -140,6 +142,32 @@ public sealed class FabricDbContext(DbContextOptions<FabricDbContext> options) :
             e.HasKey(x => x.Nonce);
             e.Property(x => x.Nonce).HasMaxLength(128);
             e.HasIndex(x => x.ExpiresAt);
+        });
+
+        b.Entity<WorkflowDefinition>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TenantId).HasMaxLength(128);
+            e.Property(x => x.Name).HasMaxLength(128);
+            e.Property(x => x.Description).HasMaxLength(1024);
+            e.Property(x => x.CreatedBy).HasMaxLength(256);
+            e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasIndex(x => new { x.TenantId, x.Name }).IsUnique();
+        });
+
+        b.Entity<WorkflowDefinitionVersion>(e =>
+        {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.TenantId).HasMaxLength(128);
+            e.Property(x => x.Digest).HasMaxLength(64);
+            e.Property(x => x.ActionKey).HasMaxLength(128);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(16);
+            e.Property(x => x.ChangeNote).HasMaxLength(1024);
+            e.Property(x => x.CreatedBy).HasMaxLength(256);
+            e.Property(x => x.RowVersion).IsRowVersion();
+            e.HasIndex(x => new { x.DefinitionId, x.Version }).IsUnique();
+            e.HasIndex(x => new { x.TenantId, x.Status });
+            e.HasOne<WorkflowDefinition>().WithMany().HasForeignKey(x => x.DefinitionId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }
