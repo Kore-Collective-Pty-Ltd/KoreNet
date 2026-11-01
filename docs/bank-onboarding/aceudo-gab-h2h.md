@@ -39,9 +39,16 @@ a pinned IP. The client rejects IP-literal base URLs.
 3. Receive the sender ID and institutional credential over the agreed secure
    channel; store as Key Vault secrets `ACEUDO-GAB-H2H-SENDER-ID` and
    `ACEUDO-GAB-H2H-API-CREDENTIAL`.
-4. Confirm the open items below with GAB and adjust the client if they differ.
-5. Run `python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h probe`;
+4. Run `python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h probe`;
    expect `REACHABLE_AUTH_ENFORCED`.
+5. Run `python -m korenet_infrastructure.banking_rails.aceudo_gab_h2h auth-check`
+   (one signed nonfinancial GET of `/api/v1/fiat/instructions/connectivity-check`).
+   Expect HTTP 404 `GFS_NOT_FOUND` and verdict
+   `SIGNED_REQUEST_ACCEPTED_PENDING_GAB_AUDIT_MATCH`. Send GAB the status,
+   error code, `gabCorrelationId` and `sentAtUtc`; authentication is confirmed
+   only when GAB matches them in its authentication audit. A 409 is a nonce
+   replay, not a pass; rerun to get a fresh nonce. On a Cloudflare 403 send GAB
+   only the time, status and `cfRay`.
 6. Agree test currency, amount, beneficiary and reference with GAB in writing,
    fill the runbook `scope`, and run the controlled integration test through
    the runbook.
@@ -51,23 +58,40 @@ a pinned IP. The client rejects IP-literal base URLs.
 | Variable | Purpose |
 |---|---|
 | `ACEUDO_GAB_H2H_BASE_URL` | Defaults to `https://h2h.aceudo.co.za` |
-| `ACEUDO_GAB_H2H_SENDER_ID` | GAB-issued sender ID (sent as `X-GFS-Sender-Id`) |
-| `ACEUDO_GAB_H2H_KEY_ID` | Key ID registered with GAB |
+| `ACEUDO_GAB_H2H_SENDER_ID` | GAB counterparty ID, `KORE-COLLECTIVE-PTY-LTD` |
+| `ACEUDO_GAB_H2H_KEY_ID` | Key ID registered with GAB; must match the signing key (checked locally, not sent) |
 | `ACEUDO_GAB_H2H_SIGNING_KEY_PEM` | Ed25519 PKCS#8 private key |
-| `ACEUDO_GAB_H2H_API_CREDENTIAL` | Sender credential |
-| `ACEUDO_GAB_H2H_CREDENTIAL_SCHEME` | `Authorization` scheme, default `Bearer` |
+| `ACEUDO_GAB_H2H_API_CREDENTIAL` | GAB-issued GFS credential (43 chars, `A-Za-z0-9_-`) |
 | `ACEUDO_GAB_H2H_ENABLED` | Off by default; gates the two POST operations only |
+
+## GFS1 wire contract (confirmed by GAB)
+
+GAB's deployed verifier accepts GFS1 only; RFC 9421 `Signature-Input` /
+`Signature` and RFC 9530 `Content-Digest` are not parsed. GAB selects the
+public key by counterparty ID (no `keyid` parameter).
+
+| Header | Value |
+|---|---|
+| `Authorization` | `GFS <counterpartyId>.<issued-credential>` |
+| `X-GFS-Timestamp` | Unix seconds, 10 digits, within +/-300 s of GAB |
+| `X-GFS-Nonce` | fresh per request, 16-128 of `A-Za-z0-9_-`, never reused |
+| `X-GFS-Signature` | standard Base64 Ed25519 signature over the signing base |
+| `Idempotency-Key` | POST only, `instr-<instructionId>` / `evid-...`; absent on GET |
+
+Signing base: seven UTF-8 lines joined with LF, no trailing LF:
+`GFS1`, method, exact path, timestamp, nonce, Idempotency-Key (empty for GET),
+lowercase hex SHA-256 of the raw body bytes (empty body for GET). The client's
+signatures match GAB's `kore-gfs1-sign.cjs` helper byte for byte.
+
+GAB errors use `{"error": {"code": "GFS_...", "correlationId": "GFC-...",
+"message": ...}}` with an `X-Correlation-ID` header; the client records both.
 
 ## Open items to confirm with GAB
 
-GAB's pack does not define these; the client's current choice is listed.
+GAB has not defined these; the client's current choice is listed.
 
 | Item | Current implementation |
 |---|---|
-| Signing profile | RFC 9421 HTTP Message Signatures, label `sig1`, `alg="ed25519"`, covering `@method`, `@target-uri`, `content-digest`, `x-gfs-sender-id`, `x-request-id`, `idempotency-key`; RFC 9530 `Content-Digest: sha-256` |
-| Credential header | `Authorization: Bearer <credential>` |
-| Sender header name | `X-GFS-Sender-Id` |
-| Idempotency | `Idempotency-Key: instr-<instructionId>` |
 | Instruction JSON | `instructionId, senderId, currency, amount, beneficiary{name, account, bank, bankCode?}, reference, orderingParty?, purpose?` |
 | Evidence JSON | `instructionId, senderId, evidenceType, evidenceReference, amount, currency, documentSha256?, valueDate?` |
 | Status vocabulary | settled = `SETTLED/COMPLETED/CREDITED`; reconciled = `MATCHED/RECONCILED`; failed = `REJECTED/FAILED/CANCELLED/RETURNED/REVERSED` |
