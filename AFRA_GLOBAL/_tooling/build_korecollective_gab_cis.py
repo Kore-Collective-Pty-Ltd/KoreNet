@@ -40,13 +40,12 @@ ENTITY = {
     "financial_year_end": "February",
     "country": "South Africa",
     "registrar": "Companies and Intellectual Property Commission (CIPC)",
-    "registered_address": "70 Kruger Street, President Park AH, Midrand, Gauteng, 1685",
+    "registered_address": "169 Trichardt Road, Parkrand, Gauteng, 1685",
     "contact": "bryan@korecollective.co.za",
 }
 
 DIRECTORS = [
-    ["Bryan Wayne Maiden", "Director", "South Africa", "09/03/2020"],
-    ["Francis Hendrika van Heerden", "Director", "South Africa", "09/03/2020"],
+    ["Bryan Wayne Maiden", "Sole Director", "South Africa", "09/03/2020"],
 ]
 
 GAB = {
@@ -112,7 +111,7 @@ def build_pdf() -> Path:
     top = doc.text(
         "Kore Collective (Pty) Ltd submits this Customer Information Sheet to be provisioned "
         "as a sender on the GFS API v1 host-to-host channel. It contains our entity "
-        "particulars, directors, and the sender Ed25519 signing public key and key ID "
+        "particulars, director, and the sender Ed25519 signing public key and key ID "
         "requested for onboarding. The private key is retained by Kore Collective in Azure "
         "Key Vault and is not shared.",
         48,
@@ -121,7 +120,7 @@ def build_pdf() -> Path:
     )
     top = doc.text(
         "Sender credentials should be exchanged separately through an agreed secure channel. "
-        "Certified supporting documents (CIPC COR14.3, COR15.1A, director identity documents, "
+        "Certified supporting documents (CIPC COR14.3, COR15.1A, COR21.1, director identity document, "
         "proof of address) will follow on request.",
         48,
         top + 14,
@@ -150,14 +149,15 @@ def build_pdf() -> Path:
         size=10,
     )
     doc.text(
-        "Source: CIPC enterprise record held in the Kore Collective KYC register.",
+        "Source: CIPC COR21.1 Certificate of Confirmation (13 Jul 2026); registered office "
+        "changed to 169 Trichardt Road with effect from 11/07/2026.",
         48,
         top + 14,
         10,
         FOREST,
     )
 
-    doc.start("Directors and\nauthorised signatory", "CIS / persons", footer=FOOTER)
+    doc.start("Sole director and\nauthorised signatory", "CIS / persons", footer=FOOTER)
     top = doc.table(
         [["Name", "Title", "Citizenship", "Appointed"]] + DIRECTORS,
         [260, 170, 170, 154],
@@ -166,7 +166,7 @@ def build_pdf() -> Path:
     )
     doc.text(
         "Authorised signatory and technical contact for the H2H sender: Bryan Wayne Maiden, "
-        f"Director ({ENTITY['contact']}). Identity numbers are withheld from this sheet and "
+        f"Sole Director ({ENTITY['contact']}). Identity numbers are withheld from this sheet and "
         "provided as certified copies through the secure document channel.",
         48,
         top + 16,
@@ -237,7 +237,7 @@ def build_pdf() -> Path:
         top + 22,
         12,
     )
-    doc.text("Bryan Wayne Maiden, Director", 48, top + 8, 12)
+    doc.text("Bryan Wayne Maiden, Sole Director", 48, top + 8, 12)
 
     doc.canvas.save()
     return path
