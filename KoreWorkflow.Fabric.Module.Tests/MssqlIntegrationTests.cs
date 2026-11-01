@@ -153,6 +153,10 @@ public sealed class MssqlIntegrationTests : IAsyncLifetime
         var ready = await _http.GetFromJsonAsync<JsonObject>("/readyz");
         Assert.Equal("ready", ready!["dependencies"]!["mssql"]!.GetValue<string>());
         Assert.StartsWith("activation-required", ready["dependencies"]!["eventBus"]!.GetValue<string>());
+        var summary = await Call("alice", HttpMethod.Get, "summary");
+        Assert.Equal(HttpStatusCode.OK, summary.Status);
+        Assert.Equal("ready", summary.Body!["dependencies"]!["mssql"]!.GetValue<string>());
+        Assert.StartsWith("activation-required", summary.Body["dependencies"]!["eventBus"]!.GetValue<string>());
     }
 
     [SqlFact]
