@@ -1,3 +1,4 @@
+using System.Net;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
@@ -6,6 +7,7 @@ using KoreWorkflow.Fabric.Actions;
 using KoreWorkflow.Fabric.Actions.BuiltIn;
 using KoreWorkflow.Fabric.Security;
 using KoreWorkflow.Fabric.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Xunit;
 
 namespace KoreWorkflow.Fabric.Tests;
@@ -61,8 +63,10 @@ public class ActionRegistryTests
     {
         var registry = new FabricActionRegistry([
             new ServiceProbeAction(new NoHttp(), new ProbeOptions()), new OperationalNoticeAction(), new GovernanceAttestationAction(),
+            new TeamsChannelPostAction(new NoHttp(), new TeamsOptions()),
         ]);
-        Assert.Equal(3, registry.All.Count);
+        Assert.Equal(4, registry.All.Count);
+        Assert.Equal(1, registry.Find("ops.teams.channel.post")!.Descriptor.RequiredApprovals);
         Assert.All(registry.All, a => Assert.False(a.Descriptor.HasFinancialEffect));
         Assert.Equal(1, registry.Find("governance.attestation.record")!.Descriptor.RequiredSignatures);
     }
@@ -83,6 +87,69 @@ public class ProbeAllowListTests
     [InlineData("example.com", false)]
     public void Matches_exact_hosts_and_dot_suffixes(string host, bool allowed) =>
         Assert.Equal(allowed, ServiceProbeAction.IsAllowed(host, [".korenet.cloud", ".svc.cluster.local"]));
+}
+
+public class TeamsChannelPostTests
+{
+    [Theory]
+    [InlineData("https://korecollective.webhook.office.com/webhookb2/abc", true)]
+    [InlineData("https://prod-01.westeurope.logic.azure.com/workflows/x", true)]
+    [InlineData("https://default1.environment.api.powerplatform.com/powerautomate/x", true)]
+    [InlineData("http://korecollective.webhook.office.com/webhookb2/abc", false)]
+    [InlineData("https://webhook.office.com.evil.com/x", false)]
+    [InlineData("https://example.com/x", false)]
+    public void Accepts_only_https_teams_webhook_hosts(string url, bool allowed) =>
+        Assert.Equal(allowed, TeamsChannelPostAction.IsAllowedWebhook(new Uri(url)));
+
+    [Theory]
+    [InlineData(HttpStatusCode.InternalServerError, FabricActionOutcome.TransientFailure)]
+    [InlineData(HttpStatusCode.TooManyRequests, FabricActionOutcome.TransientFailure)]
+    [InlineData(HttpStatusCode.BadRequest, FabricActionOutcome.PermanentFailure)]
+    public async Task Classifies_webhook_failures(HttpStatusCode status, FabricActionOutcome expected)
+    {
+        var handler = new StubHandler(status);
+        var action = new TeamsChannelPostAction(new StubHttp(handler),
+            new TeamsOptions { Channels = { ["ops"] = "https://kc.webhook.office.com/webhookb2/abc" } });
+        var result = await action.ExecuteAsync(Context(new JsonObject { ["channel"] = "ops", ["title"] = "t", ["body"] = "b" }), default);
+        Assert.Equal(expected, result.Outcome);
+        Assert.Equal("corr-1", handler.Correlation);
+        Assert.Contains("correlationId=corr-1", handler.Body);
+    }
+
+    [Fact]
+    public async Task Unconfigured_channel_reports_activation_dependency_without_calling_out()
+    {
+        var handler = new StubHandler(HttpStatusCode.OK);
+        var action = new TeamsChannelPostAction(new StubHttp(handler), new TeamsOptions());
+        var result = await action.ExecuteAsync(Context(new JsonObject { ["channel"] = "ops", ["title"] = "t", ["body"] = "b" }), default);
+        Assert.Equal(FabricActionOutcome.PermanentFailure, result.Outcome);
+        Assert.Equal("activation-required: Fabric:Teams:Channels:ops", result.Error);
+        Assert.Null(handler.Body);
+    }
+
+    private static FabricActionContext Context(JsonObject parameters) => new()
+    {
+        RunId = Guid.NewGuid(), TenantId = "", CorrelationId = "corr-1", InitiatedBy = "op@kore",
+        Attempt = 1, Parameters = parameters, Services = new ServiceCollection().BuildServiceProvider(),
+    };
+
+    private sealed class StubHttp(HttpMessageHandler handler) : IHttpClientFactory
+    {
+        public HttpClient CreateClient(string name) => new(handler, disposeHandler: false);
+    }
+
+    private sealed class StubHandler(HttpStatusCode status) : HttpMessageHandler
+    {
+        public string? Body { get; private set; }
+        public string? Correlation { get; private set; }
+
+        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
+        {
+            Body = await request.Content!.ReadAsStringAsync(ct);
+            Correlation = request.Headers.GetValues("X-Correlation-Id").Single();
+            return new HttpResponseMessage(status);
+        }
+    }
 }
 
 public class DigestTests
