@@ -621,6 +621,14 @@ def _sidebar(active=""):
         ),
         ("System", [("Command Log", "/logs"), ("Configuration", "/config")]),
     ]
+    from consoles import nav_entries
+
+    for section, label, href in nav_entries():
+        group = next((items for name, items in links if name == section), None)
+        if group is None:
+            group = []
+            links.insert(len(links) - 1, (section, group))
+        group.append((label, href))
     html = ""
     for section, items in links:
         html += f'<div class="section">{section}</div>'
@@ -1987,6 +1995,10 @@ def internal_error(e):
 from workflow_fabric import register_workflow_fabric  # noqa: E402
 
 register_workflow_fabric(app, page=_page)
+
+from consoles import register_all as register_consoles  # noqa: E402
+
+register_consoles(app, page=_page)
 
 
 if __name__ == "__main__":
