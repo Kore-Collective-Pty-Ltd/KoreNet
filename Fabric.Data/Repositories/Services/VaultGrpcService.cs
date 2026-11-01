@@ -76,7 +76,6 @@ namespace Fabric.Data.Services
                     decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
                         ? vault.OwnerId
                         : (vault.EncryptedOwnerId ?? "system");
-                    throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {decryptEx.Message}"));
                 }
 
                 return new GetVaultResponse
@@ -203,7 +202,6 @@ namespace Fabric.Data.Services
                         decryptedOwnerId = !string.IsNullOrWhiteSpace(vault.OwnerId)
                             ? vault.OwnerId
                             : (vault.EncryptedOwnerId ?? "system");
-                        throw new RpcException(new Status(StatusCode.Internal, $"gRPC call failed: {decryptEx.Message}"));
                     }
 
                     vaultSummaries.Add(new VaultSummaryProto
