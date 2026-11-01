@@ -16,9 +16,11 @@ def test_seed_fleet_registers_and_heartbeats():
     assert reg.count() == len(FLEET_ROSTER)
     fh = cc.fleet_health()
     assert fh["total"] == len(FLEET_ROSTER)
-    # All seeded heartbeats are healthy -> healthyRatio 1.0.
-    assert fh["counts"]["healthy"] == len(FLEET_ROSTER)
-    assert fh["healthyRatio"] == 1.0
+    # Seeded heartbeats are 'unknown', never 'healthy': a synthetic seed must
+    # not assert liveness no agent has reported. healthyRatio stays 0.0.
+    assert fh["counts"]["unknown"] == len(FLEET_ROSTER)
+    assert fh["counts"]["healthy"] == 0
+    assert fh["healthyRatio"] == 0.0
 
 
 def test_seed_fleet_is_idempotent():

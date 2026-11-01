@@ -96422,7 +96422,7 @@ items:
           - name: AuditTrail__LogLevel
             value: INFO
           - name: JwtValidation__SecretKey
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: JwtValidation__Issuer
             value: korenet.cloud
           - name: JwtValidation__Audience
@@ -147816,7 +147816,7 @@ items:
           - name: AuditTrail__LogLevel
             value: INFO
           - name: JwtValidation__SecretKey
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: JwtValidation__Issuer
             value: korenet.cloud
           - name: JwtValidation__Audience
@@ -160646,7 +160646,7 @@ items:
                 key: database-connection-string
                 name: korenet-secrets
           - name: JWT_SECRET
-            value: KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade
+            value: REDACTED-IN-GIT-2026-10-24-ROTATE-REQUIRED
           - name: PORT
             value: "5000"
           - name: FLASK_ENV
