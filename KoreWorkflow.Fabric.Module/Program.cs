@@ -30,6 +30,7 @@ var events = config.GetSection("Fabric:Events").Get<FabricEventOptions>() ?? new
 builder.Services.AddSingleton(events);
 builder.Services.AddSingleton(config.GetSection("Fabric:Probe").Get<ProbeOptions>() ?? new ProbeOptions());
 builder.Services.AddHttpClient("fabric-probe", c => c.Timeout = TimeSpan.FromSeconds(10));
+builder.Services.AddSingleton<FabricReadiness>();
 builder.Services.AddScoped<AuditLog>();
 builder.Services.AddScoped<RunService>();
 builder.Services.AddSingleton<IFabricAction, ServiceProbeAction>();
@@ -73,17 +74,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapGet("/healthz", () => Results.Ok(new { status = "ok" })).AllowAnonymous();
-app.MapGet("/readyz", async (FabricDbContext db, CancellationToken ct) =>
+app.MapGet("/readyz", async (FabricDbContext db, FabricReadiness readiness, CancellationToken ct) =>
 {
-    var dbOk = await db.Database.CanConnectAsync(ct);
-    var dependencies = new Dictionary<string, string>
-    {
-        ["mssql"] = dbOk ? "ready" : "unreachable",
-        ["eventBus"] = events.Configured ? "configured" : "activation-required: Fabric:Events:ServiceBusNamespace",
-        ["jwt"] = string.IsNullOrWhiteSpace(jwt["Authority"]) ? "activation-required: Fabric:Auth:Jwt:Authority" : "configured",
-        ["lick"] = string.IsNullOrWhiteSpace(config["Fabric:Auth:LickHmacKey"]) ? "activation-required: Fabric:Auth:LickHmacKey" : "configured",
-    };
-    return dbOk ? Results.Ok(new { status = "ready", dependencies }) : Results.Json(new { status = "not-ready", dependencies }, statusCode: 503);
+    var (ready, dependencies) = await readiness.CheckAsync(db, ct);
+    return ready ? Results.Ok(new { status = "ready", dependencies }) : Results.Json(new { status = "not-ready", dependencies }, statusCode: 503);
 }).AllowAnonymous();
 app.MapFabricApi();
 

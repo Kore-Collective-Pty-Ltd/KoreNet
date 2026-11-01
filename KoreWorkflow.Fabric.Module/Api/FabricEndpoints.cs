@@ -24,13 +24,15 @@ public static class FabricEndpoints
             return Results.Ok(new { a.Id, a.Name, a.TenantId, roles = a.Roles.Order() });
         });
 
-        api.MapGet("/summary", async (HttpContext http, FabricDbContext db, CancellationToken ct) =>
+        api.MapGet("/summary", async (HttpContext http, FabricDbContext db, FabricReadiness readiness, CancellationToken ct) =>
         {
             var tenant = FabricActor.From(http.User).TenantId;
             var byStatus = await db.Runs.AsNoTracking().Where(r => r.TenantId == tenant)
                 .GroupBy(r => r.Status).Select(g => new { status = g.Key, count = g.Count() }).ToListAsync(ct);
+            var (_, dependencies) = await readiness.CheckAsync(db, ct);
             return Results.Ok(new
             {
+                dependencies,
                 runs = byStatus.ToDictionary(x => x.status.ToString(), x => x.count),
                 openGates = await db.Gates.CountAsync(g => g.TenantId == tenant && g.Status == GateStatus.Open, ct),
                 openDeadLetters = await db.DeadLetters.CountAsync(d => d.TenantId == tenant && d.Status == DeadLetterStatus.Open, ct),
