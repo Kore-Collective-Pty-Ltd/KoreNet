@@ -49,10 +49,13 @@ DEMAND_MAP = {
 
 DISSOLVED = {"CSRB-ALLOC-148", "CSRB-ALLOC-149"}
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     resolve_sql_connection_string,
 )
 from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+
+LATCH_ACTION = "attestation_correction"
 
 
 def lick_key(domain="LICK_SOVEREIGN"):
@@ -95,6 +98,9 @@ def main():
     conn = pyodbc_connect(resolve_sql_connection_string())
     conn.timeout = 30
     cur = conn.cursor()
+    # Each commit ends the transaction holding the latch lock, so the latch is
+    # re-read at the start of every transaction that writes.
+    require_autonomy(cur, LATCH_ACTION, dialect="mssql")
 
     # ---------- A) external legs: CONFIRMED -> PENDING demand ----------
     dem = 0
@@ -110,12 +116,18 @@ def main():
             "AND NOT EXISTS (SELECT 1 FROM fabric.settlement_transactions s "
             "WHERE s.uetr COLLATE DATABASE_DEFAULT = t.Uetr "
             "OR s.settlement_reference COLLATE DATABASE_DEFAULT = t.KoreId)",
-            ATT_PENDING, bic, name, NOW, kore, ATT_CONFIRMED,
+            ATT_PENDING,
+            bic,
+            name,
+            NOW,
+            kore,
+            ATT_CONFIRMED,
         ).rowcount
         if rc:
             dem += rc
             print(f"  demand: {kore} -> {bic} ({name})")
     conn.commit()
+    require_autonomy(cur, LATCH_ACTION, dialect="mssql")
 
     # ---------- B) voided/dissolved: txn -> REJECTED, attestation -> REFUSED ----------
     cur.execute(
@@ -139,9 +151,14 @@ def main():
     rej = 0
     for txid, kore_id, chain, istatus in targets:
         dissolved = kore_id in DISSOLVED
-        etype = "ALLOCATION_DISSOLVED_V1.22" if dissolved else (
-            "VERIFICATION_REJECTED" if istatus == "REJECTED_VERIFICATION_LEG"
-            else "INSTRUCTION_VOIDED"
+        etype = (
+            "ALLOCATION_DISSOLVED_V1.22"
+            if dissolved
+            else (
+                "VERIFICATION_REJECTED"
+                if istatus == "REJECTED_VERIFICATION_LEG"
+                else "INSTRUCTION_VOIDED"
+            )
         )
         evidence = (
             "Allocation dissolved by sealed amendment v1.22; vaults locked/zeroed"
@@ -159,20 +176,34 @@ def main():
                 "FromState, ToState, TransitionedAt, EvidenceType, TriggerEvidence, "
                 "KoreId, TransitionHash, PreviousTransitionHash, WithinSla, "
                 "LickSignature) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
-                tid, txid, INITIATED, REJECTED, NOW, etype,
+                tid,
+                txid,
+                INITIATED,
+                REJECTED,
+                NOW,
+                etype,
                 f"{evidence}; correlationId={CORRELATION_ID}",
-                kore_id, thash, chain, 1, lick_sign(data),
+                kore_id,
+                thash,
+                chain,
+                1,
+                lick_sign(data),
             )
         cur.execute(
             "UPDATE ledger_finality.transactions SET PreviousState=CurrentState, "
             "CurrentState=?, StateVersion=StateVersion+1, UpdatedAt=?, "
             "StateChainHash=? WHERE Id=? AND CurrentState=?",
-            REJECTED, NOW, thash, txid, INITIATED,
+            REJECTED,
+            NOW,
+            thash,
+            txid,
+            INITIATED,
         )
         statement = (
             "Sovereign attestation withdrawn: allocation dissolved by sealed "
-            "amendment v1.22" if dissolved else
-            f"Sovereign attestation withdrawn: instruction {istatus}; no "
+            "amendment v1.22"
+            if dissolved
+            else f"Sovereign attestation withdrawn: instruction {istatus}; no "
             "settlement occurred"
         )
         cur.execute(
@@ -180,12 +211,18 @@ def main():
             "a.WithinSla=0, a.UpdatedAt=? "
             "FROM ledger_finality.posting_attestations a "
             "WHERE a.TransactionId=? AND a.Status=?",
-            ATT_REFUSED, statement, NOW, NOW, txid, ATT_CONFIRMED,
+            ATT_REFUSED,
+            statement,
+            NOW,
+            NOW,
+            txid,
+            ATT_CONFIRMED,
         )
         rej += 1
         if rej % 100 == 0:
             conn.commit()
             print(f"  ...rejected {rej}/{len(targets)}", flush=True)
+            require_autonomy(cur, LATCH_ACTION, dialect="mssql")
     conn.commit()
 
     # ---------- reconcile ----------

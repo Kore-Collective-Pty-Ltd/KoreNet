@@ -15,13 +15,27 @@ public sealed class KrptSystemRecoveryHandlerTests
     {
         private int _calls;
         public int Calls => _calls;
+        /// <summary>Runs on each probe with its zero-based call index.</summary>
+        public Action<int>? OnCall { get; init; }
         public Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken ct = default)
         {
             ct.ThrowIfCancellationRequested();
             var index = Interlocked.Increment(ref _calls) - 1;
+            OnCall?.Invoke(index);
             return Task.FromResult(new HealthCheckResult(statuses[Math.Min(index, statuses.Length - 1)],
                 "sensitive-description", data: new Dictionary<string, object> { ["secret"] = "never-export" }));
         }
+    }
+
+    /// <summary>
+    /// Reported time moves only when advanced. Timers still run on real time (the base
+    /// TimeProvider.CreateTimer), so a long deadline can never fire during the test.
+    /// </summary>
+    private sealed class ManualClock(DateTimeOffset start) : TimeProvider
+    {
+        private DateTimeOffset _now = start;
+        public void Advance(TimeSpan by) => _now += by;
+        public override DateTimeOffset GetUtcNow() => _now;
     }
     private sealed class Sink : IKrptRecoveryAuditSink
     {
@@ -42,15 +56,16 @@ public sealed class KrptSystemRecoveryHandlerTests
     }
 
     private static (KrptDispatcher Dispatcher, KrptEnvelope Envelope) Dispatch(ServiceProvider services,
-        KrptSystemRecoveryContext context, IKrptRecoveryAuditSink sink, TimeSpan? deadline = null)
+        KrptSystemRecoveryContext context, IKrptRecoveryAuditSink sink, TimeSpan? deadline = null,
+        TimeProvider? clock = null)
     {
         var registry = KrptConformanceTests.LoadRegistry();
-        var producer = new KrptSystemRecoveryAdapter(services.GetRequiredService<HealthCheckService>());
+        var producer = new KrptSystemRecoveryAdapter(services.GetRequiredService<HealthCheckService>(), clock);
         // The staleness deadline is exercised deliberately below; here it only has to exceed the
         // wall-clock cost of two probes, which a loaded machine can push past a tight value.
         var handler = new KrptSystemRecoveryHandler(producer, context, sink,
             NullLogger<KrptSystemRecoveryHandler>.Instance, TimeSpan.FromMilliseconds(1),
-            deadline ?? TimeSpan.FromSeconds(60));
+            deadline ?? TimeSpan.FromSeconds(60), clock);
         return (new KrptDispatcher(registry, [handler]), KrptSystemRecoveryAdapter.CreateEnvelope(registry, context));
     }
 
@@ -92,16 +107,20 @@ public sealed class KrptSystemRecoveryHandlerTests
     /// <summary>
     /// The staleness branch had no test: it was only ever reached by accident, when a loaded
     /// machine pushed two probes past the fixture's deadline and turned an unrelated assertion
-    /// red. Forcing it with a deadline shorter than the observation interval makes it a real,
-    /// deterministic check rather than a source of flakes.
+    /// red. A real 2ms deadline still raced: its timeout token also cancels the observation
+    /// delay, so a busy runner hit TIMED_OUT instead. Here the reported clock jumps past a long
+    /// real deadline between the two observations, so the stale branch is reached every time.
     /// </summary>
     [Fact]
     public async Task An_observation_older_than_the_deadline_is_refused_as_stale()
     {
-        using var services = Services(new Probe(HealthStatus.Degraded, HealthStatus.Healthy));
-        // Must exceed the 1ms observation interval or the handler rejects the deadline outright;
-        // Task.Delay(1ms) alone overruns this, so the stale branch is reached, not raced for.
-        var runtime = Dispatch(services, Context(), new Sink(), TimeSpan.FromMilliseconds(2));
+        var context = Context();
+        var clock = new ManualClock(context.ReceivedAt);
+        using var services = Services(new Probe(HealthStatus.Degraded, HealthStatus.Healthy)
+        {
+            OnCall = index => { if (index == 1) clock.Advance(TimeSpan.FromSeconds(40)); },
+        });
+        var runtime = Dispatch(services, context, new Sink(), TimeSpan.FromSeconds(30), clock);
 
         var result = await runtime.Dispatcher.DispatchAsync(
             runtime.Envelope with { ExecutionMode = KrptExecutionMode.Validate });

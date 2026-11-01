@@ -305,6 +305,7 @@ _SEC_TAGS = [
 _NAMESPACES: List[str] = []
 _RB_IDS: List[str] = []
 _RB_TITLES: List[str] = []
+_FC_NAMES: List[str] = []
 
 
 def _norm(text: str) -> str:
@@ -699,6 +700,31 @@ def _module_questions(
                 rng,
             )
         )
+    if rec.category == "fleet-config":
+        # A fleet-config module is one YAML file, so the evidence-based checks above
+        # (language, Dockerfile, tests, README) do not apply. These keep its lessons
+        # on par with other categories, as the runbook block below does for runbooks.
+        if len(_FC_NAMES) >= 4:
+            qs.append(
+                _mcq(
+                    f"Which fleet configuration is stored at `{rec.source_location}`?",
+                    name,
+                    _distractors(rng, _FC_NAMES, name),
+                    f"`{rec.source_location}` holds the fleet configuration `{name}`.",
+                    2,
+                    rng,
+                )
+            )
+        qs.append(
+            {
+                "type": "true_false",
+                "stem": f"An agent may widen its own tool grants or RBAC scope by editing fleet configuration such as `{name}`, without owner approval.",
+                "options": ["True", "False"],
+                "answer": 1,
+                "explanation": "Changes to agent manifests, tool grants or RBAC scope are AI-governance changes: they are always gated and must never happen unsupervised (AGENTS.md).",
+                "difficulty": 2,
+            }
+        )
     if rec.category == "runbook":
         rb_ids = [a for a in rec.aliases if a.startswith("RB-")]
         if rb_ids and len(_RB_IDS) >= 4:
@@ -806,6 +832,9 @@ def build_question_bank(
     )
     _RB_TITLES[:] = sorted(
         {r.canonical_name for r in registry.find(category="runbook")}
+    )
+    _FC_NAMES[:] = sorted(
+        {r.canonical_name for r in registry.find(category="fleet-config")}
     )
     paths_by_cat: Dict[str, List[str]] = {}
     for r in registry.active():
