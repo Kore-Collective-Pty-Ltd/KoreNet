@@ -50,7 +50,8 @@ _MEMBERSHIP_KEYS = ("members", "delegatedAuthorities", "supports")
 
 
 def _default_root() -> Path:
-    return Path(__file__).resolve().parents[3]
+    parents = Path(__file__).resolve().parents
+    return parents[3] if len(parents) > 3 else parents[0]
 
 
 def _current_user() -> Optional[dict]:
