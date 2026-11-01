@@ -56,6 +56,8 @@ public partial class SovereignGlobalStackController : ControllerBase
     private readonly global::Common.Fabric.Messaging.IMessageBus _messageBus;
     private readonly FabricDbContext _db;
     private readonly ILogger<SovereignGlobalStackController> _logger;
+    private readonly IKipPairingVerifier _pairingVerifier;
+    private readonly IConfiguration _configuration;
 
     public SovereignGlobalStackController(
         IAuditTrail auditTrail,
@@ -74,7 +76,9 @@ public partial class SovereignGlobalStackController : ControllerBase
         global::Common.Fabric.Services.IUniversalLickService lickService,
         global::Common.Fabric.Messaging.IMessageBus messageBus,
         FabricDbContext db,
-        ILogger<SovereignGlobalStackController> logger)
+        ILogger<SovereignGlobalStackController> logger,
+        IKipPairingVerifier pairingVerifier,
+        IConfiguration configuration)
     {
         _auditTrail = auditTrail;
         _visibilityService = visibilityService;
@@ -93,7 +97,12 @@ public partial class SovereignGlobalStackController : ControllerBase
         _messageBus = messageBus;
         _db = db;
         _logger = logger;
+        _pairingVerifier = pairingVerifier;
+        _configuration = configuration;
     }
+
+    private bool AllowKipSkipEnv() =>
+        string.Equals(_configuration["KipLive:AllowSkipHandshakeEnv"], "true", StringComparison.OrdinalIgnoreCase);
 
     private bool IsSovereignOverrideActive() =>
         _sovereignOverride.Evaluate(HttpContext).Active
