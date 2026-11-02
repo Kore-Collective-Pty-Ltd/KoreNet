@@ -159,8 +159,12 @@ def test_worker_manifest_uses_functional_readiness():
 
     manifest = yaml.safe_load((Path(SERVICE_DIR) / "k8s-sync-worker.yaml").read_text())
     container = manifest["spec"]["template"]["spec"]["containers"][0]
-    assert container["readinessProbe"]["exec"]["command"] == [
-        "python",
-        "sync_worker.py",
-        "--check-ready",
-    ]
+    # The probe must check the worker's durable ready-marker — an inline stdlib
+    # script (importing sync_worker was too slow under the CPU limit) that reads
+    # <bank>-ledger-sync-ready.json and fails unless it is fresh.
+    cmd = container["readinessProbe"]["exec"]["command"]
+    assert cmd[0] == "python" and cmd[1] == "-c"
+    script = cmd[2]
+    assert "ledger-sync-ready.json" in script
+    assert "updatedAt" in script
+    assert 'm.get("ready") is True' in script
