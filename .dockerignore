@@ -307,6 +307,7 @@ korenet-fresh/**
 !deploy/k8s/tier-one-trading/
 !deploy/k8s/tier-one-trading/deployment.yaml
 !deploy/k8s/tygenpay-tenant.yaml
+!deploy/k8s/ttouch-tenant.yaml
 !infra/microsoft-fabric-integration/
 !infra/microsoft-fabric-integration/**
 !docs/

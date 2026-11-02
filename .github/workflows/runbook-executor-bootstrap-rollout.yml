@@ -275,6 +275,7 @@ jobs:
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-bofa-prologis-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-tygenpay-tenant-onboard.yaml
+          kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-ttouch-tenant-onboard.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-globalpipelines.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-search-events.yaml
           kubectl apply -f deploy/k8s/mcp-runbook-executor/rbac-cryptohost-rollout.yaml
