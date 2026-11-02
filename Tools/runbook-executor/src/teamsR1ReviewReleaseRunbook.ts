@@ -142,11 +142,11 @@ async function servesRollbackDigest(dependencies: TeamsReleaseDependencies, depl
 async function checkDatabase(database: ReleaseDatabase, parameters: Parameters, migrated: boolean) {
   const identity = (await database.query('SELECT DB_NAME() AS database, encrypt_option AS tls FROM sys.dm_exec_connections WHERE session_id = @@SPID')).rows[0];
   if (identity?.['database'] !== parameters.expectedDatabaseName || identity?.['tls'] !== true) throw new Error('Database identity/TLS verification failed');
-  const schema = (await database.query(`SELECT OBJECT_ID(N'teams.teams_approval', 'U') IS NOT NULL AS approvals,
-    OBJECT_ID(N'teams.teams_case', 'U') IS NOT NULL AS cases, OBJECT_ID(N'teams.teams_approval_decision', 'U') IS NOT NULL AS decisions,
-    OBJECT_ID(N'teams.teams_audit_log', 'U') IS NOT NULL AS audit,
-    OBJECT_ID(N'teams.teams_approval_outbox', 'U') IS NOT NULL AS outbox,
-    OBJECT_ID(N'teams.teams_card_nonce', 'U') IS NOT NULL AS nonces`)).rows[0];
+  const schema = (await database.query(`SELECT CAST(CASE WHEN OBJECT_ID(N'teams.teams_approval', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS approvals,
+    CAST(CASE WHEN OBJECT_ID(N'teams.teams_case', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS cases, CAST(CASE WHEN OBJECT_ID(N'teams.teams_approval_decision', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS decisions,
+    CAST(CASE WHEN OBJECT_ID(N'teams.teams_audit_log', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS audit,
+    CAST(CASE WHEN OBJECT_ID(N'teams.teams_approval_outbox', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS outbox,
+    CAST(CASE WHEN OBJECT_ID(N'teams.teams_card_nonce', 'U') IS NOT NULL THEN 1 ELSE 0 END AS bit) AS nonces`)).rows[0];
   if (!schema || ['approvals', 'cases', 'decisions', 'audit', ...(migrated ? ['outbox', 'nonces'] : [])]
     .some(key => schema[key] !== true)) throw new Error('Required Teams schema is absent');
   await database.query(`SELECT a.id, a.case_id, a.action_name, a.action_hash, a.context_json,
@@ -165,7 +165,7 @@ async function checkDatabase(database: ReleaseDatabase, parameters: Parameters, 
       o.next_attempt_at, o.bus_delivered, o.teams_delivered, o.attempts, o.last_error,
       n.nonce_sha256, n.expires_at FROM teams.teams_approval_outbox o, teams.teams_card_nonce n WHERE 1 = 0`);
     const expected = [
-      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '[correlation_id] IS NOT NULL' },
+      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '([correlation_id] IS NOT NULL)' },
       { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: 'action_hash', predicate: null },
       { name: 'UX_teams_approval_decision_actor_normalized', table_name: 'teams_approval_decision',
         keys: 'approval_id,actor_aad_id_norm', predicate: null },
