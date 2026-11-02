@@ -134,6 +134,9 @@ COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUE
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
 COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
+COPY Scripts/rb_vault_recon_backfill_001.py ./Scripts/rb_vault_recon_backfill_001.py
+COPY config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml ./config/runbooks/RB-VAULT-RECON-BACKFILL-001.yaml
+COPY config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml ./config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
 COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
@@ -453,7 +456,10 @@ FROM scratch AS runtime-payload-bulk
 WORKDIR /payload
 COPY Scripts/ ./Scripts/
 COPY runbooks/ ./runbooks/
-COPY config/runbooks/ ./config/runbooks/
+COPY config/ ./config/
+COPY manifests/continental-bridge.desired-state.json ./manifests/continental-bridge.desired-state.json
+COPY manifests/arena.desired-state.json ./manifests/arena.desired-state.json
+COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bridge.desired-state.json
 COPY services/koreone-chip/schema/V001__chip_events.sql services/koreone-chip/schema/V002__chip_event_deliveries.sql ./services/koreone-chip/schema/
 
 # Stage 2: Runtime
@@ -648,9 +654,6 @@ COPY config/runbooks/RB-OMEGAFINAL-BRIDGE-ARENA-LEDGERLIVE-ROLLOUT-001.yaml ./co
 COPY db/azure-sql/030_bridge_arena_ledgerlive.sql ./db/azure-sql/030_bridge_arena_ledgerlive.sql
 COPY services/continental-bridge/k8s.yaml ./services/continental-bridge/k8s.yaml
 COPY services/arena/k8s.yaml ./services/arena/k8s.yaml
-COPY manifests/continental-bridge.desired-state.json ./manifests/continental-bridge.desired-state.json
-COPY manifests/arena.desired-state.json ./manifests/arena.desired-state.json
-COPY manifests/ledger-live-bridge.desired-state.json ./manifests/ledger-live-bridge.desired-state.json
 
 COPY --from=runtime-payload /payload/ ./
 COPY --from=runtime-payload-2 /payload/ ./
