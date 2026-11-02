@@ -48,6 +48,7 @@ Copy-RepoPath "Tools/runbook-executor/src" -Recurse
 Copy-RepoPath "Scripts" -Recurse
 Copy-RepoPath "runbooks" -Recurse
 Copy-RepoPath "config/runbooks" -Recurse
+Copy-RepoPath "config" -Recurse
 Copy-RepoPath "Infrastructure/helm/korenet-umbrella" -Recurse
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v1.json"
 Copy-RepoPath "config/blockchain/genesis-monetary-layers.v2.json"
