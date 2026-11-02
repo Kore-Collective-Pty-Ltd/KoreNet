@@ -2,7 +2,7 @@
 # Build context is the services/ directory (mirrors korenet-prime):
 #   az acr build --registry korenetsacr --image omegaprime:TAG \
 #     --file services/omegaprime/Dockerfile services
-FROM python:3.11-slim
+FROM python:3.11-slim-bookworm
 
 # ODBC Driver 18 for SQL Server (pyodbc runtime dep).
 RUN apt-get update \

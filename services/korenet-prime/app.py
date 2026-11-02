@@ -45,7 +45,7 @@ from enterprise_search import (
 )
 from eventfabric import EventPublisher, EventValidationError
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from fleet_seed import seed_fleet
 from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
@@ -54,6 +54,8 @@ from pydantic import BaseModel, Field
 from registry import AgentRegistry
 from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
+
+import db
 
 VERSION = "1.2.0"
 SERVICE = "korenet-prime"
@@ -82,12 +84,15 @@ _log = logging.getLogger(SERVICE)
 _publisher = EventPublisher(service=SERVICE, version=VERSION, logger=_log)
 
 
-def _emit(event_type: str, correlation_id: str, payload: Dict[str, Any],
-          severity: str = "LOW") -> None:
+def _emit(
+    event_type: str, correlation_id: str, payload: Dict[str, Any], severity: str = "LOW"
+) -> None:
     """Authoritative event emission via the Event Fabric (never raises for
     cloud-sink errors; fails closed only on an invalid envelope)."""
     try:
-        _publisher.emit(event_type, correlation_id, payload, severity)
+        _publisher.emit(
+            event_type, correlation_id, payload, severity, causation_id=correlation_id
+        )
     except EventValidationError as exc:  # malformed envelope is a programming error
         _log.error(
             json.dumps(
@@ -108,7 +113,16 @@ def _cid(supplied: Optional[str]) -> str:
 
 
 # ---------------------------------------------------------------- backends
-_memory = MemoryFabric()
+try:
+    _memory = MemoryFabric()
+except (RuntimeError, ValueError, ImportError, OSError) as error:
+    _emit(
+        "korenet_prime.memory.startup_rejected",
+        "startup",
+        {"reasonType": type(error).__name__, "topic": "korenet-infrastructure-errors"},
+        severity="HIGH",
+    )
+    raise
 _registry = AgentRegistry()
 _command_centre = CommandCentre()
 _graph = KnowledgeGraph()
@@ -125,7 +139,16 @@ _enterprise_search = EnterpriseSearch(
         GraphSearchSource(_graph),
     ]
 )
-_trust, _trust_ephemeral = get_engine()
+try:
+    _trust, _trust_ephemeral = get_engine()
+except TrustError as error:
+    _emit(
+        "korenet_prime.trust.startup_rejected",
+        "startup",
+        {"reasonType": type(error).__name__, "topic": "korenet-vault-errors"},
+        severity="HIGH",
+    )
+    raise
 if _trust_ephemeral:
     _emit(
         "korenet_prime.trust.ephemeral_keys",
@@ -164,9 +187,12 @@ if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
         _seeded = seed_fleet(_registry, _command_centre)
         _emit("korenet_prime.fleet.seeded", "startup", {"agents": _seeded})
     except Exception as exc:  # never block startup
-        _emit("korenet_prime.fleet.seed_failed", "startup",
-              {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
-              severity="MEDIUM")
+        _emit(
+            "korenet_prime.fleet.seed_failed",
+            "startup",
+            {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+            severity="MEDIUM",
+        )
 
 
 # ---------------------------------------------------------------- models
@@ -299,28 +325,95 @@ class DiagnosticsSample(BaseModel):
 
 class AnomalyDetect(BaseModel):
     metric: str = Field(..., min_length=1)
-    points: List[Any] = Field(..., min_length=1,
-                              description="ordered numbers, or {value, timestamp?, label?}")
+    points: List[Any] = Field(
+        ..., min_length=1, description="ordered numbers, or {value, timestamp?, label?}"
+    )
     method: str = Field(default="robust_z", description="robust_z | ewma")
 
 
 class ForecastRequest(BaseModel):
     metric: str = Field(..., min_length=1)
-    points: List[Any] = Field(..., min_length=1,
-                              description="ordered numbers, or {value, timestamp?, label?}")
-    horizon: Optional[int] = Field(default=None, ge=1, le=1000,
-                                   description="steps ahead; defaults to 5")
+    points: List[Any] = Field(
+        ..., min_length=1, description="ordered numbers, or {value, timestamp?, label?}"
+    )
+    horizon: Optional[int] = Field(
+        default=None, ge=1, le=1000, description="steps ahead; defaults to 5"
+    )
     method: str = Field(default="linear", description="linear | holt")
 
 
 class CorrelationRequest(BaseModel):
-    series: Dict[str, List[Any]] = Field(..., min_length=2,
-                                         description="name -> ordered numbers or {value,...}; all equal length")
+    series: Dict[str, List[Any]] = Field(
+        ...,
+        min_length=2,
+        description="name -> ordered numbers or {value,...}; all equal length",
+    )
     method: str = Field(default="pearson", description="pearson | spearman")
 
 
 # ---------------------------------------------------------------- app
 app = FastAPI(title="KoreNet Prime — Agent OS", version=VERSION)
+_audit_heartbeat: Optional[asyncio.Task] = None
+
+
+@app.on_event("startup")
+async def start_audit_readiness():
+    global _audit_heartbeat
+    if os.getenv("KORENET_PRIME_REQUIRE_PRODUCTION_READINESS", "").lower() != "true":
+        return
+
+    async def heartbeat():
+        while True:
+            await asyncio.to_thread(
+                _emit,
+                "korenet_prime.readiness.heartbeat",
+                str(uuid.uuid4()),
+                {"eventType": "korenet_prime.readiness.heartbeat"},
+            )
+            await asyncio.sleep(60)
+
+    _audit_heartbeat = asyncio.create_task(heartbeat())
+
+
+@app.on_event("shutdown")
+async def stop_audit_readiness():
+    if _audit_heartbeat is not None:
+        _audit_heartbeat.cancel()
+        try:
+            await _audit_heartbeat
+        except asyncio.CancelledError:
+            pass
+
+
+@app.get("/readyz")
+def production_readiness():
+    checks = {
+        "memoryDurable": all(
+            value != "InMemoryBackend" for value in _memory.backends().values()
+        ),
+        "memoryNotDegraded": not _memory.degraded(),
+        "registryDurable": _registry.backend() != "InMemoryBackend",
+        "trustConfigured": not _trust_ephemeral,
+        "serviceBusDeliveryConfirmed": _publisher.delivery_confirmed("servicebus"),
+    }
+    try:
+        checks["databaseReachable"] = db.readiness()
+    except Exception as error:
+        checks["databaseReachable"] = False
+        _emit(
+            "korenet_prime.readiness.database_failed",
+            str(uuid.uuid4()),
+            {
+                "reasonType": type(error).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+        )
+    ready = all(checks.values())
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={"service": SERVICE, "ready": ready, "checks": checks},
+    )
 
 
 @app.get("/health")
@@ -342,18 +435,29 @@ def health() -> Dict[str, Any]:
 
 
 @app.post("/api/v1/agents/register")
-def register_agent(reg: AgentRegistration,
-                   x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def register_agent(
+    reg: AgentRegistration, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         _registry.register(reg.agentId, reg.displayName, reg.capabilities, reg.tier)
     except Exception as exc:  # NO_SILENT_FAILURES
-        _emit("korenet_prime.agent.register_failed", cid,
-              {"agentId": reg.agentId, "reason": str(exc),
-               "topic": "korenet-infrastructure-errors"}, severity="HIGH")
+        _emit(
+            "korenet_prime.agent.register_failed",
+            cid,
+            {
+                "agentId": reg.agentId,
+                "reason": str(exc),
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+        )
         raise HTTPException(status_code=500, detail="registration failed")
-    _emit("korenet_prime.agent.registered", cid,
-          {"agentId": reg.agentId, "tier": reg.tier})
+    _emit(
+        "korenet_prime.agent.registered",
+        cid,
+        {"agentId": reg.agentId, "tier": reg.tier},
+    )
     return {"registered": True, "agentId": reg.agentId, "correlationId": cid}
 
 
@@ -364,8 +468,9 @@ def list_agents() -> Dict[str, Any]:
 
 
 @app.post("/api/v1/orchestrate")
-def orchestrate(req: OrchestrationRequest,
-                x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def orchestrate(
+    req: OrchestrationRequest, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Produce a SHADOW plan. Any step touching a Tier-2 marker is flagged
     propose-only and routed to the runbook path — never auto-executed."""
     cid = _cid(x_correlation_id)
@@ -387,32 +492,58 @@ def orchestrate(req: OrchestrationRequest,
         "executed": False,  # shadow-mode: the brain never executes directly
         "correlationId": cid,
     }
-    _emit("korenet_prime.orchestration.planned", cid,
-          {"objective": req.objective, "steps": len(plan),
-           "tier2Steps": sum(1 for p in plan if p["requiresRunbookGate"])})
+    _emit(
+        "korenet_prime.orchestration.planned",
+        cid,
+        {
+            "objective": req.objective,
+            "steps": len(plan),
+            "tier2Steps": sum(1 for p in plan if p["requiresRunbookGate"]),
+        },
+    )
     return result
 
 
 @app.post("/api/v1/memory")
-def memory_put(req: MemoryPut,
-               x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def memory_put(
+    req: MemoryPut, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         embedded = _memory.put(req.scope, req.key, req.value, req.ttlSeconds, req.meta)
     except ValueError as exc:  # FAIL_CLOSED on invalid scope
-        _emit("korenet_prime.memory.rejected", cid,
-              {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
-              severity="MEDIUM")
+        _emit(
+            "korenet_prime.memory.rejected",
+            cid,
+            {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=400, detail=str(exc))
     except Exception as exc:  # NO_SILENT_FAILURES on backend error
-        _emit("korenet_prime.memory.store_failed", cid,
-              {"scope": req.scope, "key": req.key, "reason": str(exc),
-               "topic": "korenet-infrastructure-errors"}, severity="HIGH")
+        _emit(
+            "korenet_prime.memory.store_failed",
+            cid,
+            {
+                "scope": req.scope,
+                "key": req.key,
+                "reason": str(exc),
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+        )
         raise HTTPException(status_code=500, detail="memory store failed")
-    _emit("korenet_prime.memory.stored", cid,
-          {"scope": req.scope, "key": req.key, "embedded": embedded})
-    return {"stored": True, "scope": req.scope, "key": req.key,
-            "embedded": embedded, "correlationId": cid}
+    _emit(
+        "korenet_prime.memory.stored",
+        cid,
+        {"scope": req.scope, "key": req.key, "embedded": embedded},
+    )
+    return {
+        "stored": True,
+        "scope": req.scope,
+        "key": req.key,
+        "embedded": embedded,
+        "correlationId": cid,
+    }
 
 
 @app.get("/api/v1/memory/{scope}/{key}")
@@ -432,20 +563,30 @@ def memory_search(req: MemorySearch) -> Dict[str, Any]:
         results, mode = _memory.search(req.scope, req.query, req.limit)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    return {"scope": req.scope, "query": req.query, "mode": mode,
-            "results": results, "count": len(results)}
+    return {
+        "scope": req.scope,
+        "query": req.query,
+        "mode": mode,
+        "results": results,
+        "count": len(results),
+    }
 
 
 @app.post("/api/v1/runbook/propose")
-def propose_runbook(req: RunbookProposal,
-                    x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def propose_runbook(
+    req: RunbookProposal, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """PROPOSE ONLY. Returns the exact confirmation phrase a human must supply to
     runbook-executor. This service never calls runbooks_execute and never
     executes/approves/reverses any payment or settlement."""
     cid = _cid(x_correlation_id)
     phrase = f"CONFIRM RUNBOOK EXECUTION: {req.runbookId}"
-    _emit("korenet_prime.runbook.proposed", cid,
-          {"runbookId": req.runbookId, "rationale": req.rationale}, severity="MEDIUM")
+    _emit(
+        "korenet_prime.runbook.proposed",
+        cid,
+        {"runbookId": req.runbookId, "rationale": req.rationale},
+        severity="MEDIUM",
+    )
     return {
         "proposal": {
             "runbookId": req.runbookId,
@@ -454,7 +595,7 @@ def propose_runbook(req: RunbookProposal,
         },
         "executed": False,
         "note": "Human must supply the confirmation phrase to runbook-executor; "
-                "PNR preflight (armed + kill-switch clear) is enforced there.",
+        "PNR preflight (armed + kill-switch clear) is enforced there.",
         "confirmationPhrase": phrase,
         "correlationId": cid,
     }
@@ -462,96 +603,139 @@ def propose_runbook(req: RunbookProposal,
 
 # ---------------------------------------------------------------- trust layer (#3)
 @app.post("/api/v1/identity/mint")
-def identity_mint(req: IdentityMint,
-                  x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def identity_mint(
+    req: IdentityMint, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         token = _trust.mint_koreid(req.subject, req.tier, req.scope, req.ttlSeconds)
     except TrustError as exc:  # FAIL_CLOSED
-        _emit("korenet_prime.identity.mint_rejected", cid,
-              {"reason": str(exc), "topic": "korenet-vault-errors"}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.identity.mint_rejected",
+            cid,
+            {"reason": str(exc), "topic": "korenet-vault-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.identity.minted", cid,
-          {"subject": req.subject, "tier": req.tier})
+    _emit(
+        "korenet_prime.identity.minted", cid, {"subject": req.subject, "tier": req.tier}
+    )
     return {"token": token, "subject": req.subject, "correlationId": cid}
 
 
 @app.post("/api/v1/identity/verify")
-def identity_verify(req: IdentityVerify,
-                    x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def identity_verify(
+    req: IdentityVerify, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         claims = _trust.verify_koreid(req.token)
     except TrustError as exc:  # FAIL_CLOSED
-        _emit("korenet_prime.identity.verify_failed", cid,
-              {"reason": str(exc), "topic": "korenet-vault-errors"}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.identity.verify_failed",
+            cid,
+            {"reason": str(exc), "topic": "korenet-vault-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=401, detail=str(exc))
     return {"valid": True, "claims": claims, "correlationId": cid}
 
 
 @app.post("/api/v1/credentials/issue")
-def credentials_issue(req: CredentialIssue,
-                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def credentials_issue(
+    req: CredentialIssue, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
-        vc = _trust.issue_credential(req.issuer, req.subject, req.claims, req.ttlSeconds)
+        vc = _trust.issue_credential(
+            req.issuer, req.subject, req.claims, req.ttlSeconds
+        )
     except TrustError as exc:  # FAIL_CLOSED
-        _emit("korenet_prime.credential.issue_rejected", cid,
-              {"reason": str(exc), "topic": "korenet-vault-errors"}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.credential.issue_rejected",
+            cid,
+            {"reason": str(exc), "topic": "korenet-vault-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.credential.issued", cid,
-          {"issuer": req.issuer, "subject": req.subject})
+    _emit(
+        "korenet_prime.credential.issued",
+        cid,
+        {"issuer": req.issuer, "subject": req.subject},
+    )
     return {**vc, "correlationId": cid}
 
 
 @app.post("/api/v1/credentials/verify")
-def credentials_verify(req: CredentialVerify,
-                       x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def credentials_verify(
+    req: CredentialVerify, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
-        body = _trust.verify_credential({"credential": req.credential, "proof": req.proof})
+        body = _trust.verify_credential(
+            {"credential": req.credential, "proof": req.proof}
+        )
     except TrustError as exc:  # FAIL_CLOSED
-        _emit("korenet_prime.credential.verify_failed", cid,
-              {"reason": str(exc), "topic": "korenet-vault-errors"}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.credential.verify_failed",
+            cid,
+            {"reason": str(exc), "topic": "korenet-vault-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=401, detail=str(exc))
     return {"valid": True, "credential": body, "correlationId": cid}
 
 
 @app.post("/api/v1/access/risk-score")
-def access_risk_score(req: RiskScore,
-                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def access_risk_score(
+    req: RiskScore, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     result = _trust.risk_score(req.signals)
-    _emit("korenet_prime.access.risk_scored", cid,
-          {"decision": result["decision"], "score": result["score"]},
-          severity="HIGH" if result["decision"] == "deny" else "LOW")
+    _emit(
+        "korenet_prime.access.risk_scored",
+        cid,
+        {"decision": result["decision"], "score": result["score"]},
+        severity="HIGH" if result["decision"] == "deny" else "LOW",
+    )
     return {**result, "correlationId": cid}
 
 
 # ---------------------------------------------------------------- command centre (#4)
 @app.post("/api/v1/gadget/signal")
-def gadget_signal(sig: GadgetSignal,
-                  x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def gadget_signal(
+    sig: GadgetSignal, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Ingest a read-only observability signal (never mutates financial state)."""
     cid = _cid(x_correlation_id)
     try:
         if sig.kind == "heartbeat":
             _command_centre.record_heartbeat(sig.id, sig.status or "")
         elif sig.kind == "alert":
-            _command_centre.record_alert(sig.id, sig.severity or "", sig.source or "",
-                                         sig.summary or "")
+            _command_centre.record_alert(
+                sig.id, sig.severity or "", sig.source or "", sig.summary or ""
+            )
         elif sig.kind == "compliance":
-            _command_centre.record_compliance(sig.id, sig.status or "",
-                                              sig.framework or "")
+            _command_centre.record_compliance(
+                sig.id, sig.status or "", sig.framework or ""
+            )
         elif sig.kind == "risk":
-            _command_centre.record_risk(sig.id, sig.level or "", sig.category or "",
-                                        sig.summary or "")
+            _command_centre.record_risk(
+                sig.id, sig.level or "", sig.category or "", sig.summary or ""
+            )
         else:
             raise CommandCentreError(f"unknown signal kind: {sig.kind}")
     except CommandCentreError as exc:  # FAIL_CLOSED
-        _emit("korenet_prime.gadget.signal_rejected", cid,
-              {"kind": sig.kind, "reason": str(exc),
-               "topic": "korenet-infrastructure-errors"}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.gadget.signal_rejected",
+            cid,
+            {
+                "kind": sig.kind,
+                "reason": str(exc),
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=400, detail=str(exc))
     return {"ingested": True, "kind": sig.kind, "id": sig.id, "correlationId": cid}
 
@@ -605,28 +789,36 @@ def gadget_risk() -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- knowledge graph (#6)
 @app.post("/api/v1/graph/nodes")
-def graph_upsert_node(node: GraphNode,
-                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def graph_upsert_node(
+    node: GraphNode, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         embedded = _graph.upsert_node(node.id, node.type, node.props)
     except KnowledgeGraphError as exc:  # FAIL_CLOSED
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.graph.node_upserted", cid,
-          {"id": node.id, "type": node.type, "embedded": embedded})
+    _emit(
+        "korenet_prime.graph.node_upserted",
+        cid,
+        {"id": node.id, "type": node.type, "embedded": embedded},
+    )
     return {"upserted": True, "id": node.id, "embedded": embedded, "correlationId": cid}
 
 
 @app.post("/api/v1/graph/relations")
-def graph_relate(rel: GraphRelation,
-                 x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def graph_relate(
+    rel: GraphRelation, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     try:
         _graph.relate(rel.src, rel.dst, rel.relType, rel.props)
     except KnowledgeGraphError as exc:  # FAIL_CLOSED (e.g. missing node)
-        _emit("korenet_prime.graph.relate_rejected", cid,
-              {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
-              severity="MEDIUM")
+        _emit(
+            "korenet_prime.graph.relate_rejected",
+            cid,
+            {"reason": str(exc), "topic": "korenet-infrastructure-errors"},
+            severity="MEDIUM",
+        )
         raise HTTPException(status_code=400, detail=str(exc))
     return {"related": True, "src": rel.src, "dst": rel.dst, "correlationId": cid}
 
@@ -640,8 +832,9 @@ def graph_get_node(node_id: str) -> Dict[str, Any]:
 
 
 @app.get("/api/v1/graph/nodes/{node_id}/neighbors")
-def graph_neighbors(node_id: str, depth: int = 1,
-                    relType: Optional[str] = None) -> Dict[str, Any]:
+def graph_neighbors(
+    node_id: str, depth: int = 1, relType: Optional[str] = None
+) -> Dict[str, Any]:
     try:
         neighbors = _graph.neighbors(node_id, depth=depth, rel_type=relType)
     except KnowledgeGraphError as exc:
@@ -664,13 +857,13 @@ def graph_query(q: GraphQuery) -> Dict[str, Any]:
 @app.post("/api/v1/graph/search")
 def graph_search(req: GraphSearch) -> Dict[str, Any]:
     results, mode = _graph.search(req.query, req.limit)
-    return {"query": req.query, "mode": mode, "results": results,
-            "count": len(results)}
+    return {"query": req.query, "mode": mode, "results": results, "count": len(results)}
 
 
 @app.delete("/api/v1/graph/nodes/{node_id}")
-def graph_archive_node(node_id: str,
-                       x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def graph_archive_node(
+    node_id: str, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     cid = _cid(x_correlation_id)
     archived = _graph.archive_node(node_id)
     if not archived:
@@ -686,8 +879,9 @@ def graph_stats() -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- root cause (#23)
 @app.post("/api/v1/rca/analyze")
-def rca_analyze(req: RcaAnalyze,
-                x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def rca_analyze(
+    req: RcaAnalyze, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Root Cause Analysis (capability #23) — PROPOSE-ONLY. Correlates error/event
     signals into incidents, identifies the probable root cause with an explainable
     causal chain + confidence, and PROPOSES a gated remediation runbook. Never
@@ -700,7 +894,9 @@ def rca_analyze(req: RcaAnalyze,
             correlation_id=cid,
         )
     except RootCauseError as exc:
-        _emit("korenet_prime.rca.rejected", cid, {"reason": str(exc)}, severity="MEDIUM")
+        _emit(
+            "korenet_prime.rca.rejected", cid, {"reason": str(exc)}, severity="MEDIUM"
+        )
         raise HTTPException(status_code=400, detail=str(exc))
     top = report["incidents"][0]["severityPeak"] if report["incidents"] else "NONE"
     _emit(
@@ -712,7 +908,11 @@ def rca_analyze(req: RcaAnalyze,
             "incidentCount": report["incidentCount"],
             "severityPeak": top,
         },
-        severity="HIGH" if top == "CRITICAL" else "MEDIUM" if report["incidentCount"] else "LOW",
+        severity=(
+            "HIGH"
+            if top == "CRITICAL"
+            else "MEDIUM" if report["incidentCount"] else "LOW"
+        ),
     )
     return report
 
@@ -733,22 +933,32 @@ def rca_get(report_id: str) -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- enterprise search (#12)
 @app.post("/api/v1/search")
-def enterprise_search_query(req: SearchQuery,
-                            x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def enterprise_search_query(
+    req: SearchQuery, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Enterprise Semantic Search (capability #12) — one ranked query federated
     across the memory fabric scopes and the knowledge graph, semantic when
     embeddings are configured (else lexical). READ-ONLY; never mutates state."""
     cid = _cid(x_correlation_id)
     try:
         report = _enterprise_search.query(
-            req.query, limit=req.limit, sources=req.sources,
+            req.query,
+            limit=req.limit,
+            sources=req.sources,
             per_source_limit=req.perSourceLimit,
         )
     except EnterpriseSearchError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.search.query", cid,
-          {"count": report["count"], "mode": report["mode"], "totalHits": report["totalHits"]},
-          severity="LOW")
+    _emit(
+        "korenet_prime.search.query",
+        cid,
+        {
+            "count": report["count"],
+            "mode": report["mode"],
+            "totalHits": report["totalHits"],
+        },
+        severity="LOW",
+    )
     report["correlationId"] = cid
     return report
 
@@ -761,42 +971,59 @@ def enterprise_search_sources() -> Dict[str, Any]:
 
 # ---------------------------------------------------------------- diagnostics (#24/#25/#29)
 @app.post("/api/v1/diagnostics/samples")
-def diagnostics_ingest(req: DiagnosticsSample,
-                       x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def diagnostics_ingest(
+    req: DiagnosticsSample, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Record one agent telemetry sample (AI observability #24). READ-ONLY
     observability: stores + summarizes telemetry, never mutates any financial or
     settlement state. Fail-closed on malformed input."""
     cid = _cid(x_correlation_id)
     try:
         sample = _diagnostics.ingest(
-            req.agentId, req.latencyMs, req.success, tokens=req.tokens,
-            quality_score=req.qualityScore, correlation_id=cid,
+            req.agentId,
+            req.latencyMs,
+            req.success,
+            tokens=req.tokens,
+            quality_score=req.qualityScore,
+            correlation_id=cid,
             timestamp=req.timestamp,
         )
     except DiagnosticsError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.diagnostics.sample", cid,
-          {"agentId": sample["agentId"], "success": sample["success"]},
-          severity="LOW")
+    _emit(
+        "korenet_prime.diagnostics.sample",
+        cid,
+        {"agentId": sample["agentId"], "success": sample["success"]},
+        severity="LOW",
+    )
     return {"correlationId": cid, "accepted": True, "seq": sample["seq"]}
 
 
 @app.get("/api/v1/diagnostics")
-def diagnostics_fleet(x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def diagnostics_fleet(
+    x_correlation_id: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
     """Fleet-wide diagnostic rollup (agent diagnostics #25 + quality scoring #29)."""
     cid = _cid(x_correlation_id)
     report = _diagnostics.fleet_report()
-    _emit("korenet_prime.diagnostics.fleet", cid,
-          {"agentCount": report["agentCount"], "fleetStatus": report["fleetStatus"]},
-          severity="HIGH" if report["fleetStatus"] == "UNHEALTHY" else
-          "MEDIUM" if report["fleetStatus"] == "DEGRADED" else "LOW")
+    _emit(
+        "korenet_prime.diagnostics.fleet",
+        cid,
+        {"agentCount": report["agentCount"], "fleetStatus": report["fleetStatus"]},
+        severity=(
+            "HIGH"
+            if report["fleetStatus"] == "UNHEALTHY"
+            else "MEDIUM" if report["fleetStatus"] == "DEGRADED" else "LOW"
+        ),
+    )
     report["correlationId"] = cid
     return report
 
 
 @app.get("/api/v1/diagnostics/{agent_id}")
-def diagnostics_agent(agent_id: str,
-                      x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def diagnostics_agent(
+    agent_id: str, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Per-agent diagnostic rollup (latency p50/p95/p99, error rate, throughput,
     quality + composite health score, HEALTHY/DEGRADED/UNHEALTHY status)."""
     cid = _cid(x_correlation_id)
@@ -810,8 +1037,9 @@ def diagnostics_agent(agent_id: str,
 
 # ---------------------------------------------------------------- anomaly detection (#26)
 @app.post("/api/v1/anomaly/detect")
-def anomaly_detect(req: AnomalyDetect,
-                   x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def anomaly_detect(
+    req: AnomalyDetect, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Score a metric time-series for anomalies (capability #26). READ-ONLY
     analytics: robust z-score (median/MAD) or EWMA residual detection with
     per-point severity + a summary roster. Never mutates any financial or
@@ -821,44 +1049,62 @@ def anomaly_detect(req: AnomalyDetect,
         report = _anomaly.detect(req.metric, req.points, method=req.method)
     except AnomalyError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.anomaly.detect", cid,
-          {"metric": report["metric"], "method": report["method"],
-           "anomalyCount": report["anomalyCount"],
-           "worstSeverity": report["worstSeverity"]},
-          severity="HIGH" if report["worstSeverity"] in ("HIGH", "CRITICAL") else
-          "MEDIUM" if report["worstSeverity"] == "MEDIUM" else "LOW")
+    _emit(
+        "korenet_prime.anomaly.detect",
+        cid,
+        {
+            "metric": report["metric"],
+            "method": report["method"],
+            "anomalyCount": report["anomalyCount"],
+            "worstSeverity": report["worstSeverity"],
+        },
+        severity=(
+            "HIGH"
+            if report["worstSeverity"] in ("HIGH", "CRITICAL")
+            else "MEDIUM" if report["worstSeverity"] == "MEDIUM" else "LOW"
+        ),
+    )
     report["correlationId"] = cid
     return report
 
 
 # ---------------------------------------------------------------- forecasting (#27)
 @app.post("/api/v1/forecast")
-def forecast_metric(req: ForecastRequest,
-                    x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def forecast_metric(
+    req: ForecastRequest, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Project a metric time-series forward (capability #27). READ-ONLY
     analytics: OLS linear-trend or Holt double-exponential smoothing with an
     in-sample residual prediction band. Never mutates any financial or
     settlement state. Fail-closed on malformed input."""
     cid = _cid(x_correlation_id)
     try:
-        report = _forecaster.forecast(req.metric, req.points,
-                                      horizon=req.horizon, method=req.method)
+        report = _forecaster.forecast(
+            req.metric, req.points, horizon=req.horizon, method=req.method
+        )
     except ForecastError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
-    _emit("korenet_prime.forecast", cid,
-          {"metric": report["metric"], "method": report["method"],
-           "horizon": report["horizon"],
-           "trendDirection": report["trendDirection"],
-           "sufficientData": report["sufficientData"]},
-          severity="LOW")
+    _emit(
+        "korenet_prime.forecast",
+        cid,
+        {
+            "metric": report["metric"],
+            "method": report["method"],
+            "horizon": report["horizon"],
+            "trendDirection": report["trendDirection"],
+            "sufficientData": report["sufficientData"],
+        },
+        severity="LOW",
+    )
     report["correlationId"] = cid
     return report
 
 
 # ---------------------------------------------------------------- correlation (#28)
 @app.post("/api/v1/correlation")
-def correlation_analyze(req: CorrelationRequest,
-                        x_correlation_id: Optional[str] = Header(default=None)) -> Dict[str, Any]:
+def correlation_analyze(
+    req: CorrelationRequest, x_correlation_id: Optional[str] = Header(default=None)
+) -> Dict[str, Any]:
     """Compute the pairwise correlation matrix across metric series (capability
     #28). READ-ONLY analytics: Pearson (linear) or Spearman (rank/monotonic)
     with per-pair strength + a strongest-relationship roster. Never mutates any
@@ -869,10 +1115,16 @@ def correlation_analyze(req: CorrelationRequest,
     except CorrelationError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     strongest = report["strongestPair"]
-    _emit("korenet_prime.correlation", cid,
-          {"method": report["method"], "seriesCount": report["seriesCount"],
-           "maxAbsCoefficient": report["maxAbsCoefficient"],
-           "strongestStrength": strongest["strength"] if strongest else "NONE"},
-          severity="LOW")
+    _emit(
+        "korenet_prime.correlation",
+        cid,
+        {
+            "method": report["method"],
+            "seriesCount": report["seriesCount"],
+            "maxAbsCoefficient": report["maxAbsCoefficient"],
+            "strongestStrength": strongest["strength"] if strongest else "NONE",
+        },
+        severity="LOW",
+    )
     report["correlationId"] = cid
     return report

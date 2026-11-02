@@ -1336,9 +1336,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "korenet/api": {
-   "digest": "sha256:8ea6743b4fd82252749e2f73d77ac91e43ad65054d5f6b2471cfc93ecac1da24",
-   "tag": "77.7.7",
-   "resolvedFrom": "existing-77.7.7"
+   "digest": "sha256:3bf9205613c68085ea888b13d9028602efcf1e7dec11b234443b68a0d8c9d1fe",
+   "tag": "20261025-30f1080b",
+   "resolvedFrom": "main 30f1080b91 (PR #8074): build unbreak + /healthz dedupe + swagger fail-closed + M365 roles->permission claims + withdrawal DI restore; supersedes 8ea6743b"
   },
   "korenet/approvals": {
    "digest": "sha256:58c485837f41820cb194ce27396ef132fea00fdfcac336e4ee1b703b0b4cce85",
@@ -3581,9 +3581,9 @@
    "resolvedFrom": "existing-77.7.7"
   },
   "sentinel-module": {
-   "digest": "sha256:e55af1b0189a6b1472038f157e7b4eb9d1689f1e8227a681a6ff232477fa554c",
-   "tag": "77.7.7",
-   "resolvedFrom": "existing-77.7.7"
+   "digest": "sha256:bee3c1d66be424932f3f5a994fad2a2f66c9bac18dfdfbab7ab23fc909054172",
+   "tag": "77.7.8-sqlcutover",
+   "resolvedFrom": "main rebuild (dfa0e): SQL Server cutover; SentinelDb/KORENET_SQL_CONNECTION_STRING now resolve SqlClient strings"
   },
   "sentinel-omniview": {
    "digest": "sha256:9d6a6cab12471e83d502b13c79c2665cdee36675b0c5d4e5ad59ccd7d91630cc",

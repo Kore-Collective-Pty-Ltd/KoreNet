@@ -336,7 +336,7 @@ Initiate rollback if ANY of the following occur:
    ```bash
    # Notify stakeholders
    # Stop application traffic to target
-   
+
    # Execute rollback script
    ./Scripts/rollback.sh --config ../config/cutover.env
    ```
