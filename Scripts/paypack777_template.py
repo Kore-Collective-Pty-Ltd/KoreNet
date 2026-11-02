@@ -50,6 +50,7 @@ payment dict fields (driver supplies verified real values only — no stubs):
 import hashlib
 import json
 import os
+import re
 from datetime import datetime
 
 from reportlab.lib import colors
@@ -300,6 +301,24 @@ def gl_posted_marker(payment):
     return "glPosted=PENDING (no bank evidence reference on record)"
 
 
+_SETTLEMENT_CLAIM = re.compile(r"\b(?:SETTLED|SPENDABLE|GL POSTED)\b")
+
+
+def record_status(payment, key, evidenced, pending):
+    """Status text for display; fail closed without bank evidence.
+
+    ``payment[key]`` may supply an explicit status. Without an
+    ``evidence_ref`` neither the default nor an override may claim
+    SETTLED / SPENDABLE / GL POSTED; such a claim renders as ``pending``.
+    """
+    value = str(payment.get(key) or "").strip()
+    if str(payment.get("evidence_ref") or "").strip():
+        return value or evidenced
+    if not value or _SETTLEMENT_CLAIM.search(value):
+        return pending
+    return value
+
+
 def create_pay_pack_pdf(payment, output_dir):
     uetr = payment["uetr"]
     kore_id = payment["kore_id"]
@@ -385,8 +404,24 @@ def create_pay_pack_pdf(payment, output_dir):
                 ["Beneficiary:", payment["beneficiary"]],
                 ["Settled:", payment["settled_at"]],
                 ["GL Posted:", f"{payment['posted_at']} — {gl_posted_marker(payment)}"],
-                ["Status:", "SETTLED / POSTED"],
-                ["APO State:", "SPENDABLE (internal system of record)"],
+                [
+                    "Status:",
+                    record_status(
+                        payment,
+                        "status_summary",
+                        "SETTLED / POSTED",
+                        "PENDING (no bank evidence reference on record)",
+                    ),
+                ],
+                [
+                    "APO State:",
+                    record_status(
+                        payment,
+                        "apo_state",
+                        "SPENDABLE (internal system of record)",
+                        "NOT SPENDABLE (pending bank evidence)",
+                    ),
+                ],
             ]
         )
     )
@@ -753,7 +788,15 @@ def create_pay_pack_pdf(payment, output_dir):
                     f"{payment['bank']}  {payment['swift']}  branch {payment['branch']}",
                 ],
                 ["AMOUNT:", amount_disp],
-                ["Status:", "SETTLED / POSTED / SPENDABLE (KoreNet record)"],
+                [
+                    "Status:",
+                    record_status(
+                        payment,
+                        "slip_status",
+                        "SETTLED / POSTED / SPENDABLE (KoreNet record)",
+                        "PENDING (settlement not confirmed by bank evidence)",
+                    ),
+                ],
             ]
         )
     )
@@ -768,7 +811,15 @@ def create_pay_pack_pdf(payment, output_dir):
                 ["Debit:", f"-{amount_disp}"],
                 ["UETR:", uetr],
                 ["KoreID:", kore_id],
-                ["Status:", "POSTED | GL POSTED"],
+                [
+                    "Status:",
+                    record_status(
+                        payment,
+                        "sender_ledger_status",
+                        "POSTED | GL POSTED",
+                        "INTERNAL DEBIT RECORDED | GL PENDING (no bank evidence)",
+                    ),
+                ],
             ]
         )
     )
