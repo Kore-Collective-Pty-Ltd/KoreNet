@@ -12,6 +12,7 @@ COPY services/payment-confirmation-fabric/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY services/payment-confirmation-fabric/pcf ./pcf
 COPY config/omegafinal/data-authority.v1.yaml ./config/omegafinal/data-authority.v1.yaml
+COPY config/omegafinal/no-recredit-register.v1.yaml ./config/omegafinal/no-recredit-register.v1.yaml
 RUN groupadd --gid 1000 korenet \
 	&& useradd --uid 1000 --gid korenet --home-dir /app --shell /usr/sbin/nologin korenet
 USER 1000:1000
