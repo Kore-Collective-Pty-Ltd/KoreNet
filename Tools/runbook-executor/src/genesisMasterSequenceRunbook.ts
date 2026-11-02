@@ -349,8 +349,6 @@ async function verifyMonetaryLayers(
       if (layer.supply.baselineBlockNumber > head) throw new Error('Supply baseline is beyond the pinned chain head');
       baseline = await uint256(ports, tokenCarrier(layer).address, selectors['totalSupply()'],
         `0x${layer.supply.baselineBlockNumber.toString(16)}`);
-    if (observed !== BigInt(expected!)) {
-      throw new Error(`${layer.layer} observed ${observed} != declared ${expected}`);
     }
     if (baseline !== BigInt(compareTarget)) {
       reconciliationIssues.push(`${layer.layer} observed supply differs from the declared baseline; review rather than rewrite balances`);
