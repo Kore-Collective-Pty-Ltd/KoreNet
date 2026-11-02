@@ -1,3 +1,4 @@
+using Common.Fabric.Finality;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using KoreOracle.Module;
@@ -22,6 +23,7 @@ builder.Services.AddHttpClient("KoreOracle.Coinbase", client =>
 builder.Services.AddScoped<IOracleProviderClient, OracleProviderClient>();
 builder.Services.AddScoped<IBlockchainReadClient, BlockchainReadClient>();
 builder.Services.AddScoped<IOracleProvenanceStore, SqlOracleProvenanceStore>();
+builder.Services.AddPaymentFinalityVectorClient(builder.Configuration);
 builder.Services.AddKoreNetMessaging(builder.Configuration);
 builder.Services.AddLogging();
 builder.Services.AddSingleton<LickSigner>();
@@ -73,7 +75,7 @@ builder.WebHost.ConfigureKestrel(options =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http1;
     });
-    
+
     options.ListenAnyIP(50051, listenOptions =>
     {
         listenOptions.Protocols = Microsoft.AspNetCore.Server.Kestrel.Core.HttpProtocols.Http2;
