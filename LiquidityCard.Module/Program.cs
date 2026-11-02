@@ -6,6 +6,7 @@ using Common.Fabric.Security;
 using Common.Fabric.Audit;
 using Microsoft.AspNetCore.Mvc;
 using Common.Fabric.Logging;
+using Fabric.Data;
 using Fabric.Data.Data;
 using LiquidityCard.Module.Services;
 
@@ -28,13 +29,8 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 
-// Database Context - FabricDbContext for liquidity card persistence - Always use Azure PostgreSQL
-var connectionString = builder.Configuration.GetConnectionString("FabricDb")
-    ?? Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING")
-    ?? Environment.GetEnvironmentVariable("POSTGRES_CONNECTION_STRING")
-    ?? throw new InvalidOperationException("FabricDb connection string is not configured. Set ConnectionStrings__FabricDb or POSTGRES_CONNECTION_STRING.");
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseNpgsql(connectionString));
+// Database Context - FabricDbContext for liquidity card persistence - MSSQL via Fabric.Data boundary
+builder.Services.AddFabricData(builder.Configuration);
 
 // Liquidity Card Service
 builder.Services.AddScoped<ILiquidityCardService, LiquidityCardService>();

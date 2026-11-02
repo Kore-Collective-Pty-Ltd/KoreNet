@@ -1,0 +1,260 @@
+using KoreNet.OmegaEngine.Capabilities;
+using KoreNet.OmegaEngine.EndState;
+using KoreNet.OmegaEngine.Mqsga;
+using OmegaOmega.KoreNet.Core.Services;
+
+namespace OmegaOmega.KoreNet.Infrastructure.Services;
+
+/// <summary>
+/// OMEGAOMEGA end-state service backed by the canonical OmegaEngine catalogue
+/// and evaluator. Evidence merges two sources per entry: recorded submissions
+/// (provenance-tagged, verification-gated) and the live probe feed (measured,
+/// verified by construction). Recorded non-rejected evidence wins per entry;
+/// Rejected records are discredited and the feed fills the gap.
+///
+/// Operator submissions enter Asserted; an independent verifier (never the
+/// submitter, always carrying verify/audit permission) transitions them.
+/// The MQSGA acceptance criterion additionally requires a stored, seal-verified
+/// audit whose outcome is ControlsVerified for the same catalogue entry —
+/// the flag alone is refused at submission.
+/// </summary>
+public sealed class EndStateService : IEndStateService
+{
+    private readonly IEndStateEvidenceStore _store;
+    private readonly IMqsgaAuditStore _audits;
+    private readonly IRemediationActionStore _remediation;
+    private readonly IEnumerable<IOmegaCapabilityService> _capabilities;
+    private readonly IReadOnlyDictionary<string, string> _healthProbes;
+    private readonly HttpClient _http;
+    private readonly OmegaProbeEvidenceFeed _feed = new();
+    private readonly OmegaOmegaEvaluator _evaluator = new();
+    private readonly OmegaEvidenceVerifier _verifier = new();
+    private readonly MqsgaAuditEngine _auditEngine = new();
+    private readonly IReadOnlyDictionary<string, OmegaCatalogueEntry> _entries =
+        OmegaCapabilityCatalogue.All().ToDictionary(e => e.CatalogueId, StringComparer.Ordinal);
+
+    public EndStateService(
+        IEndStateEvidenceStore store,
+        IMqsgaAuditStore audits,
+        IRemediationActionStore remediation,
+        IEnumerable<IOmegaCapabilityService> capabilities,
+        IReadOnlyDictionary<string, string>? healthProbes = null,
+        HttpClient? http = null,
+        string? repoRoot = null)
+    {
+        _store = store;
+        _audits = audits;
+        _remediation = remediation;
+        _capabilities = capabilities;
+        _healthProbes = healthProbes ?? new Dictionary<string, string>();
+        _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(5) };
+        _repoRoot = repoRoot ?? ".";
+    }
+
+    private readonly string _repoRoot;
+    private readonly OmegaRepoDiscoveryFeed _repoFeed = new();
+
+    public string PersistenceMode => _store.PersistenceMode;
+
+    public IReadOnlyList<OmegaCatalogueEntry> GetCatalogue() => OmegaCapabilityCatalogue.All();
+
+    public async Task<OmegaConvergenceReport> GetConvergenceAsync(CancellationToken cancellationToken = default)
+    {
+        var evidence = await MergedEvidenceAsync(cancellationToken);
+        return _evaluator.EvaluateAll(OmegaCapabilityCatalogue.All(), evidence);
+    }
+
+    public async Task<IReadOnlyList<OmegaRemediationItem>> GetRemediationQueueAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var report = await GetConvergenceAsync(cancellationToken);
+        var latest = await _remediation.GetLatestAsync(cancellationToken);
+        var history = new Dictionary<string, IReadOnlyList<OmegaRemediationAction>>(StringComparer.Ordinal);
+        foreach (var (id, _) in latest)
+            history[id] = await _remediation.GetHistoryAsync(id, cancellationToken);
+        return OmegaRemediationQueue.Build(report, OmegaCapabilityCatalogue.All(), history);
+    }
+
+    public async Task<EndStateActionResult<OmegaRemediationAction>> RecordRemediationActionAsync(
+        string catalogueId, string action, string actor, string outcome, string? detail = null,
+        CancellationToken cancellationToken = default)
+    {
+        if (!_entries.ContainsKey(catalogueId))
+            return EndStateActionResult<OmegaRemediationAction>.Fail(
+                $"unknown catalogue entry '{catalogueId}'");
+        var allowed = new HashSet<string>(StringComparer.Ordinal)
+            { "succeeded", "failed", "in_progress", "rolled_back" };
+        if (!allowed.Contains(outcome))
+            return EndStateActionResult<OmegaRemediationAction>.Fail(
+                $"unknown outcome '{outcome}' — expected succeeded, failed, in_progress or rolled_back");
+        if (string.IsNullOrWhiteSpace(action) || string.IsNullOrWhiteSpace(actor))
+            return EndStateActionResult<OmegaRemediationAction>.Fail("action and actor are required");
+
+        var record = new OmegaRemediationAction(
+            $"rem-{Guid.NewGuid():N}", catalogueId, action, actor, outcome, detail, DateTimeOffset.UtcNow);
+        await _remediation.SaveAsync(record, cancellationToken);
+        return EndStateActionResult<OmegaRemediationAction>.Success(record);
+    }
+
+    public Task<IReadOnlyList<OmegaRemediationAction>> GetRemediationHistoryAsync(
+        string catalogueId, CancellationToken cancellationToken = default) =>
+        _remediation.GetHistoryAsync(catalogueId, cancellationToken);
+
+    public async Task<IReadOnlyList<OmegaEndStateEvidence>> GetEvidenceRecordsAsync(
+        CancellationToken cancellationToken = default)
+    {
+        var stored = await _store.LoadAsync(cancellationToken);
+        return stored.Values.OrderBy(e => e.CatalogueId, StringComparer.Ordinal).ToList();
+    }
+
+    public async Task<int> RefreshEvidenceAsync(CancellationToken cancellationToken = default)
+    {
+        var feed = await _feed.CollectAsync(_capabilities, OmegaCapabilityCatalogue.All(), cancellationToken);
+        var stored = await _store.LoadAsync(cancellationToken);
+
+        var refreshed = 0;
+        foreach (var (id, evidence) in feed)
+        {
+            // Operator submissions keep precedence — a human assertion with an
+            // identity attached is never silently overwritten by automation.
+            if (stored.TryGetValue(id, out var existing)
+                && existing.Source is { } src && src.StartsWith("operator:", StringComparison.Ordinal))
+                continue;
+            await _store.SaveAsync(evidence, cancellationToken);
+            refreshed++;
+        }
+        return refreshed;
+    }
+
+    public async Task<EndStateActionResult<OmegaEndStateReport>> SubmitEvidenceAsync(
+        OmegaEndStateEvidence evidence, string? submittedBy = null, CancellationToken cancellationToken = default)
+    {
+        if (!_entries.TryGetValue(evidence.CatalogueId, out var entry))
+            return EndStateActionResult<OmegaEndStateReport>.Fail(
+                $"unknown catalogue entry '{evidence.CatalogueId}'");
+
+        if (evidence.Acceptance.MqsgaRequirementsSatisfied)
+        {
+            if (string.IsNullOrWhiteSpace(evidence.MqsgaAuditId))
+                return EndStateActionResult<OmegaEndStateReport>.Fail(
+                    "mqsgaRequirementsSatisfied requires mqsgaAuditId — a flag is an assertion, an audit id is evidence");
+            var audit = await _audits.GetAsync(evidence.MqsgaAuditId, cancellationToken);
+            if (audit is null)
+                return EndStateActionResult<OmegaEndStateReport>.Fail(
+                    $"referenced audit '{evidence.MqsgaAuditId}' is not recorded");
+            if (!_auditEngine.VerifySeal(audit))
+                return EndStateActionResult<OmegaEndStateReport>.Fail(
+                    $"audit '{evidence.MqsgaAuditId}' fails seal verification");
+            if (!MqsgaAuditEngine.IsSatisfying(audit))
+                return EndStateActionResult<OmegaEndStateReport>.Fail(
+                    $"audit '{evidence.MqsgaAuditId}' outcome is {audit.Outcome} — certification requires ControlsVerified on a complete audit");
+            if (!string.Equals(audit.SubjectId, evidence.CatalogueId, StringComparison.Ordinal))
+                return EndStateActionResult<OmegaEndStateReport>.Fail(
+                    $"audit '{evidence.MqsgaAuditId}' certifies '{audit.SubjectId}', not '{evidence.CatalogueId}'");
+        }
+
+        var recorded = evidence with
+        {
+            Assessed = true,
+            Source = $"operator:{submittedBy ?? "unknown"}",
+            SubmittedBy = submittedBy,
+            Verification = OmegaEvidenceVerification.Asserted,
+            VerifiedBy = null,
+            VerificationReason = null,
+        };
+        await _store.SaveAsync(recorded, cancellationToken);
+        return EndStateActionResult<OmegaEndStateReport>.Success(_evaluator.Evaluate(entry, recorded));
+    }
+
+    public async Task<EndStateActionResult<OmegaEndStateReport>> VerifyEvidenceAsync(
+        string catalogueId, string verifierIdentity, IReadOnlyList<string> verifierPermissions,
+        bool approve, string? reason = null, CancellationToken cancellationToken = default)
+    {
+        if (!_entries.TryGetValue(catalogueId, out var entry))
+            return EndStateActionResult<OmegaEndStateReport>.Fail(
+                $"unknown catalogue entry '{catalogueId}'");
+
+        var result = await _verifier.VerifyAsync(
+            _store, catalogueId, verifierIdentity, verifierPermissions, approve, reason, cancellationToken);
+        if (!result.Ok)
+            return EndStateActionResult<OmegaEndStateReport>.Fail(result.Error!);
+
+        return EndStateActionResult<OmegaEndStateReport>.Success(
+            _evaluator.Evaluate(entry, result.Evidence));
+    }
+
+    private async Task<IReadOnlyDictionary<string, OmegaEndStateEvidence>> MergedEvidenceAsync(
+        CancellationToken cancellationToken)
+    {
+        var stored = await _store.LoadAsync(cancellationToken);
+        var feed = await _feed.CollectAsync(_capabilities, OmegaCapabilityCatalogue.All(), cancellationToken);
+        var health = await HealthEvidenceAsync(cancellationToken);
+        var repo = _repoFeed.Collect(OmegaCapabilityCatalogue.All(), _repoRoot);
+
+        var merged = new Dictionary<string, OmegaEndStateEvidence>(feed, StringComparer.Ordinal);
+        // Repo-scan evidence (module existence) merges at max-implementation —
+        // a probe-measured Complete is never downgraded by a directory scan.
+        foreach (var (id, r) in repo.Evidence)
+        {
+            merged[id] = merged.TryGetValue(id, out var baseEvidence)
+                ? baseEvidence with
+                {
+                    Implementation = (OmegaImplementationStatus)Math.Max(
+                        (int)baseEvidence.Implementation, (int)r.Implementation),
+                    FailureFindings = baseEvidence.FailureFindings.Concat(r.FailureFindings).ToList(),
+                }
+                : r;
+        }
+        // Endpoint health fills measured fields the probe feed cannot see —
+        // merged per-field, never replacing the record.
+        foreach (var (id, h) in health)
+        {
+            merged[id] = merged.TryGetValue(id, out var baseEvidence)
+                ? baseEvidence with
+                {
+                    Acceptance = baseEvidence.Acceptance with
+                    {
+                        ApisFunctional = baseEvidence.Acceptance.ApisFunctional || h.Acceptance.ApisFunctional,
+                        MonitoringOperational = baseEvidence.Acceptance.MonitoringOperational || h.Acceptance.MonitoringOperational,
+                    },
+                    FailureFindings = baseEvidence.FailureFindings.Concat(h.FailureFindings).ToList(),
+                }
+                : h;
+        }
+        foreach (var kv in stored)
+        {
+            // Discredited assertions contribute nothing — the measured feed
+            // fills the gap rather than the rejected claim being believed.
+            if (kv.Value.Verification == OmegaEvidenceVerification.Rejected)
+                continue;
+            merged[kv.Key] = kv.Value;
+        }
+        return merged;
+    }
+
+    /// <summary>
+    /// Config-driven endpoint health feed (Omega:HealthProbes:&lt;catalogueId&gt;=url).
+    /// A 2xx earns apisFunctional + monitoringOperational evidence; anything
+    /// else is a failure finding. No configured URL, no evidence — never assumed.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<string, OmegaEndStateEvidence>> HealthEvidenceAsync(
+        CancellationToken cancellationToken)
+    {
+        var items = new Dictionary<string, OmegaEndStateEvidence>(StringComparer.Ordinal);
+        foreach (var (id, url) in _healthProbes)
+        {
+            if (!_entries.ContainsKey(id)) continue;
+            bool ok;
+            string? error = null;
+            try { ok = (await _http.GetAsync(url, cancellationToken)).IsSuccessStatusCode; }
+            catch (Exception ex) { ok = false; error = ex.GetType().Name; }
+            items[id] = new OmegaEndStateEvidence(
+                id, Assessed: true, OmegaImplementationStatus.None,
+                OmegaAcceptance.None with { ApisFunctional = ok, MonitoringOperational = ok },
+                [], [],
+                ok ? [] : new List<string> { $"health-probe:{url} unreachable{(error is null ? "" : $":{error}")}" })
+            { Source = $"health-probe:{url}", Verification = OmegaEvidenceVerification.Verified };
+        }
+        return items;
+    }
+}
