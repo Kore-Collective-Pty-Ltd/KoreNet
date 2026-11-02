@@ -14,14 +14,30 @@ import json
 from datetime import datetime, timezone
 from typing import Any, Callable, Dict, Mapping, Optional, Tuple
 
-from . import assurance, authority, dataestate, engine, evidence_access, lifecycle_ops, messaging, norecredit, protected
+from . import (
+    assurance,
+    authority,
+    dataestate,
+    engine,
+    evidence_access,
+    lifecycle_ops,
+    messaging,
+    norecredit,
+    protected,
+)
 from .assurance import CaseRegister
 from .convergence import ConvergenceReport, DeliveryLeg, LegState, evaluate_convergence
 from .flightrecorder import RecorderRegistry
 from .gateway import BankEvidenceGateway, EvidenceVault, resolve_missing
 from .opsmessaging import BankOperationsMessagingGateway
-from .twin import GlobalDuplicateValueGuard, ReturnReversalTracker, TransactionTwin, build_twin
-from .state_mssql import STATE as OPERATIONAL_STATE, OperationalState
+from .state_mssql import STATE as OPERATIONAL_STATE
+from .state_mssql import OperationalState
+from .twin import (
+    GlobalDuplicateValueGuard,
+    ReturnReversalTracker,
+    TransactionTwin,
+    build_twin,
+)
 
 # Process-level registries — the flight recorder is the forensic spine (§13).
 RECORDERS = RecorderRegistry()
@@ -59,14 +75,19 @@ def persist_transaction_twin(
     if not payment:
         raise KeyError("payment not found")
     convergence = evaluate_convergence(
-        payment, evidence, profile_for_payment(payment), engine.evaluate(payment, evidence)
+        payment,
+        evidence,
+        profile_for_payment(payment),
+        engine.evaluate(payment, evidence),
     )
     current = build_twin(payment_key, convergence)
     state.save_twin(current, correlation_id, expected_version=baseline)
     return current
 
 
-def access_registry() -> Tuple[Optional[evidence_access.EvidenceAccessRegistry], Optional[str]]:
+def access_registry() -> (
+    Tuple[Optional[evidence_access.EvidenceAccessRegistry], Optional[str]]
+):
     """Load bank evidence-access profiles once; failure reported, never silent."""
     global _ACCESS, _ACCESS_ERROR, GATEWAY
     if _ACCESS is None and _ACCESS_ERROR is None:
@@ -91,7 +112,9 @@ SAFETY = authority.SafetyControls()
 EFFECT_LOCK = authority.FinancialEffectLock()
 
 
-def authority_registry() -> Tuple[Optional[authority.AuthoritativeEvidenceRegistry], Optional[str]]:
+def authority_registry() -> (
+    Tuple[Optional[authority.AuthoritativeEvidenceRegistry], Optional[str]]
+):
     """§112 authority registry — config-declared, never self-declared."""
     global _AUTHORITY, _AUTHORITY_ERROR
     if _AUTHORITY is None and _AUTHORITY_ERROR is None:
@@ -115,7 +138,9 @@ CUTOVER = dataestate.CutoverStateMachine()
 POSTGRES_WATCHER = dataestate.PostgresDependencyWatcher(CUTOVER)
 
 
-def data_authority_registry() -> Tuple[Optional[dataestate.ProductionDataAuthorityRegistry], Optional[str]]:
+def data_authority_registry() -> (
+    Tuple[Optional[dataestate.ProductionDataAuthorityRegistry], Optional[str]]
+):
     global _DATA_AUTHORITY, _DATA_AUTHORITY_ERROR
     if _DATA_AUTHORITY is None and _DATA_AUTHORITY_ERROR is None:
         try:
@@ -129,7 +154,9 @@ _DATA_AUTHORITY: Optional[dataestate.ProductionDataAuthorityRegistry] = None
 _DATA_AUTHORITY_ERROR: Optional[str] = None
 
 
-def pta_registry() -> Tuple[Optional[protected.ProtectedAssuranceRegistry], Optional[str]]:
+def pta_registry() -> (
+    Tuple[Optional[protected.ProtectedAssuranceRegistry], Optional[str]]
+):
     """Load the protected cohort once; failure is reported, never silent."""
     global _PTA, _PTA_ERROR
     if _PTA is None and _PTA_ERROR is None:
@@ -140,7 +167,9 @@ def pta_registry() -> Tuple[Optional[protected.ProtectedAssuranceRegistry], Opti
     return _PTA, _PTA_ERROR
 
 
-def no_recredit_registry() -> Tuple[Optional[norecredit.NoRecreditRegister], Optional[str]]:
+def no_recredit_registry() -> (
+    Tuple[Optional[norecredit.NoRecreditRegister], Optional[str]]
+):
     """Load the NO_RECREDIT register once; failure is reported, never silent."""
     global _NO_RECREDIT, _NO_RECREDIT_ERROR
     if _NO_RECREDIT is None and _NO_RECREDIT_ERROR is None:
@@ -176,9 +205,9 @@ def _payment_attrs(payment: Mapping[str, Any]) -> Dict[str, Any]:
 
 
 def _vector_signature(rep: ConvergenceReport) -> str:
-    return hashlib.sha256(
-        json.dumps(rep.vector, sort_keys=True).encode()
-    ).hexdigest()[:16]
+    return hashlib.sha256(json.dumps(rep.vector, sort_keys=True).encode()).hexdigest()[
+        :16
+    ]
 
 
 def evaluate_assurance(
@@ -315,11 +344,15 @@ def evaluate_assurance(
     if conv is not None:
         conv.protected_entity = match.entity.entity_id if match else None
         conv.blocking_state = blocking_state
-        conv.hold_reason = {
-            "holdCode": holds[0].get("holdCode"),
-            "bankReason": holds[0].get("bankReason"),
-            "ageBucket": holds[0].get("ageBucket"),
-        } if holds else None
+        conv.hold_reason = (
+            {
+                "holdCode": holds[0].get("holdCode"),
+                "bankReason": holds[0].get("bankReason"),
+                "ageBucket": holds[0].get("ageBucket"),
+            }
+            if holds
+            else None
+        )
         conv.boundaries = boundaries
         conv.flight_recorder_ref = rec.proof_reference()
 
@@ -331,7 +364,8 @@ def evaluate_assurance(
             conv and conv.vector.get("settlementFinal") == LegState.PROVEN.value
         ),
         ambiguous_acceptance=bool(
-            conv and conv.vector.get("bankAccepted") == "UNOBSERVED"
+            conv
+            and conv.vector.get("bankAccepted") == "UNOBSERVED"
             and conv.vector.get("bankReceived") == "PROVEN"
         ),
     )
@@ -346,8 +380,13 @@ def evaluate_assurance(
             "noRecreditCase": no_recredit["caseId"],
         }
     elif nr_err and dup["decision"] == "SAFE_TO_PROPOSE":
-        dup = {"decision": "MANUAL_REVIEW", "reason": "NO_RECREDIT_REGISTER_UNAVAILABLE"}
-    if no_recredit and not any(e.event_type == "NO_RECREDIT_MATCH" for e in rec._events):
+        dup = {
+            "decision": "MANUAL_REVIEW",
+            "reason": "NO_RECREDIT_REGISTER_UNAVAILABLE",
+        }
+    if no_recredit and not any(
+        e.event_type == "NO_RECREDIT_MATCH" for e in rec._events
+    ):
         rec.record("NO_RECREDIT_MATCH", no_recredit, actor="pcf.assurance")
 
     # ---- §43 missing-evidence resolution verbs (machine-first)
@@ -366,14 +405,15 @@ def evaluate_assurance(
     # ---- case linkage (§32): unresolved protected exceptions open a case
     cases = CASES if CASES is not None else OPERATIONAL_STATE.cases()
     case = cases.for_payment(key)
-    if match and case is None and (
-        blocking_state or (conv and conv.violations) or zero_silent
+    if (
+        match
+        and case is None
+        and (blocking_state or (conv and conv.violations) or zero_silent)
     ):
-        case = cases.open(
-            key, protected_entity=match.entity.entity_id
-        )
+        case = cases.open(key, protected_entity=match.entity.entity_id)
         case.transition(
-            "EVIDENCE_CAPTURED", actor="pcf.assurance",
+            "EVIDENCE_CAPTURED",
+            actor="pcf.assurance",
             note="auto-opened on protected exception",
         )
 
