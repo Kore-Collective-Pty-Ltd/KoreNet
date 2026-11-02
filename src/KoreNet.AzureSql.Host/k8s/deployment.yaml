@@ -56,7 +56,7 @@ spec:
       containers:
         - name: host
           # Digest-pinned: a moving tag is not a deployable identity.
-          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:18f4a6dcee2cda7cb2a60334cb45b59af448818e5e5fd212100054405bc75c22
+          image: korenetsacr.azurecr.io/korenet-azuresql-host@sha256:f1fc78c02e6e47ae798ce4c42bb22491557491ff1a3c75a130bee3a08d8c3630
           imagePullPolicy: IfNotPresent
           ports:
             - name: health
@@ -73,6 +73,28 @@ spec:
                 Encrypt=True;TrustServerCertificate=False;Connection Timeout=30;
             - name: ASPNETCORE_ENVIRONMENT
               value: Production
+            # Certification + MQSGA attestation signers: sourced from
+            # kip-vault-seal via the CSI SecretProviderClass — never inline.
+            - name: OMEGA_SEAL_SIGNER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: OMEGA_SEAL_SIGNER_ID
+            - name: OMEGA_SEAL_KEY_B64
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: OMEGA_SEAL_KEY_B64
+            - name: MQSGA_SIGNER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: MQSGA_SIGNER_ID
+            - name: MQSGA_SEAL_KEY_B64
+              valueFrom:
+                secretKeyRef:
+                  name: omega-certification-signers
+                  key: MQSGA_SEAL_KEY_B64
           securityContext:
             allowPrivilegeEscalation: false
             readOnlyRootFilesystem: true
@@ -107,6 +129,17 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            # The mount is what triggers the CSI sync — without it the synced
+            # Secret (and therefore the env vars) never materialises.
+            - name: omega-signers
+              mountPath: /var/run/omega-signers
+              readOnly: true
       volumes:
         - name: tmp
           emptyDir: {}
+        - name: omega-signers
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: omega-certification-signers-spc

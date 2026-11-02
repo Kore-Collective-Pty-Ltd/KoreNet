@@ -99,7 +99,9 @@ def test_render_manifest_resolves_only_dedicated_identity():
 def test_workload_identity_rejects_non_rs256_token(monkeypatch):
     header = base64.urlsafe_b64encode(b'{"alg":"HS256"}').rstrip(b"=").decode()
     fake_credential = types.SimpleNamespace(
-        get_token=lambda scope: types.SimpleNamespace(token=f"{header}.payload.signature")
+        get_token=lambda scope: types.SimpleNamespace(
+            token=f"{header}.payload.signature"
+        )
     )
     fake_identity = types.ModuleType("azure.identity")
     fake_identity.DefaultAzureCredential = lambda: fake_credential
@@ -132,6 +134,7 @@ def test_live_mode_never_emits_token(monkeypatch, capsys):
     configure(monkeypatch, parameters)
     token = "eyJhbGciOiJSUzI1NiJ9.payload.signature"
     monkeypatch.setattr(MODULE, "acquire_service_token", lambda: token)
+
     def fake_api(method, *args, **kwargs):
         if method == "POST":
             return {

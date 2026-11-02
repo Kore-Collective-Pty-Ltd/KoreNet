@@ -1,0 +1,148 @@
+@page "/endstate"
+@using global::KoreNet.OmegaEngine.EndState
+@inject IEndStateService EndStateService
+
+<h1>Sovereign End-State Command</h1>
+
+@if (_report is null || _catalogue is null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <p>
+        Evidence store: <strong>@EndStateService.PersistenceMode</strong>
+        <button class="btn-action" @onclick="RefreshProbes" disabled="@_refreshing">
+            @(_refreshing ? "Probing..." : "Re-run capability probes")
+        </button>
+        @if (_refreshed is not null)
+        {
+            <span>@_refreshed entries refreshed</span>
+        }
+    </p>
+
+    <div class="kpi-grid">
+        <div class="kpi-card">
+            <h3>Converged</h3>
+            <p>@(_report.Converged ? "YES" : "NO")</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Certified</h3>
+            <p>@_report.CertifiedCount / @_report.TotalCount</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Discovered (unassessed)</h3>
+            <p>@_report.Entries.Count(r => r.State == OmegaEndState.Discovered)</p>
+        </div>
+        <div class="kpi-card">
+            <h3>Blocked / Failed</h3>
+            <p>@_report.Entries.Count(r => r.State == OmegaEndState.ExternalDependencyBlocked)
+               / @_report.Entries.Count(r => r.State is OmegaEndState.Failed or OmegaEndState.Noncompliant)</p>
+        </div>
+    </div>
+
+    @if (_queue is { Count: > 0 })
+    {
+        <h2>Remediation Queue (@_queue.Count)</h2>
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>Capability</th>
+                    <th>State</th>
+                    <th>Internal</th>
+                    <th>Unmet Criteria</th>
+                    <th>Suggested Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in _queue)
+            {
+                <tr>
+                    <td>@item.CatalogueId · @item.Name</td>
+                    <td>@item.State</td>
+                    <td>@item.InternalAttainment</td>
+                    <td>@string.Join(", ", item.UnmetCriteria)</td>
+                    <td>
+                        <ul class="action-list">
+                        @foreach (var a in item.SuggestedActions)
+                        {
+                            <li>@a</li>
+                        }
+                        </ul>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+
+    @foreach (var tier in _catalogue.Select(e => e.Tier).Distinct().OrderBy(t => t))
+    {
+        var entries = _report.Entries
+            .Where(r => r.Tier == tier)
+            .OrderBy(r => r.CatalogueId, StringComparer.Ordinal)
+            .ToList();
+
+        <h2>@tier</h2>
+        <table class="matrix-table">
+            <thead>
+                <tr>
+                    <th>Capability</th>
+                    <th>Name</th>
+                    <th>State</th>
+                    <th>Internal</th>
+                    <th>Evidence</th>
+                    <th>Implemented By</th>
+                    <th>Unmet Criteria</th>
+                    <th>Blockers / Findings</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var r in entries)
+            {
+                var entry = _catalogue.First(e => e.CatalogueId == r.CatalogueId);
+                <tr title="@entry.Scope">
+                    <td>@r.CatalogueId</td>
+                    <td>@r.Name</td>
+                    <td>@r.State</td>
+                    <td>@r.InternalAttainment</td>
+                    <td>@r.Verification</td>
+                    <td>@(entry.ImplementedBy ?? "—")</td>
+                    <td>@string.Join(", ", r.UnmetCriteria)</td>
+                    <td>@string.Join(", ", r.ExternalBlockers.Concat(r.FailureFindings).Concat(r.ComplianceFindings))</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+}
+
+@code {
+    private OmegaConvergenceReport? _report;
+    private IReadOnlyList<OmegaCatalogueEntry>? _catalogue;
+    private IReadOnlyList<OmegaRemediationItem>? _queue;
+    private bool _refreshing;
+    private int? _refreshed;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _catalogue = EndStateService.GetCatalogue();
+        _report = await EndStateService.GetConvergenceAsync();
+        _queue = await EndStateService.GetRemediationQueueAsync();
+    }
+
+    private async Task RefreshProbes()
+    {
+        _refreshing = true;
+        try
+        {
+            _refreshed = await EndStateService.RefreshEvidenceAsync();
+            _report = await EndStateService.GetConvergenceAsync();
+            _queue = await EndStateService.GetRemediationQueueAsync();
+        }
+        finally
+        {
+            _refreshing = false;
+        }
+    }
+}
