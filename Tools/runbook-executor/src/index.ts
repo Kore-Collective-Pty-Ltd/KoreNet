@@ -250,7 +250,6 @@ import { FNB_WORKER_ROLLOUT_ID, dispatchFnbWorkerRollout } from './fnbWorkerRoll
 import { API_REDIS_ALIAS_RUNBOOK_ID, dispatchApiRedisAliases, apiRedisKube, readCanonicalRedis, verifyCanonicalRedis, verifyPublicRedisHealth } from './apiRedisAliasRunbook';
 import { QUEST_KOREBRIDGE_REPAIR_RUNBOOK_ID, dispatchQuestKorebridgeRepairRunbook } from './questKorebridgeRepairRunbook';
 import { CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID, dispatchCardportalOrphanHpaRunbook } from './cardportalOrphanHpaRunbook';
-import { BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID, dispatchBlockscoutDuplicateReleaseRunbook } from './blockscoutDuplicateReleaseRunbook';
 import { EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID, dispatchEvidenceStorageMigrationRunbook } from './evidenceStorageMigrationRunbook';
 import {
   dispatchWildcardTlsRefreshRunbook,
@@ -479,9 +478,6 @@ const GLOBALPIPELINES_ROLLOUT_RUNBOOK_ID = 'RB-GLOBALPIPELINES-ROLLOUT-001';
 const TIER_ONE_TRADING_IMAGE_BUILD_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-IMAGE-BUILD-001';
 const TIER_ONE_TRADING_ROLLOUT_RUNBOOK_ID = 'RB-TIER-ONE-TRADING-ROLLOUT-001';
 const KOREPULSE_IMAGE_BUILD_RUNBOOK_ID = 'RB-KOREPULSE-IMAGE-BUILD-001';
-const BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID = 'RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001';
-const ESCROW_IMAGE_BUILD_RUNBOOK_ID = 'RB-ESCROW-IMAGE-BUILD-001';
-const FX_IMAGE_BUILD_RUNBOOK_ID = 'RB-FX-IMAGE-BUILD-001';
 const KOREPULSE_RBAC_APPLY_RUNBOOK_ID = 'RB-KOREPULSE-RBAC-APPLY-001';
 const API_REDIS_READ_RBAC_RUNBOOK_ID = 'RB-API-REDIS-READ-RBAC-APPLY-001';
 const FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID = 'RB-FNB-R1-BINDING-RBAC-APPLY-001';
@@ -503,6 +499,7 @@ const CRM_BENJII_SEARCH_ROLLOUT_RUNBOOK_ID =
 const HEALTH_RESTART_RUNBOOK_ID = 'RB-HEALTH-RESTART-001';
 const SVC_ROLLOUT_RESTART_RUNBOOK_ID = 'RB-SVC-ROLLOUT-RESTART-001';
 const TEAMS_ESTATE_CONVERGE_RUNBOOK_ID = 'RB-TEAMS-ESTATE-CONVERGE-001';
+const WATCHDOG_ROUTE_REPAIR_RUNBOOK_ID = 'RB-WATCHDOG-ROUTE-REPAIR-001';
 const KORETRADEX_INGRESS_RECONCILE_RUNBOOK_ID = 'RB-KORETRADEX-INGRESS-RECONCILE-001';
 const FLEET_IMAGE_CONVERGENCE_777_RUNBOOK_ID = 'RB-FLEET-IMAGE-CONVERGENCE-777-001';
 const KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID = 'RB-KORETRADEX-GITOPS-PREPARE-001';
@@ -6079,6 +6076,26 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-SBZAZAJJ nostro pairing and BEN-FNB-63193784006 onboarding. Source is Standard Bank nostro 421058796 (STANDBANK_ZAR_CORRIDOR) per 2026-10-07 owner directive (switched from the Investec nostro; beneficiary formalised on FNB-issued account confirmation letter, e-stamp VODS2ZBR731Q). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. No bank transmission — an authorised operator places the SAMOS instruction at Standard Bank; credit is recognised only on pacs.002 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
   },
   {
+    runbookId: 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001',
+    title: 'Omega777 Investec Nostro 50023258486 to FNB Kore Chain Pty Ltd ZAR 5,000.00 via SAMOS T+0',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_INVESTEC_FNB_KORE_CHAIN_ZAR5000', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script-sealed-register-disbursement',
+    requiredParams: ['sourceVaultId', 'sourceNostroAccount', 'amount', 'currency', 'beneficiaryAccount', 'beneficiaryBic', 'rail'],
+    optionalParams: [],
+    movesMoney: true,
+    setsCustomerVisible: false,
+    directExecutionSupported: true,
+    risk: 'CRITICAL',
+    specPath: 'config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Records the authorised SAMOS disbursement instruction in railsync.canonical_payment (finality_state=INSTRUCTION_RECORDED, bankInstructionSent=false, ackStage=PRE_ACK, DUAL_APPROVAL_REQUIRED risk flag) after verifying the PAIR-OMG777-INVNOSTRO-58486 nostro pairing and BEN-FNB-63193784006 onboarding. Owner instruction 2026-10-25: ZAR 5,000.00 to Kore Chain (Pty) Ltd FNB 63193784006 (FIRNZAJJ), value T+0, reference EMERGENCY ACCOMMODATION — "use the nostro key via korenet api with omega777": source is the Omega777 Investec nostro vault OMEGA777-NOSTRO-IVESZAJJ-ZAR and dispatch is delegated to the KoreNet API nostro-transfer surface (LICK-HMAC-SHA256, Key Vault key). Settlement stack: ledger sync -> USETTLE -> RTN (bank-fnb-southafricanorth, KoreMesh relay) -> QGM anchor. Credit is recognised only on beneficiary-bank pacs.002/MT910 evidence. Idempotent on the envelope correlation UETR; parameter binding is enforced byte-exact by the handler.',
+  },
+  {
     runbookId: 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001',
     title: 'FNB ZAR Nostro to Same Nostro FFC Landhouse Agricultural Pty Ltd ZAR 50,000.00 (internal book transfer)',
     registered: true,
@@ -6754,26 +6771,6 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
     note: 'Dry-run by default. Only akskoreneet/korenet/cardportal HPA, only if Argo marks it requiresPruning and its Deployment target is absent. Persists original HPA before UID/resource-version guarded deletion; no workload changes or broad pruning. Shared signed approval, PNR and audit boundary applies.',
-  },
-  {
-    runbookId: BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID,
-    title: 'Duplicate Blockscout Helm Release Retirement',
-    registered: true,
-    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_BLOCKSCOUT_DUPLICATE_RELEASE', false),
-    eligibleOnlyAfterArming: true,
-    executionIntentRequired: true,
-    executable: true,
-    executionPath: 'in-process-exact-target-cleanup',
-    requiredParams: ['executionIntentObject'],
-    optionalParams: ['execute'],
-    movesMoney: false,
-    setsCustomerVisible: false,
-    directExecutionSupported: true,
-    risk: 'HIGH',
-    specPath: 'config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml',
-    registrationStatus: 'ACTIVE',
-    implementationStatus: 'READY',
-    note: 'Dry-run by default. Deletes only the named objects of non-Argo Helm release korenet/korenet-akskoreneet-korechain-blockscout-backend (2 Deployments, 2 Services, SecretProviderClass, 3 Helm release records) after confirming each is owned by that release and not Argo, the live Argo explorer is available, the shared ServiceAccount korechain-blockscout exists, and nothing routes to the duplicate. UID/resource-version guarded; snapshot persisted first; release-record data never persisted. Databases untouched.',
   },
   {
     runbookId: EVIDENCE_STORAGE_MIGRATION_RUNBOOK_ID,
@@ -7885,7 +7882,28 @@ const EMERGENCY_PAYROLL_RUNBOOKS: RunbookRegistration[] = [
     specPath: 'config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml',
     registrationStatus: 'ACTIVE',
     implementationStatus: 'READY',
-    note: 'Disabled by default pending owner go-ahead. Staged convergence: 1-preflight (read-only Bot Framework route + readyReplicas verification), 2-remove-dormant-ingress, 3-repoint-canonical-host; each mutating stage requires approvedExecution and a passed preflight in the same invocation, captures rollback manifests before any change. Stage 4 (helm adoption) refuses with REQUIRES_HUMAN.',
+    note: 'Enabled 2026-10-24 per owner instruction. Staged convergence: 1-preflight (read-only Bot Framework route + readyReplicas verification), 2-remove-dormant-ingress, 3-repoint-canonical-host; each mutating stage requires approvedExecution and a passed preflight in the same invocation, captures rollback manifests before any change. Stage 4 (helm adoption) refuses with REQUIRES_HUMAN.',
+  },
+  {
+    runbookId: WATCHDOG_ROUTE_REPAIR_RUNBOOK_ID,
+    title: 'Watchdog Route Repair - koreid + fabric-data health endpoints',
+    registered: true,
+    disabledForExecution: parseBooleanEnv('RUNBOOK_DISABLE_WATCHDOG_ROUTE_REPAIR', false),
+    eligibleOnlyAfterArming: true,
+    executionIntentRequired: true,
+    executable: true,
+    executionPath: 'python-script',
+    scriptPath: 'Scripts/rb_watchdog_route_repair_001.py',
+    requiredParams: ['action', 'reason'],
+    optionalParams: ['approvedExecution', 'dryRun'],
+    movesMoney: false,
+    setsCustomerVisible: true,
+    directExecutionSupported: false,
+    risk: 'HIGH',
+    specPath: 'config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml',
+    registrationStatus: 'ACTIVE',
+    implementationStatus: 'READY',
+    note: 'Restores watchdog health probes. fabric-data: drops the drifted app= key from the korenet/fabric-data svc selector (zero endpoints -> 503) and adds an HTTP /health ingress (the sole existing ingress is gRPC-only). koreid: relocates the /health route from the dead korenet/koreid-genesis-health backend to a new default/koreid-genesis-health -> koreid:80 (live KoreID pod). Captures rollback manifests; verifies endpoints + in-cluster probe before completing. The / paths and zero-trust claimant are untouched.',
   },
   {
     runbookId: KORETRADEX_GITOPS_PREPARE_RUNBOOK_ID,
@@ -11025,60 +11043,6 @@ function createMcpServer(): McpServer {
               executionPath: 'python-script',
               scriptPath: 'Scripts/rb_korepulse_image_build_001.py',
               confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-KOREPULSE-IMAGE-BUILD-001',
-              requiredParams: ['sourceSha', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              deploymentPerformed: false,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
-            },
-            {
-              runbookId: BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID,
-              title: 'BlockchainMonitor Immutable Image Build Only',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_blockchainmonitor_image_build_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-BLOCKCHAINMONITOR-IMAGE-BUILD-001',
-              requiredParams: ['sourceSha', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              deploymentPerformed: false,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
-            },
-            {
-              runbookId: ESCROW_IMAGE_BUILD_RUNBOOK_ID,
-              title: 'Escrow Immutable Image Build Only',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_escrow_image_build_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-ESCROW-IMAGE-BUILD-001',
-              requiredParams: ['sourceSha', 'executionIntentObject'],
-              optionalParams: ['execute', 'timeoutSeconds'],
-              movesMoney: false,
-              setsCustomerVisible: false,
-              idempotent: true,
-              pnrPreflightRequired: true,
-              approvalEnvelopeRequired: true,
-              deploymentPerformed: false,
-              risk: 'HIGH',
-              note: 'DRY-RUN by default. Exact-current-main OIDC build with locked .NET dependencies, vulnerability gating, and a correlation-bound immutable digest receipt. No deployment API is available.',
-            },
-            {
-              runbookId: FX_IMAGE_BUILD_RUNBOOK_ID,
-              title: 'FX Immutable Image Build Only',
-              executable: true,
-              executionPath: 'python-script',
-              scriptPath: 'Scripts/rb_fx_image_build_001.py',
-              confirmationPhrase: 'CONFIRM RUNBOOK EXECUTION: RB-FX-IMAGE-BUILD-001',
               requiredParams: ['sourceSha', 'executionIntentObject'],
               optionalParams: ['execute', 'timeoutSeconds'],
               movesMoney: false,
@@ -14254,6 +14218,7 @@ function createMcpServer(): McpServer {
       || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
       || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
+      || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
       || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
       || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001'
       || runbookId === 'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001'
@@ -14281,6 +14246,7 @@ function createMcpServer(): McpServer {
         'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001': 'Scripts/rb_investec_capitec_kore_collective_samos_001.py',
         'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001': 'Scripts/rb_investec_fnb_bw_maiden_samos_001.py',
         'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001': 'Scripts/rb_investec_fnb_kore_chain_samos_001.py',
+        'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001': 'Scripts/rb_investec_fnb_kore_chain_zar5000_001.py',
         'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001': 'Scripts/rb_fnb_nostro_landhouse_agric_zar50000_001.py',
         'RB-ZAR-BATCH-RAIL-DISPATCH-001': 'Scripts/rb_zar_batch_rail_dispatch_001.py',
         'RB-CITI-BOFA-MLG-IOLTA-FEDWIRE-USD7777777-001': 'Scripts/rb_citi_bofa_mlg_iolta_001.py',
@@ -14307,6 +14273,7 @@ function createMcpServer(): McpServer {
           || runbookId === 'RB-INVESTEC-CAPITEC-KORE-COLLECTIVE-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-BW-MAIDEN-ZAR7777777-001'
           || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR7777777-001'
+          || runbookId === 'RB-INVESTEC-FNB-KORE-CHAIN-ZAR5000-001'
           || runbookId === 'RB-FNB-NOSTRO-LANDHOUSE-AGRIC-ZAR50000-001'
           || runbookId === 'RB-ZAR-BATCH-RAIL-DISPATCH-001';
         await publishAuditEvent(corrId, moving ? 'CRITICAL' : 'HIGH', moving ? 'korenet-settlement-errors' : 'korenet-infrastructure-errors', {
@@ -14624,22 +14591,6 @@ function createMcpServer(): McpServer {
       }
     } else if (runbookId === CARDPORTAL_ORPHAN_HPA_RUNBOOK_ID) {
       const dispatched = dispatchCardportalOrphanHpaRunbook(corrId, confirmationPhrase, runbookId, parameters);
-      result = {
-        status: dispatched.status,
-        message: buildRunbookExecutionMessage(runbookId, dispatched),
-        runbookId,
-        correlationId: corrId,
-        executedAt: new Date().toISOString(),
-        script: dispatched,
-      };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', {
-          event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, script: dispatched,
-        });
-        throw new Error(`[RUNBOOK] ${runbookId} failed: ${dispatched.stderrTail}`);
-      }
-    } else if (runbookId === BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID) {
-      const dispatched = dispatchBlockscoutDuplicateReleaseRunbook(corrId, confirmationPhrase, runbookId, parameters);
       result = {
         status: dispatched.status,
         message: buildRunbookExecutionMessage(runbookId, dispatched),
@@ -15281,36 +15232,6 @@ function createMcpServer(): McpServer {
       if (dispatched.status !== 'COMPLETED') {
         await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
         throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review KorePulse image-build workflow and receipt diagnostics.`);
-      }
-    } else if (runbookId === BLOCKCHAINMONITOR_IMAGE_BUILD_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_blockchainmonitor_image_build_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review BlockchainMonitor image-build workflow and receipt diagnostics.`);
-      }
-    } else if (runbookId === ESCROW_IMAGE_BUILD_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_escrow_image_build_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review Escrow image-build workflow and receipt diagnostics.`);
-      }
-    } else if (runbookId === FX_IMAGE_BUILD_RUNBOOK_ID) {
-      const dispatched = dispatchSimplePythonRunbook(
-        path.join('Scripts', 'rb_fx_image_build_001.py'), corrId,
-        confirmationPhrase, runbookId, parameters
-      );
-      result = { status: dispatched.status, message: buildRunbookExecutionMessage(runbookId, dispatched), runbookId, correlationId: corrId, executedAt: new Date().toISOString(), script: dispatched };
-      if (dispatched.status !== 'COMPLETED') {
-        await publishAuditEvent(corrId, severity, 'korenet-infrastructure-errors', { event: 'RUNBOOK_EXECUTION_FAILED', runbookId, severity, status: dispatched.status, script: dispatched });
-        throw new Error(`[RUNBOOK] ${runbookId} failed (exit ${dispatched.exitCode}). Review FX image-build workflow and receipt diagnostics.`);
       }
     } else if (runbookId === FNB_R1_BINDING_RBAC_APPLY_RUNBOOK_ID) {
       const dispatched = await dispatchSimplePythonRunbookAsync(

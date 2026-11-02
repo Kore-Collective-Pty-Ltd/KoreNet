@@ -116,26 +116,18 @@ async function main() {
     console.log(`  VaultReserveOracle @ ${oracleAddress} tx=${deployTxHash} gasUsed=${receipt.gasUsed}`);
   }
 
-  // Grant ORACLE_REPORTER_ROLE to the off-chain pipeline account. grantReporter
-  // is DEFAULT_ADMIN_ROLE-only, and the constructor gives that role to ADMIN, not
-  // the deployer; attempting it from a non-admin signer would revert after the
-  // deploy and lose the evidence, so record it as pending for the admin instead.
+  // Grant ORACLE_REPORTER_ROLE to the off-chain pipeline account.
   const grants = [];
   if (!DRY_RUN && REPORTER && ethers.isAddress(REPORTER)) {
     const oracle = new ethers.Contract(oracleAddress, [
       "function hasRole(bytes32,address) view returns (bool)",
       "function grantReporter(address)",
     ], signer);
-    if (await oracle.hasRole(ORACLE_REPORTER_ROLE, REPORTER)) {
-      grants.push({ action: "grantReporter", to: REPORTER, status: "already-granted" });
-    } else if (await oracle.hasRole(ethers.ZeroHash, signer.address)) {
+    if (!(await oracle.hasRole(ORACLE_REPORTER_ROLE, REPORTER))) {
       const tx = await oracle.grantReporter(REPORTER, { maxFeePerGas: maxFee, maxPriorityFeePerGas: tip < maxFee ? tip : maxFee / 10n });
       const r = await tx.wait(2);
-      grants.push({ action: "grantReporter", to: REPORTER, status: "granted", txHash: r.hash });
+      grants.push({ action: "grantReporter", to: REPORTER, txHash: r.hash });
       console.log(`  granted ORACLE_REPORTER_ROLE -> ${REPORTER} tx=${r.hash}`);
-    } else {
-      grants.push({ action: "grantReporter", to: REPORTER, status: "pending", requiredSigner: ADMIN });
-      console.log(JSON.stringify({ event: "vault_oracle_reporter_grant_pending", reporter: REPORTER, requiredSigner: ADMIN }));
     }
   }
 
@@ -163,7 +155,7 @@ async function main() {
   const evidenceFile = process.env.EVIDENCE_FILE
     || path.join(__dirname, "..", "deployments", `vault-oracle-${net.chainId}-${Date.now()}.json`);
   fs.mkdirSync(path.dirname(evidenceFile), { recursive: true });
-  fs.writeFileSync(evidenceFile, `${JSON.stringify(evidence, null, 2)}\n`);
+  fs.writeFileSync(evidenceFile, JSON.stringify(evidence, null, 2));
   console.log(JSON.stringify({ event: "vault_oracle_deploy_complete", oracle: oracleAddress, evidenceFile, explorerUrl: evidence.explorerUrl }));
 }
 

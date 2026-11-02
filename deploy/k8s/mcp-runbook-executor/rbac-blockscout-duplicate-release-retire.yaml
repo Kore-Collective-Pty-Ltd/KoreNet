@@ -1,6 +1,7 @@
 # Least-privilege permissions for RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.
-# Delete is limited to the exact objects of the non-Argo Helm release
-# korenet/korenet-akskoreneet-korechain-blockscout-backend. The live Argo explorer
+# Delete is limited to the exact objects of the non-Argo Helm releases
+# korenet/korenet-akskoreneet-korechain-blockscout-backend and
+# korenet/korenet-akskoreneet-explorer. The live Argo explorer
 # Deployments and the shared ServiceAccount korechain-blockscout are read-only here.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
@@ -13,6 +14,8 @@ rules:
     resourceNames:
       - korenet-akskoreneet-korechain-blockscout-backend-frontend
       - korenet-akskoreneet-korechain-blockscout-backend-backend
+      - korenet-akskoreneet-explorer-frontend
+      - korenet-akskoreneet-explorer-backend
     verbs: ["get", "delete"]
   - apiGroups: ["apps"]
     resources: ["deployments"]
@@ -25,10 +28,14 @@ rules:
     resourceNames:
       - korenet-akskoreneet-korechain-blockscout-backend-frontend
       - korenet-akskoreneet-korechain-blockscout-backend-backend
+      - korenet-akskoreneet-explorer-frontend
+      - korenet-akskoreneet-explorer-backend
     verbs: ["get", "delete"]
   - apiGroups: ["secrets-store.csi.x-k8s.io"]
     resources: ["secretproviderclasses"]
-    resourceNames: ["korenet-akskoreneet-korechain-blockscout-backend-kv"]
+    resourceNames:
+      - korenet-akskoreneet-korechain-blockscout-backend-kv
+      - korenet-akskoreneet-explorer-kv
     verbs: ["get", "delete"]
   - apiGroups: [""]
     resources: ["secrets"]
@@ -36,6 +43,9 @@ rules:
       - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v1
       - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v2
       - sh.helm.release.v1.korenet-akskoreneet-korechain-blockscout-backend.v3
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v1
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v2
+      - sh.helm.release.v1.korenet-akskoreneet-explorer.v3
     verbs: ["get", "delete"]
   - apiGroups: [""]
     resources: ["serviceaccounts"]

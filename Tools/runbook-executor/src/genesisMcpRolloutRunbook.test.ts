@@ -492,6 +492,151 @@ describe('Genesis daemonless build verification', () => {
     expect(state.ports.blob).not.toHaveBeenCalled();
   });
 
+  type PlatformDescriptor = {
+    digest: string; size: number; mediaType: string;
+    platform: { os: string; architecture: string; variant?: string };
+  };
+  async function indexedHarness(
+    modify: (entries: PlatformDescriptor[]) => PlatformDescriptor[] = entries => entries,
+    indexType = 'application/vnd.oci.image.index.v1+json',
+    childOverride?: Buffer,
+  ) {
+    const state = await buildHarness('genesis');
+    const child = childOverride ?? state.manifest;
+    const childDigest = `sha256:${digest(child)}`;
+    const index = Buffer.from(JSON.stringify({
+      schemaVersion: 2, mediaType: indexType,
+      manifests: modify([{
+        digest: childDigest, size: child.length,
+        mediaType: 'application/vnd.oci.image.manifest.v1+json',
+        platform: { os: 'linux', architecture: 'amd64' },
+      }]),
+    }));
+    const indexDigest = `sha256:${digest(index)}`;
+    const ports: GenesisBuildReader = {
+      ...state.ports,
+      manifest: jest.fn(async requested => {
+        if (requested === indexDigest) return index;
+        if (requested === childDigest) return child;
+        throw new Error('Unexpected platform manifest request');
+      }),
+    };
+    return { ...state, child, index, indexDigest, childDigest, ports,
+      build: { ...state.build, image: `korenetsacr.azurecr.io/genesis@${indexDigest}` } };
+  }
+
+  test.each(['application/vnd.oci.image.index.v1+json',
+    'application/vnd.docker.distribution.manifest.list.v2+json'])(
+    'verifies the uniquely selected linux/amd64 runtime through %s', async indexType => {
+      const state = await indexedHarness(entries => [
+        { ...entries[0], platform: { os: 'linux', architecture: 'arm64' } }, ...entries,
+      ], indexType);
+      await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
+      expect(state.ports.manifest).toHaveBeenNthCalledWith(1, state.indexDigest);
+      expect(state.ports.manifest).toHaveBeenNthCalledWith(2, state.childDigest);
+      expect(state.ports.blob).toHaveBeenCalledTimes(1);
+    });
+
+  test.each([
+    { name: 'no platform', modify: () => [] },
+    { name: 'wrong operating system', modify: (entries: PlatformDescriptor[]) =>
+      entries.map(entry => ({ ...entry, platform: { os: 'windows', architecture: 'amd64' } })) },
+    { name: 'ambiguous platform', modify: (entries: PlatformDescriptor[]) => [...entries, ...entries] },
+    { name: 'excessive index', modify: (entries: PlatformDescriptor[]) => Array.from({ length: 17 }, () => entries[0]) },
+  ])('rejects $name indexes before inspecting runtime layers', async ({ modify }) => {
+    const state = await indexedHarness(modify);
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects a tampered platform manifest even when the index digest is valid', async () => {
+    const state = await indexedHarness();
+    state.ports.manifest = jest.fn(async requested =>
+      requested === state.indexDigest ? state.index : Buffer.from('tampered'));
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects a wrong platform descriptor size even when its digest is valid', async () => {
+    const state = await indexedHarness(entries => entries.map(entry => ({ ...entry, size: entry.size + 1 })));
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('digest or size mismatch');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test('rejects nested indexes instead of following an unbounded manifest chain', async () => {
+    const nested = Buffer.from(JSON.stringify({
+      schemaVersion: 2, mediaType: 'application/vnd.oci.image.index.v1+json', manifests: [],
+    }));
+    const state = await indexedHarness(entries => entries, undefined, nested);
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow('Nested Genesis');
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
+  test.each(['genesis', 'mcp/genesis'] as const)('verifies immutable build evidence for the approved %s repository', async repository => {
+    const state = await buildHarness(repository);
+    expect(parseGenesisImageReference(state.build.image)).toEqual({
+      repository, digest: `sha256:${digest(state.manifest)}`,
+    });
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).resolves.toBeUndefined();
+    expect(state.ports.manifest).toHaveBeenCalledWith(`sha256:${digest(state.manifest)}`);
+    expect(state.github).toHaveBeenCalledTimes(4);
+  });
+
+  test.each(['genesis', 'mcp/genesis'] as const)('routes real ACR client reads only to the declared %s repository', async repository => {
+    const state = await buildHarness(repository);
+    const directory = mkdtempSync(join(tmpdir(), 'genesis-repository-test-'));
+    const tokenPath = join(directory, 'offline-token');
+    const previous = process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
+    const repositoriesRead: string[] = [];
+    try {
+      writeFileSync(tokenPath, 'offline-test-token-not-a-real-credential', { mode: 0o600 });
+      process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = tokenPath;
+      jest.spyOn(globalThis, 'fetch').mockImplementation(async input => {
+        const prefix = 'https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/';
+        const url = String(input);
+        if (!url.startsWith(prefix)) throw new Error('Unexpected network request in offline repository test');
+        return new Response(JSON.stringify(await state.github(url.slice(prefix.length))), { status: 200 });
+      });
+      jest.spyOn(ContainerRegistryContentClient.prototype, 'getManifest')
+        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
+          repositoriesRead.push(this.repositoryName);
+          expect(this.endpoint).toBe('https://korenetsacr.azurecr.io');
+          expect(requestedDigest).toBe(`sha256:${digest(state.manifest)}`);
+          return {
+            digest: requestedDigest, mediaType: 'application/vnd.oci.image.manifest.v1+json',
+            content: state.manifest, manifest: JSON.parse(state.manifest.toString('utf8')),
+          };
+        });
+      jest.spyOn(ContainerRegistryContentClient.prototype, 'downloadBlob')
+        .mockImplementation(async function (this: ContainerRegistryContentClient, requestedDigest) {
+          repositoriesRead.push(this.repositoryName);
+          expect(requestedDigest).toBe(`sha256:${digest(state.blob)}`);
+          return { digest: requestedDigest, content: Readable.from(state.blob) };
+        });
+      await expect(verifyGenesisBuildEvidence(state.build)).resolves.toBeUndefined();
+      expect(repositoriesRead).toEqual([repository, repository]);
+    } finally {
+      jest.restoreAllMocks();
+      if (previous === undefined) delete process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
+      else process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'] = previous;
+      unlinkSync(tokenPath);
+      rmdirSync(directory);
+    }
+  });
+
+  test.each([
+    `korenetsacr.azurecr.io/other@sha256:${'a'.repeat(64)}`,
+    `other.azurecr.io/genesis@sha256:${'a'.repeat(64)}`,
+    'korenetsacr.azurecr.io/genesis:latest',
+  ])('rejects an unapproved build image before any source or registry read: %s', async image => {
+    const state = await buildHarness();
+    state.build.image = image;
+    await expect(verifyGenesisBuildEvidence(state.build, state.ports)).rejects.toThrow();
+    expect(state.github).not.toHaveBeenCalled();
+    expect(state.ports.manifest).not.toHaveBeenCalled();
+    expect(state.ports.blob).not.toHaveBeenCalled();
+  });
+
   test.each(['manifest', 'blob'] as const)('rejects tampered %s bytes', async kind => {
     const state = await buildHarness();
     state.ports[kind] = async () => Buffer.from('tampered');
@@ -590,7 +735,8 @@ describe('Genesis executor registration', () => {
   const spec = parseYaml(readFileSync(resolve(__dirname, '../../../config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml'), 'utf8'));
   test('ships the registered specification with the executor runtime', () => {
     const dockerfile = readFileSync(resolve(__dirname, '../Dockerfile'), 'utf8');
-    expect(dockerfile).toContain('COPY config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-GENESIS-ROLLOUT-001.yaml');
+    expect(dockerfile).toContain('COPY config/ ./config/');
+    expect(spec.runbookId).toBe(MCP_GENESIS_ROLLOUT_RUNBOOK_ID);
     expect(dockerfile).toContain('COPY --from=runtime-payload');
   });
   test('registers only the fixed Genesis image rollout behind the shared gate', () => {
