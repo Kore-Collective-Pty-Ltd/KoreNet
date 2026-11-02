@@ -318,7 +318,7 @@ public sealed class FinalityAnchorResyncWorker : BackgroundService
 
     /// <summary>Same derivation the rail provider uses to key the finality row.</summary>
     private static string TransferKoreId(TransferRow t) =>
-        ReadJson(t.Metadata, "koreId") ?? $"KORE-US-{t.TransferId}";
+        ReadJson(t.Metadata, "koreId") ?? RtnFinalityProjectionService.ReferenceKoreId(t.TransferId);
 
     private static RtnFinalityProjectionInput BuildTransferInput(TransferRow t, string koreId)
     {
