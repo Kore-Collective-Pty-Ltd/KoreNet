@@ -33,6 +33,9 @@ BINDING = re.compile(r"-\s*name:\s*AZURE_CLIENT_SECRET\b")
 GUARD_OPEN = re.compile(r"\{\{-?\s*if\s+\.Values\.workloadIdentity\.enabled\s*-?\}\}")
 GUARD_ELSE = re.compile(r"\{\{-?\s*else\s*-?\}\}")
 GUARD_END = re.compile(r"\{\{-?\s*end\s*-?\}\}")
+# An entry with no value (or value: "") clears an envFrom-supplied secret, which
+# keeps the pod on workload identity rather than taking it off.
+SETS_VALUE = re.compile(r"[ \t]*\n[ \t]+(?:valueFrom:|value:[ \t]*(?!\"\"|''|$)\S)")
 
 
 def _tracked_chart_files() -> list[str]:
@@ -70,6 +73,8 @@ def unguarded_subcharts() -> dict[str, int]:
     for path in _tracked_chart_files():
         blob = _blob(path)
         for match in BINDING.finditer(blob):
+            if not SETS_VALUE.match(blob, match.end()):
+                continue
             if not _is_guarded(blob, match.start()):
                 found[_subchart(path)] = found.get(_subchart(path), 0) + 1
     return found
@@ -101,6 +106,17 @@ def test_korenet_api_models_the_guarded_pattern():
     assert "korenet-api" not in unguarded_subcharts(), (
         "korenet-api must stay the worked example of the guarded pattern"
     )
+
+
+def test_clearing_entry_is_not_a_binding():
+    blob = (
+        "env:\n  - name: AZURE_CLIENT_SECRET\n  - name: AZURE_CLIENT_ID\n"
+        "  - name: AZURE_CLIENT_SECRET\n    value: \"\"\n"
+        "  - name: AZURE_CLIENT_SECRET\n    valueFrom:\n      secretKeyRef: {}\n"
+        "  - name: AZURE_CLIENT_SECRET\n    value: s3cr3t\n"
+    )
+    setting = [m for m in BINDING.finditer(blob) if SETS_VALUE.match(blob, m.end())]
+    assert len(setting) == 2
 
 
 def test_no_new_unguarded_azure_client_secret():

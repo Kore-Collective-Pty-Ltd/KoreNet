@@ -19,7 +19,6 @@
 # aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
 # caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
 tests/runbooks/test_genesis_preparation_contracts.py::test_rollout_has_exact_target_and_existing_proposed_adapter
-tests/runbooks/test_korebank_payroll_images_build_workflow.py::test_executor_packages_script_within_runtime_layer_budget
 tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_package_exposes_all_governed_operations_to_m365
 tests/scripts/test_rb_bob_m365_hub_plugin_publish_001.py::test_registered_parameters_and_package_pass
 tests/scripts/test_rb_bob_mcp_agent_catalog_deploy_001.py::test_package_set_is_exact_and_digest_locked
