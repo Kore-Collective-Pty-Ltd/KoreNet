@@ -824,7 +824,7 @@ tests/deployment/test_globalpipelines_docker_context.py:51: [asyncpg Python driv
 tests/deployment/test_globalpipelines_docker_context.py:51: [psycopg Python driver]
 tests/scripts/test_koreid_foundation_runtime.py:70: [PG_* env var]
 tests/scripts/test_rb_sa_bank_edge_mssql_bootstrap_001.py:75: [psycopg Python driver]
-tests/scripts/test_rb_sa_bank_edge_mssql_bootstrap_001.py:89: [Azure PG hostname]
+tests/scripts/test_rb_sa_bank_edge_mssql_bootstrap_001.py:90: [Azure PG hostname]
 tests/scripts/test_validate_fabric_pipelines.py:297: [port 5432]
 tests/test_backfill_vectormesh_embeddings.py:47: [port 5432]
 tests/test_crm_sql_cutover_resync_runbook.py:411: [psycopg Python driver]
