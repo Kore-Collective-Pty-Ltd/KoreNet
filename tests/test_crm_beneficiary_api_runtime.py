@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import json
 import sys
 import types
 import uuid
@@ -12,6 +13,10 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 CRM_APP_PATH = REPO_ROOT / "services" / "crm-portal" / "app.py"
 CRM_APP_DIR = CRM_APP_PATH.parent
 SERVICE_KEY = "test-service-key"
+FIXTURE_CRM_DSN = (
+    "Server=tcp:fixture.database.windows.net,1433;Database=Fixture;Encrypt=yes;"
+)
+FIXTURE_CRM_TENANT_ID = "11111111-1111-4111-8111-111111111111"
 
 
 def _install_optional_stubs(monkeypatch) -> None:
@@ -66,29 +71,6 @@ def _install_optional_stubs(monkeypatch) -> None:
                 return {"access_token": "fake-token", "expires_in": 3600}
 
         msal.ConfidentialClientApplication = _FakeConfidentialClientApplication
-
-    if "asyncpg" not in sys.modules:
-        asyncpg = _ensure_module("asyncpg")
-
-        class DuplicateTableError(Exception):
-            pass
-
-        class DuplicateColumnError(Exception):
-            pass
-
-        class UniqueViolationError(Exception):
-            pass
-
-        async def create_pool(*args, **kwargs):
-            raise RuntimeError("create_pool should not be called in runtime API tests")
-
-        asyncpg.create_pool = create_pool
-        asyncpg.Pool = object
-        asyncpg.exceptions = types.SimpleNamespace(
-            DuplicateTableError=DuplicateTableError,
-            DuplicateColumnError=DuplicateColumnError,
-            UniqueViolationError=UniqueViolationError,
-        )
 
     if "reportlab" not in sys.modules:
         _ensure_module("reportlab")
@@ -205,8 +187,12 @@ def _load_crm_module(monkeypatch):
     _install_optional_stubs(monkeypatch)
     monkeypatch.setenv("AUTH_SESSION_SECRET", "test-session-secret")
     monkeypatch.setenv("KORENET_SERVICE_SECRET", SERVICE_KEY)
+    monkeypatch.setenv("KORENET_CRM_SQL_CONNECTION_STRING", FIXTURE_CRM_DSN)
+    monkeypatch.setenv("KORENET_CRM_TENANT_ID", FIXTURE_CRM_TENANT_ID)
     monkeypatch.syspath_prepend(str(CRM_APP_DIR))
-    auth_spec = importlib.util.spec_from_file_location("korenet_auth", CRM_APP_DIR / "korenet_auth.py")
+    auth_spec = importlib.util.spec_from_file_location(
+        "korenet_auth", CRM_APP_DIR / "korenet_auth.py"
+    )
     assert auth_spec is not None and auth_spec.loader is not None
     auth = importlib.util.module_from_spec(auth_spec)
     auth_spec.loader.exec_module(auth)
@@ -232,10 +218,17 @@ def test_runtime_loader_ignores_other_portal_auth_module(monkeypatch):
     def incompatible_register(app, service_name):
         raise AssertionError("Wrong portal authentication module was used")
 
-    monkeypatch.setitem(sys.modules, "korenet_auth", types.SimpleNamespace(register_auth=incompatible_register))
+    monkeypatch.setitem(
+        sys.modules,
+        "korenet_auth",
+        types.SimpleNamespace(register_auth=incompatible_register),
+    )
     module = _load_crm_module(monkeypatch)
     assert module.app is not None
-    assert Path(sys.modules["korenet_auth"].__file__).resolve() == CRM_APP_DIR / "korenet_auth.py"
+    assert (
+        Path(sys.modules["korenet_auth"].__file__).resolve()
+        == CRM_APP_DIR / "korenet_auth.py"
+    )
 
 
 def test_payroll_koreid_normalizer_is_bound_at_module_scope(monkeypatch):
@@ -246,8 +239,13 @@ def test_payroll_koreid_normalizer_is_bound_at_module_scope(monkeypatch):
     assert module.normalize_employee_kore_id is normalize_employee_kore_id
 
 
-def test_framework_http_errors_keep_status_and_headers_instead_of_becoming_500(monkeypatch):
-    monkeypatch.setenv("KORENET_CRM_SQL_CONNECTION_STRING", "Server=tcp:fixture.database.windows.net,1433;Database=Fixture;Encrypt=yes;")
+def test_framework_http_errors_keep_status_and_headers_instead_of_becoming_500(
+    monkeypatch,
+):
+    monkeypatch.setenv(
+        "KORENET_CRM_SQL_CONNECTION_STRING",
+        "Server=tcp:fixture.database.windows.net,1433;Database=Fixture;Encrypt=yes;",
+    )
     monkeypatch.setenv("KORENET_CRM_TENANT_ID", "11111111-1111-4111-8111-111111111111")
     module = _load_crm_module(monkeypatch)
     client, headers = _build_client(module, FakeConn())
@@ -303,44 +301,6 @@ def test_payroll_dry_run_processes_canonical_koreid_without_writes(monkeypatch):
     assert conn.execute_calls == []
 
 
-def test_sql_splitter_ignores_semicolons_in_comments_and_quotes(monkeypatch):
-    module = _load_crm_module(monkeypatch)
-    script = """
--- Demote UGX linked accounts; USD 9030028229428 is sole primary account
-UPDATE crm_accounts SET is_primary = FALSE;
-INSERT INTO audit_log(message, "odd;identifier") VALUES ('salary; approved', 1);
-/* outer; comment /* nested; comment */ still; comment */
-DO $BODY$ BEGIN PERFORM 'inside; block'; END; $BODY$;
-SELECT 1;
-"""
-
-    statements = module._split_sql_statements(script)
-
-    assert len(statements) == 4
-    assert statements[0].startswith("-- Demote UGX linked accounts;")
-    assert "UPDATE crm_accounts" in statements[0]
-    assert "salary; approved" in statements[1]
-    assert "inside; block" in statements[2]
-    assert statements[3] == "SELECT 1;"
-    assert all(
-        not statement.lstrip().startswith("USD 9030028229428")
-        for statement in statements
-    )
-
-    payroll_statements = module._split_sql_statements(
-        module.PATCH_PAYROLL_EMPLOYEE_OVERRIDES_SQL
-    )
-    assert all(
-        not statement.lstrip().startswith("USD 9030028229428")
-        for statement in payroll_statements
-    )
-    assert any(
-        "-- Demote UGX linked accounts;" in statement
-        and "UPDATE crm_accounts" in statement
-        for statement in payroll_statements
-    )
-
-
 def test_create_beneficiary_runtime_persists_swift_and_routing(monkeypatch):
     module = _load_crm_module(monkeypatch)
 
@@ -381,7 +341,8 @@ def test_create_beneficiary_runtime_persists_swift_and_routing(monkeypatch):
     assert payload["branch_code"] == "KLA-001"
 
     insert_sql, insert_args = conn.fetchrow_calls[0]
-    assert "INSERT INTO crm_beneficiaries" in insert_sql
+    assert "INSERT INTO crm.crm_beneficiaries" in insert_sql
+    assert "OUTPUT inserted.*" in insert_sql
     assert insert_args[4] == "SBICUGKX"
     assert insert_args[5] == "SBICUGKX"
     assert insert_args[7] == "021000021"
@@ -422,9 +383,10 @@ def test_patch_beneficiary_runtime_keeps_branch_code_distinct(monkeypatch):
     assert payload["swift_code"] == "CHASUS33"
 
     update_sql, update_args = conn.fetchrow_calls[1]
-    assert "UPDATE crm_beneficiaries SET" in update_sql
-    assert "routing_number=$" in update_sql
-    assert "branch_code=$" in update_sql
+    assert "UPDATE crm.crm_beneficiaries SET" in update_sql
+    assert "routing_number = ?" in update_sql
+    assert "branch_code = ?" in update_sql
+    assert update_sql.count("?") == len(update_args)
     assert "110000000" in update_args
     assert "BR-009" in update_args
     assert update_args.index("110000000") != update_args.index("BR-009")
@@ -457,8 +419,9 @@ def test_put_beneficiary_runtime_uses_distinct_routing_and_branch(monkeypatch):
     assert response.get_json() == {"ok": True}
 
     execute_sql, execute_args = conn.execute_calls[0]
-    assert "routing_number=$6" in execute_sql
-    assert "branch_code=$7" in execute_sql
+    assert "UPDATE crm.crm_beneficiaries SET" in execute_sql
+    assert "routing_number = ?, branch_code = ?" in execute_sql
+    assert execute_sql.count("?") == len(execute_args)
     assert execute_args[2] == "CHASUS33"
     assert execute_args[3] == "CHASUS33"
     assert execute_args[5] == "021000021"
@@ -497,8 +460,9 @@ def test_list_beneficiaries_runtime_searches_swift_and_routing(monkeypatch):
 
     count_sql, count_args = conn.fetchval_calls[0]
     list_sql, list_args = conn.fetch_calls[0]
-    assert "b.swift_code ILIKE" in count_sql
-    assert "b.routing_number ILIKE" in count_sql
+    assert "LOWER(b.swift_code) LIKE LOWER(?)" in count_sql
+    assert "LOWER(b.routing_number) LIKE LOWER(?)" in count_sql
+    assert "ILIKE" not in count_sql and "ILIKE" not in list_sql
     assert "%CHASUS33%" in count_args
     assert "%CHASUS33%" in list_args
 
@@ -569,7 +533,8 @@ def test_create_crypto_transaction_persists_optional_source_and_vault(monkeypatc
         "status": "PENDING",
     }
     insert_sql, insert_args = conn.fetchrow_calls[0]
-    assert "wallet_address,from_address" in insert_sql
+    assert "MERGE crm.crm_crypto_transactions" in insert_sql
+    assert "wallet_address, from_address" in insert_sql
     assert insert_args[2] == "bc1-source"
     assert insert_args[3] == "bc1-manual-override"
     assert insert_args[4] == "BTC"
@@ -599,7 +564,8 @@ def test_create_crypto_transaction_rejects_invalid_amount_before_write(monkeypat
 
 def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatch):
     module = _load_crm_module(monkeypatch)
-    module.KORENET_DSN = "postgresql://test@localhost/postgres"
+    crypto_dsn = "Server=tcp:fixture-crypto.database.windows.net,1433;Database=Fixture;Encrypt=yes;"
+    monkeypatch.setenv("KORENET_CRM_CRYPTO_SQL_CONNECTION_STRING", crypto_dsn)
     source_conn = FakeConn(
         fetch_results=[
             [
@@ -616,11 +582,19 @@ def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatc
     )
     crm_conn = FakeConn(execute_results=["UPDATE 1", "UPDATE 1"])
     module._pool = FakePool(crm_conn)
+    source_pools: list[tuple[str, int, frozenset]] = []
+    schema_checks: list[str] = []
 
-    async def _create_pool(*args, **kwargs):
+    def _source_pool(dsn, max_size=10, allowed_queries=None, **_kwargs):
+        source_pools.append((dsn, max_size, allowed_queries))
         return FakePool(source_conn)
 
-    monkeypatch.setattr(module.asyncpg, "create_pool", _create_pool)
+    async def _require_secondary_schema(connection, owner):
+        assert connection is source_conn
+        schema_checks.append(owner)
+
+    monkeypatch.setattr(module, "SqlServerPool", _source_pool)
+    monkeypatch.setattr(module, "require_secondary_schema", _require_secondary_schema)
 
     result = asyncio.run(
         module._reconcile_crypto_transactions_from_fabric("test-correlation-id")
@@ -633,15 +607,32 @@ def test_reconcile_crypto_transactions_applies_terminal_fabric_status(monkeypatc
         "paymentUpdates": 1,
         "unmatchedOrUnchanged": 0,
     }
+    assert schema_checks == ["crypto"]
+    assert len(source_pools) == 1
+    assert source_pools[0][0] == crypto_dsn
+    assert module.CRYPTO_OUTCOME_SQL in source_pools[0][2]
     source_sql, source_args = source_conn.fetch_calls[0]
-    assert "UPPER(status) = ANY" in source_sql
-    assert set(source_args[0]) == module._CRYPTO_TERMINAL_STATUSES
+    assert source_sql == module.CRYPTO_OUTCOME_SQL
+    assert set(json.loads(source_args[0])) == module._CRYPTO_TERMINAL_STATUSES
     update_sql, update_args = crm_conn.execute_calls[0]
-    assert "UPDATE crm_crypto_transactions" in update_sql
-    assert update_args[0] == "CONFIRMED"
-    assert update_args[1] == 123456
-    assert update_args[3] == "0xconfirmed"
-    assert update_args[4] == "CRYPTO-100"
+    assert "UPDATE crm.crm_crypto_transactions" in update_sql
+    assert (update_sql, *update_args) == module.main_query(
+        "CRM_REMAINING_13718",
+        (),
+        ("CONFIRMED", 123456, None, "0xconfirmed", "CRYPTO-100"),
+    )
     payment_sql, payment_args = crm_conn.execute_calls[1]
-    assert "UPDATE crm_payments" in payment_sql
-    assert payment_args == ("CONFIRMED", "CRYPTO-100")
+    assert "UPDATE crm.crm_payments" in payment_sql
+    # IS DISTINCT FROM must stay one parenthesised predicate; an unbracketed OR
+    # would match every NULL-status payment regardless of payment_ref.
+    assert payment_sql.endswith(
+        "AND (status <> ? OR (status IS NULL AND NOT ? IS NULL) "
+        "OR (NOT status IS NULL AND ? IS NULL))"
+    )
+    assert payment_args == (
+        "CONFIRMED",
+        "CRYPTO-100",
+        "CONFIRMED",
+        "CONFIRMED",
+        "CONFIRMED",
+    )

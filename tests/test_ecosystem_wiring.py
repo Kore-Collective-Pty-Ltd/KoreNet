@@ -63,7 +63,10 @@ def test_five_passes_cover_logic_apps_trunks_profiles_and_shadow_boundary() -> N
     assert [result["status"] for result in results] == ["PASS"] * 5
     assert all(result["apiCount"] == len(catalog["apis"]) for result in results)
     assert all(result["trunkCount"] == 18 for result in results)
-    assert all(result["profileCount"] == 22 for result in results)
+    assert all(result["profileCount"] == 23 for result in results)
+    assert set(fanout["sovereignProfiles"]) == verifier.REQUIRED_PROFILES | {
+        "omegaprime"
+    }
     assert fanout["mode"] == "SHADOW"
     assert fanout["financialAuthority"] is False
     assert fanout["autonomousArming"] is False
@@ -82,12 +85,26 @@ def test_apim_bicep_consumes_catalog_and_applies_governed_policy() -> None:
         ROOT / "Infrastructure" / "apim" / "korenet-api-gateway" / "main.bicep"
     ).read_text(encoding="utf-8")
 
-    assert "loadJsonContent('../../../config/fleet/apim-api-catalog.v1.json')" in template
-    assert "resource catalogApis 'Microsoft.ApiManagement/service/apis@2024-05-01'" in template
-    assert "resource catalogOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01'" in template
-    assert "resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01'" in template
-    assert "resource catalogDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01'" in template
+    assert (
+        "loadJsonContent('../../../config/fleet/apim-api-catalog.v1.json')" in template
+    )
+    assert (
+        "resource catalogApis 'Microsoft.ApiManagement/service/apis@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogOperations 'Microsoft.ApiManagement/service/apis/operations@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogPolicies 'Microsoft.ApiManagement/service/apis/policies@2024-05-01'"
+        in template
+    )
+    assert (
+        "resource catalogDiagnostics 'Microsoft.ApiManagement/service/apis/diagnostics@2024-05-01'"
+        in template
+    )
     assert "value: ecosystemApiPolicyXml" in template
-    assert "require-signed-tokens=\"true\"" in template
-    assert "require-expiration-time=\"true\"" in template
+    assert 'require-signed-tokens="true"' in template
+    assert 'require-expiration-time="true"' in template
     assert "korenet-infrastructure-errors" in FANOUT.read_text(encoding="utf-8")
