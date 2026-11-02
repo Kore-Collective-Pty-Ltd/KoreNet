@@ -180,11 +180,24 @@ public sealed class BankNodeBootstrap : IBankNodeBootstrap
         }, ct);
 
         var connected = handshake.Result is HandshakeResult.Trusted or HandshakeResult.TrustedWithLimitations;
+        // IMPORTANT: the handshake validates provisioned registry claims
+        // (certificate, mandate, delegation, sovereignty, policy) — it does NOT
+        // open or verify a transport session to a bank-controlled endpoint.
+        // "operational-connectivity" here means institutional-trust-activated,
+        // not counterpart reachability; see the transport check stage below.
+        stages.Add(new PipelineStageResult
+        {
+            Stage = "institutional-trust",
+            Passed = connected,
+            Detail = $"{handshake.Result}: {handshake.Reason} (registry-claims validation; transport not probed)"
+        });
         stages.Add(new PipelineStageResult
         {
             Stage = "operational-connectivity",
             Passed = connected,
-            Detail = $"{handshake.Result}: {handshake.Reason}"
+            Detail = connected
+                ? "institutional trust established; live counterpart transport NOT verified by this pipeline"
+                : $"institutional trust not established: {handshake.Reason}"
         });
 
         if (connected)

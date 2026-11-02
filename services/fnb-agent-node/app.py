@@ -60,6 +60,11 @@ _store = shadow_ledger.LedgerStore()
 _started_at = datetime.now(timezone.utc)
 _last_heartbeat: Optional[str] = None
 _last_readiness: Optional[Dict[str, Any]] = None
+# Evidence-path health: a heartbeat that cannot publish is alive but its
+# evidence path is broken — that must be a visible dimension, not hidden
+# behind HTTP 200.
+_consecutive_publish_failures = 0
+_last_publish_error: Optional[str] = None
 
 # RTN emission posture — counters surface in the node descriptor. A failed
 # callback is counted and logged, never retold as delivered.
@@ -289,6 +294,9 @@ def metrics() -> PlainTextResponse:
         "# HELP fnb_agent_node_eventbus_enabled Service Bus publishing is available.",
         "# TYPE fnb_agent_node_eventbus_enabled gauge",
         f"fnb_agent_node_eventbus_enabled {1 if _publisher.enabled() else 0}",
+        "# HELP fnb_agent_node_publish_failures Consecutive EventBus publish failures",
+        "# TYPE fnb_agent_node_publish_failures gauge",
+        f"fnb_agent_node_publish_failures {_consecutive_publish_failures}",
     ]
     return PlainTextResponse(
         "\n".join(lines) + "\n", media_type="text/plain; version=0.0.4"
@@ -306,13 +314,18 @@ def descriptor() -> Dict[str, Any]:
         "protocol": handshake.local_identity(_config),
         "lastHeartbeatAt": _last_heartbeat,
         "lastReadinessState": (_last_readiness or {}).get("state"),
+        "evidencePath": {
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
+            "degraded": _consecutive_publish_failures > 0,
+        },
         "rtn": dict(_rtn_state),
     }
 
 
 @app.post("/api/v1/fnb/agent/heartbeat")
 def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONResponse:
-    global _last_heartbeat
+    global _last_heartbeat, _consecutive_publish_failures, _last_publish_error
     correlation_id = _corr(x_correlation_id)
     _last_heartbeat = datetime.now(timezone.utc).isoformat()
     published = False
@@ -335,7 +348,11 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
         )
         _publisher.publish(event)
         published = True
+        _consecutive_publish_failures = 0
+        _last_publish_error = None
     except (PublishError, schemas.SchemaViolation) as exc:
+        _consecutive_publish_failures += 1
+        _last_publish_error = f"{type(exc).__name__}: {exc}"
         _log(correlation_id, "MEDIUM", "heartbeat not published", error=str(exc))
 
     return JSONResponse(
@@ -344,6 +361,11 @@ def heartbeat(x_correlation_id: Optional[str] = Header(default=None)) -> JSONRes
             "nodeId": _config.agent_node_id,
             "heartbeatAt": _last_heartbeat,
             "published": published,
+            "evidencePath": (
+                "healthy" if published else "degraded"
+            ),
+            "consecutivePublishFailures": _consecutive_publish_failures,
+            "lastPublishError": _last_publish_error,
             "correlationId": correlation_id,
         },
     )

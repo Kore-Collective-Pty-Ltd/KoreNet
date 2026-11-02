@@ -54,3 +54,8 @@ dependencies:
     version: "7.7.7"
     repository: "file://./charts/security"
     condition: security.enabled
+
+  - name: quantum-v13-router
+    version: "13.0.0"
+    repository: "file://./charts/quantum-v13-router"
+    condition: quantumV13Router.enabled

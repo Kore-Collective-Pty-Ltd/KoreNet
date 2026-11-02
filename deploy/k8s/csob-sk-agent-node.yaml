@@ -10,7 +10,7 @@
 #
 # No bank credentials exist in this workload: instructions arrive via the
 # bus, evidence leaves signed with ICI_WEBHOOK_SECRET from
-# edge-gateway-secrets. The node reports AWAITING_BANK_ISSUED_CREDENTIALS
+# edge-gateway-secrets. The node reports `unmetRequirements` (degraded readiness)
 # until the ČSOB MultiCash channel is real (see
 # deploy/k8s/banks-westeurope/csob-sk-edge.yaml).
 ---
