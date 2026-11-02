@@ -112,3 +112,68 @@ def test_receipt_rejects_mutable_or_missing_image() -> None:
         module.validate_receipt(
             candidate, str(candidate["sourceSha"]), str(candidate["correlationId"])
         )
+
+
+def banking_parameters(monkeypatch: pytest.MonkeyPatch) -> None:
+    candidate = parameters()
+    candidate["imageScope"] = "banking"
+    candidate["executionIntentObject"]["imageScope"] = "banking"
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", module.base.json.dumps(candidate))
+
+
+def test_banking_scope_builds_only_dedicated_repository(monkeypatch) -> None:
+    banking_parameters(monkeypatch)
+    assert module.load_parameters()["imageScope"] == "banking"
+    candidate = receipt()
+    candidate["imageScope"] = "banking"
+    candidate["images"] = {
+        "korebank": f"korenetsacr.azurecr.io/korebank-portal@sha256:{'a' * 64}"
+    }
+    assert set(
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
+    ) == {"korebank"}
+
+
+@pytest.mark.parametrize("scope", ["all", "", True, None, [], {}])
+def test_rejects_unknown_build_scope(monkeypatch, scope) -> None:
+    candidate = parameters()
+    candidate["imageScope"] = scope
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", module.base.json.dumps(candidate))
+    with pytest.raises(module.base.RunbookError, match="imageScope"):
+        module.load_parameters()
+
+
+def test_banking_scope_requires_matching_intent(monkeypatch) -> None:
+    candidate = parameters()
+    candidate["imageScope"] = "banking"
+    monkeypatch.setenv("KORENET_RUNBOOK_PARAMETERS", module.base.json.dumps(candidate))
+    with pytest.raises(module.base.RunbookError, match="imageScope mismatch"):
+        module.load_parameters()
+
+
+def test_banking_scope_rejects_payroll_receipt(monkeypatch) -> None:
+    banking_parameters(monkeypatch)
+    candidate = receipt()
+    with pytest.raises(module.base.RunbookError, match="imageScope mismatch"):
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
+    candidate["imageScope"] = "banking"
+    with pytest.raises(module.base.RunbookError, match="invalid image map"):
+        module.validate_receipt(
+            candidate, candidate["sourceSha"], candidate["correlationId"]
+        )
+
+
+def test_dispatch_preserves_approved_scope(monkeypatch) -> None:
+    banking_parameters(monkeypatch)
+    calls = []
+    monkeypatch.setattr(
+        module.base, "github_request", lambda *args, **kwargs: calls.append(args)
+    )
+    module.dispatch_workflow(
+        "synthetic", "a" * 40, "12345678-1234-4234-8234-123456789abc"
+    )
+    assert calls[0][3]["inputs"]["imageScope"] == "banking"
