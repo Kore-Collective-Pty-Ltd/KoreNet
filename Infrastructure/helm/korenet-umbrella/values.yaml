@@ -3785,3 +3785,7 @@ native-chain-node:
 
 whitepapers:
   enabled: true
+
+# Omega engine host — off until its Key Vault seal secrets and image are provisioned.
+omega-engine:
+  enabled: false
