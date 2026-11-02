@@ -10,8 +10,9 @@
 #
 # No bank credentials exist in this workload: instructions arrive via the
 # bus, evidence leaves signed with ICI_WEBHOOK_SECRET from
-# edge-gateway-secrets. The node reports AWAITING_BANK_ISSUED_CREDENTIALS
-# until the EFG channel is real.
+# edge-gateway-secrets. The node reports degraded readiness via
+# `unmetRequirements` until the bank channel is real — this node type
+# never holds bank credentials; see bank_agent/config.py.
 ---
 apiVersion: apps/v1
 kind: Deployment
