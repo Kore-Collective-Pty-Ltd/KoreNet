@@ -35,7 +35,10 @@ class InvestecError(RuntimeError):
     """Raised on missing credentials or a failed/again upstream response."""
 
     def __init__(
-        self, message: str, *, status: Optional[int] = None,
+        self,
+        message: str,
+        *,
+        status: Optional[int] = None,
         diagnostics: Optional[Dict[str, Optional[str]]] = None,
     ) -> None:
         super().__init__(message)
@@ -43,11 +46,20 @@ class InvestecError(RuntimeError):
         self.diagnostics = diagnostics if diagnostics is not None else {}
 
 
-def _rejection_diagnostics(response: httpx.Response, stage: str) -> Dict[str, Optional[str]]:
+def _rejection_diagnostics(
+    response: httpx.Response, stage: str
+) -> Dict[str, Optional[str]]:
     allowed_codes = {
-        "invalid_client", "unauthorized_client", "access_denied", "invalid_request",
-        "invalid_scope", "unsupported_grant_type", "invalid_grant", "invalid_api_key",
-        "temporarily_unavailable", "server_error",
+        "invalid_client",
+        "unauthorized_client",
+        "access_denied",
+        "invalid_request",
+        "invalid_scope",
+        "unsupported_grant_type",
+        "invalid_grant",
+        "invalid_api_key",
+        "temporarily_unavailable",
+        "server_error",
     }
     code = None
     response_format = "non-json"
@@ -64,25 +76,33 @@ def _rejection_diagnostics(response: httpx.Response, stage: str) -> Dict[str, Op
                     if isinstance(value, str) and value in allowed_codes:
                         code = value
                         break
-    request_id = response.headers.get("x-amzn-requestid") or response.headers.get("x-request-id")
+    request_id = response.headers.get("x-amzn-requestid") or response.headers.get(
+        "x-request-id"
+    )
     if request_id is not None and not re.fullmatch(
         r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}",
         request_id,
     ):
         request_id = None
     return {
-        "stage": stage, "providerCode": code,
-        "providerRequestId": request_id, "providerResponseFormat": response_format,
+        "stage": stage,
+        "providerCode": code,
+        "providerRequestId": request_id,
+        "providerResponseFormat": response_format,
     }
 
 
 def _exact_transaction_json(value: Any) -> Any:
     if isinstance(value, Decimal):
         if not value.is_finite():
-            raise InvestecError("transaction response contains a non-finite value", status=502)
+            raise InvestecError(
+                "transaction response contains a non-finite value", status=502
+            )
         return str(value)
     if isinstance(value, float):
-        raise InvestecError("transaction response contains an inexact value", status=502)
+        raise InvestecError(
+            "transaction response contains an inexact value", status=502
+        )
     if isinstance(value, dict):
         return {key: _exact_transaction_json(item) for key, item in value.items()}
     if isinstance(value, list):
@@ -138,8 +158,11 @@ class InvestecClient:
         return self._fetch_token()
 
     def _get(
-        self, path: str, params: Optional[Dict[str, Any]] = None,
-        *, exact_decimals: bool = False,
+        self,
+        path: str,
+        params: Optional[Dict[str, Any]] = None,
+        *,
+        exact_decimals: bool = False,
     ) -> Dict[str, Any]:
         resp = self._client.get(
             f"{self._config.api_base}{path}",
@@ -152,7 +175,8 @@ class InvestecClient:
         )
         if resp.status_code != 200:
             raise InvestecError(
-                f"GET {path} failed: HTTP {resp.status_code}", status=resp.status_code,
+                f"GET {path} failed: HTTP {resp.status_code}",
+                status=resp.status_code,
                 diagnostics=_rejection_diagnostics(resp, "read-resource"),
             )
         return resp.json(parse_float=Decimal) if exact_decimals else resp.json()
@@ -177,7 +201,8 @@ class InvestecClient:
             params["toDate"] = to_date
         body = self._get(
             f"/za/pb/v1/accounts/{account_id}/transactions",
-            params=params, exact_decimals=True,
+            params=params,
+            exact_decimals=True,
         )
         return _exact_transaction_json(body)
 
@@ -193,9 +218,7 @@ class InvestecClient:
     # non-2xx raises InvestecError and the outcome must be treated as UNKNOWN
     # (do not retry blindly — query transactions first to detect a posted debit).
 
-    def _post(
-        self, path: str, body: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def _post(self, path: str, body: Dict[str, Any]) -> Dict[str, Any]:
         resp = self._client.post(
             f"{self._config.api_base}{path}",
             headers={

@@ -109,7 +109,9 @@ def test_non_finite_transaction_values_fail_closed(value):
     def handler(request: httpx.Request) -> httpx.Response:
         if request.url.path.endswith("/oauth2/token"):
             return httpx.Response(200, json={"access_token": "tok", "expires_in": 1800})
-        return httpx.Response(200, content=b'{"data":{"transactions":[{"amount":' + value + b'}]}}')
+        return httpx.Response(
+            200, content=b'{"data":{"transactions":[{"amount":' + value + b"}]}}"
+        )
 
     with pytest.raises(InvestecError, match="inexact value"):
         _client(handler).get_transactions("A1")
@@ -163,7 +165,11 @@ def test_oauth_rejection_preserves_only_allowlisted_diagnostics(code):
         return httpx.Response(
             403,
             headers={"x-request-id": request_id},
-            json={"error": code, "error_description": "private-client-secret", "access_token": "private-token"},
+            json={
+                "error": code,
+                "error_description": "private-client-secret",
+                "access_token": "private-token",
+            },
         )
 
     with pytest.raises(InvestecError) as raised:
@@ -171,23 +177,33 @@ def test_oauth_rejection_preserves_only_allowlisted_diagnostics(code):
     assert calls == ["/identity/v2/oauth2/token"]
     assert raised.value.status == 403
     assert raised.value.diagnostics == {
-        "stage": "oauth-token", "providerCode": code,
-        "providerRequestId": request_id, "providerResponseFormat": "json",
+        "stage": "oauth-token",
+        "providerCode": code,
+        "providerRequestId": request_id,
+        "providerResponseFormat": "json",
     }
     assert "private-" not in str(raised.value) + str(raised.value.diagnostics)
 
 
 @pytest.mark.parametrize(
     "body,content_type,response_format",
-    [(b"<html>private-waf-body</html>", "text/html", "non-json"),
-     (b"private-invalid-json", "application/json", "invalid-json"),
-     (b'{"error":"private-unknown-code"}', "application/json", "json")],
+    [
+        (b"<html>private-waf-body</html>", "text/html", "non-json"),
+        (b"private-invalid-json", "application/json", "invalid-json"),
+        (b'{"error":"private-unknown-code"}', "application/json", "json"),
+    ],
 )
-def test_unknown_rejection_reason_is_not_guessed_or_exposed(body, content_type, response_format):
+def test_unknown_rejection_reason_is_not_guessed_or_exposed(
+    body, content_type, response_format
+):
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
-            403, content=body,
-            headers={"content-type": content_type, "x-request-id": "private-invalid-request-id"},
+            403,
+            content=body,
+            headers={
+                "content-type": content_type,
+                "x-request-id": "private-invalid-request-id",
+            },
         )
 
     with pytest.raises(InvestecError) as raised:

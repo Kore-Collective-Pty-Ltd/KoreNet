@@ -167,20 +167,29 @@ def test_upstream_error_maps_to_502(monkeypatch):
         assert tc.get("/api/v1/accounts").status_code == 502
 
 
-def test_oauth_rejection_evidence_reaches_response_logs_and_eventbus(monkeypatch, capsys):
+def test_oauth_rejection_evidence_reaches_response_logs_and_eventbus(
+    monkeypatch, capsys
+):
     publications = []
 
     def handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(
-            403, json={"error": "invalid_client", "error_description": "private-credential"},
+            403,
+            json={"error": "invalid_client", "error_description": "private-credential"},
         )
 
     appmod._client = InvestecClient(
         _CFG, client=httpx.Client(transport=httpx.MockTransport(handler))
     )
-    monkeypatch.setattr(appmod.eventbus, "publish_error", lambda *args, **kwargs: publications.append((args, kwargs)))
+    monkeypatch.setattr(
+        appmod.eventbus,
+        "publish_error",
+        lambda *args, **kwargs: publications.append((args, kwargs)),
+    )
     with TestClient(appmod.app) as client:
-        response = client.get("/api/v1/accounts", headers={"x-correlation-id": "corr-auth-rejection"})
+        response = client.get(
+            "/api/v1/accounts", headers={"x-correlation-id": "corr-auth-rejection"}
+        )
     assert response.status_code == 503
     detail = response.json()["detail"]
     assert detail["correlationId"] == "corr-auth-rejection"
