@@ -404,6 +404,24 @@ env:
         name: korenet-secrets
         key: bot-secret-topology-agent
         optional: true
+  - name: BOT_SECRET_OMEGAFINALCERTIFICATIONAUTHORITY
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-omegafinal-certification-authority
+        optional: true
+  - name: BOT_SECRET_OMEGAFINALLIBRARIAN
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-omegafinal-librarian
+        optional: true
+  - name: BOT_SECRET_OMEGAFINALTRAININGDIRECTOR
+    valueFrom:
+      secretKeyRef:
+        name: korenet-secrets
+        key: bot-secret-omegafinal-training-director
+        optional: true
 resources:
   limits:
     cpu: 1000m
