@@ -101,6 +101,15 @@ jobs:
             --file BlockchainMonitor.Module/Dockerfile \
             .
 
+      - name: Re-authenticate Azure (post-build OIDC refresh)
+        uses: azure/login@v2
+        env:
+          AZURE_CONFIG_DIR: ${{ runner.temp }}/azcli-${{ github.run_id }}
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
       - name: Login to ACR for vulnerability scan
         shell: bash
         env:

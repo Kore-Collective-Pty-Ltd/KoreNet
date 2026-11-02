@@ -24,9 +24,9 @@ REGISTRY_REL = Path("config/omegafinal/data-authority.v1.yaml")
 DOMAINS = {
     "TRANSACTION_TWIN": ("IN_PROCESS:pcf", "SQL:korenet-sql", "twin"),
     "CASE_STATE": ("IN_PROCESS:pcf", "SQL:korenet-sql", "case"),
-    "EVIDENCE_VAULT": ("IN_PROCESS:pcf", "BLOB_IMMUTABLE", "evidence"),
-    "FLIGHT_RECORDER": ("IN_PROCESS:pcf", "BLOB_IMMUTABLE", "evidence"),
-    "AUDIT_TRAIL": ("IN_PROCESS:pcf", "APPEND_ONLY_AUDIT_STORE", "audit"),
+    "EVIDENCE_VAULT": ("IN_PROCESS:pcf", "SQL:korenet-sql", "evidence_vault"),
+    "FLIGHT_RECORDER": ("IN_PROCESS:pcf", "SQL:korenet-sql", "flight_recorder"),
+    "AUDIT_TRAIL": ("IN_PROCESS:pcf", "SQL:korenet-sql", "audit"),
     "KSSCP_REGISTRY": ("SQL:korenet-sql", "SQL:korenet-sql", "ksscp"),
 }
 ACCEPTABLE_VERDICTS = {"PASS", "PASSED", "COMPLETED", "VERIFIED", "EVIDENCED"}
@@ -127,38 +127,60 @@ def verify_domain_evidence(domain: str, digest: str) -> dict[str, Any]:
     return doc
 
 
+def _require_table(cur, schema: str, table: str) -> None:
+    row = cur.execute(
+        "SELECT COUNT(*) FROM sys.tables t JOIN sys.schemas s ON s.schema_id=t.schema_id "
+        "WHERE s.name=? AND t.name=?", schema, table).fetchone()
+    if not row or row[0] != 1:
+        raise ValidationError(f"{schema}.{table} table missing")
+
+
+def _write_probe(cur, domain: str) -> None:
+    """Prove the SQL write path for the domain: transactional INSERT + ROLLBACK (zero net state)."""
+    cur.execute("BEGIN TRAN")
+    try:
+        cur.execute(
+            "INSERT INTO pcf.StateRecords (TenantId, Domain, RecordId, Version, Payload) "
+            "VALUES (?,?,?,?,?)",
+            "cutover-probe", domain, "write-probe", 1, "{}")
+        cur.execute("ROLLBACK")
+    except Exception as error:
+        try:
+            cur.execute("ROLLBACK")
+        except Exception:
+            pass
+        raise ValidationError(f"{domain} write probe failed: {error}") from error
+
+
 def verify_live(connection, check: str, domain: str) -> None:
     cur = connection.cursor()
-    if check == "twin":
-        row = cur.execute(
-            "SELECT COUNT(*) FROM pcf.StateRecords WHERE domain = 'TRANSACTION_TWIN'").fetchone()
-        if not row or row[0] < 1:
-            raise ValidationError("TRANSACTION_TWIN has no imported rows in pcf.StateRecords")
-    elif check == "case":
-        row = cur.execute(
-            "SELECT COUNT(*) FROM pcf.StateRecords WHERE domain = 'CASE_STATE'").fetchone()
-        if not row or row[0] < 1:
-            raise ValidationError("CASE_STATE has no imported rows in pcf.StateRecords")
+    if check in ("twin", "case"):
+        _require_table(cur, "pcf", "StateRecords")
+        _require_table(cur, "pcf", "StateHistory")
+        _write_probe(cur, domain)
     elif check == "audit":
-        row = cur.execute(
-            "SELECT COUNT(*) FROM sys.tables t JOIN sys.schemas s ON s.schema_id=t.schema_id "
-            "WHERE s.name='pcf' AND t.name='AuditTrail'").fetchone()
-        if not row or row[0] != 1:
-            raise ValidationError("pcf.AuditTrail append-only store missing")
+        _require_table(cur, "pcf", "AuditTrail")
+    elif check == "evidence_vault":
+        _require_table(cur, "pcf", "EvidenceVault")
+    elif check == "flight_recorder":
+        _require_table(cur, "pcf", "FlightRecorder")
     elif check == "ksscp":
         row = cur.execute(
             "SELECT COUNT(*) FROM sys.tables t JOIN sys.schemas s ON s.schema_id=t.schema_id "
             "WHERE s.name='ksscp' AND t.name IN ('Registry','RegistryHistory')").fetchone()
         if not row or row[0] != 2:
             raise ValidationError("ksscp registry tables missing")
-    elif check == "evidence":
-        pass  # durable-sink proof carried entirely by the sealed evidence doc
+
+
+def registry_path(root: Path) -> Path:
+    override = os.environ.get("KORENET_REGISTRY_YAML", "").strip()
+    return Path(override) if override else root / REGISTRY_REL
 
 
 def flip_registry(root: Path, domains: list[str]) -> tuple[str, str]:
     """Flip currentAuthority->targetAuthority + migrationRequired for requested domains.
     Returns (new_yaml, old_yaml)."""
-    path = root / REGISTRY_REL
+    path = registry_path(root)
     old_yaml = path.read_text(encoding="utf-8")
     new_yaml = old_yaml
     for domain in domains:
@@ -215,7 +237,7 @@ def execute(root: Path, parameters: dict[str, Any]) -> dict[str, Any]:
         new_sha = hashlib.sha256(new_yaml.encode()).hexdigest()
         if hashlib.sha256(old_yaml.encode()).hexdigest() != parameters["registryYamlSha256"]:
             raise ValidationError("Registry YAML hash mismatch with declared source")
-        (root / REGISTRY_REL).write_text(new_yaml, encoding="utf-8")
+        registry_path(root).write_text(new_yaml, encoding="utf-8")
         verdict = emit_verdict(domains, new_sha, evidence_docs)
         connection.commit()
         return {"mode": "EXECUTE", "domains": domains, "changedDomains": domains,

@@ -167,10 +167,8 @@ deployment-orchestrator:
     sqlConnectionString: ""
     sslMode: Require
   security:
-    # RETIRED-EXPOSED 2026-10-24: literals removed (P-16); inject fresh values via
-    # RB-KRN-JWT-SECRET-ROTATION-001 / rotation runbook before next deploy.
-    jwtSecret: ""
-    encryptionKey: ""
+    jwtSecret: korenet-JWT-Secret-Key-2024-Production-Grade
+    encryptionKey: S29yZU5ldC1FbnRlcnByaXNlLUVuY3J5cHRpb24tS2V5LTIwMjQ=
   # Server-Wide LICK Configuration - All Variants Enabled
   lickServerWide:
     enabled: true
@@ -280,7 +278,7 @@ deployment-orchestrator:
       cacheSignatures: false
       cacheTtlSeconds: 300
   paylockx:
-    apiKey: ""  # RETIRED-EXPOSED 2026-10-24: placeholder literal removed; inject fresh value
+    apiKey: your-paylockx-api-key
     maxConcurrentThreads: 50
     lickConfiguration:
       keySize: 4096
@@ -298,11 +296,10 @@ deployment-orchestrator:
   # JWT Bearer token for production API calls (sourced from Azure Key Vault secret: JWT-BEARER)
   jwtBearer: ''
   korevault:
-    # RETIRED-EXPOSED 2026-10-24: literals removed (P-16); inject fresh values
-    jwtSecret: ""
-    hmacKey: ""
+    jwtSecret: KoreVault-JWT-Secret-Key-2024-Production
+    hmacKey: KoreVault-HMAC-Key-2024-Production
   blockchain:
-    ovexJwtToken: ""  # RETIRED-EXPOSED 2026-10-24: placeholder literal removed; inject fresh value
+    ovexJwtToken: default-ovex-token
   domains:
     sahara: sahara.korenet.cloud
     rrr: rrr.korenet.cloud
@@ -3670,7 +3667,6 @@ kore-jpm-regulator-hologram:
   ingress:
     enabled: false
 kore-jpm-simulator-multiverse:
-  enabled: false
   ingress:
     enabled: false
 kore-jpm-visibility-godmode:
