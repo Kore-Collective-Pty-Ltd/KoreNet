@@ -32,9 +32,9 @@ builder.Services.AddHttpClient();
 // is the sovereign-grade per-module deployment topology.
 builder.Services.AddScoped<IKoreNextUetrSearchService, KoreNextUetrSearchService>();
 
-// Remote KoreOrchestrator UETR search — resolves the optional
-// IKoreOrchestratorUetrSearchService cross-search dependency (KOREORCHESTRATOR_ENDPOINT).
-builder.Services.AddKoreOrchestratorUetrSearchClient(builder.Configuration);
+// Azure Service Bus IEventPublisher (required by KoreNextUetrSearchService) plus the remote
+// KoreOrchestrator UETR search client (KOREORCHESTRATOR_ENDPOINT).
+builder.Services.AddKoreNetMessaging(builder.Configuration);
 
 var app = builder.Build();
 
