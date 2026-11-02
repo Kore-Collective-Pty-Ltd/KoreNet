@@ -47,16 +47,18 @@ public static class ErrorEventBusExtensions
 
     /// <summary>
     /// Registers the error event bus with configuration from IConfiguration.
+    /// A null configuration degrades to environment-variable resolution —
+    /// it never throws.
     /// </summary>
-    public static IServiceCollection AddSovereignErrorEventBus(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration configuration)
+    public static IServiceCollection AddSovereignErrorEventBus(this IServiceCollection services, Microsoft.Extensions.Configuration.IConfiguration? configuration)
     {
-        var connectionString = configuration["AzureServiceBus:ConnectionString"]
-            ?? configuration["ConnectionStrings:AzureServiceBus"]
+        var connectionString = configuration?["AzureServiceBus:ConnectionString"]
+            ?? configuration?["ConnectionStrings:AzureServiceBus"]
             ?? Environment.GetEnvironmentVariable("AZURE_SERVICEBUS_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("KORENET_SERVICEBUS_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("SERVICEBUS_CONNECTION_STRING");
 
-        var topicName = configuration["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
+        var topicName = configuration?["AzureServiceBus:ErrorTopicName"] ?? "korenet-errors";
 
         return services.AddSovereignErrorEventBus(connectionString, topicName);
     }

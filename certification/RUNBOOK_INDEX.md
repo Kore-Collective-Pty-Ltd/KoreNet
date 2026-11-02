@@ -33,6 +33,7 @@ Generated from repository records.
 - [config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml](../config/runbooks/RB-MICROSOFT-FABRIC-E2E-001.yaml)
 - [config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml](../config/runbooks/RB-MICROSOFT-FABRIC-POSTGRES-ROLLOUT-001.yaml)
 - [config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml](../config/runbooks/RB-OMEGAFINAL-PORTAL-SEARCH-BULK-ROLLOUT-001.yaml)
+- [config/runbooks/RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001.yaml](../config/runbooks/RB-OMEGAOMEGA-ENDSTATE-OPERATIONS-001.yaml)
 - [config/runbooks/RB-ONE-KORE-GOLIVE-100-1-1.yaml](../config/runbooks/RB-ONE-KORE-GOLIVE-100-1-1.yaml)
 - [config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml](../config/runbooks/RB-PIPELINE-ROLLOUT-001.yaml)
 - [config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml](../config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml)
