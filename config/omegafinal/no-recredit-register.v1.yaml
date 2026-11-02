@@ -71,12 +71,14 @@ cases:
       instructionPks: ["467", "13739", "15003"]
 
   - caseId: NRC-WISE-USD-10000000-20260929
-    state: EVIDENCE_REQUIRED
-    evidenceState: BLOCKED_EXTERNAL
+    state: RESOLVED_NOT_DELIVERED
+    evidenceState: TERMINAL_CANCELLED
     reason: >-
-      Wise transfer 2398890377 created (incoming_payment_waiting); no
-      source-bank debit or Wise receipt observed. Must not be re-funded
-      until the original pay-in is resolved.
+      Wise transfer 2398890377 was created (incoming_payment_waiting) and
+      Wise's API now reports it cancelled; profile 70201339 balances are
+      zero, so no pay-in was received and nothing was delivered. Not to be
+      re-funded or re-sent on the strength of this record; any new transfer
+      needs a fresh owner instruction.
     beneficiary:
       bic: TRWIUS33                # Wise US Inc / Infinite Power Systems LLC profile 70201339
       currency: USD
