@@ -23,7 +23,7 @@ namespace KorePerformance.Monitoring.Services
         private readonly ConcurrentQueue<TransactionMetric> _transactionMetrics;
         private readonly ConcurrentQueue<ComplianceMetric> _complianceMetrics;
         private readonly Stopwatch _uptimeStopwatch;
-        
+
         private readonly ICounter _totalTransactionsCounter;
         private readonly ICounter _successfulTransactionsCounter;
         private readonly ICounter _failedTransactionsCounter;
@@ -42,33 +42,33 @@ namespace KorePerformance.Monitoring.Services
             _uptimeStopwatch = Stopwatch.StartNew();
 
             _totalTransactionsCounter = metricFactory.CreateCounter(
-                "kore_transactions_total", 
+                "kore_transactions_total",
                 "Total number of transactions processed");
-            
+
             _successfulTransactionsCounter = metricFactory.CreateCounter(
-                "kore_transactions_successful", 
+                "kore_transactions_successful",
                 "Number of successful transactions");
-            
+
             _failedTransactionsCounter = metricFactory.CreateCounter(
-                "kore_transactions_failed", 
+                "kore_transactions_failed",
                 "Number of failed transactions");
-            
+
             _transactionLatencyHistogram = metricFactory.CreateHistogram(
-                "kore_transaction_latency_ms", 
+                "kore_transaction_latency_ms",
                 "Transaction processing latency in milliseconds",
-                new[] { 10, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 2000, 5000 });
-            
+                new[] { 10.0, 25, 50, 75, 100, 150, 200, 300, 500, 1000, 2000, 5000 }).Unlabelled;
+
             _complianceProcessingHistogram = metricFactory.CreateHistogram(
-                "kore_compliance_processing_ms", 
+                "kore_compliance_processing_ms",
                 "Compliance check processing time in milliseconds",
-                new[] { 5, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200 });
-            
+                new[] { 5.0, 10, 15, 20, 25, 30, 50, 75, 100, 150, 200 }).Unlabelled;
+
             _currentTPSGauge = metricFactory.CreateGauge(
-                "kore_current_tps", 
+                "kore_current_tps",
                 "Current transactions per second");
-            
+
             _averageLatencyGauge = metricFactory.CreateGauge(
-                "kore_average_latency_ms", 
+                "kore_average_latency_ms",
                 "Average transaction latency in milliseconds");
         }
 
@@ -109,7 +109,7 @@ namespace KorePerformance.Monitoring.Services
             };
 
             _transactionMetrics.Enqueue(metric);
-            
+
             _totalTransactionsCounter.Inc();
             _successfulTransactionsCounter.Inc();
             _transactionLatencyHistogram.Observe(latencyMs);
@@ -129,7 +129,7 @@ namespace KorePerformance.Monitoring.Services
             };
 
             _complianceMetrics.Enqueue(metric);
-            
+
             _complianceProcessingHistogram.Observe(processingTimeMs);
 
             TrimOldComplianceMetrics();
@@ -158,8 +158,8 @@ namespace KorePerformance.Monitoring.Services
             {
                 Timestamp = now,
                 CurrentTPS = recentTransactions.Count / 60.0,
-                AverageLatencyMs = recentTransactions.Any() 
-                    ? recentTransactions.Average(t => t.LatencyMs) 
+                AverageLatencyMs = recentTransactions.Any()
+                    ? recentTransactions.Average(t => t.LatencyMs)
                     : 0,
                 MedianLatencyMs = CalculateMedian(recentTransactions.Select(t => t.LatencyMs)),
                 P95LatencyMs = CalculatePercentile(recentTransactions.Select(t => t.LatencyMs), 0.95),
@@ -200,13 +200,13 @@ namespace KorePerformance.Monitoring.Services
                 PeriodStart = startTime,
                 PeriodEnd = now,
                 PeriodDuration = period,
-                
+
                 TotalTransactions = transactions.Count,
                 SuccessfulTransactions = transactions.Count(t => t.Success),
                 FailedTransactions = transactions.Count(t => !t.Success),
                 AverageTPS = transactions.Count / period.TotalSeconds,
                 PeakTPS = CalculatePeakTPS(transactions),
-                
+
                 AverageLatencyMs = transactions.Any() ? transactions.Average(t => t.LatencyMs) : 0,
                 MedianLatencyMs = CalculateMedian(transactions.Select(t => t.LatencyMs)),
                 P50LatencyMs = CalculatePercentile(transactions.Select(t => t.LatencyMs), 0.50),
@@ -214,13 +214,13 @@ namespace KorePerformance.Monitoring.Services
                 P99LatencyMs = CalculatePercentile(transactions.Select(t => t.LatencyMs), 0.99),
                 MinLatencyMs = transactions.Any() ? transactions.Min(t => t.LatencyMs) : 0,
                 MaxLatencyMs = transactions.Any() ? transactions.Max(t => t.LatencyMs) : 0,
-                
+
                 TotalComplianceChecks = compliance.Sum(c => c.ChecksPerformed),
-                AverageComplianceProcessingMs = compliance.Any() 
-                    ? compliance.Average(c => c.ProcessingTimeMs) 
+                AverageComplianceProcessingMs = compliance.Any()
+                    ? compliance.Average(c => c.ProcessingTimeMs)
                     : 0,
                 MedianComplianceProcessingMs = CalculateMedian(compliance.Select(c => c.ProcessingTimeMs)),
-                
+
                 SettlementRailBreakdown = transactions
                     .GroupBy(t => t.SettlementRail)
                     .ToDictionary(
@@ -232,7 +232,7 @@ namespace KorePerformance.Monitoring.Services
                             SuccessRate = g.Count(t => t.Success) / (double)g.Count()
                         }
                     ),
-                
+
                 UptimeSeconds = _uptimeStopwatch.Elapsed.TotalSeconds,
                 SuccessRate = transactions.Any()
                     ? transactions.Count(t => t.Success) / (double)transactions.Count
@@ -251,7 +251,7 @@ namespace KorePerformance.Monitoring.Services
         private async Task UpdateMetricsAsync()
         {
             var snapshot = await GetCurrentSnapshotAsync();
-            
+
             _logger.LogDebug(
                 "Performance: {TPS} TPS | {Latency}ms latency | {Compliance}ms compliance",
                 snapshot.CurrentTPS.ToString("F2"),
@@ -281,7 +281,7 @@ namespace KorePerformance.Monitoring.Services
         {
             var sorted = values.OrderBy(v => v).ToList();
             if (!sorted.Any()) return 0;
-            
+
             int count = sorted.Count;
             if (count % 2 == 0)
             {
@@ -294,7 +294,7 @@ namespace KorePerformance.Monitoring.Services
         {
             var sorted = values.OrderBy(v => v).ToList();
             if (!sorted.Any()) return 0;
-            
+
             int index = (int)Math.Ceiling(sorted.Count * percentile) - 1;
             return sorted[Math.Max(0, Math.Min(index, sorted.Count - 1))];
         }
@@ -304,7 +304,7 @@ namespace KorePerformance.Monitoring.Services
             if (!transactions.Any()) return 0;
 
             var grouped = transactions
-                .GroupBy(t => new DateTime(t.Timestamp.Year, t.Timestamp.Month, t.Timestamp.Day, 
+                .GroupBy(t => new DateTime(t.Timestamp.Year, t.Timestamp.Month, t.Timestamp.Day,
                                           t.Timestamp.Hour, t.Timestamp.Minute, t.Timestamp.Second))
                 .Select(g => g.Count())
                 .ToList();
@@ -350,13 +350,13 @@ namespace KorePerformance.Monitoring.Services
         public DateTime PeriodStart { get; set; }
         public DateTime PeriodEnd { get; set; }
         public TimeSpan PeriodDuration { get; set; }
-        
+
         public int TotalTransactions { get; set; }
         public int SuccessfulTransactions { get; set; }
         public int FailedTransactions { get; set; }
         public double AverageTPS { get; set; }
         public double PeakTPS { get; set; }
-        
+
         public double AverageLatencyMs { get; set; }
         public double MedianLatencyMs { get; set; }
         public double P50LatencyMs { get; set; }
@@ -364,13 +364,13 @@ namespace KorePerformance.Monitoring.Services
         public double P99LatencyMs { get; set; }
         public double MinLatencyMs { get; set; }
         public double MaxLatencyMs { get; set; }
-        
+
         public int TotalComplianceChecks { get; set; }
         public double AverageComplianceProcessingMs { get; set; }
         public double MedianComplianceProcessingMs { get; set; }
-        
+
         public Dictionary<string, RailMetrics> SettlementRailBreakdown { get; set; } = new();
-        
+
         public double UptimeSeconds { get; set; }
         public double SuccessRate { get; set; }
     }
