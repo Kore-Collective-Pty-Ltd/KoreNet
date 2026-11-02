@@ -145,6 +145,7 @@ LEDGER_LIVE_EVENTS = (
     "ledger.payment.matched",
     "ledger.payment.unmatched",
     "ledger.source.conflict",
+    "ledger.discrepancy.raised",
     "ledger.authority.changed",
     "ledger.finality.changed",
     "ledger.reconciliation.completed",
@@ -166,7 +167,9 @@ LEDGER_LIVE_EVENTS = (
 #: topic per event-name prefix; overridable per environment.
 LEDGER_TOPICS = {
     "ledger": os.environ.get("PCF_LEDGER_TOPIC", "ledger.events"),
-    "payment": os.environ.get("PCF_PAYMENT_LIFECYCLE_TOPIC", "payment.lifecycle.events"),
+    "payment": os.environ.get(
+        "PCF_PAYMENT_LIFECYCLE_TOPIC", "payment.lifecycle.events"
+    ),
     "settlement": os.environ.get("PCF_SETTLEMENT_TOPIC", "settlement-events"),
 }
 
@@ -210,7 +213,9 @@ class LedgerOutbox:
                 from azure.identity import DefaultAzureCredential
                 from azure.servicebus import ServiceBusClient
 
-                self._client = ServiceBusClient(fqdn, credential=DefaultAzureCredential())
+                self._client = ServiceBusClient(
+                    fqdn, credential=DefaultAzureCredential()
+                )
             elif conn:
                 from azure.servicebus import ServiceBusClient
 
@@ -227,28 +232,62 @@ class LedgerOutbox:
         from datetime import datetime, timezone
 
         event = {
-            "eventType": "pcf.infrastructure.error", "correlationId": correlation_id,
-            "causationId": correlation_id, "timestampUtc": datetime.now(timezone.utc).isoformat(),
-            "severity": "HIGH", "source": "payment-confirmation-fabric", "error": {"code": code},
+            "eventType": "pcf.infrastructure.error",
+            "correlationId": correlation_id,
+            "causationId": correlation_id,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+            "severity": "HIGH",
+            "source": "payment-confirmation-fabric",
+            "error": {"code": code},
         }
         logger.error(json.dumps(event))
         if self._client is None:
-            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="TRANSPORT_UNAVAILABLE")))
+            logger.error(
+                json.dumps(
+                    dict(
+                        event,
+                        eventType="pcf.error.delivery.failed",
+                        delivery="TRANSPORT_UNAVAILABLE",
+                    )
+                )
+            )
             return False
         try:
             from azure.servicebus import ServiceBusMessage
 
-            with self._client.get_topic_sender("korenet-infrastructure-errors", socket_timeout=1) as sender:
-                sender.send_messages(ServiceBusMessage(
-                    json.dumps(event), message_id=ledger_message_id(code, correlation_id),
-                    correlation_id=correlation_id, subject=event["eventType"],
-                ), timeout=1)
+            with self._client.get_topic_sender(
+                "korenet-infrastructure-errors", socket_timeout=1
+            ) as sender:
+                sender.send_messages(
+                    ServiceBusMessage(
+                        json.dumps(event),
+                        message_id=ledger_message_id(code, correlation_id),
+                        correlation_id=correlation_id,
+                        subject=event["eventType"],
+                    ),
+                    timeout=1,
+                )
             return True
         except Exception:
-            logger.error(json.dumps(dict(event, eventType="pcf.error.delivery.failed", delivery="BROKER_REJECTED")))
+            logger.error(
+                json.dumps(
+                    dict(
+                        event,
+                        eventType="pcf.error.delivery.failed",
+                        delivery="BROKER_REJECTED",
+                    )
+                )
+            )
             return False
 
-    def enqueue(self, event_name: str, body: dict, *, idempotency_key: str, correlation_id: Optional[str]) -> Optional[str]:
+    def enqueue(
+        self,
+        event_name: str,
+        body: dict,
+        *,
+        idempotency_key: str,
+        correlation_id: Optional[str],
+    ) -> Optional[str]:
         if event_name not in LEDGER_LIVE_EVENTS:
             raise ValueError(f"{event_name} is not a catalogued ledger-live event")
         mid = ledger_message_id(event_name, idempotency_key)
@@ -270,11 +309,19 @@ class LedgerOutbox:
         return mid
 
     def pending(self) -> list:
-        return [self._records[m] for m in self._order if self._records[m]["status"] == "PENDING"]
+        return [
+            self._records[m]
+            for m in self._order
+            if self._records[m]["status"] == "PENDING"
+        ]
 
     def flush(self, limit: int = 500) -> dict:
         if not self._client:
-            return {"delivered": 0, "pending": len(self.pending()), "transport": self.transport}
+            return {
+                "delivered": 0,
+                "pending": len(self.pending()),
+                "transport": self.transport,
+            }
         from azure.servicebus import ServiceBusMessage
 
         delivered = failed = 0
@@ -297,10 +344,19 @@ class LedgerOutbox:
                 rec["lastError"] = str(exc)[:300]
                 if rec["attempts"] >= 10:
                     rec["status"] = "DEAD_LETTERED"
-        return {"delivered": delivered, "failed": failed, "pending": len(self.pending()), "transport": self.transport}
+        return {
+            "delivered": delivered,
+            "failed": failed,
+            "pending": len(self.pending()),
+            "transport": self.transport,
+        }
 
     def stats(self) -> dict:
         counts: dict = {}
         for r in self._records.values():
             counts[r["status"]] = counts.get(r["status"], 0) + 1
-        return {"transport": self.transport, "records": len(self._records), "byStatus": counts}
+        return {
+            "transport": self.transport,
+            "records": len(self._records),
+            "byStatus": counts,
+        }
