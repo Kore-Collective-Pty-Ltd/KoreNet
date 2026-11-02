@@ -159,6 +159,22 @@ public sealed class ApprovalsV1Controller : ControllerBase
         }
     }
 
+    [HttpPost("crypto-withdrawals")]
+    public async Task<IActionResult> CreateCryptoWithdrawal([FromBody] CryptoWithdrawalApprovalCreateRequest body, CancellationToken ct = default)
+    {
+        var actor = User.Identity?.Name ?? User.FindFirst(ClaimTypes.NameIdentifier)?.Value ?? User.FindFirst("sub")?.Value;
+        if (string.IsNullOrWhiteSpace(actor)) return Unauthorized();
+        try
+        {
+            var created = await _approvalWorkflow.CreateCryptoWithdrawalApprovalAsync(body, actor, ct);
+            return Ok(MapQueueItem(created));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new { success = false, error = ex.Message });
+        }
+    }
+
     private static object MapQueueItem(ApprovalRequest request)
     {
         var metadata = ParseMetadata(request.Metadata);
@@ -196,7 +212,11 @@ public sealed class ApprovalsV1Controller : ControllerBase
             destinationBic = metadata.TryGetValue("destinationBic", out var bic) ? bic : "KORENETZA",
             beneficiary = metadata.TryGetValue("beneficiary", out var beneficiary) ? beneficiary : request.ToAddress,
             beneficiaryAccount = request.ToAddress,
-            amount = request.Amount.ToString("F2"),
+            // Crypto amounts carry up to 18 decimals; a rounded figure would show the checker a
+            // different amount from the one the approval authorises.
+            amount = request.PaymentType == CryptoWithdrawalApprovalGate.PaymentType
+                ? request.Amount.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                : request.Amount.ToString("F2"),
             currency = request.Currency,
             complianceSummary = $"Four-eyes policy: {request.RequiredApprovalCount} of {request.RequiredApprovers.Length} approvals required.",
             approvalBand = request.ApprovalBand,
