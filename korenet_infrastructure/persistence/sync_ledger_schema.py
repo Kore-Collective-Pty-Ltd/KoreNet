@@ -12,6 +12,7 @@ Connection string resolution precedence (fail-closed — empty means no DB):
        / ConnectionStrings__KoreNetDb
     -> SQL_SERVER + SQL_DATABASE pair
 """
+
 from __future__ import annotations
 
 import os
@@ -388,7 +389,9 @@ def resolve_sql_connection_string() -> str:
     server = os.environ.get("SQL_SERVER", "").strip()
     if not server:
         return ""
-    database = os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
+    database = (
+        os.environ.get("SQL_DATABASE", "").strip() or KORENET_SQL_DATABASE_DEFAULT
+    )
     host = server
     if not host.lower().startswith("tcp:"):
         host = f"tcp:{host}"
@@ -399,8 +402,13 @@ def resolve_sql_connection_string() -> str:
         f"Database={database}",
         "Encrypt=yes",
     ]
-    user = os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
-    password = os.environ.get("SQL_PASSWORD", "").strip() or os.environ.get("SQL_PWD", "").strip()
+    user = (
+        os.environ.get("SQL_USER", "").strip() or os.environ.get("SQL_UID", "").strip()
+    )
+    password = (
+        os.environ.get("SQL_PASSWORD", "").strip()
+        or os.environ.get("SQL_PWD", "").strip()
+    )
     if user:
         parts.append(f"User Id={user}")
         if password:
@@ -452,7 +460,9 @@ def sync_ledger_database_name() -> str:
     )
 
 
-def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[str, str]:
+def parse_sql_connect_kwargs(
+    raw: str, *, database: str | None = None
+) -> dict[str, str]:
     """Parse ADO-style / URL / ODBC SQL connection strings into normalized kwargs.
 
     Returns keys: host, port, database, uid, password, authentication, encrypt,
@@ -481,7 +491,10 @@ def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[s
         if path_db:
             params["database"] = path_db
         qs = parse_qs(parsed.query)
-        for key, target in (("authentication", "authentication"), ("encrypt", "encrypt")):
+        for key, target in (
+            ("authentication", "authentication"),
+            ("encrypt", "encrypt"),
+        ):
             if qs.get(key):
                 params[target] = qs[key][0]
     else:
@@ -492,7 +505,14 @@ def parse_sql_connect_kwargs(raw: str, *, database: str | None = None) -> dict[s
             key, _, value = pair.partition("=")
             key = key.strip().lower()
             value = value.strip()
-            if key in ("server", "host", "data source", "addr", "address", "network address"):
+            if key in (
+                "server",
+                "host",
+                "data source",
+                "addr",
+                "address",
+                "network address",
+            ):
                 server_value = value
                 if server_value.lower().startswith("tcp:"):
                     server_value = server_value[4:]
@@ -573,7 +593,9 @@ def format_pyodbc_connstr(raw: str, *, database: str | None = None) -> str:
     if (kwargs.get("trust_server_certificate") or "").lower() in ("yes", "true", "1"):
         parts.append("TrustServerCertificate=yes")
     encrypt = (kwargs.get("encrypt") or "yes").lower()
-    parts.append("Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes")
+    parts.append(
+        "Encrypt=no" if encrypt in ("no", "false", "disable") else "Encrypt=yes"
+    )
     parts.append("Connection Timeout=15")
     return ";".join(parts)
 
@@ -597,7 +619,9 @@ def _sql_connect_uses_token(raw: str) -> bool:
     return auth in token_auth
 
 
-def pyodbc_connect(raw: str, *, database: str | None = None):
+def pyodbc_connect(
+    raw: str, *, database: str | None = None, timeout: int | None = None
+):
     """Open a pyodbc connection using ADO-safe connection-string parsing.
 
     ADO-style strings (``Server=tcp:host,1433;Database=db;User Id=..;Password=..``)
@@ -623,7 +647,12 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     connstr = format_pyodbc_connstr(raw, database=database)
     try:
         connect_timeout = max(
-            1, int(os.environ.get("KORENET_SQL_CONNECT_TIMEOUT", "10"))
+            1,
+            int(
+                timeout
+                if timeout is not None
+                else os.environ.get("KORENET_SQL_CONNECT_TIMEOUT", "10")
+            ),
         )
     except (TypeError, ValueError):
         connect_timeout = 10
@@ -647,15 +676,15 @@ def pyodbc_connect(raw: str, *, database: str | None = None):
     # holds its worker thread indefinitely under lock contention, starving
     # the asyncio executor and hanging /readyz + /status.
     try:
-        conn.timeout = max(
-            1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60"))
-        )
+        conn.timeout = max(1, int(os.environ.get("KORENET_SQL_QUERY_TIMEOUT", "60")))
     except (TypeError, ValueError):
         conn.timeout = 60
     return conn
 
 
-def seed_service_sync_gates_sql(service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS) -> list[tuple[str, tuple]]:
+def seed_service_sync_gates_sql(
+    service_name: str, rails: tuple[str, ...] = DEFAULT_RAILS
+) -> list[tuple[str, tuple]]:
     """Return (sql, params) pairs to seed green sync state for one service."""
     statements: list[tuple[str, tuple]] = []
     statements.append(
@@ -747,7 +776,9 @@ _TRANSIENT_NATIVE = (10928, 10929, 40613, 40197, 40501, 40143, 233)
 def _is_transient(exc: Exception) -> bool:
     sqlstate = str(exc.args[0]).strip() if exc.args else ""
     if sqlstate == "HY000":
-        return any(f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE)
+        return any(
+            f"({n})" in str(exc) or f" {n} " in str(exc) for n in _TRANSIENT_NATIVE
+        )
     return sqlstate in _TRANSIENT_SQLSTATES
 
 
@@ -763,7 +794,7 @@ async def _run_with_retry(fn, *, attempts: int = 4):
         except Exception as exc:
             if attempt == attempts - 1 or not _is_transient(exc):
                 raise
-            await asyncio.sleep(min(2 ** attempt, 8) + random.random())
+            await asyncio.sleep(min(2**attempt, 8) + random.random())
 
 
 class _AsyncSqlConn:
@@ -940,9 +971,7 @@ async def sql_connect(raw: str, *, database: str | None = None, timeout: float =
     ``fetch``/``fetchval``/``execute``/``executemany``/``transaction()`` so
     ported callers keep working. ``$n`` params are translated to ``?``.
     """
-    conn = await _run_with_retry(
-        lambda: pyodbc_connect(raw, database=database)
-    )
+    conn = await _run_with_retry(lambda: pyodbc_connect(raw, database=database))
     return _AsyncSqlConn(conn)
 
 

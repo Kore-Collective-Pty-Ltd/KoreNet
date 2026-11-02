@@ -2,7 +2,7 @@ version: '3.8'
 
 # PostgreSQL is retired: KoreNetProd (Azure SQL) is authoritative.
 # Supply the connection string via SQL_CONNECTION_STRING / KORENET_SQL_CONNECTION_STRING
-# (Key Vault in deployed environments — never inline credentials).
+# (Key Vault in deployed environments â€” never inline credentials).
 
 services:
   fabric-data:
