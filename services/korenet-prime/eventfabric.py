@@ -109,7 +109,11 @@ class _ServiceBusSink:
         from azure.servicebus import ServiceBusClient, TransportType
 
         self._topic = topic
-        client = ServiceBusClient(fqdn, DefaultAzureCredential(), transport_type=TransportType.AmqpOverWebsocket)
+        client = ServiceBusClient(
+            fqdn,
+            DefaultAzureCredential(),
+            transport_type=TransportType.AmqpOverWebsocket,
+        )
         self._client = client
         self._sender = client.get_topic_sender(topic_name=topic)
 
@@ -120,7 +124,11 @@ class _ServiceBusSink:
         topic = envelope.get("topic", self._topic)
         if topic != self._topic and topic not in _CATEGORY_TOPIC.values():
             raise EventValidationError("Event requested an unapproved error topic")
-        sender = self._sender if topic == self._topic else self._client.get_topic_sender(topic_name=topic)
+        sender = (
+            self._sender
+            if topic == self._topic
+            else self._client.get_topic_sender(topic_name=topic)
+        )
         try:
             sender.send_messages(ServiceBusMessage(json.dumps(envelope)))
         finally:
@@ -178,8 +186,12 @@ class EventPublisher:
     never propagates, so event emission cannot block an action (the stdout record
     already satisfies NO_EVENT_NO_ACTION)."""
 
-    def __init__(self, service: str, version: str = "1.0.0",
-                 logger: Optional[logging.Logger] = None) -> None:
+    def __init__(
+        self,
+        service: str,
+        version: str = "1.0.0",
+        logger: Optional[logging.Logger] = None,
+    ) -> None:
         self._service = service
         self._version = version
         self._log = logger or _default_logger(service)
@@ -192,15 +204,24 @@ class EventPublisher:
 
     def _init_cloud_sinks(self) -> None:
         sb_fqdn = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
-        sb_topic = os.getenv("KORENET_PRIME_EVENT_TOPIC",
-                             os.getenv("EVENT_TOPIC", "sentinel-events")).strip()
+        sb_topic = os.getenv(
+            "KORENET_PRIME_EVENT_TOPIC", os.getenv("EVENT_TOPIC", "sentinel-events")
+        ).strip()
         eh_fqdn = os.getenv("EVENT_HUB_FQDN", "").strip()
         eh_name = os.getenv("EVENT_HUB_NAME", "").strip()
         eg_endpoint = os.getenv("EVENT_GRID_ENDPOINT", "").strip()
 
         for label, factory in (
-            ("servicebus", lambda: _ServiceBusSink(sb_fqdn, sb_topic) if sb_fqdn else None),
-            ("eventhub", lambda: _EventHubSink(eh_fqdn, eh_name) if eh_fqdn and eh_name else None),
+            (
+                "servicebus",
+                lambda: _ServiceBusSink(sb_fqdn, sb_topic) if sb_fqdn else None,
+            ),
+            (
+                "eventhub",
+                lambda: (
+                    _EventHubSink(eh_fqdn, eh_name) if eh_fqdn and eh_name else None
+                ),
+            ),
             ("eventgrid", lambda: _EventGridSink(eg_endpoint) if eg_endpoint else None),
         ):
             try:
@@ -228,12 +249,20 @@ class EventPublisher:
     def delivery_confirmed(self, sink: str, max_age_seconds: float = 180) -> bool:
         with self._lock:
             receipt = self._last_confirmed.get(sink)
-            return bool(receipt and time.monotonic() - receipt[0] <= max_age_seconds
-                        and self._last_failed.get(sink, 0) <= receipt[0])
+            return bool(
+                receipt
+                and time.monotonic() - receipt[0] <= max_age_seconds
+                and self._last_failed.get(sink, 0) <= receipt[0]
+            )
 
-    def emit(self, event_type: str, correlation_id: str,
-             payload: Optional[Dict[str, Any]] = None, severity: str = "LOW",
-             causation_id: Optional[str] = None) -> Dict[str, Any]:
+    def emit(
+        self,
+        event_type: str,
+        correlation_id: str,
+        payload: Optional[Dict[str, Any]] = None,
+        severity: str = "LOW",
+        causation_id: Optional[str] = None,
+    ) -> Dict[str, Any]:
         """Build, validate, and fan out an event. Returns the envelope.
 
         Validation errors are fail-closed (raised). Cloud-sink errors are logged
@@ -258,7 +287,10 @@ class EventPublisher:
             for sink in self._cloud_sinks:
                 try:
                     sink.publish(envelope, wrapper)
-                    self._last_confirmed[sink.name] = (time.monotonic(), datetime.now(timezone.utc).isoformat())
+                    self._last_confirmed[sink.name] = (
+                        time.monotonic(),
+                        datetime.now(timezone.utc).isoformat(),
+                    )
                 except Exception as exc:  # NO_SILENT_FAILURES: record, do not raise
                     self._last_failed[sink.name] = time.monotonic()
                     self._log.warning(
