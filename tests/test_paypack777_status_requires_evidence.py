@@ -44,6 +44,16 @@ def test_status_fails_closed_without_evidence(path: Path) -> None:
     assert status({"status_summary": "POSTED | GL POSTED"}, *args) == "PENDING"
     assert status({"status_summary": "SPENDABLE"}, *args) == "PENDING"
     assert status({"status_summary": "DISPATCHED"}, *args) == "DISPATCHED"
+    assert status({"status_summary": "settled"}, *args) == "PENDING"
+    assert status({"status_summary": "Spendable now"}, *args) == "PENDING"
+    assert status({"status_summary": "gl posted"}, *args) == "PENDING"
+    assert status({"status_summary": "NOT SETTLED; GL POSTED"}, *args) == "PENDING"
+    frozen = "NOT SPENDABLE (account frozen)"
+    assert status({"status_summary": frozen}, *args) == frozen
+    assert status({"status_summary": "not settled"}, *args) == "not settled"
+    assert status({"status_summary": "settlement NOT confirmed"}, *args) == (
+        "settlement NOT confirmed"
+    )
 
 
 @pytest.mark.parametrize("path", TEMPLATES, ids=lambda p: p.name)
