@@ -87,11 +87,15 @@ class _Pool:
         try:
             conn = pyodbc.connect(self._dsn, autocommit=True, timeout=10)
         except pyodbc.Error as error:
-            raise RuntimeError(f"SQL connection rejected ({type(error).__name__})") from None
+            raise RuntimeError(
+                f"SQL connection rejected ({type(error).__name__})"
+            ) from None
         try:
             expected = os.getenv("KORENET_SQL_EXPECTED_DATABASE", "").strip()
             if expected and conn.execute("SELECT DB_NAME()").fetchone()[0] != expected:
-                raise RuntimeError("Configured SQL database does not match the approved target")
+                raise RuntimeError(
+                    "Configured SQL database does not match the approved target"
+                )
             yield conn
         finally:
             conn.close()
