@@ -488,7 +488,7 @@ provider "azurerm" {
 resource "azurerm_resource_group" "korenet_db" {
   name     = "rg-korenet-database"
   location = "South Africa North"
-  
+
   tags = {
     Environment = "Production"
     Application = "KoreNet"
@@ -510,7 +510,7 @@ resource "azurerm_subnet" "korenet_db_subnet" {
   resource_group_name  = azurerm_resource_group.korenet_db.name
   virtual_network_name = azurerm_virtual_network.korenet_db_vnet.name
   address_prefixes     = ["10.1.1.0/24"]
-  
+
   delegation {
     name = "postgresql-delegation"
     service_delegation {
@@ -544,36 +544,36 @@ resource "azurerm_postgresql_flexible_server" "korenet_fabric" {
   version                = "16"
   delegated_subnet_id    = azurerm_subnet.korenet_db_subnet.id
   private_dns_zone_id    = azurerm_private_dns_zone.korenet_postgresql.id
-  
+
   administrator_login    = "korenet_admin"
   administrator_password = var.postgresql_admin_password
-  
+
   zone                   = "1"
-  
+
   storage_mb             = 262144  # 256 GB
-  
+
   sku_name               = "GP_Standard_D8ds_v5"
-  
+
   backup_retention_days  = 35
   geo_redundant_backup_enabled = true
-  
+
   high_availability {
     mode                      = "ZoneRedundant"
     standby_availability_zone = "2"
   }
-  
+
   maintenance_window {
     day_of_week  = 0  # Sunday
     start_hour   = 2
     start_minute = 0
   }
-  
+
   tags = {
     Environment = "Production"
     Application = "KoreNet"
     Component   = "FabricData"
   }
-  
+
   depends_on = [
     azurerm_private_dns_zone_virtual_network_link.korenet_postgresql_link
   ]
@@ -887,7 +887,7 @@ echo "Restore completed"
 # Verify row counts
 echo "Verifying row counts..."
 psql -h $TARGET_HOST -p $TARGET_PORT -U $TARGET_USER -d $TARGET_DB -c "
-SELECT 
+SELECT
   schemaname,
   relname as table_name,
   n_live_tup as row_count
@@ -1006,7 +1006,7 @@ az dms project create \
 -- File: Scripts/pre-migration-validation.sql
 
 -- 1. Check for NULL primary keys
-SELECT 'Vaults' as table_name, COUNT(*) as null_pk_count 
+SELECT 'Vaults' as table_name, COUNT(*) as null_pk_count
 FROM "Vaults" WHERE "Id" IS NULL
 UNION ALL
 SELECT 'CardRecords', COUNT(*) FROM "cards" WHERE "id" IS NULL
@@ -1034,7 +1034,7 @@ FROM (
 ) duplicates;
 
 -- 5. Verify sequence values
-SELECT 
+SELECT
   sequencename,
   last_value,
   start_value,
@@ -1062,8 +1062,8 @@ ORDER BY idx_scan DESC;
 
 -- 1. Row count comparison
 CREATE TEMP TABLE row_counts AS
-SELECT 
-  'Vaults' as table_name, 
+SELECT
+  'Vaults' as table_name,
   (SELECT COUNT(*) FROM "Vaults") as count
 UNION ALL SELECT 'cards', (SELECT COUNT(*) FROM "cards")
 UNION ALL SELECT 'card_transactions', (SELECT COUNT(*) FROM "card_transactions")
@@ -1082,7 +1082,7 @@ UNION ALL SELECT 'StagedTransactions', (SELECT COUNT(*) FROM "StagedTransactions
 SELECT * FROM row_counts ORDER BY table_name;
 
 -- 2. Verify constraints are active
-SELECT 
+SELECT
   conname as constraint_name,
   conrelid::regclass as table_name,
   contype as constraint_type,
@@ -1117,7 +1117,7 @@ WHERE tc.constraint_type = 'FOREIGN KEY'
 ORDER BY tc.table_name;
 
 -- 5. Verify sequences
-SELECT 
+SELECT
   sequencename,
   last_value,
   start_value
@@ -1132,18 +1132,18 @@ WHERE schemaname = 'public';
 -- File: Scripts/integrity-checks.sql
 
 -- 1. Checksum verification for critical tables
-SELECT 
+SELECT
   'Vaults' as table_name,
   MD5(STRING_AGG("Id" || COALESCE("OwnerId", '') || COALESCE("Balance"::text, '0'), '|' ORDER BY "Id")) as checksum
 FROM "Vaults"
 UNION ALL
-SELECT 
+SELECT
   'cards',
   MD5(STRING_AGG("id" || COALESCE("vault_id", '') || COALESCE("balance"::text, '0'), '|' ORDER BY "id"))
 FROM "cards";
 
 -- 2. Balance consistency check
-SELECT 
+SELECT
   v."Id" as vault_id,
   v."Balance" as vault_balance,
   COALESCE(SUM(c."balance"), 0) as total_card_balance,
@@ -1154,7 +1154,7 @@ GROUP BY v."Id", v."Balance"
 HAVING ABS(v."Balance" - COALESCE(SUM(c."balance"), 0)) > 0.01;
 
 -- 3. Transaction consistency
-SELECT 
+SELECT
   'Pending settlements' as check_name,
   COUNT(*) as count
 FROM "settlement_transactions"
@@ -1168,17 +1168,17 @@ LEFT JOIN "cards" c ON cvp."card_id" = c."id"
 WHERE c."id" IS NULL;
 
 -- 5. Data freshness check
-SELECT 
+SELECT
   'Latest Vault update' as metric,
   MAX("LastModified") as value
 FROM "Vaults"
 UNION ALL
-SELECT 
+SELECT
   'Latest Card transaction',
   MAX("created_at")
 FROM "card_transactions"
 UNION ALL
-SELECT 
+SELECT
   'Latest Settlement',
   MAX("created_at")
 FROM "settlement_transactions";
@@ -1225,9 +1225,9 @@ ALTER DATABASE korenet_fabric SET default_transaction_read_only = on;
 
 # Terminate active write connections
 psql -h $SOURCE_HOST -U $SOURCE_USER -d $SOURCE_DB -c "
-SELECT pg_terminate_backend(pid) 
-FROM pg_stat_activity 
-WHERE datname = 'korenet_fabric' 
+SELECT pg_terminate_backend(pid)
+FROM pg_stat_activity
+WHERE datname = 'korenet_fabric'
   AND state = 'active'
   AND query NOT LIKE '%pg_stat_activity%';
 "
@@ -1266,12 +1266,12 @@ while [ $ELAPSED -lt $MAX_WAIT ]; do
     --project-name korenet-fabric-migration \
     --name full-migration-task \
     --query "properties.output[0].cdcInsertCounter" -o tsv)
-  
+
   if [ "$LAG" == "0" ]; then
     echo "$(date): Replication lag is zero. Ready for cutover."
     break
   fi
-  
+
   echo "$(date): Waiting for replication... Current lag: $LAG"
   sleep $WAIT_INTERVAL
   ELAPSED=$((ELAPSED + WAIT_INTERVAL))
@@ -1418,7 +1418,7 @@ echo "$(date): Source database decommissioned and archived"
 -- Row Count Validation Script
 -- Execute on both source and target, compare results
 
-SELECT 
+SELECT
   'Vaults' as table_name, COUNT(*) as row_count FROM "Vaults"
 UNION ALL SELECT 'cards', COUNT(*) FROM "cards"
 UNION ALL SELECT 'card_transactions', COUNT(*) FROM "card_transactions"
@@ -1465,12 +1465,12 @@ ORDER BY table_name;
 -- File: Scripts/checksum-validation.sql
 
 -- Vaults checksum
-SELECT 
+SELECT
   'Vaults' as table_name,
   COUNT(*) as row_count,
   MD5(STRING_AGG(
-    "Id" || '|' || 
-    COALESCE("OwnerId", '') || '|' || 
+    "Id" || '|' ||
+    COALESCE("OwnerId", '') || '|' ||
     COALESCE("Balance"::text, '0') || '|' ||
     COALESCE("Currency", '') || '|' ||
     COALESCE("WeeklyLimit"::text, '0') || '|' ||
@@ -1480,12 +1480,12 @@ SELECT
 FROM "Vaults";
 
 -- Cards checksum
-SELECT 
+SELECT
   'cards' as table_name,
   COUNT(*) as row_count,
   MD5(STRING_AGG(
-    "id" || '|' || 
-    COALESCE("vault_id", '') || '|' || 
+    "id" || '|' ||
+    COALESCE("vault_id", '') || '|' ||
     COALESCE("balance"::text, '0') || '|' ||
     COALESCE("card_number_hash", ''),
     '||' ORDER BY "id"
@@ -1493,12 +1493,12 @@ SELECT
 FROM "cards";
 
 -- Settlement Transactions checksum
-SELECT 
+SELECT
   'settlement_transactions' as table_name,
   COUNT(*) as row_count,
   MD5(STRING_AGG(
-    "id"::text || '|' || 
-    COALESCE("payment_id", '') || '|' || 
+    "id"::text || '|' ||
+    COALESCE("payment_id", '') || '|' ||
     COALESCE("amount"::text, '0') || '|' ||
     COALESCE("status", ''),
     '||' ORDER BY "id"
@@ -1512,7 +1512,7 @@ FROM "settlement_transactions";
 -- Schema Comparison Query
 -- Execute on target to verify schema matches source
 
-SELECT 
+SELECT
   table_name,
   column_name,
   data_type,
@@ -1526,13 +1526,13 @@ WHERE table_schema = 'public'
 ORDER BY table_name, ordinal_position;
 
 -- Compare constraints
-SELECT 
+SELECT
   tc.constraint_name,
   tc.table_name,
   tc.constraint_type,
   kcu.column_name
 FROM information_schema.table_constraints tc
-JOIN information_schema.key_column_usage kcu 
+JOIN information_schema.key_column_usage kcu
   ON tc.constraint_name = kcu.constraint_name
 WHERE tc.table_schema = 'public'
 ORDER BY tc.table_name, tc.constraint_name;
@@ -1595,7 +1595,7 @@ SELECT * FROM "Vaults" WHERE "Id" = 'test-vault-id';
 
 -- Test critical query: Card transactions by vault
 EXPLAIN (ANALYZE, BUFFERS, FORMAT TEXT)
-SELECT * FROM "card_transactions" 
+SELECT * FROM "card_transactions"
 WHERE "vault_id" = 'test-vault-id'
 ORDER BY "created_at" DESC
 LIMIT 100;
@@ -1805,17 +1805,17 @@ echo "$(date): Connection strings reverted to source database"
 -- Reset sequences to match source values
 -- (Execute after getting current values from source)
 
-SELECT setval(pg_get_serial_sequence('"Values"', 'Id'), 
+SELECT setval(pg_get_serial_sequence('"Values"', 'Id'),
   (SELECT MAX("Id") FROM "Values"));
 
-SELECT setval(pg_get_serial_sequence('"MigrationNotifications"', 'Id'), 
+SELECT setval(pg_get_serial_sequence('"MigrationNotifications"', 'Id'),
   (SELECT MAX("Id") FROM "MigrationNotifications"));
 
-SELECT setval(pg_get_serial_sequence('"UserMigrationHistory"', 'Id'), 
+SELECT setval(pg_get_serial_sequence('"UserMigrationHistory"', 'Id'),
   (SELECT MAX("Id") FROM "UserMigrationHistory"));
 
 -- Verify sequences
-SELECT 
+SELECT
   sequencename,
   last_value
 FROM pg_sequences
@@ -1870,10 +1870,10 @@ WHERE "created_at" > '${MIGRATION_START_TIME}'
 ORDER BY "created_at";
 
 -- Export for manual reconciliation
-\copy (SELECT * FROM "Vaults" WHERE "CreatedAt" > '${MIGRATION_START_TIME}') 
+\copy (SELECT * FROM "Vaults" WHERE "CreatedAt" > '${MIGRATION_START_TIME}')
 TO '/tmp/new_vaults_during_migration.csv' WITH CSV HEADER;
 
-\copy (SELECT * FROM "settlement_transactions" WHERE "created_at" > '${MIGRATION_START_TIME}') 
+\copy (SELECT * FROM "settlement_transactions" WHERE "created_at" > '${MIGRATION_START_TIME}')
 TO '/tmp/new_settlements_during_migration.csv' WITH CSV HEADER;
 ```
 
@@ -1952,7 +1952,7 @@ WHERE table_schema = 'public' AND table_type = 'BASE TABLE';
 -- Expected: 40+
 
 -- Verify critical table structures
-SELECT 
+SELECT
   table_name,
   COUNT(*) as column_count
 FROM information_schema.columns
@@ -1961,7 +1961,7 @@ GROUP BY table_name
 ORDER BY table_name;
 
 -- Verify array columns
-SELECT 
+SELECT
   table_name,
   column_name,
   data_type
@@ -1978,7 +1978,7 @@ ORDER BY table_name;
 -- File: Scripts/omega-trigger-check.sql
 
 -- List all triggers (should be minimal/none for EF Core)
-SELECT 
+SELECT
   trigger_name,
   event_manipulation,
   event_object_table,
@@ -2013,7 +2013,7 @@ WHERE trigger_schema = 'public';
 -- File: Scripts/omega-sequence-check.sql
 
 -- Verify identity columns
-SELECT 
+SELECT
   table_name,
   column_name,
   column_default
@@ -2022,7 +2022,7 @@ WHERE column_default LIKE '%nextval%'
 ORDER BY table_name;
 
 -- Verify sequence current values match source
-SELECT 
+SELECT
   sequencename,
   last_value,
   start_value,

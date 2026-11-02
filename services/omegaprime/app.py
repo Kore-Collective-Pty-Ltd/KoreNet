@@ -81,18 +81,41 @@ def production_readiness():
     try:
         connected = dbmod.get_connection() is not None
         durable = type(_store).__name__ == "MssqlStore"
-        confirmed = _publisher.confirm_transport(correlation_id) if connected and durable else False
+        confirmed = (
+            _publisher.confirm_transport(correlation_id)
+            if connected and durable
+            else False
+        )
         ready = connected and durable and confirmed
-        return JSONResponse(status_code=200 if ready else 503, content={
-            "service": SERVICE, "ready": ready, "mssqlConnected": connected,
-            "durable": durable, "serviceBusDeliveryConfirmed": confirmed,
-        })
+        return JSONResponse(
+            status_code=200 if ready else 503,
+            content={
+                "service": SERVICE,
+                "ready": ready,
+                "mssqlConnected": connected,
+                "durable": durable,
+                "serviceBusDeliveryConfirmed": confirmed,
+            },
+        )
     except Exception as error:
-        _publisher.emit("omegaprime.readiness.failed", correlation_id,
-                        {"reasonType": type(error).__name__, "topic": "korenet-infrastructure-errors"},
-                        severity="HIGH", causation_id=correlation_id)
-        return JSONResponse(status_code=503, content={"service": SERVICE, "ready": False,
-                                                    "reason": "Audit backend readiness failed"})
+        _publisher.emit(
+            "omegaprime.readiness.failed",
+            correlation_id,
+            {
+                "reasonType": type(error).__name__,
+                "topic": "korenet-infrastructure-errors",
+            },
+            severity="HIGH",
+            causation_id=correlation_id,
+        )
+        return JSONResponse(
+            status_code=503,
+            content={
+                "service": SERVICE,
+                "ready": False,
+                "reason": "Audit backend readiness failed",
+            },
+        )
 
 
 class ProgramRequest(BaseModel):

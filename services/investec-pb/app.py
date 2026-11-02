@@ -92,8 +92,12 @@ def _handle(correlation_id: str, op: str, fn: Any) -> Dict[str, Any]:
         return {"correlationId": correlation_id, "data": fn()}
     except InvestecError as err:
         _log(
-            correlation_id, "HIGH", f"{op} failed",
-            error=str(err), status=err.status, diagnostics=err.diagnostics,
+            correlation_id,
+            "HIGH",
+            f"{op} failed",
+            error=str(err),
+            status=err.status,
+            diagnostics=err.diagnostics,
         )
         eventbus.publish_error(
             correlation_id,
@@ -106,7 +110,8 @@ def _handle(correlation_id: str, op: str, fn: Any) -> Dict[str, Any]:
         raise HTTPException(
             status_code=code,
             detail={
-                "error": str(err), "correlationId": correlation_id,
+                "error": str(err),
+                "correlationId": correlation_id,
                 "diagnostics": err.diagnostics,
             },
         )
