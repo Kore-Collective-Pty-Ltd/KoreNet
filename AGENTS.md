@@ -443,6 +443,7 @@ Today granted to:
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
 - Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
+- OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — shared production runtime (owner directive); subscribe to their certification, library and training channels.
 
 Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -462,6 +463,7 @@ events to do their job. Today these are:
 - Inspector Gadget — audit and compliance evidence packs.
 - KoreNet Fleet Intel — operational SITREP.
 - Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
+- OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — consume certification, library and training events (owner directive).
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the

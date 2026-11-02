@@ -414,6 +414,27 @@ _FLEET: List[Dict[str, Any]] = [
         "tier": 3,
         "capabilities": ["voice", "file-upload", "trickster-intelligence"],
     },
+    {
+        "id": "omegafinal-certification-authority",
+        "name": "OMEGAFINAL Certification Authority",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["certification", "evidence", "separation-of-duties"],
+    },
+    {
+        "id": "omegafinal-librarian",
+        "name": "OMEGAFINAL Librarian",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["library", "catalog-integrity", "search-quality"],
+    },
+    {
+        "id": "omegafinal-training-director",
+        "name": "OMEGAFINAL Training Director",
+        "domain": "governance",
+        "tier": 2,
+        "capabilities": ["training", "competency-matrix", "recertification"],
+    },
 ]
 
 _REGISTRY_LOADED = False
