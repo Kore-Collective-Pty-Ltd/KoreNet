@@ -19,7 +19,7 @@
 
 ## Module Folders (root-level `*.Module` pattern)
 
-Modules at repo root follow: `{Name}.Module/{Name}.Module.csproj`  
+Modules at repo root follow: `{Name}.Module/{Name}.Module.csproj`
 `Microsoft.NET.Sdk.Web`, `net10.0`, `DependencyInjection.cs`, `Program.cs`, `Controllers/`, `Services/`, `Models/`
 
 | Folder | Description |
