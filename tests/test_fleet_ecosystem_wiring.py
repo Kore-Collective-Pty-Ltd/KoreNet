@@ -473,4 +473,6 @@ def test_conversational_runtime_does_not_use_retired_assistants_api() -> None:
         and "/obj/" not in path.as_posix()
         and "/openai/threads" in path.read_text(encoding="utf-8", errors="ignore")
     ]
-    assert not offenders, f"Assistants API (retired, HTTP 410) still called from: {offenders}"
+    assert (
+        not offenders
+    ), f"Assistants API (retired, HTTP 410) still called from: {offenders}"
