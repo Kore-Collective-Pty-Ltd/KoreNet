@@ -435,6 +435,8 @@ builder.Services.AddScoped<global::Common.Fabric.Services.IAIInsightsService, gl
 builder.Services.AddScoped<global::Common.Fabric.Services.IEmailService, KoreNet.API.Services.MicrosoftGraphEmailService>();
 
 builder.Services.AddSingleton<KoreNet.API.Services.IBeneficiaryLookupService, KoreNet.API.Services.BeneficiaryLookupService>();
+builder.Services.AddSingleton<KoreNet.API.Auth.FabricServiceTokenProvider>();
+builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalApprovalGate, KoreNet.API.Services.CryptoWithdrawalApprovalGate>();
 builder.Services.AddScoped<KoreNet.API.Services.IVaultWithdrawalService, KoreNet.API.Services.VaultWithdrawalService>();
 builder.Services.AddScoped<KoreNet.API.Services.ICryptoWithdrawalReadinessService, KoreNet.API.Services.CryptoWithdrawalReadinessService>();
 
@@ -767,7 +769,6 @@ builder.Services.AddSingleton<ICrossAssetAggregationService, CrossAssetAggregati
 
 builder.Services.AddScoped<IStagedTransactionRepository, StagedTransactionRepository>();
 builder.Services.AddScoped<Fabric.Data.Repositories.IBankAccountPairingRepository, Fabric.Data.Repositories.Impl.BankAccountPairingRepository>();
-builder.Services.AddScoped<KoreNet.API.Services.IKipPairingVerifier, KoreNet.API.Services.KipPairingVerifier>();
 builder.Services.AddScoped<ISettlementTransactionRepository, SettlementTransactionRepository>();
 builder.Services.AddScoped<IBankConfirmationLookup, InwardConfirmationLookup>();
 builder.Services.AddScoped<IVaultForcedCreditRepository, VaultForcedCreditRepository>();

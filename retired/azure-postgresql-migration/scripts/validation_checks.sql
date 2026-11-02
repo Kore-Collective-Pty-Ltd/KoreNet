@@ -17,7 +17,7 @@
 \echo '=============================================='
 
 -- Database size
-SELECT 
+SELECT
     current_database() AS database_name,
     pg_size_pretty(pg_database_size(current_database())) AS database_size;
 
@@ -36,14 +36,14 @@ SELECT NOW() AS validation_timestamp;
 \echo '=============================================='
 
 -- Count of schemas
-SELECT 
+SELECT
     'Total Schemas' AS metric,
     COUNT(*)::text AS value
 FROM information_schema.schemata
 WHERE schema_name NOT IN ('pg_catalog', 'information_schema', 'pg_toast');
 
 -- Count of tables per schema
-SELECT 
+SELECT
     table_schema,
     COUNT(*) AS table_count
 FROM information_schema.tables
@@ -53,7 +53,7 @@ GROUP BY table_schema
 ORDER BY table_schema;
 
 -- Total table count
-SELECT 
+SELECT
     'Total Tables' AS metric,
     COUNT(*)::text AS value
 FROM information_schema.tables
@@ -68,7 +68,7 @@ WHERE table_schema NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
 \echo '3. TABLE SIZES AND ROW COUNTS (Top 50)'
 \echo '=============================================='
 
-SELECT 
+SELECT
     schemaname,
     relname AS table_name,
     pg_size_pretty(pg_relation_size(relid)) AS table_size,
@@ -99,11 +99,11 @@ DECLARE
 BEGIN
     RAISE NOTICE 'Table Name | Row Count';
     RAISE NOTICE '-----------|----------';
-    
-    FOR r IN 
-        SELECT table_name 
-        FROM information_schema.tables 
-        WHERE table_schema = 'public' 
+
+    FOR r IN
+        SELECT table_name
+        FROM information_schema.tables
+        WHERE table_schema = 'public'
           AND table_type = 'BASE TABLE'
         ORDER BY table_name
     LOOP
@@ -134,14 +134,14 @@ ORDER BY table_name;
 \echo '=============================================='
 
 -- Count of indexes
-SELECT 
+SELECT
     'Total Indexes' AS metric,
     COUNT(*)::text AS value
 FROM pg_indexes
 WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'pg_toast');
 
 -- Index details
-SELECT 
+SELECT
     schemaname,
     tablename,
     indexname,
@@ -160,35 +160,35 @@ LIMIT 100;
 \echo '=============================================='
 
 -- Primary keys
-SELECT 
+SELECT
     'Primary Keys' AS constraint_type,
     COUNT(*)::text AS count
 FROM pg_constraint
 WHERE contype = 'p';
 
 -- Foreign keys
-SELECT 
+SELECT
     'Foreign Keys' AS constraint_type,
     COUNT(*)::text AS count
 FROM pg_constraint
 WHERE contype = 'f';
 
 -- Unique constraints
-SELECT 
+SELECT
     'Unique Constraints' AS constraint_type,
     COUNT(*)::text AS count
 FROM pg_constraint
 WHERE contype = 'u';
 
 -- Check constraints
-SELECT 
+SELECT
     'Check Constraints' AS constraint_type,
     COUNT(*)::text AS count
 FROM pg_constraint
 WHERE contype = 'c';
 
 -- Foreign key details
-SELECT 
+SELECT
     conrelid::regclass AS table_from,
     conname AS constraint_name,
     confrelid::regclass AS references_table
@@ -206,7 +206,7 @@ LIMIT 50;
 \echo '=============================================='
 
 -- List all sequences with current values
-SELECT 
+SELECT
     schemaname,
     sequencename,
     last_value,
@@ -226,13 +226,13 @@ ORDER BY schemaname, sequencename;
 \echo '8. VIEW INVENTORY'
 \echo '=============================================='
 
-SELECT 
+SELECT
     'Total Views' AS metric,
     COUNT(*)::text AS value
 FROM information_schema.views
 WHERE table_schema NOT IN ('pg_catalog', 'information_schema');
 
-SELECT 
+SELECT
     table_schema,
     table_name AS view_name,
     is_updatable
@@ -248,14 +248,14 @@ ORDER BY table_schema, table_name;
 \echo '9. FUNCTION AND PROCEDURE INVENTORY'
 \echo '=============================================='
 
-SELECT 
+SELECT
     'Total Functions' AS metric,
     COUNT(*)::text AS value
 FROM pg_proc p
 JOIN pg_namespace n ON p.pronamespace = n.oid
 WHERE n.nspname NOT IN ('pg_catalog', 'information_schema');
 
-SELECT 
+SELECT
     n.nspname AS schema_name,
     p.proname AS function_name,
     pg_get_function_arguments(p.oid) AS arguments,
@@ -279,13 +279,13 @@ LIMIT 50;
 \echo '10. TRIGGER INVENTORY'
 \echo '=============================================='
 
-SELECT 
+SELECT
     'Total Triggers' AS metric,
     COUNT(*)::text AS value
 FROM information_schema.triggers
 WHERE trigger_schema NOT IN ('pg_catalog', 'information_schema');
 
-SELECT 
+SELECT
     trigger_schema,
     trigger_name,
     event_manipulation,
@@ -303,7 +303,7 @@ ORDER BY trigger_schema, event_object_table, trigger_name;
 \echo '11. EXTENSION INVENTORY'
 \echo '=============================================='
 
-SELECT 
+SELECT
     extname AS extension_name,
     extversion AS version,
     n.nspname AS schema
@@ -319,7 +319,7 @@ ORDER BY extname;
 \echo '12. USER AND ROLE INVENTORY'
 \echo '=============================================='
 
-SELECT 
+SELECT
     rolname AS role_name,
     rolsuper AS is_superuser,
     rolinherit AS can_inherit,
@@ -349,7 +349,7 @@ ORDER BY rolname;
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 -- Calculate checksum for a specific table
-SELECT 
+SELECT
     'your_table' AS table_name,
     md5(string_agg(md5(t::text), '' ORDER BY id)) AS table_checksum
 FROM (
@@ -358,7 +358,7 @@ FROM (
 */
 
 -- Generic approach using row counts and sample data
-SELECT 
+SELECT
     'Checksum validation requires table-specific queries' AS note,
     'Compare row counts and sample data between source and target' AS recommendation;
 
@@ -375,7 +375,7 @@ SELECT
 
 -- Example:
 /*
-SELECT 
+SELECT
     'vaults' AS table_name,
     'id' AS column_name,
     COUNT(*) FILTER (WHERE id IS NULL) AS null_count,
@@ -383,7 +383,7 @@ SELECT
 FROM public.vaults;
 */
 
-SELECT 
+SELECT
     'Run table-specific NULL checks for critical columns' AS recommendation;
 
 -- -----------------------------------------------------------------------------
@@ -395,7 +395,7 @@ SELECT
 \echo '=============================================='
 
 -- Check replication slots
-SELECT 
+SELECT
     slot_name,
     plugin,
     slot_type,
@@ -405,7 +405,7 @@ SELECT
 FROM pg_replication_slots;
 
 -- Check WAL position
-SELECT 
+SELECT
     pg_current_wal_lsn() AS current_wal_lsn,
     pg_walfile_name(pg_current_wal_lsn()) AS current_wal_file;
 
@@ -417,49 +417,49 @@ SELECT
 \echo '16. SUMMARY STATISTICS'
 \echo '=============================================='
 
-SELECT 
+SELECT
     'Database Size' AS metric,
     pg_size_pretty(pg_database_size(current_database())) AS value
 UNION ALL
-SELECT 
+SELECT
     'Total Tables',
     COUNT(*)::text
 FROM information_schema.tables
 WHERE table_schema NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
   AND table_type = 'BASE TABLE'
 UNION ALL
-SELECT 
+SELECT
     'Total Indexes',
     COUNT(*)::text
 FROM pg_indexes
 WHERE schemaname NOT IN ('pg_catalog', 'information_schema', 'pg_toast')
 UNION ALL
-SELECT 
+SELECT
     'Total Sequences',
     COUNT(*)::text
 FROM pg_sequences
 WHERE schemaname NOT IN ('pg_catalog', 'information_schema')
 UNION ALL
-SELECT 
+SELECT
     'Total Views',
     COUNT(*)::text
 FROM information_schema.views
 WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
 UNION ALL
-SELECT 
+SELECT
     'Total Functions',
     COUNT(*)::text
 FROM pg_proc p
 JOIN pg_namespace n ON p.pronamespace = n.oid
 WHERE n.nspname NOT IN ('pg_catalog', 'information_schema')
 UNION ALL
-SELECT 
+SELECT
     'Total Triggers',
     COUNT(*)::text
 FROM information_schema.triggers
 WHERE trigger_schema NOT IN ('pg_catalog', 'information_schema')
 UNION ALL
-SELECT 
+SELECT
     'Total Extensions',
     COUNT(*)::text
 FROM pg_extension;

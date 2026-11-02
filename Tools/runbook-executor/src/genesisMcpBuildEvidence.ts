@@ -17,6 +17,17 @@ export type GenesisBuildReader = {
 const LIMIT = 64 * 1024 * 1024;
 const digestSchema = z.string().regex(/^sha256:[a-f0-9]{64}$/);
 const commitSchema = z.string().regex(/^[a-f0-9]{40}$/);
+export const genesisImageSchema = z.string()
+  .regex(/^korenetsacr\.azurecr\.io\/(?:mcp\/)?genesis@sha256:[a-f0-9]{64}$/);
+
+export function parseGenesisImageReference(image: string) {
+  const reference = genesisImageSchema.parse(image);
+  return {
+    repository: reference.startsWith('korenetsacr.azurecr.io/mcp/genesis@')
+      ? 'mcp/genesis' as const : 'genesis' as const,
+    digest: digestSchema.parse(reference.split('@')[1]),
+  };
+}
 
 function sha256(bytes: Buffer): string {
   return createHash('sha256').update(bytes).digest('hex');
@@ -34,12 +45,12 @@ async function bounded(stream: NodeJS.ReadableStream, limit = LIMIT): Promise<Bu
   return Buffer.concat(chunks);
 }
 
-function reader(): GenesisBuildReader {
+function reader(repository: 'mcp/genesis' | 'genesis'): GenesisBuildReader {
   const tokenFile = process.env['GENESIS_ROLLOUT_GITHUB_TOKEN_FILE'];
   if (!tokenFile) throw new Error('Genesis GitHub read credential file is required');
   const token = readFileSync(tokenFile, 'utf8').trim();
   if (!token) throw new Error('Genesis GitHub read credential is empty');
-  const registry = new ContainerRegistryContentClient('https://korenetsacr.azurecr.io', 'mcp/genesis', new DefaultAzureCredential());
+  const registry = new ContainerRegistryContentClient('https://korenetsacr.azurecr.io', repository, new DefaultAzureCredential());
   return {
     github: async path => {
       const response = await fetch(`https://api.github.com/repos/Kore-Collective-Pty-Ltd/KoreNet/${path}`, {
@@ -100,7 +111,8 @@ export async function runtimeHashInLayer(bytes: Buffer, mediaType: string): Prom
 }
 
 export async function verifyGenesisBuildEvidence(build: GenesisBuildEvidence, supplied?: GenesisBuildReader): Promise<void> {
-  const source = supplied ?? reader();
+  const { repository, digest } = parseGenesisImageReference(build.image);
+  const source = supplied ?? reader(repository);
   const workflow = z.object({ head_sha: commitSchema, status: z.literal('completed'), conclusion: z.literal('success'), path: z.literal('.github/workflows/genesis-block07-canonical-ci.yml') })
     .parse(await source.github(`actions/runs/${build.workflowRunId}`));
   if (workflow.head_sha !== build.sourceCommit) throw new Error('Genesis source CI commit mismatch');
@@ -115,7 +127,6 @@ export async function verifyGenesisBuildEvidence(build: GenesisBuildEvidence, su
     treeSha = entry.sha;
   }
   if (treeSha !== build.sourceTree) throw new Error('Genesis source tree mismatch');
-  const digest = digestSchema.parse(build.image.split('@')[1]);
   const raw = await source.manifest(digest);
   if (raw.length > 1024 * 1024) throw new Error('Genesis manifest exceeds limit');
   if (`sha256:${sha256(raw)}` !== digest) throw new Error('Genesis manifest digest mismatch');
