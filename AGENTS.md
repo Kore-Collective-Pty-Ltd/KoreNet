@@ -237,6 +237,9 @@ hardcoded in manifests, code, or env values.
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
 | Morrison | `.github/agents/morrison.agent.md` | Data intelligence, trend analysis, and reporting |
+| OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
+| OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
+| OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
@@ -255,7 +258,7 @@ hardcoded in manifests, code, or env values.
 ### Candidate Support Agents
 
 These identities have complete repository manifests and runtime configuration but no
-provisioned live identity. They do not count toward the 53-agent production quorum.
+provisioned live identity. They do not count toward the 56-agent production quorum.
 
 | Agent | File | Runtime boundary |
 |---|---|---|
@@ -263,9 +266,6 @@ provisioned live identity. They do not count toward the 53-agent production quor
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
 | Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
 | Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
-| OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Candidate — certification evidence coordination; never self-certifies |
-| OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | Candidate — OMEGAFINAL Library catalog maintenance; recommends, never alters certified items |
-| OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Candidate — curriculum, competency matrix and certification-evidence coordination |
 | Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
 ---
