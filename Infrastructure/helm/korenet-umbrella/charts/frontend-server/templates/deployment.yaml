@@ -26,6 +26,11 @@ spec:
         - containerPort: 80
           name: http
         env:
+          - name: ConnectionStrings__GenesisDb
+            valueFrom:
+              secretKeyRef:
+                name: korenet-secrets
+                key: ConnectionStrings__GenesisDb
           - name: VECTOR_ZULU_JWT_SECRET
             valueFrom:
               secretKeyRef:
