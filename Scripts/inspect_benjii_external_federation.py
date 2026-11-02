@@ -17,9 +17,20 @@ from datetime import datetime, timezone
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
-HOSTS = ("benjiimirror.korenet.cloud", "benji-prime.korenet.cloud", "gadget.korenet.cloud")
-PATHS = ("/", "/health", "/healthz", "/api/v1/runtime/health",
-         "/swagger/index.html", "/openapi.json", "/.well-known/agent-card.json")
+HOSTS = (
+    "benjiimirror.korenet.cloud",
+    "benji-prime.korenet.cloud",
+    "gadget.korenet.cloud",
+)
+PATHS = (
+    "/",
+    "/health",
+    "/healthz",
+    "/api/v1/runtime/health",
+    "/swagger/index.html",
+    "/openapi.json",
+    "/.well-known/agent-card.json",
+)
 NAME_MARKERS = ("benjii", "benji", "gadget", "koreai", "kore-ai", "mirror")
 
 
@@ -46,30 +57,47 @@ def classify_status(status: int) -> str:
 
 def probe_dns(host: str) -> dict:
     try:
-        addresses = sorted({entry[4][0] for entry in
-                            socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)})
+        addresses = sorted(
+            {
+                entry[4][0]
+                for entry in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+            }
+        )
         return {"status": "RESOLVED", "address_count": len(addresses)}
     except OSError as exc:
         return {"status": "UNRESOLVED", "error_kind": type(exc).__name__}
 
 
 def probe_http(host: str, path: str, timeout: float) -> dict:
-    req = Request("https://" + host + path, headers={
-        "User-Agent": "KoreNet-Benjii-Federation-Diagnostic/1.0",
-        "Accept": "application/json, text/html;q=0.8",
-    })
+    req = Request(
+        "https://" + host + path,
+        headers={
+            "User-Agent": "KoreNet-Benjii-Federation-Diagnostic/1.0",
+            "Accept": "application/json, text/html;q=0.8",
+        },
+    )
     opener = build_opener(HTTPSHandler(), _NoRedirect())
     try:
         with opener.open(req, timeout=timeout) as response:
             status = response.status
-            return {"path": path, "http_status": status,
-                    "result": classify_status(status)}
+            return {
+                "path": path,
+                "http_status": status,
+                "result": classify_status(status),
+            }
     except HTTPError as exc:
-        return {"path": path, "http_status": exc.code,
-                "result": classify_status(exc.code)}
+        return {
+            "path": path,
+            "http_status": exc.code,
+            "result": classify_status(exc.code),
+        }
     except (URLError, TimeoutError, OSError) as exc:
-        return {"path": path, "http_status": None, "result": "NETWORK_OR_TLS_ERROR",
-                "error_kind": type(exc).__name__}
+        return {
+            "path": path,
+            "http_status": None,
+            "result": "NETWORK_OR_TLS_ERROR",
+            "error_kind": type(exc).__name__,
+        }
 
 
 def _interesting(name: str) -> bool:
@@ -83,7 +111,11 @@ def inspect_kubernetes(timeout: float = 10.0) -> dict:
     try:
         result = subprocess.run(
             ["kubectl", "get", "ingresses,services,deployments", "-A", "-o", "json"],
-            capture_output=True, text=True, check=False, timeout=timeout)
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=timeout,
+        )
     except (OSError, subprocess.TimeoutExpired) as exc:
         return {"status": "INCONCLUSIVE", "error_kind": type(exc).__name__}
     if result.returncode:
@@ -97,18 +129,27 @@ def inspect_kubernetes(timeout: float = 10.0) -> dict:
         metadata = item.get("metadata", {})
         name = metadata.get("name", "")
         spec = item.get("spec", {})
-        hosts = [r.get("host", "") for r in spec.get("rules", [])
-                 if isinstance(r, dict)]
+        hosts = [
+            r.get("host", "") for r in spec.get("rules", []) if isinstance(r, dict)
+        ]
         if not (_interesting(name) or any(_interesting(h) for h in hosts)):
             continue
         env_names = []
         for container in spec.get("template", {}).get("spec", {}).get("containers", []):
-            env_names.extend(row.get("name", "") for row in container.get("env", [])
-                             if isinstance(row, dict))
-        matches.append({"kind": item.get("kind"),
-                        "namespace": metadata.get("namespace"), "name": name,
-                        "ingress_hosts": hosts,
-                        "declared_env_names": sorted(set(filter(None, env_names)))})
+            env_names.extend(
+                row.get("name", "")
+                for row in container.get("env", [])
+                if isinstance(row, dict)
+            )
+        matches.append(
+            {
+                "kind": item.get("kind"),
+                "namespace": metadata.get("namespace"),
+                "name": name,
+                "ingress_hosts": hosts,
+                "declared_env_names": sorted(set(filter(None, env_names))),
+            }
+        )
     return {"status": "INVENTORIED", "matches": matches}
 
 
@@ -116,14 +157,19 @@ def report(timeout: float, kubernetes: bool) -> dict:
     entries = []
     for host in HOSTS:
         dns = probe_dns(host)
-        paths = ([probe_http(host, p, timeout) for p in PATHS]
-                 if dns["status"] == "RESOLVED" else [])
+        paths = (
+            [probe_http(host, p, timeout) for p in PATHS]
+            if dns["status"] == "RESOLVED"
+            else []
+        )
         entries.append({"host": host, "dns": dns, "paths": paths})
     return {
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "scope": "read_only_benjii_external_federation_discovery",
         "endpoints": entries,
-        "kubernetes": inspect_kubernetes() if kubernetes else {"status": "NOT_REQUESTED"},
+        "kubernetes": (
+            inspect_kubernetes() if kubernetes else {"status": "NOT_REQUESTED"}
+        ),
         "original_koreai_general_benjii": {
             "operator_verified": False,
             "authenticated_session_verified": False,
@@ -152,8 +198,9 @@ def main(argv=None) -> int:
             file.write(output)
     else:
         sys.stdout.write(output)
-    any_success = any(p["result"] == "HTTP_REACHABLE"
-                      for e in data["endpoints"] for p in e["paths"])
+    any_success = any(
+        p["result"] == "HTTP_REACHABLE" for e in data["endpoints"] for p in e["paths"]
+    )
     return 2 if args.require_reachable and not any_success else 0
 
 
