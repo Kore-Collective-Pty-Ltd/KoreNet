@@ -93,9 +93,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
         path.name.removesuffix(".agent.md") for path in AGENT_ROOT.glob("*.agent.md")
     }
     fleet_json = load_json(REPO / "MSTeamsNotification.Module" / "fleet-registry.json")
-    foundry = load_json(
-        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
-    )["assistants"]
     mesh = load_yaml(
         REPO / "config" / "fleet" / "quantum-sovereign-mesh-topology.option3.yaml"
     )
@@ -136,7 +133,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     assert not missing_policy, f"AGENTS.md omissions: {missing_policy}"
 
     for agent in agents:
-        assert agent["botId"] in foundry, f"{agent['slug']} has no Foundry assistant"
         assert agent["gtCode"].startswith("GT-L0-")
         assert agent["channels"] == {
             "githubCopilot": True,
@@ -151,9 +147,6 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
 
 
 def test_every_agent_has_complete_two_way_m365_package() -> None:
-    foundry = load_json(
-        REPO / "MSTeamsNotification.Module" / "foundry-assistants.json"
-    )["assistants"]
 
     for agent in production_agents():
         slug = agent["slug"]
@@ -201,7 +194,6 @@ def test_every_agent_has_complete_two_way_m365_package() -> None:
         ), f"{slug} missing functions: {sorted(SHARED_PLUGIN_FUNCTIONS - functions)}"
         assert SHARED_PLUGIN_FUNCTIONS <= set(shared_runtime["run_for_functions"])
         assert SHARED_PLUGIN_FUNCTIONS <= operation_ids(openapi)
-        assert agent["botId"] in foundry
         assert "**Generated from**: `infra/agent-registry/agents.yaml`" in readme
         assert not re.search(r"\*\*Generated\*\*: \d{8}_\d{6}", readme)
 
@@ -470,3 +462,17 @@ def test_generated_csharp_registry_has_all_agents() -> None:
     ).read_text(encoding="utf-8")
     entries = re.findall(r'^\s*new\("[0-9a-f-]+", "([a-z0-9-]+)"', source, re.MULTILINE)
     assert set(entries) == {agent["slug"] for agent in production_agents()}
+
+
+def test_conversational_runtime_does_not_use_retired_assistants_api() -> None:
+    module = REPO / "MSTeamsNotification.Module"
+    offenders = [
+        str(path.relative_to(REPO))
+        for path in module.rglob("*.cs")
+        if "/bin/" not in path.as_posix()
+        and "/obj/" not in path.as_posix()
+        and "/openai/threads" in path.read_text(encoding="utf-8", errors="ignore")
+    ]
+    assert (
+        not offenders
+    ), f"Assistants API (retired, HTTP 410) still called from: {offenders}"
