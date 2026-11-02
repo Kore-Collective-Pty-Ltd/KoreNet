@@ -1221,6 +1221,10 @@ dependencies:
   version: 7.7.7
   repository: file://./charts/command-dashboard
   condition: command-dashboard.enabled
+- name: omega-engine
+  version: 7.7.7
+  repository: file://./charts/omega-engine
+  condition: omega-engine.enabled
 - name: network-token-service
   version: 7.7.7
   repository: file://./charts/network-token-service

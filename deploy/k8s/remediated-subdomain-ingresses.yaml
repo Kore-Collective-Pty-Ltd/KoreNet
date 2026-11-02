@@ -1,0 +1,405 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-deals-asia
+  namespace: koreid-deals
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: deals-asia.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: koreid-deals
+            port:
+              number: 80
+  tls:
+  - hosts: [deals-asia.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-asf
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: asf.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-autonomous-software-factory
+            port:
+              number: 80
+  tls:
+  - hosts: [asf.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-shi
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: shi.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-self-healing
+            port:
+              number: 80
+  tls:
+  - hosts: [shi.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-cci
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: cci.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-collective-intelligence
+            port:
+              number: 80
+  tls:
+  - hosts: [cci.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-tos
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: tos.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-treasury-os
+            port:
+              number: 80
+  tls:
+  - hosts: [tos.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-exchange
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: exchange.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: exchange-dashboard
+            port:
+              number: 80
+  tls:
+  - hosts: [exchange.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-unified
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: unified.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: one-korenet
+            port:
+              number: 80
+  tls:
+  - hosts: [unified.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-ekg
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: ekg.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-enterprise-knowledge-graph
+            port:
+              number: 80
+  tls:
+  - hosts: [ekg.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-deals-af
+  namespace: koreid-deals
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: deals-af.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: koreid-deals
+            port:
+              number: 80
+  tls:
+  - hosts: [deals-af.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-deals-eu
+  namespace: koreid-deals
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: deals-eu.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: koreid-deals
+            port:
+              number: 80
+  tls:
+  - hosts: [deals-eu.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-acm
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: acm.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-compliance-mesh
+            port:
+              number: 80
+  tls:
+  - hosts: [acm.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-sie
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: sie.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: omega10-settlement-intelligence
+            port:
+              number: 80
+  tls:
+  - hosts: [sie.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-fabric-grpc
+  namespace: default
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/backend-protocol: GRPC
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: fabric-grpc.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: fabric-data
+            port:
+              number: 50051
+  tls:
+  - hosts: [fabric-grpc.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: sd-cardpairing
+  namespace: korenet
+  labels:
+    korenet.cloud/auto-remediated: "2026-11-02"
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/force-ssl-redirect: 'true'
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-http2: 'true'
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: cardpairing.korenet.cloud
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: card-pairing-portal
+            port:
+              number: 80
+  tls:
+  - hosts: [cardpairing.korenet.cloud]
+    secretName: wildcardcloudcert-fullchain
