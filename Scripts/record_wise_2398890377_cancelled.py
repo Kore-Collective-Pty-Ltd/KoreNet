@@ -13,6 +13,7 @@ Wise still says cancelled and the transfer matches the expected reference,
 currency and amount. Dry run by default. Writing requires --apply, the
 confirmation phrase and an ARMED autonomy latch. Idempotent on LedgerEventId.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -49,8 +50,20 @@ TARGET: Dict[str, Any] = dict(
 def _token() -> str:
     return (
         subprocess.check_output(
-            ["az", "keyvault", "secret", "show", "--vault-name", TOKEN_VAULT,
-             "--name", TOKEN_SECRET, "--query", "value", "-o", "tsv"]
+            [
+                "az",
+                "keyvault",
+                "secret",
+                "show",
+                "--vault-name",
+                TOKEN_VAULT,
+                "--name",
+                TOKEN_SECRET,
+                "--query",
+                "value",
+                "-o",
+                "tsv",
+            ]
         )
         .decode()
         .strip()
@@ -73,7 +86,9 @@ def check_transfer(t: Dict[str, Any]) -> None:
     if (
         t.get("reference") != TARGET["reference"]
         or t.get("sourceCurrency") != TARGET["currency"]
-        or not 0 <= TARGET["amount"] - float(t.get("sourceValue") or 0) <= TARGET["max_fee"]
+        or not 0
+        <= TARGET["amount"] - float(t.get("sourceValue") or 0)
+        <= TARGET["max_fee"]
     ):
         raise SystemExit("Wise transfer does not match the Vale->Wise leg; refusing")
     if t.get("status") != "cancelled":
@@ -111,7 +126,8 @@ def apply(ev: Dict[str, Any]) -> int:
         cur = conn.cursor()
         require_autonomy(cur, "record_wise_2398890377_cancelled", dialect="mssql")
         if cur.execute(
-            "SELECT COUNT(*) FROM ledger.LedgerEvents WHERE LedgerEventId=?", ev["LedgerEventId"]
+            "SELECT COUNT(*) FROM ledger.LedgerEvents WHERE LedgerEventId=?",
+            ev["LedgerEventId"],
         ).fetchone()[0]:
             print(f"skip existing {ev['LedgerEventId']}")
             conn.rollback()
@@ -119,17 +135,49 @@ def apply(ev: Dict[str, Any]) -> int:
         payload = json.dumps(ev, sort_keys=True)
         cur.execute(
             INSERT,
-            ev["LedgerEventId"], ev["CorrelationId"], ev["UETR"], None, None, None,
-            ev["ExternalReference"], None, None, None, None,
-            "PROVENANCE", "RECONCILIATION", "WISE", "api.transferwise.com",
-            "provenance-closure", "US", ev["EventType"], "NA",
-            ev["Currency"], ev["Currency"], ev["Amount"],
-            None, now, now, now, now,
-            ev["SourceAuthorityLevel"], ev["ClaimedAuthorityLevel"], ev["AuthorityBasis"],
-            "WISE_API", str(TARGET["profile_id"]),
-            ev["EvidenceType"], ev["EvidenceReference"], ev["ReconciliationState"],
-            ev["ConfirmationState"], ev["SettlementState"], ev["FinalityState"],
-            1.0, ev["RawPayloadReference"], ev_hash(payload), None, f"AUD-{ev['LedgerEventId']}",
+            ev["LedgerEventId"],
+            ev["CorrelationId"],
+            ev["UETR"],
+            None,
+            None,
+            None,
+            ev["ExternalReference"],
+            None,
+            None,
+            None,
+            None,
+            "PROVENANCE",
+            "RECONCILIATION",
+            "WISE",
+            "api.transferwise.com",
+            "provenance-closure",
+            "US",
+            ev["EventType"],
+            "NA",
+            ev["Currency"],
+            ev["Currency"],
+            ev["Amount"],
+            None,
+            now,
+            now,
+            now,
+            now,
+            ev["SourceAuthorityLevel"],
+            ev["ClaimedAuthorityLevel"],
+            ev["AuthorityBasis"],
+            "WISE_API",
+            str(TARGET["profile_id"]),
+            ev["EvidenceType"],
+            ev["EvidenceReference"],
+            ev["ReconciliationState"],
+            ev["ConfirmationState"],
+            ev["SettlementState"],
+            ev["FinalityState"],
+            1.0,
+            ev["RawPayloadReference"],
+            ev_hash(payload),
+            None,
+            f"AUD-{ev['LedgerEventId']}",
         )
         conn.commit()
         print(f"inserted {ev['LedgerEventId']}")
