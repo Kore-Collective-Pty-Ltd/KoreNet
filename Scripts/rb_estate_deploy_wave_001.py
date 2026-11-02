@@ -92,7 +92,7 @@ WAVE_UNITS: list[dict[str, Any]] = [
         "manifest": "services/payment-confirmation-fabric/k8s.yaml",
         "deployment": "payment-confirmation-fabric",
         "imageRepo": "korenetsacr.azurecr.io/payment-confirmation-fabric",
-        "imageDigest": "sha256:9aec2d6e234bad7b4f637c46121d63cbd659cb582c45e054c94b0ff1a2e5a9f1",
+        "imageDigest": "sha256:9e7427fd65c0219943736f8b5ff6a7a45026c4461345ba7a687045ee19dbc0f4",
     },
     {
         "unit": "swift-gpi-oracle",
