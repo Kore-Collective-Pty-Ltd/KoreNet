@@ -83,6 +83,39 @@ public static class OmegaEngineServiceCollectionExtensions
     public static IServiceCollection AddOmegaSubsystems(this IServiceCollection services)
     {
         services.AddSingleton<Harmonic.HarmonicSealService>();
+
+        // Truth mesh: the canonical graph (singleton — shared evidence view per host).
+        services.AddSingleton<TruthMesh.TruthGraph>();
+
+        // Cascade subsystem: definitions are code-fixed and validated acyclic at
+        // construction; the stage handler fails closed on stages with no real
+        // implementation (DomainCascadeHandler) and delegates Evidence/Ledger/
+        // Reconciliation/Settlement stages to the scoped FinancialTruthEnforcement
+        // services AddCommonFabric registers (FinancialTruthCascadeHandler).
+        services.AddSingleton(new Cascades.CascadeDefinitionRegistry(Cascades.CascadeDefinitions.All()));
+        services.AddSingleton<Cascades.DomainCascadeHandler>();
+        services.AddSingleton<Cascades.FinancialTruthCascadeHandler>(sp => new Cascades.FinancialTruthCascadeHandler(
+            sp.GetRequiredService<Cascades.DomainCascadeHandler>(),
+            sp,
+            sp.GetService<TruthMesh.TruthGraph>()));
+        services.AddSingleton<Cascades.ICascadeStageHandler>(sp => sp.GetRequiredService<Cascades.FinancialTruthCascadeHandler>());
+
+        // The engine resolves ICascadeStore at activation — fail closed if the
+        // host never wired durable persistence rather than silently run on memory.
+        services.AddSingleton<Cascades.CascadeEngine>(sp => new Cascades.CascadeEngine(
+            sp.GetRequiredService<Cascades.ICascadeStore>(),
+            sp.GetRequiredService<Cascades.ICascadeStageHandler>()));
+
+        // QUEST Hyperledger Quantum — spec-backed registry, diagnostics,
+        // declared-feed converter and sealed settlement-slip artifacts.
+        // Fail-closed on a missing/invalid spec; no fabricated registries.
+        services.AddSingleton<Services.QuestHyperledgerQuantumService>();
+
+        // OMEGAOMEGA end-state evaluator — stateless; evaluates the canonical
+        // catalogue (OmegaCapabilityCatalogue) against presented evidence and
+        // never declares convergence on incomplete criteria.
+        services.AddSingleton<EndState.OmegaOmegaEvaluator>();
+
         return services;
     }
 }
