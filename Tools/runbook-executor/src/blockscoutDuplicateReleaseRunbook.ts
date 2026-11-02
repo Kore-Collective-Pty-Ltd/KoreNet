@@ -4,7 +4,9 @@ import { isAbsolute, join } from 'node:path';
 import { z } from 'zod';
 
 export const BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID = 'RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001';
-const releaseName = 'korenet-akskoreneet-korechain-blockscout-backend';
+// Closed allowlist of non-Argo Helm releases that duplicate the live explorer; the signed parameters select one.
+export const BLOCKSCOUT_DUPLICATE_RELEASES = ['korenet-akskoreneet-korechain-blockscout-backend', 'korenet-akskoreneet-explorer'] as const;
+type ReleaseName = typeof BLOCKSCOUT_DUPLICATE_RELEASES[number];
 const namespace = 'korenet';
 const applicationName = 'korenet-akskoreneet';
 const sharedServiceAccount = 'korechain-blockscout';
@@ -15,7 +17,7 @@ const target = (kind: string, name: string, resource: string, apiBase: string, h
   kind, name, resource, apiPath: `${apiBase}/namespaces/${namespace}/${resource.split('.')[0]}/${name}`, helmStorage,
 });
 // Deletion order: workloads first so nothing mounts the SecretProviderClass, then Helm's release records last.
-export const BLOCKSCOUT_DUPLICATE_TARGETS: readonly Target[] = [
+export const blockscoutDuplicateTargets = (releaseName: ReleaseName): readonly Target[] => [
   target('Deployment', `${releaseName}-frontend`, 'deployments', '/apis/apps/v1'),
   target('Deployment', `${releaseName}-backend`, 'deployments', '/apis/apps/v1'),
   target('Service', `${releaseName}-frontend`, 'services', '/api/v1'),
@@ -23,9 +25,11 @@ export const BLOCKSCOUT_DUPLICATE_TARGETS: readonly Target[] = [
   target('SecretProviderClass', `${releaseName}-kv`, 'secretproviderclasses.secrets-store.csi.x-k8s.io', '/apis/secrets-store.csi.x-k8s.io/v1'),
   ...[1, 2, 3].map((version) => target('Secret', `sh.helm.release.v1.${releaseName}.v${version}`, 'secrets', '/api/v1', true)),
 ];
+export const BLOCKSCOUT_DUPLICATE_TARGETS = blockscoutDuplicateTargets(BLOCKSCOUT_DUPLICATE_RELEASES[0]);
 
 const parametersSchema = z.object({
   execute: z.boolean().default(false),
+  releaseName: z.enum(BLOCKSCOUT_DUPLICATE_RELEASES).default(BLOCKSCOUT_DUPLICATE_RELEASES[0]),
   executionIntentObject: z.object({
     runbookId: z.literal(BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID),
     requestedAction: z.literal('RETIRE_DUPLICATE_BLOCKSCOUT_HELM_RELEASE'),
@@ -55,9 +59,11 @@ const argoTracked = (object: KubeObject): boolean => Boolean(object.metadata.ann
 export function dispatchBlockscoutDuplicateReleaseRunbook(
   correlationId: string, confirmationPhrase: string, runbookId: string, parameters: Record<string, unknown>,
 ): Result {
+  const parsed = parametersSchema.safeParse(parameters);
+  const releaseName = parsed.success ? parsed.data.releaseName : BLOCKSCOUT_DUPLICATE_RELEASES[0];
+  const targets = blockscoutDuplicateTargets(releaseName);
   const summary = { correlationId, runbookId, context: 'akskoreneet', namespace, release: releaseName };
   const fail = (reason: string): Result => ({ status: 'FAILED', exitCode: 1, stdoutTail: JSON.stringify(summary), stderrTail: reason });
-  const parsed = parametersSchema.safeParse(parameters);
   if (!parsed.success || runbookId !== BLOCKSCOUT_DUPLICATE_RELEASE_RUNBOOK_ID || !z.string().uuid().safeParse(correlationId).success) {
     return fail('Invalid duplicate Blockscout release request');
   }
@@ -98,7 +104,7 @@ export function dispatchBlockscoutDuplicateReleaseRunbook(
     if (!account || !argoTracked(account)) throw new Error('Shared ServiceAccount is missing or not Argo-owned');
   };
   const checkNotRouted = (): void => {
-    const duplicates = new Set(BLOCKSCOUT_DUPLICATE_TARGETS.filter((spec) => spec.kind === 'Service').map((spec) => spec.name));
+    const duplicates = new Set(targets.filter((spec) => spec.kind === 'Service').map((spec) => spec.name));
     for (const ns of [namespace, 'default']) {
       const ingresses = listSchema.parse(JSON.parse(run(['-n', ns, 'get', 'ingresses', '-o', 'json']))).items;
       if (JSON.stringify(ingresses).match(new RegExp(`"name":"(${[...duplicates].join('|')})"`))) throw new Error(`An ingress in ${ns} routes to the duplicate release`);
@@ -111,7 +117,7 @@ export function dispatchBlockscoutDuplicateReleaseRunbook(
   const checkNotArgoManaged = (): void => {
     const application = applicationSchema.parse(JSON.parse(run(['-n', 'argocd', 'get', 'applications.argoproj.io', applicationName, '-o', 'json'])));
     const managed = new Set(application.status.resources.filter((resource) => resource.namespace === namespace).map((resource) => `${resource.kind}/${resource.name}`));
-    if (BLOCKSCOUT_DUPLICATE_TARGETS.some((spec) => managed.has(`${spec.kind}/${spec.name}`))) throw new Error('Argo manages a duplicate target');
+    if (targets.some((spec) => managed.has(`${spec.kind}/${spec.name}`))) throw new Error('Argo manages a duplicate target');
   };
   const deleteOptions = (object: KubeObject, dryRun: boolean): string => JSON.stringify({
     apiVersion: 'v1', kind: 'DeleteOptions', propagationPolicy: 'Background',
@@ -128,7 +134,7 @@ export function dispatchBlockscoutDuplicateReleaseRunbook(
     checkLiveExplorer();
     checkNotRouted();
     checkNotArgoManaged();
-    const originals = BLOCKSCOUT_DUPLICATE_TARGETS.map((spec) => ({ spec, object: read(namespace, spec.resource, spec.name) }));
+    const originals = targets.map((spec) => ({ spec, object: read(namespace, spec.resource, spec.name) }));
     originals.forEach(({ spec, object }) => checkTarget(spec, object));
     const present = originals.filter((entry): entry is { spec: Target; object: KubeObject } => entry.object !== null);
     if (present.length === 0) {

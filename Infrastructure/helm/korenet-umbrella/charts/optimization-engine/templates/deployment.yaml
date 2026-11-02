@@ -91,7 +91,7 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
-                  key: MicrosoftFabricLedger__ConnectionString
+                  key: database-connection-string
             - name: ConnectionStrings__KoreNetDb
               valueFrom:
                 secretKeyRef:

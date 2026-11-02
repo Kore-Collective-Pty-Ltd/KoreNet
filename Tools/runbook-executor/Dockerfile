@@ -132,12 +132,17 @@ COPY Scripts/rb_argo_appset_multicluster_release_001.py ./Scripts/rb_argo_appset
 COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
-COPY config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml ./config/runbooks/RB-BLOCKSCOUT-DUPLICATE-RELEASE-RETIRE-001.yaml
 COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
 COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
 COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
+COPY Scripts/rb_svc_rollout_restart_001.py ./Scripts/rb_svc_rollout_restart_001.py
+COPY config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml ./config/runbooks/RB-SVC-ROLLOUT-RESTART-001.yaml
+COPY Scripts/rb_teams_estate_converge_001.py ./Scripts/rb_teams_estate_converge_001.py
+COPY config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml ./config/runbooks/RB-TEAMS-ESTATE-CONVERGE-001.yaml
+COPY Scripts/rb_watchdog_route_repair_001.py ./Scripts/rb_watchdog_route_repair_001.py
+COPY config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml ./config/runbooks/RB-WATCHDOG-ROUTE-REPAIR-001.yaml
 COPY Scripts/rb_missing_image_remediation_001.py ./Scripts/rb_missing_image_remediation_001.py
 COPY Scripts/missing_image_remediation_worker.py ./Scripts/missing_image_remediation_worker.py
 COPY config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml ./config/runbooks/RB-MISSING-IMAGE-REMEDIATION-001.yaml
@@ -377,6 +382,7 @@ COPY Scripts/rb_investec_kore_collective_samos_001.py ./Scripts/rb_investec_kore
 COPY Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py ./Scripts/rb_stdbank_sbsa_bw_maiden_samos_001.py
 COPY Scripts/rb_investec_capitec_kore_collective_samos_001.py ./Scripts/rb_investec_capitec_kore_collective_samos_001.py
 COPY Scripts/rb_investec_fnb_bw_maiden_samos_001.py ./Scripts/rb_investec_fnb_bw_maiden_samos_001.py
+COPY Scripts/rb_investec_fnb_kore_chain_zar5000_001.py ./Scripts/rb_investec_fnb_kore_chain_zar5000_001.py
 COPY Scripts/rb_zar_batch_rail_dispatch_001.py ./Scripts/rb_zar_batch_rail_dispatch_001.py
 COPY Scripts/rb_citi_bofa_mlg_iolta_001.py ./Scripts/rb_citi_bofa_mlg_iolta_001.py
 COPY Scripts/rb_kcsa_usdt_erc20_withdraw_001.py ./Scripts/rb_kcsa_usdt_erc20_withdraw_001.py
@@ -384,6 +390,7 @@ COPY config/runbooks/rb-investec-kore-collective-zar7777777-001.yaml ./config/ru
 COPY config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-sbsa-bw-maiden-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml ./config/runbooks/rb-investec-capitec-kore-collective-zar7777777-001.yaml
 COPY config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml ./config/runbooks/rb-investec-fnb-bw-maiden-zar7777777-001.yaml
+COPY config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml ./config/runbooks/rb-investec-fnb-kore-chain-zar5000-001.yaml
 COPY config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml ./config/runbooks/rb-standardbank-intrabank-bw-maiden-zar9500000-001.yaml
 COPY config/runbooks/rb-zar-batch-rail-dispatch-001.yaml ./config/runbooks/rb-zar-batch-rail-dispatch-001.yaml
 COPY deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007 ./deployments/sovereign_evidence/signoffs/ZAR-7777777-77-BATCH-20261007
@@ -474,7 +481,7 @@ RUN apt-get -o Acquire::Retries=5 update \
 # Azure SDK for the corridor.scored publish path (RB-CORRIDOR-RESCORE-001).
 # Binary wheels exist for cryptography/azure-identity so no build toolchain is
 # required. --break-system-packages is needed on PEP 668 Debian Python.
-RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc
+RUN pip3 install --no-cache-dir --break-system-packages --quiet --progress-bar off azure-servicebus azure-identity azure-storage-blob==12.30.1 cryptography pyyaml eth-account==0.13.7 PyJWT reportlab pyodbc defusedxml==0.7.1
 
 # Microsoft ODBC Driver for SQL Server — required by Scripts/korenet_mssql.py
 # (post-cutover Azure SQL lane used by CSRB funding and the eternal seal).
