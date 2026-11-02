@@ -338,6 +338,21 @@
       ]
     },
     {
+      "id": "service-golden-age-system",
+      "displayName": "KoreNet golden-age-system API",
+      "path": "ecosystem/golden-age-system",
+      "backendUrl": "https://gas.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "sovereign-lifecycle",
+      "serviceKey": "golden-age-system",
+      "aliases": [
+        "goldenage",
+        "gas",
+        "golden-age"
+      ]
+    },
+    {
       "id": "service-kbtcnode",
       "displayName": "KoreNet kbtcnode API",
       "path": "ecosystem/kbtcnode",
@@ -1058,6 +1073,21 @@
       ]
     },
     {
+      "id": "service-golden-age-system",
+      "displayName": "KoreNet golden-age-system API",
+      "path": "ecosystem/golden-age-system",
+      "backendUrl": "https://gas.korenet.cloud",
+      "contract": "wildcard",
+      "openapi": null,
+      "domain": "sovereign-lifecycle",
+      "serviceKey": "golden-age-system",
+      "aliases": [
+        "goldenage",
+        "gas",
+        "golden-age"
+      ]
+    },
+    {
       "id": "service-kbtcnode",
       "displayName": "KoreNet kbtcnode API",
       "path": "ecosystem/kbtcnode",
@@ -1471,8 +1501,8 @@
   ],
   "coverage": {
     "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-    "publicServiceCount": 51,
-    "apiCount": 57,
+    "publicServiceCount": 52,
+    "apiCount": 58,
     "requiredClasses": [
       "unified",
       "fastapi",

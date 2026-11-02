@@ -117,7 +117,21 @@ def load_parity(root: Path):
     if spec is None or spec.loader is None:
         raise ValidationError(f"parity tool not found at {PARITY_PATH}")
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    try:
+        spec.loader.exec_module(module)
+    except OSError:
+        raise
+    except Exception as exc:
+        # A retired or broken parity tool must refuse with a structured event, not crash.
+        if "RETIRED" in str(exc):
+            raise ValidationError(
+                f"parity tool {PARITY_PATH} is retired: {str(exc)[:300]}",
+                code="PARITY_TOOL_RETIRED",
+            ) from exc
+        raise ValidationError(
+            f"parity tool {PARITY_PATH} failed to load ({type(exc).__name__})",
+            code="PARITY_TOOL_UNAVAILABLE",
+        ) from exc
     return module
 
 
@@ -135,12 +149,18 @@ def validate_parameters(params: object, parity) -> dict[str, Any]:
     if not isinstance(intent, dict):
         raise ValidationError("executionIntentObject is required")
     if intent.get("runbookId") != RUNBOOK_ID or intent.get("movesMoney") is not False:
-        raise ValidationError("executionIntentObject does not match the non-financial runbook")
+        raise ValidationError(
+            "executionIntentObject does not match the non-financial runbook"
+        )
     freeze = params.get("writeFreezeEvidence")
     if not isinstance(freeze, str) or not freeze.strip():
-        raise ValidationError("writeFreezeEvidence (CRM write-freeze attestation) is required")
+        raise ValidationError(
+            "writeFreezeEvidence (CRM write-freeze attestation) is required"
+        )
     expected_sha = params.get("expectedDeltaSha256")
-    if not isinstance(expected_sha, str) or not _SHA_RE.match(expected_sha.strip().lower()):
+    if not isinstance(expected_sha, str) or not _SHA_RE.match(
+        expected_sha.strip().lower()
+    ):
         raise ValidationError("expectedDeltaSha256 must be a 64-character hex SHA-256")
     execute = params.get("execute", False)
     if not isinstance(execute, bool):
@@ -152,8 +172,14 @@ def validate_parameters(params: object, parity) -> dict[str, Any]:
     if tables is None:
         scope = default_tables(parity)
     else:
-        if not isinstance(tables, list) or not tables or not all(isinstance(t, str) for t in tables):
-            raise ValidationError("tables must be a non-empty list of contract table names")
+        if (
+            not isinstance(tables, list)
+            or not tables
+            or not all(isinstance(t, str) for t in tables)
+        ):
+            raise ValidationError(
+                "tables must be a non-empty list of contract table names"
+            )
         if len(set(tables)) != len(tables):
             raise ValidationError("tables must not repeat")
         excluded = sorted(t for t in tables if t in EXCLUDED_TABLES)
@@ -165,8 +191,13 @@ def validate_parameters(params: object, parity) -> dict[str, Any]:
         scope = sorted(tables)
     server = params.get("sqlServer", DEFAULT_SQL_SERVER)
     if not isinstance(server, str) or not _SERVER_RE.match(server):
-        raise ValidationError("sqlServer must match ^[a-z0-9-]+\\.database\\.windows\\.net$")
-    for key, default in (("database", DEFAULT_SQL_DATABASE), ("expectedPgDatabase", DEFAULT_PG_DATABASE)):
+        raise ValidationError(
+            "sqlServer must match ^[a-z0-9-]+\\.database\\.windows\\.net$"
+        )
+    for key, default in (
+        ("database", DEFAULT_SQL_DATABASE),
+        ("expectedPgDatabase", DEFAULT_PG_DATABASE),
+    ):
         value = params.get(key, default)
         if not isinstance(value, str) or not _IDENTIFIER_RE.match(value):
             raise ValidationError(f"{key} must be a plain database name")
@@ -185,6 +216,7 @@ def validate_parameters(params: object, parity) -> dict[str, Any]:
 # --------------------------------------------------------------------------
 # Connections
 # --------------------------------------------------------------------------
+
 
 def _parse_ado_connection_string(raw: str) -> dict[str, str]:
     parts: dict[str, str] = {}
@@ -208,7 +240,9 @@ def check_sql_binding(raw: str, server: str, database: str) -> None:
             f"{SQL_BINDING} must not carry credentials or an auth mode "
             f"({', '.join(forbidden)}); Entra token authentication is mandatory"
         )
-    bound_server = parts.get("server") or parts.get("data source") or parts.get("address") or ""
+    bound_server = (
+        parts.get("server") or parts.get("data source") or parts.get("address") or ""
+    )
     bound_server = bound_server.removeprefix("tcp:").split(",")[0].strip().lower()
     bound_database = parts.get("database") or parts.get("initial catalog") or ""
     if bound_server != server or bound_database != database:
@@ -220,11 +254,17 @@ def check_sql_binding(raw: str, server: str, database: str) -> None:
 
 def build_sql_dsn(server: str, database: str, drivers: list[str]) -> str:
     driver = next(
-        (d for d in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server") if d in drivers),
+        (
+            d
+            for d in ("ODBC Driver 18 for SQL Server", "ODBC Driver 17 for SQL Server")
+            if d in drivers
+        ),
         None,
     )
     if driver is None:
-        raise ValidationError("no Microsoft ODBC Driver 18/17 for SQL Server is installed")
+        raise ValidationError(
+            "no Microsoft ODBC Driver 18/17 for SQL Server is installed"
+        )
     return (
         f"Driver={{{driver}}};Server=tcp:{server},1433;Database={database};"
         "Encrypt=yes;TrustServerCertificate=no;Connection Timeout=30;"
@@ -243,10 +283,16 @@ def _connect_sql(server: str, database: str):
         if os.environ.get("AZURE_FEDERATED_TOKEN_FILE")
         else {}
     )
-    credential = DefaultAzureCredential(exclude_interactive_browser_credential=True, **kwargs)
+    credential = DefaultAzureCredential(
+        exclude_interactive_browser_credential=True, **kwargs
+    )
     try:
         token = credential.get_token(TOKEN_SCOPE).token.encode("utf-16-le")
-        attrs = {_SQL_COPT_SS_ACCESS_TOKEN: struct.pack(f"<I{len(token)}s", len(token), token)}
+        attrs = {
+            _SQL_COPT_SS_ACCESS_TOKEN: struct.pack(
+                f"<I{len(token)}s", len(token), token
+            )
+        }
         connection = pyodbc.connect(dsn, attrs_before=attrs, autocommit=False)
     except Exception:
         credential.close()
@@ -303,6 +349,7 @@ def _connect_pg(parity) -> PgSource:
 # SQL reads (inside the caller's transaction; never rolled back here)
 # --------------------------------------------------------------------------
 
+
 def _require_identifier(name: str) -> str:
     if not _IDENTIFIER_RE.match(name):
         raise ValidationError(f"unsafe SQL identifier: {name!r}")
@@ -310,14 +357,22 @@ def _require_identifier(name: str) -> str:
 
 
 def sql_columns(connection, physical: str) -> dict[str, dict[str, object]]:
-    rows = connection.cursor().execute(
-        """SELECT c.name, t.name, c.is_identity, c.is_computed
+    rows = (
+        connection.cursor()
+        .execute(
+            """SELECT c.name, t.name, c.is_identity, c.is_computed
            FROM sys.columns AS c JOIN sys.types AS t ON t.user_type_id = c.user_type_id
            WHERE c.object_id = OBJECT_ID(?, N'U')""",
-        (f"{SQL_SCHEMA}.{physical}",),
-    ).fetchall()
+            (f"{SQL_SCHEMA}.{physical}",),
+        )
+        .fetchall()
+    )
     return {
-        str(r[0]): {"type": str(r[1]).lower(), "identity": bool(r[2]), "computed": bool(r[3])}
+        str(r[0]): {
+            "type": str(r[1]).lower(),
+            "identity": bool(r[2]),
+            "computed": bool(r[3]),
+        }
         for r in rows
     }
 
@@ -329,13 +384,16 @@ def sql_rows(connection, parity, table: str) -> tuple[list[dict], dict]:
     if not wanted:
         return [], columns
     projection = ", ".join(f"[{c}]" for c in wanted)
-    cursor = connection.cursor().execute(f"SELECT {projection} FROM [{SQL_SCHEMA}].[{physical}]")
+    cursor = connection.cursor().execute(
+        f"SELECT {projection} FROM [{SQL_SCHEMA}].[{physical}]"
+    )
     return [dict(zip(wanted, values)) for values in cursor.fetchall()], columns
 
 
 # --------------------------------------------------------------------------
 # Planning (comparison logic is crm_parity's)
 # --------------------------------------------------------------------------
+
 
 def _digest(items: list[str]) -> str:
     return hashlib.sha256("\n".join(sorted(items)).encode("utf-8")).hexdigest()
@@ -397,7 +455,9 @@ def plan_table(parity, table: str, pg_data, pg_cols, sql_data, sql_cols) -> dict
         onlyInSql=len(only_sql),
         pgDuplicateKeys=pg_snap["duplicateKeys"],
         sqlDuplicateKeys=sql_snap["duplicateKeys"],
-        changedColumns={c: v["rows"] for c, v in report.get("changedColumns", {}).items()},
+        changedColumns={
+            c: v["rows"] for c, v in report.get("changedColumns", {}).items()
+        },
         sourceRowsSha256=_digest([f"{k}:{a[k]}" for k in inserts + updates]),
         targetRowsSha256=_digest([f"{k}:{b[k]}" for k in updates]),
     )
@@ -426,7 +486,9 @@ def plan_sha256(plans: list[dict]) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-def build_plan(parity, tables: list[str], pg_source, connection) -> tuple[list[dict], dict]:
+def build_plan(
+    parity, tables: list[str], pg_source, connection
+) -> tuple[list[dict], dict]:
     plans, pg_by_table = [], {}
     for table in tables:
         pg_data, pg_cols = pg_source.rows(table)
@@ -440,9 +502,17 @@ def build_plan(parity, tables: list[str], pg_source, connection) -> tuple[list[d
 
 def plan_summary(plans: list[dict]) -> list[dict]:
     keys = (
-        "table", "sqlTable", "pgCount", "sqlCount", "onlyInSql", "pgDuplicateKeys",
-        "sqlDuplicateKeys", "changedColumns", "pgColumnsWithoutSqlCounterpart",
-        "contractColumnsAbsentSkipped", "problems",
+        "table",
+        "sqlTable",
+        "pgCount",
+        "sqlCount",
+        "onlyInSql",
+        "pgDuplicateKeys",
+        "sqlDuplicateKeys",
+        "changedColumns",
+        "pgColumnsWithoutSqlCounterpart",
+        "contractColumnsAbsentSkipped",
+        "problems",
     )
     summary = []
     for plan in plans:
@@ -458,11 +528,16 @@ def plan_summary(plans: list[dict]) -> list[dict]:
 # Writes
 # --------------------------------------------------------------------------
 
+
 def bind_value(value, spec: dict, sql_type: str):
     if value is None:
         return None
     if spec["json"] or spec["sourceType"] == "TEXT[]":
-        return value if isinstance(value, str) else json.dumps(value, ensure_ascii=False, default=str)
+        return (
+            value
+            if isinstance(value, str)
+            else json.dumps(value, ensure_ascii=False, default=str)
+        )
     if isinstance(value, bool):
         return value
     if isinstance(value, dt.datetime):
@@ -507,7 +582,9 @@ def apply_table(connection, parity, plan: dict, pg_data: list[dict]) -> dict[str
             for k in plan["inserts"]:
                 cursor.execute(insert_sql, values(by_key[k], columns))
                 if cursor.rowcount != 1:
-                    raise RuntimeError(f"insert into {table} affected {cursor.rowcount} rows")
+                    raise RuntimeError(
+                        f"insert into {table} affected {cursor.rowcount} rows"
+                    )
                 inserted += 1
         finally:
             if identity:
@@ -531,13 +608,18 @@ def apply_table(connection, parity, plan: dict, pg_data: list[dict]) -> dict[str
 # Preflight
 # --------------------------------------------------------------------------
 
+
 def verify_sql_target(connection, server: str, database: str) -> dict[str, object]:
     server_name, db_name, login = connection.cursor().execute(TARGET_SQL).fetchone()
     if db_name != database:
-        raise ValidationError(f"connected SQL database {db_name} is not the expected {database}")
+        raise ValidationError(
+            f"connected SQL database {db_name} is not the expected {database}"
+        )
     expected_label = server.split(".", 1)[0].lower()
     if str(server_name or "").lower() != expected_label:
-        raise ValidationError(f"connected SQL server {server_name} is not the expected {server}")
+        raise ValidationError(
+            f"connected SQL server {server_name} is not the expected {server}"
+        )
     permissions = {
         perm: int(
             connection.cursor()
@@ -566,7 +648,9 @@ def verify_sql_target(connection, server: str, database: str) -> dict[str, objec
 def verify_pg_source(pg_source, expected: str) -> dict[str, object]:
     database = pg_source.database()
     if database != expected:
-        raise ValidationError(f"connected PostgreSQL database {database} is not the expected {expected}")
+        raise ValidationError(
+            f"connected PostgreSQL database {database} is not the expected {expected}"
+        )
     if not pg_source.read_only():
         raise ValidationError("PostgreSQL session is not read-only")
     return {"database": database, "schema": "public", "readOnly": True}
@@ -598,7 +682,13 @@ def run(
         parity = load_parity(root)
         config = validate_parameters(params, parity)
     except (OSError, ValidationError) as exc:
-        return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED")
+        return 4, emit(
+            "FAIL",
+            correlation_id,
+            str(exc),
+            result="REJECTED",
+            errorCode=getattr(exc, "code", "VALIDATION_FAILED"),
+        )
     mode = "EXECUTE" if config["execute"] else "DRY_RUN"
     common: dict[str, Any] = {
         "mode": mode,
@@ -615,11 +705,17 @@ def run(
             )
             pg_source = (connect_pg or _connect_pg)(parity)
         except ValidationError as exc:
-            return 4, emit("FAIL", correlation_id, str(exc), result="REJECTED", **common)
+            return 4, emit(
+                "FAIL", correlation_id, str(exc), result="REJECTED", **common
+            )
         except Exception as exc:
             return 5, emit(
-                "FAIL", correlation_id, "CRM database connection failed",
-                result="FAILED", error=str(exc)[:2000], **common,
+                "FAIL",
+                correlation_id,
+                "CRM database connection failed",
+                result="FAILED",
+                error=str(exc)[:2000],
+                **common,
             )
         connection.autocommit = False
         try:
@@ -627,14 +723,23 @@ def run(
         except AttributeError:
             pass
         try:
-            common["sqlTarget"] = verify_sql_target(connection, config["sqlServer"], config["database"])
-            common["pgSource"] = verify_pg_source(pg_source, config["expectedPgDatabase"])
+            common["sqlTarget"] = verify_sql_target(
+                connection, config["sqlServer"], config["database"]
+            )
+            common["pgSource"] = verify_pg_source(
+                pg_source, config["expectedPgDatabase"]
+            )
         except ValidationError as exc:
             _rollback(connection)
             if "target" in exc.detail:
                 common["sqlTarget"] = exc.detail["target"]
             return 4, emit(
-                "FAIL", correlation_id, str(exc), result="REJECTED", errorCode=exc.code, **common
+                "FAIL",
+                correlation_id,
+                str(exc),
+                result="REJECTED",
+                errorCode=exc.code,
+                **common,
             )
         _rollback(connection)
         cursor = connection.cursor()
@@ -658,29 +763,41 @@ def run(
         if refused:
             _rollback(connection)
             return 4, emit(
-                "FAIL", correlation_id, f"re-sync refused for tables: {refused}",
-                result="REJECTED", errorCode="UNSAFE_DELTA", **common,
+                "FAIL",
+                correlation_id,
+                f"re-sync refused for tables: {refused}",
+                result="REJECTED",
+                errorCode="UNSAFE_DELTA",
+                **common,
             )
         if planned > config["maxRows"]:
             _rollback(connection)
             return 4, emit(
-                "FAIL", correlation_id,
+                "FAIL",
+                correlation_id,
                 f"planned rows {planned} exceed maxRows {config['maxRows']}",
-                result="REJECTED", errorCode="MAX_ROWS_EXCEEDED", **common,
+                result="REJECTED",
+                errorCode="MAX_ROWS_EXCEEDED",
+                **common,
             )
         if not config["execute"]:
             _rollback(connection)
             return 0, emit(
-                "PASS", correlation_id,
+                "PASS",
+                correlation_id,
                 "CRM cutover re-sync dry run planned; no changes made",
-                result="COMPLETED", **common,
+                result="COMPLETED",
+                **common,
             )
         if digest != config["expectedDeltaSha256"]:
             _rollback(connection)
             return 4, emit(
-                "FAIL", correlation_id,
+                "FAIL",
+                correlation_id,
                 "plan SHA-256 differs from expectedDeltaSha256; data moved since the reviewed dry run",
-                result="REJECTED", errorCode="PLAN_SHA_MISMATCH", **common,
+                result="REJECTED",
+                errorCode="PLAN_SHA_MISMATCH",
+                **common,
             )
         try:
             applied = {
@@ -688,36 +805,57 @@ def run(
                 for p in plans
                 if p["inserts"] or p["updates"]
             }
-            verify_plans, _ = build_plan(parity, config["tables"], pg_source, connection)
+            verify_plans, _ = build_plan(
+                parity, config["tables"], pg_source, connection
+            )
             residual = [
                 p["table"]
                 for p in verify_plans
                 if p.get("problems") or p["inserts"] or p["updates"] or p["onlyInSql"]
             ]
             if residual:
-                raise RuntimeError(f"post-verification found residual deltas in {residual}")
-            after = {p["table"]: {"sqlCount": p["sqlCount"], "pgCount": p["pgCount"]} for p in verify_plans}
+                raise RuntimeError(
+                    f"post-verification found residual deltas in {residual}"
+                )
+            after = {
+                p["table"]: {"sqlCount": p["sqlCount"], "pgCount": p["pgCount"]}
+                for p in verify_plans
+            }
             connection.commit()
         except Exception as exc:
             _rollback(connection)
             return 5, emit(
-                "FAIL", correlation_id,
+                "FAIL",
+                correlation_id,
                 "CRM cutover re-sync failed; the single transaction was rolled back",
-                result="FAILED", error=str(exc)[:2000], rolledBack=True, **common,
+                result="FAILED",
+                error=str(exc)[:2000],
+                rolledBack=True,
+                **common,
             )
         return 0, emit(
-            "PASS", correlation_id,
+            "PASS",
+            correlation_id,
             "CRM cutover re-sync applied and post-verified with zero residual delta",
-            result="COMPLETED", applied=applied, after=after,
-            verification={"residualDelta": 0, "planSha256AfterSync": plan_sha256(verify_plans)},
+            result="COMPLETED",
+            applied=applied,
+            after=after,
+            verification={
+                "residualDelta": 0,
+                "planSha256AfterSync": plan_sha256(verify_plans),
+            },
             **common,
         )
     except Exception as exc:
         if connection is not None:
             _rollback(connection)
         return 5, emit(
-            "FAIL", correlation_id, "CRM cutover re-sync preflight failed",
-            result="FAILED", error=str(exc)[:2000], **common,
+            "FAIL",
+            correlation_id,
+            "CRM cutover re-sync preflight failed",
+            result="FAILED",
+            error=str(exc)[:2000],
+            **common,
         )
     finally:
         if pg_source is not None:
