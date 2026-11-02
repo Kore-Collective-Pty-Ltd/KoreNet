@@ -106,8 +106,9 @@ def test_package_exposes_all_governed_operations_to_m365() -> None:
     }
     assert plugin["namespace"] == "KoreNetTools"
     assert operations == functions == runtime_bindings
-    assert len(operations) == 64
+    assert len(operations) == 65
     assert {
+        "getPipelineProject",
         "getPnrGoLiveStatus",
         "prepareApprovalEnvelopeSigningRequest",
         *required_operations,
