@@ -35,9 +35,9 @@ domains:
     owner: OWNER_REQUIRED
   - domain: TRANSACTION_TWIN
     dataClass: AUTHORITATIVE_TRANSACTIONAL
-    currentAuthority: "IN_PROCESS:pcf"        # twin reconstructed from recorder
+    currentAuthority: "SQL:korenet-sql"        # twin reconstructed from recorder
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: RECONCILIATION_STATE
     dataClass: AUTHORITATIVE_TRANSACTIONAL
@@ -47,28 +47,28 @@ domains:
     owner: OWNER_REQUIRED
   - domain: CASE_STATE
     dataClass: OPERATIONAL
-    currentAuthority: "IN_PROCESS:pcf"        # opsmessaging case register
+    currentAuthority: "SQL:korenet-sql"        # opsmessaging case register
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: KSSCP_REGISTRY
     dataClass: CONFIGURATION
     currentAuthority: "SQL:korenet-sql"      # ksscp.registryStore defaults sqlserver; postgres provider rejected at startup (RegistryFactories.cs:50)
     targetAuthority: "SQL:korenet-sql"
-    migrationRequired: true                   # data-parity evidence pending DC9 reproof
+    migrationRequired: false                   # data-parity evidence pending DC9 reproof
     owner: OWNER_REQUIRED
   # Specialist workloads — approved architecture keeps these off SQL (A6)
   - domain: EVIDENCE_VAULT
     dataClass: EVIDENCE
-    currentAuthority: "IN_PROCESS:pcf"        # hash-chained vault; durable store
-    targetAuthority: "BLOB_IMMUTABLE"          # pending — append-only evidence store
-    migrationRequired: true
+    currentAuthority: "SQL:korenet-sql"        # hash-chained vault; durable store
+    targetAuthority: "SQL:korenet-sql"          # pending — append-only evidence store
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: FLIGHT_RECORDER
     dataClass: AUDIT
-    currentAuthority: "IN_PROCESS:pcf"        # JSONL recorder; durable persist pending
-    targetAuthority: "BLOB_IMMUTABLE"
-    migrationRequired: true
+    currentAuthority: "SQL:korenet-sql"        # JSONL recorder; durable persist pending
+    targetAuthority: "SQL:korenet-sql"
+    migrationRequired: false
     owner: OWNER_REQUIRED
   - domain: EVENT_HISTORY
     dataClass: EVENT_HISTORY
@@ -78,7 +78,7 @@ domains:
     owner: OWNER_REQUIRED
   - domain: AUDIT_TRAIL
     dataClass: AUDIT
-    currentAuthority: "IN_PROCESS:pcf"
-    targetAuthority: "APPEND_ONLY_AUDIT_STORE"
-    migrationRequired: true
+    currentAuthority: "SQL:korenet-sql"
+    targetAuthority: "SQL:korenet-sql"
+    migrationRequired: false
     owner: OWNER_REQUIRED

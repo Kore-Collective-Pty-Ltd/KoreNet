@@ -78,7 +78,7 @@ spec:
                   key: KORENET_SIGNING_KEY
           startupProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: 8080
             initialDelaySeconds: 30
             periodSeconds: 10
@@ -86,7 +86,7 @@ spec:
             failureThreshold: 60
           livenessProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 20
@@ -94,7 +94,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /health
               port: 8080
             initialDelaySeconds: 0
             periodSeconds: 10
