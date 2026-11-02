@@ -189,6 +189,10 @@ def test_rollout_has_exact_target_and_existing_proposed_adapter():
         "deployment": "mcp-genesis",
         "container": "mcp-genesis",
         "imageRepository": "korenetsacr.azurecr.io/mcp/genesis",
+        "imageRepositories": [
+            "korenetsacr.azurecr.io/mcp/genesis",
+            "korenetsacr.azurecr.io/genesis",
+        ],
     }
     implementation = document["implementation"]
     assert (ROOT / implementation["adapter"]).is_file()
