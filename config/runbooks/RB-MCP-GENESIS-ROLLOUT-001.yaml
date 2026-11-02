@@ -43,6 +43,9 @@ target:
   deployment: mcp-genesis
   container: mcp-genesis
   imageRepository: korenetsacr.azurecr.io/mcp/genesis
+  imageRepositories:
+    - korenetsacr.azurecr.io/mcp/genesis
+    - korenetsacr.azurecr.io/genesis
 effects:
   imageOnly: true
   deploys: true
