@@ -3858,6 +3858,17 @@ app.MapHealthChecks("/health/lick", new HealthCheckOptions
 {
     Predicate = _ => false
 }).AllowAnonymous();
+// /healthz + /readyz — single registration each. A previous build registered
+// /healthz twice and threw AmbiguousMatchException (empty HTTP 500); these are
+// the canonical probe paths consumed by the health proxy and k8s monitors.
+app.MapHealthChecks("/healthz", new HealthCheckOptions
+{
+    ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
+}).AllowAnonymous();
+app.MapHealthChecks("/readyz", new HealthCheckOptions
+{
+    Predicate = check => check.Tags.Contains("ready")
+}).AllowAnonymous();
 app.MapHealthChecks("/health", new HealthCheckOptions
 {
     ResponseWriter = UIResponseWriter.WriteHealthCheckUIResponse
