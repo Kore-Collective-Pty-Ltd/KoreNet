@@ -168,6 +168,10 @@ const monetarySchema = z.object({
       genesisSeedBaseUnits: z.string().regex(/^[0-9]+$/).optional(),
       postAllocationReservesBaseUnits: z.string().regex(/^[0-9]+$/).optional(),
       ceremonialSupplyBaseUnits: z.string().regex(/^[0-9]+$/).optional(),
+      expectedCirculatingBaseUnits: z.string().regex(/^[0-9]+$/).optional(),
+      counterBypassedHoldings: z.array(z.object({
+        amountBaseUnits: z.string().regex(/^[0-9]+$/),
+      }).passthrough()).optional(),
       baselineBlockNumber: z.number().int().nonnegative().safe().optional(),
     }).passthrough(),
   }).passthrough()).length(5),
@@ -312,7 +316,9 @@ async function verifyMonetaryLayers(
       if (sha !== carrier.runtimeCodeSha256) throw new Error(`M1 runtime code hash mismatch at ${carrier.address}`);
       const tokenSupply = await uint256(ports, carrier.address, selectors['totalSupply()'], block);
       const ceremony = BigInt(layer.supply.ceremonialSupplyBaseUnits ?? '0');
-      if (tokenSupply !== observed + ceremony) {
+      const declaredOutsideController = layer.supply.counterBypassedHoldings?.reduce(
+        (total, holding) => total + BigInt(holding.amountBaseUnits), 0n) ?? ceremony;
+      if (tokenSupply !== observed + declaredOutsideController) {
         reconciliationIssues.push('M1 token supply differs from controller circulating supply plus declared ceremonial amount');
       }
       const reserves = await uint256(ports, controller, selectors['m0SovereignReserves()'], block);
@@ -335,22 +341,25 @@ async function verifyMonetaryLayers(
     } else {
       throw new Error(`${layer.layer} cannot be VERIFIED_ON_CHAIN — reporting aggregates require owner-supplied definitions`);
     }
-    if (expected === undefined) throw new Error(`${layer.layer} has no explicit supply baseline`);
+    const compareTarget = layer.layer === 'M1' ? layer.supply.expectedCirculatingBaseUnits ?? expected : expected;
+    if (compareTarget === undefined) throw new Error(`${layer.layer} has no explicit supply baseline`);
     let baseline = observed;
     if (layer.supply.baselineBlockNumber !== undefined) {
       if (layer.layer !== 'M2') throw new Error('Historical supply baseline currently supported only for M2');
       if (layer.supply.baselineBlockNumber > head) throw new Error('Supply baseline is beyond the pinned chain head');
       baseline = await uint256(ports, tokenCarrier(layer).address, selectors['totalSupply()'],
         `0x${layer.supply.baselineBlockNumber.toString(16)}`);
+    if (observed !== BigInt(expected!)) {
+      throw new Error(`${layer.layer} observed ${observed} != declared ${expected}`);
     }
-    if (baseline !== BigInt(expected)) {
+    if (baseline !== BigInt(compareTarget)) {
       reconciliationIssues.push(`${layer.layer} observed supply differs from the declared baseline; review rather than rewrite balances`);
     }
     const existing = layers.find(entry => entry.layer === layer.layer);
-    const status = baseline === BigInt(expected) && existing?.status !== 'RECONCILIATION_REQUIRED'
+    const status = baseline === BigInt(compareTarget) && existing?.status !== 'RECONCILIATION_REQUIRED'
       ? 'VERIFIED_ON_CHAIN' : 'RECONCILIATION_REQUIRED';
     if (existing) existing.status = status;
-    else layers.push({ layer: layer.layer, status, expectedBaseUnits: expected, observedBaseUnits: baseline.toString(),
+    else layers.push({ layer: layer.layer, status, expectedBaseUnits: compareTarget, observedBaseUnits: baseline.toString(),
       ...(layer.supply.baselineBlockNumber !== undefined ? {
         baselineBlockNumber: layer.supply.baselineBlockNumber, snapshotBaseUnits: observed.toString(),
       } : {}) });
