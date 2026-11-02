@@ -1,5 +1,8 @@
 # KoreNet Cloud Wildcard Ingress — zero-trust mTLS variant.
-# Catches ALL *.korenet.cloud subdomains and routes to korenet-api as default backend.
+# Catches ALL *.korenet.cloud subdomains NOT claimed by a dedicated ingress and
+# routes API paths to korenet-api. As of 2026-11-01 there is deliberately NO
+# `/` catch-all: unclaimed subdomains get the nginx default backend (404)
+# instead of silently serving the Tenant Portal.
 # Zero-trust is enforced via mTLS (fleet CA) + ZeroTrustMiddleware in-process.
 # Apply with: kubectl apply -f k8s/korenet-cloud-wildcard-ingress.yaml
 #
@@ -61,13 +64,34 @@ spec:
     - host: "*.korenet.cloud"
       http:
         paths:
-          - path: /
+          - path: /api
             pathType: Prefix
             backend:
               service:
-                name: korenet-api
+                name: korenet-akskoreneet-korenet-api
                 port:
-                  number: 80
+                  number: 8080
+          - path: /health
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+          - path: /swagger
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
+          - path: /internal
+            pathType: Prefix
+            backend:
+              service:
+                name: korenet-akskoreneet-korenet-api
+                port:
+                  number: 8080
 ---
 # Key service-specific ingresses (higher priority than wildcard) — zero-trust auth-url variant.
 # Each routes to its own backend; zero-trust is enforced via auth-url → korenet-api validate.
