@@ -1,10 +1,10 @@
 """OmegaPrime event emitter — canonical KoreNet envelope.
 
 Every authoritative action emits a structured event (NO_EVENT_NO_ACTION).
-stdout is the always-available durable sink; Service Bus activates from
-env (SERVICE_BUS_NAMESPACE_FQDN + OMEGAPRIME_EVENT_TOPIC, Workload Identity)
-and is best-effort — a sink failure is logged, never raised
-(NO_SILENT_FAILURES means surface, not crash).
+stdout is a local log sink, not proof of durable delivery. Service Bus activates
+from env (SERVICE_BUS_NAMESPACE_FQDN + OMEGAPRIME_EVENT_TOPIC, Workload Identity).
+Send failures are surfaced in logs; production readiness additionally requires
+a recent broker send acknowledgement, not merely configured credentials.
 """
 
 from __future__ import annotations
@@ -13,6 +13,8 @@ import json
 import logging
 import os
 import sys
+import threading
+import time
 import uuid
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional
@@ -67,16 +69,21 @@ class EventPublisher:
         self._log = logger or logging.getLogger(service)
         self._sb_sender = None
         self._sb_client = None
+        self._last_confirmed = 0.0
+        self._last_failed = 0.0
+        self._lock = threading.RLock()
         fqdn = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
         topic = os.getenv("OMEGAPRIME_EVENT_TOPIC", "omegaprime-events").strip()
+        self._topic = topic
         if fqdn:
             try:
                 from azure.identity import DefaultAzureCredential
-                from azure.servicebus import ServiceBusClient
+                from azure.servicebus import ServiceBusClient, TransportType
 
                 self._sb_client = ServiceBusClient(
                     fully_qualified_namespace=fqdn,
                     credential=DefaultAzureCredential(),
+                    transport_type=TransportType.AmqpOverWebsocket,
                 )
                 self._sb_sender = self._sb_client.get_topic_sender(topic)
             except Exception as exc:  # fail open to stdout-only, but say so
@@ -85,7 +92,7 @@ class EventPublisher:
                         {
                             "korenet_event": {
                                 "eventType": "omegaprime.eventbus.unavailable",
-                                "reason": str(exc),
+                                "reasonType": type(exc).__name__,
                             },
                             "service": service,
                         }
@@ -114,22 +121,38 @@ class EventPublisher:
             try:
                 from azure.servicebus import ServiceBusMessage
 
-                self._sb_sender.send_messages(
-                    ServiceBusMessage(
-                        json.dumps(envelope),
-                        message_id=envelope["correlationId"],
-                        correlation_id=envelope["correlationId"],
-                        subject=envelope["eventType"],
-                    )
+                target = (payload or {}).get("topic", self._topic)
+                if target not in (self._topic, "korenet-infrastructure-errors"):
+                    raise EventValidationError("Unapproved OmegaPrime error topic")
+                sender = (
+                    self._sb_sender
+                    if target == self._topic
+                    else self._sb_client.get_topic_sender(target)
                 )
+                try:
+                    with self._lock:
+                        sender.send_messages(
+                            ServiceBusMessage(
+                                json.dumps(envelope),
+                                message_id=envelope["correlationId"],
+                                correlation_id=envelope["correlationId"],
+                                subject=envelope["eventType"],
+                            )
+                        )
+                        if target == self._topic:
+                            self._last_confirmed = time.monotonic()
+                finally:
+                    if sender is not self._sb_sender:
+                        sender.close()
             except Exception as exc:
+                self._last_failed = time.monotonic()
                 self._log.error(
                     json.dumps(
                         {
                             "korenet_event": {
                                 "eventType": "omegaprime.eventbus.send_failed",
                                 "correlationId": correlation_id,
-                                "reason": str(exc),
+                                "reasonType": type(exc).__name__,
                             },
                             "service": self._service,
                         }
@@ -137,9 +160,38 @@ class EventPublisher:
                 )
         return envelope
 
+    def confirm_transport(self, correlation_id: str) -> bool:
+        with self._lock:
+            if self._sb_sender is None:
+                return False
+            if (
+                self._last_confirmed
+                and time.monotonic() - self._last_confirmed < 60
+                and self._last_failed <= self._last_confirmed
+            ):
+                return True
+            self.emit(
+                "omegaprime.readiness.probe",
+                correlation_id,
+                {"purpose": "audit-transport-readiness"},
+                causation_id=correlation_id,
+            )
+            return (
+                self._last_confirmed > self._last_failed
+                and time.monotonic() - self._last_confirmed < 60
+            )
+
     def close(self) -> None:
         if self._sb_client is not None:
             try:
                 self._sb_client.close()
-            except Exception:
-                pass
+            except Exception as error:
+                self._log.error(
+                    json.dumps(
+                        {
+                            "eventType": "omegaprime.eventbus.close_failed",
+                            "reasonType": type(error).__name__,
+                            "source": self._service,
+                        }
+                    )
+                )
