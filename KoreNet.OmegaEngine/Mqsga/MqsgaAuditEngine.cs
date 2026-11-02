@@ -152,6 +152,14 @@ public sealed class MqsgaAuditEngine
     }
 
     /// <summary>
+    /// True only when the report satisfies the MQSGA criterion: the audit ran
+    /// to completion AND every control passed. An incomplete audit or any
+    /// failed gate does not satisfy — never has, never will.
+    /// </summary>
+    public static bool IsSatisfying(MqsgaAuditReport report) =>
+        report.AuditComplete && report.Outcome == MqsgaOutcome.ControlsVerified;
+
+    /// <summary>
     /// Verifies a report's audit seal binds to its content: the seal's roots
     /// must recompute from the report's gate verdicts and evidence, and the
     /// seal's own commitment must verify. A report whose gates or evidence
