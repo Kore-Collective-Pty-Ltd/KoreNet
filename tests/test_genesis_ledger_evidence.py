@@ -122,9 +122,17 @@ def test_provider_is_registered() -> None:
 def test_provider_uses_one_read_only_snapshot_and_async_cancellation() -> None:
     source = _read(INFRA / "Evidence" / "ShadowLedgerEvidenceProvider.cs")
     assert "IsolationLevel.RepeatableRead" in source
-    assert "SET TRANSACTION READ ONLY" in source
+    # SQL Server has no per-transaction READ ONLY mode (the PostgreSQL-only
+    # "SET TRANSACTION READ ONLY" guard was retired with the SQL-only provider in
+    # #7910), so read-only is enforced by issuing nothing but SELECTs.
+    assert "SET TRANSACTION READ ONLY" not in source
+    assert "ExecuteNonQueryAsync" not in source
+    for verb in ("INSERT ", "UPDATE ", "DELETE ", "MERGE ", "TRUNCATE ", "DROP "):
+        assert verb not in source.upper(), f"evidence provider must not issue {verb}"
     assert "command.Transaction = snapshot" in source
     assert "ExecuteScalarAsync(ct)" in source
     assert "ReadAsync(ct)" in source
     assert "Task.Run" not in source
-    assert "catch (OperationCanceledException) when (ct.IsCancellationRequested)" in source
+    assert (
+        "catch (OperationCanceledException) when (ct.IsCancellationRequested)" in source
+    )

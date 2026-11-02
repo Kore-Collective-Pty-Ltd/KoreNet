@@ -40,11 +40,20 @@ def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested)
         and node.name == "_apply_locked_pack_policy"
     )
     namespace = {"STANDARD_PACK_VERSION": "test-pack"}
-    exec(compile(ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"), namespace)
+    exec(
+        compile(
+            ast.Module(body=[policy], type_ignores=[]), "creation-pack-policy", "exec"
+        ),
+        namespace,
+    )
     original = {
-        "ncd_id": "TEST-CREATION", "instrument_kore_id": "TEST-KORE-ID",
-        "isin": "US5949181045", "cusip": "594918104", "cins": "",
-        "amount": "1.00", "currency": "USD",
+        "ncd_id": "TEST-CREATION",
+        "instrument_kore_id": "TEST-KORE-ID",
+        "isin": "US5949181045",
+        "cusip": "594918104",
+        "cins": "",
+        "amount": "1.00",
+        "currency": "USD",
     }
     if euroclear_requested is not None:
         original["include_euroclear"] = euroclear_requested
@@ -53,6 +62,7 @@ def test_creation_pack_policy_preserves_euroclear_selection(euroclear_requested)
     assert original == baseline
     assert candidate["include_euroclear"] is bool(euroclear_requested)
     if not euroclear_requested:
+
         def unexpected_verification(*args):
             pytest.fail("An unclaimed Euroclear registration must not be verified")
 
@@ -1045,8 +1055,13 @@ def test_audit_failure_warns_without_misreporting_committed_save(isolated_save_a
     "fail_write,routing_fails", [(False, False), (True, False), (True, True)]
 )
 def test_audit_writer_reports_persistence_and_sanitizes_failure(
-    tmp_path, caplog, fail_write, routing_fails
+    tmp_path, caplog, monkeypatch, fail_write, routing_fails
 ):
+    from korenet_infrastructure.persistence import ncd_dashboard_store
+
+    # pg_enabled() fails closed without MSSQL config (#7910); pin the
+    # test-only JSONL fallback so this test exercises the file writer.
+    monkeypatch.setattr(ncd_dashboard_store, "pg_enabled", lambda: False)
     tree = ast.parse((PORTAL_DIR / "app.py").read_text(encoding="utf-8-sig"))
     function = next(
         item

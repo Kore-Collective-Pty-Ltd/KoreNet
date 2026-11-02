@@ -65,11 +65,15 @@ spec:
               secretKeyRef:
                 name: korenet-secrets
                 key: azure-client-id
+          {{- if .Values.workloadIdentity.enabled }}
+          # Workload identity: DefaultAzureCredential must not see a client secret.
+          {{- else }}
           - name: AZURE_CLIENT_SECRET
             valueFrom:
               secretKeyRef:
                 name: korenet-secrets
                 key: MicrosoftGraph__ClientSecret
+          {{- end }}
           - name: ConnectionStrings__ServiceBus
             valueFrom:
               secretKeyRef:
