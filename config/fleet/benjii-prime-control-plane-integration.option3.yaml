@@ -201,7 +201,7 @@ dataAndExecution:
       - authority_validation_required
 
 # ---------------------------------------------------------------------------
-# Fleet — discovery, routing, topology. Expected fleet = 51 agents
+# Fleet — discovery, routing, topology. Expected fleet = 56 agents
 # (canonical registry infra/agent-registry/agents.yaml, counts.productionFleet;
 # benjii + general-benjii retired, superseded by benjii-prime).
 # ---------------------------------------------------------------------------
