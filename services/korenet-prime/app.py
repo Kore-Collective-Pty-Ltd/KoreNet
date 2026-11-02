@@ -138,10 +138,27 @@ if _trust_ephemeral:
         severity="MEDIUM",
     )
 
-# Fleet self-seed: pre-register the known fleet + seed healthy heartbeats so
-# Mission Control reflects the fleet on boot (observability only; no capability
-# granted). Disable with FLEET_SEED_ON_STARTUP=false. Live bus heartbeats
-# supersede these seeds once event ingestion is wired.
+# Registry durability: SqlServerBackend persists registrations across restarts;
+# InMemoryBackend silently loses them. Report the fallback rather than letting
+# the fleet look registered when its registry is empty.
+if _registry.backend() != "SqlServerBackend":
+    _emit(
+        "korenet_prime.registry.ephemeral",
+        "startup",
+        {
+            "reason": "agent registry is in-memory; registrations will be lost "
+            "on restart (SQL Server not configured or unreachable)",
+            "backend": _registry.backend(),
+            "topic": "korenet-infrastructure-errors",
+        },
+        severity="MEDIUM",
+    )
+
+# Fleet self-seed: pre-register the known fleet + seed 'unknown' heartbeat
+# markers so Mission Control reflects the fleet on boot (observability only; no
+# capability granted, no liveness asserted). Disable with
+# FLEET_SEED_ON_STARTUP=false. Live bus heartbeats supersede these markers once
+# event ingestion is wired.
 if os.getenv("FLEET_SEED_ON_STARTUP", "true").strip().lower() != "false":
     try:
         _seeded = seed_fleet(_registry, _command_centre)
@@ -317,6 +334,7 @@ def health() -> Dict[str, Any]:
         "memoryBackends": _memory.backends(),
         "memoryDegraded": _memory.degraded(),
         "registryBackend": _registry.backend(),
+        "registryPersistent": _registry.backend() == "SqlServerBackend",
         "registeredAgents": _registry.count(),
         "trust": "ephemeral-keys" if _trust_ephemeral else "configured-keys",
         "timestamp": datetime.now(timezone.utc).isoformat(),
