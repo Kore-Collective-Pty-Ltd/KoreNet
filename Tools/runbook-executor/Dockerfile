@@ -75,7 +75,7 @@ COPY config/runbooks/RB-KOREOPS-CREDENTIAL-PROVISION-001.yaml ./config/runbooks/
 # Whole directory in one layer: RB-BANK-VAULT-CREATE-001 refuses to create a vault
 # that no declaration here names, so the declarations must ship with the executor.
 COPY config/vaults/ ./config/vaults/
-COPY config/releases/omega-control-plane-production.v1.yaml ./config/releases/omega-control-plane-production.v1.yaml
+COPY config/releases/omega-control-plane-production.v1.yaml config/releases/investec-pb-diagnostic.v1.json ./config/releases/
 COPY korenet_infrastructure/__init__.py ./korenet_infrastructure/__init__.py
 COPY korenet_infrastructure/sovereign/__init__.py ./korenet_infrastructure/sovereign/__init__.py
 COPY korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py ./korenet_infrastructure/sovereign/standard_bank_h2h_orchestrator.py
@@ -133,6 +133,7 @@ COPY config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml ./config/runbo
 COPY config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml ./config/runbooks/RB-QUEST-KOREBRIDGE-REPIN-001.yaml
 COPY config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml ./config/runbooks/RB-CARDPORTAL-ORPHAN-HPA-CLEANUP-001.yaml
 COPY config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml ./config/runbooks/RB-EXECUTOR-EVIDENCE-STORAGE-MIGRATE-001.yaml
+COPY config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml ./config/runbooks/RB-PCF-PRESERVATION-STORAGE-PROVISION-001.yaml
 COPY config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml ./config/runbooks/RB-TRUSTED-AUTHORITY-REGISTRY-ROTATE-001.yaml
 COPY Scripts/rb_health_restart_001.py ./Scripts/rb_health_restart_001.py
 COPY config/runbooks/RB-HEALTH-RESTART-001.yaml ./config/runbooks/RB-HEALTH-RESTART-001.yaml
@@ -153,6 +154,18 @@ FROM scratch AS runtime-payload-2
 WORKDIR /payload
 COPY Scripts/rb_inspectorgadget_rollout_001.py ./Scripts/rb_inspectorgadget_rollout_001.py
 COPY config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml ./config/runbooks/RB-INSPECTORGADGET-ROLLOUT-001.yaml
+COPY Scripts/rb_gadget_portal_rollout_001.py ./Scripts/rb_gadget_portal_rollout_001.py
+COPY Scripts/rb_gadget_audit_backends_repair_001.py ./Scripts/rb_gadget_audit_backends_repair_001.py
+COPY Scripts/rb_gadget_audit_read_prerequisites_001.py Scripts/generate_approval_envelope.py ./Scripts/
+COPY config/runbooks/RB-GADGET-AUDIT-READ-PREREQUISITES-001.yaml ./config/runbooks/
+COPY deploy/k8s/mcp-runbook-executor/rbac-gadget-audit-read.yaml ./deploy/k8s/mcp-runbook-executor/
+COPY config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml ./config/runbooks/RB-GADGET-AUDIT-BACKENDS-REPAIR-001.yaml
+COPY services/korenet-prime/production-config.proposal.yaml ./services/korenet-prime/production-config.proposal.yaml
+COPY services/korenet-prime/keyvault.proposal.yaml ./services/korenet-prime/keyvault.proposal.yaml
+COPY services/omegaprime/eventbus.proposal.yaml ./services/omegaprime/eventbus.proposal.yaml
+COPY Scripts/rb_chat_gateway_rollout_001.py Scripts/rb_investec_pb_diagnostic_rollout_001.py ./Scripts/
+COPY config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml ./config/runbooks/RB-GADGET-PORTAL-ROLLOUT-001.yaml
+COPY config/runbooks/RB-CHAT-GATEWAY-ROLLOUT-001.yaml config/runbooks/RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001.yaml ./config/runbooks/
 COPY Scripts/rb_mcp_redis_rollout_001.py ./Scripts/rb_mcp_redis_rollout_001.py
 COPY config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml ./config/runbooks/RB-MCP-REDIS-ROLLOUT-001.yaml
 COPY Scripts/rb_ingress_nginx_atomic_rollout_001.py ./Scripts/rb_ingress_nginx_atomic_rollout_001.py
