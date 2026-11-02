@@ -110,11 +110,11 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     )
     policy = (REPO / "AGENTS.md").read_text(encoding="utf-8")
 
-    assert len(agents) == 53
+    assert len(agents) == 56
     assert registry["counts"] == {
-        "productionFleet": 53,
+        "productionFleet": 56,
         "stubManifests": 0,
-        "githubCopilotAgents": 53,
+        "githubCopilotAgents": 56,
     }
     candidate_slugs = {
         agent["slug"] for agent in load_yaml(RUNTIME_CONTRACT)["candidateAgents"]
@@ -122,10 +122,10 @@ def test_canonical_fleet_identity_is_exactly_synchronized() -> None:
     assert slugs | candidate_slugs == agent_files
     assert slugs.isdisjoint(candidate_slugs)
     assert {agent["folder"] for agent in fleet_json["agents"]} == slugs
-    assert fleet_json["agentCount"] == 53
-    assert mesh["fleet"]["count"] == 53
-    assert benjii["fleet"]["discovery"]["expectedAgents"] == 53
-    assert quorum["expectedAgentCount"] == 53
+    assert fleet_json["agentCount"] == 56
+    assert mesh["fleet"]["count"] == 56
+    assert benjii["fleet"]["discovery"]["expectedAgents"] == 56
+    assert quorum["expectedAgentCount"] == 56
     assert "benjii" not in slugs and "general-benjii" not in slugs
 
     missing_policy = [
@@ -411,7 +411,7 @@ def test_prime_engineering_agents_have_ten_role_specific_enhancements() -> None:
         ],
     }
     required_role_controls = {
-        "benjii-prime": ["53 agents", "all six V777 control planes", "NOT READY"],
+        "benjii-prime": ["56 agents", "all six V777 control planes", "NOT READY"],
         "copilot-prime": [
             "immutable digest",
             "overlapping write scopes",
