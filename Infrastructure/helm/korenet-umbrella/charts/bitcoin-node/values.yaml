@@ -3,12 +3,13 @@ replicaCount: 1
 # (sha256:2f660dd…) no longer exists in ACR, and the tag-only
 # korebtc-node:27.0-1.0.3-reproducible build exits immediately with no logs
 # (broken entrypoint). bitcoin/bitcoin:27.0 is the proven image already serving
-# bitcoin-core-0 in the bitcoin-core namespace.
+# bitcoin-core-0 in the bitcoin-core namespace, pinned to the multi-arch index
+# digest Docker Hub publishes for the 27.0 tag (tag kept for readability).
 image:
   repository: bitcoin/bitcoin
   pullPolicy: IfNotPresent
   tag: "27.0"
-  digest: ""
+  digest: "sha256:bf3748000b46aa9515f856326abbe61ce9f4f7af2ebf9da38930974323634f30"
 imagePullSecrets:
   - name: korenetsacr-secret
 nameOverride: ''
