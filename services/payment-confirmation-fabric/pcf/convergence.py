@@ -46,6 +46,7 @@ import hashlib
 import json
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
+from decimal import Decimal
 from enum import Enum
 from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
 
@@ -287,16 +288,24 @@ class ConvergenceReport:
         evidenceRef + confidence + traceId."""
         out: Dict[str, Any] = {}
         for leg, res in self.legs.items():
-            best = res.evidence[0] if res.evidence else (
-                res.counter_evidence[0] if res.counter_evidence else None
+            best = (
+                res.evidence[0]
+                if res.evidence
+                else (res.counter_evidence[0] if res.counter_evidence else None)
             )
             out[leg.value] = {
                 "status": res.state.value,
                 "timestamp": res.proven_at
-                or (res.counter_evidence[0].captured_at if res.counter_evidence else None),
+                or (
+                    res.counter_evidence[0].captured_at
+                    if res.counter_evidence
+                    else None
+                ),
                 "source": best.source if best else None,
                 "evidenceClassification": best.authority.value if best else None,
-                "evidenceReference": (best.reference or best.evidence_id) if best else None,
+                "evidenceReference": (
+                    (best.reference or best.evidence_id) if best else None
+                ),
                 "confidence": best.confidence if best else "NONE",
                 "traceId": (best.trace_id if best else None) or self.uetr,
             }
@@ -472,7 +481,11 @@ def _bank_accepted(ev: Mapping[str, List[Mapping[str, Any]]]) -> LegResult:
         status = str(a.get("status") or a.get("ack_status") or "").upper()
         entry = LegEvidence(
             "settlement.bank_ack",
-            f"settlement.bank_ack:{a.get('id')}:accept" if status in _ACCEPT_ACK else f"settlement.bank_ack:{a.get('id')}:reject",
+            (
+                f"settlement.bank_ack:{a.get('id')}:accept"
+                if status in _ACCEPT_ACK
+                else f"settlement.bank_ack:{a.get('id')}:reject"
+            ),
             EvidenceAuthority.AUTHORITATIVE,
             _ts(a, "ack_at", "created_at"),
             str(a.get("ack_ref") or a.get("reference") or "") or None,
@@ -592,10 +605,66 @@ def _bank_gl_posted(ev: Mapping[str, List[Mapping[str, Any]]]) -> LegResult:
     return _resolve(res)
 
 
+def _owner_statement_refutations(
+    ev: Mapping[str, List[Mapping[str, Any]]], payment: Mapping[str, Any]
+) -> List[LegEvidence]:
+    """Owner-uploaded statements covering the beneficiary account past the
+    payment date with no candidate credit. They can refute a claimed credit;
+    owner uploads never confirm one. A credit carrying the UETR or the same
+    amount blocks the refutation (it may be the payment), never proves it."""
+    uetr = str(payment.get("uetr") or "")
+    amount = _decimal(payment.get("amount") or payment.get("gross_amount"))
+    out: List[LegEvidence] = []
+    for st in ev.get("owner_statements", []):
+        candidates = [
+            e
+            for e in ev.get("owner_statement_entries", [])
+            if e.get("statement_pk") == st.get("id")
+            and str(e.get("credit_debit", "")).upper() in ("C", "CREDIT", "CRDT")
+            and (
+                (
+                    uetr
+                    and any(
+                        uetr in str(e.get(k) or "")
+                        for k in (
+                            "uetr",
+                            "narrative",
+                            "account_servicer_reference",
+                            "account_owner_reference",
+                        )
+                    )
+                )
+                or (amount is not None and _decimal(e.get("amount")) == amount)
+            )
+        ]
+        if candidates:
+            continue
+        out.append(
+            LegEvidence(
+                "settlement.bank_statements",
+                f"settlement.bank_statements:{st.get('id')}:owner-upload",
+                EvidenceAuthority.OBSERVED,
+                str(st.get("period_to") or "") or None,
+                str(st.get("statement_id") or "") or None,
+                "owner-uploaded statement covers the account with no matching credit",
+            )
+        )
+    return out
+
+
+def _decimal(value: Any) -> Optional[Decimal]:
+    try:
+        return Decimal(str(value)) if value not in (None, "") else None
+    except Exception:
+        return None
+
+
 def _customer_ledger_posted(
-    ev: Mapping[str, List[Mapping[str, Any]]]
+    ev: Mapping[str, List[Mapping[str, Any]]],
+    payment: Optional[Mapping[str, Any]] = None,
 ) -> LegResult:
     res = LegResult(DeliveryLeg.CUSTOMER_LEDGER_POSTED, LegState.UNOBSERVED)
+    res.counter_evidence.extend(_owner_statement_refutations(ev, payment or {}))
     for e in ev.get("statement_entries", []):
         if str(e.get("credit_debit", "")).upper() in ("C", "CREDIT", "CRDT"):
             res.evidence.append(
@@ -802,8 +871,12 @@ def _spendable(
     if avail.state == LegState.PROVEN and not holds:
         res.evidence += [
             LegEvidence(
-                e.source, e.evidence_id + ":spendable", e.authority,
-                e.captured_at, e.reference, "unrestricted available balance",
+                e.source,
+                e.evidence_id + ":spendable",
+                e.authority,
+                e.captured_at,
+                e.reference,
+                "unrestricted available balance",
             )
             for e in avail.evidence
         ]
@@ -840,7 +913,10 @@ def _source_reconciled(
                     "source-side debit entry",
                 )
             )
-    if report is not None and getattr(report, "source_state", "") == "SOURCE_DEBIT_CONFIRMED":
+    if (
+        report is not None
+        and getattr(report, "source_state", "") == "SOURCE_DEBIT_CONFIRMED"
+    ):
         res.evidence.append(
             LegEvidence(
                 "pcf.engine",
@@ -928,8 +1004,7 @@ def _end_to_end_reconciled(
             )
     if (
         report is not None
-        and getattr(report, "reconciliation_state", "")
-        == "END_TO_END_RECONCILED"
+        and getattr(report, "reconciliation_state", "") == "END_TO_END_RECONCILED"
         and not ev.get("breaks")
     ):
         res.evidence.append(
@@ -952,8 +1027,11 @@ def _end_to_end_reconciled(
             res.counter_evidence.append(
                 LegEvidence(
                     "pcf.engine",
-                    f"pcf.engine:{getattr(report, 'payment_id', 'x')}:side-refuted"
-                    if report is not None else "pcf.engine:side-refuted",
+                    (
+                        f"pcf.engine:{getattr(report, 'payment_id', 'x')}:side-refuted"
+                        if report is not None
+                        else "pcf.engine:side-refuted"
+                    ),
                     EvidenceAuthority.DERIVED,
                     None,
                     detail="a reconciliation side is refuted",
@@ -1038,6 +1116,8 @@ def evaluate_convergence(
             res = _source_reconciled(ev, report)
         elif leg == DeliveryLeg.DESTINATION_RECONCILED:
             res = _destination_reconciled(ev, report)
+        elif leg == DeliveryLeg.CUSTOMER_LEDGER_POSTED:
+            res = _customer_ledger_posted(ev, payment)
         else:
             res = evaluators[leg](ev)
         # Authority gate: strip evidence weaker than the profile's floor —
@@ -1092,9 +1172,7 @@ def evaluate_convergence(
     refuted = sum(1 for r in legs.values() if r.state == LegState.REFUTED)
     restricted_n = sum(1 for r in legs.values() if r.state == LegState.RESTRICTED)
     required = [l for l in _LEG_ORDER if profile.policy_for(l).observable]
-    required_proven = all(
-        legs[l].state == LegState.PROVEN for l in required
-    )
+    required_proven = all(legs[l].state == LegState.PROVEN for l in required)
 
     if violations:
         state = ConvergenceState.CONVERGENCE_EXCEPTION
@@ -1110,8 +1188,7 @@ def evaluate_convergence(
     missing = [
         _LEG_REQUEST[l]
         for l in _LEG_ORDER
-        if legs[l].state == LegState.UNOBSERVED
-        and _LEG_REQUEST.get(l)
+        if legs[l].state == LegState.UNOBSERVED and _LEG_REQUEST.get(l)
     ]
 
     closed = _closed_outcome(state, legs, ev)
