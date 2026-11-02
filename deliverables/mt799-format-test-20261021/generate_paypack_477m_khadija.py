@@ -22,28 +22,12 @@ TEMPLATE_SRC = os.path.join(REPO, "Scripts", "paypack777_template.py")
 src = open(TEMPLATE_SRC, encoding="utf-8").read()
 PATCHES = [
     (
-        '["Status:", "SETTLED / POSTED"],',
-        '["Status:", payment.get("status_summary", "SETTLED / POSTED")],',
-    ),
-    (
-        '["APO State:", "SPENDABLE (internal system of record)"],',
-        '["APO State:", payment.get("apo_state", "SPENDABLE (internal system of record)")],',
-    ),
-    (
         "mt103 = generate_mt103(payment)",
         'mt103 = payment.get("mt103_raw") or generate_mt103(payment)',
     ),
     (
         "<DbtrAgt><FinInstnId><BICFI>{payment['sender_bic']}</BICFI></FinInstnId></DbtrAgt>",
         "<DbtrAgt><FinInstnId><BICFI>{payment.get('ordering_bic', payment['sender_bic'])}</BICFI></FinInstnId></DbtrAgt>",
-    ),
-    (
-        '["Status:", "SETTLED / POSTED / SPENDABLE (KoreNet record)"],',
-        '["Status:", payment.get("slip_status", "SETTLED / POSTED / SPENDABLE (KoreNet record)")],',
-    ),
-    (
-        '["Status:", "POSTED | GL POSTED"],',
-        '["Status:", payment.get("sender_ledger_status", "POSTED | GL POSTED")],',
     ),
     (
         '["Status:", "INTERNAL CREDIT POSTED — bank-side evidence pending"],',
