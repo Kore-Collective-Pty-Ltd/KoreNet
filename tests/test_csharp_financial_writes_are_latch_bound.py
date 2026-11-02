@@ -103,9 +103,19 @@ _NOT_METHODS = {
 
 _WRITE_SQL = re.compile(
     r'\b(?:INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+[\\"]*(?:public\.)?[\\"]*'
-    r"([A-Za-z_][A-Za-z0-9_]*)",
+    r"([A-Za-z_][A-Za-z0-9_]*)"
+    # T-SQL: bracketed, optionally schema-qualified targets and MERGE upserts
+    # (e.g. ``MERGE [fabric].[VaultBalances]``). The bracket is required for
+    # MERGE so prose such as "merge transactions" in a log line is not a write.
+    r"|\b(?:INSERT\s+INTO|MERGE(?:\s+INTO)?|UPDATE|DELETE\s+FROM)\s+"
+    r"(?:\[[A-Za-z_][A-Za-z0-9_]*\]\.)?\[([A-Za-z_][A-Za-z0-9_]*)\]",
     re.IGNORECASE,
 )
+
+
+def _sql_write_tables(sql: str) -> list[str]:
+    return [m.group(1) or m.group(2) for m in _WRITE_SQL.finditer(sql)]
+
 
 # Allman braces: the signature ends on its own line and `{` opens on the next.
 _SIGNATURE = re.compile(
@@ -266,7 +276,7 @@ def find_unbound_writes(root: Path) -> dict[str, set[str]]:
                     tables.add(table)
                 elif persists and _ASSIGNMENT.search(body_masked):
                     tables.add(table)
-            for table in _WRITE_SQL.findall(body_raw):
+            for table in _sql_write_tables(body_raw):
                 if table.lower() in FINANCIAL_TABLES:
                     tables.add(table.lower())
             if not tables:
@@ -380,6 +390,29 @@ public class Probe
         "forced-settlement path stayed unguarded"
     )
     assert not verdicts["PureReader"], "a read-only method was flagged as a write"
+
+
+def test_detector_sees_tsql_merge_and_bracketed_targets() -> None:
+    """A SQL Server upsert must not slip past the raw-SQL detector.
+
+    ``MERGE [fabric].[VaultBalances]`` replaced an ``INSERT INTO`` seed when the
+    estate moved to SQL Server; matching only the PostgreSQL spelling dropped
+    that write from the findings while it stayed unbound.
+    """
+    tsql = (
+        "MERGE [fabric].[VaultBalances] WITH (HOLDLOCK) AS t\n"
+        "UPDATE [fabric].[Vaults] SET [Balance] = 0\n"
+        "INSERT INTO [SettlementTransactions] ([Id]) VALUES (1)\n"
+    )
+    assert _sql_write_tables(tsql) == [
+        "VaultBalances",
+        "Vaults",
+        "SettlementTransactions",
+    ]
+    assert {"vaultbalances", "vaults"} <= set(FINANCIAL_TABLES)
+    assert not _sql_write_tables(
+        '_logger.LogInformation("Starting merge of {Count} transactions");'
+    )
 
 
 def test_latch_call_suppresses_a_finding() -> None:

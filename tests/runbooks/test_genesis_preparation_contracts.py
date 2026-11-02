@@ -121,11 +121,11 @@ def test_owner_designated_issuer_does_not_infer_cryptographic_identity():
     assert document["registration"]["directExecutionSupported"] is False
 
 
-def test_freeze_migration_is_postgresql_only_and_not_an_activation_runbook():
+def test_freeze_migration_is_sql_server_only_and_not_an_activation_runbook():
     document = load(MIGRATION)
-    assert document["target"]["provider"] == "PostgreSQL"
-    assert document["target"]["server"] == "korenetprog"
-    assert document["target"]["database"] == "korenet_fabric"
+    assert document["target"]["provider"] == "SQLServer"
+    assert document["target"]["server"] == "korenet-sql-san-prod"
+    assert document["target"]["database"] == "KoreNetProd"
     assert (ROOT / document["artifact"]["path"]).is_file()
     for field in (
         "handlerActivation",
@@ -153,7 +153,7 @@ def test_freeze_migration_is_postgresql_only_and_not_an_activation_runbook():
     }
     parameters.update(
         host=document["target"]["host"],
-        database="korenet_fabric",
+        database=document["target"]["database"],
         migrationPath=document["artifact"]["path"],
         sourceCommit="b" * 40,
         correlationId="c5a84ed8-f534-4c8c-8439-96231d70ff51",
