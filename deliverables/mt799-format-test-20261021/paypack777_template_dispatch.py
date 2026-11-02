@@ -302,7 +302,7 @@ def gl_posted_marker(payment):
 
 
 _SETTLEMENT_CLAIM = re.compile(
-    r"(?<!NOT )\b(?:SETTLED|SPENDABLE|GL POSTED)\b", re.IGNORECASE
+    r"(?<!NOT )(?<!NOT GL )\b(?:SETTLED|SPENDABLE|POSTED)\b", re.IGNORECASE
 )
 
 
@@ -311,7 +311,7 @@ def record_status(payment, key, evidenced, pending):
 
     ``payment[key]`` may supply an explicit status. Without an
     ``evidence_ref`` neither the default nor an override may claim
-    SETTLED / SPENDABLE / GL POSTED; such a claim renders as ``pending``.
+    SETTLED / SPENDABLE / POSTED; such a claim renders as ``pending``.
     """
     value = str(payment.get(key) or "").strip()
     if str(payment.get("evidence_ref") or "").strip():
