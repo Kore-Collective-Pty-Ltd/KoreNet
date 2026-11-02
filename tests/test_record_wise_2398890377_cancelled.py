@@ -14,7 +14,9 @@ GOOD = dict(
 
 
 def test_target_is_on_no_recredit_register():
-    cases = yaml.safe_load(open("config/omegafinal/no-recredit-register.v1.yaml"))["cases"]
+    cases = yaml.safe_load(open("config/omegafinal/no-recredit-register.v1.yaml"))[
+        "cases"
+    ]
     wise = [c for c in cases if c["caseId"].startswith("NRC-WISE")]
     assert wise and w.TARGET["uetr"] in wise[0]["identifiers"]["uetrs"]
 
@@ -50,4 +52,9 @@ def test_dry_run_writes_nothing(monkeypatch, capsys):
 
 
 def test_apply_requires_phrase():
-    assert w.main(["--apply", "--confirm", "nope"], fetch=lambda _id: pytest.fail("fetched")) == 2
+    assert (
+        w.main(
+            ["--apply", "--confirm", "nope"], fetch=lambda _id: pytest.fail("fetched")
+        )
+        == 2
+    )
