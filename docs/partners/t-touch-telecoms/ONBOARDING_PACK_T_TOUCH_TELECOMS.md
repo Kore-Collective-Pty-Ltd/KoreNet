@@ -95,7 +95,7 @@ across your enrolled rail set.
 | Item | Form | Notes |
 |---|---|---|
 | Tenant gateway | `https://ttouch.korenet.cloud` | mTLS + JWT enforced at ingress |
-| Admin domain | `https://ttouch-admin.korenet.cloud` | Declared; enabled at provisioning |
+| Admin domain | `https://ttouchadmin.korenet.cloud` | Declared; enabled at provisioning |
 | mTLS client certificate | Secure exchange only | Issued from `koreconfigsa` objects `ttouch-mtls-client-*` |
 | Tenant JWT contract | Part 7 | Issuer `https://auth.korenet.cloud`, audience `korenet-fleet`, RS256 |
 | LICK signing key | Secure exchange only | Per-tenant HMAC-SHA256; headers in Part 7 |
@@ -300,7 +300,7 @@ settlement authority is `config/settlement/settlement-authority.v1.yaml`.
 | Tenant slug | `ttouch` |
 | Application ID | `TENANT-TTOUCH` |
 | Production host | `https://ttouch.korenet.cloud` |
-| Admin host | `https://ttouch-admin.korenet.cloud` |
+| Admin host | `https://ttouchadmin.korenet.cloud` |
 | Wizard | `https://banks.korenet.cloud/` |
 | Onboarding runbook | `RB-TTOUCH-TENANT-ONBOARD-001` |
 | Support | `onboarding@korenet.cloud` |
@@ -317,8 +317,9 @@ repository. Tenant declaration: `config/tenants/ttouch.yaml`.
 > **Status: rails disabled.** Every call below is authenticated and reaches
 > KoreNet, but no payment rail is enabled for this tenant until the gated
 > activation ceremony (Part 5, PB-5) completes and the rail shows
-> `enabled: true` in `GET /api/rails/tenant/ttouch`. Until then payment calls
-> are refused or return a non-final status. Never release goods, airtime or
+> `enabled: true` in `GET /api/rails/tenant/ttouch`. Until then the gateway
+> answers every `/api/payments/payshap/` call with HTTP 503
+> `{"error":"RAIL_NOT_ACTIVATED"}`. Never release goods, airtime or
 > funds on the strength of a KoreNet response alone — only on your sponsor
 > bank's confirmation of the credit.
 
