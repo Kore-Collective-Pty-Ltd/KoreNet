@@ -3,7 +3,7 @@ BASE=${BASE:-http://korenet-api.default.svc.cluster.local:8080}
 SIGN_URL=${SIGN_URL:-$BASE/api/omniview/lick/sign}
 if [ -z "$JWT" ]; then echo "FATAL: JWT env not set (source resync_zar_2x200k.env)"; exit 1; fi
 # sign_req <signreqfile>: emits 'ts sig nonce' produced by the platform's own
-# LickKeyService (pod LICK__HmacKey) — key material never leaves the cluster.
+# LickKeyService (pod LICK__HmacKey) â€” key material never leaves the cluster.
 sign_req() {
   RESP=$(curl -sS --max-time 60 -X POST $SIGN_URL -H 'Content-Type: application/json' -d @$1)
   TS=$(echo "$RESP" | grep -o '"timestamp":"[0-9]*"' | cut -d\" -f4)
