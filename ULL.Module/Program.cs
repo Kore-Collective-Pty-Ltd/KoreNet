@@ -1,3 +1,4 @@
+using Common.Fabric.Finality;
 using Common.Fabric.Messaging;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -48,6 +49,7 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 // Add ULL module services
 builder.Services.AddScoped<IULLService, ULLService>();
 builder.Services.AddScoped<ULLGrpcService>();
+builder.Services.AddPaymentFinalityVectorClient(builder.Configuration);
 
 // Military-Grade Security
 builder.Services.AddSingleton<Common.Fabric.Security.IMilitaryGradeSecurity, Common.Fabric.Security.MilitaryGradeSecurity>();
@@ -114,6 +116,27 @@ app.MapGet("/health/live", () => Results.Ok(new {
     version = "7.7.7",
     grandmasterMode = true
 }));
+
+// Liquidity release is gated on PCF evidence: spendable only when the Payment
+// Finality Vector verifies beneficiary credit and liquidity availability.
+app.MapGet("/api/v1/ull/payments/{paymentId}/liquidity-eligibility", async (
+    string paymentId,
+    [FromServices] IPaymentFinalityVectorClient finality,
+    CancellationToken ct) =>
+{
+    var lookup = await finality.GetAsync(paymentId, ct);
+    var v = lookup.Vector;
+    return Results.Ok(new
+    {
+        paymentId,
+        spendable = PaymentFinalityPolicy.IsLiquiditySpendable(v),
+        vectorId = v?.VectorId,
+        finalityState = v?.FinalityState ?? "UNAVAILABLE",
+        outstandingConditions = PaymentFinalityPolicy.OutstandingConditions(v, PaymentFinalityPolicy.LiquidityAvailability)
+            .Concat(PaymentFinalityPolicy.OutstandingConditions(v, PaymentFinalityPolicy.BeneficiaryCredit)),
+        unavailable = lookup.Unavailable,
+    });
+}).RequireAuthorization();
 
 app.MapPost("/api/v1/ledger/sync", async (
     HttpContext context,
