@@ -224,7 +224,7 @@ def test_configured_prohibited_keys_extend_defaults(profile):
 
 
 def test_sensitive_values_are_not_echoed_into_reasons(go_cfg, profile):
-    secret = "sk_live_9f8e7d6c5b4a39281706f5e4d3c2b1a0ffeeddcc"
+    secret = "sk_live_9f8e7d6c5b4a39281706f5e4d3c2b1a0ffeeddcc"  # FAKE: synthetic, never a real key
     s = go_cfg[profile.section]
     s["payrollVaultGroup"]["cards"]["currency"] = secret
     s["payrollVaultGroup"]["escrow"]["role"] = secret
