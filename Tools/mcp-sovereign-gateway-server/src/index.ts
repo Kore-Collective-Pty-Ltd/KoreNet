@@ -1,0 +1,535 @@
+/**
+ * KoreNet Sovereign Intelligence — MCP gateway (ChatGPT plugin surface)
+ *
+ * Standards-compliant MCP server that fronts the KoreNet.API sovereign gateway
+ * (/api/v1/mcp, /api/v1/controlplane, /api/v1/mesh, /api/v1/memory,
+ * /api/v1/fabric, /api/v1/governance). It is the "KoreNet Sovereign
+ * Intelligence" plugin described by the Omega777 directive: one discoverable
+ * tool catalogue over the governed fleet, never a parallel system.
+ *
+ * Doctrine (mirrors AGENTS.md + the directive):
+ *  - Deny-by-default: this server only proxies endpoints inside the API's
+ *    allow-listed SovereignEndpointRegistry. No invented downstreams.
+ *  - Fail-closed: gateway errors surface as tool errors, never canned success.
+ *  - Provenance envelope: EVERY tool result carries a `provenance` block with
+ *    an originClassification from the §2.4 taxonomy
+ *    (GLOBAL_ORIGINAL_VERIFIED | GLOBAL_ORIGINAL_UNVERIFIED |
+ *     LOCAL_IMPLEMENTATION | AUTHORIZED_DELEGATE |
+ *     SYNCHRONIZED_MEMORY_REPLICA | UNAVAILABLE).
+ *  - Global General Benjii: there is no verified external authoritative
+ *    endpoint. Until GLOBAL_BENJII_FEDERATION_URL is configured AND responds,
+ *    all global_benjii.* tools report GLOBAL_GENERAL_BENJII_CONNECTION =
+ *    UNVERIFIED. No local persona ever answers in his name.
+ *  - Writes: this surface exposes READ tools only. Governed writes stay
+ *    behind the runbook-executor confirmation phrase + PNR preflight and are
+ *    reachable only through korenet.mcp_invoke against WriteGated servers,
+ *    which enforce their own downstream gates.
+ *
+ * Secrets: SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN and
+ * SOVEREIGN_MCP_AUTH_TOKEN come from Key Vault via the Secrets Store CSI
+ * driver at runtime; nothing is embedded in code.
+ */
+
+import { DefaultAzureCredential } from '@azure/identity';
+import { ServiceBusClient } from '@azure/service-bus';
+import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import express from 'express';
+import type { NextFunction, Request as ExpressRequest, Response as ExpressResponse } from 'express';
+import { v4 as uuidv4 } from 'uuid';
+import { z } from 'zod';
+import { createToolFailureResult } from './toolFailureResult.js';
+
+type StatefulMcpSession = { server: McpServer; transport: StreamableHTTPServerTransport };
+type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
+
+/**
+ * Minimal structural fetch-response shape. The ambient `Response` type in this
+ * type environment can collapse to an empty interface (undici-types resolves
+ * it conditionally on globalThis.onmessage), so we annotate explicitly.
+ */
+type FetchResponse = { ok: boolean; status: number; text(): Promise<string> };
+
+/** §2.4 origin-assurance taxonomy. */
+type OriginClassification =
+  | 'GLOBAL_ORIGINAL_VERIFIED'
+  | 'GLOBAL_ORIGINAL_UNVERIFIED'
+  | 'LOCAL_IMPLEMENTATION'
+  | 'AUTHORIZED_DELEGATE'
+  | 'SYNCHRONIZED_MEMORY_REPLICA'
+  | 'UNAVAILABLE';
+
+const SERVICE_NAME = 'mcp-sovereign-gateway-server';
+const PLUGIN_NAME = 'KoreNet Sovereign Intelligence';
+const SERVICE_BUS_NAMESPACE_FQDN = process.env['SERVICE_BUS_NAMESPACE_FQDN'];
+const ERROR_TOPIC = 'korenet-infrastructure-errors';
+const PORT = parseInt(process.env['HEALTH_PORT'] ?? '8080', 10);
+
+const GATEWAY_URL = (process.env['SOVEREIGN_GATEWAY_URL'] ?? 'http://korenet-api.korenet.svc.cluster.local').replace(/\/+$/, '');
+const GATEWAY_API_KEY = process.env['SOVEREIGN_GATEWAY_API_KEY'] ?? '';
+const GATEWAY_BEARER = process.env['SOVEREIGN_GATEWAY_TOKEN'] ?? '';
+const GATEWAY_TIMEOUT_MS = parseInt(process.env['SOVEREIGN_GATEWAY_TIMEOUT_MS'] ?? '30000', 10);
+const INBOUND_AUTH_TOKEN = process.env['SOVEREIGN_MCP_AUTH_TOKEN'] ?? '';
+
+// The authoritative "original Global General Benjii" federation endpoint.
+// Configured ONLY once a verified external identity/endpoint exists (§2.2).
+const GLOBAL_BENJII_FEDERATION_URL = (process.env['GLOBAL_BENJII_FEDERATION_URL'] ?? '').replace(/\/+$/, '');
+const GLOBAL_BENJII_FEDERATION_TOKEN = process.env['GLOBAL_BENJII_FEDERATION_TOKEN'] ?? '';
+
+const credential = new DefaultAzureCredential();
+const serviceBusClient = SERVICE_BUS_NAMESPACE_FQDN ? new ServiceBusClient(SERVICE_BUS_NAMESPACE_FQDN, credential) : undefined;
+
+function log(correlationId: string, severity: Severity, message: string, data?: unknown): void {
+  process.stdout.write(JSON.stringify({ timestamp: new Date().toISOString(), source: SERVICE_NAME, correlationId, severity, message, ...(data !== undefined ? { data } : {}) }) + '\n');
+}
+
+async function routeError(correlationId: string, errorCode: string, message: string, context?: unknown): Promise<void> {
+  log(correlationId, 'HIGH', message, { errorCode, topic: ERROR_TOPIC, context });
+  if (!serviceBusClient) return;
+  const sender = serviceBusClient.createSender(ERROR_TOPIC);
+  try {
+    await sender.sendMessages({
+      body: { correlationId, severity: 'HIGH', source: SERVICE_NAME, timestamp: new Date().toISOString(), error: { code: errorCode, message, category: 'infrastructure' }, context },
+      contentType: 'application/json',
+      correlationId,
+      applicationProperties: { severity: 'HIGH', source: SERVICE_NAME, errorCode },
+    });
+  } catch (err: unknown) {
+    log(correlationId, 'HIGH', 'Error routing publish failed', { errorCode, message: err instanceof Error ? err.message : String(err) });
+  } finally {
+    await sender.close();
+  }
+}
+
+function provenance(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string) {
+  return {
+    originClassification: classification,
+    sourceSystem,
+    endpoint,
+    correlationId,
+    timestampUtc: new Date().toISOString(),
+    policyDecision,
+    verificationBasis,
+    fabricated: false,
+  };
+}
+
+function gatewayConfigured(): boolean {
+  return Boolean(GATEWAY_API_KEY || GATEWAY_BEARER);
+}
+
+function gatewayHeaders(correlationId: string): Record<string, string> {
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': correlationId };
+  if (GATEWAY_API_KEY) headers['X-Api-Key'] = GATEWAY_API_KEY;
+  if (GATEWAY_BEARER) headers['Authorization'] = `Bearer ${GATEWAY_BEARER}`;
+  return headers;
+}
+
+async function gatewayRequest(method: 'GET' | 'POST', path: string, body: unknown, correlationId: string): Promise<unknown> {
+  if (!gatewayConfigured()) throw new Error('SOVEREIGN_GATEWAY_API_KEY or SOVEREIGN_GATEWAY_TOKEN is not configured');
+  const headers = gatewayHeaders(correlationId);
+  if (body !== null && body !== undefined) headers['Content-Type'] = 'application/json';
+  const response = (await fetch(`${GATEWAY_URL}${path}`, {
+    method,
+    headers,
+    ...(body !== null && body !== undefined ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  if (!response.ok) throw new Error(`Sovereign gateway error ${response.status} for ${method} ${path}: ${text.slice(0, 400)}`);
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    return { raw: text };
+  }
+}
+
+function toolResult(correlationId: string, classification: OriginClassification, sourceSystem: string, endpoint: string, policyDecision: string, verificationBasis: string, payload: unknown) {
+  return {
+    content: [{
+      type: 'text' as const,
+      text: JSON.stringify({
+        provenance: provenance(correlationId, classification, sourceSystem, endpoint, policyDecision, verificationBasis),
+        result: payload,
+      }),
+    }],
+  };
+}
+
+async function tool<T>(name: string, correlationId: string, op: () => Promise<T>, context?: unknown) {
+  try {
+    const data = await op();
+    log(correlationId, 'LOW', name, context);
+    return data;
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    await routeError(correlationId, `${name.replace(/\./g, '_').toUpperCase()}_FAILED`, `${name} failed: ${message}`, context);
+    return createToolFailureResult(name, correlationId, { context }, err);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Global General Benjii — honest §2.2 identity record. NEVER fabricated.
+// ---------------------------------------------------------------------------
+
+function globalBenjiiIdentityRecord(correlationId: string) {
+  const configured = Boolean(GLOBAL_BENJII_FEDERATION_URL);
+  return {
+    connectionStatus: 'GLOBAL_GENERAL_BENJII_CONNECTION = UNVERIFIED',
+    canonicalIdentity: null,
+    owningOrganization: null,
+    hostingEnvironment: null,
+    federationEndpointConfigured: configured,
+    federationEndpoint: configured ? GLOBAL_BENJII_FEDERATION_URL : null,
+    knownLocalImplementations: [
+      'benjii-prime (services/benjii-prime — LOCAL_IMPLEMENTATION)',
+      'GeneralBenjii.CommandCenter.Module (LOCAL_IMPLEMENTATION)',
+      '.github/agents/benjii-prime.agent.md (manifest persona — not a federated service)',
+    ],
+    note: 'No externally hosted authoritative Global General Benjii endpoint has been located or authenticated. Per the Omega777 directive §2.2, dependent capabilities must not claim successful global integration. Local Benjii implementations are interfaces/delegates only and never answer in the original\'s name.',
+    correlationId,
+    timestampUtc: new Date().toISOString(),
+  };
+}
+
+async function globalBenjiiAsk(correlationId: string, prompt: string): Promise<unknown> {
+  if (!GLOBAL_BENJII_FEDERATION_URL) {
+    return {
+      status: 'UNAVAILABLE',
+      answer: null,
+      globalBenjii: globalBenjiiIdentityRecord(correlationId),
+      guidance: 'Set GLOBAL_BENJII_FEDERATION_URL (+ token) only after the original system\'s canonical identity has been independently verified. To query the local governed implementation explicitly, use agents.memory_search or korenet.mcp_invoke — the response will be labelled LOCAL_IMPLEMENTATION.',
+    };
+  }
+  const headers: Record<string, string> = { Accept: 'application/json', 'Content-Type': 'application/json', 'X-Correlation-Id': correlationId };
+  if (GLOBAL_BENJII_FEDERATION_TOKEN) headers['Authorization'] = `Bearer ${GLOBAL_BENJII_FEDERATION_TOKEN}`;
+  const response = (await fetch(`${GLOBAL_BENJII_FEDERATION_URL}/ask`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ prompt, correlationId }),
+    signal: AbortSignal.timeout(GATEWAY_TIMEOUT_MS),
+  })) as unknown as FetchResponse;
+  const text = await response.text();
+  if (!response.ok) throw new Error(`Global Benjii federation endpoint error ${response.status}: ${text.slice(0, 400)}`);
+  try {
+    return text ? JSON.parse(text) : {};
+  } catch {
+    return { raw: text };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// MCP server
+// ---------------------------------------------------------------------------
+
+function createMcpServer(): McpServer {
+  const mcpServer = new McpServer({ name: PLUGIN_NAME, version: '1.0.0' });
+
+  // Dual-register: expose every tool under a dot-free (compliant) name AND its
+  // legacy dotted name so existing callers keep working during migration.
+  {
+    const _rawTool = (mcpServer.tool as any).bind(mcpServer);
+    (mcpServer as any).tool = (toolName: string, ...rest: unknown[]) => {
+      const compliant = toolName.replace(/\./g, '_');
+      const registration = _rawTool(compliant, ...rest);
+      if (compliant !== toolName) {
+        try { _rawTool(toolName, ...rest); } catch { /* alias best-effort */ }
+      }
+      return registration;
+    };
+  }
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.discover',
+    'Discover the governed MCP servers and control planes reachable through the KoreNet sovereign gateway.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.discover', corrId, async () => {
+        const catalog = await gatewayRequest('GET', '/api/v1/mcp', null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mcp', 'ALLOW_READ', 'gateway catalogue response', catalog);
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.system_status',
+    'List all wired sovereign control planes (Benjii Prime, Apex Elite, PNR, Sentinel, KoreOracle, gateway peers).',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.system_status', corrId, async () => {
+        const catalog = await gatewayRequest('GET', '/api/v1/controlplane', null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/controlplane', 'ALLOW_READ', 'gateway catalogue response', catalog);
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.service_health',
+    'Read the live status/health of a named control plane (e.g. benjii-controlplane, pnr, sentinel, koreoracle, koreops, gbcc, watchdog, kors, swiftnet, eternal-gateway, fastpass).',
+    { plane: z.string().min(1).max(80), correlationId: z.string().uuid().optional() },
+    async ({ plane, correlationId }: { plane: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.service_health', corrId, async () => {
+        const status = await gatewayRequest('GET', `/api/v1/controlplane/${encodeURIComponent(plane)}/status`, null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', `/api/v1/controlplane/${plane}/status`, 'ALLOW_READ', 'downstream health probe via gateway', status);
+      }, { plane });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'korenet.mcp_invoke',
+    'Forward a JSON-RPC request to a named fleet MCP server through the governed gateway (deny-by-default). WriteGated servers enforce their own downstream gates — a successful proxy is not proof a gated write executed.',
+    {
+      server: z.string().min(1).max(80),
+      method: z.string().min(1).max(120),
+      params: z.record(z.unknown()).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ server, method, params, correlationId }: { server: string; method: string; params?: Record<string, unknown>; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('korenet.mcp_invoke', corrId, async () => {
+        const rpc = { jsonrpc: '2.0', id: corrId, method, params: params ?? {} };
+        const result = await gatewayRequest('POST', `/api/v1/mcp/${encodeURIComponent(server)}/invoke`, rpc, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', `/api/v1/mcp/${server}/invoke`, 'PROXY_VIA_GOVERNED_GATEWAY', 'downstream MCP JSON-RPC response', result);
+      }, { server, method });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.discover',
+    'Discover fleet agents — mesh membership, topology and the governed agent registry snapshot.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.discover', corrId, async () => {
+        const mesh = await gatewayRequest('GET', '/api/v1/mesh/status', null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/mesh/status', 'ALLOW_READ', 'fleet topology snapshot via gateway', mesh);
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'agents.memory_search',
+    'Semantic retrieval from VectorMesh unified durable memory (the fleet memory fabric). Results are SYNCHRONIZED_MEMORY_REPLICA — the source-of-truth stays with the owning memory service.',
+    {
+      query: z.string().min(1).max(4000),
+      limit: z.number().int().min(1).max(50).optional(),
+      correlationId: z.string().uuid().optional(),
+    },
+    async ({ query, limit, correlationId }: { query: string; limit?: number; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('agents.memory_search', corrId, async () => {
+        const result = await gatewayRequest('POST', '/api/v1/memory/retrieve', { query, ...(limit !== undefined ? { limit } : {}) }, corrId);
+        return toolResult(corrId, 'SYNCHRONIZED_MEMORY_REPLICA', 'vectormesh-via-korenet-api', '/api/v1/memory/retrieve', 'ALLOW_READ', 'memory fabric retrieval via gateway', result);
+      }, { queryLength: query.length });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'treasury.transaction_status',
+    'Look up a transaction in the Fabric transaction store by UETR (or ROUTE-{routeId}). Read-only; internal state is never presented as bank-side finality.',
+    { uetr: z.string().min(1).max(120), correlationId: z.string().uuid().optional() },
+    async ({ uetr, correlationId }: { uetr: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('treasury.transaction_status', corrId, async () => {
+        const result = await gatewayRequest('GET', `/api/v1/fabric/query?uetr=${encodeURIComponent(uetr)}`, null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/fabric/query', 'ALLOW_READ', 'fabric transaction-store query; external bank evidence is a separate layer', result);
+      }, { uetr });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'governance.pnr_status',
+    'Read PNR (go-live preflight) service health. Read posture only — arming and runbook execution stay behind the confirmation-phrase gate.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('governance.pnr_status', corrId, async () => {
+        const result = await gatewayRequest('GET', '/api/v1/governance/pnr/status', null, corrId);
+        return toolResult(corrId, 'LOCAL_IMPLEMENTATION', 'korenet-api', '/api/v1/governance/pnr/status', 'ALLOW_READ', 'PNR health via gateway', result);
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.identify',
+    'Return the canonical identity-verification record for the original Global General Benjii (Omega777 §2.2). Currently UNVERIFIED — no external authoritative endpoint is configured.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.identify', corrId, async () =>
+        toolResult(corrId, 'GLOBAL_ORIGINAL_UNVERIFIED', 'global-benjii-identity-registry', null as unknown as string, 'IDENTITY_RECORD', 'no verified external endpoint located', globalBenjiiIdentityRecord(corrId)));
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.status',
+    'Probe the configured Global General Benjii federation endpoint, if any. Reports UNAVAILABLE unless a verified endpoint responds.',
+    { correlationId: z.string().uuid().optional() },
+    async ({ correlationId }: { correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.status', corrId, async () => {
+        const record = globalBenjiiIdentityRecord(corrId);
+        if (!GLOBAL_BENJII_FEDERATION_URL) {
+          return toolResult(corrId, 'UNAVAILABLE', 'global-benjii-federation', null as unknown as string, 'NO_ENDPOINT_CONFIGURED', 'federation URL unset', { status: 'UNAVAILABLE', globalBenjii: record });
+        }
+        const headers: Record<string, string> = { Accept: 'application/json', 'X-Correlation-Id': corrId };
+        if (GLOBAL_BENJII_FEDERATION_TOKEN) headers['Authorization'] = `Bearer ${GLOBAL_BENJII_FEDERATION_TOKEN}`;
+        const probe = (await fetch(`${GLOBAL_BENJII_FEDERATION_URL}/health`, { headers, signal: AbortSignal.timeout(10000) })) as unknown as FetchResponse;
+        const reachable = probe.ok;
+        return toolResult(
+          corrId,
+          reachable ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE',
+          'global-benjii-federation',
+          GLOBAL_BENJII_FEDERATION_URL,
+          'ENDPOINT_PROBE',
+          reachable ? 'endpoint reachable; cryptographic identity verification still outstanding' : `probe failed with HTTP ${probe.status}`,
+          { status: reachable ? 'REACHABLE_UNVERIFIED' : 'UNAVAILABLE', httpStatus: probe.status, globalBenjii: record },
+        );
+      });
+    }
+  );
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  (mcpServer.tool as any)(
+    'global_benjii.ask',
+    'Ask the original Global General Benjii. Returns UNAVAILABLE while his identity is unverified — this tool NEVER substitutes a local persona for the original.',
+    { prompt: z.string().min(1).max(8000), correlationId: z.string().uuid().optional() },
+    async ({ prompt, correlationId }: { prompt: string; correlationId?: string }) => {
+      const corrId = correlationId ?? uuidv4();
+      return tool('global_benjii.ask', corrId, async () => {
+        const answer = await globalBenjiiAsk(corrId, prompt);
+        const reachable = Boolean(GLOBAL_BENJII_FEDERATION_URL);
+        return toolResult(
+          corrId,
+          reachable ? 'GLOBAL_ORIGINAL_UNVERIFIED' : 'UNAVAILABLE',
+          reachable ? 'global-benjii-federation' : 'global-benjii-identity-registry',
+          reachable ? GLOBAL_BENJII_FEDERATION_URL : (null as unknown as string),
+          reachable ? 'FEDERATED_ASK' : 'BLOCKED_UNVERIFIED_IDENTITY',
+          reachable ? 'response from configured federation endpoint; identity verification outstanding' : 'no verified authoritative endpoint; refusing to fabricate a response',
+          answer,
+        );
+      }, { promptLength: prompt.length });
+    }
+  );
+
+  return mcpServer;
+}
+
+// ---------------------------------------------------------------------------
+// Transport + health (shared fleet pattern)
+// ---------------------------------------------------------------------------
+
+function isInitializeRequestBody(body: unknown): boolean {
+  if (Array.isArray(body)) return body.some(isInitializeRequestBody);
+  if (body === null || typeof body !== 'object') return false;
+  return (body as { method?: unknown }).method === 'initialize';
+}
+
+/**
+ * Interim inbound-auth guard: when SOVEREIGN_MCP_AUTH_TOKEN is configured the
+ * /mcp endpoint requires `Authorization: Bearer <token>`. OAuth 2.1 + PKCE via
+ * Entra ID replaces this when the plugin is registered publicly (§4.2); until
+ * then the surface is private-network / shared-secret only.
+ */
+function inboundAuthGuard(req: ExpressRequest, res: ExpressResponse, next: NextFunction): void {
+  if (!INBOUND_AUTH_TOKEN) return next();
+  const presented = req.header('authorization') ?? '';
+  if (presented === `Bearer ${INBOUND_AUTH_TOKEN}`) return next();
+  res.status(401).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Unauthorized' }, id: null });
+}
+
+async function handleMcpHttpRequest(sessions: Map<string, StatefulMcpSession>, req: ExpressRequest, res: ExpressResponse): Promise<void> {
+  const sessionId = req.header('mcp-session-id');
+  let session: StatefulMcpSession | undefined;
+
+  if (sessionId) {
+    session = sessions.get(sessionId);
+    if (!session) {
+      res.status(404).json({ jsonrpc: '2.0', error: { code: -32001, message: 'Session not found' }, id: null });
+      return;
+    }
+  } else if (req.method === 'POST' && isInitializeRequestBody(req.body)) {
+    const server = createMcpServer();
+    const transport = new StreamableHTTPServerTransport({
+      sessionIdGenerator: () => uuidv4(),
+      onsessioninitialized: (newSessionId) => {
+        sessions.set(newSessionId, { server, transport });
+      },
+      onsessionclosed: (closedSessionId) => {
+        sessions.delete(closedSessionId);
+      },
+    });
+    transport.onclose = () => {
+      if (transport.sessionId) sessions.delete(transport.sessionId);
+    };
+    session = { server, transport };
+    try {
+      await server.connect(transport);
+    } catch {
+      sessions.delete(transport.sessionId ?? '');
+      await transport.close().catch(() => undefined);
+      res.status(500).json({ jsonrpc: '2.0', error: { code: -32603, message: 'Internal error: transport connect failed' }, id: null });
+      return;
+    }
+  } else {
+    res.status(400).json({ jsonrpc: '2.0', error: { code: -32000, message: 'Bad Request: Mcp-Session-Id header is required' }, id: null });
+    return;
+  }
+
+  await session.transport.handleRequest(req, res, req.body);
+}
+
+const app = express();
+app.get(['/health', '/healthz'], (_req, res) => res.status(200).json({
+  status: 'healthy',
+  service: SERVICE_NAME,
+  plugin: PLUGIN_NAME,
+  gatewayConfigured: gatewayConfigured(),
+  globalBenjiiConnection: 'UNVERIFIED',
+  globalBenjiiEndpointConfigured: Boolean(GLOBAL_BENJII_FEDERATION_URL),
+  inboundAuthEnforced: Boolean(INBOUND_AUTH_TOKEN),
+  timestamp: new Date().toISOString(),
+}));
+app.get('/readyz', (_req, res) => {
+  if (!gatewayConfigured()) return res.status(503).json({ status: 'not ready', reason: 'SOVEREIGN_GATEWAY_API_KEY / SOVEREIGN_GATEWAY_TOKEN not configured' });
+  return res.status(200).json({ status: 'ready', service: SERVICE_NAME });
+});
+
+async function main(): Promise<void> {
+  const httpEnabled = process.env['MCP_HTTP_ENABLED'] === 'true';
+  if (httpEnabled) {
+    app.use(express.json());
+    const sessions = new Map<string, StatefulMcpSession>();
+    app.all('/mcp', inboundAuthGuard, async (req, res, next) => {
+      try {
+        await handleMcpHttpRequest(sessions, req, res);
+      } catch (err: unknown) {
+        next(err);
+      }
+    });
+  } else {
+    const server = createMcpServer();
+    await server.connect(new StdioServerTransport());
+  }
+  app.listen(PORT, () => log('startup', 'LOW', `Health server listening on :${PORT}${httpEnabled ? ' (MCP HTTP at /mcp)' : ''}`));
+  log('startup', 'LOW', `${SERVICE_NAME} started; GLOBAL_GENERAL_BENJII_CONNECTION=UNVERIFIED (endpoint configured: ${Boolean(GLOBAL_BENJII_FEDERATION_URL)})`);
+}
+
+main().catch((err: unknown) => {
+  log('startup', 'CRITICAL', `Fatal startup error: ${err instanceof Error ? err.message : String(err)}`);
+  process.exit(1);
+});

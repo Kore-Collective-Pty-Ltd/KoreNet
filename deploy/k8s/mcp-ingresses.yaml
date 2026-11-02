@@ -820,3 +820,39 @@ spec:
                 name: mcp-treasury-ops
                 port:
                   number: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: mcp-sovereign-gateway
+  namespace: korenet-copilot
+  labels:
+    app.kubernetes.io/name: mcp-sovereign-gateway
+    app.kubernetes.io/part-of: korenet-mcp
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/force-ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/backend-protocol: HTTP
+    nginx.ingress.kubernetes.io/enable-global-auth: "false"
+    # ChatGPT-facing plugin surface (KoreNet Sovereign Intelligence).
+    # Deliberately NO client-mTLS: ChatGPT connects server-to-server and
+    # cannot present a client cert. Inbound auth is the bearer guard in the
+    # server (SOVEREIGN_MCP_AUTH_TOKEN) until OAuth 2.1 + PKCE via Entra ID
+    # is wired for the public plugin registration (Omega777 §4.2).
+    korenet.cloud/integration-boundary: "chatgpt-mcp-plugin"
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [mcp-sovereign.korenet.cloud]
+      secretName: wildcardcloudcert-fullchain
+  rules:
+    - host: mcp-sovereign.korenet.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: mcp-sovereign-gateway
+                port:
+                  number: 8080
