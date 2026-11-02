@@ -13,7 +13,7 @@ never placed in this pack.
 | Application ID | `TENANT-TTOUCH` |
 | Subject claim | `tenant:ttouch` |
 | API base URL | `https://ttouch.korenet.cloud` |
-| Admin host | `https://ttouch-admin.korenet.cloud` (enabled at provisioning) |
+| Admin host | `https://ttouchadmin.korenet.cloud` (enabled at provisioning) |
 | JWT issuer | `https://auth.korenet.cloud` |
 | JWT audience | `api.korenet.cloud` |
 | OAuth scope | `api://korenet-production/.default` |

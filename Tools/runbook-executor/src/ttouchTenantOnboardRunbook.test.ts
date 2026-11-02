@@ -50,4 +50,11 @@ describe('T Touch Telecoms tenant onboarding runbook registration', () => {
     expect(rbac).toContain('resourceNames: ["ttouch-gateway"]');
     expect(rbac).not.toContain('resources: ["secrets"]');
   });
+
+  it('keeps the PayShap route fail-closed and query strings out of access logs', () => {
+    expect(manifest).toContain('return 503 \'{"error":"RAIL_NOT_ACTIVATED"');
+    expect(manifest).not.toContain('proxy_pass http://korenet-api.default.svc.cluster.local:8080/api/v1/payments/payshap/');
+    expect(manifest).toContain('access_log /dev/stdout tenant_noquery;');
+    expect(manifest).not.toMatch(/log_format tenant_noquery[^;]*\$(request|args|query_string)\b/);
+  });
 });
