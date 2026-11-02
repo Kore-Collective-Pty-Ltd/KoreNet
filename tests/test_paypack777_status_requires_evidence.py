@@ -48,6 +48,12 @@ def test_status_fails_closed_without_evidence(path: Path) -> None:
     assert status({"status_summary": "Spendable now"}, *args) == "PENDING"
     assert status({"status_summary": "gl posted"}, *args) == "PENDING"
     assert status({"status_summary": "NOT SETTLED; GL POSTED"}, *args) == "PENDING"
+    assert status({"status_summary": "NOT SETTLED / POSTED"}, *args) == "PENDING"
+    assert status({"status_summary": "posted"}, *args) == "PENDING"
+    assert status({"status_summary": "NOT GL POSTED"}, *args) == "NOT GL POSTED"
+    assert status({"status_summary": "GL posting pending"}, *args) == (
+        "GL posting pending"
+    )
     frozen = "NOT SPENDABLE (account frozen)"
     assert status({"status_summary": frozen}, *args) == frozen
     assert status({"status_summary": "not settled"}, *args) == "not settled"
