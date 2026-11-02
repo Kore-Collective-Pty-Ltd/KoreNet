@@ -257,6 +257,7 @@ $scriptFiles = @(
     "Scripts/execute_pnr_golive_route_repair_20260612.py",
     "Scripts/rb_prologis_tenant_provision_001.py",
     "Scripts/rb_tygenpay_tenant_onboard_001.py",
+    "Scripts/rb_ttouch_tenant_onboard_001.py",
     "Scripts/rb_deploy_001.py",
     "Scripts/rb_bob_m365_hub_plugin_publish_001.py",
     "Scripts/rb_bob_teams_twoway_repair_001.py",
@@ -433,6 +434,7 @@ Copy-RepoPath "deploy/k8s/mcp-runbook-executor/rbac-standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/bofa-prologis-edge.yaml"
 Copy-RepoPath "deploy/k8s/standardbank-edge.yaml"
 Copy-RepoPath "deploy/k8s/tygenpay-tenant.yaml"
+Copy-RepoPath "deploy/k8s/ttouch-tenant.yaml"
 Copy-RepoPath "KoreOracle.Module/k8s.yaml"
 Copy-RepoPath "deploy/k8s/mcp-koreoracle/configmap.yaml"
 Copy-RepoPath "deploy/k8s/mcp-koreoracle/deployment.yaml"
@@ -561,6 +563,7 @@ Copy-RepoPath "config/runbooks/RB-ARGO-APPSET-MULTICLUSTER-RELEASE-001.yaml"
 Copy-RepoPath "config/runbooks/RB-CRM-BENJII-SEARCH-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-INVESTEC-PB-SECRET-PROVISION-001.yaml"
 Copy-RepoPath "config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml"
+Copy-RepoPath "config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KOREBANK-SITE-ROLLOUT-001.yaml"
 Copy-RepoPath "config/runbooks/RB-KORENET-CLOUD-M365-SIGNIN-001.yaml"
 Copy-RepoPath "config/runbooks/RB-PORTAL-PACK-AUTH-ROLLOUT-001.yaml"

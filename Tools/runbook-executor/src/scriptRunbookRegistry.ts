@@ -196,6 +196,7 @@ export const SCRIPT_RUNBOOK_SCRIPTS: Record<string, string> = {
   'RB-TREASURY-MIRROR-IMAGE-BUILD-001': 'Scripts/rb_treasury_mirror_image_build_001.py',
   'RB-TREASURY-MIRROR-ROLLOUT-001': 'Scripts/rb_treasury_mirror_rollout_001.py',
   'RB-TYGENPAY-TENANT-ONBOARD-001': 'Scripts/rb_tygenpay_tenant_onboard_001.py',
+  'RB-TTOUCH-TENANT-ONBOARD-001': 'Scripts/rb_ttouch_tenant_onboard_001.py',
   'RB-UNIFIED-MEMORY-BRAIN-CONVERGENCE-001': 'Scripts/rb_unified_memory_brain_convergence_001.py',
   'RB-UNIFIED-ORCH-LIVE-ENABLE-001': 'Scripts/rb_unified_orch_live_enable_001.py',
   'RB-USDT-EMERGENCY-KORE001': 'runbooks/RB-USDT-EMERGENCY-KORE001.py',

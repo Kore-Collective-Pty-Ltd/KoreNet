@@ -62,11 +62,14 @@ COPY deploy/k8s/mcp-koreoracle/configmap.yaml ./deploy/k8s/mcp-koreoracle/config
 COPY deploy/k8s/mcp-koreoracle/deployment.yaml ./deploy/k8s/mcp-koreoracle/deployment.yaml
 COPY deploy/k8s/mcp-koreoracle/service.yaml ./deploy/k8s/mcp-koreoracle/service.yaml
 COPY Scripts/rb_tygenpay_tenant_onboard_001.py ./Scripts/rb_tygenpay_tenant_onboard_001.py
+COPY Scripts/rb_ttouch_tenant_onboard_001.py ./Scripts/rb_ttouch_tenant_onboard_001.py
 COPY Scripts/rb_matilda_onboarding_001.py ./Scripts/rb_matilda_onboarding_001.py
 COPY config/runbooks/RB-MATILDA-TENANT-PROVISION-001.yaml config/runbooks/RB-MATILDA-WELCOME-PUBLISH-001.yaml ./config/runbooks/
 COPY deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip ./deliverables/matilda/KoreNation_Matilda_Melanie_Welcome_Pack_20260910T011955Z.zip
 COPY deploy/k8s/tygenpay-tenant.yaml ./deploy/k8s/tygenpay-tenant.yaml
+COPY deploy/k8s/ttouch-tenant.yaml ./deploy/k8s/ttouch-tenant.yaml
 COPY config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TYGENPAY-TENANT-ONBOARD-001.yaml
+COPY config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml ./config/runbooks/RB-TTOUCH-TENANT-ONBOARD-001.yaml
 COPY Scripts/rb_bank_vault_create_001.py ./Scripts/rb_bank_vault_create_001.py
 COPY config/runbooks/RB-BANK-VAULT-CREATE-001.yaml ./config/runbooks/RB-BANK-VAULT-CREATE-001.yaml
 COPY config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml ./config/runbooks/RB-KOREOPS-READONLY-ROLLOUT-001.yaml
