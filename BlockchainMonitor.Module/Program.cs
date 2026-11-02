@@ -94,8 +94,13 @@ using (var scope = app.Services.CreateScope())
 
 // Configure HTTP pipeline
 // Swagger enabled in all environments for API documentation
-app.UseSwagger();
-app.UseSwaggerUI();
+// Fail-closed: swagger is off in Production unless KORENET_SWAGGER_ENABLED=true.
+if (!app.Environment.IsProduction()
+    || string.Equals(Environment.GetEnvironmentVariable("KORENET_SWAGGER_ENABLED"), "true", StringComparison.OrdinalIgnoreCase))
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 // In-cluster callers use plain HTTP on :8080; HTTPS redirect breaks .NET HttpClient (curl OK).
 if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("KUBERNETES_SERVICE_HOST")))

@@ -20,7 +20,14 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Dict, Optional
 
-from engine import BankRegistry, ComplianceEngine, Instruction, KoreVault, QuantumRouter, TxState
+from engine import (
+    BankRegistry,
+    ComplianceEngine,
+    Instruction,
+    KoreVault,
+    QuantumRouter,
+    TxState,
+)
 from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
@@ -36,7 +43,9 @@ _log = logging.getLogger(SERVICE)
 # ─── Event bus (best-effort; stdout is the durable record) ───────
 _SB_FQDN = os.getenv("SERVICE_BUS_NAMESPACE_FQDN", "").strip()
 _EVENT_TOPIC = os.getenv("QUANTUM_V13_EVENT_TOPIC", "quantum-v13-events").strip()
-_ERROR_TOPIC = os.getenv("QUANTUM_V13_ERROR_TOPIC", "korenet-infrastructure-errors").strip()
+_ERROR_TOPIC = os.getenv(
+    "QUANTUM_V13_ERROR_TOPIC", "korenet-infrastructure-errors"
+).strip()
 _sb_client = None
 
 
@@ -49,16 +58,28 @@ def _init_bus() -> None:
         from azure.servicebus import ServiceBusClient
 
         _sb_client = ServiceBusClient(_SB_FQDN, DefaultAzureCredential())
-        _log.info(json.dumps({"source": SERVICE, "event": "bus.connected", "fqdn": _SB_FQDN}))
+        _log.info(
+            json.dumps({"source": SERVICE, "event": "bus.connected", "fqdn": _SB_FQDN})
+        )
     except Exception as exc:  # fail-open to stdout sink, never silent
-        _log.warning(json.dumps({"source": SERVICE, "event": "bus.unavailable", "error": str(exc)}))
+        _log.warning(
+            json.dumps(
+                {"source": SERVICE, "event": "bus.unavailable", "error": str(exc)}
+            )
+        )
 
 
-def _emit(correlation_id: str, event_type: str, payload: Dict[str, Any],
-          topic: Optional[str] = None, severity: str = "LOW") -> None:
+def _emit(
+    correlation_id: str,
+    event_type: str,
+    payload: Dict[str, Any],
+    topic: Optional[str] = None,
+    severity: str = "LOW",
+) -> None:
     record = {
-        "timestamp": __import__("datetime").datetime.now(
-            __import__("datetime").timezone.utc).isoformat(),
+        "timestamp": __import__("datetime")
+        .datetime.now(__import__("datetime").timezone.utc)
+        .isoformat(),
         "source": SERVICE,
         "correlationId": correlation_id,
         "severity": severity,
@@ -72,16 +93,30 @@ def _emit(correlation_id: str, event_type: str, payload: Dict[str, Any],
     try:
         sender = _sb_client.get_topic_sender(topic or _EVENT_TOPIC)
         sender.send_messages(
-            __import__("azure.servicebus", fromlist=["ServiceBusMessage"]).ServiceBusMessage(
+            __import__(
+                "azure.servicebus", fromlist=["ServiceBusMessage"]
+            ).ServiceBusMessage(
                 json.dumps(record, default=str),
                 content_type="application/json",
                 correlation_id=correlation_id,
-                application_properties={"severity": severity, "source": SERVICE, "simulation": "true"},
+                application_properties={
+                    "severity": severity,
+                    "source": SERVICE,
+                    "simulation": "true",
+                },
             )
         )
     except Exception as exc:
-        _log.warning(json.dumps({"source": SERVICE, "correlationId": correlation_id,
-                                 "event": "bus.publish_failed", "error": str(exc)}))
+        _log.warning(
+            json.dumps(
+                {
+                    "source": SERVICE,
+                    "correlationId": correlation_id,
+                    "event": "bus.publish_failed",
+                    "error": str(exc),
+                }
+            )
+        )
 
 
 # ─── Engine wiring ────────────────────────────────────────────────
@@ -131,11 +166,13 @@ class SettleRequest(BaseModel):
     collateralAsset: str = Field(default="USDC")
     intermediaries: list[str] = Field(default_factory=list)
     beneficiaryAccount: Optional[str] = Field(
-        default=None, description="Destination beneficiary account/name")
+        default=None, description="Destination beneficiary account/name"
+    )
     paymentReference: Optional[str] = Field(
         default=None,
         description="Existing payment reference — settles under a "
-        "reference-anchored idempotent tx id (KORE-REF-*)")
+        "reference-anchored idempotent tx id (KORE-REF-*)",
+    )
 
 
 def _result_payload(result, correlation_id: str) -> Dict[str, Any]:
@@ -161,17 +198,29 @@ def _result_payload(result, correlation_id: str) -> Dict[str, Any]:
     }
 
 
-def _run_settle(instruction: Instruction, correlation_id: str,
-                router: Optional[QuantumRouter] = None) -> Any:
+def _run_settle(
+    instruction: Instruction,
+    correlation_id: str,
+    router: Optional[QuantumRouter] = None,
+) -> Any:
     r = router or _router
     result = r.settle(instruction)
     for ev in result.events:
-        _emit(correlation_id, f"quantum.v13.{ev['step'].lower()}",
-              {"txId": result.tx_id, "detail": ev})
-    _emit(correlation_id, "quantum.v13.settlement.result",
-          {"txId": result.tx_id, "state": result.state.value,
-           "failureReason": result.failure_reason},
-          severity="LOW" if result.state == TxState.SETTLED else "MEDIUM")
+        _emit(
+            correlation_id,
+            f"quantum.v13.{ev['step'].lower()}",
+            {"txId": result.tx_id, "detail": ev},
+        )
+    _emit(
+        correlation_id,
+        "quantum.v13.settlement.result",
+        {
+            "txId": result.tx_id,
+            "state": result.state.value,
+            "failureReason": result.failure_reason,
+        },
+        severity="LOW" if result.state == TxState.SETTLED else "MEDIUM",
+    )
     return result
 
 
@@ -180,8 +229,13 @@ def _run_settle(instruction: Instruction, correlation_id: str,
 @app.get("/health/ready")
 @app.get("/health/live")
 async def health():
-    return {"status": "healthy", "service": SERVICE, "version": VERSION,
-            "protocol": PROTOCOL, "simulation": True}
+    return {
+        "status": "healthy",
+        "service": SERVICE,
+        "version": VERSION,
+        "protocol": PROTOCOL,
+        "simulation": True,
+    }
 
 
 @app.get("/")
@@ -203,8 +257,11 @@ async def root():
 # ─── Registry ─────────────────────────────────────────────────────
 def _bank_payload(b) -> Dict[str, Any]:
     return {
-        "name": b.name, "swift": b.swift, "region": b.region,
-        "country": b.country, "koreVaultId": b.kore_vault_id,
+        "name": b.name,
+        "swift": b.swift,
+        "region": b.region,
+        "country": b.country,
+        "koreVaultId": b.kore_vault_id,
         "rails": [{"type": r.type, "code": r.code} for r in b.rails],
         "integrationDate": b.integration_date,
     }
@@ -212,8 +269,11 @@ def _bank_payload(b) -> Dict[str, Any]:
 
 @app.get("/api/v13/banks")
 async def list_banks():
-    return {"simulation": True, "count": len(_registry),
-            "banks": [_bank_payload(b) for b in _registry._by_swift.values()]}
+    return {
+        "simulation": True,
+        "count": len(_registry),
+        "banks": [_bank_payload(b) for b in _registry._by_swift.values()],
+    }
 
 
 @app.get("/api/v13/banks/{swift}")
@@ -238,8 +298,10 @@ def _parse_decimal(raw: str, field_name: str) -> Decimal:
 @app.get("/api/v13/quote")
 async def quote(
     request: Request,
-    sender: str = Query(...), receiver: str = Query(...),
-    amount: str = Query(...), collateral: str = Query(...),
+    sender: str = Query(...),
+    receiver: str = Query(...),
+    amount: str = Query(...),
+    collateral: str = Query(...),
     beneficiary_account: Optional[str] = Query(default=None),
     payment_reference: Optional[str] = Query(default=None),
 ):
@@ -284,19 +346,26 @@ async def settle(req: SettleRequest, request: Request, response: Response):
     for k, v in _fleet.sign_payload(payload).items():
         response.headers[k] = v
     if result.state != TxState.SETTLED:
-        _emit(cid, "quantum.v13.settlement.failed",
-              {"txId": result.tx_id, "reason": result.failure_reason},
-              topic=_ERROR_TOPIC, severity="HIGH")
+        _emit(
+            cid,
+            "quantum.v13.settlement.failed",
+            {"txId": result.tx_id, "reason": result.failure_reason},
+            topic=_ERROR_TOPIC,
+            severity="HIGH",
+        )
     return payload
 
 
 @app.get("/api/v13/transactions")
 async def list_transactions():
-    return {"simulation": True, "count": len(_router.list_results()),
-            "transactions": [
-                {"txId": r.tx_id, "state": r.state.value, "path": r.path}
-                for r in _router.list_results()
-            ]}
+    return {
+        "simulation": True,
+        "count": len(_router.list_results()),
+        "transactions": [
+            {"txId": r.tx_id, "state": r.state.value, "path": r.path}
+            for r in _router.list_results()
+        ],
+    }
 
 
 @app.get("/api/v13/transactions/{tx_id}")
