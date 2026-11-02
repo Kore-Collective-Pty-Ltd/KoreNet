@@ -68,14 +68,18 @@ def test_teams_target_binds_current_image_and_canonical_graph_keys() -> None:
         "MicrosoftGraph__ClientId",
         "MicrosoftGraph__ClientSecret",
     }
-    postgres = next(
+    assert not any(
+        item["name"] == "ConnectionStrings__PostgresConnection"
+        for item in container["env"]
+    )
+    sql = next(
         item
         for item in container["env"]
-        if item["name"] == "ConnectionStrings__PostgresConnection"
+        if item["name"] == "ConnectionStrings__FabricSqlDb"
     )
-    assert postgres["valueFrom"]["secretKeyRef"] == {
+    assert sql["valueFrom"]["secretKeyRef"] == {
         "name": "korenet-secrets",
-        "key": "postgres-connection-string",
+        "key": "sql-connection-string",
     }
     assert (
         worker.canonical_json_sha256(
