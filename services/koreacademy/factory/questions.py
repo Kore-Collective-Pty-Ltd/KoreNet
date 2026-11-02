@@ -843,7 +843,17 @@ def build_question_bank(
                 bank.add(q)
         school = SCHOOL_BY_KEY[course["school"]]
         scope_n = len(school["scope"]) if course["course_type"] == "awareness" else 6
-        for topic in school["scope"][:scope_n]:
+        substantial = (
+            course["course_type"] not in ("awareness", "reference")
+            and len(course["lessons"]) >= SUBSTANTIAL_COURSE_MIN_LESSONS
+        )
+        for i, topic in enumerate(school["scope"]):
+            if i >= scope_n and not (
+                substantial
+                and len(bank.for_course(course["course_code"]))
+                < MIN_QUESTIONS_PER_COURSE
+            ):
+                break
             q = _mcq(
                 f'Which school\'s scope includes "{topic}"?',
                 school["name"],

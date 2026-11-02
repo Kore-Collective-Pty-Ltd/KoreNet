@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 os.environ["QUANTUMV13_AUTH_ENFORCE"] = "false"
 
 from fastapi.testclient import TestClient  # noqa: E402
+
 from main import app  # noqa: E402
 
 client = TestClient(app)
@@ -38,19 +39,31 @@ def test_get_bank():
 
 
 def test_quote_records_nothing():
-    r = client.get("/api/v13/quote",
-                   params={"sender": "BOFAUS3N", "receiver": "EBILAEAD",
-                           "amount": "50000000", "collateral": "52500000"})
+    r = client.get(
+        "/api/v13/quote",
+        params={
+            "sender": "BOFAUS3N",
+            "receiver": "EBILAEAD",
+            "amount": "50000000",
+            "collateral": "52500000",
+        },
+    )
     assert r.status_code == 200
     assert r.json()["state"] == "SETTLED"
     assert client.get("/api/v13/transactions").json()["count"] == 0
 
 
 def test_settle_and_lookup():
-    r = client.post("/api/v13/settle", json={
-        "sender": "BOFAUS3N", "receiver": "EBILAEAD",
-        "amount": "50000000", "currency": "USD", "collateral": "52500000",
-    })
+    r = client.post(
+        "/api/v13/settle",
+        json={
+            "sender": "BOFAUS3N",
+            "receiver": "EBILAEAD",
+            "amount": "50000000",
+            "currency": "USD",
+            "collateral": "52500000",
+        },
+    )
     assert r.status_code == 200
     body = r.json()
     assert body["state"] == "SETTLED"
@@ -63,12 +76,17 @@ def test_settle_and_lookup():
 
 
 def test_settle_by_reference_and_account():
-    r = client.post("/api/v13/settle", json={
-        "sender": "CHASUS33", "receiver": "MBTCPHMM",
-        "amount": "10000000", "collateral": "10500000",
-        "beneficiaryAccount": "KORECOLLECTIVE-KORECHAIN",
-        "paymentReference": "PMT-2026-00417",
-    })
+    r = client.post(
+        "/api/v13/settle",
+        json={
+            "sender": "CHASUS33",
+            "receiver": "MBTCPHMM",
+            "amount": "10000000",
+            "collateral": "10500000",
+            "beneficiaryAccount": "KORECOLLECTIVE-KORECHAIN",
+            "paymentReference": "PMT-2026-00417",
+        },
+    )
     assert r.status_code == 200
     body = r.json()
     assert body["state"] == "SETTLED"
@@ -78,8 +96,13 @@ def test_settle_by_reference_and_account():
 
 
 def test_settle_insufficient_collateral_fails():
-    r = client.post("/api/v13/settle", json={
-        "sender": "BOFAUS3N", "receiver": "EBILAEAD",
-        "amount": "50000000", "collateral": "100",
-    })
+    r = client.post(
+        "/api/v13/settle",
+        json={
+            "sender": "BOFAUS3N",
+            "receiver": "EBILAEAD",
+            "amount": "50000000",
+            "collateral": "100",
+        },
+    )
     assert r.json()["state"] == "FAILED"
