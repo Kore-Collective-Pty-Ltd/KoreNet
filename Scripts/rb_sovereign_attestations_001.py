@@ -50,10 +50,13 @@ RAIL_SLA_HOURS = {
     "INTERNAL": 1,
 }
 
+from korenet_infrastructure.gates.autonomy_latch import require_autonomy
 from korenet_infrastructure.orchestration.sovereign_stack_unified_orchestrator import (
     resolve_sql_connection_string,
 )
 from korenet_infrastructure.persistence.sync_ledger_schema import pyodbc_connect
+
+LATCH_ACTION = "sovereign_attestations_apply"
 
 
 def lick_key(domain="LICK_SOVEREIGN"):
@@ -591,6 +594,13 @@ def main():
     wconn = pyodbc_connect(resolve_sql_connection_string())
     wconn.timeout = 12
     ins = wconn.cursor()
+    require_autonomy(ins, LATCH_ACTION, dialect="mssql")
+
+    def _commit():
+        # A commit ends the transaction holding the latch lock; re-read it so
+        # the next batch of writes is bound to the latch as well.
+        wconn.commit()
+        require_autonomy(ins, LATCH_ACTION, dialect="mssql")
 
     TXSQL = (
         "INSERT INTO ledger_finality.transactions (Id, KoreId, Uetr, Imad, Omad, "
@@ -684,9 +694,9 @@ def main():
             id_map[planned_id] = actual
         tx_ins += 1
         if tx_ins % 200 == 0:
-            wconn.commit()
+            _commit()
             print(f"  ...txns {tx_ins}/{len(plan['new_txns'])}", flush=True)
-    wconn.commit()
+    _commit()
     if id_map:
         print(f"  remapped {len(id_map)} txn ids around locked key ranges", flush=True)
 
@@ -734,9 +744,9 @@ def main():
             )
         tr_ins += 1
         if tr_ins % 400 == 0:
-            wconn.commit()
+            _commit()
             print(f"  ...transitions {tr_ins}/{len(plan['transitions'])}", flush=True)
-    wconn.commit()
+    _commit()
 
     ATSQL = (
         "INSERT INTO ledger_finality.posting_attestations (Id, TransactionId, "
@@ -806,9 +816,9 @@ def main():
             )
         at_ins += 1
         if at_ins % 300 == 0:
-            wconn.commit()
+            _commit()
             print(f"  ...attestations {at_ins}/{len(plan['attestations'])}", flush=True)
-    wconn.commit()
+    _commit()
 
     # POSTED updates for txns that already existed (not in new_txns)
     new_ids = {t["Id"] for t in plan["new_txns"]}
