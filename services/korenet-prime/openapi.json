@@ -1778,6 +1778,22 @@
           }
         }
       }
+    },
+    "/readyz": {
+      "get": {
+        "summary": "Production Readiness",
+        "operationId": "production_readiness_readyz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
