@@ -10,7 +10,10 @@ image:
     pullPolicy: IfNotPresent
   frontend:
     repository: ghcr.io/blockscout/frontend
-    tag: "v1.34.1"
+    # Must track the backend's API field names: backend 6.10.x returns transaction_types /
+    # transaction_burnt_fee (renamed from tx_*), first read by frontend v1.36.4 / v1.37.5.
+    # v1.38.0+ requires Blockscout API 7.0.0+, so v1.37.x is the ceiling for backend 6.10.
+    tag: "v1.37.6"
     pullPolicy: IfNotPresent
 
 imagePullSecrets: []

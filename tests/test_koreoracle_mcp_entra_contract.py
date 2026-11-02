@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import yaml
@@ -33,7 +34,12 @@ def test_mcp_readiness_exercises_the_authenticated_backend_chain() -> None:
 
 def test_mcp_source_has_no_host_derived_scope_fallback() -> None:
     source = read("Tools/mcp-koreoracle-server/src/index.ts")
-    assert "const KORENET_API_SCOPE = process.env['KORENET_API_SCOPE'];" in source
+    # An empty default only narrows the type for getToken; the required-env loop
+    # still exits on an unset scope, so no host-derived value can be substituted.
+    assert re.search(
+        r"const KORENET_API_SCOPE = process\.env\['KORENET_API_SCOPE'\](?: \?\? '')?;",
+        source,
+    )
     assert "['KORENET_API_SCOPE', KORENET_API_SCOPE]" in source
     assert "`${KORENET_API_BASE_URL}/.default`" not in source
 
@@ -47,5 +53,6 @@ def test_backend_requires_entra_read_role_and_has_no_inline_jwt_secret() -> None
         'options.Authority = $"https://login.microsoftonline.com/{tenantId}/v2.0"'
         in program
     )
-    assert 'value: "api://korenet-production"' in manifest
+    # v2 Entra tokens carry the API application's client id as the audience.
+    assert 'value: "40509499-c09d-481f-ba4b-8e514efcad0f"' in manifest
     assert "KoreNet-Enterprise-JWT-Secret-Key-2024-Production-Grade" not in manifest
