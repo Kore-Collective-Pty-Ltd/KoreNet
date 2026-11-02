@@ -64,11 +64,15 @@ spec:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-tenant-id
+            {{- $envNames := list -}}
+{{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
+{{- if not (has "AZURE_CLIENT_ID" $envNames) }}
             - name: AZURE_CLIENT_ID
               valueFrom:
                 secretKeyRef:
                   name: korenet-secrets
                   key: azure-client-id
+            {{- end }}
             - name: AZURE_CLIENT_SECRET
               valueFrom:
                 secretKeyRef:
