@@ -21,7 +21,7 @@ target:
   institutionName: T Touch Telecoms
   bankSlug: ttouch
   primaryDomain: ttouch.korenet.cloud
-  adminDomain: ttouch-admin.korenet.cloud
+  adminDomain: ttouchadmin.korenet.cloud
   namespace: default
   deployment: ttouch-gateway
 

@@ -121,7 +121,7 @@ def test_verify_tenant_rejects_persisted_domain_mismatch():
         "bankSlug": "ttouch",
         "operatorEmail": "operator@ttouch.example",
         "primaryDomain": "wrong.korenet.cloud",
-        "adminDomain": "ttouch-admin.korenet.cloud",
+        "adminDomain": "ttouchadmin.korenet.cloud",
     }
 
     with pytest.raises(MODULE.RunbookError, match="primaryDomain"):
@@ -148,7 +148,7 @@ def test_live_mode_never_emits_token(monkeypatch, capsys):
             "bankSlug": "ttouch",
             "operatorEmail": "operator@ttouch.example",
             "primaryDomain": "ttouch.korenet.cloud",
-            "adminDomain": "ttouch-admin.korenet.cloud",
+            "adminDomain": "ttouchadmin.korenet.cloud",
         }
 
     monkeypatch.setattr(MODULE, "api_json", fake_api)

@@ -5,7 +5,7 @@ tenant:
   applicationId: TENANT-TTOUCH
   subjectClaim: tenant:ttouch
   primaryDomain: ttouch.korenet.cloud
-  adminDomain: ttouch-admin.korenet.cloud
+  adminDomain: ttouchadmin.korenet.cloud
   legalEntity: null
   bic: null
   jurisdiction: null
@@ -51,7 +51,7 @@ rails:
   - key: payments-payshap
     upstream: korenet-api.default.svc.cluster.local:8080
     path: /api/v1/payments/payshap
-    status: CONFIGURED_RAIL_DISABLED
+    status: GATEWAY_FAIL_CLOSED_503_UNTIL_ACTIVATION
   - key: tenant-platform
     upstream: tenant-platform.default.svc.cluster.local:80
     path: /

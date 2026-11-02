@@ -81,7 +81,7 @@ hosts:
     mtlsClientCaSecret: default/ttouch-mtls-client-ca
     deployState: pending-onboarding       # matches ingress annotation
   admin:
-    host: ttouch-admin.korenet.cloud
+    host: ttouchadmin.korenet.cloud
     state: DECLARED                       # no ingress declared yet
 
 security:
