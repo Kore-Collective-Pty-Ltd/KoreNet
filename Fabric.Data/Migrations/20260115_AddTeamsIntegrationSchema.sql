@@ -319,9 +319,9 @@ GO
 -- =====================================================
 -- Record migration in a migrations tracking table if it exists
 IF OBJECT_ID(N'dbo.__EFMigrationsHistory', N'U') IS NOT NULL
-   AND NOT EXISTS (SELECT 1 FROM dbo.__EFMigrationsHistory WHERE MigrationId = N'20260115000000_TeamsIntegrationSchema')
-    INSERT INTO dbo.__EFMigrationsHistory (MigrationId, ProductVersion)
-    VALUES (N'20260115000000_TeamsIntegrationSchema', N'9.0.0');
+    IF NOT EXISTS (SELECT 1 FROM dbo.__EFMigrationsHistory WHERE MigrationId = N'20260115000000_TeamsIntegrationSchema')
+        INSERT INTO dbo.__EFMigrationsHistory (MigrationId, ProductVersion)
+        VALUES (N'20260115000000_TeamsIntegrationSchema', N'9.0.0');
 GO
 
 -- =====================================================
