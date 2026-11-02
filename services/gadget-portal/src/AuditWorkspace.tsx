@@ -39,11 +39,16 @@ export function AuditWorkspace() {
         <input placeholder="correlationId" value={correlationId} onChange={(e) => setCorrelationId(e.target.value)} />
         <button className="btn" onClick={() => void load()}>Apply</button>
       </div>
-      {error && <p className="error-banner" role="alert">OmegaPrime unavailable: {error}</p>}
+      {error && (
+        <p className="error-banner" role="alert">
+          OmegaPrime unavailable: {error}
+          {(missions || events) && " — rows below are from the last successful load and may be stale."}
+        </p>
+      )}
       {missions && (
         <p className="muted">
           {missions.length} mission(s)
-          {missions.length > 0 && `: ${missions.slice(0, 5).map((m) => `${m.missionId} (${m.status ?? "?"})`).join(", ")}`}
+          {missions.length > 0 && `: ${missions.slice(0, 5).map((m) => `${m.missionId} (${m.executionStatus ?? m.status ?? "unknown"})`).join(", ")}`}
         </p>
       )}
       {events && events.length === 0 && <p className="muted">No audit events match.</p>}
@@ -59,7 +64,7 @@ export function AuditWorkspace() {
                 <td>{e.missionId ?? "—"}</td>
                 <td>{e.actor}</td>
                 <td>{e.correlationId}</td>
-                <td>{e.createdAt ?? e.ts ?? "—"}</td>
+                <td>{e.recordedAt ?? "—"}</td>
               </tr>
             ))}
           </tbody>

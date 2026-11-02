@@ -8,7 +8,7 @@ export function DiagnosticStatus() {
   if (report.kind === "reported") {
     return (
       <p className="muted" role="status">
-        Source failure "{report.source}" reported to operations (correlationId {report.correlationId}).
+        Source failure "{report.source}" accepted by the telemetry endpoint (correlationId {report.correlationId}).
       </p>
     );
   }

@@ -4,6 +4,7 @@ export interface Mission {
   missionId: string;
   missionName?: string;
   missionType?: string;
+  executionStatus?: string;
   status?: string;
   assignedAgent?: string | null;
   riskClassification?: string;
@@ -15,8 +16,7 @@ export interface AuditEvent {
   correlationId: string;
   actor: string;
   missionId?: string | null;
-  createdAt?: string;
-  ts?: string;
+  recordedAt?: string;
 }
 
 export function errorMessage(reason: unknown): string {
