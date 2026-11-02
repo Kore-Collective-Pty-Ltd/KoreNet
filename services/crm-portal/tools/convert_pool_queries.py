@@ -32,7 +32,7 @@ def compile_sql(source: str, *, qualify_tables=True) -> tuple[str, tuple[int, ..
             count_insert = True
     for comparison in list(tree.find_all(exp.NullSafeNEQ)):
         left, right = comparison.this, comparison.expression
-        comparison.replace(exp.or_(exp.NEQ(this=left.copy(), expression=right.copy()), exp.and_(exp.Is(this=left.copy(), expression=exp.Null()), exp.Not(this=exp.Is(this=right.copy(), expression=exp.Null()))), exp.and_(exp.Not(this=exp.Is(this=left.copy(), expression=exp.Null())), exp.Is(this=right.copy(), expression=exp.Null()))))
+        comparison.replace(exp.paren(exp.or_(exp.NEQ(this=left.copy(), expression=right.copy()), exp.and_(exp.Is(this=left.copy(), expression=exp.Null()), exp.Not(this=exp.Is(this=right.copy(), expression=exp.Null()))), exp.and_(exp.Not(this=exp.Is(this=left.copy(), expression=exp.Null())), exp.Is(this=right.copy(), expression=exp.Null())))))
     for lateral in tree.find_all(exp.Lateral):
         lateral.set('cross_apply', False)
         if isinstance(lateral.parent, exp.Join):
