@@ -544,8 +544,8 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Assign missing UETRs using ISO 20022 URN format.
-                # fetch(), not fetchval() - the latter returns the first RETURNING
-                # id, which would be reported as if it were the repaired-row count.
+                # execute() rowcount, not fetchval() - the latter returns the first
+                # OUTPUT id, which would be reported as if it were the repaired-row count.
                 repaired_rc = await conn.execute(
                     """
                     WITH missing AS (
@@ -905,8 +905,8 @@ class SovereignStackUnifiedOrchestrator:
                         ),
                     )
                 # Merge duplicate accounts by external_id where kore_id is NULL.
-                # fetch(), not fetchval() - the latter returns the first RETURNING
-                # id, which would be reported as if it were the merged-row count.
+                # execute() rowcount, not fetchval() - the latter returns the first
+                # OUTPUT id, which would be reported as if it were the merged-row count.
                 merged_rc = await conn.execute(
                     """
                     WITH dupes AS (
