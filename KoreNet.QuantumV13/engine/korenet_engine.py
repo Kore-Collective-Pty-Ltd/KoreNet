@@ -150,9 +150,12 @@ class Instruction:
         transaction regardless of other field drift.
         """
         if self.payment_reference:
-            return "KORE-REF-" + hashlib.sha256(
-                self.payment_reference.encode()
-            ).hexdigest()[:16].upper()
+            return (
+                "KORE-REF-"
+                + hashlib.sha256(self.payment_reference.encode())
+                .hexdigest()[:16]
+                .upper()
+            )
         payload = "|".join(
             [
                 self.sender_swift,
@@ -212,14 +215,24 @@ class ComplianceEngine:
         self.travel_rule_threshold = travel_rule_threshold
         self.collateral_filing_threshold = collateral_filing_threshold
 
-    def screen(self, instruction: Instruction, registry: BankRegistry) -> ComplianceReport:
+    def screen(
+        self, instruction: Instruction, registry: BankRegistry
+    ) -> ComplianceReport:
         sender = registry.by_swift(instruction.sender_swift)
         receiver = registry.by_swift(instruction.receiver_swift)
-        parties = [sender, receiver, *(registry.by_swift(s) for s in instruction.intermediaries)]
+        parties = [
+            sender,
+            receiver,
+            *(registry.by_swift(s) for s in instruction.intermediaries),
+        ]
         screened = tuple(p.swift for p in parties)
 
         sanctioned = next(
-            (p.swift for p in parties if p.swift in self.deny_list or p.kore_vault_id in self.deny_list),
+            (
+                p.swift
+                for p in parties
+                if p.swift in self.deny_list or p.kore_vault_id in self.deny_list
+            ),
             None,
         )
         return ComplianceReport(
@@ -228,7 +241,8 @@ class ComplianceEngine:
                 sender.region != receiver.region
                 and instruction.amount >= self.travel_rule_threshold
             ),
-            collateral_filing_required=instruction.amount >= self.collateral_filing_threshold,
+            collateral_filing_required=instruction.amount
+            >= self.collateral_filing_threshold,
             screened_parties=screened,
         )
 
@@ -245,12 +259,16 @@ class KoreVault:
     def __init__(self):
         self._locks: dict[str, dict] = {}
 
-    def lock(self, tx_id: str, amount: Decimal, collateral: Decimal, asset: str) -> dict:
+    def lock(
+        self, tx_id: str, amount: Decimal, collateral: Decimal, asset: str
+    ) -> dict:
         if collateral < amount * self.MIN_COLLATERAL_RATIO:
             raise InsufficientCollateral(
                 f"collateral {collateral} {asset} < 105% of {amount}"
             )
-        seal = hashlib.sha256(f"{tx_id}|{amount}|{collateral}|{asset}".encode()).hexdigest()
+        seal = hashlib.sha256(
+            f"{tx_id}|{amount}|{collateral}|{asset}".encode()
+        ).hexdigest()
         record = {
             "tx_id": tx_id,
             "amount": str(amount),
@@ -304,7 +322,11 @@ class QuantumRouter:
         return list(self._settled.values())
 
     def route_path(self, instruction: Instruction) -> list[str]:
-        path = [instruction.sender_swift, *instruction.intermediaries, instruction.receiver_swift]
+        path = [
+            instruction.sender_swift,
+            *instruction.intermediaries,
+            instruction.receiver_swift,
+        ]
         for swift in path:
             self.registry.by_swift(swift)  # raises UnknownBank if unregistered
         return path
@@ -323,37 +345,69 @@ class QuantumRouter:
             path = self.route_path(instruction)
             emit("ROUTE_RESOLVED", path=path)
         except UnknownBank as exc:
-            return self._finish(instruction, TxState.FAILED, [], started, events,
-                                ComplianceReport(), str(exc))
+            return self._finish(
+                instruction,
+                TxState.FAILED,
+                [],
+                started,
+                events,
+                ComplianceReport(),
+                str(exc),
+            )
 
         report = self.compliance.screen(instruction, self.registry)
-        emit("COMPLIANCE_SCREENED", screened=list(report.screened_parties),
-             travel_rule=report.travel_rule_required,
-             collateral_filing=report.collateral_filing_required)
+        emit(
+            "COMPLIANCE_SCREENED",
+            screened=list(report.screened_parties),
+            travel_rule=report.travel_rule_required,
+            collateral_filing=report.collateral_filing_required,
+        )
 
         if not report.clear:
-            return self._finish(instruction, TxState.FAILED, path, started, events, report,
-                                f"sanctioned party in chain: {report.sanctioned_party}")
+            return self._finish(
+                instruction,
+                TxState.FAILED,
+                path,
+                started,
+                events,
+                report,
+                f"sanctioned party in chain: {report.sanctioned_party}",
+            )
 
         try:
-            self.vault.lock(instruction.tx_id, instruction.amount,
-                            instruction.collateral_amount, instruction.collateral_asset)
-            emit("VAULT_LOCKED", collateral=str(instruction.collateral_amount),
-                 asset=instruction.collateral_asset)
+            self.vault.lock(
+                instruction.tx_id,
+                instruction.amount,
+                instruction.collateral_amount,
+                instruction.collateral_asset,
+            )
+            emit(
+                "VAULT_LOCKED",
+                collateral=str(instruction.collateral_amount),
+                asset=instruction.collateral_asset,
+            )
         except InsufficientCollateral as exc:
-            return self._finish(instruction, TxState.FAILED, path, started, events, report, str(exc))
+            return self._finish(
+                instruction, TxState.FAILED, path, started, events, report, str(exc)
+            )
 
         self.vault.settle(instruction.tx_id)
         emit("SETTLED")
-        return self._finish(instruction, TxState.SETTLED, path, started, events, report, None)
+        return self._finish(
+            instruction, TxState.SETTLED, path, started, events, report, None
+        )
 
-    def _finish(self, instruction, state, path, started, events, report, reason) -> SettlementResult:
+    def _finish(
+        self, instruction, state, path, started, events, report, reason
+    ) -> SettlementResult:
         latency_ms = (time.perf_counter_ns() - started) / 1e6
         result = SettlementResult(
             tx_id=instruction.tx_id,
             state=state,
             path=path,
-            fee=(instruction.amount * self.FEE_BPS / Decimal("100")).quantize(Decimal("0.00000001")),
+            fee=(instruction.amount * self.FEE_BPS / Decimal("100")).quantize(
+                Decimal("0.00000001")
+            ),
             latency_ms=round(latency_ms, 3),
             compliance=report,
             beneficiary_account=instruction.beneficiary_account,
