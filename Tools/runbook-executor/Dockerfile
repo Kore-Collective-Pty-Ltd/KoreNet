@@ -395,6 +395,7 @@ COPY config/runbooks/RB-UNIVERSAL-NODE-MESH-OMEGAFINAL-001.yaml ./config/runbook
 COPY config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml ./config/runbooks/RB-OMEGA-CONTROL-PLANE-ROLLOUT-001.yaml
 COPY config/blockchain/omegafinal-ledger-target.v1.json ./config/blockchain/omegafinal-ledger-target.v1.json
 COPY config/blockchain/genesis-monetary-layers.v1.json ./config/blockchain/genesis-monetary-layers.v1.json
+COPY config/blockchain/genesis-monetary-layers.v2.json ./config/blockchain/genesis-monetary-layers.v2.json
 COPY config/blockchain/reserve-attestations.v1.json ./config/blockchain/reserve-attestations.v1.json
 COPY config/blockchain/reserve-attestation-job-manifest.json ./config/blockchain/reserve-attestation-job-manifest.json
 COPY config/blockchain/reserve-attestation-evidence/ ./config/blockchain/reserve-attestation-evidence/
