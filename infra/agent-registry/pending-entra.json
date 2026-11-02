@@ -1,17 +1,4 @@
 {
-  "description": "OMEGAFINAL agents promoted in #8170/#8172 have no Entra app registrations; run Scripts/Provision-FleetEntraApps.ps1 then Scripts/apply_entra_provision.py.",
-  "agents": [
-    {
-      "slug": "omegafinal-certification-authority",
-      "displayName": "OMEGAFINAL Certification Authority"
-    },
-    {
-      "slug": "omegafinal-librarian",
-      "displayName": "OMEGAFINAL Librarian"
-    },
-    {
-      "slug": "omegafinal-training-director",
-      "displayName": "OMEGAFINAL Training Director"
-    }
-  ]
+  "description": "Agents awaiting Entra app registration; run Scripts/Provision-FleetEntraApps.ps1 then Scripts/apply_entra_provision.py.",
+  "agents": []
 }
