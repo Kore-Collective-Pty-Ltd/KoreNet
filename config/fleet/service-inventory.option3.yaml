@@ -49,7 +49,7 @@ serviceDomains:
   - name: payments-settlement
     services: [payments, korebank-ledger, escrow, atomic-settlement, bonds, stablecoin]
   - name: routing-bridges
-    services: [korerouter, korebridge, koreoracle, korenext]
+    services: [korerouter, korebridge, koreoracle, korenext, quantum-v13-router]
   - name: crypto-chain
     services: [crypto, cryptohost, korechain, explorer, smartcontracts, flashloan, atomicswap, dex, exchange]
   - name: telemetry-analytics

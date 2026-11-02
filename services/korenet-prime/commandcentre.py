@@ -18,7 +18,9 @@ import threading
 import time
 from typing import Any, Dict, List, Optional
 
-HEARTBEAT_STATUSES = ("healthy", "degraded", "down")
+# "unknown" = registered but never self-reported (e.g. startup-seeded roster
+# entries). A seed must not claim "healthy" — only a live heartbeat may.
+HEARTBEAT_STATUSES = ("healthy", "degraded", "down", "unknown")
 SEVERITIES = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
 COMPLIANCE_STATUSES = ("PASS", "WARN", "FAIL")
 RISK_LEVELS = ("LOW", "MEDIUM", "HIGH", "CRITICAL")
@@ -109,7 +111,7 @@ class CommandCentre:
 
     def fleet_health(self) -> Dict[str, Any]:
         with self._lock:
-            counts = {"healthy": 0, "degraded": 0, "down": 0, "stale": 0}
+            counts = {s: 0 for s in (*HEARTBEAT_STATUSES, "stale")}
             agents: List[Dict[str, Any]] = []
             for agent_id, rec in self._heartbeats.items():
                 eff = self._effective_status(rec)
