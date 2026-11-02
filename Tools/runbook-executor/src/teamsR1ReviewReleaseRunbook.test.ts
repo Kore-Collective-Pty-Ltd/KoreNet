@@ -86,7 +86,7 @@ function fixture() {
     if (sql.includes('AS duplicates')) return { rows: [{ duplicates: false }] };
     if (sql.includes('AS writable')) return { rows: [{ writable: true }] };
     if (sql.includes('sys.indexes')) return { rows: [
-      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '[correlation_id] IS NOT NULL' },
+      { name: 'UX_teams_case_correlation_id', table_name: 'teams_case', keys: 'correlation_id', predicate: '([correlation_id] IS NOT NULL)' },
       { name: 'UX_teams_approval_action_hash', table_name: 'teams_approval', keys: 'action_hash', predicate: null },
       { name: 'UX_teams_approval_decision_actor_normalized', table_name: 'teams_approval_decision', keys: 'approval_id,actor_aad_id_norm', predicate: null },
       { name: 'UX_teams_approval_decision_group_normalized', table_name: 'teams_approval_decision', keys: 'approval_id,actor_group_norm', predicate: null },
