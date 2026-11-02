@@ -261,7 +261,8 @@ sqlServerTest('real SQL Server migration and index definitions pass; wrong same-
   await setup.connect();
   try {
     const root = path.resolve(__dirname, '../../..');
-    await setup.query(fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql'), 'utf8'));
+    const schema = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260115_AddTeamsIntegrationSchema.sql'), 'utf8');
+    for (const batch of schema.split(/^\s*GO\s*$/im).filter(sql => sql.trim())) await setup.query(batch);
     const migration = fs.readFileSync(path.join(root, 'Fabric.Data/Migrations/20260914_TeamsApprovalDurability.sql'), 'utf8');
     const context = fixture();
     context.parameters.execute = true;
