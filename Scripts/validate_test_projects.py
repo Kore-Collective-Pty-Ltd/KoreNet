@@ -42,8 +42,12 @@ DEFAULT_COMPILE_DISABLED = re.compile(
     r"<EnableDefaultCompileItems>\s*false\s*</EnableDefaultCompileItems>",
     re.IGNORECASE,
 )
-COMPILE_INCLUDE = re.compile(r"<Compile\s+[^>]*?Include\s*=\s*\"([^\"]+)\"", re.IGNORECASE)
-COMPILE_REMOVE = re.compile(r"<Compile\s+[^>]*?Remove\s*=\s*\"([^\"]+)\"", re.IGNORECASE)
+COMPILE_INCLUDE = re.compile(
+    r"<Compile\s+[^>]*?Include\s*=\s*\"([^\"]+)\"", re.IGNORECASE
+)
+COMPILE_REMOVE = re.compile(
+    r"<Compile\s+[^>]*?Remove\s*=\s*\"([^\"]+)\"", re.IGNORECASE
+)
 PROJECT_REFERENCE = re.compile(
     r"<ProjectReference\s+[^>]*?Include\s*=\s*\"([^\"]+)\"", re.IGNORECASE
 )
@@ -53,7 +57,16 @@ TEST_ATTRIBUTE = re.compile(
 MSBUILD_PROPERTY = re.compile(r"\$\([^)]*\)")
 
 # Files that reference a project by path/name and therefore make it reachable.
-REFERENCE_SUFFIXES = (".sln", ".yml", ".yaml", ".ps1", ".sh", ".py", ".props", ".targets")
+REFERENCE_SUFFIXES = (
+    ".sln",
+    ".yml",
+    ".yaml",
+    ".ps1",
+    ".sh",
+    ".py",
+    ".props",
+    ".targets",
+)
 
 # ---------------------------------------------------------------------------
 # BASELINE — G-P2-002, measured 2026-09-13. Both sets may only SHRINK.
