@@ -138,6 +138,9 @@ spec:
               mountPath: /config/sentinel
               readOnly: true
           envFrom:
+            - secretRef:
+                name: korenet-secrets
+                optional: true
             - configMapRef:
                 name: korenet-topology-hydration
             - configMapRef:
