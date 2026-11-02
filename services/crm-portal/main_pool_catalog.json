@@ -7779,6 +7779,10 @@
       {
         "kind": "set",
         "fragments": {
+          "company=$1": {
+            "sql": "company = __crm_parameter_1__",
+            "arrays": []
+          },
           "company=$10": {
             "sql": "company = __crm_parameter_10__",
             "arrays": []
@@ -8033,6 +8037,10 @@
           },
           "company=$9": {
             "sql": "company = __crm_parameter_9__",
+            "arrays": []
+          },
+          "contact_type=$1": {
+            "sql": "contact_type = __crm_parameter_1__",
             "arrays": []
           },
           "contact_type=$10": {
@@ -8291,6 +8299,10 @@
             "sql": "contact_type = __crm_parameter_9__",
             "arrays": []
           },
+          "email=$1": {
+            "sql": "email = __crm_parameter_1__",
+            "arrays": []
+          },
           "email=$10": {
             "sql": "email = __crm_parameter_10__",
             "arrays": []
@@ -8545,6 +8557,10 @@
           },
           "email=$9": {
             "sql": "email = __crm_parameter_9__",
+            "arrays": []
+          },
+          "m365_user_id=$1": {
+            "sql": "m365_user_id = __crm_parameter_1__",
             "arrays": []
           },
           "m365_user_id=$10": {
@@ -8803,6 +8819,10 @@
             "sql": "m365_user_id = __crm_parameter_9__",
             "arrays": []
           },
+          "name=$1": {
+            "sql": "name = __crm_parameter_1__",
+            "arrays": []
+          },
           "name=$10": {
             "sql": "name = __crm_parameter_10__",
             "arrays": []
@@ -9057,6 +9077,10 @@
           },
           "name=$9": {
             "sql": "name = __crm_parameter_9__",
+            "arrays": []
+          },
+          "notes=$1": {
+            "sql": "notes = __crm_parameter_1__",
             "arrays": []
           },
           "notes=$10": {
@@ -9315,6 +9339,10 @@
             "sql": "notes = __crm_parameter_9__",
             "arrays": []
           },
+          "phone=$1": {
+            "sql": "phone = __crm_parameter_1__",
+            "arrays": []
+          },
           "phone=$10": {
             "sql": "phone = __crm_parameter_10__",
             "arrays": []
@@ -9569,6 +9597,10 @@
           },
           "phone=$9": {
             "sql": "phone = __crm_parameter_9__",
+            "arrays": []
+          },
+          "status=$1": {
+            "sql": "status = __crm_parameter_1__",
             "arrays": []
           },
           "status=$10": {
@@ -12467,6 +12499,10 @@
       {
         "kind": "set",
         "fragments": {
+          "account_number=$1": {
+            "sql": "account_number = __crm_parameter_1__",
+            "arrays": []
+          },
           "account_number=$10": {
             "sql": "account_number = __crm_parameter_10__",
             "arrays": []
@@ -12721,6 +12757,10 @@
           },
           "account_number=$9": {
             "sql": "account_number = __crm_parameter_9__",
+            "arrays": []
+          },
+          "bank_name=$1": {
+            "sql": "bank_name = __crm_parameter_1__",
             "arrays": []
           },
           "bank_name=$10": {
@@ -12979,6 +13019,10 @@
             "sql": "bank_name = __crm_parameter_9__",
             "arrays": []
           },
+          "beneficial_holder=$1": {
+            "sql": "beneficial_holder = __crm_parameter_1__",
+            "arrays": []
+          },
           "beneficial_holder=$10": {
             "sql": "beneficial_holder = __crm_parameter_10__",
             "arrays": []
@@ -13233,6 +13277,10 @@
           },
           "beneficial_holder=$9": {
             "sql": "beneficial_holder = __crm_parameter_9__",
+            "arrays": []
+          },
+          "beneficiary_type=$1": {
+            "sql": "beneficiary_type = __crm_parameter_1__",
             "arrays": []
           },
           "beneficiary_type=$10": {
@@ -13491,6 +13539,10 @@
             "sql": "beneficiary_type = __crm_parameter_9__",
             "arrays": []
           },
+          "bic=$1": {
+            "sql": "bic = __crm_parameter_1__",
+            "arrays": []
+          },
           "bic=$10": {
             "sql": "bic = __crm_parameter_10__",
             "arrays": []
@@ -13745,6 +13797,10 @@
           },
           "bic=$9": {
             "sql": "bic = __crm_parameter_9__",
+            "arrays": []
+          },
+          "branch_code=$1": {
+            "sql": "branch_code = __crm_parameter_1__",
             "arrays": []
           },
           "branch_code=$10": {
@@ -14003,6 +14059,10 @@
             "sql": "branch_code = __crm_parameter_9__",
             "arrays": []
           },
+          "company_type=$1": {
+            "sql": "company_type = __crm_parameter_1__",
+            "arrays": []
+          },
           "company_type=$10": {
             "sql": "company_type = __crm_parameter_10__",
             "arrays": []
@@ -14257,6 +14317,10 @@
           },
           "company_type=$9": {
             "sql": "company_type = __crm_parameter_9__",
+            "arrays": []
+          },
+          "contact_id=$1": {
+            "sql": "contact_id = __crm_parameter_1__",
             "arrays": []
           },
           "contact_id=$10": {
@@ -14515,6 +14579,10 @@
             "sql": "contact_id = __crm_parameter_9__",
             "arrays": []
           },
+          "contact_person=$1": {
+            "sql": "contact_person = __crm_parameter_1__",
+            "arrays": []
+          },
           "contact_person=$10": {
             "sql": "contact_person = __crm_parameter_10__",
             "arrays": []
@@ -14769,6 +14837,10 @@
           },
           "contact_person=$9": {
             "sql": "contact_person = __crm_parameter_9__",
+            "arrays": []
+          },
+          "contact_person_email=$1": {
+            "sql": "contact_person_email = __crm_parameter_1__",
             "arrays": []
           },
           "contact_person_email=$10": {
@@ -15027,6 +15099,10 @@
             "sql": "contact_person_email = __crm_parameter_9__",
             "arrays": []
           },
+          "contact_person_phone=$1": {
+            "sql": "contact_person_phone = __crm_parameter_1__",
+            "arrays": []
+          },
           "contact_person_phone=$10": {
             "sql": "contact_person_phone = __crm_parameter_10__",
             "arrays": []
@@ -15281,6 +15357,10 @@
           },
           "contact_person_phone=$9": {
             "sql": "contact_person_phone = __crm_parameter_9__",
+            "arrays": []
+          },
+          "contact_person_role=$1": {
+            "sql": "contact_person_role = __crm_parameter_1__",
             "arrays": []
           },
           "contact_person_role=$10": {
@@ -15539,6 +15619,10 @@
             "sql": "contact_person_role = __crm_parameter_9__",
             "arrays": []
           },
+          "country=$1": {
+            "sql": "country = __crm_parameter_1__",
+            "arrays": []
+          },
           "country=$10": {
             "sql": "country = __crm_parameter_10__",
             "arrays": []
@@ -15793,6 +15877,10 @@
           },
           "country=$9": {
             "sql": "country = __crm_parameter_9__",
+            "arrays": []
+          },
+          "currency=$1": {
+            "sql": "currency = __crm_parameter_1__",
             "arrays": []
           },
           "currency=$10": {
@@ -16051,6 +16139,10 @@
             "sql": "currency = __crm_parameter_9__",
             "arrays": []
           },
+          "date_of_birth=$1": {
+            "sql": "date_of_birth = __crm_parameter_1__",
+            "arrays": []
+          },
           "date_of_birth=$10": {
             "sql": "date_of_birth = __crm_parameter_10__",
             "arrays": []
@@ -16305,6 +16397,10 @@
           },
           "date_of_birth=$9": {
             "sql": "date_of_birth = __crm_parameter_9__",
+            "arrays": []
+          },
+          "email=$1": {
+            "sql": "email = __crm_parameter_1__",
             "arrays": []
           },
           "email=$10": {
@@ -16563,6 +16659,10 @@
             "sql": "email = __crm_parameter_9__",
             "arrays": []
           },
+          "first_name=$1": {
+            "sql": "first_name = __crm_parameter_1__",
+            "arrays": []
+          },
           "first_name=$10": {
             "sql": "first_name = __crm_parameter_10__",
             "arrays": []
@@ -16817,6 +16917,10 @@
           },
           "first_name=$9": {
             "sql": "first_name = __crm_parameter_9__",
+            "arrays": []
+          },
+          "id=$1": {
+            "sql": "id = __crm_parameter_1__",
             "arrays": []
           },
           "id=$10": {
@@ -17075,6 +17179,10 @@
             "sql": "id = __crm_parameter_9__",
             "arrays": []
           },
+          "id_number=$1": {
+            "sql": "id_number = __crm_parameter_1__",
+            "arrays": []
+          },
           "id_number=$10": {
             "sql": "id_number = __crm_parameter_10__",
             "arrays": []
@@ -17329,6 +17437,10 @@
           },
           "id_number=$9": {
             "sql": "id_number = __crm_parameter_9__",
+            "arrays": []
+          },
+          "id_type=$1": {
+            "sql": "id_type = __crm_parameter_1__",
             "arrays": []
           },
           "id_type=$10": {
@@ -17587,6 +17699,10 @@
             "sql": "id_type = __crm_parameter_9__",
             "arrays": []
           },
+          "incorporation_country=$1": {
+            "sql": "incorporation_country = __crm_parameter_1__",
+            "arrays": []
+          },
           "incorporation_country=$10": {
             "sql": "incorporation_country = __crm_parameter_10__",
             "arrays": []
@@ -17841,6 +17957,10 @@
           },
           "incorporation_country=$9": {
             "sql": "incorporation_country = __crm_parameter_9__",
+            "arrays": []
+          },
+          "incorporation_date=$1": {
+            "sql": "incorporation_date = __crm_parameter_1__",
             "arrays": []
           },
           "incorporation_date=$10": {
@@ -18099,6 +18219,10 @@
             "sql": "incorporation_date = __crm_parameter_9__",
             "arrays": []
           },
+          "last_name=$1": {
+            "sql": "last_name = __crm_parameter_1__",
+            "arrays": []
+          },
           "last_name=$10": {
             "sql": "last_name = __crm_parameter_10__",
             "arrays": []
@@ -18353,6 +18477,10 @@
           },
           "last_name=$9": {
             "sql": "last_name = __crm_parameter_9__",
+            "arrays": []
+          },
+          "legal_name=$1": {
+            "sql": "legal_name = __crm_parameter_1__",
             "arrays": []
           },
           "legal_name=$10": {
@@ -18611,6 +18739,10 @@
             "sql": "legal_name = __crm_parameter_9__",
             "arrays": []
           },
+          "lei_code=$1": {
+            "sql": "lei_code = __crm_parameter_1__",
+            "arrays": []
+          },
           "lei_code=$10": {
             "sql": "lei_code = __crm_parameter_10__",
             "arrays": []
@@ -18865,6 +18997,10 @@
           },
           "lei_code=$9": {
             "sql": "lei_code = __crm_parameter_9__",
+            "arrays": []
+          },
+          "name=$1": {
+            "sql": "name = __crm_parameter_1__",
             "arrays": []
           },
           "name=$10": {
@@ -19123,6 +19259,10 @@
             "sql": "name = __crm_parameter_9__",
             "arrays": []
           },
+          "nationality=$1": {
+            "sql": "nationality = __crm_parameter_1__",
+            "arrays": []
+          },
           "nationality=$10": {
             "sql": "nationality = __crm_parameter_10__",
             "arrays": []
@@ -19377,6 +19517,10 @@
           },
           "nationality=$9": {
             "sql": "nationality = __crm_parameter_9__",
+            "arrays": []
+          },
+          "phone=$1": {
+            "sql": "phone = __crm_parameter_1__",
             "arrays": []
           },
           "phone=$10": {
@@ -19635,6 +19779,10 @@
             "sql": "phone = __crm_parameter_9__",
             "arrays": []
           },
+          "reference=$1": {
+            "sql": "reference = __crm_parameter_1__",
+            "arrays": []
+          },
           "reference=$10": {
             "sql": "reference = __crm_parameter_10__",
             "arrays": []
@@ -19889,6 +20037,10 @@
           },
           "reference=$9": {
             "sql": "reference = __crm_parameter_9__",
+            "arrays": []
+          },
+          "registered_address=$1": {
+            "sql": "registered_address = __crm_parameter_1__",
             "arrays": []
           },
           "registered_address=$10": {
@@ -20147,6 +20299,10 @@
             "sql": "registered_address = __crm_parameter_9__",
             "arrays": []
           },
+          "registered_city=$1": {
+            "sql": "registered_city = __crm_parameter_1__",
+            "arrays": []
+          },
           "registered_city=$10": {
             "sql": "registered_city = __crm_parameter_10__",
             "arrays": []
@@ -20401,6 +20557,10 @@
           },
           "registered_city=$9": {
             "sql": "registered_city = __crm_parameter_9__",
+            "arrays": []
+          },
+          "registered_country=$1": {
+            "sql": "registered_country = __crm_parameter_1__",
             "arrays": []
           },
           "registered_country=$10": {
@@ -20659,6 +20819,10 @@
             "sql": "registered_country = __crm_parameter_9__",
             "arrays": []
           },
+          "registered_postcode=$1": {
+            "sql": "registered_postcode = __crm_parameter_1__",
+            "arrays": []
+          },
           "registered_postcode=$10": {
             "sql": "registered_postcode = __crm_parameter_10__",
             "arrays": []
@@ -20913,6 +21077,10 @@
           },
           "registered_postcode=$9": {
             "sql": "registered_postcode = __crm_parameter_9__",
+            "arrays": []
+          },
+          "registration_number=$1": {
+            "sql": "registration_number = __crm_parameter_1__",
             "arrays": []
           },
           "registration_number=$10": {
@@ -21171,6 +21339,10 @@
             "sql": "registration_number = __crm_parameter_9__",
             "arrays": []
           },
+          "routing_number=$1": {
+            "sql": "routing_number = __crm_parameter_1__",
+            "arrays": []
+          },
           "routing_number=$10": {
             "sql": "routing_number = __crm_parameter_10__",
             "arrays": []
@@ -21425,6 +21597,10 @@
           },
           "routing_number=$9": {
             "sql": "routing_number = __crm_parameter_9__",
+            "arrays": []
+          },
+          "screening_status=$1": {
+            "sql": "screening_status = __crm_parameter_1__",
             "arrays": []
           },
           "screening_status=$10": {
@@ -21683,6 +21859,10 @@
             "sql": "screening_status = __crm_parameter_9__",
             "arrays": []
           },
+          "secondary_email=$1": {
+            "sql": "secondary_email = __crm_parameter_1__",
+            "arrays": []
+          },
           "secondary_email=$10": {
             "sql": "secondary_email = __crm_parameter_10__",
             "arrays": []
@@ -21937,6 +22117,10 @@
           },
           "secondary_email=$9": {
             "sql": "secondary_email = __crm_parameter_9__",
+            "arrays": []
+          },
+          "secondary_phone=$1": {
+            "sql": "secondary_phone = __crm_parameter_1__",
             "arrays": []
           },
           "secondary_phone=$10": {
@@ -22195,6 +22379,10 @@
             "sql": "secondary_phone = __crm_parameter_9__",
             "arrays": []
           },
+          "status=$1": {
+            "sql": "status = __crm_parameter_1__",
+            "arrays": []
+          },
           "status=$10": {
             "sql": "status = __crm_parameter_10__",
             "arrays": []
@@ -22449,6 +22637,10 @@
           },
           "status=$9": {
             "sql": "status = __crm_parameter_9__",
+            "arrays": []
+          },
+          "swift_code=$1": {
+            "sql": "swift_code = __crm_parameter_1__",
             "arrays": []
           },
           "swift_code=$10": {
@@ -22707,6 +22899,10 @@
             "sql": "swift_code = __crm_parameter_9__",
             "arrays": []
           },
+          "tenant_id=$1": {
+            "sql": "tenant_id = __crm_parameter_1__",
+            "arrays": []
+          },
           "tenant_id=$10": {
             "sql": "tenant_id = __crm_parameter_10__",
             "arrays": []
@@ -22961,6 +23157,10 @@
           },
           "tenant_id=$9": {
             "sql": "tenant_id = __crm_parameter_9__",
+            "arrays": []
+          },
+          "trading_name=$1": {
+            "sql": "trading_name = __crm_parameter_1__",
             "arrays": []
           },
           "trading_name=$10": {
@@ -23219,6 +23419,10 @@
             "sql": "trading_name = __crm_parameter_9__",
             "arrays": []
           },
+          "vat_number=$1": {
+            "sql": "vat_number = __crm_parameter_1__",
+            "arrays": []
+          },
           "vat_number=$10": {
             "sql": "vat_number = __crm_parameter_10__",
             "arrays": []
@@ -23473,6 +23677,10 @@
           },
           "vat_number=$9": {
             "sql": "vat_number = __crm_parameter_9__",
+            "arrays": []
+          },
+          "website=$1": {
+            "sql": "website = __crm_parameter_1__",
             "arrays": []
           },
           "website=$10": {
@@ -38620,6 +38828,10 @@
       {
         "kind": "set",
         "fragments": {
+          "expected_close=$1": {
+            "sql": "expected_close = __crm_parameter_1__",
+            "arrays": []
+          },
           "expected_close=$10": {
             "sql": "expected_close = __crm_parameter_10__",
             "arrays": []
@@ -38874,6 +39086,10 @@
           },
           "expected_close=$9": {
             "sql": "expected_close = __crm_parameter_9__",
+            "arrays": []
+          },
+          "notes=$1": {
+            "sql": "notes = __crm_parameter_1__",
             "arrays": []
           },
           "notes=$10": {
@@ -39132,6 +39348,10 @@
             "sql": "notes = __crm_parameter_9__",
             "arrays": []
           },
+          "owner_m365_id=$1": {
+            "sql": "owner_m365_id = __crm_parameter_1__",
+            "arrays": []
+          },
           "owner_m365_id=$10": {
             "sql": "owner_m365_id = __crm_parameter_10__",
             "arrays": []
@@ -39386,6 +39606,10 @@
           },
           "owner_m365_id=$9": {
             "sql": "owner_m365_id = __crm_parameter_9__",
+            "arrays": []
+          },
+          "probability=$1": {
+            "sql": "probability = __crm_parameter_1__",
             "arrays": []
           },
           "probability=$10": {
@@ -39644,6 +39868,10 @@
             "sql": "probability = __crm_parameter_9__",
             "arrays": []
           },
+          "stage_id=$1": {
+            "sql": "stage_id = __crm_parameter_1__",
+            "arrays": []
+          },
           "stage_id=$10": {
             "sql": "stage_id = __crm_parameter_10__",
             "arrays": []
@@ -39898,6 +40126,10 @@
           },
           "stage_id=$9": {
             "sql": "stage_id = __crm_parameter_9__",
+            "arrays": []
+          },
+          "status=$1": {
+            "sql": "status = __crm_parameter_1__",
             "arrays": []
           },
           "status=$10": {
@@ -40156,6 +40388,10 @@
             "sql": "status = __crm_parameter_9__",
             "arrays": []
           },
+          "title=$1": {
+            "sql": "title = __crm_parameter_1__",
+            "arrays": []
+          },
           "title=$10": {
             "sql": "title = __crm_parameter_10__",
             "arrays": []
@@ -40410,6 +40646,10 @@
           },
           "title=$9": {
             "sql": "title = __crm_parameter_9__",
+            "arrays": []
+          },
+          "value=$1": {
+            "sql": "value = __crm_parameter_1__",
             "arrays": []
           },
           "value=$10": {
@@ -43334,6 +43574,10 @@
       {
         "kind": "set",
         "fragments": {
+          "csd_reference=$1": {
+            "sql": "csd_reference = __crm_parameter_1__",
+            "arrays": []
+          },
           "csd_reference=$10": {
             "sql": "csd_reference = __crm_parameter_10__",
             "arrays": []
@@ -43588,6 +43832,10 @@
           },
           "csd_reference=$9": {
             "sql": "csd_reference = __crm_parameter_9__",
+            "arrays": []
+          },
+          "lifecycle_stage=$1": {
+            "sql": "lifecycle_stage = __crm_parameter_1__",
             "arrays": []
           },
           "lifecycle_stage=$10": {
@@ -43846,6 +44094,10 @@
             "sql": "lifecycle_stage = __crm_parameter_9__",
             "arrays": []
           },
+          "settlement_date=$1": {
+            "sql": "settlement_date = __crm_parameter_1__",
+            "arrays": []
+          },
           "settlement_date=$10": {
             "sql": "settlement_date = __crm_parameter_10__",
             "arrays": []
@@ -44100,6 +44352,10 @@
           },
           "settlement_date=$9": {
             "sql": "settlement_date = __crm_parameter_9__",
+            "arrays": []
+          },
+          "status=$1": {
+            "sql": "status = __crm_parameter_1__",
             "arrays": []
           },
           "status=$10": {
@@ -50070,7 +50326,7 @@
     "holes": []
   },
   "CRM_REMAINING_13739": {
-    "sql": "UPDATE crm.crm_payments SET status = __crm_parameter_1__, updated_at = SYSUTCDATETIME() WHERE payment_ref = __crm_parameter_2__ AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE') AND status <> __crm_parameter_1__ OR (status IS NULL AND NOT __crm_parameter_1__ IS NULL) OR (NOT status IS NULL AND __crm_parameter_1__ IS NULL)",
+    "sql": "UPDATE crm.crm_payments SET status = __crm_parameter_1__, updated_at = SYSUTCDATETIME() WHERE payment_ref = __crm_parameter_2__ AND payment_type IN ('CRYPTO', 'CRYPTO_PURCHASE') AND (status <> __crm_parameter_1__ OR (status IS NULL AND NOT __crm_parameter_1__ IS NULL) OR (NOT status IS NULL AND __crm_parameter_1__ IS NULL))",
     "arrays": [],
     "holes": []
   },
