@@ -184,3 +184,4 @@ _verify_main/
 *.db
 *.sqlite
 *.sqlite3
+infra/agent-registry/provision-results.json
