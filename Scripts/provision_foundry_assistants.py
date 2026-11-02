@@ -95,6 +95,14 @@ def _instructions(short_name: str) -> str:
 
 
 def main() -> int:
+    if os.environ.get("FOUNDRY_ASSISTANTS_FORCE") != "1":
+        print(
+            "Azure OpenAI Assistants API is retired (POST /openai/assistants returns 410). "
+            "Teams conversations use the Responses API (GptResponsesFallbackService) and need no "
+            "per-agent assistant. Set FOUNDRY_ASSISTANTS_FORCE=1 to run anyway.",
+            file=sys.stderr,
+        )
+        return 2
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true", help="Plan only; do not create assistants.")
     ap.add_argument(
