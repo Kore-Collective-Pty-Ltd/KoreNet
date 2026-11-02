@@ -301,7 +301,9 @@ def gl_posted_marker(payment):
     return "glPosted=PENDING (no bank evidence reference on record)"
 
 
-_SETTLEMENT_CLAIM = re.compile(r"\b(?:SETTLED|SPENDABLE|GL POSTED)\b")
+_SETTLEMENT_CLAIM = re.compile(
+    r"(?<!NOT )\b(?:SETTLED|SPENDABLE|GL POSTED)\b", re.IGNORECASE
+)
 
 
 def record_status(payment, key, evidenced, pending):
