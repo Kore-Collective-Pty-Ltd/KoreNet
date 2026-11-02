@@ -39,11 +39,13 @@
 *.ico
 *.svg
 
-# Debug / symbol files
+# Debug / symbol / test-result files
 *.pdb
 *.dbg
 *.dwarf
 *.dSYM
+*.trx
+TestResults/
 
 # Source maps
 *.map
