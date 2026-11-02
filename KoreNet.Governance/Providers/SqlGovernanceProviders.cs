@@ -198,16 +198,30 @@ internal static class SqlGovernanceCompatibility
 
     private static async Task<bool> RelationExistsAsync(DbConnection conn, string relation, CancellationToken ct)
     {
+        var cacheKey = $"{conn.Database}|rel|*|{relation}";
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.tables " +
             "WHERE table_name = @relation AND table_schema NOT IN ('pg_catalog', 'information_schema')");
         cmd.AddParam("@relation", relation);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        var exists = result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        KoreDb.CacheSchemaCheck(cacheKey, exists);
+        return exists;
     }
 
     private static async Task<bool> ColumnExistsAsync(DbConnection conn, string table, string column, CancellationToken ct)
     {
+        var cacheKey = $"{conn.Database}|col|{table}|{column}";
+        if (KoreDb.TryGetCachedSchemaCheck(cacheKey, out var cached))
+        {
+            return cached;
+        }
+
         await using var cmd = conn.Command(
             "SELECT COUNT(*) FROM information_schema.columns " +
             "WHERE table_name = @table AND column_name = @column " +
@@ -215,7 +229,9 @@ internal static class SqlGovernanceCompatibility
         cmd.AddParam("@table", table);
         cmd.AddParam("@column", column);
         var result = await cmd.ExecuteScalarAsync(ct);
-        return result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        var exists = result != null && result != DBNull.Value && Convert.ToInt64(result) > 0;
+        KoreDb.CacheSchemaCheck(cacheKey, exists);
+        return exists;
     }
 
     /// <summary>
