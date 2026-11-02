@@ -8,7 +8,7 @@
 | Application ID | `TENANT-TTOUCH` |
 | Subject claim | `tenant:ttouch` |
 | Primary host | `https://ttouch.korenet.cloud` |
-| Admin host | `https://ttouch-admin.korenet.cloud` |
+| Admin host | `https://ttouchadmin.korenet.cloud` |
 | Authentication | mTLS TLS 1.3 + Entra RS256 JWT |
 | Deployment runbook | `RB-TTOUCH-TENANT-ONBOARD-001` |
 
