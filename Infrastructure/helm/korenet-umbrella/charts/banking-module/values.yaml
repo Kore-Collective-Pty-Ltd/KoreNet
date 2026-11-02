@@ -1,0 +1,27 @@
+replicaCount: 1
+image:
+  repository: korenetsacr.azurecr.io/banking-module
+  tag: latest
+  pullPolicy: Always
+imagePullSecrets:
+  - name: acr-secret
+nameOverride: ''
+fullnameOverride: ''
+selectorLabels: {}
+extraLabels: {}
+podAnnotations: {}
+ports:
+  - name: http
+    containerPort: 8080
+    protocol: TCP
+service:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      protocol: TCP
+      targetPort: http
+env: []
+livenessProbe: {}
+readinessProbe: {}
+resources: {}

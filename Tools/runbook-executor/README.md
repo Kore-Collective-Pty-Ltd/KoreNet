@@ -2,6 +2,130 @@
 
 Gated, audited execution API for KoreNet state-changing operations.
 
+## Genesis rollout image repositories
+
+The fixed-target `RB-MCP-GENESIS-ROLLOUT-001` accepts immutable
+`korenetsacr.azurecr.io/genesis@sha256:...` and
+`korenetsacr.azurecr.io/mcp/genesis@sha256:...` images for candidate and rollback.
+No other registry/repository, mutable tag or Kubernetes target is added.
+The legacy singular `imageRepository` specification field is retained for
+compatibility; `imageRepositories` lists both accepted repositories.
+
+The build verifier selects the ACR content client from the validated image's
+exact repository before reading its manifest and layers. There is no repository
+fallback or retagging requirement. Reviewed source-CI/tree/runtime proofs,
+rollback snapshots, signatures, nonce protection, PNR and kill-switch checks
+remain mandatory. This source allowlist change does not deploy a candidate or
+establish missing provenance.
+
+OCI indexes and Docker manifest lists require exactly one Linux AMD64 child.
+The index digest and selected manifest digest/size are verified before runtime
+inspection; ambiguous, nested or tampered declarations fail closed.
+
+Monetary evaluation pins read-only state to the declared chain identity and a
+rechecked head. M2's historical zero-supply baseline remains distinct from its
+later supply observations. Reviewed `counterBypassedHoldings` and
+`expectedCirculatingBaseUnits` declarations are validated without changing
+balances; undeclared differences remain reconciliation blockers.
+
+## Investec diagnostic image rollout
+
+`RB-INVESTEC-PB-DIAGNOSTIC-ROLLOUT-001` is source-registered in both catalogs and
+the existing asynchronous dispatcher. It remains disabled unless
+`RUNBOOK_ENABLE_INVESTEC_PB_DIAGNOSTIC_ROLLOUT` is literally `true`. Publishing and
+enabling an executor release is separate from this source registration; this
+change neither deploys the executor nor runs the Investec rollout.
+
+The isolated `runtime/InvestecDiagnosticOverlay.Dockerfile` uses an exact live
+executor digest and the `InvestecDiagnostic` profile of the existing additive
+registration preparer. It inserts only the reviewed factory import, two catalog
+entries and asynchronous dispatcher. Reversing those insertions must recover
+the original controller byte-for-byte. The shared Python helper hash is pinned;
+neither the existing gates nor any unrelated dirty workspace module is replaced.
+For a changed live base, the reviewed rebase profile independently compares the
+six reused Python helper definitions and the fixed namespace against the prior
+tested helper. The new live helper file itself remains unchanged; only a
+compatibility receipt is added. Fresh parameters and a fresh operator signature
+are required for the new baseline and candidate digest.
+The overlay enables only this registration's feature flag. Its executor-image
+publication still requires the existing governed executor-rollout runbook and
+confirmation, followed by separate confirmation for the Investec runbook itself.
+Recheck the live executor digest before publication; a changed base requires a
+new reviewed overlay, not promotion over an unknown release.
+
+The handler pins only `default/investec-pb`, its reviewed UID, two replicas,
+existing service account and the tested candidate/rollback digests in
+`config/releases/investec-pb-diagnostic.v1.json`. Signed parameters bind the full
+spec, generation and packaged evidence hash. GitOps/Helm ownership, drift,
+unrecognized parameters and altered execution intent fail closed. Existing
+PNR, kill-switch, signed approval, nonce, confirmation and audit gates remain
+unchanged.
+
+Dry-run validates the baseline and owned pod digests without patching or making
+bank calls. Execution changes only the container image, verifies both owned Ready
+pods and their runtime digest, then makes correlated GET-only health, readiness
+and account probes. Receipts retain only account counts or allowlisted provider
+diagnostics; no account or raw provider payload is logged. Health/probe failures
+restore the original spec only while the exact candidate spec and generation
+still match; concurrent changes require reconciliation instead of an overwrite.
+A structured OAuth rejection is successful diagnostic collection, not repaired
+bank authorization. The receipt's `bankAccessValidated` must be true before
+claiming recovery. No credentials, RBAC, allocations or financial state change.
+
+## Genesis monetary verification
+
+The master-sequence evaluator requires hash-bound monetary definitions containing
+`genesisBlockHash` and reviewed role-mapping principals for `MONETARY_LAYER_V2`
+and `KORE_TIMELOCK`. Retired/superseded definitions and an RPC serving another
+genesis fail closed, even if the chain ID is also 7777. Contract reads are pinned
+to one block whose hash is rechecked before emitting or sealing the verdict.
+
+The controller address comes from the reviewed role mapping, not a retired
+hardcoded deployment. Core deployment evidence must agree with the monetary
+addresses and match runtime code at both historical block 5 and the pinned head.
+This verifies deployment-window presence; it does not assert reserves were seeded
+by block 5 or that ceremony evidence exists.
+
+M1 accounting uses `totalMinted - totalBurned`, verifies the controller token
+binding and checks both controller circulation and full token supply against
+reserve capacity. Only the explicitly declared ceremonial supply is included
+when comparing token supply with controller circulation. Other differences
+produce a reconciliation blocker, never an automatic balance correction.
+M0 supports explicit genesis seed and post-allocation reserve fields. M2 may
+declare `supply.baselineBlockNumber` for historical supply; the canonical v2
+definition binds its zero-supply genesis baseline to block 5 while reporting
+current supply separately. Baseline changes need fresh reviewed evidence hashes.
+
+M3/M4 instrument carriers accept the richer v2 metadata, but
+`PENDING_INSTRUMENT_DEFINITION` remains incomplete and blocks a complete sequence
+claim. Explicit signal layers remain non-minting. Unreviewed role changes,
+timelock policy and direct-token issuance require owner reconciliation; this
+evaluator never grants roles, changes timelock delay, mints, burns or migrates
+SQL records. These source fixes are not deployed merely by updating this file.
+
+## Authority-source convergence
+
+For a reviewed converged release, configure
+`KORENET_TRUSTED_AUTHORITY_REGISTRY_FILE` from the same `registry-json` Secret
+projection as the sovereign signer and set `KORENET_AUTHORITY_REGISTRY_SHA256`
+from the shared `mcp-approval-convergence` ConfigMap. File mode requires an
+approved byte revision and never falls back to an old environment snapshot.
+The companion merge proposal is
+`../../deploy/k8s/mcp-runbook-executor/authority-convergence.deployment.proposal.yaml`.
+
+Authority decisions are reloaded for verification and readiness rather than
+cached at process startup. A missing file or mismatched revision fails closed.
+Explicit legacy environment-only configurations still work but do not establish
+cross-replica convergence. Registry rotation must update the approved revision
+and converge all replicas through a governed release; sources do not become
+live merely because a proposal or candidate image exists.
+
+The fixed-target additive candidate preserves the live verification, approval,
+nonce and PNR predicates. Its separately declared authority-convergence transform
+changes only fresh registry loading and readiness validation; the build receipt
+records that trust-source update and verifies preservation of original module
+bytes. It neither mutates the authority registry nor grants a key or role.
+
 ## Shared ingress atomic-publication rollout
 
 `RB-INGRESS-NGINX-ATOMIC-ROLLOUT-001` is wired into both registration surfaces,
