@@ -42,8 +42,9 @@ class RegistryTests(unittest.TestCase):
         bank = BankRegistry.load(SPEC).by_swift("CHASUS33")
         self.assertEqual(bank.country, "usa")
         self.assertEqual(bank.kore_vault_id, "JPM-QVAULT-001")
-        self.assertIn(("routingNumber", "021000021"),
-                      [(r.type, r.code) for r in bank.rails])
+        self.assertIn(
+            ("routingNumber", "021000021"), [(r.type, r.code) for r in bank.rails]
+        )
 
     def test_flat_region_normalizes_rails(self):
         bank = BankRegistry.load(SPEC).by_swift("ICBKCNBJ")
@@ -55,8 +56,10 @@ class SettlementTests(unittest.TestCase):
         result = make_router().settle(bofa_to_enbd())
         self.assertEqual(result.state, TxState.SETTLED)
         self.assertEqual(result.path, ["BOFAUS3N", "EBILAEAD"])
-        self.assertEqual([e["step"] for e in result.events],
-                         ["ROUTE_RESOLVED", "COMPLIANCE_SCREENED", "VAULT_LOCKED", "SETTLED"])
+        self.assertEqual(
+            [e["step"] for e in result.events],
+            ["ROUTE_RESOLVED", "COMPLIANCE_SCREENED", "VAULT_LOCKED", "SETTLED"],
+        )
 
     def test_latency_is_measured_not_zero(self):
         result = make_router().settle(bofa_to_enbd())
@@ -120,8 +123,9 @@ class SettlementTests(unittest.TestCase):
 
     def test_all_parties_screened(self):
         result = make_router().settle(bofa_to_enbd(intermediaries=("CHASUS33",)))
-        self.assertEqual(result.compliance.screened_parties,
-                         ("BOFAUS3N", "EBILAEAD", "CHASUS33"))
+        self.assertEqual(
+            result.compliance.screened_parties, ("BOFAUS3N", "EBILAEAD", "CHASUS33")
+        )
 
 
 if __name__ == "__main__":
