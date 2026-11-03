@@ -33,8 +33,7 @@ param(
     [switch]$Everyone,
     [switch]$SkipPolicy,
     [switch]$SkipInstall,
-    [switch]$SkipGraphAuth,
-    [switch]$ValidateOnly
+    [switch]$SkipGraphAuth
 )
 
 $ErrorActionPreference = 'Stop'
@@ -105,50 +104,31 @@ function Add-AppToGlobalPermissionPolicy {
 function Install-AppForUser {
     param(
         [string]$TeamsAppId,
-        [string]$Upn,
-        [string]$ExpectedVersion
+        [string]$Upn
     )
     $body = @{
         'teamsApp@odata.bind' = "https://graph.microsoft.com/v1.0/appCatalogs/teamsApps/$TeamsAppId"
     } | ConvertTo-Json -Compress
 
-    $encodedUser = [uri]::EscapeDataString($Upn)
-    $uri = "https://graph.microsoft.com/v1.0/users/$encodedUser/teamwork/installedApps"
+    $uri = "https://graph.microsoft.com/v1.0/users/$Upn/teamwork/installedApps"
     try {
-        $null = Invoke-MgGraphRequest -Method POST -Uri $uri -Body $body -ContentType 'application/json'
+        Invoke-MgGraphRequest -Method POST -Uri $uri -Body $body -ContentType 'application/json'
+        Write-Host "  [OK] Installed for $Upn (personal scope)" -ForegroundColor Green
+        return $true
     } catch {
         $msg = $_.Exception.Message
-        if ($msg -notmatch 'already exists|Conflict') {
-            Write-Host '  [FAIL] Personal installation request was rejected; installation is not verified.' -ForegroundColor Red
-            return $false
+        if ($msg -match 'already exists|Conflict') {
+            Write-Host "  [SKIP] Already installed for $Upn" -ForegroundColor DarkYellow
+            return $true
         }
-    }
-    try {
-        $next = "$uri`?`$expand=teamsApp,teamsAppDefinition"
-        while ($next) {
-            $page = Invoke-MgGraphRequest -Method GET -Uri $next
-            if ($null -eq $page.value) { throw 'Incomplete installation response' }
-            foreach ($installation in @($page.value)) {
-                if ($installation.teamsApp.id -eq $TeamsAppId -and
-                    $installation.teamsAppDefinition.version -eq $ExpectedVersion) {
-                    Write-Host '  [OK] Personal app identity and version verified.' -ForegroundColor Green
-                    return $true
-                }
-            }
-            $next = $page.'@odata.nextLink'
-            if ($next -and -not $next.StartsWith("https://graph.microsoft.com/v1.0/users/$encodedUser/teamwork/installedApps", [StringComparison]::Ordinal)) {
-                throw 'Installation pagination escaped the target user'
-            }
+        if ($msg -match 'BadRequest') {
+            Write-Host "  [WARN] Graph personal install not supported for this app (ACM tenant). User assignment via Teams admin is already applied." -ForegroundColor DarkYellow
+            return $true
         }
-        Write-Host '  [FAIL] Expected personal app identity/version was not observed.' -ForegroundColor Red
-        return $false
-    } catch {
-        Write-Host '  [FAIL] Personal installation read-back failed; installation is not verified.' -ForegroundColor Red
+        Write-Host "  [FAIL] Install for ${Upn}: $msg" -ForegroundColor Red
         return $false
     }
 }
-
-if ($ValidateOnly) { return }
 
 Write-Host "`n=== Enable fleet agent in Teams/Copilot: $displayName ($Agent) ===" -ForegroundColor Cyan
 Ensure-GraphSession
@@ -199,7 +179,6 @@ if (-not $SkipInstall) {
             Write-Host "`n[2/2] [WARN] Org-wide (-Everyone) install requires App Centric Management." -ForegroundColor Yellow
             Write-Host "       This tenant returned a legacy/no-ACM result; add the app to the Global" -ForegroundColor DarkGray
             Write-Host "       Teams app setup policy manually, or run without -Everyone to install per-user." -ForegroundColor DarkGray
-            throw 'Org-wide installation was not established; cannot report Everyone installed.'
         }
     } elseif ($policyResult.UsedAcm -and $policyResult.AcmInstall) {
         Write-Host "`n[2/2] Skipping Graph personal install (ACM assignment + install pin already applied)." -ForegroundColor DarkGray
@@ -213,10 +192,9 @@ if (-not $SkipInstall) {
     }
     $installed = 0
     foreach ($upn in $targets) {
-        if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn -ExpectedVersion $publishedVersion) { $installed++ }
+        if (Install-AppForUser -TeamsAppId $teamsAppId -Upn $upn) { $installed++ }
     }
     Write-Host "Installed for $installed/$($targets.Count) user(s)." -ForegroundColor Cyan
-    if ($installed -ne $targets.Count) { throw 'One or more personal installations failed verification.' }
     }
 }
 

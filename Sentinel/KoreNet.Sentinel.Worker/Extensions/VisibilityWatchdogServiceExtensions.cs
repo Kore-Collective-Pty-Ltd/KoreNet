@@ -4,7 +4,6 @@ using Microsoft.Extensions.DependencyInjection;
 using KoreNet.Sentinel.Worker.Data;
 using KoreNet.Sentinel.Worker.Services;
 using KoreNet.Sentinel.Worker.Workers;
-using KoreNet.Common.Persistence;
 
 namespace KoreNet.Sentinel.Worker.Extensions;
 
@@ -51,12 +50,12 @@ public static class VisibilityWatchdogServiceExtensions
         if (!string.IsNullOrEmpty(connectionString))
         {
             services.AddDbContext<SentinelDbContext>(options =>
-                options.UseKoreDb(connectionString, configuration, sqlserver: sqlOptions =>
+                options.UseNpgsql(connectionString, npgsqlOptions =>
                 {
-                    sqlOptions.EnableRetryOnFailure(
+                    npgsqlOptions.EnableRetryOnFailure(
                         maxRetryCount: 3,
                         maxRetryDelay: TimeSpan.FromSeconds(10),
-                        errorNumbersToAdd: null);
+                        errorCodesToAdd: null);
                 }));
         }
 

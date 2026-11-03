@@ -5,7 +5,7 @@ Successfully identified and resolved Azure Load Balancer configuration issues, b
 
 ## Azure Load Balancer Fixes Applied
 1. **Updated HTTP Load Balancer Rule**: Changed backend port from 80 to 31324 (correct NodePort)
-2. **Updated HTTPS Load Balancer Rule**: Changed backend port from 443 to 32747 (correct NodePort)
+2. **Updated HTTPS Load Balancer Rule**: Changed backend port from 443 to 32747 (correct NodePort)  
 3. **Disabled Floating IP**: Set enableFloatingIP=false for proper NodePort routing
 4. **Disabled Outbound SNAT**: Set disableOutboundSnat=false for correct traffic flow
 5. **Created Default Backend Service**: Added default-http-backend for health checks
@@ -33,3 +33,4 @@ Manual Azure network troubleshooting needed:
 The $500K USD escrow release and Uganda RTGS transfer workflow remains blocked until production services become accessible.
 
 Date: Sat Aug  9 12:54:15 UTC 2025
+

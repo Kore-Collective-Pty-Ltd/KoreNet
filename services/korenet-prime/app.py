@@ -51,6 +51,7 @@ from forecast import Forecaster, ForecastError
 from knowledgegraph import KnowledgeGraph, KnowledgeGraphError
 from memory import MemoryFabric
 from pydantic import BaseModel, Field
+from readiness import check_dependencies
 from registry import AgentRegistry
 from rootcause import RootCauseAnalyzer, RootCauseError
 from trust import TrustError, get_engine
@@ -413,6 +414,49 @@ def production_readiness():
     return JSONResponse(
         status_code=200 if ready else 503,
         content={"service": SERVICE, "ready": ready, "checks": checks},
+    )
+
+
+class ReadinessResponse(BaseModel):
+    service: str
+    ready: bool
+    checks: Dict[str, bool]
+    correlationId: str
+    timestampUtc: str
+
+
+@app.get(
+    "/readyz",
+    operation_id="primeGetReadiness",
+    response_model=ReadinessResponse,
+    responses={
+        503: {
+            "model": ReadinessResponse,
+            "description": "Required production dependencies unavailable",
+        }
+    },
+    openapi_extra={"x-ms-visibility": "internal"},
+)
+def readyz(x_correlation_id: Optional[str] = Header(default=None)):
+    cid = _cid(x_correlation_id)
+    checks = check_dependencies(_memory, _registry, _trust_ephemeral, _publisher, cid)
+    ready = all(checks.values())
+    if not ready:
+        _emit(
+            "korenet_prime.readiness.failed",
+            cid,
+            {"checks": checks, "topic": "korenet-infrastructure-errors"},
+            severity="HIGH",
+        )
+    return JSONResponse(
+        status_code=200 if ready else 503,
+        content={
+            "service": SERVICE,
+            "ready": ready,
+            "checks": checks,
+            "correlationId": cid,
+            "timestampUtc": datetime.now(timezone.utc).isoformat(),
+        },
     )
 
 

@@ -26,7 +26,7 @@ securityContext:
 service:
   type: ClusterIP
   port: 5020
-  targetPort: 5020
+  targetPort: 8080
   name: http
 ingress:
   enabled: true
@@ -60,7 +60,7 @@ resources:
 livenessProbe: {}
 readinessProbe:
   httpGet:
-    path: /healthz
+    path: /health/live
     port: 5020
   initialDelaySeconds: 20
   periodSeconds: 10

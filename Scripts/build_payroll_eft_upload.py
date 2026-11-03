@@ -10,13 +10,9 @@ import subprocess
 from collections import defaultdict
 from decimal import Decimal
 
-import sys as _sqle_sys, pathlib as _sqle_plib
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                      try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                      sql_errors as _sql_errors)  # noqa: E402
+import psycopg2
+
+# SA universal branch codes - used where CRM branch_code is blank.
 UNIVERSAL_BRANCH = {
     "first national bank": "250655",
     "fnb bank": "250655",
@@ -52,7 +48,7 @@ def main() -> None:
     ).stdout
     pw = re.search(r"Password=([^;]+)", cs).group(1)
 
-    conn = _sql_connect(
+    conn = psycopg2.connect(
         host="korenetprog.postgres.database.azure.com", dbname="korenet_crm",
         user="bryanadmin", password=pw, sslmode="require", connect_timeout=30,
     )
@@ -60,7 +56,7 @@ def main() -> None:
     cur.execute(
         """SELECT employee_id, full_name, account_number, branch_code, bank_name,
                   swift_bic, iban, currency, salary_usd, email, department, status
-           FROM dbo.crm_payroll_employees
+           FROM public.crm_payroll_employees
            WHERE status = 'ACTIVE'
            ORDER BY currency, full_name"""
     )

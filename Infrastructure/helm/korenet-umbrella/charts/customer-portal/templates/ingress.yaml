@@ -40,9 +40,9 @@ spec:
             pathType: {{ .pathType }}
             backend:
               service:
-                name: {{ .service | default (include "customer-portal.fullname" $) }}
+                name: {{ include "customer-portal.fullname" $ }}
                 port:
-                  number: {{ .port | default $.Values.service.port }}
+                  number: {{ $.Values.service.port }}
           {{- end }}
     {{- end }}
 {{- end }}

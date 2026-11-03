@@ -1,0 +1,66 @@
+# Escalation Policy - corrected
+version: "1.0"
+tiers:
+  - tier: 0
+    name: "Observation"
+    state: TIER_0_OBSERVATION
+    description: "Initial observation tier"
+    auto_escalation:
+      enabled: true
+      trigger: "POSTED_INTERNAL && ACK_MISSING"
+    human_gate_required: false
+    document_mandatory: false
+  - tier: 1
+    name: "Technical Inquiry"
+    state: TIER_1_TECH_NUDGE
+    description: "Technical inquiry tier"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH_T0"
+    document_type: TECHNICAL_INQUIRY_PACK
+    document_mandatory: true
+    human_gate_required: false
+  - tier: 2
+    name: "Operations Escalation"
+    state: TIER_2_OPS_ESCALATION
+    description: "Operations evidence tier"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH_T1"
+    document_type: OPS_EVIDENCE_PACK
+    document_mandatory: true
+    human_gate_required: false
+  - tier: 3
+    name: "Compliance Notice"
+    state: TIER_3_COMPLIANCE_NOTICE
+    description: "Compliance notice tier"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH_T2"
+    document_type: COMPLIANCE_NOTICE
+    document_mandatory: true
+    human_gate_required: false
+  - tier: 4
+    name: "Executive Notice"
+    state: TIER_4_EXEC_NOTICE
+    description: "Executive brief tier"
+    auto_escalation:
+      enabled: true
+      trigger: "SLA_BREACH_T3"
+    document_type: EXECUTIVE_BRIEF
+    document_mandatory: true
+    human_gate_required: false
+  - tier: 5
+    name: "Regulatory Readiness Draft"
+    state: TIER_5_REGULATORY_READY_DRAFT
+    description: "Regulatory readiness draft - prep only, no auto-submit"
+    auto_escalation:
+      enabled: false
+      trigger: ""
+    document_type: REGULATORY_READINESS_PACK
+    document_mandatory: true
+    human_gate_required: true
+terminal_states:
+  - RESOLVED
+  - WITHDRAWN
+  - REGULATORY_SUBMITTED

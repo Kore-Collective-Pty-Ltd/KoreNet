@@ -1,5 +1,6 @@
 using Common.Fabric;
 using Common.Fabric.Messaging;
+using Microsoft.EntityFrameworkCore;
 using FleetToolsClient;
 using ControlPlaneEvents;
 using SovereignEnvelope;
@@ -33,15 +34,15 @@ builder.Services.AddSwaggerGen(c =>
 });
 
 builder.Services.AddHealthChecks()
-    .AddDbContextCheck<BRYAN.Module.Data.BryanDbContext>("bryan-db");
+    .AddDbContextCheck<Fabric.Data.Data.FabricDbContext>("bryan-db");
 
 var app = builder.Build();
 app.UseSovereignEnvelope();
 
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<BRYAN.Module.Data.BryanDbContext>();
-    await db.Database.EnsureCreatedAsync();
+    var db = scope.ServiceProvider.GetRequiredService<Fabric.Data.Data.FabricDbContext>();
+    await db.Database.MigrateAsync();
 }
 
 if (app.Environment.IsDevelopment())

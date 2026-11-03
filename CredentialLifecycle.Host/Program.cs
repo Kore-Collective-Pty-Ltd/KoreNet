@@ -1,29 +1,5 @@
-using Fabric.Data.Data;
+using Fabric.Data;
 using KoreNet.API.Services.CorePlatform;
-using Microsoft.EntityFrameworkCore;
-using KoreNet.Common.Persistence;
-
-static bool IsMissingOrPlaceholder(string? value)
-{
-    if (string.IsNullOrWhiteSpace(value)) return true;
-    var trimmed = value.Trim();
-    return trimmed.StartsWith("${", StringComparison.Ordinal) ||
-           trimmed.StartsWith("#{", StringComparison.Ordinal) ||
-           trimmed.Equals("placeholder", StringComparison.OrdinalIgnoreCase);
-}
-
-static string? GetFirstReal(params string?[] candidates)
-{
-    foreach (var value in candidates)
-    {
-        if (!IsMissingOrPlaceholder(value))
-        {
-            return value;
-        }
-    }
-
-    return null;
-}
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,30 +8,13 @@ if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONM
     Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Production");
 }
 
-var fabricDbConnectionString = GetFirstReal(
-    builder.Configuration.GetConnectionString("FabricDb"),
-    builder.Configuration.GetConnectionString("KoreNetDb"),
-    KoreNet.Common.Persistence.KoreDb.ResolveConnectionString(builder.Configuration, "FabricSqlDb"),
-    builder.Configuration["PostgreSQL:ConnectionString"],
-    Environment.GetEnvironmentVariable("DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("FABRIC_DB_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("KORENET_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("AZURE_SQL_CONNECTION_STRING"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__FabricDb"),
-    Environment.GetEnvironmentVariable("ConnectionStrings__KoreNetDb"));
-
-if (string.IsNullOrWhiteSpace(fabricDbConnectionString))
-{
-    throw new InvalidOperationException(
-        "[DB-CONNECTION] No SQL Server connection string found for credential-lifecycle. " +
-        "Set ConnectionStrings:FabricDb or ConnectionStrings__FabricDb.");
-}
-
 builder.Services.AddControllers();
 builder.Services.AddAuthorization();
 
-builder.Services.AddDbContext<FabricDbContext>(options =>
-    options.UseKoreDb(fabricDbConnectionString, builder.Configuration));
+// Credential lifecycle persistence — all data access via the Fabric data layer (SQL Server;
+// conn resolves via ConnectionStrings:FabricDb / FABRIC_DB_CONNECTION_STRING /
+// AZURE_SQL_CONNECTION_STRING, fail-closed when unset).
+builder.Services.AddFabricData(builder.Configuration);
 
 builder.Services.AddScoped<ICredentialLifecycleService, CredentialLifecycleService>();
 

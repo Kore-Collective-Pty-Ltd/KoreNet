@@ -63,7 +63,9 @@ public interface IBlockchainMonitorService
 // Chain Types
 public record AddChainRequest(string ChainId, string Name, string RpcUrl, ChainType Type, int ConfirmationBlocks = 12);
 public record ChainStatus(string ChainId, string Name, ChainType Type, bool IsEnabled, bool IsConnected, long LatestBlock, DateTime LastBlockTime, TimeSpan AverageBlockTime, int? PeerCount);
-public enum ChainType { EVM, Bitcoin, Solana, Cosmos, Substrate, Other }
+// ChainType moved to Fabric.Data (same namespace BlockchainMonitor.Module.Services) —
+// the persisted entities now live in the shared Fabric data layer which cannot
+// reference this module.
 
 // Block Types
 public record BlockInfo(string ChainId, long BlockNumber, string BlockHash, string ParentHash, DateTime Timestamp, int TransactionCount, decimal GasUsed, decimal GasLimit, string Miner);
@@ -101,8 +103,7 @@ public delegate Task ContractEventCallback(ContractEvent contractEvent);
 public record CreateAlertRequest(string ChainId, AlertType Type, string Condition, string? Address = null, decimal? Threshold = null);
 public record Alert(string AlertId, string ChainId, AlertType Type, string Message, AlertSeverity Severity, DateTime CreatedAt, bool IsAcknowledged);
 public record AlertRule(string RuleId, string ChainId, AlertType Type, string Condition, decimal? Threshold, AlertSeverity Severity, bool IsEnabled);
-public enum AlertType { LargeTransaction, HighGas, ContractEvent, AddressActivity, ChainReorg, NodeDisconnect }
-public enum AlertSeverity { Info, Warning, Error, Critical }
+// AlertType / AlertSeverity moved to Fabric.Data (same namespace) alongside ChainType.
 
 // Analytics Types
 // Nullable members are reported as null when the value is not measurable from the

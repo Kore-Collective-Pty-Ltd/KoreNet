@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Alternative SpectroCoin Transfer Endpoints Investigation
 Find working endpoints for 5M USDT/USD transfers

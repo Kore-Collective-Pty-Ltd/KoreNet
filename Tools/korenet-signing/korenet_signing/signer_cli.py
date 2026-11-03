@@ -29,28 +29,7 @@ def _registry() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def _key_for(name_fragment: str, payload: dict | None = None) -> str:
-    # Ceremony payloads declare the exact key each authority must use in
-    # ceremonySeal.requiredSignatories (vault/key format). That declaration
-    # wins over the clique registry, which holds the genesis chain keys.
-    if payload:
-        signatories = (payload.get("ceremonySeal") or {}).get("requiredSignatories", [])
-        frag = name_fragment.lower()
-        matches = [
-            s for s in signatories
-            if (s.get("name") or "").strip().lower() == frag
-            or (s.get("authorityId") or "").strip().lower() == frag
-        ] or [
-            s for s in signatories
-            if frag in (s.get("name") or "").lower()
-            or frag in (s.get("authorityId") or "").lower()
-        ]
-        if len(matches) == 1:
-            ref = (matches[0].get("keyVaultKeyRef") or "").strip()
-            key = ref.rsplit("/", 1)[-1]  # 'vault/key' -> 'key'
-            if key:
-                return key
-            fail(f"signer '{name_fragment}' has an empty keyVaultKeyRef in the payload")
+def _key_for(name_fragment: str) -> str:
     reg = _registry()
     candidates = [
         s for s in reg.get("cliqueSigners", [])
@@ -77,7 +56,7 @@ def cosign_as(signer: str) -> None:
 
     evidence_dir = Path(sys.argv[2]) if len(sys.argv) > 2 and not sys.argv[2].startswith("-") else Path("deployments/sovereign_evidence")
     identity = authenticate()
-    envelope = sign_payload(payload, identity, _key_for(signer, payload))
+    envelope = sign_payload(payload, identity, _key_for(signer))
     evidence_dir.mkdir(parents=True, exist_ok=True)
     out = evidence_dir / f"signature-{signer}-{envelope['payloadSha256'][:16]}.json"
     out.write_text(json.dumps(envelope, indent=2), encoding="utf-8")

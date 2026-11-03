@@ -16,13 +16,6 @@ credential, health signal, API ACK, or response identifier fails closed.
 
 from __future__ import annotations
 
-import pathlib as _sqle_plib
-import sys as _sqle_sys
-
-for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-    if (_sqle_d / "Scripts" / "_sql_env.py").exists():
-        _sqle_sys.path.insert(0, str(_sqle_d / "Scripts"))
-        break
 import asyncio
 import hashlib
 import hmac
@@ -35,12 +28,6 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List
-
-from _sql_env import connect as _sql_connect  # noqa: E402
-from _sql_env import sql_cmd as _sql_cmd
-from _sql_env import sql_connection_string as _sql_connstr
-from _sql_env import sql_errors as _sql_errors
-from _sql_env import try_sql_connection_string as _sql_connstr_opt
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 if str(REPO_ROOT) not in sys.path:
@@ -61,9 +48,9 @@ from korenet_infrastructure.models.kore_id import (  # noqa: E402
     KoreIdGenerator,
     KoreIdType,
 )
-from korenet_infrastructure.persistence.sql_database import (  # noqa: E402
+from korenet_infrastructure.persistence.pg_database import (  # noqa: E402
     DB_PERSISTENCE,
-    KoreNetSqlDatabase,
+    KoreNetPGDatabase,
 )
 
 SERVICE_NAME = "morgan-stanley-pacs008-sovereign-stack"
@@ -229,15 +216,15 @@ def build_uetr() -> str:
     return generate_uuid4_uetr()
 
 
-def require_sql() -> KoreNetSqlDatabase:
-    conn = _sql_connstr_opt("KORENET_SQL_CONNECTION_STRING").strip()
-    db = KoreNetSqlDatabase(connection_string=conn, database=DB_PERSISTENCE)
-    if not db.is_sql:
+def require_postgres() -> KoreNetPGDatabase:
+    conn = os.environ.get("KORENET_PG_CONNECTION_STRING", "").strip()
+    db = KoreNetPGDatabase(connection_string=conn, database=DB_PERSISTENCE)
+    if not db.is_pg:
         fail_gate(
             "PostgreSQL persistence unavailable",
             {
                 "backend": db.backend,
-                "required": "Azure PostgreSQL via KORENET_SQL_CONNECTION_STRING",
+                "required": "Azure PostgreSQL via KORENET_PG_CONNECTION_STRING",
             },
         )
     return db
@@ -316,9 +303,7 @@ def connect_morgan_stanley() -> MorganStanleyConnector:
         "morgan_stanley_client_id": require_env("MORGAN_STANLEY_CLIENT_ID"),
         "morgan_stanley_client_secret": require_env("MORGAN_STANLEY_CLIENT_SECRET"),
         "morgan_stanley_api_key": require_env("MORGAN_STANLEY_API_KEY"),
-        "operator_approval_secret": require_env(
-            "MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET"
-        ),
+        "operator_approval_secret": require_env("MORGAN_STANLEY_OPERATOR_APPROVAL_SECRET"),
         "channel": os.environ.get("MORGAN_STANLEY_CHANNEL", "API_GATEWAY"),
         "lick_variants": ALL_LICK_VARIANTS,
         "uv_variants": ALL_UV_VARIANTS,
@@ -331,9 +316,7 @@ def connect_morgan_stanley() -> MorganStanleyConnector:
         creds["auth_url"] = auth_url
     connected = connector.connect(creds)
     if not connected:
-        fail_gate(
-            "morgan_stanley connector failed to authenticate", connector.health_check()
-        )
+        fail_gate("morgan_stanley connector failed to authenticate", connector.health_check())
     health = connector.health_check()
     as_gate(
         "MORGAN_STANLEY_connector",
@@ -421,7 +404,7 @@ async def execute() -> ExecutionReport:
             "sovereign stack override with mTLS superadmin universal not armed",
             sovereign_override_payload(override),
         )
-    require_sql()
+    require_postgres()
     from korenet_infrastructure.uetr_search import search_by_uetr
 
     gates = await collect_sync_gates()
@@ -458,18 +441,13 @@ async def execute() -> ExecutionReport:
     if response.status != PaymentStatus.DISPATCHED:
         fail_gate("morgan_stanley PACS.008 dispatch rejected", response.to_dict())
     if response.rail_type != BankingRailType.SWIFT_PACS008:
-        fail_gate(
-            "non-PACS rail returned by morgan_stanley connector", response.to_dict()
-        )
+        fail_gate("non-PACS rail returned by morgan_stanley connector", response.to_dict())
     if response.raw_response.get("message_type") != "pacs.008.001.08":
         fail_gate(
-            "morgan_stanley response did not confirm pacs.008.001.08",
-            response.to_dict(),
+            "morgan_stanley response did not confirm pacs.008.001.08", response.to_dict()
         )
     if not response.rail_payment_id or not response.rail_reference:
-        fail_gate(
-            "morgan_stanley response missing rail identifiers", response.to_dict()
-        )
+        fail_gate("morgan_stanley response missing rail identifiers", response.to_dict())
 
     audit_anchor = sign_audit_anchor(
         {

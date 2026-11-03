@@ -12,12 +12,10 @@ public class FabricLedgerSchemaInitializerTests
     [Fact]
     public async Task InitializeAsync_DoesNotTreatTheDdlAsACompositeFormatString()
     {
-        // The DDL declares nvarchar(max) columns with a '{}' default. ExecuteSqlRaw runs the SQL
-        // through string.Format, which reads '{' as a placeholder and throws before opening a
-        // connection. UseSqlServer is used directly (not UseKoreDb) so a connection string in
-        // the runner's environment can never redirect this test to a real database.
+        // The DDL declares jsonb columns with a '{}' default. ExecuteSqlRaw runs the SQL through
+        // string.Format, which reads '{' as a placeholder and throws before opening a connection.
         var options = new DbContextOptionsBuilder<FabricDbContext>()
-            .UseSqlServer("Server=tcp:127.0.0.1,1;Database=unreachable;Integrated Security=false;User ID=none;Connect Timeout=1;Encrypt=False")
+            .UseNpgsql("Host=127.0.0.1;Port=1;Database=unreachable;Username=none;Password=none;Timeout=1;Command Timeout=1")
             .Options;
 
         await using var db = new FabricDbContext(options);

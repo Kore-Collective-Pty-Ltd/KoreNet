@@ -109,13 +109,7 @@ def confirm_known(pairs: Iterable[tuple[str, str]]) -> dict[tuple[str, str], boo
 
 
 def _connect():
-    import sys as _sqle_sys, pathlib as _sqle_plib
-    for _sqle_d in [*_sqle_plib.Path(__file__).resolve().parents, _sqle_plib.Path.cwd()]:
-        if (_sqle_d / 'Scripts' / '_sql_env.py').exists():
-            _sqle_sys.path.insert(0, str(_sqle_d / 'Scripts')); break
-    from _sql_env import (connect as _sql_connect, sql_connection_string as _sql_connstr,
-                          try_sql_connection_string as _sql_connstr_opt, sql_cmd as _sql_cmd,
-                          sql_errors as _sql_errors)  # noqa: E402
+    import psycopg
 
     sys.path.insert(0, "/app")
     from pcr.config import Settings
@@ -123,9 +117,9 @@ def _connect():
 
     args = _normalize_conn(Settings().pg_connection_string)
     return (
-        _sql_connect(**args, connect_timeout=30)
+        psycopg.connect(**args, connect_timeout=30)
         if isinstance(args, dict)
-        else _sql_connect(args, connect_timeout=30)
+        else psycopg.connect(args, connect_timeout=30)
     )
 
 

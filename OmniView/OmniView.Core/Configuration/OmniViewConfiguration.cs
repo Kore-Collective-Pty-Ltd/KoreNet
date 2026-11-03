@@ -66,28 +66,28 @@ namespace OmniView.Core.Configuration
     public class CoreLedgerConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
     }
 
     public class CustomerLedgerConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
     }
 
     public class KoreVaultConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
     }
 
     public class KoreChainConfig
     {
         public bool IndexDbEnabled { get; set; } = true;
-        public string IndexDbProvider { get; set; } = "SqlServer";
+        public string IndexDbProvider { get; set; } = "Postgres";
         public string IndexDbConnectionString { get; set; } = string.Empty;
         public bool GenericChainIndexersEnabled { get; set; } = true;
         public List<ChainIndexerConfig> ChainIndexers { get; set; } = new()
@@ -116,21 +116,21 @@ namespace OmniView.Core.Configuration
     {
         public bool CosmosEnabled { get; set; } = true;
         public string CosmosConnectionString { get; set; } = string.Empty;
-        public bool SqlEnabled { get; set; } = true;
-        public string SqlConnectionString { get; set; } = string.Empty;
+        public bool PostgresEnabled { get; set; } = true;
+        public string PostgresConnectionString { get; set; } = string.Empty;
     }
 
     public class KorePayConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
     }
 
     public class AuditDbConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
     }
 
@@ -235,7 +235,7 @@ namespace OmniView.Core.Configuration
     public class SwiftStoreConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
         public List<string> MessageTypes { get; set; } = new() { "MT103", "MT910", "MT199", "MT202", "MT202COV" };
     }
@@ -243,7 +243,7 @@ namespace OmniView.Core.Configuration
     public class Iso20022StoreConfig
     {
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string ConnectionString { get; set; } = string.Empty;
         public List<string> MessageTypes { get; set; } = new() { "pacs.008", "pacs.009", "camt.053", "camt.054" };
     }
@@ -280,7 +280,7 @@ namespace OmniView.Core.Configuration
         public bool TreasurySystemsEnabled { get; set; } = true;
         public List<TreasurySystemConfig> TreasurySystems { get; set; } = new()
         {
-            new() { Name = "INTERNAL_TREASURY", Enabled = true, Provider = "SqlServer", ConnectionString = "" },
+            new() { Name = "INTERNAL_TREASURY", Enabled = true, Provider = "Postgres", ConnectionString = "" },
             new() { Name = "BANK_TREASURY_FNB", Enabled = true, Type = "FileFeedOrAPI", ConnectionString = "" }
         };
     }
@@ -320,7 +320,7 @@ namespace OmniView.Core.Configuration
     {
         public string Name { get; set; } = string.Empty;
         public bool Enabled { get; set; } = true;
-        public string Provider { get; set; } = "SqlServer";
+        public string Provider { get; set; } = "Postgres";
         public string Type { get; set; } = string.Empty;
         public string ConnectionString { get; set; } = string.Empty;
     }

@@ -44,9 +44,3 @@ verification:
 implementation:
   executionPath: python-script
   scriptPath: Scripts/rb_omegafinal_portal_search_bulk_rollout_001.py
-registration:
-  registered: true
-  executable: true
-  disabledForExecution: false
-  executionApproved: true
-  production: true

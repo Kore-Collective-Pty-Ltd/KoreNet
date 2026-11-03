@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "eventType": "payroll.vault.readiness.evidence_incomplete",
+  "correlationId": "7da51067-e9b4-4187-9348-2fd33959b470",
+  "causationId": "b7632ba0-7f3d-46db-b6ea-7584c3853b60",
+  "tenantId": "c44685be-fd01-4433-a3b6-c46d3e11b82c",
+  "status": "CANNOT_DETERMINE_PAYROLL_VAULT_HYDRATION",
+  "scope": "Escrow, insurance, cards and payroll vault readiness for an unspecified payroll run; read-only discovery only",
+  "inventoryEvidence": {
+    "artifact": "C:/Users/BRYANM~1/AppData/Local/Temp/payroll-vault-readiness-n_y1j_j7/inventory.json",
+    "observedAtUtc": "2026-10-26T15:37:01.220795+00:00",
+    "endpoint": "https://api.korenet.cloud/api/v1/vaults",
+    "method": "GET",
+    "queryScope": {"page": 1, "pageSize": 100},
+    "sourceController": "KoreNet.API/Controllers/VaultListController.cs",
+    "filterMeaning": "type is a case-insensitive VaultName substring, not authoritative payroll-purpose or ownership classification",
+    "ownersCardIdentifiersWalletsAndVaultNamesOmitted": true,
+    "attempts": [
+      {"category": "escrow", "queryTerm": "escrow", "transportStatus": "UNKNOWN", "errorType": "TimeoutError", "hydrationStatus": "UNVERIFIED"},
+      {"category": "insurance", "queryTerm": "insurance", "httpCode": 503, "transportStatus": "UNAVAILABLE", "hydrationStatus": "UNVERIFIED"},
+      {"category": "cards", "queryTerm": "card", "httpCode": 503, "transportStatus": "UNAVAILABLE", "hydrationStatus": "UNVERIFIED"},
+      {"category": "payroll", "queryTerm": "payroll", "httpCode": 503, "transportStatus": "UNAVAILABLE", "hydrationStatus": "UNVERIFIED"}
+    ],
+    "usableInventoryRecordsRetrieved": false,
+    "failuresTreatedAsEmptyVaultsOrZeroBalances": false,
+    "jsonPrecisionLimitation": "Even a successful inventory response may serialize a floating-point balance property; JSON Decimal parsing does not prove database-level exactness, reservation status or spendability."
+  },
+  "routeObservation": {
+    "observedAtUtc": "2026-10-26T15:37:40.848Z",
+    "context": "akskoreneet",
+    "ingress": "default/korenet-api",
+    "ingressUid": "977de98e-adf4-4b22-9d2d-1a51408e3ace",
+    "host": "api.korenet.cloud",
+    "path": "/api/v1/vaults",
+    "pathType": "Prefix",
+    "service": "default/korenet-korenet-api",
+    "serviceUid": "199f3963-650d-4906-98d9-5308cb921759",
+    "servicePort": 8080,
+    "targetPort": 8080,
+    "endpointSlice": "korenet-korenet-api-9qqxx",
+    "endpoints": [
+      {"podName": "korenet-korenet-api-85db665755-fp467", "ready": false, "terminating": true},
+      {"podName": "korenet-korenet-api-85db665755-w8ttf", "ready": true, "terminating": false},
+      {"podName": "korenet-korenet-api-85db665755-k7wrd", "ready": true, "terminating": false}
+    ],
+    "specificCauseOf503Established": false,
+    "readyEndpointsTreatedAsFundingOrCoverageProof": false,
+    "missingRouteOrNoReadyBackendsClaimed": false
+  },
+  "otherEvidenceBoundaries": {
+    "cancelledEscrowMcpCallRetried": false,
+    "sourcePayrollReadinessService": "CardManagementPortal.Module/Services/PayrollReadinessService.cs",
+    "thatServiceAttestsVaultFundingOrInsuranceCoverage": false,
+    "goLiveGetRouteInvoked": false,
+    "getGoLiveRouteReasonExcluded": "KCM1_LAUNCH GET /go-live triggers runbooks and is not a read-only readiness check",
+    "hydrationOrTopologyWriterInvoked": false,
+    "credentialsOrPersonalRecordsRequestedOrRead": false
+  },
+  "requiredBatchAndSourceEvidence": [
+    "Specific payroll run or pay period, tenant and approved batch definition",
+    "Authoritative mapping from the four requested vault categories to actual source records",
+    "Exact liability by currency and payroll lane, including deductions, fees and insurance obligations where applicable",
+    "Current independently reconciled available balances with holds, reservations, limits and source timestamps",
+    "Applicable escrow readiness and authorization evidence",
+    "Current insurer-issued coverage evidence for the actual payroll scope; benefits records are not that evidence",
+    "Current card issuer, funding and settlement readiness for card-paid lanes",
+    "Hydration provenance, policy approvals and audit evidence before representing readiness or proposing state changes"
+  ],
+  "finding": {
+    "classification": "Verified failed observations and source-contract limits; hydration/funding remains unknown",
+    "confidenceInRecordedTransportOutcomes": "High",
+    "confidenceInVaultFundingOrCoverage": "Cannot determine",
+    "conclusion": "This cannot be determined from the available data.",
+    "humanReviewRequiredBeforeHighImpactAction": true,
+    "noHumanApplicationControlsDisabled": true
+  },
+  "liveActions": {
+    "vaultsCreatedOrHydrated": false,
+    "balancesPositionsHoldsOrReservationsChanged": false,
+    "payrollSelectedApprovedOrLaunched": false,
+    "insuranceOrCardStateModified": false,
+    "runbookSubmitted": false,
+    "secretsRead": false,
+    "infrastructureChanged": false
+  },
+  "payrollRunReadyClaimed": false,
+  "report": "Receipts/health/20261026-payroll-vault-readiness-7da51067.md",
+  "auditDelivery": {
+    "success": true,
+    "topic": "korenet-infrastructure-errors",
+    "timestampUtc": "2026-10-26T15:41:00.538Z",
+    "correlationId": "7da51067-e9b4-4187-9348-2fd33959b470"
+  },
+  "teamsDelivery": {
+    "success": true,
+    "severity": "HIGH",
+    "timestampUtc": "2026-10-26T15:41:03.448Z",
+    "correlationId": "7da51067-e9b4-4187-9348-2fd33959b470"
+  }
+}

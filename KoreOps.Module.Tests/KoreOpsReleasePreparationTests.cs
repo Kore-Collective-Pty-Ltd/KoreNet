@@ -23,7 +23,7 @@ public class KoreOpsReleasePreparationTests
         {
             foreach (var value in new[] {
                 "backend.serviceAccountName=fixture-existing-identity",
-                "backend.secrets.sql.name=fixture-sql", "backend.secrets.sql.key=connection",
+                "backend.secrets.postgres.name=fixture-postgres", "backend.secrets.postgres.key=connection",
                 "backend.secrets.jwt.name=fixture-jwt", "backend.secrets.jwt.key=key",
                 "backend.secrets.serviceBus.name=fixture-bus", "backend.secrets.serviceBus.key=connection",
                 "backend.secrets.encryption.name=fixture-encryption", "backend.secrets.encryption.key=key",
@@ -59,7 +59,7 @@ public class KoreOpsReleasePreparationTests
         }
         Assert.Equal(new[] { "NetworkPolicy", "Service", "Deployment" }.Order(), kinds.Order());
         Assert.Contains("type: ClusterIP", result.Output);
-        Assert.Contains("KORENET_SQL_CONNECTION_STRING", result.Output);
+        Assert.Contains("KORENET_PG_CONNECTION_STRING", result.Output);
         Assert.Contains("readOnlyRootFilesystem: true", result.Output);
         Assert.DoesNotContain("kind: Ingress", result.Output);
         Assert.DoesNotContain("kind: Secret", result.Output);

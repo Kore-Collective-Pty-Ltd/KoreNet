@@ -100,9 +100,11 @@ def _emit_rtn_evidence(
     callback result (or failure) — never raises, never fabricates."""
     rtn_class, basis = rtn.classify_event(event)
     _state.rtn_by_class[rtn_class] = _state.rtn_by_class.get(rtn_class, 0) + 1
+    provenance = _guard().provenance()
     envelope = rtn.build_evidence_envelope(
         event, rtn_class, basis,
         cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+        provenance=provenance,
     )
     instruction_key = (
         envelope["instructionId"] or envelope["endToEndId"]
@@ -151,14 +153,22 @@ def _emit_rtn_evidence(
 
     # Early ACK — a second, distinctly-typed envelope when the observation is
     # beneficiary-side acceptance-for-settlement. Drives escrow release ahead
-    # of posting; CREDIT_EVIDENCE remains the finality trigger.
+    # of posting; CREDIT_EVIDENCE remains the finality trigger. An untrusted
+    # observation must never reach the release path: acceptance that no bank
+    # authenticated is suppressed, not merely marked.
     acked, ack_basis = rtn.detect_early_ack(event)
     if acked:
-        outcome["earlyAck"] = "DISABLED" if not cfg.rtn_early_ack_enabled else "PENDING"
-        if cfg.rtn_early_ack_enabled:
+        if not provenance.get("trusted"):
+            outcome["earlyAck"] = "SUPPRESSED_UNTRUSTED"
+        else:
+            outcome["earlyAck"] = (
+                "DISABLED" if not cfg.rtn_early_ack_enabled else "PENDING"
+            )
+        if cfg.rtn_early_ack_enabled and provenance.get("trusted"):
             ack_env = rtn.build_early_ack_envelope(
                 event, ack_basis,
                 cfg.bank_key, cfg.bank_slug, cfg.bank_bic, cfg.node_id, cid,
+                provenance=provenance,
             )
             try:
                 result = rtn.post_rtn_evidence(
@@ -581,6 +591,7 @@ async def _sb_loop(cfg: NodeConfig) -> None:
                                 )
                                 await receiver.complete_message(msg)
                                 continue
+                            event["pairing"] = _guard().provenance()
                             result = await asyncio.to_thread(
                                 post_statement,
                                 cfg.ingestor_url, event,

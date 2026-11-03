@@ -8,8 +8,8 @@
     "region": "EU",
     "primary_currency": "GBP",
     "azure_region": "ukwest",
-    "sql_schema_name": "bank_trwigb22",
-    "sql_login_name": "r_bank_trwigb22",
+    "pg_database_name": "bank_trwigb22",
+    "pg_role_name": "r_bank_trwigb22",
     "kv_key_name": "bank-trwigb22-signing-key",
     "k8s_namespace": "bank-trwigb22",
     "corridors": [

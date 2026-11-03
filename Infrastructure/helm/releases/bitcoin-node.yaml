@@ -1,28 +1,19 @@
 enabled: true
-# Upstream Bitcoin Core image. The custom korebtc-node digest was purged from
-# ACR (pull 404) and the tag-only 27.0-1.0.3-reproducible build exits 0 with no
-# logs (broken entrypoint). bitcoin/bitcoin:27.0 is proven — it already serves
-# bitcoin-core-0 in the bitcoin-core namespace and now serves this release.
 image:
-  repository: bitcoin/bitcoin
-  tag: "27.0"
+  repository: korenetsacr.azurecr.io/korebtc-node
+  tag: "77.7.7@sha256:2f660dd3595a565c92ab90510b432fc32a31ca0e007674212801406931ca9ee4"
   pullPolicy: IfNotPresent
 service:
   type: ClusterIP
   rpcPort: 8332
   p2pPort: 8333
-# Sized for the dedicated bitcoincore pool (Standard_D16s_v3: 16 CPU / 64Gi);
-# the release's bitcoin.dbCache=32768 + maxmempool=16384 profile needs this
-# headroom ("bytes and cache").
 resources:
   requests:
-    cpu: "8"
-    memory: "32Gi"
+    cpu: "2"
+    memory: "8Gi"
   limits:
-    cpu: "16"
-    memory: "64Gi"
-renderConf:
-  enabled: true
+    cpu: "4"
+    memory: "16Gi"
 tolerations:
   - key: dedicated
     operator: Equal
@@ -34,22 +25,14 @@ podSecurityContext:
   runAsUser: 0
   runAsGroup: 0
   fsGroup: 0
-# Upstream entrypoint runs usermod/chown as root, then su-exec's to the
-# bitcoin user — needs these caps and a root start.
 securityContext:
   runAsUser: 0
-  runAsGroup: 0
   runAsNonRoot: false
   allowPrivilegeEscalation: true
   capabilities:
     add:
       - SETUID
       - SETGID
-      - CHOWN
-      - FOWNER
-      - DAC_OVERRIDE
-    drop:
-      - ALL
 persistence:
   enabled: true
   storageClass: managed-csi-premium

@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+﻿#!/usr/bin/env python3
 """
 Comprehensive Bunker System and Blockchain Transfer Execution
 Implements all vault creations, bunker operations, and blockchain transfers

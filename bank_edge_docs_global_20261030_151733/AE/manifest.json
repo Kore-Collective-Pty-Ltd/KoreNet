@@ -1,0 +1,134 @@
+{
+  "country": "AE",
+  "total_in_index": 262,
+  "generated": 25,
+  "banks": {
+    "ARAIAEAD": {
+      "bank_name": "Arab African International Bank",
+      "swift": "ARAIAEAD",
+      "accounts": 3
+    },
+    "CBAUAEAA": {
+      "bank_name": "Central Bank Of The Uae",
+      "swift": "CBAUAEAA",
+      "accounts": 3
+    },
+    "CBAUAEAB": {
+      "bank_name": "Central Bank Of The Uae",
+      "swift": "CBAUAEAB",
+      "accounts": 3
+    },
+    "CTDTAEA1": {
+      "bank_name": "Dubai Central Securities Depository",
+      "swift": "CTDTAEA1",
+      "accounts": 3
+    },
+    "ENABAEA1": {
+      "bank_name": "Emirates National Bank Ltd",
+      "swift": "ENABAEA1",
+      "accounts": 3
+    },
+    "GULFAEAA": {
+      "bank_name": "Gulf International Bank B.S.C.",
+      "swift": "GULFAEAA",
+      "accounts": 3
+    },
+    "NBOBAEAA": {
+      "bank_name": "National Bank Of Bahrain",
+      "swift": "NBOBAEAA",
+      "accounts": 3
+    },
+    "NBFUAEAF": {
+      "bank_name": "National Bank Of Fujairah",
+      "swift": "NBFUAEAF",
+      "accounts": 3
+    },
+    "NBOKAEAD": {
+      "bank_name": "National Bank Of Kuwait (S.A.K.).",
+      "swift": "NBOKAEAD",
+      "accounts": 3
+    },
+    "NBOMAEAD": {
+      "bank_name": "National Bank Of Oman (S.A.O.G)",
+      "swift": "NBOMAEAD",
+      "accounts": 3
+    },
+    "NRAKAEAK": {
+      "bank_name": "National Bank Of Ras Al-Khaimah,The",
+      "swift": "NRAKAEAK",
+      "accounts": 3
+    },
+    "UMMQAEAD": {
+      "bank_name": "National Bank Of Umm Al Qaiwain Psc",
+      "swift": "UMMQAEAD",
+      "accounts": 3
+    },
+    "PUNBAEAD": {
+      "bank_name": "Punjab National Bank",
+      "swift": "PUNBAEAD",
+      "accounts": 3
+    },
+    "SBINAEAD": {
+      "bank_name": "State Bank Of India",
+      "swift": "SBINAEAD",
+      "accounts": 3
+    },
+    "SAMBAEAC": {
+      "bank_name": "The Saudi National Bank",
+      "swift": "SAMBAEAC",
+      "accounts": 3
+    },
+    "SAMBAEAD": {
+      "bank_name": "The Saudi National Bank Unit No.4,Ground Floor",
+      "swift": "SAMBAEAD",
+      "accounts": 3
+    },
+    "MOLUAEA2": {
+      "bank_name": "3S Money Club Limited",
+      "swift": "MOLUAEA2",
+      "accounts": 3
+    },
+    "AIFPAEAD": {
+      "bank_name": "Aafaq Islamic Finance P.S.C.",
+      "swift": "AIFPAEAD",
+      "accounts": 3
+    },
+    "AARPAEAA": {
+      "bank_name": "Aarna Capital Limited",
+      "swift": "AARPAEAA",
+      "accounts": 3
+    },
+    "ABPPAEA1": {
+      "bank_name": "Abraaj Capital Limited",
+      "swift": "ABPPAEA1",
+      "accounts": 3
+    },
+    "ADCBAEAA": {
+      "bank_name": "Abu Dhabi Commercial Bank",
+      "swift": "ADCBAEAA",
+      "accounts": 3
+    },
+    "ADFDAEAA": {
+      "bank_name": "Abu Dhabi Fund For Development",
+      "swift": "ADFDAEAA",
+      "accounts": 3
+    },
+    "ADINAEAA": {
+      "bank_name": "Abu Dhabi Investment Authority",
+      "swift": "ADINAEAA",
+      "accounts": 3
+    },
+    "ADICAEAA": {
+      "bank_name": "Abu Dhabi Investment Company",
+      "swift": "ADICAEAA",
+      "accounts": 3
+    },
+    "ADCNAEAD": {
+      "bank_name": "Abu Dhabi Investment Council Company Pjsc",
+      "swift": "ADCNAEAD",
+      "accounts": 3
+    }
+  },
+  "zip": "AE_Bank_Edge_Docs_20261030_151733.zip",
+  "total_documents": 225
+}

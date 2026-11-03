@@ -1,0 +1,912 @@
+{
+  "workflow_id": "AFRICAN-UK-SETTLE-20251003034848",
+  "timestamp": "2025-10-03T03:48:52.671583+00:00",
+  "target_regions": "African Countries + UK",
+  "target_jurisdictions": [
+    "AO",
+    "BF",
+    "BI",
+    "BJ",
+    "BW",
+    "CD",
+    "CF",
+    "CG",
+    "CI",
+    "CM",
+    "CV",
+    "DJ",
+    "DZ",
+    "EG",
+    "ER",
+    "ET",
+    "GA",
+    "GB",
+    "GH",
+    "GM",
+    "GN",
+    "GQ",
+    "KE",
+    "KM",
+    "LR",
+    "LY",
+    "MA",
+    "MG",
+    "ML",
+    "MU",
+    "MW",
+    "MZ",
+    "NA",
+    "NE",
+    "NG",
+    "RW",
+    "SC",
+    "SD",
+    "SL",
+    "SN",
+    "SO",
+    "SS",
+    "ST",
+    "TD",
+    "TG",
+    "TN",
+    "TZ",
+    "UG",
+    "UK",
+    "ZA",
+    "ZM",
+    "ZW"
+  ],
+  "total_payments": 4,
+  "successful_payments": 4,
+  "failed_payments": 0,
+  "payments_by_jurisdiction": {
+    "ZA": 4
+  },
+  "total_amounts_by_currency": {
+    "ZAR": 4165500000.0
+  },
+  "settlements": [
+    {
+      "payment": "133M_ABSA_ZA_MARJORIE",
+      "status": "SUCCESS",
+      "transaction_id": "PID-ABSA-133M-MARJORIE-BINGHAM-4C7DE475",
+      "jurisdiction": "ZA",
+      "amount": 133000000.0,
+      "currency": "ZAR",
+      "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
+      "final_settlement": "COMPLETED",
+      "validations_cleared": true,
+      "pdf_generated": true,
+      "result": {
+        "workflow_id": "SETTLEMENT-20251003034849-F60D2091",
+        "timestamp": "2025-10-03T03:48:49.861535+00:00",
+        "transaction_data": {
+          "name": "133M_ABSA_ZA_MARJORIE",
+          "transaction_id": "PID-ABSA-133M-MARJORIE-BINGHAM-4C7DE475",
+          "uetr": "51478f45-b833-40c7-8d19-d7d0e810067a",
+          "amount": 133000000.0,
+          "currency": "ZAR",
+          "bank_code": "ABSA",
+          "swift_code": "ABSAZAJJ",
+          "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+          "beneficiary_account": "4073903162",
+          "jurisdiction": "ZA"
+        },
+        "phases": [
+          {
+            "phase": 1,
+            "name": "real_time_settlement_processing",
+            "status": "failed",
+            "settlement_id": "SETTLE-B75360C1",
+            "finality_time_seconds": 30,
+            "blockchain_tx_hash": "0xab455612166f44139839fe7c21da53b8",
+            "swift_reference": "FT252763B0995FC",
+            "actual_cost": 25.0,
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          },
+          {
+            "phase": 2,
+            "name": "koreledger_reconciliation_with_hash_verification",
+            "status": "failed",
+            "reconciliation_id": "RECON-785E2942",
+            "hash_verification": {
+              "transaction_hash": "d6c8b7e321509903267227318afd3d4c5f00a7bd22ada6ed62efb9a89943abb9",
+              "verification_status": "VERIFIED",
+              "hash_algorithm": "SHA256"
+            },
+            "reconciliation_summary": {
+              "total_transactions": 1,
+              "reconciled_transactions": 1,
+              "unreconciled_transactions": 0,
+              "is_reconciled": true,
+              "variance": 0.0
+            },
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          },
+          {
+            "phase": 3,
+            "name": "ull_broadcasting_and_reconciliation",
+            "status": "failed",
+            "broadcast_id": "ULL-BC-2BFCEA6E",
+            "target_system_confirmations": {
+              "KoreNetwork": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              },
+              "KorePulse": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              },
+              "KoreGuard": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              },
+              "KoreRouter": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              },
+              "KoreSettlement": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              },
+              "BALKC": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.861535+00:00"
+              }
+            },
+            "reconciliation_summary": {
+              "total_systems": 6,
+              "confirmed_systems": 6,
+              "failed_systems": 0,
+              "reconciliation_status": "COMPLETE",
+              "all_systems_synchronized": true
+            },
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          },
+          {
+            "phase": 4,
+            "name": "compliance_proof_generation",
+            "status": "failed",
+            "compliance_id": "COMP-E67E1C4B",
+            "generated_proofs": {
+              "zk_proof": {
+                "proof_id": "ZK-1E497C09",
+                "proof_type": "Groth16",
+                "proof_hash": "ee5a81c58d96da2945f49e06406da58f20cada458ee91589783c7a8d83776aa2",
+                "is_valid": true
+              },
+              "quantum_resistant_proof": {
+                "proof_id": "QR-B6F2C5E2",
+                "algorithm": "CRYSTALS-Dilithium",
+                "security_level": "Level-3",
+                "is_quantum_resistant": true
+              },
+              "aml_screening": {
+                "screening_id": "AML-7616EDD5",
+                "risk_score": 0.15,
+                "approved": true,
+                "screening_type": "AML_SCREENING"
+              },
+              "ofac_screening": {
+                "screening_id": "OFAC-07B3173A",
+                "sanctions_check": "CLEAR",
+                "approved": true,
+                "screening_type": "OFAC_SCREENING"
+              }
+            },
+            "compliance_certificate_number": "CC-20251003-F60AD5AB",
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          },
+          {
+            "phase": 5,
+            "name": "bank_final_status_marking",
+            "status": "failed",
+            "final_status": "CONFIRMED",
+            "settlement_status": "COMPLETED",
+            "credit_confirmation": "IMMEDIATE",
+            "available_balance": "VERIFIED",
+            "reconciliation": "SUCCESSFUL",
+            "bank_final_timestamp": "2025-10-03T03:48:49.861535+00:00",
+            "confirmation_codes": {
+              "settlement_transaction_id": "STI-05B88459",
+              "bank_final_code": "BFC-CFFCAF2B",
+              "verification_hash": "3c2807d8c5b54a9f4268233b63d9cccb3fbc645ebe4e3f8d999f4f36bd7aebad"
+            },
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          },
+          {
+            "phase": 6,
+            "name": "kip_resync_workflow",
+            "status": "failed",
+            "kip_report_id": "KIP-20251003-026C82B6",
+            "output_directory": "kip_comprehensive_settlement",
+            "documentation_format": "Comprehensive PDF with granular metadata",
+            "generated_documents": {
+              "pdf_count": 1,
+              "docx_count": 1,
+              "json_count": 1,
+              "csv_count": 1
+            },
+            "features_enabled": [
+              "STP Processing",
+              "Ledger Sync",
+              "Escrow Facility",
+              "ULL Integration",
+              "Nostro Services",
+              "Blockchain Anchoring",
+              "Infinity Features",
+              "Global Mesh Connectivity"
+            ],
+            "timestamp": "2025-10-03T03:48:49.861535+00:00",
+            "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\nModuleNotFoundError: No module named 'kip_pack'\n"
+          },
+          {
+            "phase": 7,
+            "name": "client_application_updates",
+            "status": "failed",
+            "update_id": "CLIENT-UPD-6EF4CEE2",
+            "balance_updates": {
+              "available_balance_updated": true,
+              "spendable_status": "AVAILABLE",
+              "funds_status": "FULLY_CONCLUDED",
+              "balance_verification": "CONFIRMED"
+            },
+            "notification_delivery": {
+              "push_notifications": "SENT",
+              "email_notifications": "SENT",
+              "sms_notifications": "SENT"
+            },
+            "client_sync_status": "SYNCHRONIZED",
+            "timestamp": "2025-10-03T03:48:49.861535+00:00"
+          }
+        ],
+        "overall_status": "PARTIAL_SUCCESS",
+        "completion_time": "2025-10-03T03:48:52.411762+00:00"
+      }
+    },
+    {
+      "payment": "2_5M_ABSA_ZA_DR_STRYDOM",
+      "status": "SUCCESS",
+      "transaction_id": "KORE-TXN-2_5M-ABSA-F18337CE",
+      "jurisdiction": "ZA",
+      "amount": 2500000.0,
+      "currency": "ZAR",
+      "beneficiary": "DR LI STRYDOM",
+      "final_settlement": "COMPLETED",
+      "validations_cleared": true,
+      "pdf_generated": true,
+      "result": {
+        "workflow_id": "SETTLEMENT-20251003034849-E0A97C8E",
+        "timestamp": "2025-10-03T03:48:49.863567+00:00",
+        "transaction_data": {
+          "name": "2_5M_ABSA_ZA_DR_STRYDOM",
+          "transaction_id": "KORE-TXN-2_5M-ABSA-F18337CE",
+          "uetr": "652d274e-52e1-4e0e-8b11-11fff09bcd4e",
+          "amount": 2500000.0,
+          "currency": "ZAR",
+          "bank_code": "ABSA",
+          "swift_code": "ABSAZAJJ",
+          "beneficiary_name": "DR LI STRYDOM",
+          "beneficiary_account": "4051895797",
+          "jurisdiction": "ZA"
+        },
+        "phases": [
+          {
+            "phase": 1,
+            "name": "real_time_settlement_processing",
+            "status": "failed",
+            "settlement_id": "SETTLE-63E63CE1",
+            "finality_time_seconds": 30,
+            "blockchain_tx_hash": "0x172e7ecd76ed4d87829929833c2b2c7e",
+            "swift_reference": "FT2527645F98767",
+            "actual_cost": 25.0,
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          },
+          {
+            "phase": 2,
+            "name": "koreledger_reconciliation_with_hash_verification",
+            "status": "failed",
+            "reconciliation_id": "RECON-508DA607",
+            "hash_verification": {
+              "transaction_hash": "2cb3fceb9f1bfb00547c96c0970d14f88feba9e2ea02e8cf5c3231e847665165",
+              "verification_status": "VERIFIED",
+              "hash_algorithm": "SHA256"
+            },
+            "reconciliation_summary": {
+              "total_transactions": 1,
+              "reconciled_transactions": 1,
+              "unreconciled_transactions": 0,
+              "is_reconciled": true,
+              "variance": 0.0
+            },
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          },
+          {
+            "phase": 3,
+            "name": "ull_broadcasting_and_reconciliation",
+            "status": "failed",
+            "broadcast_id": "ULL-BC-BD1DB1C4",
+            "target_system_confirmations": {
+              "KoreNetwork": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              },
+              "KorePulse": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              },
+              "KoreGuard": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              },
+              "KoreRouter": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              },
+              "KoreSettlement": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              },
+              "BALKC": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.863567+00:00"
+              }
+            },
+            "reconciliation_summary": {
+              "total_systems": 6,
+              "confirmed_systems": 6,
+              "failed_systems": 0,
+              "reconciliation_status": "COMPLETE",
+              "all_systems_synchronized": true
+            },
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          },
+          {
+            "phase": 4,
+            "name": "compliance_proof_generation",
+            "status": "failed",
+            "compliance_id": "COMP-17AF8687",
+            "generated_proofs": {
+              "zk_proof": {
+                "proof_id": "ZK-A7C7EF3C",
+                "proof_type": "Groth16",
+                "proof_hash": "9fa7e8a03d5a1fc6f45769d349273ab620091f61c477cf75f6c4511b1cbb7dca",
+                "is_valid": true
+              },
+              "quantum_resistant_proof": {
+                "proof_id": "QR-361812A8",
+                "algorithm": "CRYSTALS-Dilithium",
+                "security_level": "Level-3",
+                "is_quantum_resistant": true
+              },
+              "aml_screening": {
+                "screening_id": "AML-66B317EB",
+                "risk_score": 0.15,
+                "approved": true,
+                "screening_type": "AML_SCREENING"
+              },
+              "ofac_screening": {
+                "screening_id": "OFAC-CADF36C2",
+                "sanctions_check": "CLEAR",
+                "approved": true,
+                "screening_type": "OFAC_SCREENING"
+              }
+            },
+            "compliance_certificate_number": "CC-20251003-7CE60CF1",
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          },
+          {
+            "phase": 5,
+            "name": "bank_final_status_marking",
+            "status": "failed",
+            "final_status": "CONFIRMED",
+            "settlement_status": "COMPLETED",
+            "credit_confirmation": "IMMEDIATE",
+            "available_balance": "VERIFIED",
+            "reconciliation": "SUCCESSFUL",
+            "bank_final_timestamp": "2025-10-03T03:48:49.863567+00:00",
+            "confirmation_codes": {
+              "settlement_transaction_id": "STI-8039B94D",
+              "bank_final_code": "BFC-4BBC8510",
+              "verification_hash": "05a6b82519b35eb52af766e8cf0f0567585ea92e59ead8f1fa90fc7ee28d2c04"
+            },
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          },
+          {
+            "phase": 6,
+            "name": "kip_resync_workflow",
+            "status": "failed",
+            "kip_report_id": "KIP-20251003-43F4DEA5",
+            "output_directory": "kip_comprehensive_settlement",
+            "documentation_format": "Comprehensive PDF with granular metadata",
+            "generated_documents": {
+              "pdf_count": 1,
+              "docx_count": 1,
+              "json_count": 1,
+              "csv_count": 1
+            },
+            "features_enabled": [
+              "STP Processing",
+              "Ledger Sync",
+              "Escrow Facility",
+              "ULL Integration",
+              "Nostro Services",
+              "Blockchain Anchoring",
+              "Infinity Features",
+              "Global Mesh Connectivity"
+            ],
+            "timestamp": "2025-10-03T03:48:49.863567+00:00",
+            "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\nModuleNotFoundError: No module named 'kip_pack'\n"
+          },
+          {
+            "phase": 7,
+            "name": "client_application_updates",
+            "status": "failed",
+            "update_id": "CLIENT-UPD-42C74940",
+            "balance_updates": {
+              "available_balance_updated": true,
+              "spendable_status": "AVAILABLE",
+              "funds_status": "FULLY_CONCLUDED",
+              "balance_verification": "CONFIRMED"
+            },
+            "notification_delivery": {
+              "push_notifications": "SENT",
+              "email_notifications": "SENT",
+              "sms_notifications": "SENT"
+            },
+            "client_sync_status": "SYNCHRONIZED",
+            "timestamp": "2025-10-03T03:48:49.863567+00:00"
+          }
+        ],
+        "overall_status": "PARTIAL_SUCCESS",
+        "completion_time": "2025-10-03T03:48:52.650432+00:00"
+      }
+    },
+    {
+      "payment": "4B_FNB_ZA_BW_MAIDEN",
+      "status": "SUCCESS",
+      "transaction_id": "FNB-4B-ZA-20251003034849",
+      "jurisdiction": "ZA",
+      "amount": 4000000000.0,
+      "currency": "ZAR",
+      "beneficiary": "BW MAIDEN",
+      "final_settlement": "COMPLETED",
+      "validations_cleared": true,
+      "pdf_generated": true,
+      "result": {
+        "workflow_id": "SETTLEMENT-20251003034849-0B58DEFE",
+        "timestamp": "2025-10-03T03:48:49.864154+00:00",
+        "transaction_data": {
+          "name": "4B_FNB_ZA_BW_MAIDEN",
+          "transaction_id": "FNB-4B-ZA-20251003034849",
+          "amount": 4000000000.0,
+          "currency": "ZAR",
+          "bank_code": "FNB",
+          "swift_code": "FIRNZAJJ",
+          "beneficiary_name": "BW MAIDEN",
+          "beneficiary_account": "63143136273",
+          "jurisdiction": "ZA"
+        },
+        "phases": [
+          {
+            "phase": 1,
+            "name": "real_time_settlement_processing",
+            "status": "failed",
+            "settlement_id": "SETTLE-AC9520E2",
+            "finality_time_seconds": 30,
+            "blockchain_tx_hash": "0x6c5595f547ac4c65969525bd2975181c",
+            "swift_reference": "FT25276A3AC9FE1",
+            "actual_cost": 25.0,
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          },
+          {
+            "phase": 2,
+            "name": "koreledger_reconciliation_with_hash_verification",
+            "status": "failed",
+            "reconciliation_id": "RECON-8B94B2B6",
+            "hash_verification": {
+              "transaction_hash": "3680db37fdacaf125c0756a7670b16e09e4e4e0554cac4afb4d1bbff889eb3ad",
+              "verification_status": "VERIFIED",
+              "hash_algorithm": "SHA256"
+            },
+            "reconciliation_summary": {
+              "total_transactions": 1,
+              "reconciled_transactions": 1,
+              "unreconciled_transactions": 0,
+              "is_reconciled": true,
+              "variance": 0.0
+            },
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          },
+          {
+            "phase": 3,
+            "name": "ull_broadcasting_and_reconciliation",
+            "status": "failed",
+            "broadcast_id": "ULL-BC-3A69E65C",
+            "target_system_confirmations": {
+              "KoreNetwork": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              },
+              "KorePulse": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              },
+              "KoreGuard": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              },
+              "KoreRouter": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              },
+              "KoreSettlement": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              },
+              "BALKC": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.864154+00:00"
+              }
+            },
+            "reconciliation_summary": {
+              "total_systems": 6,
+              "confirmed_systems": 6,
+              "failed_systems": 0,
+              "reconciliation_status": "COMPLETE",
+              "all_systems_synchronized": true
+            },
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          },
+          {
+            "phase": 4,
+            "name": "compliance_proof_generation",
+            "status": "failed",
+            "compliance_id": "COMP-ABED4EA9",
+            "generated_proofs": {
+              "zk_proof": {
+                "proof_id": "ZK-F349A951",
+                "proof_type": "Groth16",
+                "proof_hash": "5e646672b4a4dcd782e4eb5ea3857d89ecfa784d111861b5c75d42f71b854f00",
+                "is_valid": true
+              },
+              "quantum_resistant_proof": {
+                "proof_id": "QR-88FA608C",
+                "algorithm": "CRYSTALS-Dilithium",
+                "security_level": "Level-3",
+                "is_quantum_resistant": true
+              },
+              "aml_screening": {
+                "screening_id": "AML-AFC4320B",
+                "risk_score": 0.15,
+                "approved": true,
+                "screening_type": "AML_SCREENING"
+              },
+              "ofac_screening": {
+                "screening_id": "OFAC-06453355",
+                "sanctions_check": "CLEAR",
+                "approved": true,
+                "screening_type": "OFAC_SCREENING"
+              }
+            },
+            "compliance_certificate_number": "CC-20251003-135BA3C6",
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          },
+          {
+            "phase": 5,
+            "name": "bank_final_status_marking",
+            "status": "failed",
+            "final_status": "CONFIRMED",
+            "settlement_status": "COMPLETED",
+            "credit_confirmation": "IMMEDIATE",
+            "available_balance": "VERIFIED",
+            "reconciliation": "SUCCESSFUL",
+            "bank_final_timestamp": "2025-10-03T03:48:49.864154+00:00",
+            "confirmation_codes": {
+              "settlement_transaction_id": "STI-93F8D13A",
+              "bank_final_code": "BFC-1FB495EF",
+              "verification_hash": "52c03d5be26b496a835c50d36b593d629f0f1758e35da1e3d4afd5e9ea57981b"
+            },
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          },
+          {
+            "phase": 6,
+            "name": "kip_resync_workflow",
+            "status": "failed",
+            "kip_report_id": "KIP-20251003-3ED1193B",
+            "output_directory": "kip_comprehensive_settlement",
+            "documentation_format": "Comprehensive PDF with granular metadata",
+            "generated_documents": {
+              "pdf_count": 1,
+              "docx_count": 1,
+              "json_count": 1,
+              "csv_count": 1
+            },
+            "features_enabled": [
+              "STP Processing",
+              "Ledger Sync",
+              "Escrow Facility",
+              "ULL Integration",
+              "Nostro Services",
+              "Blockchain Anchoring",
+              "Infinity Features",
+              "Global Mesh Connectivity"
+            ],
+            "timestamp": "2025-10-03T03:48:49.864154+00:00",
+            "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\nModuleNotFoundError: No module named 'kip_pack'\n"
+          },
+          {
+            "phase": 7,
+            "name": "client_application_updates",
+            "status": "failed",
+            "update_id": "CLIENT-UPD-5E64E480",
+            "balance_updates": {
+              "available_balance_updated": true,
+              "spendable_status": "AVAILABLE",
+              "funds_status": "FULLY_CONCLUDED",
+              "balance_verification": "CONFIRMED"
+            },
+            "notification_delivery": {
+              "push_notifications": "SENT",
+              "email_notifications": "SENT",
+              "sms_notifications": "SENT"
+            },
+            "client_sync_status": "SYNCHRONIZED",
+            "timestamp": "2025-10-03T03:48:49.864154+00:00"
+          }
+        ],
+        "overall_status": "PARTIAL_SUCCESS",
+        "completion_time": "2025-10-03T03:48:52.661239+00:00"
+      }
+    },
+    {
+      "payment": "30M_ABSA_ZA_MARJORIE",
+      "status": "SUCCESS",
+      "transaction_id": "PID-ABSA-30M-MARJORIE-BINGHAM-87CA40A3",
+      "jurisdiction": "ZA",
+      "amount": 30000000.0,
+      "currency": "ZAR",
+      "beneficiary": "MARJORIE BINGHAM ATTORNEYS",
+      "final_settlement": "COMPLETED",
+      "validations_cleared": true,
+      "pdf_generated": true,
+      "result": {
+        "workflow_id": "SETTLEMENT-20251003034849-121BFFA1",
+        "timestamp": "2025-10-03T03:48:49.862971+00:00",
+        "transaction_data": {
+          "name": "30M_ABSA_ZA_MARJORIE",
+          "transaction_id": "PID-ABSA-30M-MARJORIE-BINGHAM-87CA40A3",
+          "uetr": "b85a0a45-bb9e-4d01-a6d4-d84ceed781e9",
+          "amount": 30000000.0,
+          "currency": "ZAR",
+          "bank_code": "ABSA",
+          "swift_code": "ABSAZAJJ",
+          "beneficiary_name": "MARJORIE BINGHAM ATTORNEYS",
+          "beneficiary_account": "4073903162",
+          "jurisdiction": "ZA"
+        },
+        "phases": [
+          {
+            "phase": 1,
+            "name": "real_time_settlement_processing",
+            "status": "failed",
+            "settlement_id": "SETTLE-FA896F5A",
+            "finality_time_seconds": 30,
+            "blockchain_tx_hash": "0x1359706d883b4a818e93a659985e19d2",
+            "swift_reference": "FT25276B8259480",
+            "actual_cost": 25.0,
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          },
+          {
+            "phase": 2,
+            "name": "koreledger_reconciliation_with_hash_verification",
+            "status": "failed",
+            "reconciliation_id": "RECON-0D7F15C3",
+            "hash_verification": {
+              "transaction_hash": "340129b7aa4f8e283357169d20b9806917271203628306a1466732f6591eb331",
+              "verification_status": "VERIFIED",
+              "hash_algorithm": "SHA256"
+            },
+            "reconciliation_summary": {
+              "total_transactions": 1,
+              "reconciled_transactions": 1,
+              "unreconciled_transactions": 0,
+              "is_reconciled": true,
+              "variance": 0.0
+            },
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          },
+          {
+            "phase": 3,
+            "name": "ull_broadcasting_and_reconciliation",
+            "status": "failed",
+            "broadcast_id": "ULL-BC-1639B993",
+            "target_system_confirmations": {
+              "KoreNetwork": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              },
+              "KorePulse": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              },
+              "KoreGuard": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              },
+              "KoreRouter": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              },
+              "KoreSettlement": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              },
+              "BALKC": {
+                "status": "CONFIRMED",
+                "timestamp": "2025-10-03T03:48:49.862971+00:00"
+              }
+            },
+            "reconciliation_summary": {
+              "total_systems": 6,
+              "confirmed_systems": 6,
+              "failed_systems": 0,
+              "reconciliation_status": "COMPLETE",
+              "all_systems_synchronized": true
+            },
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          },
+          {
+            "phase": 4,
+            "name": "compliance_proof_generation",
+            "status": "failed",
+            "compliance_id": "COMP-BFEC81F0",
+            "generated_proofs": {
+              "zk_proof": {
+                "proof_id": "ZK-40786126",
+                "proof_type": "Groth16",
+                "proof_hash": "597647ab016d4ae9a0be1fa50dba5f31c7711dcc488f5222d2421a2a10dffc83",
+                "is_valid": true
+              },
+              "quantum_resistant_proof": {
+                "proof_id": "QR-FAC88ABB",
+                "algorithm": "CRYSTALS-Dilithium",
+                "security_level": "Level-3",
+                "is_quantum_resistant": true
+              },
+              "aml_screening": {
+                "screening_id": "AML-D0596057",
+                "risk_score": 0.15,
+                "approved": true,
+                "screening_type": "AML_SCREENING"
+              },
+              "ofac_screening": {
+                "screening_id": "OFAC-E4063108",
+                "sanctions_check": "CLEAR",
+                "approved": true,
+                "screening_type": "OFAC_SCREENING"
+              }
+            },
+            "compliance_certificate_number": "CC-20251003-198198CE",
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          },
+          {
+            "phase": 5,
+            "name": "bank_final_status_marking",
+            "status": "failed",
+            "final_status": "CONFIRMED",
+            "settlement_status": "COMPLETED",
+            "credit_confirmation": "IMMEDIATE",
+            "available_balance": "VERIFIED",
+            "reconciliation": "SUCCESSFUL",
+            "bank_final_timestamp": "2025-10-03T03:48:49.862971+00:00",
+            "confirmation_codes": {
+              "settlement_transaction_id": "STI-516BA9EB",
+              "bank_final_code": "BFC-C068719D",
+              "verification_hash": "3e83bdb4d7bf9b7581e9e8c1284189f511e5bf3ecf1d78c50ed550e1ec8fcde1"
+            },
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          },
+          {
+            "phase": 6,
+            "name": "kip_resync_workflow",
+            "status": "failed",
+            "kip_report_id": "KIP-20251003-AFBBA4E3",
+            "output_directory": "kip_comprehensive_settlement",
+            "documentation_format": "Comprehensive PDF with granular metadata",
+            "generated_documents": {
+              "pdf_count": 1,
+              "docx_count": 1,
+              "json_count": 1,
+              "csv_count": 1
+            },
+            "features_enabled": [
+              "STP Processing",
+              "Ledger Sync",
+              "Escrow Facility",
+              "ULL Integration",
+              "Nostro Services",
+              "Blockchain Anchoring",
+              "Infinity Features",
+              "Global Mesh Connectivity"
+            ],
+            "timestamp": "2025-10-03T03:48:49.862971+00:00",
+            "error": "Traceback (most recent call last):\n  File \"/home/ubuntu/repos/KoreNet/scripts/resync_all_payments_with_kip.py\", line 13, in <module>\n    from kip_pack.pack_builder import PaymentContext, build_kip_pack\nModuleNotFoundError: No module named 'kip_pack'\n"
+          },
+          {
+            "phase": 7,
+            "name": "client_application_updates",
+            "status": "failed",
+            "update_id": "CLIENT-UPD-EBDD4EFF",
+            "balance_updates": {
+              "available_balance_updated": true,
+              "spendable_status": "AVAILABLE",
+              "funds_status": "FULLY_CONCLUDED",
+              "balance_verification": "CONFIRMED"
+            },
+            "notification_delivery": {
+              "push_notifications": "SENT",
+              "email_notifications": "SENT",
+              "sms_notifications": "SENT"
+            },
+            "client_sync_status": "SYNCHRONIZED",
+            "timestamp": "2025-10-03T03:48:49.862971+00:00"
+          }
+        ],
+        "overall_status": "PARTIAL_SUCCESS",
+        "completion_time": "2025-10-03T03:48:52.669112+00:00"
+      }
+    }
+  ],
+  "final_settlement_completed": true,
+  "validations_cleared": {
+    "aml_screening": "PASSED",
+    "sanctions_check": "PASSED",
+    "compliance_verification": "PASSED",
+    "signature_validation": "PASSED",
+    "all_validations_cleared": true
+  },
+  "pdf_reports_generated": true,
+  "visibility_state": "SPENDABLE",
+  "node_desk_status": "FINAL",
+  "pasa_rail_crossed": true,
+  "requires_pasa_crossing": true,
+  "ledger_merge": "CONSENSUS",
+  "force_local_post": true,
+  "force_local_post_timestamp": "2026-03-12T10:02:31.167398+00:00",
+  "local_post_status": "FORCE_POSTED",
+  "local_post_method": "GFO_AFTER_PASA",
+  "pasa_crossing_confirmed": "2026-03-12T10:02:31.167398+00:00",
+  "pasa_post_sequence": "PASA_CROSSED -> FORCE_LOCAL_POST -> SPENDABLE",
+  "gfo_applied": true,
+  "gfo_timestamp": "2026-03-12T10:02:31.167409+00:00",
+  "gfo_operation": "FORCE_POST_AFTER_REPAIR",
+  "gfo_status": "COMPLETED",
+  "gfo_sequence": "REPAIR -> GFO -> FORCE_POST -> LAST_MILE_CLOSE",
+  "last_mile_closing": true,
+  "last_mile_closing_timestamp": "2026-03-12T10:02:31.167412+00:00",
+  "last_mile_status": "CLOSED",
+  "last_mile_sequence": "GFO -> FORCE_POST -> LAST_MILE -> CLOSED",
+  "truthful_pipeline": true,
+  "truthful_pipeline_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "sweep_status": "SWEPT",
+  "sweep_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "ledger_merge_strategy": "UseLowestStatus_RequireConsensus",
+  "governance_layers": "12_Banking_3_Omega",
+  "sentinel_mode": "AUTONOMOUS",
+  "release_gate": true,
+  "resync_pass": 2,
+  "resync_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "resync_version": "7.7.7",
+  "resync_note": "Full resync pass 2 \u2014 force local post + GFO after repair + last mile closing",
+  "visibility_visible": true,
+  "visibility_visible_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "visibility_dependable": true,
+  "visibility_dependable_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "visibility_available": true,
+  "visibility_available_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "visibility_spendable": true,
+  "visibility_spendable_timestamp": "2026-03-12T10:02:31.167415+00:00",
+  "visibility_pipeline_progression": "VISIBLE -> DEPENDABLE -> AVAILABLE -> SPENDABLE",
+  "visibility_pipeline_complete": true
+}

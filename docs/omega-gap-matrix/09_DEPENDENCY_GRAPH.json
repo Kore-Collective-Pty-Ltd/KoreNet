@@ -1,5 +1,5 @@
 {
-  "generated": "2026-10-20T09:55:41Z",
+  "generated": "2026-09-13T02:35:05Z",
   "note": "Two graphs. remediation: gap -> gap ordering constraints. family: families that share at least one component and therefore cannot be changed independently.",
   "remediationEdges": [
     {
@@ -122,7 +122,7 @@
       "from": "F02",
       "to": "F90",
       "type": "SHARED_COMPONENT",
-      "weight": 9,
+      "weight": 8,
       "layer": "family"
     },
     {
@@ -140,13 +140,6 @@
       "layer": "family"
     },
     {
-      "from": "F06",
-      "to": "F56",
-      "type": "SHARED_COMPONENT",
-      "weight": 4,
-      "layer": "family"
-    },
-    {
       "from": "F07",
       "to": "F50",
       "type": "SHARED_COMPONENT",
@@ -161,15 +154,8 @@
       "layer": "family"
     },
     {
-      "from": "F01",
-      "to": "F52",
-      "type": "SHARED_COMPONENT",
-      "weight": 3,
-      "layer": "family"
-    },
-    {
-      "from": "F14",
-      "to": "F61",
+      "from": "F06",
+      "to": "F56",
       "type": "SHARED_COMPONENT",
       "weight": 3,
       "layer": "family"
@@ -238,6 +224,13 @@
       "layer": "family"
     },
     {
+      "from": "F01",
+      "to": "F52",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
       "from": "F89",
       "to": "F90",
       "type": "SHARED_COMPONENT",
@@ -296,6 +289,13 @@
     {
       "from": "F13",
       "to": "F89",
+      "type": "SHARED_COMPONENT",
+      "weight": 2,
+      "layer": "family"
+    },
+    {
+      "from": "F14",
+      "to": "F61",
       "type": "SHARED_COMPONENT",
       "weight": 2,
       "layer": "family"
@@ -539,20 +539,6 @@
       "layer": "family"
     },
     {
-      "from": "F06",
-      "to": "F96",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
-      "from": "F56",
-      "to": "F96",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
       "from": "F07",
       "to": "F89",
       "type": "SHARED_COMPONENT",
@@ -679,13 +665,6 @@
       "layer": "family"
     },
     {
-      "from": "F50",
-      "to": "F62",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
       "from": "F51",
       "to": "F84",
       "type": "SHARED_COMPONENT",
@@ -743,13 +722,6 @@
     },
     {
       "from": "F59",
-      "to": "F79",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
-      "from": "F59",
       "to": "F87",
       "type": "SHARED_COMPONENT",
       "weight": 1,
@@ -765,13 +737,6 @@
     {
       "from": "F60",
       "to": "F89",
-      "type": "SHARED_COMPONENT",
-      "weight": 1,
-      "layer": "family"
-    },
-    {
-      "from": "F60",
-      "to": "F91",
       "type": "SHARED_COMPONENT",
       "weight": 1,
       "layer": "family"
@@ -1017,7 +982,6 @@
     }
   ],
   "orphanServices": [
-    "apps/benjii-mobile",
     "src/Kore.Shared",
     "KoreNet.API.BatchMigration.Tests",
     "KoreNet.API.ComplianceDigest.Tests"

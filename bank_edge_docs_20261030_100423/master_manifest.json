@@ -1,0 +1,299 @@
+{
+  "generated_at": "2026-10-30T10:04:23.516887+00:00",
+  "countries": {
+    "UG": {
+      "country": "UG",
+      "banks": {
+        "BANK_OF_UGANDA": {
+          "bank_name": "Bank of Uganda",
+          "swift_code": "UGBAUGKA",
+          "accounts": 3,
+          "vaults": 4,
+          "documents": 15
+        },
+        "STANBIC_UGANDA": {
+          "bank_name": "Stanbic Bank Uganda Limited",
+          "swift_code": "SBICUGKX",
+          "accounts": 2,
+          "vaults": 3,
+          "documents": 11
+        },
+        "EQUITY_UGANDA": {
+          "bank_name": "Equity Bank Uganda Ltd",
+          "swift_code": "EQBLUGKA",
+          "accounts": 2,
+          "vaults": 1,
+          "documents": 7
+        },
+        "ABSA_UGANDA": {
+          "bank_name": "Absa Bank Uganda Limited",
+          "swift_code": "BARCUGKX",
+          "accounts": 2,
+          "vaults": 1,
+          "documents": 7
+        },
+        "DIAMOND_TRUST_UGANDA": {
+          "bank_name": "Diamond Trust Bank Uganda Limited",
+          "swift_code": "DTKEUGKA",
+          "accounts": 2,
+          "vaults": 1,
+          "documents": 7
+        },
+        "EXIM_UGANDA": {
+          "bank_name": "Exim Bank (Uganda) Limited",
+          "swift_code": "EXTNUGKA",
+          "accounts": 2,
+          "vaults": 1,
+          "documents": 7
+        }
+      },
+      "zip": "UG_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 54
+    },
+    "ZA": {
+      "country": "ZA",
+      "banks": {
+        "ABSA": {
+          "bank_name": "Absa Bank Limited",
+          "swift_code": "ABSAZAJJ",
+          "accounts": 6,
+          "vaults": 2,
+          "documents": 17
+        },
+        "AFRICAN_BANK": {
+          "bank_name": "African Bank Limited",
+          "swift_code": "AFRCZAJJ",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "BIDVEST": {
+          "bank_name": "Bidvest Bank Limited",
+          "swift_code": "BIDBZAJJ",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "CAPITEC": {
+          "bank_name": "Capitec Bank Limited",
+          "swift_code": "CABLZAJJ",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "CAPITEC_BUSINESS": {
+          "bank_name": "Capitec Business Bank",
+          "swift_code": "CABLZAJJ",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "FNB": {
+          "bank_name": "First National Bank",
+          "swift_code": "FIRNZAJJ",
+          "accounts": 7,
+          "vaults": 3,
+          "documents": 21
+        },
+        "INVESTEC": {
+          "bank_name": "Investec Bank Limited",
+          "swift_code": "IVESZAJJXXX",
+          "accounts": 5,
+          "vaults": 2,
+          "documents": 15
+        },
+        "ITHALA": {
+          "bank_name": "Ithala SOC Limited",
+          "swift_code": "ITHLZAJJ",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "NEDBANK": {
+          "bank_name": "Nedbank Limited",
+          "swift_code": "NEDSZAJJ",
+          "accounts": 4,
+          "vaults": 1,
+          "documents": 11
+        },
+        "STANDARD_BANK": {
+          "bank_name": "Standard Bank of South Africa Limited",
+          "swift_code": "SBZAZAJJ",
+          "accounts": 5,
+          "vaults": 1,
+          "documents": 13
+        },
+        "RMB": {
+          "bank_name": "Rand Merchant Bank",
+          "swift_code": "FIRNZAJJ",
+          "accounts": 8,
+          "vaults": 1,
+          "documents": 19
+        },
+        "TYME": {
+          "bank_name": "TymeBank Limited",
+          "swift_code": "TYMEZAJJ",
+          "accounts": 4,
+          "vaults": 0,
+          "documents": 9
+        }
+      },
+      "zip": "ZA_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 150
+    },
+    "NL": {
+      "country": "NL",
+      "banks": {
+        "ABN_AMRO": {
+          "bank_name": "ABN AMRO Bank N.V.",
+          "swift_code": "ABNANL2A",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "ING": {
+          "bank_name": "ING Bank N.V.",
+          "swift_code": "INGBNL2A",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "RABOBANK": {
+          "bank_name": "Cooperatieve Rabobank U.A.",
+          "swift_code": "RABONL2U",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        }
+      },
+      "zip": "NL_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 27
+    },
+    "GB": {
+      "country": "GB",
+      "banks": {
+        "BARCLAYS": {
+          "bank_name": "Barclays Bank PLC",
+          "swift_code": "BARCGB22",
+          "accounts": 4,
+          "vaults": 1,
+          "documents": 11
+        },
+        "HSBC_UK": {
+          "bank_name": "HSBC UK Bank PLC",
+          "swift_code": "HBUKGB4B",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "LLOYDS": {
+          "bank_name": "Lloyds Bank PLC",
+          "swift_code": "LOYDGB2L",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "REVOLUT": {
+          "bank_name": "Revolut Ltd",
+          "swift_code": "REVOGB21",
+          "accounts": 4,
+          "vaults": 1,
+          "documents": 11
+        },
+        "TRUST": {
+          "bank_name": "Trust Bank (Standard Chartered Trust)",
+          "swift_code": "SCBLGB2L",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "WISE": {
+          "bank_name": "Wise Payments Limited",
+          "swift_code": "TRWIGB2L",
+          "accounts": 4,
+          "vaults": 1,
+          "documents": 11
+        }
+      },
+      "zip": "GB_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 60
+    },
+    "US": {
+      "country": "US",
+      "banks": {
+        "BANK_OF_AMERICA": {
+          "bank_name": "Bank of America, N.A.",
+          "swift_code": "BOFAUS3N",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "CITIBANK_NY": {
+          "bank_name": "Citibank, N.A.",
+          "swift_code": "CITIUS33",
+          "accounts": 26,
+          "vaults": 3,
+          "documents": 59
+        },
+        "JPMORGAN": {
+          "bank_name": "JPMorgan Chase Bank, N.A.",
+          "swift_code": "CHASUS33",
+          "accounts": 5,
+          "vaults": 1,
+          "documents": 13
+        },
+        "WELLS_FARGO": {
+          "bank_name": "Wells Fargo Bank, N.A.",
+          "swift_code": "WFBIUS6S",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "TRUIST": {
+          "bank_name": "Truist Financial",
+          "swift_code": "TRUSUS33",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "BNY_MELLON": {
+          "bank_name": "BNY Mellon",
+          "swift_code": "IRVTUS3N",
+          "accounts": 3,
+          "vaults": 1,
+          "documents": 9
+        },
+        "MS": {
+          "bank_name": "Morgan Stanley Bank, N.A.",
+          "swift_code": "MSNYUS33",
+          "accounts": 4,
+          "vaults": 1,
+          "documents": 11
+        }
+      },
+      "zip": "US_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 119
+    },
+    "CA": {
+      "country": "CA",
+      "banks": {
+        "RBC": {
+          "bank_name": "Royal Bank of Canada",
+          "swift_code": "ROYCCAT2",
+          "accounts": 4,
+          "vaults": 0,
+          "documents": 9
+        },
+        "TD": {
+          "bank_name": "Toronto-Dominion Bank",
+          "swift_code": "TDOMCATTTOR",
+          "accounts": 4,
+          "vaults": 0,
+          "documents": 9
+        }
+      },
+      "zip": "CA_Bank_Edge_Docs_20261030_100423.zip",
+      "total_documents": 18
+    }
+  }
+}

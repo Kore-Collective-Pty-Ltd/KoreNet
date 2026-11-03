@@ -29,6 +29,10 @@ public sealed class DomainCascadeHandler : ICascadeStageHandler
             ["eligibility"] = "legal_authority",
         };
 
+    /// <summary>The external evidence ref a stage requires, if any.</summary>
+    internal static bool TryGetRequiredEvidence(string stageId, out string required) =>
+        EvidenceRequirement.TryGetValue(stageId, out required!);
+
     private static bool HasEvidence(CascadeEvent evt, string required) =>
         evt.EvidenceRefs.Any(e => e.Contains(required, StringComparison.OrdinalIgnoreCase));
 

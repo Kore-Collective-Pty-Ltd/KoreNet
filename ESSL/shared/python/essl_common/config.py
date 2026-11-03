@@ -20,11 +20,11 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256")
     jwt_expiry_minutes: int = Field(default=60)
 
-    sql_host: str = Field(default="localhost")
-    sql_port: int = Field(default=1433)
-    sql_user: str = Field(default="essl")
-    sql_password: str = Field(default="")
-    sql_db: str = Field(default="essl")
+    postgres_host: str = Field(default="localhost")
+    postgres_port: int = Field(default=5432)
+    postgres_user: str = Field(default="essl")
+    postgres_password: str = Field(default="")
+    postgres_db: str = Field(default="essl")
 
     neo4j_uri: str = Field(default="bolt://localhost:7687")
     neo4j_user: str = Field(default="neo4j")
@@ -62,19 +62,17 @@ class Settings(BaseSettings):
     appinsights_connection_string: str = Field(default="")
 
     @property
-    def sql_dsn(self) -> str:
+    def postgres_dsn(self) -> str:
         return (
-            f"mssql+aioodbc://{self.sql_user}:{self.sql_password}"
-            f"@{self.sql_host}:{self.sql_port}/{self.sql_db}"
-            "?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes"
+            f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
     @property
-    def sql_dsn_sync(self) -> str:
+    def postgres_dsn_sync(self) -> str:
         return (
-            f"mssql+pyodbc://{self.sql_user}:{self.sql_password}"
-            f"@{self.sql_host}:{self.sql_port}/{self.sql_db}"
-            "?driver=ODBC+Driver+18+for+SQL+Server&Encrypt=yes"
+            f"postgresql://{self.postgres_user}:{self.postgres_password}"
+            f"@{self.postgres_host}:{self.postgres_port}/{self.postgres_db}"
         )
 
     @property

@@ -6,7 +6,7 @@
     "_generator": {
       "name": "bicep",
       "version": "0.43.8.12551",
-      "templateHash": "1115827198561903769"
+      "templateHash": "8210107277278069874"
     }
   },
   "definitions": {
@@ -575,21 +575,6 @@
           ]
         },
         {
-          "id": "service-golden-age-system",
-          "displayName": "KoreNet golden-age-system API",
-          "path": "ecosystem/golden-age-system",
-          "backendUrl": "https://gas.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "sovereign-lifecycle",
-          "serviceKey": "golden-age-system",
-          "aliases": [
-            "goldenage",
-            "gas",
-            "golden-age"
-          ]
-        },
-        {
           "id": "service-kbtcnode",
           "displayName": "KoreNet kbtcnode API",
           "path": "ecosystem/kbtcnode",
@@ -812,6 +797,19 @@
           ]
         },
         {
+          "id": "service-mcp-postgres",
+          "displayName": "KoreNet mcp-postgres API",
+          "path": "ecosystem/mcp-postgres",
+          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "mcp-fleet",
+          "serviceKey": "mcp-postgres",
+          "aliases": [
+            "postgres-mcp"
+          ]
+        },
+        {
           "id": "service-mcp-redis",
           "displayName": "KoreNet mcp-redis API",
           "path": "ecosystem/mcp-redis",
@@ -822,19 +820,6 @@
           "serviceKey": "mcp-redis",
           "aliases": [
             "redis-mcp"
-          ]
-        },
-        {
-          "id": "service-mcp-sql",
-          "displayName": "KoreNet mcp-sql API",
-          "path": "ecosystem/mcp-sql",
-          "backendUrl": "https://mcp-sql.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "mcp-fleet",
-          "serviceKey": "mcp-sql",
-          "aliases": [
-            "sql-mcp"
           ]
         },
         {
@@ -1310,21 +1295,6 @@
           ]
         },
         {
-          "id": "service-golden-age-system",
-          "displayName": "KoreNet golden-age-system API",
-          "path": "ecosystem/golden-age-system",
-          "backendUrl": "https://gas.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "sovereign-lifecycle",
-          "serviceKey": "golden-age-system",
-          "aliases": [
-            "goldenage",
-            "gas",
-            "golden-age"
-          ]
-        },
-        {
           "id": "service-kbtcnode",
           "displayName": "KoreNet kbtcnode API",
           "path": "ecosystem/kbtcnode",
@@ -1547,6 +1517,19 @@
           ]
         },
         {
+          "id": "service-mcp-postgres",
+          "displayName": "KoreNet mcp-postgres API",
+          "path": "ecosystem/mcp-postgres",
+          "backendUrl": "https://mcp-postgres.korenet.cloud",
+          "contract": "wildcard",
+          "openapi": null,
+          "domain": "mcp-fleet",
+          "serviceKey": "mcp-postgres",
+          "aliases": [
+            "postgres-mcp"
+          ]
+        },
+        {
           "id": "service-mcp-redis",
           "displayName": "KoreNet mcp-redis API",
           "path": "ecosystem/mcp-redis",
@@ -1557,19 +1540,6 @@
           "serviceKey": "mcp-redis",
           "aliases": [
             "redis-mcp"
-          ]
-        },
-        {
-          "id": "service-mcp-sql",
-          "displayName": "KoreNet mcp-sql API",
-          "path": "ecosystem/mcp-sql",
-          "backendUrl": "https://mcp-sql.korenet.cloud",
-          "contract": "wildcard",
-          "openapi": null,
-          "domain": "mcp-fleet",
-          "serviceKey": "mcp-sql",
-          "aliases": [
-            "sql-mcp"
           ]
         },
         {
@@ -1738,8 +1708,8 @@
       ],
       "coverage": {
         "canonicalInventory": "config/fleet/service-inventory.option3.yaml",
-        "publicServiceCount": 52,
-        "apiCount": 58,
+        "publicServiceCount": 51,
+        "apiCount": 57,
         "requiredClasses": [
           "unified",
           "fastapi",

@@ -96,6 +96,8 @@ env:
       secretKeyRef:
         name: korenet-secrets
         key: UNIVERSAL_LICK_HMAC_KEY
+  - name: ASPNETCORE_ENVIRONMENT
+    value: Production
   - name: MessageBus__Type
     value: AzureServiceBus
   - name: MessageBus__Namespace
@@ -103,7 +105,7 @@ env:
   - name: MessageBus__Port
     value: '5671'
   - name: Redis__Host
-    value: redis-korenet-cjyr25pvnbxgm.redis.cache.windows.net
+    value: korenet-redis.redis.cache.windows.net
   - name: Redis__Port
     value: '6380'
   - name: Redis__Ssl
