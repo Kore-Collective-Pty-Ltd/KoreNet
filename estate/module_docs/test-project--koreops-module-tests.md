@@ -1,12 +1,12 @@
 # KoreOps.Module.Tests
 
-> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-10-15T23:12:34.144221+00:00.
+> GENERATED module card — `Scripts/build_universal_estate.py`, 2026-11-03T01:01:30.595824+00:00.
 > Replace with authored documentation when available; registry evidence below
 > is verified, not placeholder.
 
 | Field | Value |
 |---|---|
-| Module ID | KORE-MOD-06645 |
+| Module ID | KORE-MOD-06661 |
 | Kind | test-project |
 | Category | test |
 | Family | Kore Operations |
@@ -26,5 +26,5 @@ Implementation lives at `KoreOps.Module.Tests`.
 
 ## Evidence
 
-See `estate/korenet_module_registry.json` → `KORE-MOD-06645` for the full
+See `estate/korenet_module_registry.json` → `KORE-MOD-06661` for the full
 evidence map backing every truth state above.
