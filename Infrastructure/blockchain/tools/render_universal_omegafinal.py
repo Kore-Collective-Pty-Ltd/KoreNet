@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Render and validate the governed universal node/validator release manifests."""
 
+# Tests assert on exact source lines in this renderer; keep its layout.
+# fmt: off
+
 from __future__ import annotations
 
 import argparse
@@ -10,12 +13,11 @@ import re
 import shutil
 import subprocess
 import sys
-from urllib.parse import urlparse
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import yaml
-
 
 ROOT = Path(__file__).resolve().parents[3]
 ALLOCATION_PATH = ROOT / "config/fleet/universal-validator-regional-allocation.omegafinal.json"
@@ -547,3 +549,4 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.exit(main())
+# fmt: on

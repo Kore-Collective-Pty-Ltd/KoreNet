@@ -28,4 +28,15 @@
     <ProjectReference Include="..\KoreNet.AzureSql\KoreNet.AzureSql.csproj" />
     <ProjectReference Include="..\KoreNet.AzureSql.Host\KoreNet.AzureSql.Host.csproj" />
   </ItemGroup>
+
+  <!-- Common.Fabric (reached transitively via the Host -> KoreNet.OmegaEngine
+       reference) compiles korenet_data.proto client stubs into the same
+       namespace as KoreNet.AzureSql; alias it so test code binds to the server types. -->
+  <Target Name="AliasCommonFabric" AfterTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <ReferencePath Condition="'%(FileName)' == 'Common.Fabric'">
+        <Aliases>CommonFabric</Aliases>
+      </ReferencePath>
+    </ItemGroup>
+  </Target>
 </Project>

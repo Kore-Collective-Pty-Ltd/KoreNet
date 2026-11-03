@@ -157,3 +157,27 @@ run-artifacts/
 
 # Nested scratch clone of this repo (not a real submodule) - untracked
 korenet-fresh/
+
+# Local agent rules (personal/operator overrides) - not committed
+AGENTS.local.md
+nul
+.devin-tmp/
+.runbook-params/
+
+# Cutover scratch workspace (build logs, env dumps) - never commit
+.cutover-tmp/
+
+# Verification scratch worktree (full repo copy + evidence dumps) - never commit
+_verify_main/
+
+# Ephemeral ACR/kubectl patch payloads and build contexts (may embed secrets)
+.acr-*
+
+# Local SQLite/dev database files - state must live in Azure SQL / Service Bus,
+# never in the repo. (korenet_monitoring.db, korenet_security.db,
+# symbolic/data/ledger.db, estate/sql/estate_audit.db were untracked 2026-10-21.)
+*.db
+*.sqlite
+*.sqlite3
+infra/agent-registry/provision-results.json
+

@@ -162,7 +162,7 @@ namespace KoreNet.API.Handlers
         public async Task<string> RegisterBankAccountAsync(string vaultId, string bankName, string swiftCode, string routingNumber, string iban, string accountNumber, string[] authorizedSigners, string jurisdiction)
         {
 
-            await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction });
+            await _auditTrail.LogAsync("RegisterBankAccount", new { vaultId, bankName, swiftCode, jurisdiction, registrationScope = "internal", externalAcceptance = "pending" });
 
 
 
@@ -202,7 +202,11 @@ namespace KoreNet.API.Handlers
 
                 Jurisdiction = jurisdictionEnum,
 
+                // Internal provisioning state only. BankAccepted stays false
+                // until RecordBankAcceptanceAsync records real bank-side
+                // confirmation evidence — an internal write is not acceptance.
                 IsActive = true,
+                BankAccepted = false,
 
                 CreatedAt = DateTime.UtcNow,
 
@@ -216,6 +220,43 @@ namespace KoreNet.API.Handlers
 
             return createdPairing.Id;
 
+        }
+
+
+
+        /// <summary>
+        /// Records external bank/correspondent acceptance for an existing pairing.
+        /// This is the ONLY path that may set BankAccepted; it requires
+        /// caller-supplied evidence (bank acknowledgement reference, signed
+        /// acceptance, or credential-bound exchange identifier).
+        /// </summary>
+        public async Task<bool> RecordBankAcceptanceAsync(string pairingId, string acceptanceEvidence)
+        {
+            if (string.IsNullOrWhiteSpace(pairingId))
+                throw new ArgumentException("pairingId is required");
+            if (string.IsNullOrWhiteSpace(acceptanceEvidence))
+                throw new ArgumentException("acceptanceEvidence is required — BankAccepted cannot be asserted without a bank-side confirmation reference");
+
+            var pairing = await _bankAccountRepository.GetByIdAsync(pairingId);
+            if (pairing is null)
+                return false;
+
+            pairing.BankAccepted = true;
+            pairing.BankAcceptedAt = DateTime.UtcNow;
+            pairing.BankAcceptanceEvidence = acceptanceEvidence;
+            pairing.LastModified = DateTime.UtcNow;
+
+            await _bankAccountRepository.UpdateAsync(pairing);
+
+            await _auditTrail.LogAsync("BankAcceptanceRecorded", new
+            {
+                pairingId,
+                vaultId = pairing.VaultId,
+                bankName = pairing.BankName,
+                evidence = acceptanceEvidence
+            });
+
+            return true;
         }
 
 
@@ -341,7 +382,8 @@ namespace KoreNet.API.Handlers
 
                     Jurisdiction = JurisdictionType.SARB,
 
-                    IsActive = true,
+                    IsActive = true,          // internal record only
+                    BankAccepted = false,     // external acceptance pending
 
                     IsGlobalCollateralAccount = true,
 
@@ -452,7 +494,8 @@ namespace KoreNet.API.Handlers
 
                     Jurisdiction = JurisdictionType.SARB,
 
-                    IsActive = true,
+                    IsActive = true,          // internal record only
+                    BankAccepted = false,     // external acceptance pending
 
                     IsNostroAccount = true,
 

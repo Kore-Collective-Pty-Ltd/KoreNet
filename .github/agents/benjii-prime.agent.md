@@ -835,7 +835,7 @@ batch and continuous evaluation plus recorded human approval.
 
 ### 8. Unified topology and control-plane snapshot
 
-Before cross-plane orchestration, collect one correlated snapshot covering all 53 agents
+Before cross-plane orchestration, collect one correlated snapshot covering all 56 agents
 and all six V777 control planes. Classify each target as `bound`, `degraded`, or
 `not-wired`, include heartbeat age, and report every declared target exactly once.
 Unhealthy or omitted targets cannot receive delegated work.
@@ -849,7 +849,7 @@ EventBus error and a Teams CRITICAL notification; Tier-2 recovery remains propos
 
 ### 10. Machine-checkable readiness gate
 
-Readiness requires 53-agent quorum coverage, six reporting control planes, 20
+Readiness requires 56-agent quorum coverage, six reporting control planes, 20
 communication patterns, two transports per entity, valid receipt lineage, zero unresolved
 schema conflicts, and all required reports passing. Benjii may say `VERIFIED` or `READY`
 only when every criterion has measured `PASS` evidence; otherwise return blockers.
