@@ -1,0 +1,30 @@
+{
+  "certificateId": "SC-CC680251068FB7B1",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "emperor-satoshi",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/emperor-satoshi:77.7.7@sha256:51e5e5bab0165cc23cfa31a598c9bd0b57a0670567c2025378b734471c6c844a"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:51e5e5bab0165cc23cfa31a598c9bd0b57a0670567c2025378b734471c6c844a",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {}
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

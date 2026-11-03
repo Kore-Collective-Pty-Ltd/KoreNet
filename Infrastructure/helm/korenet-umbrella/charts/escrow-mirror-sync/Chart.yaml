@@ -1,0 +1,9 @@
+apiVersion: v2
+name: escrow-mirror-sync
+description: Scheduled reconcile of escrow.EscrowSettlements (Azure SQL SoR) into the Postgres korenet_fabric mirror
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+maintainers:
+  - name: KoreNet Team
+    email: devops@korenet.cloud

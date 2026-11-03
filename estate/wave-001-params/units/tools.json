@@ -1,0 +1,17 @@
+{
+  "name": "Tools",
+  "kind": "module",
+  "registerPath": "Tools",
+  "manifestPath": null,
+  "hasK8s": true,
+  "manifestSha256": null,
+  "imageRef": [
+    "korenetsacr.azurecr.io/benjii-controlplane:REPLACE_IMAGE_TAG",
+    "korenetsacr.azurecr.io/korenet/ncd-portal:c1f27122dd108b0f2b68896653570092f0184e67",
+    "korenetsacr.azurecr.io/mcp/jwt-issuance:REPLACE_TAG",
+    "korenetacr.azurecr.io/korebridge-federation-signer:latest"
+  ],
+  "imageDigest": null,
+  "verdict": "AMBIGUOUS",
+  "notes": "Grab-bag dir of independent sub-tools; 4+ k8s manifests each name a different workload (bank-application-monitor CronJob, benjii-controlplane, jwt-issuance-service, korebridge-federation-signer Deployments, runbook-executor RBAC) - no single 'tools' AKS workload; image refs listed are from those unrelated manifests, no manifest set selected."
+}
