@@ -18,7 +18,6 @@
 # Quarantined 2026-11-02: these failures were hidden on main because collection
 # aborted (missing Scripts/kore_notice_lib.py, Scripts/release_manager.py). Not
 # caused by restoring those modules. Source: PR #8155 run 41370354755, Python 3.11.
-tests/scripts/test_rb_teams_bot_callback_ingress_repair_001.py::test_canonical_helm_bridge_matches_targeted_live_patch[teams-integration-1]
 tests/test_drift_detectors.py::test_no_new_findings[architecture]
 tests/test_drift_detectors.py::test_no_new_findings[data]
 tests/test_drift_detectors.py::test_no_new_findings[operations]
