@@ -613,7 +613,6 @@
       "certification": "NOT_CERTIFIED",
       "outstandingDimensions": [
         "Discovery",
-        "Identity",
         "Enrollment",
         "Security",
         "Networking",
@@ -632,7 +631,7 @@
       ],
       "dimensions": {
         "Discovery": "PARTIAL",
-        "Identity": "PARTIAL",
+        "Identity": "PASS",
         "Ownership": "PASS",
         "Registration": "PASS",
         "Enrollment": "NOT_EVIDENCED",
@@ -666,7 +665,6 @@
       "certification": "NOT_CERTIFIED",
       "outstandingDimensions": [
         "Discovery",
-        "Identity",
         "Enrollment",
         "Security",
         "Networking",
@@ -685,7 +683,7 @@
       ],
       "dimensions": {
         "Discovery": "PARTIAL",
-        "Identity": "PARTIAL",
+        "Identity": "PASS",
         "Ownership": "PASS",
         "Registration": "PASS",
         "Enrollment": "NOT_EVIDENCED",
@@ -1747,19 +1745,9 @@
       "requirement": "API agreement and bank-issued credentials"
     },
     {
-      "node": "SN-BANK-ZA-TYMEBANK",
-      "owner": "Engineering",
-      "requirement": "Correct wiring map BIC TYMEZAJJ -> CBZAZAJJ"
-    },
-    {
       "node": "SN-BANK-ZA-BANKZERO",
       "owner": "Bank Zero",
       "requirement": "API agreement and bank-issued credentials"
-    },
-    {
-      "node": "SN-BANK-ZA-BANKZERO",
-      "owner": "Engineering",
-      "requirement": "Correct wiring map BIC ZERBZAJJ -> ZERMZAJJ"
     },
     {
       "node": "SN-BANK-SK-CSOB",
