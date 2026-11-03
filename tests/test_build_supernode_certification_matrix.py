@@ -54,8 +54,10 @@ class CertificationMatrixTests(TestCase):
         self.assertEqual(cells["Security"], gen.PASS)
 
     def test_bic_drift_is_partial_identity(self):
-        cells = gen.evaluate(_node(REGISTRY, "SN-BANK-ZA-BANKZERO"))
-        self.assertEqual(cells["Identity"], gen.PARTIAL)
+        node = _node(REGISTRY, "SN-BANK-ZA-BANKZERO")
+        self.assertEqual(gen.evaluate(node)["Identity"], gen.PASS)
+        node["knownDrift"] = {"wiringBic": "ZERBZAJJ"}
+        self.assertEqual(gen.evaluate(node)["Identity"], gen.PARTIAL)
 
     def test_health_probe_is_not_ai_capability(self):
         cells = gen.evaluate(_node(REGISTRY, "SN-AI-BENJII-PRIME"))
