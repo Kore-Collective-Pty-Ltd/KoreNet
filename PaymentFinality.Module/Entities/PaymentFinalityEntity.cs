@@ -445,7 +445,7 @@ namespace PaymentFinality.Module.Entities
 
         /// <summary>Portal visibility flag</summary>
         [Column("is_visible_in_portal")]
-        public bool? IsVisibleInPortal { get; set; }
+        public bool? IsVisibleInPortal { get; set; } = false;
 
         /// <summary>Portal visibility updated timestamp</summary>
         [Column("portal_visibility_updated_at")]
