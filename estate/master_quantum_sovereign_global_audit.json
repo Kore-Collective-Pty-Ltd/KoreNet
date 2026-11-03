@@ -1,61 +1,71 @@
 {
  "schema": "korenet.master-quantum-sovereign-global-audit/v1",
- "generated": "2026-10-16T02:09:56.371004+00:00",
+ "generated": "2026-11-03T01:01:30.595824+00:00",
  "method": "Independent re-verification: every evidence path emitted by the registry was re-checked on disk; states are only honoured where evidence exists. PRODUCTION_VERIFIED is never self-asserted \u2014 it requires external sign-off.",
  "reconciliation": {
   "Existence": {
-   "checked": 10821,
-   "verified": 10821
+   "checked": 10843,
+   "verified": 10843
   },
-  "Source": 10587,
+  "Source": 10603,
   "Deployment": {
-   "deployConfigPresent": 503,
+   "deployConfigPresent": 508,
    "deployedObservedK8s": 448,
    "readyReplicasObserved": 442
   },
   "Integration": {
-   "connectedSignal": 1068
+   "connectedSignal": 1082
   },
   "Health": {
    "readyReplicasObserved": 442
   },
   "Security": {
-   "securedSignal": 1384
+   "securedSignal": 1398
   },
   "Testing": {
-   "testArtifactsPresent": 511
+   "testArtifactsPresent": 514
   },
   "Build": {
-   "buildableManifests": 518,
-   "syntaxVerified": 10568,
-   "pythonFilesChecked": 14922,
-   "pythonFilesFailed": 1
+   "buildableManifests": 524,
+   "syntaxVerified": 10281,
+   "pythonFilesChecked": 14737,
+   "pythonFilesFailed": 11
   },
   "Documentation": {
-   "documented": 10813,
-   "generatedModuleDocs": 878
+   "documented": 10835,
+   "generatedModuleDocs": 889
   },
   "Academy": {
-   "academyCovered": 10821
+   "academyCovered": 10843
   },
   "Certification": {
-   "certificationCovered": 10821
+   "certificationCovered": 10843
   },
-  "OmegaFull": 10821,
-  "OmegaFinal": 10821
+  "OmegaFull": 10843,
+  "OmegaFinal": 10843
  },
  "integrityFindings": [],
  "integrityFindingCount": 0,
  "syntaxFailures": {
-  "gfo_probe.sh": "/home/runner/work/KoreNet/KoreNet/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n"
+  "gfo_probe.sh": "/home/ubuntu/wt-followups/gfo_probe.sh: line 10: unexpected EOF while looking for matching `\"'\n/home/ubuntu/wt-followups/gfo_probe.sh: line 13: syntax error: unexpected end of file\n",
+  "_corridor_probe.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "execute-transfer-old.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "execute-transfer.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "integrated-ledger-transaction-processor-v7.7.7.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "koreops-integration.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "ledger-watcher.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "mcp-koreops-index.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "test-connectivity.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "test-service.js": "unreadable: [Errno 2] No such file or directory: 'node'",
+  "validate-package.js": "unreadable: [Errno 2] No such file or directory: 'node'"
  },
- "syntaxFailureCount": 1,
+ "syntaxFailureCount": 11,
  "coveragePct": {
   "documentation": 99.9,
   "academy": 100.0,
   "tests": 4.7,
   "deployedObserved": 4.1,
-  "auditIndexed": 8.2
+  "auditIndexed": 8.3
  },
  "note": "No unit may mark itself COMPLETE on metadata alone. States above reflect evidence found on disk or in the live-observed K8s inventory snapshot (2026-08-17). PRODUCTION_VERIFIED count: 0 by policy \u2014 requires external verification pass."
 }
