@@ -1,0 +1,35 @@
+{
+  "certificateId": "SC-A5C13EEE584FFC9C",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "sentinel",
+    "namespace": "korenet"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/korenet/sentinel:7.7.7-dc10"
+    ],
+    "imageDigestPinned": false,
+    "imageDigest": "",
+    "replicasDesired": 1,
+    "replicasReady": 1,
+    "labels": {
+      "korenet.io/component": "sentinel",
+      "korenet.io/version": "7.7.7"
+    }
+  },
+  "verdict": "CERTIFIED-WITH-FINDINGS",
+  "findings": [
+    "mutable image tag (no sha256 pin)",
+    "missing livenessProbe",
+    "missing readinessProbe"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

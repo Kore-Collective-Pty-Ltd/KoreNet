@@ -1,0 +1,62 @@
+{
+  "apiVersion": "batch/v1",
+  "kind": "Job",
+  "metadata": {
+    "name": "liquidity-reseed-kusd-ksov-v1",
+    "namespace": "korechain-mainnet",
+    "labels": {
+      "app.kubernetes.io/part-of": "korechain-monetary-redeploy"
+    }
+  },
+  "spec": {
+    "backoffLimit": 0,
+    "activeDeadlineSeconds": 900,
+    "ttlSecondsAfterFinished": 86400,
+    "template": {
+      "metadata": {
+        "labels": {
+          "app.kubernetes.io/part-of": "korechain-monetary-redeploy",
+          "job-name": "liquidity-reseed-kusd-ksov-v1"
+        }
+      },
+      "spec": {
+        "serviceAccountName": "estate-deployer",
+        "restartPolicy": "Never",
+        "containers": [
+          {
+            "name": "reseed",
+            "image": "korenetsacr.azurecr.io/korechain-deployer:7.7.7-estate4",
+            "imagePullPolicy": "IfNotPresent",
+            "command": [
+              "sh",
+              "-c",
+              "cat > /tmp/reseed.js <<'EOS'\nconst fs = require(\"fs\");\nconst https = require(\"https\");\nconst { ethers } = require(\"ethers\");\n\nconst SA_TOKEN = \"/var/run/secrets/kubernetes.io/serviceaccount/token\";\nconst SA_CA = \"/var/run/secrets/kubernetes.io/serviceaccount/ca.crt\";\n\nfunction kubePatch(namespace, name, data) {\n  const token = fs.readFileSync(SA_TOKEN, \"utf8\").trim();\n  const ca = fs.readFileSync(SA_CA, \"utf8\");\n  const body = JSON.stringify(data);\n  return new Promise((resolve, reject) => {\n    const req = https.request({\n      host: process.env.KUBERNETES_SERVICE_HOST || \"kubernetes.default.svc\",\n      port: process.env.KUBERNETES_SERVICE_PORT || \"443\",\n      path: `/api/v1/namespaces/${namespace}/configmaps/${name}`,\n      method: \"PATCH\",\n      ca,\n      headers: {\n        Authorization: `Bearer ${token}`,\n        \"Content-Type\": \"application/merge-patch+json\",\n        \"Content-Length\": Buffer.byteLength(body),\n      },\n    }, (res) => {\n      let buf = \"\";\n      res.on(\"data\", (c) => (buf += c));\n      res.on(\"end\", () => resolve({ status: res.statusCode, body: buf }));\n    });\n    req.on(\"error\", reject);\n    req.write(body);\n    req.end();\n  });\n}\n\nconst ERC20_ABI = [\n  \"function approve(address,uint256) returns (bool)\",\n  \"function balanceOf(address) view returns (uint256)\",\n  \"function decimals() view returns (uint8)\",\n  \"function symbol() view returns (string)\",\n  \"function totalSupply() view returns (uint256)\",\n  \"function mint(address,uint256,string)\",\n  \"function hasRole(bytes32,address) view returns (bool)\"\n];\nconst ML_ABI = [\n  \"function mintM1(address,uint256,string)\",\n  \"function m0SovereignReserves() view returns (uint256)\",\n  \"function hasRole(bytes32,address) view returns (bool)\"\n];\nconst PAIR_ABI = [\n  \"function token0() view returns (address)\",\n  \"function token1() view returns (address)\",\n  \"function reserve0() view returns (uint256)\",\n  \"function reserve1() view returns (uint256)\",\n  \"function addLiquidity(uint256,uint256)\",\n  \"function grantRole(bytes32,address)\",\n  \"function setTraderAccess(address,bool)\",\n  \"function hasRole(bytes32,address) view returns (bool)\",\n  \"function quote(address,uint256) view returns (uint256)\"\n];\n\nconst LIQUIDITY_ADMIN_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"LIQUIDITY_ADMIN_ROLE\"));\nconst TRADER_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"TRADER_ROLE\"));\nconst CONTROLLER_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"CONTROLLER_ROLE\"));\nconst TREASURY_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"TREASURY_ROLE\"));\nconst SOVEREIGN_HOLDER_ROLE = ethers.keccak256(ethers.toUtf8Bytes(\"SOVEREIGN_HOLDER_ROLE\"));\nconst DEFAULT_ADMIN_ROLE = ethers.ZeroHash;\n\nasync function sendAndWait(contract, method, args, label) {\n  const tx = await contract[method](...args);\n  const rc = await tx.wait();\n  if (rc.status !== 1) throw new Error(`${label} reverted (tx ${tx.hash})`);\n  console.log(`[reseed] ${label} tx=${tx.hash} block=${rc.blockNumber}`);\n  return tx.hash;\n}\n\nasync function main() {\n  const provider = new ethers.JsonRpcProvider(process.env.KORECHAIN_RPC_URL);\n  const net = await provider.getNetwork();\n  if (net.chainId !== 7777n) throw new Error(`expected chain 7777, got ${net.chainId}`);\n\n  const treasury = new ethers.Wallet(process.env.TREASURY_KEY, provider);\n  const admin = new ethers.Wallet(process.env.ADMIN_KEY, provider);\n  const ops = process.env.OPS_ADDRESS;\n\n  const PAIR = process.env.PAIR_ADDRESS;\n  const M1 = process.env.M1_ADDRESS;\n  const KSOV = process.env.KSOV_ADDRESS;\n  const ML = process.env.MONETARY_LAYER_ADDRESS;\n  const AMOUNT = BigInt(process.env.SEED_AMOUNT_BASEUNITS);\n  const REASON = process.env.SEED_REASON;\n\n  const pair = new ethers.Contract(PAIR, PAIR_ABI, provider);\n  const m1 = new ethers.Contract(M1, ERC20_ABI, provider);\n  const ksov = new ethers.Contract(KSOV, ERC20_ABI, provider);\n  const ml = new ethers.Contract(ML, ML_ABI, provider);\n\n  const [t0, t1] = await Promise.all([pair.token0(), pair.token1()]);\n  if (t0.toLowerCase() !== KSOV.toLowerCase() || t1.toLowerCase() !== M1.toLowerCase()) {\n    throw new Error(`pair token order mismatch: token0=${t0} token1=${t1}`);\n  }\n  const [r0, r1] = await Promise.all([pair.reserve0(), pair.reserve1()]);\n  if (r0 === AMOUNT && r1 === AMOUNT) {\n    console.log(JSON.stringify({ status: \"ALREADY_SEEDED\", pair: PAIR, reserve0: r0.toString(), reserve1: r1.toString() }));\n    return;\n  }\n  if (r0 !== 0n || r1 !== 0n) {\n    throw new Error(`pair holds non-zero reserves (${r0}/${r1}) - refusing partial-seed overwrite`);\n  }\n\n  if (!(await ml.hasRole(TREASURY_ROLE, treasury.address))) throw new Error(\"treasury signer lacks ML TREASURY_ROLE\");\n  if (!(await ksov.hasRole(CONTROLLER_ROLE, treasury.address))) throw new Error(\"treasury signer lacks KSOVv2 CONTROLLER_ROLE\");\n  if (!(await ksov.hasRole(DEFAULT_ADMIN_ROLE, treasury.address))) throw new Error(\"treasury signer lacks KSOVv2 DEFAULT_ADMIN_ROLE\");\n  if (!(await pair.hasRole(DEFAULT_ADMIN_ROLE, admin.address))) throw new Error(\"admin signer lacks pair DEFAULT_ADMIN_ROLE\");\n  const m0 = await ml.m0SovereignReserves();\n  console.log(`[reseed] chain=${net.chainId} pair=${PAIR} treasury=${treasury.address} admin=${admin.address} m0=${m0} amount=${AMOUNT}`);\n\n  const adminGas = await provider.getBalance(admin.address);\n  if (adminGas < ethers.parseEther(\"0.001\")) {\n    const tx = await treasury.sendTransaction({ to: admin.address, value: ethers.parseEther(\"0.01\") });\n    const rc = await tx.wait();\n    if (rc.status !== 1) throw new Error(`gas funding tx reverted (${tx.hash})`);\n    console.log(`[reseed] funded admin gas tx=${tx.hash}`);\n  }\n\n  if (!(await pair.hasRole(LIQUIDITY_ADMIN_ROLE, treasury.address))) {\n    await sendAndWait(new ethers.Contract(PAIR, PAIR_ABI, admin), \"grantRole\", [LIQUIDITY_ADMIN_ROLE, treasury.address], \"grant LIQUIDITY_ADMIN -> treasury\");\n  }\n  if (!(await pair.hasRole(LIQUIDITY_ADMIN_ROLE, ops))) {\n    await sendAndWait(new ethers.Contract(PAIR, PAIR_ABI, admin), \"grantRole\", [LIQUIDITY_ADMIN_ROLE, ops], \"grant LIQUIDITY_ADMIN -> ops\");\n  }\n  if (!(await pair.hasRole(TRADER_ROLE, ops))) {\n    await sendAndWait(new ethers.Contract(PAIR, PAIR_ABI, admin), \"setTraderAccess\", [ops, true], \"grant TRADER -> ops\");\n  }\n  const treasuryKsov = new ethers.Contract(KSOV, [\"function grantRole(bytes32,address)\",\"function hasRole(bytes32,address) view returns (bool)\"], treasury);\n  if (!(await ksov.hasRole(SOVEREIGN_HOLDER_ROLE, treasury.address))) {\n    await sendAndWait(treasuryKsov, \"grantRole\", [SOVEREIGN_HOLDER_ROLE, treasury.address], \"grant SOVEREIGN_HOLDER -> treasury\");\n  }\n  if (!(await ksov.hasRole(SOVEREIGN_HOLDER_ROLE, PAIR))) {\n    await sendAndWait(treasuryKsov, \"grantRole\", [SOVEREIGN_HOLDER_ROLE, PAIR], \"grant SOVEREIGN_HOLDER -> pair\");\n  }\n\n  const kusdBefore = await m1.balanceOf(treasury.address);\n  const ksovBefore = await ksov.balanceOf(treasury.address);\n  const needKusd = AMOUNT > kusdBefore ? AMOUNT - kusdBefore : 0n;\n  const needKsov = AMOUNT > ksovBefore ? AMOUNT - ksovBefore : 0n;\n  if (needKusd > 0n) await sendAndWait(new ethers.Contract(ML, ML_ABI, treasury), \"mintM1\", [treasury.address, needKusd, REASON], \"mintM1 KUSDv2\");\n  if (needKsov > 0n) await sendAndWait(new ethers.Contract(KSOV, ERC20_ABI, treasury), \"mint\", [treasury.address, needKsov, REASON], \"mint KSOVv2\");\n\n  const treasuryPair = new ethers.Contract(PAIR, PAIR_ABI, treasury);\n  await sendAndWait(new ethers.Contract(KSOV, ERC20_ABI, treasury), \"approve\", [PAIR, AMOUNT], \"approve KSOVv2\");\n  await sendAndWait(new ethers.Contract(M1, ERC20_ABI, treasury), \"approve\", [PAIR, AMOUNT], \"approve KUSDv2\");\n  await sendAndWait(treasuryPair, \"addLiquidity\", [AMOUNT, AMOUNT], \"addLiquidity\");\n\n  const [r0a, r1a] = await Promise.all([pair.reserve0(), pair.reserve1()]);\n  if (r0a !== AMOUNT || r1a !== AMOUNT) throw new Error(`post-seed reserves ${r0a}/${r1a} != ${AMOUNT}`);\n  const quoteOut = await pair.quote(KSOV, ethers.parseUnits(\"1\", 6));\n  const evidence = {\n    operation: \"liquidityReseed\",\n    reason: REASON,\n    pair: PAIR,\n    token0: t0,\n    token1: t1,\n    amount0: AMOUNT.toString(),\n    amount1: AMOUNT.toString(),\n    treasury: treasury.address,\n    admin: admin.address,\n    ops,\n    reserve0: r0a.toString(),\n    reserve1: r1a.toString(),\n    quote1KsovForKusd: quoteOut.toString(),\n    m0SovereignReserves: m0.toString(),\n    chainId: String(net.chainId),\n    completedAt: new Date().toISOString(),\n  };\n  await kubePatch(\"korechain-mainnet\", \"estate-deploy-evidence\", { data: { liquidityReseedEvidence: JSON.stringify(evidence) } });\n  console.log(JSON.stringify({ status: \"RESEED_COMPLETE\", ...evidence }));\n}\n\nmain().catch((e) => { console.error(JSON.stringify({ status: \"RESEED_FAILED\", error: String(e && e.message || e) })); process.exit(1); });\nEOS\ncd /app && NODE_PATH=/app/node_modules node /tmp/reseed.js"
+            ],
+            "env": [
+              {
+                "name": "KORECHAIN_RPC_URL",
+                "valueFrom": { "secretKeyRef": { "name": "m1-genesis-deployer", "key": "rpcUrl" } }
+              },
+              {
+                "name": "TREASURY_KEY",
+                "valueFrom": { "secretKeyRef": { "name": "m1-genesis-deployer", "key": "deployerKey" } }
+              },
+              {
+                "name": "ADMIN_KEY",
+                "valueFrom": { "secretKeyRef": { "name": "korechain-genesis-deploy", "key": "adminKey" } }
+              },
+              { "name": "OPS_ADDRESS", "value": "0xFA10523EAf718E075C0B6A7837A487bb80F8c209" },
+              { "name": "PAIR_ADDRESS", "value": "0xB05088a35f8e9620c204ee51ff2FF4A0b26A6Ea2" },
+              { "name": "M1_ADDRESS", "value": "0x7AC4eD71F628501C596eeC7fC7Cc367bbe2a6df9" },
+              { "name": "KSOV_ADDRESS", "value": "0x3f32d6a4142aeb910e7c2b915080d0ca5a3b4fa6" },
+              { "name": "MONETARY_LAYER_ADDRESS", "value": "0x779Fe5f22F273c106Ca46bD5410bA1096385d35f" },
+              { "name": "SEED_AMOUNT_BASEUNITS", "value": "50250000000000" },
+              { "name": "SEED_REASON", "value": "LIQSEED-KC-RESEED-20261021-001" }
+            ],
+            "resources": { "requests": { "cpu": "100m", "memory": "256Mi" }, "limits": { "cpu": "500m", "memory": "512Mi" } }
+          }
+        ]
+      }
+    }
+  }
+}

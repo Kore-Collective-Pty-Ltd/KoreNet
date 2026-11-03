@@ -1,0 +1,68 @@
+{
+ "record": "stage-d-demote-evidence-pack",
+ "version": "0.1.0-scaffold",
+ "correlationId": "STAGED-EVIDENCE-20260929",
+ "capturedAt": "2026-09-29T22:49:56.164504+00:00",
+ "stage": "D_DEMOTE \u2014 omegafinal.vault_pair becomes authoritative for the vault domain; public.\"Vaults\" demotes to read-replica/archive",
+ "gateSpec": "config/blockchain/omegafinal-vault-cutover.v1.yaml stages.D_DEMOTE",
+ "gateRequirements": {
+  "ownerSignOff": {
+   "status": "RECEIVED-CHAT",
+   "detail": "Owner instructed 'run stage D' 2026-09-29; sign-off for the record still requires the signed approval envelope on the executing runbook"
+  },
+  "regulatorVisibleEvidencePack": {
+   "status": "THIS_DOCUMENT",
+   "detail": "Scaffold assembled; requires completeness sign-off before it is citation-grade"
+  },
+  "stageCCleanReconciliationWindow": {
+   "status": "NOT_STARTED",
+   "detail": "DualWrite live ~1h; zero mirror writes observed (newest vault_pair.loadedAt = pack load 10:33Z). Window needs sustained clean traffic, not an empty queue"
+  },
+  "stageAExitGate": {
+   "status": "IN_PROGRESS",
+   "detail": "Spec: 7 consecutive days verdict=MATCH zero STRUCTURAL_DRIFT. Recorded: live shadow 1111/1111 MATCH once (2026-09-29). Clock starts when daily evidence accumulates"
+  }
+ },
+ "verifiedFacts": {
+  "schema": "omegafinal.vault_pair complete \u2014 loadId, vaultPairId, bankLegRef, korenetVaultRef, currency, openingBalance, status, sourceRowSha256, packSha, loadedAt (verified live via workload-identity probe)",
+  "rows": {
+   "total": 1933,
+   "publicVaultsRef": 1111,
+   "crmVaultsRef": 792,
+   "genesisRefs": 30
+  },
+  "liveShadow": "1111/1111 MATCH, zero structural drift (recorded in cutover doc currentState)",
+  "deployments": {
+   "korenet/korenet-akskoreneet-korenet-api": "korenetsacr.azurecr.io/korenet-api@sha256:32745fdf39603e8ba82e93052d35888514fa8b1c7a78b747d6d151e6c782aa63 (77.7.50-dualwrite), DualServe=true DualWrite=true \u2014 rolled out",
+   "default/korenet-korenet-api": "korenet/api:20260929-unifysync-d6848100 \u2014 STALE parallel surface, OmegaFinalSql set but no flags; convergence decision outstanding",
+   "default/korenet-api": "korenet/api:20260929-vaultshadow-6ad0c209 \u2014 Stage A shadow only"
+  },
+  "commits": {
+   "dualWrite": "8a5d6d98e1 feat(omegafinal): Stage C dual-write \u2014 FabricDbContext VaultRecord mirror",
+   "pin": "ca53e2b055 chore(deploy): pin korenet-api 77.7.50-dualwrite"
+  },
+  "implementationFiles": [
+   "KoreNet.API/Services/OmegaFinalVaultMirrorInterceptor.cs",
+   "KoreNet.API/Controllers/VaultListController.cs",
+   "KoreNet.API/Program.cs (DI registration)"
+  ]
+ },
+ "demotionMechanics": {
+  "status": "NOT_YET_DEFINED_IN_SPEC",
+  "requiredBeforeRun": [
+   "Revoke/whitelist writers to public.\"Vaults\" (VaultController ~243 refs, VaultHandler/FabricDataClient, seeders) \u2014 statement-level review is itself a gate in the spec",
+   "Flip korenetVaultRef authority marker / tombstone PG writes",
+   "Point VaultListController + FabricDataClient reads at omegafinal",
+   "Retain PG as read-replica/archive \u2014 define retention + rollback",
+   "Reconciliation job evidence: dual-write parity over the agreed window"
+  ]
+ },
+ "blockingItems": [
+  "Stage C window: no traffic yet; window cannot be declared clean until mirror writes flow and reconcile",
+  "Stage A 7-day MATCH clock",
+  "Writer audit on public.\"Vaults\" (spec gate)",
+  "Regulator pack completeness sign-off",
+  "Executing runbook: none registered for D_DEMOTE \u2014 a spec would need drafting, registering, and signing"
+ ],
+ "honesty": "This pack records verified state only. Nothing in it asserts readiness to demote."
+}

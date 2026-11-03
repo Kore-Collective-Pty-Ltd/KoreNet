@@ -1,0 +1,36 @@
+{
+  "certificateId": "SC-ACA73447BF3ECCF6",
+  "schema": "korenet.sovereign-certification/v1",
+  "issuedAt": "2026-10-09T22:26:42.192245+00:00",
+  "issuingAuthority": "omegafinal-certification-authority",
+  "evidenceCollector": "devin-agent (read-only kubectl)",
+  "separationOfDuties": "collector != issuer; money-moving surfaces additionally require owner countersignature",
+  "component": {
+    "kind": "deployment",
+    "name": "business-suite-portal",
+    "namespace": "default"
+  },
+  "evidence": {
+    "source": "kubectl live cluster state (akskoreneet-admin context)",
+    "images": [
+      "korenetsacr.azurecr.io/business-suite-portal:77.7.7-lick@sha256:41b447ef07eb226b7c671a7a6272c663fcc9caaf0d68642535c816bfc4b7348a"
+    ],
+    "imageDigestPinned": true,
+    "imageDigest": "sha256:41b447ef07eb226b7c671a7a6272c663fcc9caaf0d68642535c816bfc4b7348a",
+    "replicasDesired": 2,
+    "replicasReady": 2,
+    "labels": {
+      "korenet.io/apex-elite": "true",
+      "korenet.io/eternal": "true",
+      "korenet.io/omega777": "enabled",
+      "korenet.io/sovereign-tier": "quantum-master-sovereign",
+      "korenet.io/supreme": "true"
+    }
+  },
+  "verdict": "SOVEREIGN-CERTIFIED",
+  "findings": [
+    "all controls pass"
+  ],
+  "countersignatureRequired": false,
+  "expiresAt": "next-state-change (certificate describes observed state only)"
+}

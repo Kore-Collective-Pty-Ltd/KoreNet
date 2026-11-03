@@ -1,0 +1,12 @@
+{
+  "name": "KoreNet.API.HealthProbe",
+  "kind": "module",
+  "registerPath": "KoreNet.API.HealthProbe",
+  "manifestPath": null,
+  "hasK8s": false,
+  "manifestSha256": null,
+  "imageRef": [],
+  "imageDigest": null,
+  "verdict": "NO-MANIFEST",
+  "notes": "Exec-style liveness-probe console binary (GET 127.0.0.1:8080/health/live -> exit code); no Deployment/Job/Helm chart anywhere in repo references it - runs in-pod, not as its own AKS workload."
+}

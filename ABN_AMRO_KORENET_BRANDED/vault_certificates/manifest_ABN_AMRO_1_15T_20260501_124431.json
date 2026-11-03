@@ -1,0 +1,57 @@
+{
+  "generator": "generate_ncd_custodial_receipt_depository_certificate.py",
+  "generated_at": "2026-05-01T12:44:31.458628+00:00",
+  "ncd": {
+    "label": "ABN_AMRO_1_15T",
+    "bank_name": "ABN AMRO Bank N.V.",
+    "swift_code": "ABNANL2A",
+    "ncd_id": "ABNA-NCD-1150BEUR-5Y-20260501-7D9F43E6",
+    "kore_id": "KORE-NCD-D0578CF8-6971",
+    "uetr": "59749bf0-5309-468a-ab33-66a14e288726",
+    "isin": "NL0C67744346",
+    "cusip": "FAFBC36EE",
+    "principal": "1150000000000.00",
+    "principal_display": "EUR 1,150,000,000,000.00",
+    "principal_words": "One Trillion One Hundred Fifty Billion Euros",
+    "currency": "EUR",
+    "interest_rate": "5.00",
+    "term_years": 5,
+    "issue_date": "2026-05-01",
+    "maturity_date": "2031-05-01",
+    "maturity_value": "1437500000000.00"
+  },
+  "depository_certificate": {
+    "cert_id": "DEP-CERT-ABN_AMRO_1_15T-20260501124431-DD46C800",
+    "seal_hash": "c44e871e2f9697fa6af8b98ed50f42436485ce6c12505b5cfa7f6fb5122836d2",
+    "blockchain_anchor": "b3ce1f930977cda41bb8b2d75518195cd89f7495da6c2178a9eeb730c891f61d",
+    "lick_signatures": {
+      "timestamp": "1777639471712",
+      "any": "7871313c5c6e872a81731854eddd241d051dbff51487e608928833e07879bc55",
+      "uv": "97978c9c4e0a6f822a0ef11c8aad21c4b9872be229f3fac8d86030dd07db7f30",
+      "omni-view": "e8556369fec2575309965c9207a8bd3d35fbca61c6b6ae72fa6c226a60a91d59",
+      "omega-celestial": "dc8eb251b1e370bfad271b9f7b812db0bc64bebca15a759df7edadebcf7828fd",
+      "primeval-grandmaster": "092149c8cd8067eeb3e8545ac6e60af0b457e17affc5715dca768cc410951b0d",
+      "sovereign": "de57f7cd9ffddbb6c5a03fdc49a38eee0087d909841088d8d6120943d73f4b6b"
+    },
+    "file": "/home/ubuntu/repos/KoreNet/ncd_custodial_depository_certificates_20260501_124431/DEPOSITORY_CERTIFICATE_ABN_AMRO_1_15T_20260501_124431.pdf"
+  },
+  "custodial_receipt": {
+    "cert_id": "CUST-REC-ABN_AMRO_1_15T-20260501124431-D41EA9DD",
+    "seal_hash": "4420f70e93b765d93a50428f979558d917bce36da79cc9e8e70a02ea017aa8cd",
+    "blockchain_anchor": "b3ce1f930977cda41bb8b2d75518195cd89f7495da6c2178a9eeb730c891f61d",
+    "lick_signatures": {
+      "timestamp": "1777639471712",
+      "any": "7d5671eaf52eab8453e42fbf144b1654a7efa317368195a6e49b769283cf8b92",
+      "uv": "8ee3257e872779c75b0c0c9d80e9cabe0e854218e728c5f986bd4260814f9cf6",
+      "omni-view": "980f4dbfa883d808eaf9c7353654859a5963084d3d47747da1cf121c3ecae68b",
+      "omega-celestial": "79abad3f2acc6e36d3e0fe2ddaf0b8ea2bef45c7d3377f8de3370ce5a3b66e2c",
+      "primeval-grandmaster": "d789cd5b52e98a7c09ca2423ce7f131601e4ad5de8f9bf9c2ce871f0acbe8c49",
+      "sovereign": "d4c3c54143684c3ef9bdcfbc28ecfe42c33be838f5a2f3597c1b21e7b338d436"
+    },
+    "file": "/home/ubuntu/repos/KoreNet/ncd_custodial_depository_certificates_20260501_124431/CUSTODIAL_RECEIPT_ABN_AMRO_1_15T_20260501_124431.pdf"
+  },
+  "status": "GENERATED \u2014 PRODUCTION",
+  "sentinel_status": "ARMED",
+  "gbcc_status": "ACTIVE",
+  "kors_status": "ACTIVE"
+}

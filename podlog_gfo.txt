@@ -1,0 +1,60 @@
+      SELECT TOP(@p) [t].[TransferId], [t].[Amount], [t].[AttemptCount], [t].[CompletedAt], [t].[CreatedAt], [t].[Currency], [t].[DestinationDetails], [t].[ErrorMessage], [t].[FailedAt], [t].[FromVaultId], [t].[InitiatedBy], [t].[LastError], [t].[Metadata], [t].[Method], [t].[MovementStatus], [t].[ProcessingLeaseUntil], [t].[Provider], [t].[ProviderReference], [t].[ReservationId], [t].[Status], [t].[ToRecipientCode], [t].[TransferType], [t].[Uetr], [t].[WebhookUrl]
+      FROM [fabric].[TreasuryTransfers] AS [t]
+      WHERE [t].[MovementStatus] IN (N'PENDING', N'PROCESSING') AND ([t].[ProcessingLeaseUntil] IS NULL OR [t].[ProcessingLeaseUntil] < @now)
+      ORDER BY [t].[CreatedAt]
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: 74a8f1ddda3446c790602c41200f85a3, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:49:38
+warn: KoreOrchestrator.Module.Services.Implementations.GetBackIntegrationService[0]
+      Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback
+      System.FormatException: The connection string could not be parsed; either it was malformed or contains no well-known tokens.
+         at Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse(String connectionString)
+         at Azure.Messaging.ServiceBus.ServiceBusConnection..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
+         at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
+warn: KoreOrchestrator.Module.Services.Implementations.AfriCommodityNexusIntegrationService[0]
+      Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback
+      System.FormatException: The connection string could not be parsed; either it was malformed or contains no well-known tokens.
+         at Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse(String connectionString)
+         at Azure.Messaging.ServiceBus.ServiceBusConnection..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
+         at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: 164f9f6ca9e845d581c9d65ba83113b6, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:49:46
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: f97362ac942c490ca8fd3d0de3e30da0, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:49:48
+warn: KoreOrchestrator.Module.Services.Implementations.KoreNationIntegrationService[0]
+      Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback
+      System.FormatException: The connection string could not be parsed; either it was malformed or contains no well-known tokens.
+         at Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse(String connectionString)
+         at Azure.Messaging.ServiceBus.ServiceBusConnection..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
+         at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
+warn: KoreOrchestrator.Module.Services.Implementations.KoreSocietyIntegrationService[0]
+      Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback
+      System.FormatException: The connection string could not be parsed; either it was malformed or contains no well-known tokens.
+         at Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse(String connectionString)
+         at Azure.Messaging.ServiceBus.ServiceBusConnection..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
+         at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
+info: Microsoft.EntityFrameworkCore.Database.Command[20101]
+      Executed DbCommand (1ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+      SELECT [v].[Id], [v].[AcknowledgedAt], [v].[AcknowledgedBy], [v].[ActualState], [v].[AutoEscalationTriggeredAt], [v].[BreachedSla], [v].[CreatedAt], [v].[Description], [v].[DetectedAt], [v].[EscalationTierAtViolation], [v].[EvidenceJson], [v].[ExpectedState], [v].[HasRegulatorBundle], [v].[HasTriggeredAutoEscalation], [v].[IsAcknowledged], [v].[IsResolved], [v].[LickSignature], [v].[RecordHash], [v].[RegulatorBundleId], [v].[ResolutionDescription], [v].[ResolvedAt], [v].[ResponsibleBankCode], [v].[Severity], [v].[SlaDeadline], [v].[SlaOverage], [v].[TransactionId], [v].[ViolationCode], [v].[ViolationType], [t].[Id], [t].[AccountType], [t].[AcknowledgedAt], [t].[AmountMinorUnits], [t].[AvailableAt], [t].[Corridor], [t].[CreatedAt], [t].[Currency], [t].[CurrentState], [t].[EscalationTier], [t].[FreezeReason], [t].[Imad], [t].[InitiatedAt], [t].[IsFrozen], [t].[IsInViolation], [t].[KoreId], [t].[LickSignature], [t].[LickSignedAt], [t].[Omad], [t].[PostedAt], [t].[PreviousState], [t].[RailType], [t].[ReceiverBankCode], [t].[SenderBankCode], [t].[SettledAt], [t].[SpendableAt], [t].[StateChainHash], [t].[StateVersion], [t].[Uetr], [t].[UpdatedAt], [t].[ViolationDetectedAt], [t].[ViolationType]
+      FROM [ledger_finality].[violation_events] AS [v]
+      INNER JOIN [ledger_finality].[transactions] AS [t] ON [v].[TransactionId] = [t].[Id]
+      WHERE [v].[IsResolved] = CAST(0 AS bit) AND [v].[HasTriggeredAutoEscalation] = CAST(0 AS bit)
+info: Sentinel.LedgerFinality.Services.SentinelAutoExecutionService[0]
+      Processing 0 pending violations
+info: Common.Fabric.Security.MilitaryGradeSecurity[0]
+      🔒 [MILITARY-GRADE SECURITY] [Info] ZeroTrust_TrustedCIDR: RequestId: d86e0d9d72594234a309db5580a53d92, IP: ::ffff:10.224.0.149 in trusted CIDR, path: / at 10/08/2026 18:49:58
+warn: KoreOrchestrator.Module.Services.Implementations.TreasuryIntegrationService[0]
+      Failed to initialize Azure Service Bus client, will use Redis/gRPC fallback
+      System.FormatException: The connection string could not be parsed; either it was malformed or contains no well-known tokens.
+         at Azure.Messaging.ServiceBus.ServiceBusConnectionStringProperties.Parse(String connectionString)
+         at Azure.Messaging.ServiceBus.ServiceBusConnection..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString, ServiceBusClientOptions options)
+         at Azure.Messaging.ServiceBus.ServiceBusClient..ctor(String connectionString)
+         at KoreOrchestrator.Module.Services.Implementations.FabricIntegrationBase..ctor(String serviceName, String fabricGrpcEndpoint, String serviceBusConnectionString, String redisConnectionString, ILogger logger) in /src/KoreOrchestrator.Module/Services/Implementations/FabricIntegrationBase.cs:line 42
