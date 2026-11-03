@@ -37,6 +37,8 @@ spec:
               containerPort: 50051
               protocol: TCP
           env:
+            {{- $envNames := list -}}
+            {{- range .Values.env }}{{ $envNames = append $envNames .name }}{{- end }}
             # Operator-supplied extras from .Values.env (rendered FIRST
             # so that Kubernetes last-one-wins semantics keep the
             # critical secret-backed env vars below authoritative).

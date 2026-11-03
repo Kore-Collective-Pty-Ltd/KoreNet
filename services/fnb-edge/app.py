@@ -110,6 +110,22 @@ def readyz() -> JSONResponse:
             "status": "ready" if not gaps else "degraded",
             "degraded": bool(gaps),
             "service": SERVICE,
+            # Audit health dimensions — per-dimension truth, not a single
+            # boolean. Probe paths never perform outbound I/O, so
+            # "externalConnectivity" is reported as a config fact, not a
+            # verified reachability result.
+            "healthDimensions": {
+                "process": "up",
+                "internalRegistration": "not-applicable",
+                "counterpartAuthConfigured": bool(
+                    _config.oauth_credentials_present
+                    and _config.transport_configured
+                ),
+                "sessionReadiness": "configured" if _config.transport_configured else "unconfigured",
+                "inboundChannel": "not-applicable (outbound proxy)",
+                "syncFreshness": "not-applicable",
+                "externalConnectivity": "not-probed-on-probe-path",
+            },
             "transportConfigured": _config.transport_configured,
             "transportMode": (
                 "client-certificate"

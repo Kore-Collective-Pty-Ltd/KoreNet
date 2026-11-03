@@ -357,7 +357,7 @@ jobs:
             echo "::error::Canary status probe failed: ${url} returned ${status}; expected ${expected}"
             return 1
           }
-          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud; do
+          for host in benjii-prime.korenet.cloud benjiiprime.korenet.cloud benjiimirror.korenet.cloud; do
             probe_json "https://${host}/healthz" '"status":"healthy"'
             probe_json "https://${host}/api/v1/prime/autonomy-policy" '"mode":"BOUNDED_SHADOW_AUTONOMY"'
             probe_status "https://${host}/api/v1/prime/orchestrate" "401"

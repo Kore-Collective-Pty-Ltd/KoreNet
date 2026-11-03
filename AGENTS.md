@@ -175,6 +175,9 @@ hardcoded in manifests, code, or env values.
 | CSOB SK Bank Agent | `.github/agents/csob-sk-bank.agent.md` | Read-only ČSOB Slovakia (CEKOSKBX) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
 | CSOB SK Edge Agent | `.github/agents/csob-sk-edge.agent.md` | Read-only ČSOB Slovakia edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
 | CSOB SK Rail Agent | `.github/agents/csob-sk-rail.agent.md` | Read-only ČSOB Slovakia MultiCash rail (SFTP/FTPS/EBICS) — channel readiness, prepared-file evidence, pain.002 status |
+| SGBD BH Bank Agent | `.github/agents/sgbd-bh-bank.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) account intelligence — statement ingestion, common-ledger sync, vault reconciliation and drift |
+| SGBD BH Edge Agent | `.github/agents/sgbd-bh-edge.agent.md` | Read-only Singapore Gulf Bank B.S.C. edge/transport — reachability, host-key and certificate pin integrity, egress policy, CSI hydration |
+| SGBD BH Rail Agent | `.github/agents/sgbd-bh-rail.agent.md` | Read-only Singapore Gulf Bank B.S.C. (SGBDBHB2) SWIFT rail — channel readiness, prepared-message evidence, pacs.002/MT910 status |
 | Eternal Dragon Kingdom | `.github/agents/eternal-dragon-kingdom.agent.md` | Sovereign dominion — Royal Treasury, Dragon Vaults, cross-kingdom settlement |
 | Emperor Satoshi | `.github/agents/emperor-satoshi.agent.md` | Sovereign Bitcoin and digital-asset settlement authority — BTC treasury, UTXO management, cross-chain bridge settlement |
 | Frontliners | `.github/agents/frontliners.agent.md` | First-response squad — support triage, bank-side escalations, counterparty playbooks |
@@ -200,6 +203,9 @@ hardcoded in manifests, code, or env values.
 | Lord Vader | `.github/agents/lord-vader.agent.md` | Banking ops commander — fiat/crypto transfers, treasury positions, nostro management |
 | MASS | `.github/agents/mass.agent.md` | Multi-Agent Surveillance System — fleet analytics aggregation, intelligence correlation |
 | Morrison | `.github/agents/morrison.agent.md` | Data intelligence, trend analysis, and reporting |
+| OMEGAFINAL Certification Authority | `.github/agents/omegafinal-certification-authority.agent.md` | Certification evidence coordination for agents, runbooks and library items; never self-certifies |
+| OMEGAFINAL Librarian | `.github/agents/omegafinal-librarian.agent.md` | OMEGAFINAL Library catalog maintenance; recommends changes, never alters certified items |
+| OMEGAFINAL Training Director | `.github/agents/omegafinal-training-director.agent.md` | Curriculum, competency matrix, recertification scheduling and certification-evidence coordination |
 | Orchestrator | `.github/agents/orchestrator.agent.md` | Cross-agent coordination worker delegated to Benjii Prime |
 | Quantum Satellite Mesh | `.github/agents/quantum-satellite-mesh.agent.md` | Out-of-band relay — quantum-resistant key exchange, satellite routing, disaster continuity |
 | Sentinel | `.github/agents/sentinel.agent.md` | AI guardian — real-time threat detection, blockchain monitoring, vault security |
@@ -218,13 +224,15 @@ hardcoded in manifests, code, or env values.
 ### Candidate Support Agents
 
 These identities have complete repository manifests and runtime configuration but no
-provisioned live identity. They do not count toward the 53-agent production quorum.
+provisioned live identity. They do not count toward the 56-agent production quorum.
 
 | Agent | File | Runtime boundary |
 |---|---|---|
 | Builder Agent | `.github/agents/builder-agent.agent.md` | Shared runtime; candidate artifacts only; no deployment authority |
 | Deployer Agent | `.github/agents/deployer-agent.agent.md` | Shared runtime; governed runbook adapter; no direct infrastructure mutation tools |
 | Worker Swarm | `.github/agents/worker-swarm.agent.md` | Bounded scalable worker pool; shared coordinator control plane; shadow mode only |
+| Automation Architect | `.github/agents/automation-architect.agent.md` | Candidate — canonical automation substrate selection; no gated consume or runbook grants |
+| Smart Contract Auditor | `.github/agents/smart-contract-auditor.agent.md` | Candidate — contract source/ABI/invariant review; high-risk still requires authorized human review |
 
 ---
 
@@ -401,6 +409,7 @@ Today granted to:
 - Sentinel — security event monitoring (subscribes to high-risk channels).
 - KoreMesh — service discovery (subscribes to operational channels).
 - Autonomous Operator — self-healing operator; manages Teams webhook subscriptions for the real-time error / notification flow.
+- OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — shared production runtime (owner directive); subscribe to their certification, library and training channels.
 
 Any agent can call `msgraph_postTeamsMessage` (preexisting); only the listed
 agents can manage channel or ops mailbox subscriptions.
@@ -420,6 +429,7 @@ events to do their job. Today these are:
 - Inspector Gadget — audit and compliance evidence packs.
 - KoreNet Fleet Intel — operational SITREP.
 - Autonomous Operator — continuous monitoring / self-healing; consumes error + notification events to drive remediation.
+- OMEGAFINAL Certification Authority, OMEGAFINAL Librarian, OMEGAFINAL Training Director — consume certification, library and training events (owner directive).
 
 Any other agent that needs the read side must add the relevant `eventbus.*`
 tools to its own `.agent.md` in a separate PR, with reviewer sign-off on the
