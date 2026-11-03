@@ -22,42 +22,120 @@ $watchdogScript = Join-Path $PSScriptRoot "mcp-watchdog.ps1"
 $configPath = Join-Path $PSScriptRoot "mcp-servers.json"
 $logDirectory = Join-Path $PSScriptRoot "logs"
 $supervisorLog = Join-Path $logDirectory "mcp-watchdog-supervisor.log"
+$logPath = $logDirectory
 
 if (-not (Test-Path $logDirectory)) {
     New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 }
 
 function Write-SupervisorLog {
-    param([string]$Level, [string]$Message)
+    param([string]$Level, [string]$Message, [string]$CorrelationId = [guid]::NewGuid().ToString())
 
+    $timestamp = [DateTime]::UtcNow.ToString("o")
     $entry = [ordered]@{
-        correlationId = [guid]::NewGuid().ToString()
+        correlationId = $CorrelationId
+        causationId = $CorrelationId
         severity = $Level
-        timestamp = [DateTime]::UtcNow.ToString("o")
+        timestamp = $timestamp
+        timestampUtc = $timestamp
+        eventType = "watchdog.supervisor"
         source = "mcp-watchdog-supervisor"
         message = $Message
     } | ConvertTo-Json -Compress
     Add-Content -Path $supervisorLog -Value $entry -Encoding UTF8
 }
 
-if (-not $SkipServerStartup) {
+$notificationScript = Join-Path $PSScriptRoot "mcp-notifications.ps1"
+if (-not (Test-Path -LiteralPath $notificationScript -PathType Leaf)) {
+    Write-SupervisorLog -Level "HIGH" -Message "Watchdog notification helper is missing; supervisor cannot report failures."
+    throw "Watchdog notification helper not found: $notificationScript"
+}
+. $notificationScript
+
+function Update-SupervisorNotificationConfig {
+    $script:wdCfg = [pscustomobject]@{
+        publishToEventBus = $false
+        eventBusEndpoint = ""
+        publishToTeams = $false
+        teamsEndpoint = ""
+        teamsChannel = ""
+    }
     try {
-        & $startScript
+        $loaded = Get-Content -LiteralPath $configPath -Raw -ErrorAction Stop | ConvertFrom-Json -ErrorAction Stop
+        $watchdogProperty = $loaded.PSObject.Properties["watchdog"]
+        if ($null -eq $watchdogProperty -or $null -eq $watchdogProperty.Value) {
+            throw "Watchdog notification configuration is missing."
+        }
+        foreach ($name in @("publishToEventBus", "eventBusEndpoint", "publishToTeams", "teamsEndpoint", "teamsChannel")) {
+            $property = $watchdogProperty.Value.PSObject.Properties[$name]
+            if ($null -ne $property) { $script:wdCfg.$name = $property.Value }
+        }
+        return $true
     }
     catch {
-        Write-SupervisorLog -Level "HIGH" -Message "Initial MCP startup failed: $($_.Exception.Message)"
+        Write-SupervisorLog -Level "HIGH" -Message "Watchdog notification configuration is unavailable; failures can only be logged locally."
+        return $false
     }
 }
 
+function Report-SupervisorFailure {
+    param([string]$ErrorCode, [string]$Message, [hashtable]$Context)
+
+    $correlationId = New-CorrelationId
+    Write-SupervisorLog -Level "HIGH" -Message $Message -CorrelationId $correlationId
+    Write-StructuredLog -CorrelationId $correlationId -Severity "HIGH" -Source "mcp-watchdog-supervisor" `
+        -ErrorCode $ErrorCode -Message $Message -Context $Context -LogPath $logPath | Out-Null
+    $configAvailable = Update-SupervisorNotificationConfig
+    if (-not $configAvailable) { return }
+
+    $busStatus = "DISABLED"
+    if ($wdCfg.publishToEventBus) {
+        $busStatus = Publish-ErrorEvent -Endpoint $wdCfg.eventBusEndpoint -CorrelationId $correlationId `
+            -Severity "HIGH" -Topic "korenet-infrastructure-errors" -ErrorCode $ErrorCode `
+            -Message $Message -Context $Context -DryRun $false -Source "mcp-watchdog-supervisor"
+    }
+    if ($wdCfg.publishToTeams) {
+        Send-TeamsAlert -Endpoint $wdCfg.teamsEndpoint -Channel $wdCfg.teamsChannel -CorrelationId $correlationId `
+            -Severity "HIGH" -ErrorCode $ErrorCode -Message $Message -BusStatus $busStatus `
+            -DryRun $false -Source "mcp-watchdog-supervisor"
+    }
+}
+
+if (-not $SkipServerStartup) {
+    try {
+        & $startScript
+        if ($LASTEXITCODE -ne 0) {
+            Report-SupervisorFailure -ErrorCode "MCP_STARTUP_FAILED" `
+                -Message "Initial MCP startup failed" -Context @{ exitCode = $LASTEXITCODE }
+        }
+    }
+    catch {
+        Report-SupervisorFailure -ErrorCode "MCP_STARTUP_FAILED" `
+            -Message "Initial MCP startup failed" -Context @{ exceptionType = $_.Exception.GetType().Name }
+    }
+}
+
+$lastWatchdogAlertUtc = [datetime]::MinValue
 while ($true) {
     try {
         Write-SupervisorLog -Level "INFO" -Message "Starting MCP watchdog"
         & $watchdogScript -ConfigPath $configPath
-        Write-SupervisorLog -Level "HIGH" -Message "MCP watchdog exited; restarting"
+        $errorCode = "MCP_WATCHDOG_EXITED"
+        $errorContext = @{ exitCode = $LASTEXITCODE }
     }
     catch {
-        Write-SupervisorLog -Level "HIGH" -Message "MCP watchdog crashed: $($_.Exception.Message)"
+        $errorCode = "MCP_WATCHDOG_CRASHED"
+        $errorContext = @{ exceptionType = $_.Exception.GetType().Name }
     }
 
-    [Threading.ManualResetEventSlim]::new($false).Wait(5000)
+    $message = "MCP watchdog exited unexpectedly; supervisor will retry"
+    $now = [datetime]::UtcNow
+    if (($now - $lastWatchdogAlertUtc).TotalSeconds -ge 300) {
+        Report-SupervisorFailure -ErrorCode $errorCode -Message $message -Context $errorContext
+        $lastWatchdogAlertUtc = $now
+    }
+    else {
+        Write-SupervisorLog -Level "HIGH" -Message $message
+    }
+    Start-Sleep -Seconds 5
 }

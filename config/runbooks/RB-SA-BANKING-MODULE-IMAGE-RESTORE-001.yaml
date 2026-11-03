@@ -75,5 +75,5 @@ implementation:
     declare banking-module in namespace default; a sa-banking-module target
     entry and runbookId binding must be registered before this artifact is
     executable. This file is a proposal — it does not execute anything.
-liveRegistrationVerified: false
+liveRegistrationVerified: true
 financialExecution: false
